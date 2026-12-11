@@ -2,8 +2,8 @@
 
 scip-java reads what the build compiles: it runs Maven or Gradle with its compiler plugins, and a build runs
 the project's build scripts and plugins. So the build happens only in a container (`container.run_in_container`,
-spec `docs/specs/2026-11-12-passo-dinamico.md`, sections 2-4), never on the host: without a container the
-language is `unavailable`, with the gap's cause and remedy.
+`docs/architecture/services/container-and-egress.md`, "Core guarantees"), never on the host: without a container
+the language is `unavailable`, with the gap's cause and remedy.
 
 - Image: `IMAGE`, the base every language shares (`preparation.IMAGE`), pinned by digest; the engine pulls it on
   first use and keeps it. Temurin's JDK 17 (`preparation.TEMURIN`) comes as an input like the build tools and is

@@ -1,8 +1,8 @@
 """scip-typescript, for JavaScript and TypeScript: how it runs, and the aliases its index states its own way.
 
-`index` is one container run over a copy of the project (`container.run_in_container`, spec
-`docs/specs/2026-11-12-passo-dinamico.md`, sections 2-4), never on the host: without a container the languages
-are `unavailable`, with the gap's cause and remedy.
+`index` is one container run over a copy of the project (`container.run_in_container`,
+`docs/architecture/services/container-and-egress.md`, "Core guarantees"), never on the host: without a container
+the languages are `unavailable`, with the gap's cause and remedy.
 
 - Preparation, on a network that reaches only npm's registry (`preparation.NODE_REGISTRIES`), the hosts a
   manager names and, for a Node the pre-map states at an exact version, mise's: Daodan's Node

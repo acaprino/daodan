@@ -1483,3 +1483,40 @@ def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in
     # not the number to compare with (5 against 21 in the suite's run 48748383883)
     given = int(subprocess.run(["nproc"], capture_output=True, text=True, timeout=60).stdout)
     assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen
+
+
+def test_a_jvm_step_on_a_declared_jdk_runs_the_mise_its_setup_installed_executable():
+    """Measured on six projects of the corpus at 117b77a4 (jhipster-sample, kotlinconf, quarkus-super-heroes,
+    robot-shop, spring-boot-admin, vaadin-crm): `/daodan/state/in/mise: Permission denied`, the input keeps the mode of
+    the download. The setup installs it in `T/bin` with mode 755 (`mise.NEED`)."""
+    from daodan.core.preparation import base, jvm, mise
+    build = {"root": ".", "jdk": {"vendor": "ADOPTIUM", "version": "21"}}
+    for bash in (jvm.script("prepare", "true", java=jvm.mise_version(build["jdk"])),
+                 jvm.jvm_started(build, "java -version")):
+        assert f"{base.T}/bin/mise where" in bash and f"{base.IN}/mise where" not in bash
+    assert f"install -m 755 {base.IN}/mise {base.T}/bin/mise" in mise.NEED["setup"]
+
+
+def test_a_fuzzy_version_and_a_precise_one_of_the_same_release_are_one_request_for_the_precise_one():
+    """Measured at 117b77a4 on beekeeper-studio (node 24 beside v24.21.0) and bluesky-social-app (24.22 beside 24.22.1):
+    `one version per tool per run`, and no module prepared. mise reads `node@24` as the newest 24.x (its fuzzy
+    versions): the two ask the same, the precise one is installed. Two releases apart stay a conflict."""
+    for order in ((("24", ".nvmrc"), ("v24.21.0", "package.json#engines")),
+                  (("v24.21.0", "package.json#engines"), ("24", ".nvmrc"))):
+        found = preparation.toolchains([{"tool": "node", "version": v, "declared_in": at} for v, at in order])
+        assert found["gaps"] == [] and any("node@24.21.0" in line for line in found["lines"]), found
+    found = preparation.toolchains([{"tool": "node", "version": "24.22", "declared_in": ".nvmrc"},
+                                    {"tool": "node", "version": "24.22.1", "declared_in": "package.json#engines"}])
+    assert found["gaps"] == [] and any("node@24.22.1" in line for line in found["lines"])
+    apart = preparation.toolchains([{"tool": "node", "version": "24.22", "declared_in": ".nvmrc"},
+                                    {"tool": "node", "version": "24.21.0", "declared_in": "package.json#engines"}])
+    assert [gap["kind"] for gap in apart["gaps"]] == ["toolchain_unavailable"]
+    assert preparation._fuzzy("temurin-21", "21") is None and preparation._fuzzy("1.2.3-rc1", "1.2") is None
+
+
+def test_a_turbo_task_keeps_the_run_s_proxy():
+    """Turborepo's strict mode drops HTTP(S)_PROXY from a task: measured at 117b77a4 on heroui, react-email and
+    karakeep (`EAI_AGAIN` under `turbo run`, no host asked). `loose` is its documented mode that passes them."""
+    from daodan.core.preparation import node
+    one = {"root": ".", "runner": "npx", "argv": ["npx", "--no", "turbo", "run", "dev"], "family": "node"}
+    assert node.TURBO_ENV in node.execute_lines([one]) and "TURBO_ENV_MODE=loose" in node.TURBO_ENV

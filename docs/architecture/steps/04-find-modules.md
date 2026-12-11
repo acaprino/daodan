@@ -59,7 +59,7 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 ## Canonical module taxonomy (`module_taxonomy.py`)
 
-Single vocabulary owner in code: [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) (imports `SURFACES` from [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py)). Prompts, JSON schemas, plugin roles, black boxes (`runnable`, `commands`), views (`visual.py`, `project_rows.py`, `app_view.py`), and corpus verifiers (`tests/references/`) import from here instead of declaring duplicate lists.
+Single vocabulary owner in code: [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) (imports `SURFACES` from [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py)). The black boxes (`runnable`: its JSON schema and check; `commands`: `unit_key`), `project_rows.py` (`from_legacy_type`), and the corpus verifiers (`tests/references/`) import from here instead of declaring duplicate lists; the prompts and the plugin's `map` skill (`references/modules.md`) write the same words out but do not import them.
 
 ### Build units, same-folder merging, `unit_key`, and non-modules
 
@@ -114,7 +114,7 @@ Ten corpus-verified boundary rules:
 
 Guidelines for black boxes and prompts:
 - **`runnable` box (`daodan/core/delegated_tasks/runnable.py`):** sends only certain facts and asks the model for `{unit, category, kind, surfaces, runnable, description}`; `runnable.check()` preserves the model's verdict and flags orthogonal contradictions as `box_module_inconsistent` via `validate_module_classification()` without overwriting or guessing.
-- **`commands` box (`daodan/core/delegated_tasks/commands.py`):** workspace-root orchestration commands register under `whole_system` (or `targets`), never as `starts` of the `workspace`; non-unique module names always use `unit_key`.
+- **`commands` box (`daodan/core/delegated_tasks/commands.py`):** its prompt gives workspace-root orchestration commands to the whole system (a command of the whole system has `unit: null`) or to the modules they start, never as `starts` of the `workspace`; `whole_system` and `targets` are fields of the corpus `commands.json` only; non-unique module names always use `unit_key`.
 - **Host isolation:** no prompt, verification script, or regeneration tool executes analyzed project code on the host.
 
 ## Explicit gaps and edge cases

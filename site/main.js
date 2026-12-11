@@ -40,17 +40,18 @@ addEventListener('resize', invalidate);
 new ResizeObserver(invalidate).observe(document.body); // fonts landing, a question opening: positions moved
 document.fonts?.ready.then(invalidate);
 
-// In-page links glide through Lenis and stop under the fixed bar.
+// Native links handle reduced motion. The animated route also moves keyboard focus to the destination.
 document.addEventListener('click', (e) => {
+  if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const link = e.target.closest?.('a[href^="#"]');
   if (!link) return;
-  const target = document.querySelector(link.getAttribute('href'));
+  const target = document.getElementById(link.hash.slice(1));
   if (!target) return;
   e.preventDefault();
-  if (lenis) lenis.scrollTo(target, { offset: -NAV_H, duration: 1.4 });
-  else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - NAV_H });
-  history.replaceState(null, '', link.getAttribute('href'));
-  if (link.classList.contains('skip')) target.focus({ preventScroll: true }); // the skip link moves the focus too
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  lenis.scrollTo(target, { duration: 1.4 });
 });
 
 /* ------------------------------------------------------------ reveals */
@@ -252,6 +253,7 @@ for (const root of document.querySelectorAll('[data-cta]')) {
   button.type = 'button';
   button.className = link.className;
   button.dataset.ctaButton = '';
+  link.querySelector('[data-cta-label]').textContent = root.dataset.copyLabel;
   button.append(...link.childNodes);
   link.replaceWith(button);
   const command = root.querySelector('[data-cta-command]');

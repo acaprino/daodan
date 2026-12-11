@@ -496,7 +496,9 @@ def script(
             f"export JAVA_HOME={JDK_HOME}\n"
             if java == "bundled"
             else (
-                f'JAVA_HOME=$(MISE_DATA_DIR={T}/mise {IN}/mise where "java@$DAODAN_JAVA") || exit 70\n'
+                # the binary the toolchains' setup installed executable (`mise.NEED`): the input in IN keeps the
+                # mode of the download, not executable
+                f'JAVA_HOME=$(MISE_DATA_DIR={T}/mise {T}/bin/mise where "java@$DAODAN_JAVA") || exit 70\n'
                 "export JAVA_HOME\n"
             )
         )
