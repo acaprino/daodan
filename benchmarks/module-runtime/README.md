@@ -87,10 +87,10 @@ Risultato (corsa `48852140626` a `a25c5513`, scoperta con `openrouter-sonnet`; l
 |---|---|---|
 | `fluent-m3u8` | pronta | 157 (161 / 74) |
 | `ctk-theme-builder` | pronta | 132 (185 / 164) |
-| `normcap` | `app_not_started`, `module_test_failed`; la causa sta nel JSON della corsa | 349 (non misurato) |
+| `normcap` | `app_not_started`: il test dichiarato esce con 1 (368 passati, 26 falliti, 28 errori), quasi tutti per «No Tesseract binary found!»; Qt6 e PySide6 si caricano | 349 (non misurato) |
 | `pyfa` | `restore_failed`, come prima | 227 (349 / 238) |
 
-`fluent-m3u8` non si ferma più su `libdbus-1.so.3` e `ctk-theme-builder` resta pronta; nessuna durata sale di tre minuti. La prima condizione resta da chiudere su `normcap`, che non era nelle corse di prima: si legge la sua lacuna nel JSON della corsa prima di decidere. Il modello non è quello della base: la regola delle librerie non dipende dal modello, che qui sceglie solo l'avvio.
+`fluent-m3u8` non si ferma più su `libdbus-1.so.3` e `ctk-theme-builder` resta pronta; nessuna durata sale di tre minuti. A `normcap` manca un eseguibile di sistema non dichiarato (`tesseract`), non una libreria: `ldd` e la tabella non lo vedono, e resta una lacuna con la causa finché un secondo progetto non mostra lo stesso. Le tre condizioni valgono: la scansione resta. Il modello non è quello della base: la regola delle librerie non dipende dal modello, che qui sceglie solo l'avvio.
 
 ## La citazione dei comandi del modello
 
