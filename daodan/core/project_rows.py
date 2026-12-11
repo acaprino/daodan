@@ -29,7 +29,8 @@ DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
 STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition")
+RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition",
+                  "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
 def _site(site: str) -> dict:
@@ -238,13 +239,16 @@ def _key(row: dict) -> str | None:
 
 def _signature(row: dict) -> tuple:
     """What identifies an object that is no node or flow once the objects it points at are reconciled: an edge by
-    its ends, kind, profile, grade and the attributes its key carries; a variant by flow and profile; a step by
-    variant, first edge and order among the steps of that variant on that edge; a gap by subject and text."""
+    its ends, kind, profile, grade and the attributes its key carries (a press's control name and event, which set
+    apart two controls between the same two screens); a variant by flow and profile; a step by variant, first edge and
+    order among the steps of that variant on that edge; a gap by subject and text."""
     fields = row["fields"]
     if row["kind"] == "edge":
         attributes = fields.get("attributes") or {}
         return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"), fields["grade"],
-                *(json.dumps(attributes.get(key), sort_keys=True) for key in ("link_type", "key", "conflict", "site")))
+                *(json.dumps(attributes.get(key), sort_keys=True)
+                  for key in ("link_type", "key", "conflict", "site",
+                              *(("control_name", "event") if fields["kind"] == "attiva" else ()))))
     if row["kind"] == "variant":
         return ("variant", fields["flow_id"], fields.get("profile"))
     if row["kind"] == "gap":

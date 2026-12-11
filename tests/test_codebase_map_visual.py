@@ -640,3 +640,66 @@ def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_ar
              if edge["source"] == modules["web-ui"] and edge["target"] == modules["orders-api"]
              and edge["status"] == "observed"]
     assert any(site.get("key") == "* POST /api/orders/{}" for site in arc["evidence"])
+
+
+def _explored(tmp_path, digest=None):
+    """The envelope of a project without `ui.json` whose root page the browser explored on the snapshot of `digest`
+    (the snapshot's own when None): two controls lead to `/orders`, a menu reveals one that leads to `/settings`
+    (a page the exploration did not open), a toggle does nothing and a link leaves the app."""
+    from daodan.core import observed_entries
+    from daodan.core.snapshot_store import STORAGE_VERSION
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_codebase_map_flows import read_project
+    manifest = read_project(tmp_path, {"src/page.ts": "export function page() {\n  return 1;\n}\n"})
+    with open_snapshot(manifest) as store:
+        explored_on = digest or logical_digest(store)
+    origin = "http://localhost:5173"
+
+    def pressed(name, role="button", **seen):
+        return {"role": role, "name": name, "url": None, "occurrence": 0, "state": "pressed", "calls": [],
+                "requests": [], **seen}
+
+    observed_entries.write(manifest, [{"root": ".", "declared_in": "package.json#scripts.dev", "digest": explored_on,
+                                       "pages": [{"url": f"{origin}/", "errors": [], "controls": [
+        pressed("Orders", "link", navigated=f"{origin}/orders"),
+        pressed("Open orders", navigated=f"{origin}/orders"),
+        pressed("Menu", revealed=[pressed("Settings", "menuitem", opened_by=["Menu"], navigated=f"{origin}/settings")]),
+        pressed("Theme"),
+        pressed("Docs", "link", left_the_app="https://docs.example.com/"),
+    ]}, {"url": f"{origin}/orders", "errors": [], "controls": []}]}])
+    (tmp_path / "state.json").write_text(json.dumps({"snapshot": {
+        "format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}), encoding="utf-8")
+    envelope = visual.build_envelope(tmp_path, symbols=False)
+    visual.validate_envelope(envelope)
+    return envelope
+
+
+def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_path):
+    """Spec 2.6 after the fifth measure (`benchmarks/ui-flows-auth`): without `ui.json` the explored folder is an
+    application with its screens; each press with `navigated`, a revealed one too, is one `attiva` `observed`
+    between the two screens, set apart by control name and event; a press without effect and one that left the app
+    are none."""
+    from daodan.core import project_rows
+    envelope = _explored(tmp_path)
+    entities = {item["ref"]: item for item in envelope["entities"]}
+    screens = {item["name"]: item for item in entities.values() if item["type"] == "schermata"}
+    assert set(screens) == {"/", "/orders", "/settings"}
+    assert {item["status"] for item in screens.values()} == {"confirmed"}
+    assert [item["type"] for item in entities.values() if item["type"] in ("applicazione", "dispositivo")] == ["applicazione"]
+    presses = [item for item in envelope["relations"] if item["kind"] == "attiva"]
+    assert sorted((entities[item["source"]]["name"], entities[item["target"]]["name"], item["control_name"])
+                  for item in presses) == [("/", "/orders", "Open orders"), ("/", "/orders", "Orders"),
+                                           ("/", "/settings", "Settings")]
+    assert {(item["status"], item["event"]) for item in presses} == {("observed", "click")}
+    assert len({item["ref"] for item in presses}) == 3
+    [settings] = [item for item in presses if item["control_name"] == "Settings"]
+    assert (settings["control_role"], settings["opened_by"]) == ("menuitem", ["Menu"])
+    rows = [row for row in project_rows.from_envelope(envelope)
+            if row["kind"] == "edge" and row["fields"]["kind"] == "attiva"]
+    assert len({row["key"] for row in rows}) == len({project_rows._signature(row) for row in rows}) == 3
+
+
+def test_an_exploration_of_another_snapshot_gives_no_screen(tmp_path):
+    envelope = _explored(tmp_path, digest="another snapshot")
+    assert not [item for item in envelope["entities"] if item["type"] in ("applicazione", "schermata")]
+    assert not [item for item in envelope["relations"] if item["kind"] == "attiva"]

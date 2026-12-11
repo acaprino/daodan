@@ -164,6 +164,42 @@ def test_the_tree_digest_is_the_rule_of_the_spec_and_ignores_the_order_of_the_in
     assert project_rows.tree_sha256({"é": A, "z": B}) != project_rows.tree_sha256({"é": B, "z": A})
 
 
+def _presses():
+    """The envelope with two screens and two controls of the first that both lead to the second (`visual._ui_nodes`)."""
+    given = envelope()
+    given["entities"] += [_entity(f"schermata:web/route-{name}", "schermata", f"/{name}", location="internal",
+                                  node_type="schermata", status="confirmed") for name in ("home", "orders")]
+    given["relations"] += [{"ref": f"attiva:schermata:web/route-home->schermata:web/route-orders click:{name}",
+                            "kind": "attiva", "source": "schermata:web/route-home", "target": "schermata:web/route-orders",
+                            "status": "observed", "evidence": [], "control_name": name, "control_role": role,
+                            "event": "click"} for name, role in (("Orders", "link"), ("Open orders", "button"))]
+    return given
+
+
+def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(tmp_path):
+    hashes = {"src/a.py": A, "src/b.py": B}
+    rows = project_rows.from_envelope(_presses(), hashes)
+    presses = {row["key"]: row for row in rows if row["kind"] == "edge" and row["fields"]["kind"] == "attiva"}
+    assert sorted(row["fields"]["attributes"]["control_name"] for row in presses.values()) == ["Open orders", "Orders"]
+    assert {row["fields"]["grade"] for row in presses.values()} == {"observed"}
+    assert len({project_rows._signature(row) for row in presses.values()}) == 2
+    # any other edge's signature is the one it had: ends, kind, profile, grade and its four attributes
+    calls = _by_key(rows)["calls:file:src/a.py->file:src/b.py"]
+    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None, "confirmed",
+                                              "null", "null", "null", "null")
+    path = tmp_path / "project.daodan"
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(rows, {}))
+    with closing(project_file.open_project(path)) as db:
+        before = {key: _id(db, key) for key in presses}
+        again = _presses()  # the same presses in the other order: each keeps its own id, not the other's
+        again["relations"][-2:] = reversed(again["relations"][-2:])
+        project_file.analyse(db, rows=project_rows.from_envelope(again, hashes), hashes=hashes, source=_source(hashes),
+                             analysis={"daodan_version": "test", "config": {}}, author="daodan")
+        assert {key: _id(db, key) for key in presses} == before
+    assert len(set(before.values())) == 2
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The same node at the next analysis
 
