@@ -111,11 +111,12 @@ ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del pro
   della pre-mappa nella sua cartella, i moduli del progetto da cui dipende e che dipendono da lui.
 - **Chiamate**: le righe, una riga JSON per modulo, quante ne stanno in 24.000 caratteri: una chiamata per quasi
   tutti i progetti.
-- **Uscita (v9, `daodan/core/module_taxonomy.py`)**: `modules`, per ogni unità `category` (`module` o `support`, `null`
-  se indecidibile), `kind` (`app`, `service`, `worker`, `cli`, `library`, `plugin` per `module`; `workspace`, `config`,
-  `tooling`, `test`, `benchmark`, `example`, `docs` per `support`; `engine` è rimosso), `surfaces` (sottoinsieme di
-  `registry_build.SURFACES`, non vuoto solo per `module`/`app`), `runnable` (`bool`) e `description`. Specifica e regole
-  di confine in `docs/architecture/steps/04-find-modules.md` («Canonical module taxonomy»).
+- **Uscita (versione `runnable.VERSION`, `daodan/core/module_taxonomy.py`)**: `modules`, per ogni unità `category`
+  (`module` o `support`, `null` se indecidibile), `kind` (`app`, `service`, `worker`, `cli`, `library`, `plugin` per
+  `module`; `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs` per `support`; `engine` è
+  rimosso), `surfaces` (sottoinsieme di `registry_build.SURFACES`, non vuoto solo per `module`/`app`), `runnable`
+  (`bool`) e `description`. Specifica e regole di confine in `docs/architecture/steps/04-find-modules.md` («Canonical
+  module taxonomy»).
 - **Controlli**: ogni risposta riceve l'id del grafo; si scarta, con il motivo, la risposta per un modulo che il
   progetto non ha e la seconda per lo stesso modulo; eventuali contraddizioni ortogonali della risposta del modello
   vengono segnalate come gap `box_module_inconsistent` senza sovrascrivere la parola del modello; i moduli rimasti senza

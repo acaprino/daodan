@@ -36,7 +36,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 
 Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries. All technology recognition is delegated to [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's `stack-analyser` expanded with Daodan's additional rules, build-tool coverage, and perimeter controls:
 
-- Daodan pins fork release `1.27.6-daodan.10` and verifies its SHA-256 on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
+- Daodan pins the fork release `stack_analyser.VERSION` and verifies its SHA-256 (`stack_analyser.SHA256`) on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
 - `package/dist/cli.mjs` runs on Daodan's pinned Node (`runtime.NODE_VERSION = "v22.23.4"`, verified against the SHA-256 digests pinned in `runtime.NODE_SHA256` and requiring ≥ 1 GiB free disk) inside a temporary working directory outside every project, with the caller's `NODE_*` environment variables stripped so `NODE_OPTIONS` or `NODE_PATH` cannot inject code (Daodan sets only its own cache variables).
 - The fork reads a private temporary copy of inventoried files whose bytes match the recorded hashes. The copy has a 512 MiB input budget. Missing hashes and changed or oversized inputs surface as gaps.
 

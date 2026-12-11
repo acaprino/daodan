@@ -28,7 +28,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 | `daodan/data/http-clients.json` | Table of known HTTP client functions as each language's indexer names them (today `fetch` for JavaScript and TypeScript, `requests` for Python); loaded by `http_wrappers.CLIENTS`, so the link code names no client | Data catalog |
 | [`daodan/core/node_model.py`](../../../daodan/core/node_model.py), [`visual.py`](../../../daodan/core/visual.py), [`app_view.py`](../../../daodan/core/app_view.py), [`system_levels.py`](../../../daodan/core/system_levels.py) | Unified node taxonomy (24 closed `SPECIES`, 5 derived `natures`: `persone`, `logico`, `dati`, `codice`, `fisico`), technology nodes (`group:technologies`), optional `runnable-box.json` classification overlay (`visual.build_envelope`), and on-demand drill-down view projection | In `daodan/core/` |
 | [`daodan/core/project_file.py`](../../../daodan/core/project_file.py), [`project_schema.sql`](../../../daodan/core/project_schema.sql) | Strict SQLite `.daodan` project file (`application_id = 0x44414F44`, `user_version = 1`): versioned revisions, stable object ID reconciliation across renames, manual edits, 3-way conflict tracking, saved network answers, and commands | In `daodan/core/` |
-| [`daodan/core/card_store.py`](../../../daodan/core/card_store.py), [`engines.py`](../../../daodan/core/engines.py) | Post-pipeline semantic cards (`cards.sqlite`, digest-checked freshness: `fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan`, `uncovered`) and LLM adapter | In `daodan/core/` |
+| [`daodan/core/card_store.py`](../../../daodan/core/card_store.py), [`semantic_store.py`](../../../daodan/core/semantic_store.py), [`engines.py`](../../../daodan/core/engines.py) | Post-pipeline semantic cards: `card_store` stores and validates them (`cards.sqlite`); `semantic_store` decides their freshness when they are read, by digest (`CARD_FRESHNESS`, plus `uncovered` for a symbol with no card); and LLM adapter | In `daodan/core/` |
 
 ## Mechanics
 
@@ -48,7 +48,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
    - `files-missing`: summarizes files omitted from each language's index with top reasons.
    - `no-analyzer`: repeats snapshot languages with no analyzer.
    - `not-joined`: checks `AssembleGraph.APART`, the pairs of separately indexed languages that can call each other (`java/kotlin`, `go/c`, `python/c`, `python/cpp`, `java/c`, `java/cpp`), and warns that cross-boundary symbols may appear external.
-5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
+5. `AssembleGraph` emits `graph.ready` (its `assembly.state` is `partial` when Step 7 reported `ui_gaps` or a gap of the step remains, a `not-observed` gap not counting while Step 7 did not run or was skipped; else `ready`), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
 6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json` when `link_calls` returned its pass report and `assemble_graph` returned, a `graph.failed` verdict included.
 
 ## Reference corpus `.daodan` generation and L1–L4 verification

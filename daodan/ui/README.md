@@ -6,7 +6,7 @@ Modulo autonomo per il riconoscimento delle interfacce utente e del relativo com
 
 - **Ingresso (`detect(stack, *, context=None, root=None, model=None)`)**: accetta `stack.json` (`found`), il payload grezzo di `stack-analyser` (`evidence` / `childs`), una sequenza di voci tecnologiche oppure un `ContextPacket` (`daodan/ui-context/v1`: `stack`, `modules`, `edges`, `paths`, `files`).
 - **Uscita (`Detection`, schema `daodan/ui/v1`)**:
-  - `state`: `"stub"` finché il modello non è collegato, `"ran"` quando un `model` risponde;
+  - `state`: `"stub"` senza `model`, o quando il modello fallisce (lacuna `ui_model_error`) e non dà nessun target valido; `"ran"` altrimenti;
   - `stack`: la lista normalizzata di `StackEntry` ricevuta;
   - `targets`: tupla di `UITarget` (`name` opzionale, `technology`, `kind` in `app`/`docs`/`workbench`, `surface`, `root`, `command` opzionale `StartCommand(argv, cwd, port)`);
   - `gaps`: tupla di `Gap` (`kind`, `detail`, `remedy`).
