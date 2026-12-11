@@ -49,6 +49,16 @@ Regola, scritta prima della misura: su chakra-ui, senza `memory_gb`, la riga res
 
 Risultato (corsa `48741901576`, `809b0672`, senza `memory_gb`): la build di `apps/www` dice «Generating static pages using 4 workers», finisce le 281 pagine e l'app è pronta; nessun passo del progetto è più chiuso per memoria, nemmeno i due avvii di `packages/charts` e `packages/cli`, che ora hanno la loro lacuna vera (`port_not_declared`: sono build in ascolto, senza porta). I moduli pronti passano da nove a dieci e i due test passati restano; la corsa dura 968 secondi invece di 1257. La riga resta.
 
+## Le app desktop Python
+
+Parametro: i pacchetti di sistema di un'app desktop Python (`DESKTOP["python"]` in `daodan/core/preparation/display.py`) e la prova di «pronta» (`daodan/core/dynamic/window_probe.py`: la prima finestra visibile). Prima: provati solo sugli script di un file dei test, con l'interprete di sistema. Da provare: tre progetti veri del corpus, uno per toolkit, con l'avvio che i riferimenti danno (`examples/*/commands.json`) e la scoperta con il modello: `fluent-m3u8` (PySide6, `python Fluent-M3U8.py`), `pyfa` (wxPython, `uv run python pyfa.py`), `ctk-theme-builder` (CustomTkinter, `ctk-theme-builder`).
+
+Regola, scritta prima della misura. Ogni progetto ha un esito fra tre: pronta con la sua finestra; libreria di sistema mancante, con il nome nel log; altra causa, del progetto (un dato che manca, la rete, un errore suo) o di Daodan.
+
+- Una libreria che manca a due progetti entra nella tabella della famiglia; a uno solo resta una lacuna con la causa.
+- La conferma della finestra (una seconda lettura dopo un secondo, senza le finestre che il gestore non governa) entra solo se due progetti risultano pronti con una finestra che non è la loro: uno splash o un dialogo d'errore, dal titolo e dal log.
+- La lista resta com'è se nessun progetto la contraddice.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.

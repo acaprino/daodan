@@ -1,5 +1,9 @@
 """Virtual X11 displays for native apps and webview pilots. Xvfb uses one fixed-size framebuffer and shares
 the container's CPU affinity and memory limit. The runner reports cgroup OOM kills through module_runtime.
+
+Two screens, an open choice: a pilot's app uses the one shared `Xvfb` of `execute_lines`, a desktop start and its
+module's tests a fresh one each (`screen`), so every window on it is theirs. One mechanism for both waits for a
+measure of Electron and Tauri on the private one.
 """
 from __future__ import annotations
 
@@ -11,7 +15,20 @@ from .base import OUT, folder
 NEED = None
 ENV = None
 ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
-PRIVATE_SCREEN = "xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp'"
+GEOMETRY = "-screen 0 1280x800x24 -nolisten tcp"
+PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
+# What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
+# probe's (`dynamic/window_probe.py`, run by the system interpreter).
+WINDOW = ("xauth", "python3-xlib")
+# The system packages of a family's desktop toolkits, as `SCREEN["packages"]` has a pilot's. Python: Tk for the
+# system interpreter and its `python` name (a script with no environment of its own runs with it), then the libraries
+# Qt's `xcb` platform plugin loads, which the PyQt and PySide wheels do not carry (Qt's page «Qt for X11
+# Requirements»). Measured only on the one-file Tkinter and PyQt scripts of
+# `tests/test_codebase_map_dynamic_app.py`: no real project yet (`benchmarks/module-runtime`).
+DESKTOP = {
+    "python": ("python3-tk", "python-is-python3", "libgl1", "libegl1", "libxkbcommon-x11-0", "libxcb-cursor0",
+               "libxcb-icccm4", "libxcb-keysyms1", "libxcb-shape0", "libxcb-xinerama0"),
+}
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -24,8 +41,22 @@ SCREEN = {
 }
 
 
+def desktop(one: dict) -> bool:
+    """Whether `one` opens a native window: it starts on a screen of its own and is ready when a window shows."""
+    return one.get("surface") == "desktop"
+
+
+def screen(one: dict) -> str:
+    """The words before a command of `one` that give it a fresh X server, for a desktop app; nothing for the others."""
+    return f"{PRIVATE_SCREEN} " if desktop(one) else ""
+
+
 def used(one: dict) -> bool:
-    return one.get("surface") == "desktop" or one.get("pilot") in SCREEN["packages"]
+    return desktop(one) or one.get("pilot") in SCREEN["packages"]
+
+
+def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
+    return "the sibling image has no shared X11 display" if desktop(entry) and entry.get("image") else None
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> dict:
@@ -45,10 +76,8 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
     pkgs = " ".join(dict.fromkeys([
         "xvfb",
-        *(("xauth", "python3-xlib") if any(one.get("surface") == "desktop" for one in piloted) else ()),
-        *(("python3-tk", "python-is-python3", "libgl1", "libegl1", "libxkbcommon-x11-0", "libxcb-cursor0",
-           "libxcb-icccm4", "libxcb-keysyms1", "libxcb-shape0", "libxcb-xinerama0")
-          if any(one.get("surface") == "desktop" and one.get("family") == "python" for one in piloted) else ()),
+        *(WINDOW if any(desktop(one) for one in piloted) else ()),
+        *(name for one in piloted if desktop(one) for name in DESKTOP.get(one.get("family"), ())),
         *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
     ]))
     lines = [
@@ -70,7 +99,7 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
         return []
     display = SCREEN["display"]
     return [
-        f"Xvfb {display} -screen 0 1280x800x24 -nolisten tcp > {OUT}/xvfb.log 2>&1 &",
+        f"Xvfb {display} {GEOMETRY} > {OUT}/xvfb.log 2>&1 &",
         f"export DISPLAY={display}",
         f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{display[1:]} ] && break; sleep 0.1; done",
     ]

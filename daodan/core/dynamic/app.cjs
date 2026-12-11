@@ -3,6 +3,7 @@
 // under Daodan's Node, over the project's copy:
 //   node app.cjs <out dir> <name> <cwd> <port|-> <limit seconds> <command>
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
+// With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers.
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
 const http = require('node:http');
@@ -204,7 +205,7 @@ function failureDetail(text) {
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same.
-async function run([out, name, cwd, port, limit, command, probe], between) {
+async function run([out, name, cwd, port, limit, command], between) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
@@ -214,7 +215,7 @@ async function run([out, name, cwd, port, limit, command, probe], between) {
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = probe === '--x11' ? await waitWindow(app, Number(limit))
+  const ready = process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
     : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });

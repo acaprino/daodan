@@ -1,4 +1,12 @@
-"""Report the first viewable top-level window on the app's private Xvfb display, inside its container."""
+"""Report the first viewable top-level window on the app's private Xvfb display, inside its container.
+
+The X client is python-xlib, the ready-made part: the probe only asks it for the root's children and their map
+state. `xwininfo -root -tree` (x11-utils) prints the same children as text for a person, without the map state,
+which takes one more call per window; `xdotool search --sync --onlyvisible` was not measured.
+
+Known limit, not measured on a real project: any viewable window counts, a splash screen or an error dialog too,
+and nothing confirms that the app is still up after it (the web wait does, `HTTP_CONFIRM_MS` in `app.cjs`).
+"""
 import json
 import sys
 import time

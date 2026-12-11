@@ -140,7 +140,7 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     found, names = commands._physical(graph), commands._units(graph)
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
-    held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack])
+    held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack], shown=True)
     nodes = _nodes(manifest, graph, premap_record) if nodes is None else nodes
     started, images = commands.entries(manifest, graph), _images(premap_record, nodes, graph)
     started = {unit: [*started.get(unit, []), *images.get(unit, [])][:commands.ENTRY_ITEMS]

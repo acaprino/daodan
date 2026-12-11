@@ -80,12 +80,20 @@ BROWSERS = f"{T}/ms-playwright"
 SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 EXPLORE = 900
 ACTIVE = ("web", "webview", "desktop")
+# Run only where a start or the UI detector states it: a toolkit among a module's technologies says that its files use
+# it (an import too, `stack_recognition.imports`), not that the module's start opens a window.
+STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
+WINDOW_GAP = "window_not_explored"  # a native window that opened: no reader of its interface exists yet
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`T3.B.18`–`T3.B.19`)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
     "runs instead"
+)
+STATED_REMEDY = (
+    "choose for the folder a start that states the surface (one the project declares for it, or one the assistant "
+    "proposes): it runs there"
 )
 
 
@@ -140,20 +148,19 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
 
 
 def _surfaces() -> dict[str, list[str]]:
-    """The surfaces of each technology whose registry entry declares some (`registry_build.SURFACES`)."""
     from daodan.core import service_registry
-    return {
-        entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
-        for entry in service_registry.load()["entries"] if entry.get("surface")
-    }
+    return service_registry.surfaces()
 
 
-def surfaces(units: list[dict], ui_record: dict | None = None) -> dict[str, list[str]]:
-    """Surfaces per module folder (`unit_root`), active ones first; overlays `ui.json` targets when `state == 'ran'`."""
+def surfaces(units: list[dict], ui_record: dict | None = None, *, shown: bool = False) -> dict[str, list[str]]:
+    """Surfaces per module folder (`unit_root`), active ones first; overlays `ui.json` targets when `state == 'ran'`.
+    They decide where a start that states no surface runs (`surface`), so a module's technologies give none of
+    `STATED`: only the UI detector's targets do. `shown` keeps them, for who asks what a module shows."""
     known = _surfaces() if units else {}
     held: dict[str, list[str]] = {}
     for unit in units:
-        found = {one for ident in unit.get("technologies") or () for one in known.get(ident, ())}
+        found = {one for ident in unit.get("technologies") or () for one in known.get(ident, ())
+                 if shown or one not in STATED}
         held.setdefault(unit_root(unit), sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one)))
     if (by_root := ui_targets_by_root(ui_record)) is not None:
         for root, targets in by_root.items():
@@ -175,7 +182,8 @@ def unit_root(unit: dict) -> str:
 
 
 def _deferred(units: list[dict], started: set[str]) -> list[dict]:
-    """Deferred-surface gaps for technologies in `units` whose surface is not in `ACTIVE`."""
+    """Deferred-surface gaps for technologies in `units` whose surface is not in `ACTIVE`, or is one of `STATED` that
+    no start of the folder states."""
     known = _surfaces() if units else {}
     gaps = []
     for unit in units:
@@ -184,19 +192,22 @@ def _deferred(units: list[dict], started: set[str]) -> list[dict]:
             continue
         for ident in unit.get("technologies") or ():
             for surf in known.get(ident, ()):
-                if surf in ACTIVE:
+                if surf in ACTIVE and surf not in STATED:
                     continue
                 site = (unit.get("technology_evidence") or {}).get(ident) or {}
                 where = f"in {site['path']}" if site.get("path") else "in its files"
+                declares = f"the module {unit.get('name') or root} declares {ident} {where}"
                 gaps.append({
                     "kind": f"{DEFERRED}:{surf}", "root": root, "module": unit.get("id"),
                     "technology": ident, **{key: site[key] for key in ("path", "line") if site.get(key)},
                     "detail": (
-                        f"the module {unit.get('name') or root} declares {ident} {where}, whose "
-                        f"{surf} surface the exploration does not run yet: its {surf} interface "
+                        f"{declares}, and no start of the folder states the {surf} surface: its {surf} interface "
+                        "is not started"
+                    ) if surf in ACTIVE else (
+                        f"{declares}, whose {surf} surface the exploration does not run yet: its {surf} interface "
                         "is not explored"
                     ),
-                    "remedy": REMEDY,
+                    "remedy": STATED_REMEDY if surf in ACTIVE else REMEDY,
                 })
     return gaps
 
@@ -456,9 +467,26 @@ def plan(
     }
 
 
+def _explore_asked(planned: dict, one: dict) -> bool:
+    """Whether the exploration of `one` is asked (defaults to `planned['explore']`)."""
+    return bool(planned.get("explore")) and bool(one.get("explore", True))
+
+
 def _app_explore(planned: dict, one: dict) -> bool:
-    """Whether `one` runs under Playwright/Chromium exploration (defaults to `planned['explore']`)."""
-    return bool(planned.get("explore")) and one.get("surface") != "desktop" and bool(one.get("explore", True))
+    """Whether `one` runs under Playwright/Chromium exploration: asked, and on a surface a browser reads."""
+    return _explore_asked(planned, one) and one.get("surface") != "desktop"
+
+
+def _window_extra_outcome(one: dict, _number: int, _found: dict, _back: Path) -> tuple[dict, list[dict]]:
+    """A desktop app whose exploration was asked and whose window opened: the gap says that nothing read it."""
+    return {}, [{
+        "kind": WINDOW_GAP,
+        "path": one["declared_in"],
+        "detail": (
+            f"{_command(one)} in {one['root']} opened its window on the desktop surface, whose interface the "
+            "exploration does not read yet: the window is not explored"
+        ),
+    }]
 
 
 def _needs_browser(planned: dict) -> bool:
@@ -573,10 +601,8 @@ def _outcome(
     explore: bool = False,
 ) -> tuple[dict, list[dict]]:
     """One app's entry and its gaps, from the build mark, `app-<n>.json`, and optional `explore-<n>.json`."""
-    return runner.outcome(
-        one, number, built, ended, back,
-        extra_outcome=_explore_extra_outcome if explore and one.get("surface") != "desktop" else None,
-    )
+    extra = _window_extra_outcome if one.get("surface") == "desktop" else _explore_extra_outcome
+    return runner.outcome(one, number, built, ended, back, extra_outcome=extra if explore else None)
 
 
 def _browser_run_options(run_plan: dict) -> dict:
@@ -606,7 +632,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
     """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True."""
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
-            return {}, []
+            return _window_extra_outcome(one, number, found, back) if _explore_asked(run_plan, one) else ({}, [])
         extra_fields, extra_gaps = _explore_extra_outcome(one, number, found, back)
         if "explored" in extra_fields:
             unobserved = sorted({*(run_plan.get("_ready_siblings") or ()), *(one.get("services") or ())})

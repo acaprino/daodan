@@ -46,6 +46,14 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
+def surfaces(path: Path | None = None) -> dict[str, list[str]]:
+    """The surfaces of each technology whose entry declares some (`registry_build.SURFACES`), a single one as a list."""
+    return {
+        entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
+        for entry in load(path)["entries"] if entry.get("surface")
+    }
+
+
 def mark_file(entry: dict, data: Path | None = None) -> Path | None:
     """The SVG a page shows for an entry's mark, or None: the file shipped in `marks/`, or the one the owner's package
     holds (`mark_source`), taken out on first use into the folder of the shared download, clean (`clean_svg`).

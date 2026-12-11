@@ -704,7 +704,8 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     entries = service_registry.load()["entries"]
     deferred, surface = next((e["id"], e["surface"]) for e in entries
                              if isinstance(e.get("surface"), str) and e["surface"] not in app.ACTIVE)
-    active, on = next((e["id"], e["surface"]) for e in entries if e.get("surface") in app.ACTIVE)
+    active, on = next((e["id"], e["surface"]) for e in entries
+                      if e.get("surface") in app.ACTIVE and e["surface"] not in app.STATED)  # one no start must state
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"
     record.write_text(json.dumps({"sources": [], "starts": [

@@ -815,10 +815,48 @@ def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
 
 def surfaced(deferred: bool) -> tuple[str, str]:
     """A technology whose registry entry decides a surface the exploration runs (`deferred` False) or does not run yet,
-    and that surface, its only one: read from the registry, never named here."""
+    and that surface, its only one: read from the registry, never named here. Not one a start must state (`STATED`)."""
     from daodan.core import service_registry
     return next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
-                if isinstance(entry.get("surface"), str) and (entry["surface"] not in app.ACTIVE) is deferred)
+                if isinstance(entry.get("surface"), str) and entry["surface"] not in app.STATED
+                and (entry["surface"] not in app.ACTIVE) is deferred)
+
+
+def test_a_desktop_toolkit_of_a_module_is_no_start_s_surface_until_a_start_states_it():
+    """A toolkit among a module's technologies (an import is enough) says its files use it: a start that states no
+    surface stays on `web`, with the gap that no start states `desktop`; one that states it runs there, with none.
+    The module still shows the surface to who asks what it shows."""
+    from daodan.core import service_registry
+    toolkit = next(ident for ident, held in service_registry.surfaces().items() if held == ["desktop"])
+    units = [module("app", toolkit)]
+    assert app.surfaces(units) == {"app": []} and app.surfaces(units, shown=True) == {"app": ["desktop"]}
+    planned = app.plan({"starts": [start("app", "dev")]}, units=units)
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("app", "web")]
+    [gap] = planned["gaps"]
+    assert (gap["kind"], gap["root"], gap["technology"], gap["remedy"]) == (
+        "ui_execution_deferred:desktop", "app", toolkit, app.STATED_REMEDY)
+    assert "no start of the folder states the desktop surface" in gap["detail"]
+    stated = app.plan({"starts": [{**start("app", "dev"), "surface": "desktop"}]}, units=units)
+    assert [(one["root"], one["surface"]) for one in stated["apps"]] == [("app", "desktop")] and stated["gaps"] == []
+    detected = {"state": "ran", "targets": [{"root": "app", "surface": "desktop"}]}
+    assert app.surfaces(units, ui_record=detected) == {"app": ["desktop"]}  # the UI detector states it for the folder
+
+
+def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_nothing_read_it(tmp_path):
+    one = {**start("app", "run", runner="python"), "surface": "desktop"}
+    (tmp_path / "app-0.json").write_text(json.dumps({
+        "state": "ready", "window": {"id": "0x200001", "title": "Shop"}, "seconds": 1, "stopped": "term", "left": []}),
+        encoding="utf-8")
+    entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
+    assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
+    assert gap["kind"] == app.WINDOW_GAP and "the window is not explored" in gap["detail"]
+    assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
+
+
+def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
+    entry = {**start("app", "image", runner="docker"), "surface": "desktop", "image": {"image": "shop"}}
+    assert runner_module.unprepared(entry, [], "image") == "the sibling image has no shared X11 display"
+    assert runner_module.unprepared({**entry, "surface": "web"}, [], "image") is None
 
 
 def module(root: str, *idents: str) -> dict:
@@ -864,12 +902,15 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     [one] = planned["apps"]
     assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
     prepare, execute = app.scripts(planned, [])
-    assert "python3-tk" in prepare and " --x11" in execute and "playwright" not in prepare
+    assert "python3-tk" in prepare and "playwright" not in prepare
+    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 150 {preparation.display.PRIVATE_SCREEN} " in execute
     out = tmp_path / "out"
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]]), "--x11"], check=True, timeout=30)
+                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]])],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=30)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
-    assert not gaps and result["state"] == "ready" and result["port"] is None, (result, gaps)
+    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP], gaps
+    assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
 
 
@@ -882,7 +923,8 @@ def test_native_start_requires_a_visible_window(tmp_path, script, detail):
     project = write(tmp_path / "project", {"main.py": script})
     out = tmp_path / "out"
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "2", "/usr/bin/python3 main.py", "--x11"], check=True, timeout=20)
+                    str(project), "-", "2", "/usr/bin/python3 main.py"],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=20)
     result, [gap] = app._outcome(start(".", "run", runner="python"), 0, None, "0", out)
     assert result["state"] == "not_started" and detail in gap["detail"], gap
 

@@ -47,9 +47,9 @@ Plan every runnable test command and application start declared by the project. 
    - Daodan executes CI pre-test steps (`ci_steps`) at the end of preparation.
 3. Observers use exact recorders rather than sampling: every observer returns exact `{file, line, column, name, role, callees}` sites, never stack samples, which lack call-site coordinates. `dynamic.join` places each observed call onto the snapshot's reference by exact position and saves it via `code_graph.write_observed` with resolver `NAME@VERSION`.
 4. `dynamic/app.py` explores live UIs:
-   - Takes each app's `surface` from the start, else from the technologies of its module, else `web`; a module `ui.json` marks as having no interface is not explored.
+   - Takes each app's `surface` from the start, else from the technologies of its module, else `web`; a module `ui.json` marks as having no interface is not explored. `desktop` is the exception (`STATED`): only a start or a `ui.json` target states it. A desktop toolkit among a module's technologies, an import included, leaves a start that states no surface on `web` and is the gap `ui_execution_deferred:desktop` («no start of the folder states the desktop surface»).
    - The browser-based surfaces are `web` (headless Chromium via Playwright, with V8 precise coverage taken by `explore.cjs`) and `webview` (Electron via Playwright's `_electron` pilot on Xvfb; Tauri via `tauri dev --no-watch` + WebKitGTK Web Inspector `webkit.cjs` on Xvfb).
-   - On the `desktop` surface the Python runner starts the selected command on a private X11 display and checks for a visible window.
+   - On the `desktop` surface the selected command starts on a private X11 display (`preparation.display.screen`) and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. The window is not explored: where the exploration was asked, the app carries the gap `window_not_explored`.
    - For web content, reads interactive controls from the accessibility tree and presses each once within its limits (`LIMITS` in `explore.cjs`: 25 pages, 300 presses, 900 s, depth 3). Value fields such as text boxes and sliders are not pressed.
    - Detects authentication barriers (`login_wall.cjs` → `login_not_passed`).
    - Records which project functions executed (`observed-controls.json`).

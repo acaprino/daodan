@@ -52,7 +52,7 @@ dai file del modulo quelli che mancano.
 Per le GUI desktop Python, `gui_imports` riporta gli import selezionati dal registro desktop
 di Daodan. Ogni voce indica la tecnologia riconosciuta da Stack Analyser, il modulo Python,
 il file e la riga.
-L’indice delle evidenze comprende anche i sorgenti Python dell’unità interessata. Il delegate
+L’indice delle evidenze comprende anche i sorgenti dell’unità interessata, nel linguaggio dell’import. Il delegate
 può confrontarli con i punti d’ingresso, i comandi dichiarati e la documentazione per stabilire
 se esiste un avvio, in quale cartella e con quali argomenti. Se gli indizi sono insufficienti,
 può indicare il motivo in `gaps`. Un avvio esplicito in `[project.gui-scripts]` è disponibile

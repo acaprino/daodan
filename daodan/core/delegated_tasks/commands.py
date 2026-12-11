@@ -10,9 +10,9 @@ folder where another has the same name), its folder, manifest and tools; `entrie
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
-the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`). In units with Python desktop
-imports, `gui_imports` locates each import and the index includes the unit's Python sources. `evidence_partial`
-explains a missing Git listing.
+the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`). In units whose sources import
+a desktop toolkit (`stack_recognition.imports`), `gui_imports` locates each import and the index includes the unit's
+sources of that language. `evidence_partial` explains a missing Git listing.
 
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
 unit's header (`header`: its module line, its entries and what the pre-map found): where its files fit in `READ`
@@ -48,7 +48,6 @@ from itertools import islice
 from pathlib import Path
 
 from daodan.core import delegated_tasks
-from daodan.core.script_discovery import python_gui
 
 NAME, VERSION = "commands", 5
 INPUT = "daodan/box/commands-input/v3"
@@ -274,13 +273,14 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
         owners = modules.owners_of(graph, rel) if graph.get("modules") else []
         return next((one for one in owners if rel in manifests[one]), owners[0] if owners else "")
 
-    # A launcher may live in a different Python file from the toolkit import. Let the delegate
-    # choose among the sources of that unit with the usual file index and read budget.
-    gui_units = {owner(rel) for rel in gui_imports if rel in inventory.headers}
+    # A launcher may live in a different file from the toolkit import. Let the delegate choose among the unit's
+    # sources of the import's language with the usual file index and read budget.
+    gui = {(owner(rel), inventory.headers[rel].get("language")) for rel in gui_imports if rel in inventory.headers}
+    languages = {language for _unit, language in gui}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
              if include_source or header.get("language") is None
-             or (gui_units and rel.endswith((".py", ".pyw")) and owner(rel) in gui_units)}
+             or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
@@ -290,7 +290,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
 
 
 @contextlib.contextmanager
-def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_imports=None):
+def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_imports=()):
     """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
     stands, a link never followed), with `_evidence`."""
     from daodan.core import confinement, source_files
@@ -298,8 +298,6 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
-        if gui_imports is None:
-            gui_imports = python_gui.imports(manifest, _premap(manifest))
         found, marks, why = _evidence(inventory, graph, include_source=include_source, gui_imports=gui_imports)
         outside = marks.keys() - inventory.headers.keys()
 
@@ -353,7 +351,7 @@ def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, call
     manifest = Path(manifest)
     graph = _graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else _premap(manifest)
-    gui_imports = python_gui.imports(manifest, record)
+    gui_imports = _gui(manifest, record)
     if evidence is None or calls is None and record.get("command_files"):
         with _read(manifest.resolve(), graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (project, found, _marks, why):
             if evidence is None:
@@ -361,6 +359,15 @@ def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, call
             if calls is None:
                 calls = _calls(record, project, evidence[0])
     return _input(manifest, graph, record, evidence, calls, gui_imports)
+
+
+def _gui(manifest: Path, record: dict) -> dict:
+    """The desktop toolkit imports the stack step read in the sources (`stack_recognition.imports`), while its record
+    and the pre-map `record` are of the same inventory and that is the snapshot's (`premap.binding_matches`)."""
+    from daodan.core import premap, stack_recognition
+    binding = record.get("binding") or {}
+    found = stack_recognition.imports(manifest, binding.get("inventory_digest"), "desktop")
+    return found if found and premap.binding_matches(manifest, binding) else {}
 
 
 def _input(manifest, graph, record, evidence, calls, gui_imports):
@@ -656,7 +663,7 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     try:
-        gui_imports = python_gui.imports(manifest, record)
+        gui_imports = _gui(manifest, record)
         with _read(manifest, graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (project, found, marks, _why):
             sources = _sources(manifest, graph, record, marks, _calls(record, project, found), gui_imports)
     except (OSError, ValueError):
@@ -670,7 +677,7 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.env
     manifest = Path(manifest).resolve()
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
-    gui_imports = python_gui.imports(manifest, record)
+    gui_imports = _gui(manifest, record)
     with _read(manifest, graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (checked, found, marks, why):
         calls = _calls(record, checked, found)
         sources = _sources(manifest, graph, record, marks, calls, gui_imports)
