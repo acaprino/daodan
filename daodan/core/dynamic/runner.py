@@ -876,7 +876,7 @@ def run_processes(
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
         execute_log = read_text(out_dir / "execute.log")
-        failed_environments = {int(number) for number in module_runtime.ENV_FAILED.findall(execute_log)}
+        failed_environments = module_runtime.failed_environments(execute_log)
         exec_marks = marks(execute_log)
         killed = module_runtime.memory_kills(execute_log)
         back = out_dir / Path(OUT).name

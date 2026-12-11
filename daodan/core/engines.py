@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import secrets
 import signal
 import sqlite3
@@ -652,6 +651,9 @@ class MukadeHarness:
             return _ask_outcome(state, code, payload, stderr, self.seconds, say)
 
 
+HTTP_ANSWER = "the provider answered HTTP "  # Mukade's fixed words before the status: a prefix, no grammar
+
+
 def _remote_retry_cause(state: str, payload: dict | None, transient: bool) -> str | None:
     if state == "timeout":
         return "timeout"
@@ -666,9 +668,10 @@ def _remote_retry_cause(state: str, payload: dict | None, transient: bool) -> st
         # Mukade ask/1 encodes HTTP and transport failures in the provider's fixed display strings.
         message = error.get("message")
         if isinstance(message, str):
-            status = re.fullmatch(r"the provider answered HTTP (408|409|429|5[0-9]{2})", message)
-            if status:
-                return f"http_{status[1]}"
+            status = message.removeprefix(HTTP_ANSWER)
+            if status != message and (status in ("408", "409", "429") or (
+                    len(status) == 3 and status[0] == "5" and status.isascii() and status.isdigit())):
+                return f"http_{status}"
             if message in ("the provider could not be reached (connection failed)",
                            "the provider could not be reached (request failed)"):
                 return "transport_error"

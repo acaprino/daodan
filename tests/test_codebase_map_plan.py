@@ -546,7 +546,7 @@ def test_a_request_of_the_exploration_waits_for_its_explore_action_alone(tmp_pat
     premap.write(manifest)  # no runner: the readers' facts, the `starts` among them; no command runs
     project = egress.project_of(manifest)
 
-    def observe(folder, planned, out_dir, engine=None):  # the run's end, as `container.run_in_container` collects it
+    def observe(folder, planned, out_dir, engine=None, *, report=None):  # the run's end, as `container.run_in_container` collects it
         asked, _ = egress.collect(egress.name(folder), [{"host": "storage.googleapis.com", "port": "443"}])
         return {"state": "ran", "apps": [{"state": "ready"}], "gaps": egress.approval_gap(asked, "ran")}
     looked = lambda rows, *args, **kwargs: [{**row, "address": None, "network": False} for row in rows]  # noqa: E731

@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import posixpath
-import re
 import shlex
+import string
 from pathlib import Path
 
 from daodan.core import confinement, preparation
@@ -12,13 +12,16 @@ from daodan.core.preparation.base import folder, inside
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
-MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
-VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|npm|bun|pnpm|yarn|java|python|pip) ([A-Za-z0-9._+\-]{1,60})")
-ENV_FAILED = re.compile(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$", re.MULTILINE)
+# The script's own status lines, read word by word (`module_mark`, `version_mark`, `environment_failed`): a line of
+# a log has no grammar to parse, and each word is bounded before it is believed.
+MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
+STEPS = ("build", "test", "start")
+VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip")
+VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
-OUTCOMES = {None: "running", b"0": "passed"}  # a test's marker: no code while it runs, then its exit code
+OUTCOMES = {None: "running", 0: "passed"}  # a test's marker: no code while it runs, then its exit code
 # The kernel counts the processes it kills in a container that reaches its memory limit (cgroup v2, `memory.events`,
 # the line `oom_kill <n>`: docs.kernel.org/admin-guide/cgroup-v2.html). The script prints the count where it begins and
 # after each build, test and start (`memory_line`): a step that ends with a higher count had a process killed for
@@ -170,13 +173,52 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
     return lines
 
 
+def _count(word: str, digits: int = 5) -> int | None:
+    """The number a word of a status line states, None unless it is one to `digits` ASCII digits."""
+    return int(word) if word.isascii() and word.isdigit() and len(word) <= digits else None
+
+
+def module_mark(line: str) -> tuple[int, str, int | None, int | None] | None:
+    """`(module, step, test index, exit code)` of a line `DAODAN-MODULE <module> <step> <index|-> [<code>]`, None for
+    any other line."""
+    words = line.split(" ")
+    if len(words) not in (4, 5) or words[0] != MARK or words[2] not in STEPS:
+        return None
+    number, index = _count(words[1]), _count(words[3])
+    code = _count(words[4], 3) if len(words) == 5 else None
+    if number is None or (index is None and words[3] != "-") or (len(words) == 5 and code is None):
+        return None
+    return number, words[2], index, code
+
+
+def version_mark(line: str) -> tuple[int, str, str] | None:
+    """`(module, tool, version)` of a line `DAODAN-VERSION <module> <tool> <version>`, None for any other line."""
+    words = line.split(" ")
+    if len(words) != 4 or words[0] != VERSION_MARK or words[2] not in VERSION_TOOLS:
+        return None
+    number = _count(words[1])
+    if number is None or not 1 <= len(words[3]) <= 60 or not VERSION_LETTERS.issuperset(words[3]):
+        return None
+    return number, words[2], words[3]
+
+
+def environment_failed(line: str) -> int | None:
+    """The module of a line `DAODAN-ENVIRONMENT <module> failed`, None for any other line."""
+    words = line.split(" ")
+    return _count(words[1]) if len(words) == 3 and words[0] == ENVIRONMENT_MARK and words[2] == "failed" else None
+
+
+def failed_environments(log: str) -> set[int]:
+    return {number for line in log.splitlines() if (number := environment_failed(line)) is not None}
+
+
 def results(log: str, number: int, verified: list[dict]) -> list[dict]:
     """One result for each required suite, including those a stopped container never reached."""
     codes = {}
-    for line in log.encode().splitlines():
-        match = MARK.fullmatch(line)
-        if match and int(match[1]) == number and match[2] == b"test" and match[4] is not None:
-            codes[int(match[3])] = int(match[4])
+    for line in log.splitlines():
+        mark = module_mark(line)
+        if mark and mark[0] == number and mark[1] == "test" and mark[2] is not None and mark[3] is not None:
+            codes[mark[2]] = mark[3]
     return [
         {"path": test["path"], "state": ("passed" if codes.get(index) == 0 else
                                         "failed" if index in codes else "not_run"),
@@ -186,8 +228,7 @@ def results(log: str, number: int, verified: list[dict]) -> list[dict]:
 
 
 def versions(log: str, number: int) -> dict:
-    return {match[2]: match[3] for line in log.splitlines() if (match := VERSION.fullmatch(line))
-            and int(match[1]) == number}
+    return {mark[1]: mark[2] for line in log.splitlines() if (mark := version_mark(line)) and mark[0] == number}
 
 
 class Progress:
@@ -216,13 +257,13 @@ class Progress:
                     self.report(operation)
                 continue
             status = line.decode("ascii", errors="replace")
-            if version := VERSION.fullmatch(status):
-                if one := self.apps.get(int(version[1])):
+            if version := version_mark(status):
+                if one := self.apps.get(version[0]):
                     root = one["root"] or "."
-                    self.report("version", root=root, tool=version[2], version=version[3])
+                    self.report("version", root=root, tool=version[1], version=version[2])
                 continue
-            if failed := ENV_FAILED.fullmatch(status):
-                if one := self.apps.get(int(failed[1])):
+            if (failed := environment_failed(status)) is not None:
+                if one := self.apps.get(failed):
                     root = one["root"] or "."
                     self.report("environment_failed", root=root)
                 continue
@@ -235,13 +276,13 @@ class Progress:
                                 **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
                 self.kills = count
                 continue
-            match = MARK.fullmatch(line)
-            one = self.apps.get(int(match[1])) if match else None
+            module = module_mark(status)
+            one = self.apps.get(module[0]) if module else None
             if not one:
                 continue
-            root = one["root"] or "."
-            if match[2] in (b"build", b"start"):
-                self.report(match[2].decode("ascii"), root=root)
-            elif match[3].isdigit() and (index := int(match[3])) < len(one.get("verify") or ()):
+            root, (_, step, index, code) = one["root"] or ".", module
+            if step != "test":
+                self.report(step, root=root)
+            elif index is not None and index < len(one.get("verify") or ()):
                 path = one["verify"][index]["path"]
-                self.report("test", root=root, path=path, outcome=OUTCOMES.get(match[4], "failed"))
+                self.report("test", root=root, path=path, outcome=OUTCOMES.get(code, "failed"))

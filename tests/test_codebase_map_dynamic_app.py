@@ -192,6 +192,30 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
     assert [data for phase, data in events if phase in ("prepare", "start")] == [{}, {"root": "api"}]
 
 
+def test_a_status_line_of_the_modules_is_believed_only_with_each_word_in_its_bounds():
+    """The script's status lines are read word by word, no regular expression: a module of at most five ASCII
+    digits, a known step or tool, an exit code of at most three digits, a version of at most sixty plain characters."""
+    from daodan.core.dynamic import module_runtime
+
+    assert module_runtime.module_mark("DAODAN-MODULE 3 test 2 137") == (3, "test", 2, 137)
+    assert module_runtime.module_mark("DAODAN-MODULE 3 test 2") == (3, "test", 2, None)
+    assert module_runtime.module_mark("DAODAN-MODULE 0 build -") == (0, "build", None, None)
+    for line in ("DAODAN-MODULE 3 test 2 1370", "DAODAN-MODULE 123456 test 2", "DAODAN-MODULE 3 run 2",
+                 "DAODAN-MODULE 3 test x", "DAODAN-MODULE 3 test 2 ", " DAODAN-MODULE 3 test 2",
+                 "DAODAN-MODULE \uff13 test 2"):
+        assert module_runtime.module_mark(line) is None, line
+    assert module_runtime.version_mark("DAODAN-VERSION 1 node 22.1.0+x-y") == (1, "node", "22.1.0+x-y")
+    for line in ("DAODAN-VERSION 1 ruby 3", "DAODAN-VERSION 1 node a/b", "DAODAN-VERSION 1 node ",
+                 "DAODAN-VERSION 1 node " + "1" * 61):
+        assert module_runtime.version_mark(line) is None, line
+    log = "x\nDAODAN-ENVIRONMENT 0 failed\nDAODAN-ENVIRONMENT 7 failed \nDAODAN-ENVIRONMENT 2 failed\n"
+    assert module_runtime.failed_environments(log) == {0, 2}
+    assert module_runtime.versions("DAODAN-VERSION 1 node 22\nDAODAN-VERSION 2 node 20\n", 1) == {"node": "22"}
+    assert module_runtime.results("DAODAN-MODULE 1 test 0\nDAODAN-MODULE 1 test 0 1\nDAODAN-MODULE 2 test 1 0\n", 1,
+                                  [{"path": "a"}, {"path": "b"}]) == [
+        {"path": "a", "state": "failed", "exit": 1}, {"path": "b", "state": "not_run"}]
+
+
 def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):
     record = {"starts": [{**start("api", "start"), "runner": "mvn", "argv": ["mvn", "spring-boot:run"]}],
               "units": [{"root": "api", "kind": "maven-module"}],
