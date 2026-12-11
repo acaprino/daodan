@@ -52,8 +52,8 @@ The owner's direction: the model reads a subgraph of the module, detailed where 
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «Direzione: il sottografo del modulo»,
-  «La scatola v6» and «Tre livelli, prosa a richiesta»
+- [`benchmarks/box-context/module-text.md`](../../benchmarks/box-context/module-text.md) and
+  [`benchmarks/box-context/command-nodes.md`](../../benchmarks/box-context/command-nodes.md)
 - [`tests/test_module_commands.py`](../../tests/test_module_commands.py)
 
 ## Related

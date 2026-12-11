@@ -4,9 +4,12 @@
 
 [Used by Senior Review](../../plugins/senior-review/README.md) · [Context-retrieval literature](context-retrieval-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
 
-*Last substantive update: 2026-10-28. The operational recommendations below were
-revised; no new literature search or behavioral experiment was performed. Titles,
-authors and venues were checked against arXiv on 2026-12-09.*
+This note founds the way Daodan's review prompts are written and checked: the reviewer roles, their shared rules and
+the finding contracts in `daodan/review/` (`roles/`, `reviewer-common.md`, `contracts/`), composed into jobs by
+`daodan/core/composition.py` and driven by the skills of `plugins/senior-review/skills/`. The rule that a finding cites
+its file and line and is verified by a worker that did not see the discovery is decided in
+[Anchor review findings to file and line and verify them in isolation](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md).
+Titles, authors and venues of the cited papers were checked against arXiv.
 
 ## Abstract
 
@@ -31,11 +34,11 @@ universal reliability.
 - **Chain of Thought (CoT):** The benefits of CoT concentrate on mathematics, logic, and symbolic manipulation; for code review and routine textual tasks, concise and structured responses achieve equivalent performance at substantially lower latency and cost (*To CoT or not to CoT?*).
 - **Citation verification:** Claim correctness must bind to exact textual spans and verified sources (*ALCE*).
 
-## Why we conducted the research
+## Questions the note answers
 
-1. **Excessive verbosity and compliance degradation:** In multi-agent systems, instructions tend to accumulate redundant rules ("be accurate", "double-check", lengthy persona descriptions). Literature shows that every added constraint lowers accuracy across all other constraints. A strict discipline of conciseness and context economy was required.
-2. **False positives in self-evaluation:** Many agent and review pipelines implemented "reflection" or "agent debate" loops hoping models would autonomously detect errors. It was necessary to empirically verify when self-feedback works (only with tests, compilers, or external verifiers) and when it merely produces overconfidence and billing overhead.
-3. **Cost management and token economy:** Every token added to system instructions or conversational history is billed across every turn and tool invocation. Determining whether modular decomposition and concise completions preserve efficacy while slashing token usage by 30–50% was essential.
+1. **Verbosity and compliance degradation:** In multi-agent systems, instructions tend to accumulate redundant rules ("be accurate", "double-check", lengthy persona descriptions). Literature shows that every added constraint lowers accuracy across all other constraints. Does a strict discipline of conciseness and context economy pay?
+2. **False positives in self-evaluation:** Many agent and review pipelines implement "reflection" or "agent debate" loops hoping models will autonomously detect errors. When does self-feedback work (only with tests, compilers, or external verifiers) and when does it merely produce overconfidence and billing overhead?
+3. **Cost management and token economy:** Every token added to system instructions or conversational history is billed across every turn and tool invocation. Do modular decomposition and concise completions preserve efficacy while cutting token usage by 30–50%?
 
 ## Links to cited papers
 
@@ -83,6 +86,11 @@ universal reliability.
 4. **Mandatory verifiable citations:** Any finding or verdict emitted during audit or review phases must cite the exact file and line number; lack of citation invalidates the finding (*ALCE*).
 
 ### 3. Operational application: making the principles executable
+
+Of these five practices Daodan implements two parts, both in `daodan/core/composition.py`: each job records the
+SHA-256 of every role body it delivers (`source_bindings`, `body_sha256`), and `estimate_tokens` accounts the declared
+load of a prepared review without running it. An inventory of obligations with stable ids and a load graph of skills
+and references are not implemented.
 
 These five practices are operational recommendations, not universally validated
 results. Structured templates, numbered procedures and MUST/MUST NOT lists can
@@ -132,35 +140,5 @@ These were exploratory counts: rule markers are lexical matches, not verified
 independent constraints, and the token figure was an estimate rather than a
 tokenizer measurement or an observation of the actual runtime context.
 
-Internal model discussions critically reviewed these observations and the
-proposed method; they did not independently validate the measurements or the
-recommendations. This case motivates further evaluation, not a claim of
-general effectiveness. The abstract and operational guidance do not depend on
-these figures.
-
-## Changelog
-
-### 2026-12-09
-
-Bibliographic corrections after a check against arXiv: first authors of rows 3, 4, 16
-and 17, the full title and venue of row 4, the venue of row 6. The file was renamed
-from `prompt-engineering-and-brevity.md`. Findings unchanged.
-
-### 2026-10-28
-
-Added a standalone operational abstract in English, separated the illustrative
-case from the general guidance, and qualified the preservation and evaluation
-claims. Existing literature references and findings remain unchanged.
-
-- Superseded ~~fixed MUST/MUST NOT skeletons cannot contain procedures, output
-  contracts and stop conditions~~: structured formats can help, but are not
-  sufficient evidence of compliance.
-- Superseded ~~"no rule lost" is provable only against a complete, human-audited
-  register of obligations~~: preservation is auditable relative to the registered
-  inventory, with residual risk from omissions and contextual changes.
-- Superseded ~~mechanical equivalence proofs for paraphrase do not exist~~:
-  text checks and finite behavioral tests alone do not prove general semantic
-  equivalence.
-- Superseded ~~absolute thresholds derive from rendered baselines, not from
-  token conversion~~: baselines and volume measurements inform evaluation;
-  effective limits require evidence from the relevant tasks and models.
+These figures were not independently validated. The case motivates further evaluation, not a claim of
+general effectiveness. The abstract and operational guidance do not depend on these figures.

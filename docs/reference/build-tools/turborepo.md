@@ -93,5 +93,5 @@ A recorded test of runner `turbo` is the package's script: `npm run <script>`.
   [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py).
 - With the real tools, on Modal:
   [`tests/test_real_monorepo_build_tools.py`](../../../tests/test_real_monorepo_build_tools.py).
-- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/javascript-and-python.md)
   (`results/lotto2-turbo-tsc-bun.json`, `results/monorepo-turbo-verified.json`).

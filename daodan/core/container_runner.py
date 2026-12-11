@@ -138,7 +138,7 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     # the project's own `nuxt` is in the packages the setup restores (its `postinstall`, `nuxt prepare`, ran there too, on the
     # whole project): no install of its own, and a preparation, where an analysis' shared restore is taken; Daodan's script (beside
     # this module) calls `loadNuxt` of the project's `@nuxt/kit`, run as `daodan-nuxt` (`entry_points/nuxt.py`). measured: the peak
-    # memory of either command on the two fixtures is 0.4 GB at most (`benchmarks/nuxt-routes/README.md`); `memory` is Next.js's, not
+    # memory of either command on the two fixtures is 0.4 GB at most (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/nuxt-routes/README.md`); `memory` is Next.js's, not
     # measured on a project with many modules
     "nuxt": {"files": [NODE, (None, None, "nuxt_pages.mjs")],
              "setup": [UNPACK["node"], f"cp {IN}/nuxt_pages.mjs {T}/nuxt_pages.mjs"

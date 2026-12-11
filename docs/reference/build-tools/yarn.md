@@ -89,4 +89,4 @@ yarn run tauri dev --no-watch
 - `tests/test_codebase_map_local_deps.py`, `tests/test_codebase_map_preparation.py`,
   `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_container_runner.py`.
 - `tests/test_real_package_build_tools.py`.
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

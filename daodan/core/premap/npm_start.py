@@ -7,7 +7,7 @@ exploration launches (`dynamic/explore.cjs`); a `main` the snapshot does not hol
 whose `tauri` script is Tauri's own CLI (its templates' one) beside a `src-tauri` with a `Cargo.toml` and one of the
 configurations the CLI reads (`TAURI`), starts with the CLI's development command, on `webview` with its pilot; a folder
 that serves a page (`dev`, `start`) starts with that one, and the window is the other choice. The configuration is not read:
-the CLI does (`benchmarks/project-model/README.md`, «Tauri: la configurazione e la pagina»). Any `src-tauri` folder with
+the CLI does (`benchmarks/project-model/tauri-start.md`, «The configuration and the page»). Any `src-tauri` folder with
 `Cargo.toml` and a Tauri configuration that also declares official mobile signs (`TAURI_MOBILE`: `tauri.{android,ios}.conf.*`,
 `Tauri.{android,ios}.toml`, or `gen/{android,apple}`) emits `targets` `{root, surface, technology, declared_in}` so `dynamic.app`
 emits `ui_execution_deferred:<surface>` without stopping the desktop/web exploration. `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the

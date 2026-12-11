@@ -42,7 +42,7 @@ Adapters per framework would be the shape rules the golden rule forbids.
 
 ## Evidence
 
-- [`docs/research/flow-connection-points.md`](../research/flow-connection-points.md), «Quando un tipo entra nel prodotto»
+- [`docs/research/flow-connection-points.md`](../research/flow-connection-points.md), «When a type enters the product»
 - [`daodan/core/link_types.py`](../../daodan/core/link_types.py) module docstring and `join`
 - [`tests/test_codebase_map_link_types.py`](../../tests/test_codebase_map_link_types.py)
 

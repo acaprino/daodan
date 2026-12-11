@@ -100,5 +100,5 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 - [`tests/test_codebase_map_premap_tox.py`](../../../tests/test_codebase_map_premap_tox.py)
 - [`tests/test_codebase_map_premap_python_tests.py`](../../../tests/test_codebase_map_premap_python_tests.py)
 - [`tests/test_codebase_map_dynamic_python.py`](../../../tests/test_codebase_map_dynamic_python.py)
-- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md), with the result in
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md), with the result in
   [`results/tox-real.json`](../../../benchmarks/tool-coverage/results/tox-real.json).

@@ -11,7 +11,7 @@ Builds on the SQL adapter for DDL and adds PL/SQL-specific extraction:
 - Exception declarations      -> class_variables on the enclosing package
 
 Regex reader, by owner's decision (27 November 2026), a derogation from the
-tree-sitter rule of AGENTS.md. Evaluated and not suited (benchmarks/sql-grammar,
+tree-sitter rule of AGENTS.md. Evaluated and not suited (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/sql-grammar,
 README and results/): tree-sitter `sql` of the language pack has no `plsql`
 grammar and no node for package / package body / type body (ERROR in 140 of 140
 PL/SQL files and 320 of 346 SQL files; 13 of the 22 annotated objects against the

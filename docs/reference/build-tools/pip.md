@@ -90,5 +90,5 @@ is opened beside the registries only when one of the module's tests is verified.
 - [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py)
 - [`tests/test_codebase_map_local_deps.py`](../../../tests/test_codebase_map_local_deps.py)
 - [`tests/test_real_package_build_tools.py`](../../../tests/test_real_package_build_tools.py)
-- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md), with the graph in
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md), with the graph in
   [`results/pip-graph.json`](../../../benchmarks/tool-coverage/results/pip-graph.json).

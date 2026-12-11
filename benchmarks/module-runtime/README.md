@@ -1,133 +1,205 @@
-# Avvio dinamico su tutto il catalogo
+# Dynamic start over the whole catalogue
 
-Ogni riga corrisponde a un `examples/*/source.json` e al suo commit. La prova clona il progetto in una VM Modal, ricava i piani con la pre-mappa di Daodan e usa Kiri per le verifiche di funzionamento e di avvio. Il progetto può dichiarare più moduli. Per ciascun modulo viene usata la preselezione di Daodan, con le build, le dipendenze e i servizi associati. Gli osservatori eseguono le suite che scoprono per i moduli privi di avvio o rimasti senza verifica in quella corsa.
+## Question
 
-Il campo `declared_toolchains` conserva i requisiti di versione con i file da cui provengono. La riga conserva le dichiarazioni rilevate, gli avvii tentati, gli esiti delle suite, le versioni effettive e le lacune. Un progetto che non dichiara un’app è comunque misurato. Un checkout fallito, un limite di tempo o un requisito indisponibile producono un esito con la fase e la causa.
+Does Daodan build, test and start the modules of every project of `examples/`, and what stops the ones it does not?
+On that run the folder also measures the parameters of the containers the modules run in:
 
-Con `approve_network=true`, quando Kiri apre una richiesta per un host pubblico, il benchmark risponde «consenti una volta». Il permesso scade al termine dell’analisi di quel progetto. Una nuova analisi richiede nuovamente il permesso se usa lo stesso host. Il proxy verifica che la destinazione sia pubblica. Il campo `network_decisions` e il report `kiri-host.csv` riportano le decisioni con fase, strumento, host e porta. Con `approve_network=false` si applica la normale gestione delle richieste di Daodan.
-
-Con `memory_gb` ogni container che costruisce, prova e avvia un progetto riceve quei GB, come quando una persona li imposta prima dell’avvio (`commands.set_memory_gb`); vuoto, Daodan dimensiona ogni container dalla memoria libera della VM (`runner.automatic`). La VM di un progetto ha 16 GB: un valore che supera la memoria libera produce la lacuna del container, con la causa. Il file della corsa riporta il valore in `memory_gb`.
-
-## Le CPU dei moduli
-
-Parametro: le CPU su cui girano build, test e avvii dei moduli. Prima: tutte quelle che la macchina mostra (nella VM della misura circa venti, da «using 19 workers» di una build Next.js). Da provare: le quattro di un runner di CI (`javascript.CPUS`, il pin di `runner.build_scripts`), come già i test sotto il registratore.
-
-Regola, scritta prima della misura: sugli otto progetti che a 4 GB avevano un passo chiuso dal kernel o `rustc` chiuso (chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce), con gli stessi 4 GB, il pin resta se almeno quattro non hanno più un passo chiuso per memoria e nessuno perde un modulo pronto o un test passato rispetto alla misura senza pin (corsa `48639616617` a 12 GB esclusa: lì cambia la memoria). Altrimenti si toglie.
-
-Risultato (corsa `48657302907`, `7cfe1b5c`, 4 GB, pin a quattro CPU; il confronto è con la misura a 4 GB senza pin del catalogo a `117b77a`): cinque degli otto non hanno più un passo chiuso per memoria (heroui, koel, paperless-ngx, halloy, lapce) e nessuno perde un modulo pronto o un test passato; il pin resta. paperless-ngx passa due test, che senza pin non passava nemmeno a 12 GB (corsa `48639616617`). Restano chiuse per memoria, ora dette come `memory_limit_reached`, tre build di un solo processo: `apps/www` di chakra-ui e la radice di umami (build Next.js), `krokiet` di czkawka (`rustc`).
-
-## La memoria dei moduli dalla macchina
-
-Parametro: memoria e CPU del container dei moduli quando la persona non ne imposta. Prima: 4 GB fissi, con quattro CPU. Da provare: la forma che i test sotto il registratore già prendono dalla memoria libera (`javascript.shape`, `runner.automatic`): quattro CPU e 16 GB, o meno CPU a 2,5 GB l'una.
-
-Regola, scritta prima della misura: sugli stessi otto progetti, senza `memory_gb`, la forma automatica resta se almeno due delle tre build ancora chiuse per memoria a 4 GB (`apps/www` di chakra-ui, la radice di umami, `krokiet` di czkawka) non lo sono più e nessun progetto perde un modulo pronto o un test passato rispetto alla corsa `48657302907`. Altrimenti tornano i 4 GB.
-
-Risultato (corsa `48664368662`, `b1a7cc44`, senza `memory_gb`: nella VM da 16 GB la forma è di quattro CPU e 10 GB): due delle tre build non sono più chiuse per memoria (la radice di umami, `krokiet` di czkawka) e nessun progetto perde un modulo pronto o un test passato (umami ne passa uno in più); la forma automatica resta. Resta chiusa a 10 GB la build di `apps/www` di chakra-ui, che a 12 GB senza pin passava, e con lei due avvii dello stesso progetto (`packages/charts`, `packages/cli`).
-
-La causa della build, letta dal suo log della stessa corsa: «Generating static pages using 19 workers», con il pin a quattro CPU attivo. I moduli girano uno alla volta e il driver chiude ogni app prima della successiva (`app.cjs`, `stopApp`): non sono processi rimasti accesi. Next.js 16.4.6, quello del progetto, conta le CPU con `os.cpus()`, che legge quelle della macchina e non l'affinità (`dist/server/config-shared.js` del pacchetto pubblicato); dalla 16.5.0 usa `os.availableParallelism()`, che la rispetta. Un container non nasconde a `os.cpus()` le CPU della macchina, e Node non ha un parametro che lo faccia. Lo script scrive le CPU date al passo e quelle della macchina (`DAODAN-CPUS`, da `nproc` e `nproc --all`) e `memory_limit_reached` le dice entrambe quando la macchina ne mostra di più. La causa dei due avvii non è nota: i loro log finiscono a «Watching source files...».
-
-## Che cosa vede ogni strumento
-
-Misurato nel Kiri reale (corsa `48741325750`, `6f5b48bb`), in un passo con il pin a quattro CPU su una macchina che ne mostra venti:
-
-| Chi conta | Vede |
+| Name | Question |
 | --- | --- |
-| `nproc` | 4 |
-| Python, `os.sched_getaffinity` | 4 |
-| Node, `os.availableParallelism()` | 4 |
-| `nproc --all` | 20 |
-| Python, `os.cpu_count()` | 20 |
-| Node, `os.cpus().length` | 20 |
+| Catalogue | For each project at its pinned commit: which modules are ready, which tests pass, with which tool versions, and which gaps remain? |
+| CPUs of the modules | Do builds, tests and starts keep their memory when they run on the four CPUs of a CI runner instead of every CPU the machine shows? |
+| Memory from the machine | Without a setting of the person, does a container sized from the free memory of the machine do better than a fixed 4 GB? |
+| What each tool sees | Inside a step pinned to four CPUs, which counters see the CPUs given and which those of the machine? |
+| Next.js version rule | Does Next.js before 16.5.0 start as many build workers as the CPUs given when `CIRCLE_NODE_TOTAL` is set? |
+| Python desktop apps | Do the system packages and the window probe make real Python desktop apps of three toolkits ready? |
+| System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
+| Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
 
-Non misurati nel container: JVM, .NET, Go e Rust, che per la loro documentazione contano l'affinità. Chi tocca il loro esperto li misura qui (AGENTS.md «Regole per versione degli esperti»).
+## Component
 
-## La regola per versione di Next.js
+- The dynamic step on a project's own commands: `daodan/core/dynamic/app.py` (`plan`, `observe`), the test observers
+  of `daodan/core/dynamic/` and `runner.stage_tests`, on the record of the pre-map (`daodan/core/premap/`), in
+  Daodan's container engine.
+- Container shape: `container.CPUS`, `container.shape` (`daodan/core/container.py`), `runner.automatic`,
+  `runner.shape` and `runner.memory_gap` (`daodan/core/dynamic/runner.py`), `commands.set_memory_gb`
+  (`daodan/core/commands.py`). Decision:
+  [Size project containers like a CI runner, from free memory](../../docs/adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md).
+- Version rules: `VERSION_RULES` in `daodan/core/preparation/node.py`, with its row in
+  [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
+- Desktop starts: `DESKTOP` in `daodan/core/preparation/display.py`, `daodan/core/dynamic/window_probe.py`,
+  `daodan/core/preparation/libraries.py` with the table `daodan/data/system-libraries.tsv`.
+- Model discovery: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `SYSTEM`, `VERSION`).
 
-Parametro: i processi della build di Next.js prima della 16.5.0, che li conta con `os.cpus()`. Prima: quelli della macchina meno uno (19 nella VM della misura). Da provare: la regola per versione dell'esperto Node (`VERSION_RULES` in `daodan/core/preparation/node.py`, AGENTS.md «Regole per versione degli esperti»), che per un modulo con `next` in quell'intervallo imposta `CIRCLE_NODE_TOTAL` alle CPU date al passo più una: la variabile che `dist/server/config-shared.js` legge prima di `os.cpus()`, togliendone una.
+## Method
 
-Regola, scritta prima della misura: su chakra-ui, senza `memory_gb`, la riga resta se il log della build di `apps/www` dice tanti processi quante le CPU date al passo (`DAODAN-CPUS`) e la build non è più chiusa per memoria, senza che il progetto perda un modulo pronto o un test passato rispetto alla corsa `48664368662`. Altrimenti si toglie, con la sua riga del registro.
+Corpus: every `examples/*/source.json`, at its commit. `modal_corpus.py` gives each project a Modal VM (4 CPUs,
+16 GB), clones it, takes the plans from Daodan's pre-map and uses Kiri to verify and start the modules. A project can
+declare several modules: each uses Daodan's preselected start, with its builds, dependencies and services. The
+observers then run the suites they find for the modules without a start, or left without a verification in that run.
+A project that declares no app is measured all the same; a failed checkout, a time limit or a missing requirement
+gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 
-Risultato (corsa `48741901576`, `809b0672`, senza `memory_gb`): la build di `apps/www` dice «Generating static pages using 4 workers», finisce le 281 pagine e l'app è pronta; nessun passo del progetto è più chiuso per memoria, nemmeno i due avvii di `packages/charts` e `packages/cli`, che ora hanno la loro lacuna vera (`port_not_declared`: sono build in ascolto, senza porta). I moduli pronti passano da nove a dieci e i due test passati restano; la corsa dura 968 secondi invece di 1257. La riga resta.
+### Parameters
 
-## Le app desktop Python
+| Parameter | Workflow input | Effect |
+| --- | --- | --- |
+| Projects | `only` | Comma-separated cases; empty for the whole catalogue. |
+| Revision | `corpus_revision` | A full commit SHA in the history of the dispatched revision; empty for the dispatched one. |
+| Network | `approve_network` | `true`: when Kiri opens a request for a public host the benchmark answers «allow once», for the analysis of that project only, and records it in `network_decisions`; Kiri's proxy checks again that the destination is public. `false`: Daodan's normal handling of requests. |
+| Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
+| Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
+| Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
 
-Parametro: i pacchetti di sistema di un'app desktop Python (`DESKTOP["python"]` in `daodan/core/preparation/display.py`) e la prova di «pronta» (`daodan/core/dynamic/window_probe.py`: la prima finestra visibile). Prima: provati solo sugli script di un file dei test, con l'interprete di sistema. Da provare: tre progetti veri del corpus, uno per toolkit, con l'avvio che i riferimenti danno (`examples/*/commands.json`) e la scoperta con il modello: `fluent-m3u8` (PySide6, `python Fluent-M3U8.py`), `pyfa` (wxPython, `uv run python pyfa.py`), `ctk-theme-builder` (CustomTkinter, `ctk-theme-builder`).
+`plan.py` sizes the matrix. Without discovery: groups of 30 projects, at most 8 jobs, 3 projects at a time in a job;
+with `wide`, groups of 6 and at most 256 jobs. With discovery: at most 4 jobs, in groups of 6, or of 30 with `wide`;
+each job sends the model one request at a time.
 
-Regola, scritta prima della misura. Ogni progetto ha un esito fra tre: pronta con la sua finestra; libreria di sistema mancante, con il nome nel log; altra causa, del progetto (un dato che manca, la rete, un errore suo) o di Daodan.
+### Discovery with the model
 
-- Una libreria che manca a due progetti entra nella tabella della famiglia; a uno solo resta una lacuna con la causa.
-- La conferma della finestra (una seconda lettura dopo un secondo, senza le finestre che il gestore non governa) entra solo se due progetti risultano pronti con una finestra che non è la loro: uno splash o un dialogo d'errore, dal titolo e dal log.
-- La lista resta com'è se nessun progetto la contraddice.
+With `discovery=true` the VM prepares the input of the `commands` task from the pre-map and the module graph
+(`commands.given`). A separate Modal function (`infer_commands` in `tests/modal_live_llm.py`) reads the same commit
+with Secretlint and Mukade on the benchmark profile of the internal gateway; the project VM never receives the model
+secret. The comparison with `commands.json` comes after the answer.
 
-Risultato (corse `48807078262` a `834a60a8` e `48810429330` a `90861107`, con la scoperta):
+- The runner keeps the starts already selected. In a folder without a start it selects the first proposal whose
+  folder and arguments are identical to a start of the catalogue. In a folder whose declared start has no surface it
+  selects the proposal with the same words that gives the surface the catalogue states.
+- The reader has 30 minutes for a project, 300 seconds per request, and two more minutes to return; the runner waits
+  32 minutes and 30 seconds.
+- A read-only request is tried twice at most. After a second failure the provider counts as unreachable and no
+  further call is sent (`gateway.unreachable` in the JSON, `gateway_irraggiungibile` in the CSV).
+- The log lines `KIRI_PHASE` name the phase: `discovery`, `waiting_for_model`, `inference`, `resume`, or `native`.
 
-| Progetto | Esito | Causa |
-|---|---|---|
-| `ctk-theme-builder` | pronta, finestra «CTk Theme Builder»; `pytest` passa | Il modello conferma lo script dichiarato su `desktop`. Sulla superficie `web` (corsa `48808952550`) `python3-tk` non c'è e i test finiscono con `No module named 'tkinter'`: l'ambiente di Poetry usa l'interprete di sistema. |
-| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello dà l'avvio e il controllo delle citazioni lo scarta: in `has` c'è un'etichetta (`starts[0] (desktop)`, `line`), non il testo della riga (`delegated_tasks/commands.py`, «does not hold»). |
-| `pyfa` | altra causa, del progetto | `uv` sceglie Python 3.14, per cui wxPython 4.3.1 non ha un pacchetto pronto: la sua build dal sorgente fallisce (`restore_failed`). |
+### Output
 
-Per la regola: `libdbus-1` manca a un solo progetto e resta una lacuna con la causa (la dice `app_not_started`), finché un secondo progetto Qt non la mostra. Una sola app è pronta, con la sua finestra: la conferma della finestra non entra. La lista resta: `python3-tk` è confermato da `ctk-theme-builder`; le librerie di Qt non sono state raggiunte, perché `fluent-m3u8` si ferma prima.
+Each job writes `kiri-corpus-<shard>.json` (artifact `kiri-corpus-<shard>`) and prints a line `KIRI_CASE` for each
+project as it ends. `summarize.py` checks that the shards used one Daodan commit, one discovery mode, one network
+policy and one memory, and that each project appears once at the commit of its source; it writes the artifact
+`kiri-corpus-report`:
 
-## Le librerie di sistema
+- `kiri-corpus.csv`, one row per project: outcome (`esito`), modules, starts found and attempted (`avvii_tentati`:
+  the modules whose command Kiri took on), ready modules (`pronti`), test commands and passed tests, toolchain
+  versions, gaps and cause, seconds, and the columns of the discovery (`stato_llm`, `chiamate_llm`, `risposte_llm`,
+  `retry_llm`, `comandi_llm`, `citazioni_scartate`, `gateway_irraggiungibile`);
+- `kiri-host.csv`: the network decisions by phase, tool, host and port;
+- `kiri-summary.json`: the counts by outcome, the pre-map gaps where an expected start is missing, the gaps where a
+  module was started and none is ready, and the projects still missing.
 
-Parametro: le librerie di sistema di un avvio desktop. Prima: una lista per famiglia scritta a mano (`DESKTOP["python"]`, con le librerie del plugin `xcb` di Qt), senza alcun controllo dopo i restore. A `fluent-m3u8` mancava `libdbus-1.so.3`, che `libQt6DBus` chiede e la lista non aveva (corsa `48807078262`). Da provare: la scansione di `daodan/core/preparation/libraries.py`. Dopo i restore, `ldd` dice che cosa chiedono gli oggetti condivisi del progetto e degli ambienti Python e il loader non trova. La tabella `daodan/data/system-libraries.tsv` ne dà i pacchetti, e `apt-get` li installa. La tabella viene dagli indici `Contents` dell'archivio Ubuntu (`noble`, `-updates`, `-security`) e dal loader dell'immagine di Daodan; `.github/workflows/libraries.yml` la ricostruisce ogni settimana. `DESKTOP["python"]` tiene solo Tk e il nome `python`, che nessun oggetto dell'ambiente chiede.
+A start counts when its module has the state `ready`. The catalogue result is complete when the artifacts hold one
+row per project.
 
-Regola, scritta prima della misura, sui quattro progetti desktop Python del catalogo (`fluent-m3u8`, `normcap`, `pyfa`, `ctk-theme-builder`), con la scoperta:
+### Rerun
 
-- La scansione resta se si verificano tre condizioni: nessun progetto si ferma più su una libreria che la tabella conosce; `ctk-theme-builder` resta pronta con la sua finestra; la preparazione di nessun progetto dura più di tre minuti oltre quella delle corse `48807078262` e `48810429330`.
-- Una libreria che manca e che la tabella non conosce, o per cui ne conosce più di un pacchetto, resta una lacuna con la causa (la riga `DAODAN-LIBRARIES` del log), finché due progetti non la mostrano. Fra queste ci sono le librerie che arrivano nel percorso del loader solo con `update-alternatives` (`libblas.so.3`), che nessun indice elenca.
-- Se la scansione non resta, si toglie e torna la lista, con la regola della sezione precedente.
+The workflow **Modal** (`.github/workflows/modal.yml`) runs only by hand:
 
-La scoperta scarta l'avvio di `fluent-m3u8` in due corse su tre (sezione precedente): conta la corsa in cui l'avvio parte.
+```sh
+gh workflow run modal.yml -f run=corpus
+gh workflow run modal.yml -f run=corpus -f only=solid-hackernews,spring-petclinic -f memory_gb=4
+gh workflow run modal.yml -f run=corpus -f discovery=true -f wide=true
+gh workflow run modal.yml -f run=report -f corpus_run=<run id>
+```
 
-Risultato: da misurare.
+`run=report` summarises a corpus run that is still going: the projects not yet uploaded are marked `in_attesa`.
+With `supplement_run` it adds the projects of a second run at the same commit and network policy; for a project in
+both, the first run's result is used.
 
-## La citazione dei comandi del modello
-
-Parametro: come `SYSTEM` di `daodan/core/delegated_tasks/commands.py` dice il campo `has`, il pezzo della riga citata che il controllo cerca in quella riga. Prima, versione 5 del task («has the text of that line that holds it»). Nella corsa completa a `117b77a4` il controllo scarta 307 comandi in 91 progetti. Fra questi:
-
-- 255 hanno in `has` altro che un pezzo della riga: un'etichetta o un testo che la riga non ha (99), una spiegazione (60), niente (52), il percorso (34), il comando su una riga che non lo scrive (10);
-- 43 non hanno parole.
-
-I comandi scartati sono 213 test, per lo più comandi dello strumento (`cargo test` citando `Cargo.toml`), e 94 avvii. Il controllo resta com'è. Da provare: la versione 6, che dice `has` un pezzo della riga copiato carattere per carattere (per un comando dello strumento la riga del manifesto, come `[package]`), il motivo in `why` su ogni comando, e una lacuna al posto di un comando senza parole.
-
-Regola, scritta prima della misura. Il campione sono i quattordici progetti con più scarti nelle quattro parti della corsa che il gateway ha servito senza interruzioni: lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode, clash-verge-rev, czkawka, actual, auth0-go, paperless-ngx, quarkus-super-heroes, jasontaylor-cleanarchitecture. Si confrontano due colonne del CSV, `citazioni_scartate` e `comandi_llm`, contro la corsa completa. La versione 6 resta se:
-
-- gli scarti `does not hold` del campione scendono almeno alla metà (da 89);
-- i comandi tenuti non scendono di più del 5% (da 113).
-
-I progetti in cui il gateway non risponde si tolgono da entrambe le parti del confronto. Altrimenti si torna alla versione 5.
-
-## Esecuzione
-
-Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
-
-Per scaricare il CSV durante il benchmark, avvia lo stesso workflow con `run=report` e `corpus_run` uguale all’ID della corsa. L’artefatto riporta i risultati dei gruppi già caricati e contrassegna gli altri progetti con `in_attesa`. Con `supplement_run` include anche i progetti misurati da una seconda corsa sullo stesso commit con la stessa politica di rete. Per i progetti misurati da entrambe, usa il risultato della prima corsa e li elenca nel JSON.
-
-Per ripetere una parte direttamente su Modal.
+One part directly on Modal (`KIRI_CORPUS_LLM=1` for the discovery, `KIRI_AUTO_APPROVE=0` to turn the automatic
+answers off, `KIRI_MEMORY_GB` for the memory):
 
 ```sh
 modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --shard 0 --shards 8
 modal run benchmarks/module-runtime/modal_corpus.py --out smoke.json --only solid-hackernews,spring-petclinic
 ```
 
-Il risultato del catalogo è completo quando gli artefatti contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
+## Decision rule
 
-Nel CSV `avvii_tentati` conta i moduli per cui Kiri ha preso in carico il comando. Un test fallito può fermare il modulo prima che il processo parta. Il riepilogo JSON conta per progetto sia le lacune della pre-mappa quando manca un avvio atteso, sia quelle di esecuzione quando Kiri ha preso in carico almeno un modulo e nessuno è pronto. Uno stesso progetto può presentare più lacune.
+The eight projects of the container rules are those that at 4 GB had a step killed by the kernel or a `rustc`
+killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 
-## Verifica con il modello
+- **CPUs of the modules.** On the eight projects, at 4 GB, the pin to four CPUs stays if at least four no longer
+  have a step killed for memory and none loses a ready module or a passed test against the measure at 4 GB without
+  the pin. Otherwise it is removed.
+- **Memory from the machine.** On the same eight, without `memory_gb`, the automatic shape stays if at least two of
+  the three builds still killed for memory at 4 GB (`apps/www` of chakra-ui, the root of umami, `krokiet` of
+  czkawka) are no longer killed and no project loses a ready module or a passed test against the run of the pin.
+  Otherwise the fixed 4 GB return.
+- **Next.js version rule.** On chakra-ui, without `memory_gb`, the row stays if the build log of `apps/www` names as
+  many workers as the CPUs given to the step (`DAODAN-CPUS`) and the build is no longer killed for memory, without
+  the project losing a ready module or a passed test against the run of the automatic shape. Otherwise it is
+  removed, with its row of the register.
+- **Python desktop apps.** Three projects, one per toolkit, with the start their references give and the discovery
+  on: `fluent-m3u8` (PySide6), `pyfa` (wxPython), `ctk-theme-builder` (CustomTkinter). Each has one of three
+  outcomes: ready with its window; a system library missing, named in the log; another cause.
+  - A library missing in two projects enters the family's table; in one it stays a gap with its cause.
+  - The confirmation of the window (a second reading after one second) enters only if two projects are ready with a
+    window that is not theirs.
+  - The list stays as it is if no project contradicts it.
+- **System libraries.** On the four Python desktop projects of the catalogue (`fluent-m3u8`, `normcap`, `pyfa`,
+  `ctk-theme-builder`), with the discovery on, the scan stays if no project stops on a library the table knows,
+  `ctk-theme-builder` stays ready with its window, and no project's preparation takes more than three minutes over
+  that of the runs of «Python desktop apps». A missing library the table does not know, or knows in more than one
+  package, stays a gap with its cause (the line `DAODAN-LIBRARIES` of the log) until two projects show it. If the
+  scan does not stay, the hand-written list returns.
+- **Command citations.** Sample: the fourteen projects with most discards in the four parts of the full run the
+  gateway served without interruption (lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode,
+  clash-verge-rev, czkawka, actual, auth0-go, paperless-ngx, quarkus-super-heroes, jasontaylor-cleanarchitecture).
+  Version 6 stays if the `does not hold` discards of the sample (`citazioni_scartate`) fall at least by half, from
+  89, and the commands kept (`comandi_llm`) fall by no more than 5%, from 113. Projects where the gateway does not
+  answer leave both sides of the comparison. Otherwise version 5 returns.
 
-Con `discovery=true` Kiri prepara l’ingresso del box di produzione `commands` dalla pre-mappa e dal grafo dei moduli. Un processo Modal separato legge lo stesso commit con Secretlint e Mukade sul profilo di benchmark. Il modello riceve solo le fonti della sua analisi. Il confronto con `commands.json` avviene dopo la risposta.
+## Result
 
-Il runner mantiene gli avvii già selezionati. In una directory senza avvio seleziona la prima proposta con directory e argomenti identici a una dichiarazione del catalogo. In una directory con un avvio dichiarato senza superficie seleziona al suo posto la proposta con le stesse parole che gli dà la superficie scritta nel catalogo: come la persona che sceglie l’alternativa nell’App. Il CSV riporta gli avvii nativi, lo stato del modello, le sue proposte e quante sono state selezionate. Il JSON conserva anche le citazioni, i test proposti e i motivi degli scarti.
+The measures are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in this
+folder. Each figure below carries its run and the Daodan commit.
 
-Nel log, le righe `KIRI_PHASE` distinguono la scoperta, l’attesa del lettore del gruppo (`waiting_for_model`), l’inferenza e le verifiche. Il lettore dispone di 30 minuti per la scoperta assistita, con un timeout di 300 secondi per richiesta. Alla scadenza interrompe l’eventuale chiamata, controlla le citazioni delle risposte raccolte e segnala `inference_budget_exhausted` se ha interrotto la lettura. Modal riserva due minuti per restituire il risultato. Il runner lo attende fino a 32 minuti e 30 secondi dall’invio. Anche la scoperta nella VM e le verifiche successive hanno ciascuna un limite di 30 minuti.
+- **Catalogue.** Full run with discovery at `117b77a4`: the gateway did not answer in 77 projects, and the citation
+  check discarded 307 model commands in 91 projects (213 tests, 94 starts); 255 of them have in `has` something
+  other than a piece of the cited line, 43 have no words.
+- **CPUs of the modules.** Run `48657302907` at `7cfe1b5c`, 4 GB, pin to four CPUs, against the measure at 4 GB
+  without the pin at `117b77a4`: five of the eight no longer have a step killed for memory (heroui, koel,
+  paperless-ngx, halloy, lapce) and none loses a ready module or a passed test. **The pin stays.** Three
+  single-process builds stay killed (`memory_limit_reached`): `apps/www` of chakra-ui and the root of umami (Next.js
+  builds), `krokiet` of czkawka (`rustc`).
+- **Memory from the machine.** Run `48664368662` at `b1a7cc44`, without `memory_gb` (in the 16 GB VM the shape is
+  four CPUs and 10 GB): two of the three builds are no longer killed (the root of umami, `krokiet` of czkawka) and
+  no project loses a ready module or a passed test. **The automatic shape stays.** The build of `apps/www` of
+  chakra-ui stays killed at 10 GB: its log says «Generating static pages using 19 workers» with the pin to four CPUs
+  on.
+- **What each tool sees.** Run `48741325750` at `6f5b48bb`, in the real Kiri, in a step pinned to four CPUs on a
+  machine that shows twenty:
 
-Il report conserva lo stato della box e indica in `completezza_llm` le risposte parziali anche quando la box ha proseguito. `errori_llm` riporta i timeout del client o del lavoro Modal. Il JSON conserva il profilo e i tempi delle chiamate. Nel CSV, `chiamate_llm` conta le richieste logiche di scoperta e `risposte_llm` quelle per cui Daodan ha ottenuto una risposta JSON utilizzabile dopo il controllo dello schema. La verifica delle citazioni e la selezione degli avvii avvengono successivamente.
+  | Counter | Sees |
+  | --- | --- |
+  | `nproc` | 4 |
+  | Python, `os.sched_getaffinity` | 4 |
+  | Node, `os.availableParallelism()` | 4 |
+  | `nproc --all` | 20 |
+  | Python, `os.cpu_count()` | 20 |
+  | Node, `os.cpus().length` | 20 |
 
-La scoperta dei comandi può ripetere una richiesta di sola lettura dopo un timeout, un errore di trasporto o una risposta HTTP 408, 409, 429 o 5xx. Attende 2–5 secondi e fa al massimo due tentativi complessivi, anche se la causa cambia. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry. Se anche il secondo tentativo fallisce per una di quelle cause, il gateway è giù: la scoperta non manda altre chiamate. Il log registra l’evento `unreachable`, il JSON la causa in `gateway.unreachable`, il CSV in `gateway_irraggiungibile`. Il riepilogo conta questi progetti in `progetti_gateway_irraggiungibile`, separati dagli errori del modello. Nella corsa completa a `117b77a4` il gateway non ha risposto in 77 progetti, tutti nelle quattro parti più tarde. Sui suoi dati, fermarsi dopo la prima chiamata fallita due volte avrebbe tolto 11.811 secondi di chiamate in 42 progetti, senza perdere una risposta.
+- **Next.js version rule.** Run `48741901576` at `809b0672`, without `memory_gb`: the build of `apps/www` says
+  «Generating static pages using 4 workers», finishes its 281 pages and the app is ready; no step of the project is
+  killed for memory. The ready modules go from nine to ten, the two passed tests stay, and the run takes 968 seconds
+  instead of 1257. **The row stays.**
+- **Python desktop apps.** Runs `48807078262` at `834a60a8` and `48810429330` at `90861107`, with the discovery:
 
-Il CSV riporta anche, per progetto, i comandi del modello tenuti (`comandi_llm`) e quelli scartati perché la riga citata non contiene `has` (`citazioni_scartate`).
+  | Project | Outcome | Cause |
+  | --- | --- | --- |
+  | `ctk-theme-builder` | ready, window «CTk Theme Builder»; `pytest` passes | |
+  | `fluent-m3u8` | system library missing | `ImportError: libdbus-1.so.3` on the import of `PySide6.QtGui` (run `48807078262`); in the other runs the citation check discards the start the model gives |
+  | `pyfa` | another cause, of the project | `uv` chooses Python 3.14, for which wxPython 4.3.1 has no ready package: its build from source fails (`restore_failed`) |
 
-Nel riepilogo JSON, `progetti_con_chiamate_misurate` indica quanti progetti contribuiscono ai totali `chiamate_llm` e `risposte_llm`. In `progetti_per_errore_llm` ogni causa conta una volta per progetto. Uno stesso progetto può aver incontrato più cause.
+  `libdbus-1` is missing in one project and stays a gap with its cause. One app is ready, with its own window: the
+  confirmation of the window does not enter. **The list stays.**
+- **System libraries.** Not measured.
+- **Command citations.** Not measured: no result of the sample is recorded. `commands.VERSION` is 6.
+
+## Limits
+
+- No results file of these runs is in the repository: the figures rest on the run ids above.
+- «What each tool sees» does not cover the JVM, .NET, Go and Rust, which by their documentation count the affinity.
+- A container does not hide the machine's CPUs from `os.cpus()`, and Node has no parameter for it: a tool that counts
+  the machine's CPUs needs a version rule of its own or stays a row of the register.
+- In «Python desktop apps» the Qt libraries were not reached, because `fluent-m3u8` stops before them.
+- The discovery depends on the gateway: a project where it does not answer has no model result.

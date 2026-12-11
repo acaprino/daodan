@@ -89,4 +89,4 @@ zig build <step>             # execution, offline
 
 - [`tests/test_zig_build_steps.py`](../../../tests/test_zig_build_steps.py)
 
-Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/zig-build-steps.md).

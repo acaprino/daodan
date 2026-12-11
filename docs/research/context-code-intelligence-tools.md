@@ -1,87 +1,173 @@
-# Daodan e sette alternative per capire e revisionare il codice
+# Daodan and seven alternatives for understanding and reviewing code
 
-**Confronto aggiornato al 10 dicembre 2026.** Fra i sette strumenti, **Gortex è il concorrente più diretto di Daodan** per chi vuole passare dalla mappa del codice alla revisione di una modifica. Gortex segue l’impatto tra servizi e aiuta a gestire le pull request (PR). Daodan documenta come si arriva a un rilievo, quali prove lo sostengono e quali parti restano da verificare. Per chi vuole soprattutto trovare codice, ricordare decisioni o spiegare un’app a un collega, il confronto cambia.
+This note founds no algorithm of Daodan: it is a comparison of documented features, used to position Codebase Map and
+senior-review. One decision cites it: the explorer of the map takes its exploration ideas from Floorplan and none of
+its code ([Build the codebase explorer as an original read-only viewer](../adr/2026-11-07-codebase-explorer.md)). It
+would inform any choice about cross-repository contracts, hybrid search as a default, or decision memory, none of
+which is in the product.
 
-## Confronto a colpo d’occhio
+Among the seven tools, **Gortex is Daodan's most direct competitor** for those who want to go from the map of the
+code to the review of a change. Gortex follows the impact across services and helps to manage pull requests (PRs).
+Daodan documents how a finding is reached, which evidence supports it and which parts remain to be verified. For
+those who mainly want to find code, remember decisions or explain an app to a colleague, the comparison changes.
 
-| Progetto | Quando sceglierlo | Cosa si ottiene |
+## Comparison at a glance
+
+| Project | When to choose it | What you get |
 | --- | --- | --- |
-| [Daodan](#daodan) | Verificare un possibile difetto in un progetto | Mappa con riferimenti alle righe, tracce opzionali di esecuzione e rapporto di revisione con stato dei rilievi |
-| [Sourcegraph](#sourcegraph) | Trovare e aggiornare gli usi di una libreria in tutta l’organizzazione | Ricerca tra repository e branch, navigazione tra simboli e PR coordinate |
-| [Trail-code](#trail-code) | Evitare che un agente perda le decisioni prese dal team | Mappa delle chiamate e note versionate che l’agente può richiamare e confrontare con il diff |
-| [SocratiCode](#socraticode) | Cercare un comportamento senza conoscere il nome della funzione | Ricerca per significato e parole esatte, estesa a progetti collegati, schemi e specifiche |
-| [Graphify](#graphify) | Ricostruire il legame tra una scelta progettuale, i documenti e il codice | Grafo interrogabile che riunisce sorgenti, documenti e media |
-| [Floorplan](#floorplan) | Spiegare cosa succede dietro una schermata o discutere un’app da costruire | Mappa visuale navigabile, percorsi guidati e progetto preliminare da una specifica |
-| [Gortex](#gortex) | Valutare gli effetti di una modifica sui servizi che dipendono da un’API | Contratti tra repository, anteprima della modifica e review con commenti sulle righe |
-| [Sourcebot](#sourcebot) | Dare a persone e agenti un unico punto di accesso ai repository aziendali | Ricerca self-hosted, navigazione e risposte condivisibili con citazioni |
+| [Daodan](#daodan) | To verify a possible defect in a project | A map with references to the lines, optional execution traces and a review report with the state of the findings |
+| [Sourcegraph](#sourcegraph) | To find and update the uses of a library across the whole organization | Search across repositories and branches, navigation between symbols and coordinated PRs |
+| [Trail-code](#trail-code) | To keep an agent from losing the decisions the team took | A call map and versioned notes the agent can recall and compare with the diff |
+| [SocratiCode](#socraticode) | To search for a behaviour without knowing the name of the function | Search by meaning and by exact words, extended to linked projects, schemas and specifications |
+| [Graphify](#graphify) | To reconstruct the link between a design choice, the documents and the code | A queryable graph that brings together sources, documents and media |
+| [Floorplan](#floorplan) | To explain what happens behind a screen or to discuss an app to build | A navigable visual map, guided paths and a preliminary design from a specification |
+| [Gortex](#gortex) | To assess the effects of a change on the services that depend on an API | Contracts between repositories, a preview of the change and a review with comments on the lines |
+| [Sourcebot](#sourcebot) | To give people and agents a single point of access to the company's repositories | Self-hosted search, navigation and shareable answers with citations |
 
 ## Daodan
 
-Daodan combina due strumenti. **Codebase Map** ricostruisce moduli, punti d’ingresso e chiamate e permette all’agente di risalire al file e alla riga. **senior-review** usa la mappa per assegnare una modifica a revisori specializzati. Un verificatore indipendente esamina i rilievi ammessi dal livello di rigore e dal budget. Il rapporto distingue rilievi verificati, contestati, ancora da verificare e aree rimaste scoperte. [Codebase Map](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/codebase-map/README.md) · [Metodo di revisione](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
+Daodan combines two tools. **Codebase Map** reconstructs modules, entry points and calls and lets the agent go back
+to the file and the line. **senior-review** uses the map to assign a change to specialized reviewers. An independent
+verifier examines the findings admitted by the rigor level and the budget. The report distinguishes findings that are
+verified, contested, still to verify, and the areas left uncovered.
+[Codebase Map](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/codebase-map/README.md) · [Review method](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
 
-| Punto di forza | Limite pratico |
+| Strength | Practical limit |
 | --- | --- |
-| Le descrizioni sono legate a una versione delle sorgenti. L’agente può riconoscere una descrizione superata e tornare al codice. | La revisione richiede una mappatura completa precedente. Questo passaggio pesa anche quando il diff da esaminare è piccolo. |
-| Su richiesta, Daodan esegue test o avvia l’app e registra chiamate e interazioni osservate. È utile quando il comportamento dipende dal framework. | La copertura dipende dai percorsi esercitati. Il motore Kiri esegue il codice su Windows con WSL 2 e su Linux con privilegi root. Su macOS e Linux senza root, Daodan segnala una lacuna per le fasi che richiedono l’esecuzione. |
+| The descriptions are tied to a version of the sources. The agent can recognize an outdated description and go back to the code. | The review requires a complete mapping beforehand. This step weighs even when the diff to examine is small. |
+| On request, Daodan runs tests or starts the app and records the calls and interactions observed. It is useful when the behaviour depends on the framework. | Coverage depends on the paths exercised. The Kiri engine runs the code on Windows with WSL 2 and on Linux with root privileges. On macOS and on Linux without root, Daodan reports a gap for the phases that require execution. |
 
-[Repository Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md) · [Osservazione dinamica](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
+[Daodan repository](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md) · [Dynamic observation](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
 
 ## Sourcegraph
 
-Piattaforma aziendale per cercare, navigare e cambiare codice su più repository e servizi Git. **Deep Search** risponde a domande sul codice e cita le fonti. **Batch Changes** prepara modifiche coordinate, ne mostra l’anteprima e segue le PR fino al merge. Il riferimento qui è la piattaforma dell’organizzazione Sourcegraph indicata nel link originale. [Organizzazione GitHub](https://github.com/sourcegraph) · [Documentazione del prodotto](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/index.mdx)
+An enterprise platform to search, navigate and change code across several repositories and Git services. **Deep
+Search** answers questions about the code and cites its sources. **Batch Changes** prepares coordinated changes,
+shows their preview and follows the PRs until the merge. The reference here is the platform of the Sourcegraph
+organization named in the original link.
+[GitHub organization](https://github.com/sourcegraph) · [Product documentation](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/index.mdx)
 
-- **Pro rispetto a Daodan.** Per sostituire un’API deprecata in decine di servizi, il team può trovare gli utilizzi, aprire le PR e seguirne l’avanzamento da un unico punto. [Batch Changes](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/batch-changes/index.mdx)
-- **Contro.** Batch Changes richiede il piano Enterprise. Anche la navigazione precisa con SCIP richiede la generazione e il caricamento di indici per i repository interessati. [Requisiti di Batch Changes](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/batch-changes/index.mdx) · [Navigazione precisa](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/code-navigation/precise-code-navigation.mdx)
-- **Dove prevale Daodan.** Quando il risultato richiesto è un giudizio su un singolo difetto, Daodan conserva la premessa, la prova nel codice, l’esito della controverifica e le lacune residue. [senior-review](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
+- **Pros against Daodan.** To replace a deprecated API in dozens of services, the team can find the uses, open the
+  PRs and follow their progress from one place.
+  [Batch Changes](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/batch-changes/index.mdx)
+- **Cons.** Batch Changes requires the Enterprise plan. Precise navigation with SCIP also requires generating and
+  uploading indexes for the repositories concerned.
+  [Requirements of Batch Changes](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/batch-changes/index.mdx) · [Precise navigation](https://github.com/sourcegraph/docs/blob/d363491eea32e42f4019fa3af43df1a018968ae5/docs/code-navigation/precise-code-navigation.mdx)
+- **Where Daodan prevails.** When the result asked for is a judgement on a single defect, Daodan keeps the premise,
+  the evidence in the code, the outcome of the counter-check and the remaining gaps.
+  [senior-review](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
 
 ## Trail-code
 
-Strumento locale per dare continuità al lavoro degli agenti. Aggiorna la mappa delle funzioni e delle chiamate anche durante le modifiche locali. Il team può salvare in Git le decisioni tecniche, le alternative già scartate e i motivi della scelta. [Repository Trail-code](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md)
+A local tool that gives continuity to the work of agents. It updates the map of functions and calls during local
+changes too. The team can save in Git the technical decisions, the alternatives already discarded and the reasons for
+the choice.
+[Trail-code repository](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md)
 
-- **Pro rispetto a Daodan.** Se il team ha già deciso di limitare i tentativi di una chiamata, una sessione successiva può recuperarne il motivo. Prima della PR, `trail check` segnala se il diff contraddice la decisione e indica chi l’ha presa. [Memoria delle decisioni](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md#part-2-learnings)
-- **Contro.** Il controllo dipende dalle decisioni registrate e pertinenti al codice modificato. Durante il lavoro l’agente salva una nuova nota su richiesta. Le note condivise seguono i commit del repository. [Salvataggio delle note](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md#your-agent-does-the-saving)
-- **Dove prevale Daodan.** Per scoprire un difetto che il team non aveva ancora previsto, può selezionare revisori per classe di rischio e far contestare il rilievo da un agente indipendente. [senior-review](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
+- **Pros against Daodan.** If the team has already decided to limit the retries of a call, a later session can
+  recover the reason. Before the PR, `trail check` reports whether the diff contradicts the decision and says who
+  took it.
+  [Decision memory](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md#part-2-learnings)
+- **Cons.** The check depends on the decisions recorded and relevant to the changed code. During the work the agent
+  saves a new note on request. Shared notes follow the commits of the repository.
+  [Saving notes](https://github.com/trailhq/trail-code/blob/d8a59c17cf58abdbbaa2ba310c103b2fb38ca802/README.md#your-agent-does-the-saving)
+- **Where Daodan prevails.** To discover a defect the team had not foreseen, it can select reviewers by class of
+  risk and have the finding challenged by an independent agent.
+  [senior-review](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
 
 ## SocratiCode
 
-Motore di ricerca per agenti che combina corrispondenze lessicali BM25 e somiglianza semantica in Qdrant. Indicizza il codice per funzione o classe dove il linguaggio lo consente. Espone anche dipendenze, chiamanti, cicli e impatto di una modifica. [Funzioni di SocratiCode](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md#features)
+A search engine for agents that combines BM25 lexical matches and semantic similarity in Qdrant. It indexes the code
+by function or class where the language allows it. It also exposes dependencies, callers, cycles and the impact of a
+change.
+[Features of SocratiCode](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md#features)
 
-- **Pro rispetto a Daodan.** La ricerca ibrida è disponibile nella configurazione standard. Una domanda può attraversare più progetti collegati. Schemi SQL, specifiche API e manifest infrastrutturali possono avere un proprio indice interrogabile. Daodan documenta gli embedding locali come opzione da attivare. [Progetti collegati e artefatti](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md) · [Ricerca in Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/codebase-map/README.md)
-- **Contro.** La configurazione locale standard usa Docker, Qdrant e Ollama. Il grafo statico delle chiamate ha limiti dichiarati su reflection, dispatch dinamico e dependency injection. Il conteggio dei chiamanti può quindi essere incompleto. [Installazione e limiti del grafo](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md)
-- **Dove prevale Daodan.** Se un framework sceglie a runtime quale metodo invocare, un test che attraversa quel percorso può aggiungere alla mappa la chiamata effettivamente osservata. [Osservazione dinamica](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
+- **Pros against Daodan.** Hybrid search is available in the standard configuration. A question can cross several
+  linked projects. SQL schemas, API specifications and infrastructure manifests can have an index of their own to
+  query. Daodan documents local embeddings as an option to turn on.
+  [Linked projects and artifacts](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md) · [Search in Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/codebase-map/README.md)
+- **Cons.** The standard local configuration uses Docker, Qdrant and Ollama. The static call graph has declared
+  limits on reflection, dynamic dispatch and dependency injection. The count of callers can therefore be incomplete.
+  [Installation and limits of the graph](https://github.com/giancarloerra/socraticode/blob/09797716c86346ea2592900d508e170078823046/README.md)
+- **Where Daodan prevails.** If a framework chooses at runtime which method to invoke, a test that crosses that path
+  can add to the map the call actually observed.
+  [Dynamic observation](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
 
 ## Graphify
 
-CLI e server MCP che costruiscono un grafo di conoscenza. Permettono di interrogare un concetto, individuare sottosistemi e seguire il percorso tra due elementi. Le decisioni architetturali citate nel codice possono diventare nodi collegati all’implementazione. [Funzioni di Graphify](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md#what-it-does)
+A CLI and an MCP server that build a knowledge graph. They let you query a concept, identify subsystems and follow
+the path between two elements. The architectural decisions cited in the code can become nodes linked to the
+implementation.
+[Features of Graphify](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md#what-it-does)
 
-- **Pro rispetto a Daodan.** Riunisce in un unico grafo codice, documenti, PDF, immagini e trascrizioni audio o video. È adatto a ricostruire il motivo di una scelta quando le informazioni sono distribuite tra il repository e il materiale di progetto. [Formati ed estrazione](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md)
-- **Contro.** Il codice si può indicizzare interamente in locale. Per estrarre il significato da documenti e media occorre configurare un modello o usare quello dell’assistente. Il grafo multi-repo aggiornato in continuo e la review sull’intero ciclo di sviluppo appartengono all’offerta hosted. [Elaborazione dei dati e servizio hosted](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md)
-- **Dove prevale Daodan.** Quando un collegamento deve sostenere un rilievo di review, Daodan può affiancargli l’osservazione dell’esecuzione e documentare il risultato della verifica indipendente. [Repository Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md)
+- **Pros against Daodan.** It brings code, documents, PDFs, images and audio or video transcripts into one graph. It
+  suits reconstructing the reason for a choice when the information is spread between the repository and the project
+  material.
+  [Formats and extraction](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md)
+- **Cons.** The code can be indexed entirely locally. To extract meaning from documents and media a model has to be
+  configured, or the assistant's is used. The multi-repository graph updated continuously and the review over the
+  whole development cycle belong to the hosted offer.
+  [Data processing and hosted service](https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md)
+- **Where Daodan prevails.** When a link has to support a review finding, Daodan can set the observation of the
+  execution beside it and document the result of the independent verification.
+  [Daodan repository](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md)
 
 ## Floorplan
 
-Genera con Claude Code o Codex una mappa interattiva dell’app. Da una schermata si possono seguire le richieste web verso endpoint, dati e servizi esterni, anche quando frontend e backend vivono in repository separati. [Funzioni di Floorplan](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md#features)
+It generates an interactive map of the app with Claude Code or Codex. From a screen one can follow the web requests
+to endpoints, data and external services, even when frontend and backend live in separate repositories.
+[Features of Floorplan](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md#features)
 
-- **Pro rispetto a Daodan.** La vista usa descrizioni comprensibili anche a chi non legge codice. Si può condividere la mappa come singolo file HTML o partire dai requisiti per disegnare schermate, componenti ed endpoint prima di scriverli. [Blueprint ed esportazione](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md#features)
-- **Contro.** Gli script ricavano import e rotte, mentre l’agente interpreta lo scopo dei componenti. La precisione dei collegamenti dipende dai framework riconosciuti. Il controllo di salute copre specifiche configurazioni e problemi comuni. [Come viene costruita la mappa](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/docs/how-it-works.md)
-- **Dove prevale Daodan.** Per stabilire quale gestore viene attivato da un controllo dell’interfaccia, Daodan può avviare l’app nel container e registrare l’interazione nei percorsi supportati. [Osservazione delle interazioni](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
+- **Pros against Daodan.** The view uses descriptions that those who do not read code understand too. The map can be
+  shared as a single HTML file, or one can start from the requirements to draw screens, components and endpoints
+  before writing them.
+  [Blueprint and export](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md#features)
+- **Cons.** The scripts derive imports and routes, while the agent interprets the purpose of the components. The
+  precision of the links depends on the frameworks recognized. The health check covers specific configurations and
+  common problems.
+  [How the map is built](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/docs/how-it-works.md)
+- **Where Daodan prevails.** To establish which handler a control of the interface triggers, Daodan can start the app
+  in the container and record the interaction on the supported paths.
+  [Observation of interactions](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
 
 ## Gortex
 
-Motore per IDE e agenti, distribuito come binario con CLI, interfaccia web e server MCP. Il grafo persistente collega simboli e contratti tra servizi. Include analisi d’impatto, anteprima degli effetti di un edit, ordinamento delle PR per rischio e review con commenti sulle righe. [Repository Gortex](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/README.md) · [Comandi di review](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/cli.md)
+An engine for IDEs and agents, distributed as a binary with a CLI, a web interface and an MCP server. The persistent
+graph links symbols and contracts between services. It includes impact analysis, a preview of the effects of an
+edit, ordering of the PRs by risk and a review with comments on the lines.
+[Gortex repository](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/README.md) · [Review commands](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/cli.md)
 
-- **Pro rispetto a Daodan.** Collega chi offre un’API a chi la usa anche tra repository, per esempio per HTTP, gRPC, GraphQL e messaggistica. Prima di cambiare un contratto si possono individuare i consumatori interessati e simulare la modifica. [Contratti tra servizi](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/README.md#cross-repo-api-contracts)
-- **Contro.** Per collegare i contratti occorre riunire i repository nello stesso workspace. Una configurazione che separa produttore e consumatore può far apparire un contratto privo di controparte. [Confini del workspace](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/multi-repo.md)
-- **Dove prevale Daodan.** Entrambi fanno review. Gortex offre un verdetto sul diff e strumenti per la coda delle PR. Daodan permette di ricostruire come uno specialista ha motivato un rilievo, come il contro-revisore lo ha messo alla prova e cosa resta scoperto. [Review di Gortex](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/cli.md) · [Metodo di Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
+- **Pros against Daodan.** It links who offers an API to who uses it across repositories too, for example for HTTP,
+  gRPC, GraphQL and messaging. Before changing a contract one can identify the consumers concerned and simulate the
+  change.
+  [Contracts between services](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/README.md#cross-repo-api-contracts)
+- **Cons.** To link the contracts the repositories have to be gathered in the same workspace. A configuration that
+  separates producer and consumer can make a contract appear without a counterpart.
+  [Workspace boundaries](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/multi-repo.md)
+- **Where Daodan prevails.** Both do review. Gortex offers a verdict on the diff and tools for the queue of PRs.
+  Daodan lets one reconstruct how a specialist motivated a finding, how the counter-reviewer tested it and what
+  remains uncovered.
+  [Gortex review](https://github.com/zzet/gortex/blob/47bb90480c4541191a6b58d4b6b583fe3322b3d0/docs/cli.md) · [Daodan's method](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/plugins/senior-review/README.md)
 
 ## Sourcebot
 
-Piattaforma self-hosted per cercare codice aziendale da un’interfaccia web o da un agente. Indicizza repository e branch di più servizi Git, espone ricerca e navigazione via MCP e consente di condividere le risposte di **Ask Sourcebot** con diagrammi e citazioni dei file. [Repository Sourcebot](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md)
+A self-hosted platform to search company code from a web interface or from an agent. It indexes repositories and
+branches of several Git services, exposes search and navigation over MCP and lets one share the answers of **Ask
+Sourcebot** with diagrams and citations of the files.
+[Sourcebot repository](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md)
 
-- **Pro rispetto a Daodan.** Un team può cercare gli usi di un’API su GitHub, GitLab, Bitbucket e Azure DevOps senza clonare ogni servizio. La sincronizzazione dei permessi consente di rispettare l’accesso assegnato sui sistemi di origine. [Ricerca e permessi](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#code-context-for-agents)
-- **Contro.** Il team deve gestire l’istanza, configurare le connessioni e indicizzare i repository. La funzione conversazionale richiede inoltre un provider di modelli configurato dall’operatore. [Installazione](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#get-started) · [Ask Sourcebot](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#ask-sourcebot)
-- **Dove prevale Daodan.** Dopo aver trovato il codice, Daodan può verificare un’ipotesi sul comportamento con test selezionati e produrre un rapporto che separa i difetti dimostrati dai dubbi ancora aperti. [Mappa e review di Daodan](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md)
+- **Pros against Daodan.** A team can search the uses of an API on GitHub, GitLab, Bitbucket and Azure DevOps
+  without cloning each service. The synchronization of permissions lets it respect the access assigned on the source
+  systems.
+  [Search and permissions](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#code-context-for-agents)
+- **Cons.** The team has to run the instance, configure the connections and index the repositories. The
+  conversational feature also requires a model provider configured by the operator.
+  [Installation](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#get-started) · [Ask Sourcebot](https://github.com/sourcebot-dev/sourcebot/blob/44d84fe66672c25a45c48fb8bc5f29fd6ed26808/README.md#ask-sourcebot)
+- **Where Daodan prevails.** After finding the code, Daodan can verify a hypothesis about the behaviour with selected
+  tests and produce a report that separates the demonstrated defects from the doubts still open.
+  [Daodan's map and review](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/README.md)
 
-## Base del confronto
+## Basis of the comparison
 
-Il confronto riguarda le funzionalità documentate nelle revisioni collegate. Pro e contro descrivono conseguenze pratiche per gli scenari indicati. Prestazioni, precisione e costi non sono stati misurati su un progetto comune.
+The comparison concerns the features documented in the linked revisions. Pros and cons describe practical
+consequences for the scenarios named. Performance, precision and costs are not measured on a common project.

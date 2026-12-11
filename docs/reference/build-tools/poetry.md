@@ -87,5 +87,5 @@ interpreter, as in the [family](families/python.md#restore-restores).
 - [`tests/test_codebase_map_local_deps.py`](../../../tests/test_codebase_map_local_deps.py)
 - [`tests/test_codebase_map_dynamic_python.py`](../../../tests/test_codebase_map_dynamic_python.py)
 - [`tests/test_real_package_build_tools.py`](../../../tests/test_real_package_build_tools.py)
-- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md), with the graph in
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md), with the graph in
   [`results/poetry-graph.json`](../../../benchmarks/tool-coverage/results/poetry-graph.json).

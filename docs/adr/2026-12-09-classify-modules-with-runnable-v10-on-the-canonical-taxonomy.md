@@ -46,7 +46,8 @@ version (81 of 104 with Sonnet). No further instruction tuning on these 13 stati
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «`runnable` v7» to «`runnable` v11»
+- [`benchmarks/box-context/runnable-taxonomy.md`](../../benchmarks/box-context/runnable-taxonomy.md) and the
+  files `results/selection-v*.json` beside it
 - [Step 04 · `find_modules`](../architecture/steps/04-find-modules.md), «Canonical module taxonomy»
 - [`tests/test_box_runnable.py`](../../tests/test_box_runnable.py)
 

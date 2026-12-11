@@ -1,7 +1,7 @@
 """The routes a Next.js project's own `next typegen` writes, read from its output and bound to the snapshot.
 
 The container is a fake: each folder's answers are recorded, and the validator.ts is the one the real tool wrote
-for `benchmarks/system-map/real-paths/next-shop` (`tests/fixtures/premap/next/validator.ts`).
+for `tests/fixtures/benchmarks/system-map/real-paths/next-shop` (`tests/fixtures/premap/next/validator.ts`).
 """
 from pathlib import Path
 from unittest.mock import patch
@@ -223,7 +223,7 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
     with open_snapshot(manifest) as store:
         asked = entry_points.nextjs.commands(premap.Context(manifest, store))
     # `npm_config_offline`: without `next` installed `npx --no-install` still asks the registry and fails after 70 seconds with a network
-    # error (measured for `react-router` and `remix`, `benchmarks/react-router-routes/`); offline it fails at once, saying what is missing
+    # error (measured for `react-router` and `remix`, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/react-router-routes/`); offline it fails at once, saying what is missing
     assert asked == [
         {"tool": "next", "argv": ["npx", "--no-install", "next", "typegen"], "cwd": ".",
          "env": {"NEXT_TELEMETRY_DISABLED": "1", "npm_config_offline": "true"}, "phase": "execute"},

@@ -1,5 +1,5 @@
 """A Noir endpoint is bound to the function that starts where Noir cites its handler when the name Noir gives agrees with it: two data, the place
-and the name, each an equality with the snapshot's (measured on 25 applications: `benchmarks/noir-binding`). The answers are short forms of real ones:
+and the name, each an equality with the snapshot's (measured on 25 applications: `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/noir-binding`). The answers are short forms of real ones:
 a closure (`closure`, anything-llm), the function that builds the handler (`recycles.blockRecycleItems()`, juice-shop), a Go method named by its
 variable (`api.GetPage` for `SysApi.GetPage`, go-admin), a class view named by its class (`ListFindingGroups`, DefectDojo), a function written at the
 top of a module (`authController.register`, node-express-boilerplate) and an endpoint with no handler (`"handler": null`). Everything runs on the
@@ -310,7 +310,7 @@ def test_a_go_func_literal_or_a_csharp_lambda_inside_a_route_closure_is_folded_i
 
 
 def test_a_function_written_with_no_name_binds_whatever_name_noir_gives(tmp_path):
-    """Kept as it is (T1.C.6, d): measured 0 wrong of 391 (`benchmarks/noir-binding`, «I tre dubbi», 1). Noir's name for a closure is its own
+    """Kept as it is (T1.C.6, d): measured 0 wrong of 391 (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/noir-binding`, «I tre dubbi», 1). Noir's name for a closure is its own
     (`closure`, `authController.register`): no datum of the snapshot can agree or disagree with it."""
     files = {"routes/any.js": source("function ok() { return 1; }", "function r(app) {", "  app.get('/any', (req, res) => res.json(ok()));", "}")}
     rows = bound(tmp_path, [endpoint("/any", "GET", "routes/any.js", "somethingElse.entirely", 3)], files)

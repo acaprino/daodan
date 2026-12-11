@@ -95,5 +95,5 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
 - [`tests/test_codebase_map_dynamic_app.py`](../../../tests/test_codebase_map_dynamic_app.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
   ([`cpp-packages.json`](../../../benchmarks/tool-coverage/results/cpp-packages.json)).

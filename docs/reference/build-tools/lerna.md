@@ -94,5 +94,5 @@ npx --no lerna run <script>
 
 - [`tests/test_codebase_map_premap_nx_lerna.py`](../../../tests/test_codebase_map_premap_nx_lerna.py),
   [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py).
-- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/javascript-and-python.md)
   (`results/nx-lerna-real.json`).

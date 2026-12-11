@@ -2,8 +2,8 @@
 read from its output and bound to the snapshot.
 
 The container is a fake: the answers are the ones the real commands printed on Modal for the fixtures of
-`benchmarks/react-router-routes/` (`tests/fixtures/premap/react-router/answers.json`, recorded by that folder's
-`modal_probe.py --mode source`). The tool gives each route its `path`, its `index` and its `file` (relative to the app
+`tests/fixtures/benchmarks/react-router-routes/fixture` (`tests/fixtures/premap/react-router/answers.json`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/react-router-routes/modal_probe.py --mode source`). The tool gives each route its `path`, its `index` and its `file` (relative to the app
 directory, which it does not name), and nothing about the route module's exports: those are the snapshot's own export
 records, bound to the functions they name (`QUERIES["react-router"]` says which exports a route starts).
 """

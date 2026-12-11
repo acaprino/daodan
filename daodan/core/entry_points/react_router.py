@@ -7,13 +7,13 @@ written in code and which has no command that lists them), the project's own com
 restores the project's packages first, `container_runner.TOOLS`, and installs nothing else). The command loads the project's
 `routes.ts`, `react-router.config.ts`, `remix.config.js` and `vite.config.ts`, which is code of the project, so it runs only
 there; `npm_config_offline` makes a command that is not installed fail at once with npm's own words and not after its
-retries (measured: 0.6 s against 70.7 s, `benchmarks/react-router-routes/`).
+retries (measured: 0.6 s against 70.7 s, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/react-router-routes/`).
 
 `read` reads the tree the command prints on its standard output: each route has an `id`, its `path` (none for a layout or an
 index), `index`, and its `file`, relative to the app directory, which the tool does not name: this reader takes the default one
 (`app`), and where none of the files is there it says so in one gap, naming the cause. (`react-router typegen` names the app
 directory in the paths of the files it writes: evaluated and not used, it is a second command that writes 20 files in the
-project, and Remix 2 has none; `benchmarks/react-router-routes/README.md`.) It does not give the exports of the
+project, and Remix 2 has none; `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/react-router-routes/README.md`.) It does not give the exports of the
 route module (a component, a `loader`, an `action`), nor whether it is a page or a resource route: the row is the module and
 carries the exports its table names (`QUERIES["react-router"]`, the ones a route starts) and the route's `schema` (`_schema`), and the links' binder (`binder.bind`) ties
 them to the functions the snapshot's own export records name. A route whose file the snapshot does not hold and a command that
@@ -35,7 +35,7 @@ LIBRARY = ("react-router", "react-router-dom")  # the library: routes written in
 APP = "app"  # the app directory the tool prints its files against, by default
 ENV = {"npm_config_offline": "true"}
 TOTAL, EACH = 900, 300  # seconds the command may take in all the folders together, and in one: it loads the project's config, 1.1 to 1.7
-# seconds measured (`benchmarks/react-router-routes/`), and a config that waits for what never comes would keep the run's 1800 seconds
+# seconds measured (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/react-router-routes/`), and a config that waits for what never comes would keep the run's 1800 seconds
 ENDED = (124, 137)  # `timeout`'s own codes: it ended the command, or had to kill it
 
 

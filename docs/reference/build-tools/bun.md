@@ -87,4 +87,4 @@ bun run tauri dev --no-watch
   `tests/test_codebase_map_premap_turbo.py`.
 - `tests/test_codebase_map_dynamic_javascript.py`, `tests/test_codebase_map_dynamic_app.py`.
 - `tests/test_real_package_build_tools.py`.
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

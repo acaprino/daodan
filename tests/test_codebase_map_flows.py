@@ -1,4 +1,4 @@
-"""Flows of the fixture in benchmarks/flow-model: deduced links, traces and units against expected.json."""
+"""Flows of the fixture in tests/fixtures/benchmarks/flow-model: deduced links, traces and units against expected.json."""
 
 import json
 import shutil
@@ -658,7 +658,7 @@ class TreeReadTests(unittest.TestCase):
 
 
 class RestSchemaTests(unittest.TestCase):
-    """REST links by method and path schema, on the fixture in benchmarks/connection-points/fixtures/pets."""
+    """REST links by method and path schema, on the fixture in tests/fixtures/benchmarks/connection-points/fixtures/pets."""
 
     CASE = ROOT / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
 

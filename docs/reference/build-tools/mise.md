@@ -105,5 +105,5 @@ mise run <task>
 - [`tests/test_native_command_nodes.py`](../../../tests/test_native_command_nodes.py)
 - [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py)
 - [`tests/test_real_native_task_tools.py`](../../../tests/test_real_native_task_tools.py)
-- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/task-runners-and-containers.md)
   ([`results/task-runners.json`](../../../benchmarks/tool-coverage/results/task-runners.json)).

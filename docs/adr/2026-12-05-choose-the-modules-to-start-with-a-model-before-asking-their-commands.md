@@ -41,8 +41,8 @@ Gates, written before measuring: the selection keeps at least 90% of the labelle
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), section 5, «Fase A» and «C con le
-  correzioni»
+- [`benchmarks/box-context/starts-and-tests.md`](../../benchmarks/box-context/starts-and-tests.md), «Decision rule»
+  and «Result»
 - [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md), «The `runnable` task»
 
 ## Related

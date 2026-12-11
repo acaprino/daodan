@@ -2,8 +2,8 @@
 output and bound to the snapshot.
 
 The container is a fake: the answers are the ones the real commands gave on Modal for the fixture of
-`benchmarks/sveltekit-routes/` (`tests/fixtures/premap/sveltekit/answers.json`, recorded by that folder's
-`modal_probe.py --mode source`): the answer of `svelte-kit sync` and the one of the print of the file, for each variant. The tool
+`tests/fixtures/benchmarks/sveltekit-routes/fixture` (`tests/fixtures/premap/sveltekit/answers.json`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/sveltekit-routes/modal_probe.py --mode source`): the answer of `svelte-kit sync` and the one of the print of the file, for each variant. The tool
 gives each route the files its types come from (its `+page`, `+page.server` and `+server` modules and its layouts' too, so a
 layout is listed by every route under it), with the path the project has them at, and nothing about the exports of a module:
 those are the snapshot's own export records, bound to the functions they name (`QUERIES["sveltekit"]` says which exports a

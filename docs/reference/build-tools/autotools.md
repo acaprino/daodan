@@ -97,5 +97,5 @@ make -C <b> -j2 all                                                             
 - [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
   ([`lotto3-compiled.json`](../../../benchmarks/tool-coverage/results/lotto3-compiled.json)).

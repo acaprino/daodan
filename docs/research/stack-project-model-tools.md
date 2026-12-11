@@ -1,243 +1,279 @@
-# Pre-mappa del progetto: cosa fa Daodan e quali strumenti esistenti la danno
+# Pre-map of the project: what Daodan does and which existing tools give it
 
-**Verifica delle fonti:** 14 novembre 2026. **Codice letto:** albero di lavoro di `main` in quella data, compresi `indexers/jvm.py` e `indexers/runtime.py`, non ancora committati. Percorsi del codice relativi a `plugins/codebase-map/skills/map/scripts/`. Ogni dato esterno viene dalla fonte primaria (repository, pagina o API delle release, file di licenza, documentazione, registro dei pacchetti). Dove non è stato possibile c'è scritto **non verificato**. Le inferenze dal codice sono segnate come tali. Niente è stato installato o eseguito.
+This survey founds the pre-map, the build model that step 4 (`find_modules`) writes before any analysis, in
+`daodan/core/premap/` (one thin adapter per tool, joined by `premap.join`), and the installation of the declared
+toolchains in `daodan/core/preparation/`. The decisions are
+[Build the pre-map from the build tools' own models](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+and [Install the declared toolchains exactly, with mise, in the container](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md);
+the mechanics are in [04 · Module discovery](../architecture/steps/04-find-modules.md).
 
-**Nota del 16 novembre 2026:** la sezione 1 descrive il codice letto il 14 novembre. Da allora lo cambiano la pre-mappa (`premap/`), gli analyzer che girano nel container e la divisione di `resolve_edges.py`, `modules.py` e `snapshot.py` in più file: righe e percorsi citati nelle tabelle non valgono più. La spec che descriveva lo stato di allora (`2026-11-15-pipeline-di-analisi.md`) è confluita nell'architettura: lo stato di oggi è in [04 · Module discovery](../architecture/steps/04-find-modules.md), le misure in [`benchmarks/project-model`](../../benchmarks/project-model/README.md).
+**Sources:** every external datum comes from the primary source (repository, release page or API, licence file,
+documentation, package registry), read on 14 November 2026; versions and release dates are those of that day. Where
+that was not possible it says **not verified**. Nothing of the surveyed tools was installed or run for the survey.
 
-## In breve
+## In brief
 
-- **La regola del proprietario.** Daodan non porta codice di riconoscimento proprio: linguaggi, framework, build tool, struttura e versioni di toolchain vengono da strumenti esistenti e mantenuti. Le dipendenze non entrano nella pre-mappa: le risolve nel container il build tool di ogni analyzer. Il codice proprio è solo un adattatore sottile sopra la loro uscita, e solo dove nulla esiste. Lo scopo è una **pre-mappa**, fatta prima di ogni analisi. Dice quali analisi eseguire e come costruire il grafo. Dà la prima suddivisione in **moduli espliciti**, cioè le unità che il build system stesso dichiara.
-- **Nessuno strumento dà da solo la pre-mappa.** Chi legge i file senza eseguire nulla (Trivy, Syft, component-detection, Renovate) dà manifest, lockfile, pacchetti con versioni e a volte i membri del workspace. Non dà cartelle sorgente, source set, task di compilazione, file per unità, linguaggi per unità né `tsconfig`. Chi dà unità con source set e dipendenze (BSP, Gradle Tooling API, ORT, Nx) esegue la build: va nel container.
-- **La combinazione che sostituisce il codice proprio.** Ha tre pezzi, normalizzati nel modello `BuildTarget` di BSP:
-  - uno scanner di file per l'inventario (Trivy o Syft);
-  - sull'host, i comandi di modello dei build tool che non eseguono codice del progetto: `go list`, `cargo metadata --frozen`, `pnpm`/`npm ls` in modalità solo lockfile, `uv --frozen --no-build`, `tsc --showConfig`;
-  - nel container, il modello nativo di Gradle, Maven, .NET, CMake e Bazel.
-  
-  Le versioni dichiarate le legge Renovate (`premap/renovate.py`) e le installa mise (`preparation.py`); i framework vengono da Specfy stack-analyser (già in uso).
-- **Versioni di toolchain: il 14 novembre Daodan non onorava quasi nulla di ciò che il progetto dichiara.** Usava sempre versioni sue; leggeva solo il `distributionUrl` dei wrapper Gradle e Maven. Un progetto che chiedeva un Go più nuovo falliva senza buco dichiarato. Uno che chiedeva un JDK più nuovo diventava buco dichiarato solo dopo che la build era fallita. Oggi la pre-mappa riporta le versioni dichiarate e la preparazione nel container installa quelle esatte; un intervallo come `>=20` è un buco `toolchain_unavailable`.
-- **Progetti senza build tool.** Esistono lettori onesti: uv per gli script PEP 723; deptry per Python, dependency-cruiser per JS/TS e `go list` per Go, quando ci sono solo gli import. Ognuno però indovina o esegue qualcosa in un punto preciso, scritto più sotto. Per una lista non bloccata (`requests>=2`), solo OSV-SCALIBR conserva il vincolo senza inventare una versione. Per le import map HTML non esiste nulla.
-- **Di `modules.py` (1.489 righe) resterebbe il modello, non il riconoscimento.** Restano: record, provenienze `declared` e `proposed`, verifica dei membri sullo snapshot, archi da import e chiamate, scrittura e interrogazione del grafo (circa 900 righe). I 30 lettori di manifest (circa 580 righe) diventerebbero adattatori, uno per uscita di strumento.
+- **The rule.** Daodan carries no recognition code of its own: languages, frameworks, build tools, structure and
+  toolchain versions come from existing, maintained tools. Dependencies do not enter the pre-map resolved: each
+  analyzer's build tool resolves them in the container. Daodan's own code is only a thin adapter over their output,
+  and only where nothing exists. The aim is a **pre-map**, made before any analysis. It says which analyses to run
+  and how to build the graph. It gives the first division into **explicit modules**, the units the build system
+  itself declares.
+- **No tool gives the pre-map by itself.** Those that read the files without running anything (Trivy, Syft,
+  component-detection, Renovate) give manifests, lockfiles, packages with versions and sometimes the members of the
+  workspace. They do not give source folders, source sets, compile tasks, files per unit, languages per unit or
+  `tsconfig`. Those that give units with source sets and dependencies (BSP, Gradle Tooling API, ORT, Nx) run the
+  build: they belong in the container.
+- **The combination the survey proposes.** Three pieces, normalized in the `BuildTarget` model of BSP:
+  - a file scanner for the inventory (Trivy or Syft);
+  - on the host, the model commands of the build tools that run no project code: `go list`,
+    `cargo metadata --frozen`, `pnpm`/`npm ls` in lockfile-only mode, `uv --frozen --no-build`, `tsc --showConfig`;
+  - in the container, the native model of Gradle, Maven, .NET, CMake and Bazel.
 
-## 1. Cosa fa Daodan oggi
+  Daodan departs from it on two points: it uses no file scanner, and every model command, those of the second piece
+  included, runs in the container and never on the host (section 1).
+- **Toolchain versions.** The pre-map reports the versions the project declares, read by Renovate
+  (`premap/renovate.py`), and the preparation installs exactly those in the container with mise
+  (`preparation/mise.py`); a range such as `>=20` is a `toolchain_unavailable` gap. Frameworks come from the
+  stack-analyser fork.
+- **Projects without a build tool.** Honest readers exist: uv for PEP 723 scripts; deptry for Python,
+  dependency-cruiser for JS/TS and `go list` for Go, when there are only imports. Each however guesses or runs
+  something at a precise point, written below. For an unpinned list (`requests>=2`), only OSV-SCALIBR keeps the
+  constraint without inventing a version. For HTML import maps nothing exists.
 
-### 1.1 Per responsabilità
+## 1. What Daodan does
 
-| Responsabilità | Codice proprio | Cosa delega | Righe proprie (circa) |
+### 1.1 By responsibility
+
+| Responsibility | What Daodan uses | Code |
+| --- | --- | --- |
+| Language per file | GitHub Linguist's data, pinned and static, in the file-format register ([ADR](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)) | `daodan/formats/` |
+| Build units and workspaces | Readers that read manifests on the host and run nothing; model sources, the build tool's own command, run only in the container (`go list`, `cargo metadata`, `npm query`, a Gradle init script, `mvn help:effective-pom`, the CMake file API and the others of [step 4](../architecture/steps/04-find-modules.md)). Without a container a model source is `model_not_run`, never a run on the host | `daodan/core/premap/`, `daodan/core/build_units.py`, `daodan/core/container_runner.py` |
+| Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
+| Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
+| Dependencies | The packages a file declares, with the version as written, never resolved by the pre-map; each analyzer's build tool resolves them in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/` |
+| Frameworks and services | The pinned stack-analyser fork, in step 3 ([ADR](../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)) | `daodan/core/stack_analyser.py` |
+| Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
+
+Of the tools surveyed in section 2, Daodan uses Renovate, mise, the native model commands, `tsc --showConfig`,
+Linguist's data and stack-analyser. It does not use Trivy, Syft, component-detection, ORT, a BSP server, go-enry,
+OSV-SCALIBR, deptry or dependency-cruiser.
+
+### 1.2 Versions declared by the project: what Daodan honours
+
+- The declared versions are facts of the pre-map (`toolchains`, each with `tool`, `version`, `declared_in`), stated by
+  the Renovate source from the version files, the engine fields of manifests and the `go` and `requires-python`
+  directives.
+- The preparation installs an exact version with mise, in the container, for the tools mise has a host for
+  (`preparation.MISE_HOSTS`).
+- A version that is a range, a tool with no installer, or a JDK vendor mise does not carry is a
+  `toolchain_unavailable` gap with its cause; nothing is guessed in its place.
+- A file that states a minimum (the `go` directive) asks for at least that version: a bundled or requested newer one
+  satisfies it.
+
+### 1.3 Projects without a build tool
+
+- A `requirements*.txt` list is read by the `requirements` source of the pre-map.
+- Files of a language that no unit able to index it holds are a `code_outside_units` gap, per outermost folder.
+- The pre-map has no source for PEP 723 blocks, for imports without a declaration or for HTML import maps: the
+  readers of section 2.6 are not adopted.
+
+## 2. Existing tools
+
+The five constraints hold for every candidate:
+
+1. it runs no project code on the host;
+2. it works on Windows;
+3. it works offline after the first download;
+4. the licence allows redistributing it or downloading it at first use;
+5. it is maintained in 2026.
+
+### 2.1 Project models over several ecosystems
+
+| Tool | What it gives | How it gets it | Constraints |
 | --- | --- | --- | --- |
-| Linguaggio per file | Tabella di circa 70 suffissi verso 16 adattatori, euristica `.h` C/C++, marcatori PL/SQL su `.sql` (`languages/__init__.py:94-207`); tipi di file documento e manifest (`snapshot.py:142-174`) | Perimetro: ciò che Git ignora, con `git check-ignore` e `ls-files` (`tree_scope.py`); più directory con il punto e nomi fissi | 150 |
-| Unità di build e workspace | 30 lettori di manifest (`modules.py:252-679`, tabella `READERS` a `modules.py:635`), mini parser YAML e inventario (`modules.py:101-251`). Danno nome, membri del workspace come scritti, nomi delle dipendenze senza versione, dipendenze per percorso. Nessun lockfile. Gradle (`modules.py:429-446`), `setup.py`, `go.mod`, `go.work`, Gemfile, CMake, sbt sono letti con regex, benché `modules.py:9-10` dica "no heuristics" | Parser della libreria standard (`tomllib`, `json`, `configparser`, `ElementTree`) | 580 |
-| Configurazione per gli indicizzatori | Lettura di `tsconfig` con JSONC, `extends`, `baseUrl` e `paths` (`snapshot.py:1414-1581`); `tsconfig` generato per scip-typescript (`indexers/typescript.py:140`); `pyrightconfig.json` per il layout `src` (`indexers/python.py:178`); cartelle sorgente Java dedotte dai file (`resolve_edges.py:1997`) | Nulla | 220 |
-| Versioni di toolchain | Download a versione fissa: Go (`resolve_edges.py:1071-1116`), Rust (`resolve_edges.py:1118-1176`), JRE (`resolve_edges.py:2014-2056`), Node (`indexers/runtime.py:143-163`); build tool e JDK nel container (`indexers/jvm.py:165-277`) | Le verifiche dei download usano le somme pubblicate dai siti ufficiali | 300 |
-| Dipendenze e file su disco | npm (`resolve_edges.py:850-1036`); JVM: pom con genitori, proprietà e BOM, coordinate Gradle per regex, poi Coursier (`resolve_edges.py:1755-1995`); Python (`resolve_edges.py:3623-3743`, `indexers/python.py:127-157`) | `npm ci` o `npm install --ignore-scripts`; `uv export --frozen` e `uv pip install --only-binary :all:`; Coursier 2.1.24; `go mod download`; `cargo metadata` tramite rust-analyzer | 580 |
-| Framework e servizi | Confronto con il registro (`service_registry.py`, 151); costruzione del registro, solo in sviluppo (`registry_build.py`, 637); Dockerfile, compose, Backstage (`system_brief.py:46-95`) | Specfy stack-analyser 1.27.6: regole nel registro (`data/REGISTRY-NOTICES.md`) e CLI a ogni brief (`stack_analyser.py`, `system_brief.py:143`); Simple Icons; CNCF Landscape. Nessun rilevatore di framework proprio | 840, di cui 637 in sviluppo |
-| Sottomoduli Git | Nessuno: nel codice non c'è `.gitmodules` | Nulla | 0 |
+| [Trivy](https://trivy.dev/latest/docs/coverage/language/) `fs` | One `Result` per manifest or lockfile (`Target`, `Type`). For each package it gives `Name`, `Version`, `Relationship` (`root`, `workspace`, `direct`, `indirect`), `DependsOn` and `Locations`. Lockfiles of Ruby, Python (uv too), PHP, Node (bun too), .NET, Go `go.mod`, Cargo, Conan, Mix, Pub, Swift, Julia; Java `pom.xml` and Gradle and sbt lockfiles | Reads the files. For `pom.xml` it uses the local parents or `~/.m2`, otherwise the remote repositories; `--offline-scan` prevents it and "may skip some dependencies" | Apache-2.0, v0.76.2 of 2026-11-05, 51 MB zip for Windows. That it never runs a package manager is **not verified**; how to list without downloading the vulnerability database is **not verified** |
+| [Syft](https://oss.anchore.com/docs/guides/sbom/json/) | `artifacts` with `name`, `version`, `type`, `language`, `purl`, `locations[]` (primary or supporting evidence); `artifactRelationships` (`contains`, `dependency-of`) | Reads the files; `golang.use-packages-lib` would run the Go tools of the PATH (default shown empty: to be switched off) | Apache-2.0, v1.57.1 of 2026-11-09, 29-30 MB. Remote enrichments off by default; update check on, to be switched off |
+| [microsoft/component-detection](https://github.com/microsoft/component-detection/blob/main/docs/detectors/README.md) | `componentsFound` with `locationsFoundAt`, `dependencyScope`, `topLevelReferrers`; `dependencyGraphs` (string key: that it is the manifest's path is **not verified**) | **Runs** `mvn dependency:tree`, `go list -m -json all`, `cargo metadata`, `pip install --report`; the legacy pip detector runs `setup.py`. They are switched off with `CD_MAVEN_DISABLE_CLI`, `DisableGoCliScan`, `DisableRustCliScan`. Gradle only from a lockfile | MIT, v9.1.0 of 2026-11-12, 86.7 MB exe for Windows |
+| [ORT analyzer](https://oss-review-toolkit.org/ort/docs/tools/analyzer) | `Project` with `definitionFilePath` and `scopes`; `PROJECT_DYNAMIC`/`PROJECT_STATIC` link between subprojects. Covers Bazel, Gradle, Maven, npm, pnpm, Yarn, Bun, Cargo, GoMod, NuGet, SwiftPM, Pip, Poetry and others | **Runs** the build tools: Gradle with the Tooling API, embedded Maven, `npm ci`; Pip with `analyzeSetupPyInsecurely` true by default | Apache-2.0, 99.0.0 of 2026-11-12, Java 25 or later, 251 MB zip, container image. Not offline |
+| [Build Server Protocol 2.2.0](https://build-server-protocol.github.io/docs/specification) | The right model for the pre-map: `BuildTarget{id, displayName, baseDirectory, tags, languageIds, dependencies, capabilities, dataKind, data}`. Then `buildTarget/sources` with `roots` and `generated`, `resources`, `outputPaths`, `dependencyModules` (name and version). `jvm` data (`javaHome`, `javaVersion`), `cargo` (`edition`, `requiredFeatures`), `python` (`version`, `interpreter`), `cpp` | Every server runs the build: [build-server-for-gradle](https://github.com/microsoft/build-server-for-gradle) adds a plugin with an init script. sbt and Mill are servers of themselves; Maven goes only through Bloop | Gradle: MIT, 0.4.0 of 2026-06-26, JDK 17. bazel-bsp is archived since 2025-12-21; cargo-bsp has been still since 2023; for Python there is no server |
+| [Nx](https://github.com/nrwl/nx/blob/master/packages/nx/src/config/project-graph.ts) | `ProjectGraph` with nodes (`root`, `sourceRoot`, `targets`), `externalNodes` `npm:pkg@ver`, `static`, `dynamic`, `implicit` dependencies | **Runs**: `@nx/vite` evaluates `vite.config.*`; `@nx/gradle` launches `gradlew`; `@nx/maven` launches `mvn`; `@nx/dotnet` does an MSBuild evaluation | MIT, 24.0.6 of 2026-11-10 |
+| [moon](https://moonrepo.dev/docs/config/workspace) | Projects and languages | Requires `.moon/workspace.*`: it does not deduce a project without configuration | MIT, v2.6.5 |
+| [Renovate](https://docs.renovatebot.com/modules/platform/local/) `--platform=local --dry-run=extract` | 122 managers: packages per manifest and the version files (`gomod` with `go` and `toolchain`, `rust-toolchain`, `nvm`, `pyenv`, `asdf`, `mise`, `gradle-wrapper`, `maven-wrapper`), `git-submodules`, `pep723`, `kotlin-script`, `deno` | Static parsers: the `gradle` manager "does not call `gradle` directly". The local platform is experimental | AGPL-3.0, 44.239.1 of 2026-11-13, Node `^24.11.0 \|\| ^26.13.0`. The maintainers plan to drop official support for Windows (discussion #32751). Output format and network during extraction: **not verified** |
 
-Osservazioni trasversali:
+### 2.2 Model commands of the build tools
 
-- **Sei giri separati per trovare i manifest**, ognuno con le sue esclusioni. Sono `modules.py` (dallo snapshot), `npm_manifests` e `package_directories` (`resolve_edges.py:850-976`), `build_files` con `BUILD_SKIP` (`resolve_edges.py:1707`, `1768`), `python_manifests` (`resolve_edges.py:3627`), `indexers/python._manifests` (`indexers/python.py:127`) e `code_graph.manifest_dirs` (`code_graph.py:870`).
-- **Due fonti di Node.** Il motore TypeScript e stack-analyser usano `node` e `npm` del PATH, di qualsiasi versione (`resolve_edges.py:1449`, `stack_analyser.py:31`, `56`). Gli indicizzatori usano invece Node 22.23.4 scaricato da Daodan (`indexers/runtime.py:26`).
-
-### 1.2 Versioni dichiarate dal progetto: cosa onora Daodan
-
-| Linguaggio | Il progetto dichiara | Daodan usa | Con un disallineamento |
-| --- | --- | --- | --- |
-| Go | `go` e `toolchain` in `go.mod`, `go.work` | Go 1.27.3 fisso, `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly` (`resolve_edges.py:1071`, `1362-1367`), per gopls e scip-go (`indexers/go.py:119-125`); `toolchain` ignorato | Un `go` più nuovo fa rifiutare il modulo ([go.dev/doc/toolchain](https://go.dev/doc/toolchain)). `go mod download` fallisce in silenzio (`indexers/go.py:135`) e l'esito è `failed` con lo stderr: nessun buco con causa e rimedio |
-| Rust | `rust-toolchain.toml` o `rust-toolchain`; `rust-version` | La toolchain dell'host se ha `cargo`, `rustc` e `rust-src`, altrimenti la 1.99.1 (`resolve_edges.py:1124-1176`) | Con la toolchain di Daodan il file del progetto è ignorato. Con rustup sull'host, il proxy `cargo` gira nello specchio accanto al file, quindi rustup sceglie, e dalla 1.28.1 installa fuori dalla cartella di Daodan, la toolchain chiesta (inferenza). L'esito scrive comunque `"toolchain": "1.99.1"` (`indexers/rust.py:181`) |
-| Python | `requires-python`, `.python-version` | La versione dell'interprete di Daodan (`resolve_edges.py:3703`, `3958`); `uv` del PATH | I pacchetti senza wheel per quella versione sono saltati e contati (`resolve_edges.py:3730-3740`); Jedi e Pyright leggono con la grammatica di quella versione, salvo `pythonVersion` in `[tool.pyright]` |
-| JS e TS | `engines`, `.nvmrc`, `.node-version`, `packageManager`, lockfile | Node del PATH o 22.23.4; sempre npm. `npm ci` solo con `package-lock.json` o `npm-shrinkwrap.json`, altrimenti `npm install --package-lock=false` (`resolve_edges.py:856`, `1009-1010`) | `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` ignorati: le versioni sono quelle che npm risolve oggi |
-| Java sull'host (JDT LS) | release in `pom.xml`, `toolchain` di Gradle, `.java-version`, `.sdkmanrc` | Java del PATH se è almeno 17, altrimenti Temurin JRE "latest 21" scaricato **senza somma di controllo** (`resolve_edges.py:1700`, `2014-2056`); ambiente fisso `JavaSE-21` (`resolve_edges.py:1641`) | Nessun controllo: sintassi di Java 22 o più letta a livello 21 (inferenza) |
-| Java e Kotlin nel container (scip-java) | come sopra, più i wrapper | `eclipse-temurin:17-jdk-noble` per digest (`indexers/jvm.py:38-39`); `distributionUrl` del wrapper onorato con la sua sha256, solo dai siti ufficiali (`indexers/jvm.py:192-261`); senza wrapper Gradle 9.9.1 o Maven 3.10.0 (`indexers/jvm.py:80-81`) | Un JDK più nuovo di 17 si scopre solo dopo che la build è fallita, con tre regex sull'uscita, e diventa buco `newer_jdk` (`indexers/jvm.py:165-170`, `263-277`) |
-| Kotlin sull'host | versione del plugin Kotlin | KSP 2.3.13 e `kotlin-compiler-embeddable` 2.4.21 (`resolve_edges.py:1685-1690`); la versione del plugin, letta per regex, sceglie solo `kotlin-stdlib` (`resolve_edges.py:1710`, `1883`) | Nessun controllo |
-
-### 1.3 Progetti senza build tool
-
-Ricostruito leggendo il codice, non misurato.
-
-- **Solo una lista di dipendenze:**
-  - Per Python, `requirements*.txt` è letto da `python_manifests` (`resolve_edges.py:3627`) e installato da wheel; le righe con percorsi, URL o include sono scartate (`resolve_edges.py:3681-3686`).
-  - Un `package.json` senza lockfile si installa con `npm install` alla versione di oggi.
-  - I blocchi PEP 723 (`# /// script`) non sono letti da nessun giro.
-- **Nessuna dichiarazione, solo import:**
-  - `python_environment` restituisce `None` (`resolve_edges.py:3699-3702`), `npm_modules` pure. `go list` fuori da un modulo si ferma.
-  - Le chiamate verso i pacchetti restano senza risposta del motore. Contano fra le risolvibili, come per i metodi di librerie senza tipo in `benchmarks/inference-audit/README.md:46`.
-  - Nessun buco dichiarato dice "il progetto importa pacchetti che non dichiara". Il registro dei servizi trova soltanto i segni da variabili d'ambiente, host e nomi di file.
-
-## 2. Strumenti esistenti
-
-I cinque vincoli valgono per ogni candidato:
-
-1. non esegue codice del progetto sull'host;
-2. funziona su Windows;
-3. funziona offline dopo il primo download;
-4. la licenza permette di ridistribuirlo o di scaricarlo al primo uso;
-5. è mantenuto nel 2026.
-
-Date lette dalle API delle release o dai registri il 14 novembre 2026.
-
-### 2.1 Modelli di progetto su più ecosistemi
-
-| Strumento | Cosa dà | Come lo ottiene | Vincoli |
-| --- | --- | --- | --- |
-| [Trivy](https://trivy.dev/latest/docs/coverage/language/) `fs` | Un `Result` per manifest o lockfile (`Target`, `Type`). Per ogni pacchetto dà `Name`, `Version`, `Relationship` (`root`, `workspace`, `direct`, `indirect`), `DependsOn` e `Locations`. Lockfile di Ruby, Python (anche uv), PHP, Node (anche bun), .NET, Go `go.mod`, Cargo, Conan, Mix, Pub, Swift, Julia; Java `pom.xml` e lockfile Gradle e sbt | Legge i file. Per `pom.xml` usa i genitori locali o `~/.m2`, altrimenti i repository remoti; `--offline-scan` lo impedisce "may skip some dependencies" | Apache-2.0, v0.76.2 del 2026-11-05, zip per Windows di 51 MB. Che non esegua mai un package manager è **non verificato**; come elencare senza scaricare il database delle vulnerabilità è **non verificato** |
-| [Syft](https://oss.anchore.com/docs/guides/sbom/json/) | `artifacts` con `name`, `version`, `type`, `language`, `purl`, `locations[]` (evidenza primaria o di supporto); `artifactRelationships` (`contains`, `dependency-of`) | Legge i file; `golang.use-packages-lib` eseguirebbe gli strumenti Go del PATH (default mostrato vuoto: va spento) | Apache-2.0, v1.57.1 del 2026-11-09, 29-30 MB. Arricchimenti remoti spenti di default; controllo di aggiornamento acceso, va spento |
-| [microsoft/component-detection](https://github.com/microsoft/component-detection/blob/main/docs/detectors/README.md) | `componentsFound` con `locationsFoundAt`, `dependencyScope`, `topLevelReferrers`; `dependencyGraphs` (chiave stringa: che sia il percorso del manifest è **non verificato**) | **Esegue** `mvn dependency:tree`, `go list -m -json all`, `cargo metadata`, `pip install --report`; il detector pip legacy esegue `setup.py`. Si spengono con `CD_MAVEN_DISABLE_CLI`, `DisableGoCliScan`, `DisableRustCliScan`. Gradle solo da lockfile | MIT, v9.1.0 del 2026-11-12, exe per Windows di 86,7 MB |
-| [ORT analyzer](https://oss-review-toolkit.org/ort/docs/tools/analyzer) | `Project` con `definitionFilePath` e `scopes`; legame `PROJECT_DYNAMIC`/`PROJECT_STATIC` fra sottoprogetti. Copre Bazel, Gradle, Maven, npm, pnpm, Yarn, Bun, Cargo, GoMod, NuGet, SwiftPM, Pip, Poetry e altri | **Esegue** i build tool: Gradle con Tooling API, Maven embedded, `npm ci`; Pip con `analyzeSetupPyInsecurely` vero di default | Apache-2.0, 99.0.0 del 2026-11-12, Java 25 o più, zip di 251 MB, immagine container. Non offline |
-| [Build Server Protocol 2.2.0](https://build-server-protocol.github.io/docs/specification) | Il modello giusto per la pre-mappa: `BuildTarget{id, displayName, baseDirectory, tags, languageIds, dependencies, capabilities, dataKind, data}`. Poi `buildTarget/sources` con `roots` e `generated`, `resources`, `outputPaths`, `dependencyModules` (nome e versione). Dati `jvm` (`javaHome`, `javaVersion`), `cargo` (`edition`, `requiredFeatures`), `python` (`version`, `interpreter`), `cpp` | Ogni server esegue la build: [build-server-for-gradle](https://github.com/microsoft/build-server-for-gradle) aggiunge un plugin con uno script di init. sbt e Mill sono server di se stessi; Maven passa solo da Bloop | Gradle: MIT, 0.4.0 del 2026-06-26, JDK 17. bazel-bsp è archiviato dal 2025-12-21; cargo-bsp è fermo al 2023; per Python non c'è server |
-| [Nx](https://github.com/nrwl/nx/blob/master/packages/nx/src/config/project-graph.ts) | `ProjectGraph` con nodi (`root`, `sourceRoot`, `targets`), `externalNodes` `npm:pkg@ver`, dipendenze `static`, `dynamic`, `implicit` | **Esegue**: `@nx/vite` valuta `vite.config.*`; `@nx/gradle` lancia `gradlew`; `@nx/maven` lancia `mvn`; `@nx/dotnet` fa una valutazione MSBuild | MIT, 24.0.6 del 2026-11-10 |
-| [moon](https://moonrepo.dev/docs/config/workspace) | Progetti e linguaggi | Richiede `.moon/workspace.*`: non deduce un progetto senza configurazione | MIT, v2.6.5 |
-| [Renovate](https://docs.renovatebot.com/modules/platform/local/) `--platform=local --dry-run=extract` | 122 gestori: pacchetti per manifest e i file di versione (`gomod` con `go` e `toolchain`, `rust-toolchain`, `nvm`, `pyenv`, `asdf`, `mise`, `gradle-wrapper`, `maven-wrapper`), `git-submodules`, `pep723`, `kotlin-script`, `deno` | Parser statici: il gestore `gradle` "does not call `gradle` directly". La piattaforma locale è sperimentale | AGPL-3.0, 44.239.1 del 2026-11-13, Node `^24.11.0 \|\| ^26.13.0`. I maintainer prevedono di togliere il supporto ufficiale a Windows (discussione #32751). Formato dell'uscita e rete durante l'estrazione: **non verificati** |
-
-### 2.2 Comandi di modello dei build tool
-
-| Comando | Sull'host senza codice del progetto | Cosa dà per la pre-mappa |
+| Command | On the host without project code | What it gives for the pre-map |
 | --- | --- | --- |
-| `go list -m -json`, `go list -json ./...` | Sì: Go non ha script di build; evitare `-compiled` e `-export`; `GOPROXY=off` per non usare la rete | Modulo con `Dir` e `GoMod`; pacchetti con file e `Imports`. `./...` salta `_x`, `.x`, `testdata` e i moduli annidati, che vanno trovati come file `go.mod` |
-| `cargo metadata --format-version 1 --frozen` | Probabile: la pagina non dice che esegua `build.rs` (**non verificato**) | `workspace_members`, `packages` con `targets` (tipo, `src_path`, `edition`), grafo `resolve` con versioni da `Cargo.lock` |
-| `npm ls --json --all --package-lock-only`, `pnpm list --json -r --lockfile-only` | Probabile (che non eseguano script è **non verificato**) | Albero logico, membri del workspace (`--only-projects`) |
-| `uv export --frozen --no-build`, `uv tree --frozen` | Sì con `--frozen --no-build`; senza, rifanno il lock e possono eseguire `setup.py` | Pacchetti e versioni da `uv.lock`, membri del workspace (`--all-packages`) |
-| `tsc --showConfig -p <tsconfig>` | Sì: i `plugins` sono solo del language service, tsc non li carica | Configurazione finale con `extends` fuso e `paths` relativi; `include`/`exclude` come scritti; `references` elencate ma **non seguite**. TypeScript 6.0.3 su Node o 7.0.2 nativo |
-| gopls `gopls.modules` | Come `go list` | Solo moduli delle viste già caricate: non cerca i `go.mod` sul disco |
-| Maven `help:effective-pom`, Gradle Tooling API, `dotnet list package`, `bazel query`, `swift package dump-package`, CMake File API | **No**: estensioni Maven, script Gradle, MSBuild, regole Bazel, `Package.swift` e `CMakeLists.txt` sono codice | Solo nel container |
+| `go list -m -json`, `go list -json ./...` | Yes: Go has no build scripts; avoid `-compiled` and `-export`; `GOPROXY=off` so as not to use the network | Module with `Dir` and `GoMod`; packages with files and `Imports`. `./...` skips `_x`, `.x`, `testdata` and the nested modules, which are to be found as `go.mod` files |
+| `cargo metadata --format-version 1 --frozen` | Likely: the page does not say it runs `build.rs` (**not verified**) | `workspace_members`, `packages` with `targets` (kind, `src_path`, `edition`), `resolve` graph with versions from `Cargo.lock` |
+| `npm ls --json --all --package-lock-only`, `pnpm list --json -r --lockfile-only` | Likely (that they run no scripts is **not verified**) | Logical tree, members of the workspace (`--only-projects`) |
+| `uv export --frozen --no-build`, `uv tree --frozen` | Yes with `--frozen --no-build`; without, they redo the lock and can run `setup.py` | Packages and versions from `uv.lock`, members of the workspace (`--all-packages`) |
+| `tsc --showConfig -p <tsconfig>` | Yes: the `plugins` are only the language service's, tsc does not load them | Final configuration with `extends` merged and relative `paths`; `include`/`exclude` as written; `references` listed but **not followed**. TypeScript 6.0.3 on Node or 7.0.2 native |
+| gopls `gopls.modules` | As `go list` | Only modules of the views already loaded: it does not look for the `go.mod` files on disk |
+| Maven `help:effective-pom`, Gradle Tooling API, `dotnet list package`, `bazel query`, `swift package dump-package`, CMake File API | **No**: Maven extensions, Gradle scripts, MSBuild, Bazel rules, `Package.swift` and `CMakeLists.txt` are code | Only in the container |
 
-### 2.3 Linguaggio per file
+The column «on the host» is the survey's finding about each command. Daodan runs all of them in the container.
 
-| Strumento | Vincoli | Nota |
+### 2.3 Language per file
+
+| Tool | Constraints | Note |
 | --- | --- | --- |
-| [Linguist](https://github.com/github-linguist/linguist) | MIT, v9.7.0 del 2026-08-26; gemma Ruby con estensioni native, Windows **non verificato** | I dati (`languages.yml`, `heuristics.yml`, `vendor.yml`, `documentation.yml`) sono riusabili; `generated.rb` e il classificatore sono codice Ruby |
-| [go-enry](https://github.com/go-enry/go-enry) | Apache-2.0, v2.9.6 del 2026-04-04, commit fino a novembre 2026; nessun binario pubblicato | Porting di Linguist (segue la 9.5.0) con `IsVendor`, `IsGenerated`, `IsTest`, `IsDocumentation`. Daodan già compila scip-go con il suo Go (`indexers/go.py:97-107`): un piccolo binario go-enry si scaricherebbe allo stesso modo |
-| scc, tokei, Magika | MIT; MIT o Apache-2.0; Apache-2.0 | Contano righe o classificano il contenuto: non sostituiscono Linguist |
+| [Linguist](https://github.com/github-linguist/linguist) | MIT, v9.7.0 of 2026-08-26; Ruby gem with native extensions, Windows **not verified** | The data (`languages.yml`, `heuristics.yml`, `vendor.yml`, `documentation.yml`) are reusable; `generated.rb` and the classifier are Ruby code |
+| [go-enry](https://github.com/go-enry/go-enry) | Apache-2.0, v2.9.6 of 2026-04-04, commits up to November 2026; no published binary | A port of Linguist (it follows 9.5.0) with `IsVendor`, `IsGenerated`, `IsTest`, `IsDocumentation`; it would have to be compiled with a Go toolchain |
+| scc, tokei, Magika | MIT; MIT or Apache-2.0; Apache-2.0 | They count lines or classify the content: they do not replace Linguist |
 
-### 2.4 Versioni di toolchain
+### 2.4 Toolchain versions
 
-| Strumento | Vincoli | Cosa legge |
+| Tool | Constraints | What it reads |
 | --- | --- | --- |
-| [mise](https://mise.jdx.dev/configuration/settings.html) `ls --current --json` | MIT, v2026.11.8 del 2026-11-13, 87 MB per Windows. `MISE_SAFE` ("Load project config without letting it run code or change the environment") e `MISE_OFFLINE` ("Block every HTTP request") verificati | Con `idiomatic_version_file_enable_tools` (vuoto di default) legge `.nvmrc`, `.node-version`, `package.json`, `.python-version`, `.java-version`, `.sdkmanrc`, `rust-toolchain.toml` (non il legacy), `.go-version`, `go.mod`/`go.work` (riga `toolchain` o `go X.Y.Z` esatto) |
-| [Go `GOTOOLCHAIN`](https://go.dev/doc/toolchain) | BSD-3-Clause, go1.27.4 del 2026-11-10; download verificati dal database delle somme | `go` e `toolchain` |
-| [uv](https://docs.astral.sh/uv/concepts/python-versions/) | MIT o Apache-2.0, 0.13.8 del 2026-11-12, `UV_OFFLINE` | `.python-version`, `requires-python` |
-| [rustup](https://rust-lang.github.io/rustup/overrides.html) | Apache-2.0 | `rust-toolchain.toml` e legacy; installa da solo dalla 1.28.1 salvo `RUSTUP_AUTO_INSTALL=0` |
-| proto, Railpack, CNB/Paketo, Nixpacks, Devbox, asdf, SDKMAN, Volta | Vari | Scartati: rete per risolvere (Railpack), detect solo in un ambiente Linux con Docker (CNB), manutenzione ferma (Nixpacks, Volta), niente Windows (asdf, SDKMAN, Devbox) |
+| [mise](https://mise.jdx.dev/configuration/settings.html) `ls --current --json` | MIT, v2026.11.8 of 2026-11-13, 87 MB for Windows. `MISE_SAFE` ("Load project config without letting it run code or change the environment") and `MISE_OFFLINE` ("Block every HTTP request") verified | With `idiomatic_version_file_enable_tools` (empty by default) it reads `.nvmrc`, `.node-version`, `package.json`, `.python-version`, `.java-version`, `.sdkmanrc`, `rust-toolchain.toml` (not the legacy one), `.go-version`, `go.mod`/`go.work` (the `toolchain` line or an exact `go X.Y.Z`) |
+| [Go `GOTOOLCHAIN`](https://go.dev/doc/toolchain) | BSD-3-Clause, go1.27.4 of 2026-11-10; downloads verified by the checksum database | `go` and `toolchain`; a module with a newer `go` line is refused |
+| [uv](https://docs.astral.sh/uv/concepts/python-versions/) | MIT or Apache-2.0, 0.13.8 of 2026-11-12, `UV_OFFLINE` | `.python-version`, `requires-python` |
+| [rustup](https://rust-lang.github.io/rustup/overrides.html) | Apache-2.0 | `rust-toolchain.toml` and legacy; it installs by itself from 1.28.1 unless `RUSTUP_AUTO_INSTALL=0` |
+| proto, Railpack, CNB/Paketo, Nixpacks, Devbox, asdf, SDKMAN, Volta | Various | Discarded: network to resolve (Railpack), detect only in a Linux environment with Docker (CNB), maintenance stopped (Nixpacks, Volta), no Windows (asdf, SDKMAN, Devbox) |
 
-Nessuno legge la release Java di `pom.xml` né il blocco `toolchain` di Gradle senza eseguire Gradle.
+None reads the Java release of `pom.xml` or the `toolchain` block of Gradle without running Gradle.
 
-### 2.5 Framework e servizi
+### 2.5 Frameworks and services
 
-| Strumento | Vincoli | Nota |
+| Tool | Constraints | Note |
 | --- | --- | --- |
-| [Specfy stack-analyser](https://github.com/specfy/stack-analyser) (in uso) | MIT, 1.27.6 del 2026-01-18, nessuna release da allora; Node; offline con `FSProvider` | Oltre 700 tecnologie, SaaS compresi, su più ecosistemi; Java e C# parziali |
-| [@vercel/fs-detectors](https://registry.npmjs.org/@vercel%2ffs-detectors/latest) | Apache-2.0, 7.12.1 del 2026-11-13; Node; offline | Framework JS con versione, workspace e monorepo, solo ecosistema JS |
-| [@netlify/build-info](https://github.com/netlify/build/tree/main/packages/build-info) | MIT, 11.3.1 del 2026-10-23; Node 22.12 o più | Solo JS |
-| [devfile/alizer](https://github.com/devfile/alizer) | Apache-2.0, v1.11.0; binario Go per Windows | Linguaggi, framework, porte; l'abbinamento ai devfile chiama un registro in rete |
-| [webappanalyzer](https://github.com/enthec/webappanalyzer), [deps.dev](https://docs.deps.dev/api/v3/) | GPL-3.0; servizio in rete | Siti in esecuzione, non codice; solo online |
+| [Specfy stack-analyser](https://github.com/specfy/stack-analyser) | MIT, 1.27.6 of 2026-01-18, no release since; Node; offline with `FSProvider` | Over 700 technologies, SaaS included, over several ecosystems; Java and C# partial. Daodan uses a pinned fork of it |
+| [@vercel/fs-detectors](https://registry.npmjs.org/@vercel%2ffs-detectors/latest) | Apache-2.0, 7.12.1 of 2026-11-13; Node; offline | JS frameworks with version, workspaces and monorepos, JS ecosystem only |
+| [@netlify/build-info](https://github.com/netlify/build/tree/main/packages/build-info) | MIT, 11.3.1 of 2026-10-23; Node 22.12 or later | JS only |
+| [devfile/alizer](https://github.com/devfile/alizer) | Apache-2.0, v1.11.0; Go binary for Windows | Languages, frameworks, ports; the matching to devfiles calls a registry on the network |
+| [webappanalyzer](https://github.com/enthec/webappanalyzer), [deps.dev](https://docs.deps.dev/api/v3/) | GPL-3.0; network service | Running sites, not code; online only |
 
-### 2.6 Progetti senza build tool
+### 2.6 Projects without a build tool
 
-| Caso | Strumento | Cosa riporta | Dove indovina o esegue | Vincoli |
+| Case | Tool | What it reports | Where it guesses or runs | Constraints |
 | --- | --- | --- | --- | --- |
-| Script Python PEP 723 | [uv](https://docs.astral.sh/uv/guides/scripts/) `export --script`, `tree --script` (dalla 0.5.17) | Le dipendenze del blocco, **risolte** a versioni | Può costruire sdist; `--no-build` lo rende un errore; `--offline` usa solo la cache | MIT o Apache-2.0, 0.13.8 |
-| Script Python PEP 723 | Renovate `pep723` | Le stringhe PEP 508 come scritte | Statico, ma attivo solo con `managerFilePatterns` | AGPL-3.0, Windows in uscita |
-| Lista non bloccata (`requests>=2`) | [OSV-SCALIBR](https://github.com/google/osv-scalibr/blob/main/extractor/filesystem/language/python/requirements/requirements.go) | Nome, versione e comparatore, più la riga originale in `Requirement` | Nessun indicatore "non risolto"; `>2.0` viene scartato | Apache-2.0, v0.5.3, Windows "sperimentale", solo libreria Go |
-| Lista non bloccata | Syft | Le righe senza versione esatta sono **saltate** con un errore; `python.guess-unpinned-requirements` trasforma `>=2` in "2" | Indovina solo se gli si chiede di farlo | come sopra |
-| Lista non bloccata | Trivy | Solo `==` di default | `--detection-priority comprehensive` prende il minimo | come sopra |
-| Solo import, Python | [deptry](https://deptry.com/rules-violations/) DEP001 | Il **modulo** importato che non corrisponde a nessun pacchetto dichiarato | Senza pacchetto installato traduce il nome (`Foo-Bar` diventa `foo_bar`); che non importi mai i moduli è **non verificato** | MIT, 0.25.1 del 2026-03-18, wheel per Windows |
-| Solo import, JS e TS | [dependency-cruiser](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md) | Le importazioni non risolte come `unknown`, senza inventare il pacchetto; regola `npm-no-pkg` | Carica le configurazioni JS di webpack e babel e la propria `.dependency-cruiser.js`: va usato senza file di configurazione JS | MIT, v18.7.2 del 2026-11-02, Node |
-| Solo import, Go | `go list -json file.go` | Fuori da un modulo carica solo la libreria standard e i file nominati: `Imports` dà la lista grezza | Nulla | come Go |
-| Da scartare | pipreqs (tabella più ricerca su PyPI, cerca maintainer), pigar (chiede all'utente), FawltyDeps (mappa d'identità di default, fermo da metà 2025), Knip (esegue i file di configurazione con jiti), depcheck (archiviato) | | | |
-| Script con dipendenze in altri linguaggi | JBang `info tools` (JSON, "still quite experimental", può installare un JDK); Renovate `kotlin-script`, `deno`; cargo script ancora instabile (`-Zscript`) | | | |
-| Import map HTML | Nessuno strumento d'inventario mantenuto: jspm 4.7.0 è un generatore che risolve via CDN | | | |
+| Python PEP 723 script | [uv](https://docs.astral.sh/uv/guides/scripts/) `export --script`, `tree --script` (from 0.5.17) | The dependencies of the block, **resolved** to versions | It can build sdists; `--no-build` makes that an error; `--offline` uses only the cache | MIT or Apache-2.0, 0.13.8 |
+| Python PEP 723 script | Renovate `pep723` | The PEP 508 strings as written | Static, but active only with `managerFilePatterns` | AGPL-3.0, Windows on the way out |
+| Unpinned list (`requests>=2`) | [OSV-SCALIBR](https://github.com/google/osv-scalibr/blob/main/extractor/filesystem/language/python/requirements/requirements.go) | Name, version and comparator, plus the original line in `Requirement` | No "unresolved" indicator; `>2.0` is discarded | Apache-2.0, v0.5.3, Windows "experimental", Go library only |
+| Unpinned list | Syft | The lines without an exact version are **skipped** with an error; `python.guess-unpinned-requirements` turns `>=2` into "2" | It guesses only if asked to | as above |
+| Unpinned list | Trivy | Only `==` by default | `--detection-priority comprehensive` takes the minimum | as above |
+| Imports only, Python | [deptry](https://deptry.com/rules-violations/) DEP001 | The imported **module** that corresponds to no declared package | Without the package installed it translates the name (`Foo-Bar` becomes `foo_bar`); that it never imports the modules is **not verified** | MIT, 0.25.1 of 2026-03-18, wheel for Windows |
+| Imports only, JS and TS | [dependency-cruiser](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md) | The unresolved imports as `unknown`, without inventing the package; rule `npm-no-pkg` | It loads the JS configurations of webpack and babel and its own `.dependency-cruiser.js`: to be used without a JS configuration file | MIT, v18.7.2 of 2026-11-02, Node |
+| Imports only, Go | `go list -json file.go` | Outside a module it loads only the standard library and the named files: `Imports` gives the raw list | Nothing | as Go |
+| To discard | pipreqs (a table plus a search on PyPI, looking for a maintainer), pigar (asks the user), FawltyDeps (identity map by default, still since mid-2025), Knip (runs the configuration files with jiti), depcheck (archived) | | | |
+| Scripts with dependencies in other languages | JBang `info tools` (JSON, "still quite experimental", can install a JDK); Renovate `kotlin-script`, `deno`; cargo script still unstable (`-Zscript`) | | | |
+| HTML import map | No maintained inventory tool: jspm 4.7.0 is a generator that resolves through a CDN | | | |
 
-## 3. Verdetto
+## 3. Verdict
 
-### 3.1 Per responsabilità
+### 3.1 By responsibility
 
-| Responsabilità | Daodan oggi | Strumento, o piccolo insieme, che lo sostituisce | Cosa fa l'adattatore | Cosa resta scoperto |
+The first three columns are the survey's proposal; the last says what Daodan does (section 1).
+
+| Responsibility | Tool, or small set, the survey proposes | What the adapter does | What stays uncovered | In Daodan |
 | --- | --- | --- | --- | --- |
-| **Pre-mappa dei moduli espliciti** | `modules.py`, 1.489 righe: 580 di lettori, il resto è modello, verifica, archi e grafo | Tre pezzi: lo scanner di file Trivy o Syft per manifest, lockfile, pacchetti e relazioni; sull'host `go list`, `cargo metadata --frozen`, `npm`/`pnpm ls` con solo lockfile, `uv --frozen --no-build`, `tsc --showConfig`; nel container il modello nativo di Gradle (BSP o Tooling API), Maven (`help:effective-pom`), .NET, CMake (File API), Bazel | Mette ogni uscita in un `BuildTarget` (radice, linguaggi, dipendenze fra unità, sorgenti, dipendenze esterne con versione) e scrive il record di `modules.py`. Un adattatore per comando, decine di righe ciascuno | File per unità dove non c'è comando di modello: un pacchetto Python senza eseguire il suo build backend, nulla va bene. Gradle e Maven senza container: buco dichiarato. Moduli Rust condivisi fra crate di test: li vede solo rust-analyzer. `modules.py` tiene record, `declared`, `proposed`, verifica dei membri, archi, grafo (circa 900 righe) |
-| Linguaggio per file | 150 righe | go-enry, compilato una volta con il Go di Daodan come già scip-go; oppure i dati di Linguist | Traduce il nome del linguaggio di go-enry nell'adattatore di Daodan e usa `IsVendor`, `IsGenerated`, `IsDocumentation` per il perimetro | go-enry segue Linguist 9.5.0 e manca di alcune euristiche (RE2). Con i soli dati di Linguist l'ordine delle strategie va riscritto: è codice proprio |
-| Configurazione per gli indicizzatori | 220 righe | `tsc --showConfig -p` per ogni `tsconfig`; `cargo metadata` per i target; `go list` per i pacchetti; nel container, le cartelle sorgente di BSP | Segue le `references` del `tsconfig` radice e lancia `--showConfig` su ognuno | Le opzioni che Vite o webpack aggiungono a runtime (alias, `additionalData` dei CSS) esistono solo eseguendo la loro configurazione: buco dichiarato |
-| Versioni di toolchain | 300 righe a versione fissa | mise (`MISE_SAFE`, `MISE_OFFLINE`, file idiomatici accesi) per leggere; `GOTOOLCHAIN`, uv e la semantica di rustup per onorare | Passa la versione letta al download già verificato di Daodan, o al meccanismo nativo | Release Java del pom, `toolchain` di Gradle, `go X.Y` senza patch, range come `>=18` o `lts/*` (serve la rete). La versione Java si legge solo dal modello nativo nel container: **nulla va bene sull'host** |
-| Dipendenze e file su disco | 580 righe | Inventario: Trivy o Syft. File su disco: i comandi nativi che Daodan già chiama, più il gestore di pacchetti del progetto (pnpm, yarn) con `--ignore-scripts` e lockfile | Converte l'inventario nella lista da installare; sceglie il gestore dal lockfile | Gradle senza lockfile (solo il modello nativo nel container); nessuno SBOM scarica i file |
-| Framework e servizi | 840 righe, di cui 637 in sviluppo, già su Specfy | Specfy stack-analyser per tutti gli ecosistemi; @vercel/fs-detectors se serve la versione del framework JS | Il registro è già l'adattatore (dati dalle regole di Specfy) | Specfy è fermo da dieci mesi; Java e C# parziali; nessun catalogo mantenuto copre i servizi lato codice per tutti i linguaggi |
-| Progetto con sola lista di dipendenze | Installa le versioni di oggi; PEP 723 ignorato | uv (`--script`, `--frozen`, `--no-build`) per Python; OSV-SCALIBR per conservare i vincoli | Marca "dichiarato, non bloccato" ogni riga senza `==` | Nessuno strumento segnala da solo che una versione non è bloccata |
-| Progetto che dichiara nulla | Nessun buco dichiarato | deptry (Python), dependency-cruiser senza configurazione JS (JS e TS), `go list` sui file (Go) | Riporta il modulo importato come buco "importato, non dichiarato", mai un nome di pacchetto indovinato | Import map HTML, Deno senza rete, Groovy `@Grab`: nulla va bene |
+| **Pre-map of the explicit modules** | Three pieces: the file scanner Trivy or Syft for manifests, lockfiles, packages and relationships; on the host `go list`, `cargo metadata --frozen`, `npm`/`pnpm ls` with lockfile only, `uv --frozen --no-build`, `tsc --showConfig`; in the container the native model of Gradle (BSP or Tooling API), Maven (`help:effective-pom`), .NET, CMake (File API), Bazel | Puts each output in a `BuildTarget` (root, languages, dependencies between units, sources, external dependencies with version). One adapter per command, tens of lines each | Files per unit where there is no model command: for a Python package, without running its build backend, nothing fits. Gradle and Maven without a container: a declared gap. Rust modules shared between test crates: only rust-analyzer sees them | One adapter per source in `daodan/core/premap/`, joined per facet with every source that states a fact. No scanner is used, no `BuildTarget` type exists, and every model command runs in the container |
+| Language per file | go-enry, compiled once; or Linguist's data | Translates go-enry's language name and uses `IsVendor`, `IsGenerated`, `IsDocumentation` for the perimeter | go-enry follows Linguist 9.5.0 and lacks some heuristics (RE2). With Linguist's data alone the order of the strategies has to be rewritten: that is own code | Linguist's data, pinned; go-enry is not used |
+| Configuration for the indexers | `tsc --showConfig -p` for each `tsconfig`; `cargo metadata` for the targets; `go list` for the packages; in the container, the source folders of BSP | Follows the `references` of the root `tsconfig` and launches `--showConfig` on each | The options Vite or webpack add at runtime (aliases, `additionalData` of the CSS) exist only by running their configuration: a declared gap | `tsc --showConfig`, `cargo metadata` and `go list` are pre-map sources, in the container; no BSP server |
+| Toolchain versions | mise (`MISE_SAFE`, `MISE_OFFLINE`, idiomatic files on) to read; `GOTOOLCHAIN`, uv and rustup's semantics to honour | Passes the version read to a verified download, or to the native mechanism | Java release of the pom, Gradle `toolchain`, `go X.Y` without patch, ranges such as `>=18` or `lts/*` (the network is needed). The Java version is read only from the native model in the container: **nothing fits on the host** | Renovate reads, mise installs in the container; a range is a `toolchain_unavailable` gap |
+| Dependencies and files on disk | Inventory: Trivy or Syft. Files on disk: the native commands, plus the project's package manager (pnpm, yarn) with `--ignore-scripts` and lockfile | Converts the inventory into the list to install; chooses the manager from the lockfile | Gradle without a lockfile (only the native model in the container); no SBOM downloads the files | No scanner; the preparation restores with each ecosystem's own tool ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)) |
+| Frameworks and services | Specfy stack-analyser for all the ecosystems; @vercel/fs-detectors if the version of the JS framework is needed | The registry is the adapter (data from Specfy's rules) | Specfy has no release since January 2026; Java and C# partial; no maintained catalog covers code-side services for all the languages | The pinned stack-analyser fork; @vercel/fs-detectors is not used |
+| Project with only a list of dependencies | uv (`--script`, `--frozen`, `--no-build`) for Python; OSV-SCALIBR to keep the constraints | Marks "declared, not pinned" every line without `==` | No tool reports by itself that a version is not pinned | Not adopted; the `requirements` source reads the list |
+| Project that declares nothing | deptry (Python), dependency-cruiser without JS configuration (JS and TS), `go list` on the files (Go) | Reports the imported module as a gap "imported, not declared", never a guessed package name | HTML import maps, Deno without network, Groovy `@Grab`: nothing fits | Not adopted; the files are a `code_outside_units` gap |
 
-### 3.2 I casi misurati in questo progetto: chi li avrebbe riportati prima
+### 3.2 Cases seen on real projects: who reports them before the analysis
 
-| Caso | Chi lo dà prima dell'analisi | Note |
+| Case | Who gives it before the analysis | Notes |
 | --- | --- | --- |
-| chi: moduli Go annidati in `_examples/*` che `./...` salta | Trivy, Syft, Renovate: un risultato per ogni `go.mod`; poi `go list -m -json` in ognuno | gopls `gopls.modules` no: guarda solo le viste caricate |
-| tududi: si installa da un solo `package.json` radice | Trivy e Syft (un solo lockfile, relazione `root`); `npm ls --package-lock-only` | |
-| App React: alias `@/` in `tsconfig.app.json` sopra un `tsconfig` base | Solo `tsc --showConfig -p tsconfig.app.json`, seguendo a mano le `references` del radice | Nessuno scanner legge `tsconfig`; Nx lo dedurrebbe ma esegue `vite.config` |
-| Workspace Rust: un modulo di test condiviso fra più crate di test | `cargo metadata` elenca ogni crate di test con il suo `src_path` | Quali crate includono il file condiviso lo sa solo rust-analyzer al caricamento |
-| Kotlin: più task di compilazione, overload referenziati fra loro | Solo il modello Gradle (BSP o Tooling API), nel container | Nulla di statico |
-| Android Gradle: serve l'SDK e chiama cargo | Prima: gli id dei plugin dal parser statico di Renovate (dipendenze di tipo `plugin`). Del tutto: solo Gradle nel container, che senza SDK fallisce e diventa buco | Tradurre un id di plugin in un requisito è codice proprio, piccolo |
-| Sottomoduli Git assenti da un archivio | Git stesso: `git config -f .gitmodules --get-regexp path`, che funziona anche senza `.git`; `git ls-files --stage` (modo 160000) in un checkout. Anche Renovate `git-submodules` | Oggi Daodan non li vede |
-| Progetto Python con versioni in `uv.lock` | Trivy, Syft, component-detection; `uv export --frozen`, che Daodan già usa | |
-| App Vue: fogli globali caricati da `main.ts` | Nessuno: è un import nel sorgente, lo trova il grafo (adattatore dei fogli di stile) | Ciò che `vite.config` aggiunge resta un buco |
+| chi: nested Go modules in `_examples/*` that `./...` skips | Trivy, Syft, Renovate: one result per `go.mod`; then `go list -m -json` in each | gopls `gopls.modules` no: it looks only at the loaded views |
+| tududi: installed from a single root `package.json` | Trivy and Syft (a single lockfile, `root` relationship); `npm ls --package-lock-only` | |
+| React app: alias `@/` in `tsconfig.app.json` over a base `tsconfig` | Only `tsc --showConfig -p tsconfig.app.json`, following the root's `references` by hand | No scanner reads `tsconfig`; Nx would deduce it but runs `vite.config` |
+| Rust workspace: a test module shared between several test crates | `cargo metadata` lists every test crate with its `src_path` | Which crates include the shared file only rust-analyzer knows, at load |
+| Kotlin: several compile tasks, overloads referenced between them | Only the Gradle model (BSP or Tooling API), in the container | Nothing static |
+| Android Gradle: needs the SDK and calls cargo | First: the plugin ids from Renovate's static parser (dependencies of type `plugin`). Fully: only Gradle in the container, which without the SDK fails and becomes a gap | Translating a plugin id into a requirement is own code, small |
+| Git submodules absent from an archive | Git itself: `git config -f .gitmodules --get-regexp path`, which works without `.git` too; `git ls-files --stage` (mode 160000) in a checkout. Renovate `git-submodules` too | Daodan reads `.gitmodules` as a file (`premap/gitmodules.py`) |
+| Python project with versions in `uv.lock` | Trivy, Syft, component-detection; `uv export --frozen` | |
+| Vue app: global stylesheets loaded from `main.ts` | None: it is an import in the source, the graph finds it (stylesheet adapter) | What `vite.config` adds stays a gap |
 
-### 3.3 Vincoli dei candidati scelti
+### 3.3 Constraints of the chosen candidates
 
-| Candidato | Niente codice sull'host | Windows | Offline | Licenza | Mantenuto |
+| Candidate | No code on the host | Windows | Offline | Licence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| Trivy | Sì leggendo; che non esegua mai strumenti è **non verificato** | Sì | Con `--offline-scan` | Apache-2.0 | Sì |
-| Syft | Sì con `golang.use-packages-lib` spento | Sì | Sì, controllo di aggiornamento spento | Apache-2.0 | Sì |
-| `go list`, `cargo metadata`, `npm`/`pnpm ls`, `uv`, `tsc` | Sì; `cargo` e `npm`/`pnpm` **non verificati** del tutto | Sì | Sì, con la cache piena | BSD-3, MIT/Apache, Artistic-2.0 (npm, **non verificato**), MIT, Apache-2.0 | Sì |
-| BSP per Gradle, Tooling API, Maven | No: solo nel container | Nel container | Dopo la preparazione | MIT, Apache-2.0 | Sì |
-| mise | Sì con `MISE_SAFE` | Sì | `MISE_OFFLINE` | MIT | Sì |
-| go-enry | Sì | Sì, compilato | Sì | Apache-2.0 | Sì, in ritardo su Linguist |
-| Specfy stack-analyser | Sì | Node | `FSProvider` | MIT | Dubbio: nessuna release da gennaio 2026 |
-| deptry | **Non verificato** | Sì | Sì | MIT | Sì |
-| dependency-cruiser | Sì senza configurazioni JS | Node | Sì | MIT | Sì |
-| Renovate | Sì per i parser | In uscita | **Non verificato** | AGPL-3.0 | Sì |
+| Trivy | Yes when reading; that it never runs tools is **not verified** | Yes | With `--offline-scan` | Apache-2.0 | Yes |
+| Syft | Yes with `golang.use-packages-lib` off | Yes | Yes, update check off | Apache-2.0 | Yes |
+| `go list`, `cargo metadata`, `npm`/`pnpm ls`, `uv`, `tsc` | Yes; `cargo` and `npm`/`pnpm` **not verified** fully | Yes | Yes, with the cache full | BSD-3, MIT/Apache, Artistic-2.0 (npm, **not verified**), MIT, Apache-2.0 | Yes |
+| BSP for Gradle, Tooling API, Maven | No: only in the container | In the container | After the preparation | MIT, Apache-2.0 | Yes |
+| mise | Yes with `MISE_SAFE` | Yes | `MISE_OFFLINE` | MIT | Yes |
+| go-enry | Yes | Yes, compiled | Yes | Apache-2.0 | Yes, behind Linguist |
+| Specfy stack-analyser | Yes | Node | `FSProvider` | MIT | Doubtful: no release since January 2026 |
+| deptry | **Not verified** | Yes | Yes | MIT | Yes |
+| dependency-cruiser | Yes without JS configurations | Node | Yes | MIT | Yes |
+| Renovate | Yes for the parsers | On the way out | **Not verified** | AGPL-3.0 | Yes |
 
-## 4. Cinque adozioni da misurare
+## 4. Five adoptions to measure
 
-Tutte in un container (Modal o il container di Daodan), mai su questo PC. La seconda esecuzione sempre con `--network none`.
+These are the measures the survey proposes. No benchmark in `benchmarks/` runs them as written; the scanner
+comparison (1) and the readers for projects without a build tool (5) concern tools Daodan does not use. All of them
+run in a container, never on the host, and the second execution always with `--network none`.
 
-1. **Scanner di file come base della pre-mappa: Trivy contro Syft.** Casi: i sette (chi, semver, tududi, python-semver, javapoet, klaxon e un progetto privato). Contare:
-   - unità trovate contro `modules.json`, compresi i `go.mod` di `_examples` in chi;
-   - membri del workspace e versioni da `uv.lock`;
-   - pacchetti per ecosistema: in comune, solo strumento, solo Daodan;
-   - buco Gradle su klaxon;
-   - tempo, memoria e tentativi di rete.
-2. **Comandi di modello sicuri sull'host, normalizzati in `BuildTarget`.** Comandi: `go list` per ogni `go.mod`, `cargo metadata --frozen`, `npm`/`pnpm ls` solo lockfile, `uv export --frozen --no-build --all-packages`, `tsc --showConfig` per ogni `tsconfig` seguendo le `references`. Casi: chi, semver, tududi, python-semver, l'app TypeScript di un progetto privato. Contare:
-   - target e file per unità contro `modules.json`;
-   - import `@/` risolti contro `snapshot.ts_path_config`;
-   - processi figli lanciati, da controllare con un file esca nella configurazione;
-   - riuscita offline.
-3. **Modello JVM nel container.** Strumenti: build-server-for-gradle o un modello della Tooling API, e `mvn help:effective-pom`. Casi: javapoet, klaxon. Contare:
-   - source set e task di compilazione;
-   - coordinate contro `jvm_coordinates`;
-   - versione del JDK chiesta, letta prima della build;
-   - tempo e memoria contro la preparazione di scip-java di oggi.
-4. **Versioni dichiarate lette da mise e onorate dai meccanismi nativi.** mise con `MISE_SAFE=1 MISE_OFFLINE=1` e i file idiomatici accesi; `GOTOOLCHAIN=auto` con la cache dei moduli condivisa; uv senza `--python`. Casi: i sette, più una copia di chi con `toolchain go1.27.4`, con un elenco dei file di versione fatto a mano. Contare:
-   - file trovati e versioni onorate;
-   - download verificati;
-   - riuscita offline della seconda esecuzione.
-5. **Progetti senza build tool.** Strumenti: deptry, dependency-cruiser senza configurazione JS, `go list` sui file, `uv export --script --no-build`. Casi: tre fixture locali senza manifest (una per linguaggio), uno script PEP 723, un `package.json` senza lockfile, i 14 script di `plugins/codebase-map/skills/map/scripts/` con un blocco PEP 723. Contare:
-   - import riportati;
-   - nomi di pacchetto inventati (devono essere zero);
-   - codice eseguito (deve essere zero; un modulo esca che scrive un file quando viene importato);
-   - riuscita offline.
+1. **A file scanner as the base of the pre-map: Trivy against Syft.** Cases: seven (chi, semver, tududi,
+   python-semver, javapoet, klaxon and a private project). Count:
+   - units found against `modules.json`, including the `go.mod` files of `_examples` in chi;
+   - members of the workspace and versions from `uv.lock`;
+   - packages per ecosystem: in common, tool only, Daodan only;
+   - the Gradle gap on klaxon;
+   - time, memory and network attempts.
+2. **Safe model commands, normalized in `BuildTarget`.** Commands: `go list` for each `go.mod`,
+   `cargo metadata --frozen`, `npm`/`pnpm ls` lockfile only, `uv export --frozen --no-build --all-packages`,
+   `tsc --showConfig` for each `tsconfig` following the `references`. Cases: chi, semver, tududi, python-semver, the
+   TypeScript app of a private project. Count:
+   - targets and files per unit against `modules.json`;
+   - `@/` imports resolved against the snapshot's path configuration;
+   - child processes launched, to be checked with a bait file in the configuration;
+   - success offline.
+3. **JVM model in the container.** Tools: build-server-for-gradle or a model of the Tooling API, and
+   `mvn help:effective-pom`. Cases: javapoet, klaxon. Count:
+   - source sets and compile tasks;
+   - coordinates against the JVM coordinates Daodan resolves;
+   - the JDK version asked, read before the build;
+   - time and memory against the preparation of scip-java.
+4. **Declared versions read by mise and honoured by the native mechanisms.** mise with
+   `MISE_SAFE=1 MISE_OFFLINE=1` and the idiomatic files on; `GOTOOLCHAIN=auto` with the module cache shared; uv
+   without `--python`. Cases: the seven, plus a copy of chi with `toolchain go1.27.4`, with a list of the version
+   files made by hand. Count:
+   - files found and versions honoured;
+   - downloads verified;
+   - success offline of the second execution.
+5. **Projects without a build tool.** Tools: deptry, dependency-cruiser without JS configuration, `go list` on the
+   files, `uv export --script --no-build`. Cases: three local fixtures without a manifest (one per language), a
+   PEP 723 script, a `package.json` without a lockfile. Count:
+   - imports reported;
+   - invented package names (they must be zero);
+   - code executed (it must be zero; a bait module that writes a file when it is imported);
+   - success offline.
 
-Fuori dai cinque: go-enry al posto della tabella dei linguaggi. È poco costoso: lo stesso `go install` di scip-go. Da misurare quando la pre-mappa sarà decisa, contando su tududi, javapoet, zlib e tinyxml2 i file esclusi come vendored, generati o documentazione e i disaccordi su `.h` e `.sql`. Una verifica, non un'adozione: confrontare su tududi ciò che il CLI di stack-analyser trova in più del registro. Se non trova nulla, `stack_analyser.py` si toglie.
+Outside the five: go-enry in place of the language table, counting on tududi, javapoet, zlib and tinyxml2 the files
+excluded as vendored, generated or documentation and the disagreements on `.h` and `.sql`. Daodan uses Linguist's
+pinned data instead.
 
-## Non verificato
+## Not verified
 
-- Trivy: che non esegua mai un package manager; come elencare i pacchetti senza scaricare il database delle vulnerabilità.
-- Syft: valore di default di `golang.use-packages-lib`.
-- `cargo metadata`: che non esegua `build.rs`. `npm ls` e `pnpm list` solo lockfile: che non eseguano script. Licenza di npm.
-- component-detection: chiave di `dependencyGraphs`; necessità di un runtime .NET.
-- Renovate: formato dell'uscita, rete durante l'estrazione, futuro del supporto a Windows.
-- deptry: che legga gli import senza importare i moduli.
-- uv: se `uv build` del suo backend sa elencare i file di un pacchetto senza costruirlo.
-- Linguist su Windows; bazel-bsp nel monorepo di JetBrains come server a sé.
-- Inferenze dal codice, da misurare: rustup nello specchio di Daodan; sintassi Java più nuova letta a livello 21; comportamento offline di `GOTOOLCHAIN=auto` con la toolchain già in cache.
+- Trivy: that it never runs a package manager; how to list the packages without downloading the vulnerability
+  database.
+- Syft: default value of `golang.use-packages-lib`.
+- `cargo metadata`: that it does not run `build.rs`. `npm ls` and `pnpm list` lockfile only: that they run no
+  scripts. Licence of npm.
+- component-detection: key of `dependencyGraphs`; need for a .NET runtime.
+- Renovate: output format, network during extraction, future of the support for Windows.
+- deptry: that it reads the imports without importing the modules.
+- uv: whether `uv build` of its backend can list the files of a package without building it.
+- Linguist on Windows; bazel-bsp in JetBrains' monorepo as a server of its own.
+- Inferences, to be measured: rustup, run beside a project's `rust-toolchain.toml`, chooses and from 1.28.1 installs
+  the toolchain asked; Java syntax newer than the level a language server is set to; offline behaviour of
+  `GOTOOLCHAIN=auto` with the toolchain already in the cache.
 
-## Fonti
+## Sources
 
-- Modelli su più ecosistemi: [Trivy, linguaggi](https://trivy.dev/latest/docs/coverage/language/), [Trivy, Java](https://trivy.dev/latest/docs/coverage/language/java/), [Syft JSON](https://oss.anchore.com/docs/guides/sbom/json/), [configurazione di Syft](https://oss.anchore.com/docs/reference/syft/configuration/), [component-detection](https://github.com/microsoft/component-detection/blob/main/docs/detectors/README.md), [ScanResult.cs](https://github.com/microsoft/component-detection/blob/main/src/Microsoft.ComponentDetection.Contracts/BcdeModels/ScanResult.cs), [ORT analyzer](https://oss-review-toolkit.org/ort/docs/tools/analyzer), [Project.kt di ORT](https://github.com/oss-review-toolkit/ort/blob/main/model/src/main/kotlin/Project.kt), [BSP](https://build-server-protocol.github.io/docs/specification), [implementazioni BSP](https://build-server-protocol.github.io/docs/overview/implementations), [build-server-for-gradle](https://github.com/microsoft/build-server-for-gradle/blob/develop/ARCHITECTURE.md), [Nx project graph](https://github.com/nrwl/nx/blob/master/packages/nx/src/config/project-graph.ts), [plugin Vite di Nx](https://github.com/nrwl/nx/blob/master/packages/vite/src/plugins/plugin.ts), [moon](https://moonrepo.dev/docs/config/workspace), [Renovate locale](https://docs.renovatebot.com/modules/platform/local/), [gestori di Renovate](https://docs.renovatebot.com/modules/manager/), [gestore gradle](https://docs.renovatebot.com/modules/manager/gradle/), [gestore gomod](https://docs.renovatebot.com/modules/manager/gomod/), [pacchetto renovate](https://registry.npmjs.org/renovate/latest).
-- Comandi nativi: [cmd/go](https://pkg.go.dev/cmd/go), [go.dev/ref/mod](https://go.dev/ref/mod), [cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html), [npm ls](https://docs.npmjs.com/cli/v11/commands/npm-ls), [pnpm list](https://pnpm.io/cli/list), [uv CLI](https://docs.astral.sh/uv/reference/cli/), [opzioni di tsc](https://www.typescriptlang.org/docs/handbook/compiler-options.html), [project references](https://www.typescriptlang.org/docs/handbook/project-references.html), [commandLineParser.ts 6.0.3](https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/commandLineParser.ts), [comandi di gopls](https://github.com/golang/tools/blob/master/gopls/internal/protocol/command/interface.go), [Gradle Tooling API](https://docs.gradle.org/current/userguide/tooling_api.html), [estensioni Maven](https://maven.apache.org/guides/mini/guide-using-extensions.html), [dotnet package list](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-list), [bazel mod](https://bazel.build/external/mod-command).
-- Linguaggio: [Linguist](https://github.com/github-linguist/linguist), [go-enry](https://github.com/go-enry/go-enry), [scc](https://github.com/boyter/scc), [tokei](https://github.com/XAMPPRocky/tokei), [Magika](https://github.com/google/magika).
-- Toolchain: [mise, impostazioni](https://mise.jdx.dev/configuration/settings.html), [mise, versioni](https://mise.jdx.dev/dev-tools/versions.html), [Go toolchain](https://go.dev/doc/toolchain), [uv, versioni di Python](https://docs.astral.sh/uv/concepts/python-versions/), [rustup, override](https://rust-lang.github.io/rustup/overrides.html), [Gradle toolchains](https://docs.gradle.org/current/userguide/toolchains.html), [Railpack](https://railpack.com/reference/cli), [CNB detect](https://buildpacks.io/docs/for-platform-operators/concepts/lifecycle/detect/), [proto](https://moonrepo.dev/docs/proto/detection).
-- Framework e servizi: [Specfy stack-analyser](https://github.com/specfy/stack-analyser), [@vercel/fs-detectors](https://raw.githubusercontent.com/vercel/vercel/main/packages/fs-detectors/src/index.ts), [@netlify/build-info](https://github.com/netlify/build/tree/main/packages/build-info), [alizer](https://github.com/devfile/alizer), [webappanalyzer](https://github.com/enthec/webappanalyzer), [deps.dev](https://docs.deps.dev/api/v3/).
-- Senza build tool: [script con uv](https://docs.astral.sh/uv/guides/scripts/), [Renovate pep723](https://docs.renovatebot.com/modules/manager/pep723/), [requirements di SCALIBR](https://github.com/google/osv-scalibr/blob/main/extractor/filesystem/language/python/requirements/requirements.go), [requirements di Syft](https://github.com/anchore/syft/blob/main/syft/pkg/cataloger/python/parse_requirements.go), [deptry](https://deptry.com/rules-violations/), [FawltyDeps](https://tweag.github.io/FawltyDeps/explanation/), [pipreqs](https://github.com/bndr/pipreqs/blob/master/pipreqs/pipreqs.py), [loader di Knip](https://github.com/webpro-nl/knip/blob/main/packages/knip/src/util/loader.ts), [regole di dependency-cruiser](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md), [opzioni di dependency-cruiser](https://github.com/sverweij/dependency-cruiser/blob/main/doc/options-reference.md), [Go fuori dai moduli](https://github.com/golang/go/blob/master/src/cmd/go/testdata/script/mod_outside.txt), [JBang](https://www.jbang.dev/documentation/jbang/latest/dependencies.html), [cargo script](https://doc.rust-lang.org/cargo/reference/unstable.html), [jspm](https://jspm.org/docs/cli/).
+- Models over several ecosystems: [Trivy, languages](https://trivy.dev/latest/docs/coverage/language/), [Trivy, Java](https://trivy.dev/latest/docs/coverage/language/java/), [Syft JSON](https://oss.anchore.com/docs/guides/sbom/json/), [Syft configuration](https://oss.anchore.com/docs/reference/syft/configuration/), [component-detection](https://github.com/microsoft/component-detection/blob/main/docs/detectors/README.md), [ScanResult.cs](https://github.com/microsoft/component-detection/blob/main/src/Microsoft.ComponentDetection.Contracts/BcdeModels/ScanResult.cs), [ORT analyzer](https://oss-review-toolkit.org/ort/docs/tools/analyzer), [ORT's Project.kt](https://github.com/oss-review-toolkit/ort/blob/main/model/src/main/kotlin/Project.kt), [BSP](https://build-server-protocol.github.io/docs/specification), [BSP implementations](https://build-server-protocol.github.io/docs/overview/implementations), [build-server-for-gradle](https://github.com/microsoft/build-server-for-gradle/blob/develop/ARCHITECTURE.md), [Nx project graph](https://github.com/nrwl/nx/blob/master/packages/nx/src/config/project-graph.ts), [Nx's Vite plugin](https://github.com/nrwl/nx/blob/master/packages/vite/src/plugins/plugin.ts), [moon](https://moonrepo.dev/docs/config/workspace), [Renovate local](https://docs.renovatebot.com/modules/platform/local/), [Renovate managers](https://docs.renovatebot.com/modules/manager/), [gradle manager](https://docs.renovatebot.com/modules/manager/gradle/), [gomod manager](https://docs.renovatebot.com/modules/manager/gomod/), [renovate package](https://registry.npmjs.org/renovate/latest).
+- Native commands: [cmd/go](https://pkg.go.dev/cmd/go), [go.dev/ref/mod](https://go.dev/ref/mod), [cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html), [npm ls](https://docs.npmjs.com/cli/v11/commands/npm-ls), [pnpm list](https://pnpm.io/cli/list), [uv CLI](https://docs.astral.sh/uv/reference/cli/), [tsc options](https://www.typescriptlang.org/docs/handbook/compiler-options.html), [project references](https://www.typescriptlang.org/docs/handbook/project-references.html), [commandLineParser.ts 6.0.3](https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/commandLineParser.ts), [gopls commands](https://github.com/golang/tools/blob/master/gopls/internal/protocol/command/interface.go), [Gradle Tooling API](https://docs.gradle.org/current/userguide/tooling_api.html), [Maven extensions](https://maven.apache.org/guides/mini/guide-using-extensions.html), [dotnet package list](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-list), [bazel mod](https://bazel.build/external/mod-command).
+- Language: [Linguist](https://github.com/github-linguist/linguist), [go-enry](https://github.com/go-enry/go-enry), [scc](https://github.com/boyter/scc), [tokei](https://github.com/XAMPPRocky/tokei), [Magika](https://github.com/google/magika).
+- Toolchains: [mise, settings](https://mise.jdx.dev/configuration/settings.html), [mise, versions](https://mise.jdx.dev/dev-tools/versions.html), [Go toolchain](https://go.dev/doc/toolchain), [uv, Python versions](https://docs.astral.sh/uv/concepts/python-versions/), [rustup, overrides](https://rust-lang.github.io/rustup/overrides.html), [Gradle toolchains](https://docs.gradle.org/current/userguide/toolchains.html), [Railpack](https://railpack.com/reference/cli), [CNB detect](https://buildpacks.io/docs/for-platform-operators/concepts/lifecycle/detect/), [proto](https://moonrepo.dev/docs/proto/detection).
+- Frameworks and services: [Specfy stack-analyser](https://github.com/specfy/stack-analyser), [@vercel/fs-detectors](https://raw.githubusercontent.com/vercel/vercel/main/packages/fs-detectors/src/index.ts), [@netlify/build-info](https://github.com/netlify/build/tree/main/packages/build-info), [alizer](https://github.com/devfile/alizer), [webappanalyzer](https://github.com/enthec/webappanalyzer), [deps.dev](https://docs.deps.dev/api/v3/).
+- Without a build tool: [scripts with uv](https://docs.astral.sh/uv/guides/scripts/), [Renovate pep723](https://docs.renovatebot.com/modules/manager/pep723/), [SCALIBR's requirements](https://github.com/google/osv-scalibr/blob/main/extractor/filesystem/language/python/requirements/requirements.go), [Syft's requirements](https://github.com/anchore/syft/blob/main/syft/pkg/cataloger/python/parse_requirements.go), [deptry](https://deptry.com/rules-violations/), [FawltyDeps](https://tweag.github.io/FawltyDeps/explanation/), [pipreqs](https://github.com/bndr/pipreqs/blob/master/pipreqs/pipreqs.py), [Knip's loader](https://github.com/webpro-nl/knip/blob/main/packages/knip/src/util/loader.ts), [dependency-cruiser rules](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md), [dependency-cruiser options](https://github.com/sverweij/dependency-cruiser/blob/main/doc/options-reference.md), [Go outside modules](https://github.com/golang/go/blob/master/src/cmd/go/testdata/script/mod_outside.txt), [JBang](https://www.jbang.dev/documentation/jbang/latest/dependencies.html), [cargo script](https://doc.rust-lang.org/cargo/reference/unstable.html), [jspm](https://jspm.org/docs/cli/).

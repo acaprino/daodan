@@ -96,4 +96,4 @@ uv venv <shared cache>/python/<digest> --python <stated version>
 - [`tests/test_codebase_map_python_newer.py`](../../../tests/test_codebase_map_python_newer.py)
 - [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py)
 - [`tests/test_real_package_build_tools.py`](../../../tests/test_real_package_build_tools.py)
-- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

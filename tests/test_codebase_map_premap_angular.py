@@ -2,8 +2,8 @@
 
 `parseTemplate` of the project's `@angular/compiler` runs in Daodan's container (`entry_points/angular_templates.mjs`); the
 container is a fake here: the answers are the ones the real script printed on Modal for
-`benchmarks/angular-compiler/fixture` (`tests/fixtures/premap/angular/`, recorded by
-`benchmarks/angular-compiler/modal_probe.py`). The components, their templates and where an inline template lies are read
+`tests/fixtures/benchmarks/angular-compiler/fixture` (`tests/fixtures/premap/angular/`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/modal_probe.py`). The components, their templates and where an inline template lies are read
 from the files' syntax trees (`QUERIES["components"]`), and each position is checked against the text itself.
 """
 from __future__ import annotations
@@ -168,7 +168,7 @@ APP = "src/app/app.component.ts"
 
 
 def recorded(name: str) -> list[dict]:
-    """The answers of the real script on Modal (`benchmarks/angular-compiler/modal_probe.py --mode source`), as the container
+    """The answers of the real script on Modal (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/modal_probe.py --mode source`), as the container
     runner returns them for each command."""
     return [{"root": "/work", **answer} for answer in json.loads((RECORDED / name).read_text(encoding="utf-8"))]
 
@@ -424,7 +424,7 @@ def test_a_file_belongs_to_the_nearest_package_json_that_declares_angular_even_w
 
 
 def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_recorded_answer(tmp_path):
-    """`benchmarks/angular-compiler/results/pipeline-scan.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on the
+    """`tests/fixtures/benchmarks/angular-compiler/results/pipeline-scan.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on the
     fixture, in Daodan's container (the packages restored from the lockfile, the script with no network): its state for the source,
     its rows and its gaps are what the script's recorded answer gives here."""
     scan = json.loads((FIXTURE.parent / "results/pipeline-scan.json").read_text(encoding="utf-8"))

@@ -52,7 +52,8 @@ it was decided that the two phases stay: restore first, commands after. Only the
 
 - [Bazel](../reference/build-tools/bazel.md), [sbt](../reference/build-tools/sbt.md), [tox](../reference/build-tools/tox.md),
   [Gradle](../reference/build-tools/gradle.md), [Maven](../reference/build-tools/maven.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), sections 2–4
+- [Compiled languages](../../benchmarks/tool-coverage/compiled-languages.md), [JVM and .NET](../../benchmarks/tool-coverage/jvm-and-dotnet.md) and
+  [JavaScript and Python](../../benchmarks/tool-coverage/javascript-and-python.md) on real projects
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py),
   [`tests/test_codebase_map_dynamic_jvm.py`](../../tests/test_codebase_map_dynamic_jvm.py),
   [`tests/test_codebase_map_dynamic_python.py`](../../tests/test_codebase_map_dynamic_python.py)

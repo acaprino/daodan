@@ -117,5 +117,5 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_codebase_map_dynamic_app.py`](../../../tests/test_codebase_map_dynamic_app.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
   ([`cmake-executables.json`](../../../benchmarks/tool-coverage/results/cmake-executables.json)).

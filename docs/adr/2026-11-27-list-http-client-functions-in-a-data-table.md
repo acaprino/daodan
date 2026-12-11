@@ -43,7 +43,6 @@ rule forbids.
 - [`daodan/data/http-clients.json`](../../daodan/data/http-clients.json) (`about`)
 - [`daodan/core/http_wrappers.py`](../../daodan/core/http_wrappers.py) module docstring
 - [`docs/backlog.md`](../backlog.md), HTTP wrapper clients under the threshold and the open parts of the wrapper proof
-- [`benchmarks/project-model/README.md`](../../benchmarks/project-model/README.md), the framework gaps on the corpus
 
 ## Related
 

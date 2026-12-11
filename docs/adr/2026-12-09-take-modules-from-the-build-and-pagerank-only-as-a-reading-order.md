@@ -42,8 +42,8 @@ A repository graph can be grouped and ranked in many ways. The graph-constructio
 
 ## Evidence
 
-- [`docs/research/graph-construction-literature.md`](../research/graph-construction-literature.md), «Che cosa
-  significa per Daodan» (sources I3, A1, A2, R2, R3)
+- [`docs/research/graph-construction-literature.md`](../research/graph-construction-literature.md), «What it
+  means for Daodan» (sources I3, A1, A2, R2, R3)
 - [`docs/architecture/README.md`](../architecture/README.md), «Graph algorithms»
 - [`daodan/core/dependency_graph.py`](../../daodan/core/dependency_graph.py) (`pagerank_and_cycles`)
 

@@ -40,7 +40,7 @@ whole graph does not scale.
 
 ## Evidence
 
-- [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Vista dal servizio»
+- [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Result», «Service view»
   (2026-11-28)
 - [`docs/concepts/map-model.md`](../concepts/map-model.md), «Depth: opening and closing», «No limit»
 

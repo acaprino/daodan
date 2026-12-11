@@ -92,4 +92,4 @@ npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no
 - `tests/test_codebase_map_premap_npm.py`, `tests/test_codebase_map_premap_npm_start.py`,
   `tests/test_codebase_map_premap.py`, `tests/test_command_nodes.py`.
 - `tests/test_webpack_commands.py`, `tests/test_real_package_build_tools.py`.
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

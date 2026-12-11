@@ -31,7 +31,7 @@ None recorded.
 ## Evidence
 
 - [Turborepo](../reference/build-tools/turborepo.md), [Nx](../reference/build-tools/nx.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 4
+- [JavaScript and Python on real projects](../../benchmarks/tool-coverage/javascript-and-python.md)
 - [`tests/test_codebase_map_dynamic_javascript.py`](../../tests/test_codebase_map_dynamic_javascript.py)
 
 ## Related

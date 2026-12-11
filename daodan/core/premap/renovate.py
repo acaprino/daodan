@@ -113,7 +113,7 @@ SERVICES = re.compile(r"""["']?\bservices["']?\s*:""")  # a workflow that may de
 INCLUDE = re.compile(r"""(?m)^["']?include["']?\s*:""")  # a pipeline that includes files, which may declare one
 SCRIPT = re.compile(r"""(?m)^\s*["']?(?:before_)?script["']?\s*:""")  # a GitLab job's lines
 # Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins.
-# GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (benchmarks/ci-workflows, T3.B.4):
+# GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/ci-workflows, T3.B.4):
 # it reads every valid workflow and gives the schema's errors, but its converted model drops each step's
 # `working-directory` and `shell` and the `defaults` they come from, and rewrites a line with `${{ }}` as
 # `format(...)`: what this reader takes of a step. So the workflows stay on this library, with the rules here.

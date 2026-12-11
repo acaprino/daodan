@@ -622,7 +622,7 @@ def test_one_python_folder_has_one_manager_its_lockfile_names():
 
 
 def test_the_tools_say_what_their_recipes_need_as_root_and_the_jdk_stays_in_the_state_volume():
-    """`T3.A.6b`, the capabilities measured by `benchmarks/egress/modal_hardening.py`: `tar` from root needs CHOWN
+    """`T3.A.6b`, the capabilities measured by `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`: `tar` from root needs CHOWN
     and FOWNER, Go's, Rust's and vcpkg's recipes none; apt's git installs into the image. Temurin's JDK is used
     where it is unpacked, in the state volume: the preparation, 65532, writes nothing at the container's root."""
     assert preparation.setup(["node", "go"])["caps"] == ["CHOWN", "FOWNER"]

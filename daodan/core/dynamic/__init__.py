@@ -12,7 +12,7 @@ a runner, an entry with an `argv` (`declared`: the user's and the assistant's fr
 `PRECEDENCE`) comes before
 the tool's convention (`go test ./...`); with nothing to run it says why, and no container starts. A command whose
 runner no observer declares (`arbitrary`) goes to the observers of the units of its folder (`scripted`), where the
-recorder enters it from its environment and gives the same rows (`benchmarks/any-command`); one none of them takes is
+recorder enters it from its environment and gives the same rows (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`); one none of them takes is
 a `runner_not_observed` gap. `offered` lists
 every run `plan` could make per slot (`slot`: folder and runner) and source (`SOURCES`), `preselected` the one each
 slot arrives with, never the assistant's proposal. `observe` runs
@@ -71,7 +71,7 @@ no container engine, an app that did not start and an exploration that failed ar
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
 
 Non-HTTP runtime frontiers (database queries, caches, queues, server-side HTTP clients) are not instrumented via
-OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, plan steps `T3.B.18`–`T3.B.19`): measured on
+OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, «Result»): measured on
 Docker in Modal (`ap-urBkoEXkE43SBNwNqOYPqN`) on `js-vue-pnpm`, `py-fastapi-compose`, `node-pg-pnpm` and
 `py-fastapi-active`, official OTel auto-instrumentation produced 0 new frontiers on the primary pair, 0/50 spans with
 snapshot code locations (`code.filepath`/`code.lineno`) even on active DB/Redis/HTTP apps, omitted `db.sql.table` and
@@ -218,7 +218,7 @@ def declared(record: dict, runner: str, root: str) -> dict | None:
 def arbitrary(record: dict) -> list[dict]:
     """The `tests` entries whose command (`argv`) starts no runner an observer declares (`RUNNERS`, `RUNNER`,
     `NOT_OBSERVED`): `./scripts/check.sh`. Daodan does not read such a command: it runs as written, under the recorder
-    that enters it from its environment (`benchmarks/any-command`)."""
+    that enters it from its environment (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`)."""
     known = {name for module in _modules()
              for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
                           getattr(module, "RUNNER", None))}

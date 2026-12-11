@@ -93,4 +93,4 @@ npx --no -- svelte-kit sync
 - `tests/test_codebase_map_premap_tsc.py`, `tests/test_codebase_map_container_runner.py`.
 - `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`.
 - `tests/test_real_package_build_tools.py`.
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

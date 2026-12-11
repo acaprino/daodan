@@ -86,5 +86,5 @@ the contract. Every step and service page has the same sections: responsibility,
 
 - [Development](development.md): how Daodan is checked, released and tested; nothing is built on a developer's machine.
 - [Decision records](adr/README.md): one decision each, with the options rejected and the evidence.
-- [Research notes](research/README.md): the literature and tool comparisons the algorithms rest on.
-- [`benchmarks/`](../benchmarks/): each folder states its question, method, decision rule and measured result.
+- [Research notes](research/README.md): the literature and tool comparisons the algorithms rest on, indexed by the component each one founds.
+- [Benchmarks](../benchmarks/README.md): one row per benchmark with its question, component, decision rule, status and current result; each folder states its method and the provenance of every measure.

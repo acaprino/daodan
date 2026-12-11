@@ -8,8 +8,8 @@
 the box's input (`runnable.given`), so every version is asked on the same rows. `ask` runs the box of the checkout it
 runs in (its version is in the record) on that input, `--runs` times, with the benchmark's engine (`ask.engine_of`), and
 scores the units that pass against the labels (`score.selection`); it also counts how many types match the corpus'
-references (`examples/<case>/graph.json`, a module by its folder and name). `gate` is the rule of `runnable` v7,
-written before the measure (README, «`runnable` v7»): over the runs pooled, the later version keeps at least 90% of the
+references (`examples/<case>/graph.json`, a module by its folder and name). `gate` is the rule written before the
+measure (`runnable-taxonomy.md`, «Decision rule»): over the runs pooled, the later version keeps at least 90% of the
 relevant units and no fewer than the earlier one, with every call answered.
 """
 from __future__ import annotations

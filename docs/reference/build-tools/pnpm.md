@@ -82,4 +82,4 @@ pnpm run tauri dev --no-watch
   `tests/test_codebase_map_dynamic_app.py`.
 - `tests/test_real_package_build_tools.py`.
 - Measures: [`benchmarks/pnpm-version`](../../../benchmarks/pnpm-version/README.md),
-  [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+  [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

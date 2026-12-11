@@ -41,7 +41,8 @@ The owner's rule: the task serves the dynamic step.
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), section 5
+- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «Ground truth», and
+  [`benchmarks/box-context/starts-and-tests.md`](../../benchmarks/box-context/starts-and-tests.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «Command discovery task»
 
 ## Related

@@ -52,7 +52,7 @@ Nx) run the build, which is project code.
 
 - [Pre-map tools survey](../research/stack-project-model-tools.md)
 - [Step 04 · `find_modules`](../architecture/steps/04-find-modules.md), «Contract departures»
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md)
+- [Tool coverage benchmarks](../../benchmarks/tool-coverage/README.md)
 
 ## Related
 

@@ -3,7 +3,7 @@ written by hand from what each CSS form means. The trees are the neutral ones th
 The tests of the first part run no engine. The ones marked `ON_MODAL`, the last part, start the pinned Node and the pinned
 engine (`css.node_runner` installs them) over small texts and read the script's own trees: they skip anywhere but on
 Modal. The engine's recorded runs over the fixtures are replayed by `test_codebase_map_css_graph.py`;
-`benchmarks/css-parser/` has the A/B on a corpus.
+`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/css-parser/` has the A/B on a corpus.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_css_csstree.py
     python tests/modal_pytest.py tests/test_codebase_map_css_csstree.py -q          # with the engine

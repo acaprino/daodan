@@ -124,4 +124,4 @@ bazel --output_user_root=/daodan/state/home/.cache/bazel-root --batch <build|run
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
-Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

@@ -78,7 +78,7 @@ VERSION = "0.6.2"
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
                                                  frozenset({"npm-package", "nx-project"}), True)
-# The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
+# The container's memory: on the host the run peaked at 2,264 MB on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
 IMAGE = preparation.IMAGE

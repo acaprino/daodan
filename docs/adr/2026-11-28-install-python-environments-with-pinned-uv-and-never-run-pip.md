@@ -50,7 +50,7 @@ tools also need a Python environment: Poetry, tox and Conan.
 
 - [uv](../reference/build-tools/uv.md), [pip](../reference/build-tools/pip.md), [Poetry](../reference/build-tools/poetry.md)
 - [Pre-map tools survey](../research/stack-project-model-tools.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 4
+- [JavaScript and Python on real projects](../../benchmarks/tool-coverage/javascript-and-python.md)
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py),
   [`tests/test_codebase_map_local_deps.py`](../../tests/test_codebase_map_local_deps.py),
   [`tests/test_codebase_map_premap_uv_pip.py`](../../tests/test_codebase_map_premap_uv_pip.py)

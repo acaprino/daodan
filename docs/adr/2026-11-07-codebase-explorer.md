@@ -71,9 +71,11 @@ sources, relations or cards from the viewer.
 
 ## Evidence
 
-- [benchmarks/codebase-explorer](../../benchmarks/codebase-explorer/README.md), results of 2026-11-12: LikeC4 lost 2 of
-  2 multiple memberships (the shared file appears once); React Flow and ELK showed one occurrence per group, distinct
-  state fields, expandable compound groups (`INCLUDE_CHILDREN`), and a first ELK layout in 227 ms.
+- Renderer probe of 2026-11-12, React Flow and ELK against LikeC4 Model Builder on one hand-written `daodan/visual@1`
+  fixture (no results file is kept; [benchmarks/codebase-explorer](../../benchmarks/codebase-explorer/README.md) holds
+  only the measures at scale): LikeC4 lost 2 of 2 multiple memberships (the shared file appears once); React Flow and
+  ELK showed one occurrence per group, distinct state fields, expandable compound groups (`INCLUDE_CHILDREN`), and a
+  first ELK layout in 227 ms.
 
 ## Related
 

@@ -66,5 +66,5 @@ All in step 4, from the root of the copy.
 - [`tests/test_codebase_map_premap_profiles.py`](../../../tests/test_codebase_map_premap_profiles.py),
   [`tests/test_codebase_map_profiles_flows.py`](../../../tests/test_codebase_map_profiles_flows.py),
   [`tests/test_real_k8s_profiles.py`](../../../tests/test_real_k8s_profiles.py).
-- Real-project measure: [`benchmarks/project-model/`](../../../benchmarks/project-model/README.md), result
+- Real-project measure: [`benchmarks/project-model/`](../../../benchmarks/project-model/kubernetes-profiles.md), result
   [`k8s-profiles.json`](../../../benchmarks/tool-coverage/results/k8s-profiles.json).

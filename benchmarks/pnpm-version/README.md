@@ -1,68 +1,81 @@
-# Quale pnpm chiede un progetto
+# Which pnpm a project asks for
 
-Misura statica nata da [`ui-flows-auth`](../ui-flows-auth/README.md): `umami` e `solid-hackernews` non partivano perché
-il pnpm che corepack dà non era quello del progetto. Il restore è `corepack pnpm install`, e corepack legge solo
-`packageManager` e `devEngines.packageManager`: senza, dà il pnpm più recente.
+## Question
 
-**Domanda.** Fra i progetti di `examples/` con un `pnpm-lock.yaml` nella radice, quanti dichiarano il loro pnpm dove
-corepack non lo legge?
+Among the projects of `examples/` with a `pnpm-lock.yaml` at the root, how many declare their pnpm where Corepack
+does not read it? The restore is `corepack pnpm install`, and Corepack reads only `packageManager` and
+`devEngines.packageManager`: without them it gives the latest pnpm.
 
-## Parametri
+## Component
 
-Per progetto, dal `package.json` e dal `pnpm-lock.yaml` della radice al commit di `source.json`, letti come dati da
-`raw.githubusercontent.com` (nulla di un progetto è eseguito): `packageManager`, `engines.pnpm`,
-`devEngines.packageManager`, `lockfileVersion` (`preparation.pnpm_lock_version`). Il caso è il primo che vale:
+`pnpm` in `daodan/core/preparation/node.py`, which picks the pnpm of a restore folder: a Corepack declaration first,
+then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LOCKS`. The
+decision is in
+[Choose the pnpm version from Corepack, then `engines`, then the lockfile](../../docs/adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md);
+the row of `PNPM_LOCKS`, with when it is removed, is in the register of
+[`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
-- `named`: `packageManager` c'è, corepack lo legge;
-- `engines`: solo `engines.pnpm`;
-- `old_lockfile`: nulla di dichiarato e un lockfile che il pnpm più recente non legge (formato diverso da 9);
-- `default`: nulla di dichiarato e un lockfile che legge.
+## Method
 
-Non misurati: i lockfile fuori dalla radice, e se un intervallo di `engines.pnpm` accetta il pnpm più recente.
+Static count (`count.py`). For each project, from the root `package.json` and `pnpm-lock.yaml` at the commit of
+`examples/<case>/source.json`, read as data from `raw.githubusercontent.com` (nothing of a project runs):
+`packageManager`, `engines.pnpm`, `devEngines.packageManager`, `lockfileVersion`. A project's case is the first that
+holds:
 
-## Regola di decisione (scritta prima della misura, 9 dicembre 2026)
-
-- **A.** Una versione esatta in `engines.pnpm` senza `packageManager` in almeno 2 progetti: Daodan la passa a corepack.
-- **B.** `old_lockfile` in almeno 2 progetti: Daodan sceglie il pnpm dal formato del lockfile.
-- Sotto soglia il caso resta una lacuna con la causa.
-
-## Comando
+- `named`: `packageManager` is there, and Corepack reads it;
+- `engines`: only `engines.pnpm`;
+- `old_lockfile`: nothing declared, and a lockfile the latest pnpm does not read (a format other than 9, `READS` in
+  `count.py`);
+- `default`: nothing declared, and a lockfile it reads.
 
 ```sh
 python benchmarks/pnpm-version/count.py
 ```
 
-Scrive [`results.json`](results.json).
+It writes [`results.json`](results.json).
 
-## Risultato (9 dicembre 2026)
+Measure in the container: the workflow `modal.yml` with `run: measure` and `only: solid-hackernews`
+(`benchmarks/ui-flows-auth/modal_measure.py`), which restores and starts the project with the pnpm the table chooses.
 
-238 progetti, 30 con `pnpm-lock.yaml` nella radice.
+## Decision rule
 
-| Caso | Progetti |
+- **A.** An exact version in `engines.pnpm` without `packageManager` in at least 2 projects: Daodan passes it to
+  Corepack.
+- **B.** `old_lockfile` in at least 2 projects: Daodan chooses the pnpm from the lockfile format.
+- Under the threshold the case stays a gap with its cause.
+- **Container.** The table `PNPM_LOCKS` stays if the measured project passes the restore with the pnpm it chooses.
+
+## Result
+
+Static count, measured on 2026-12-09, results file [`results.json`](results.json): 238 projects, 30 with a
+`pnpm-lock.yaml` at the root.
+
+| Case | Projects |
 | --- | --- |
 | `named` | 23 |
-| `default` | 3: `astro-paper`, `bluesky-social-app` (`devEngines.packageManager`, che corepack legge), `pot-desktop` |
-| `old_lockfile` | 3: `next-subscriptions`, `qwik-city-movies`, `solid-hackernews` (tutti `lockfileVersion` 6.0) |
+| `default` | 3: `astro-paper`, `bluesky-social-app` (`devEngines.packageManager`, which Corepack reads), `pot-desktop` |
+| `old_lockfile` | 3: `next-subscriptions`, `qwik-city-movies`, `solid-hackernews` (all `lockfileVersion` 6.0) |
 | `engines` | 1: `umami` (`12.3.4`) |
 
-- **A non entra per questa misura:** un solo progetto. È entrata lo stesso il 10 dicembre 2026, con la specifica
-  [`module-preparation-and-start`](../../docs/specs/module-preparation-and-start.md#2-preparation): una versione esatta in `engines.pnpm`
-  viene prima del formato del lockfile. Non misurato: che `umami` superi `ERR_PNPM_UNSUPPORTED_ENGINE`.
-- **B entra:** tre progetti. Dove i lockfile delle cartelle pnpm senza `packageManager` sono tutti di formato 6, il
-  restore rende pnpm 8 il default di corepack (`corepack install -g pnpm@8`; `PNPM_LOCKS` in
-  `daodan/core/preparation/`). Il pnpm di una cartella lo decide una sola funzione, `node_runtime.pnpm`: per le
-  cartelle del runner, ognuna con il suo, e per il default degli altri ripristini. La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
-  [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
+- **A does not pass:** one project. The exact `engines.pnpm` is read all the same; the ADR says why.
+- **B passes:** three projects. `PNPM_LOCKS` maps lockfile format 6 to pnpm 8.
 
-## Misura su Modal (10 dicembre 2026, a `cd59197`)
+Container, measured on 2026-12-10 at Daodan commit `cd59197`, run `48496538301` of `modal.yml` (`measure`); no
+results file of this run is kept in the repository:
 
-*Regola, scritta prima:* la tabella resta se il progetto misurato supera il restore con il pnpm che essa sceglie.
+- `solid-hackernews`: the restore does not end in `restore_failed` (`ERR_PNPM_BROKEN_LOCKFILE`), every phase
+  exits with 0 and the app is explored (17 presses, 15 `navigated`). **The table stays.**
 
-- `solid-hackernews` (run `48496538301` di `modal.yml`, «measure»): prima `restore_failed`
-  (`ERR_PNPM_BROKEN_LOCKFILE`), `app_not_started` e 0 pressioni; ora nessuna delle due lacune, ogni fase esce con 0 e
-  l'app è esplorata (17 pressioni, 15 `navigated`). **La tabella resta.**
-- Che cosa ha esplorato: quasi solo file di `public/` (immagini, `index.css`, `sw.js`, `robots.txt`), non le schermate.
-  Lo script è `serve public -l 3000 -s & rollup -w -c`; la causa non è verificata (ipotesi: `serve` risponde prima che
-  rollup scriva la pagina, il filo «come Daodan capisce che l'app è partita»). Un progetto: resta una lacuna.
-- Non misurati: `next-subscriptions` e `qwik-city-movies`, che non sono fra i casi di `ui-flows-auth`.
-- Test: `tests/test_codebase_map_preparation.py`, 55 passati (run `48496534921`, «tests»).
+The committed [`measure.json`](../ui-flows-auth/measure.json) of `ui-flows-auth` (run `48730594377` of `modal.yml`,
+2026-12-11, Daodan commit `8c57f8a`) holds two of the three `old_lockfile` projects, and neither row has a
+`restore_failed` gap: `qwik-city-movies` is explored (18 presses, 7 `navigated`), `solid-hackernews` has 0 presses and
+stops after the restore, at `app_not_started`.
+
+## Limits
+
+- Not measured: lockfiles outside the root, and whether a range in `engines.pnpm` accepts the latest pnpm.
+- Not measured: whether `umami` passes `ERR_PNPM_UNSUPPORTED_ENGINE` with the version of its `engines.pnpm`.
+- Not measured in the container: `next-subscriptions`, which is not among the cases of
+  [`ui-flows-auth`](../ui-flows-auth/README.md).
+- In the container run `solid-hackernews` served almost only the files of `public/`, not its screens; the cause is
+  not verified.

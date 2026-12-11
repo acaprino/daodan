@@ -1,9 +1,9 @@
 """The events an Astro project's own compiler reads in its templates, read from its output and given the snapshot's file, line and column.
 
 `parse` of the compiler the project's `astro` depends on runs in Daodan's container (`entry_points/astro_templates.mjs`); the container is a
-fake here: the answers are the ones the real script printed on Modal for `benchmarks/astro-compiler/fixture`, with Astro 5
+fake here: the answers are the ones the real script printed on Modal for `tests/fixtures/benchmarks/astro-compiler/fixture`, with Astro 5
 (`@astrojs/compiler` 2.x), 6 (`@astrojs/compiler` 4.x) and 7 (`@astrojs/compiler-rs`), in a copy of the project, in a copy with Windows
-line ends and in a copy without its packages (`tests/fixtures/premap/astro/`, recorded by `benchmarks/astro-compiler/modal_probe.py
+line ends and in a copy without its packages (`tests/fixtures/premap/astro/`, recorded by `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/astro-compiler/modal_probe.py
 --mode source`). What `parse` gives is the event and where it is; the function an attribute's string calls it does not give, so each
 call is a gap with its cause: nothing is bound by name.
 """
@@ -162,7 +162,7 @@ def test_the_recorded_answers_carry_the_print_of_the_script_that_made_them_and_t
     script = container_runner.SCRIPTS / "astro_templates.mjs"
     printed = hashlib.sha256(script.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert json.loads((RECORDED / "script.json").read_text(encoding="utf-8")) == {"astro_templates.mjs": printed, "version": entry_points.astro.VERSION}, (
-        "the script or the version changed: record the answers again (`benchmarks/astro-compiler/modal_probe.py --mode source`)")
+        "the script or the version changed: record the answers again (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/astro-compiler/modal_probe.py --mode source`)")
 
 
 # ---------------------------------------------------------------- what the recorded answers give
@@ -326,7 +326,7 @@ def test_nothing_of_astro_starts_on_the_host_without_an_engine(tmp_path, monkeyp
 
 @pytest.mark.parametrize("version", ("astro5", "astro7"))
 def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_recorded_answer(tmp_path, version):
-    """`benchmarks/astro-compiler/results/pipeline-scan-<version>.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on
+    """`tests/fixtures/benchmarks/astro-compiler/results/pipeline-scan-<version>.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on
     the fixture, in Daodan's container (the packages restored from the lockfile, the script with no network): its state for the source,
     its rows and its gaps are what the script's recorded answer gives here."""
     scan = json.loads((BENCHMARK / f"results/pipeline-scan-{version}.json").read_text(encoding="utf-8"))
@@ -396,7 +396,7 @@ def test_without_the_names_astro_declares_no_event_is_known_and_the_gap_says_why
 # ---------------------------------------------------------------- Node, positions, time and the answer that lacks a file
 def test_the_script_runs_on_node_20_with_astro_5_and_gives_the_rows_it_gives_on_node_24(tmp_path):
     """Astro 5 supports Node 20; `findPackageJSON` of `node:module` is from Node 22.14 and made the first script fail at its import
-    (`benchmarks/astro-compiler/README.md`): the script finds the packages with `createRequire`, as the Angular one does."""
+    (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/astro-compiler/README.md`): the script finds the packages with `createRequire`, as the Angular one does."""
     [answer] = recorded(NODE20)
     assert answer["returncode"] == 0 and json.loads(answer["stdout"])["node"].startswith("v20.")
     assert json.loads(recorded("astro5")[0]["stdout"])["node"].startswith("v24.")

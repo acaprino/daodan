@@ -1,4 +1,4 @@
-"""System map of the fixture in benchmarks/flow-model: format, verification, record."""
+"""System map of the fixture in tests/fixtures/benchmarks/flow-model: format, verification, record."""
 
 import copy
 import json

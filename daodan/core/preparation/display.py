@@ -25,7 +25,7 @@ WINDOW = ("xauth", "python3-xlib")
 # The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
-# from the scan (`benchmarks/module-runtime`, «Le librerie di sistema»).
+# from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
 DESKTOP = {"python": ("python3-tk", "python-is-python3")}
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).

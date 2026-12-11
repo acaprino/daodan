@@ -1,247 +1,183 @@
-# Grafo UI e accessi: la misura prima del codice (Fase A)
+# UI edges and access barriers: the measure before the code
 
-Cancello della Fase A di [`docs/specs/proposed/access-and-credentials.md`](../../docs/specs/proposed/access-and-credentials.md)
-(«Already in the product»). Per «Niente overfitting» di `AGENTS.md` gli archi `attiva`
-(Fase D) e i rilevatori degli accessi (Fasi B e C) entrano solo per un'esigenza misurata su più progetti reali, con la
-regola scritta prima della misura.
+The gate of [`docs/specs/proposed/access-and-credentials.md`](../../docs/specs/proposed/access-and-credentials.md): a
+kind of UI edge or an access recogniser enters the product only for a need measured on several real projects, with
+the rule written before the measure
+([Model UI navigation as `attiva` edges between existing species](../../docs/adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md),
+[Recognise access barriers only from protocol signals, official parsers and servers' structured logs](../../docs/adr/2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md),
+[Pass access barriers the project's way first, then with test credentials kept in the system keyring](../../docs/adr/2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md)).
 
-**Domande.**
-1. Grafo UI: su progetti web reali, quante pressioni di `explore.cjs` danno una schermata di arrivo (`navigated`),
-   quante un gestore collocato nello snapshot (`handler_id`), quante entrambi e quante nessuno dei due?
-2. Accessi: quante schermate restano dietro un login, e le lacune che Daodan emette oggi nominano la causa giusta?
+## Question
 
-## Corpus (scelto prima della misura)
+1. **UI edges.** On real web projects, how many presses of the exploration lead to another screen (`navigated`), how
+   many to a handler placed on a declaration of the snapshot (`handler_id`), how many to both and how many to
+   neither?
+2. **Access.** How many screens stay behind a login, and do the gaps Daodan emits name the right cause?
 
-Progetti di `examples/`, al commit di `source.json` salvo dove detto. Ognuno gira con il percorso del prodotto: nessun
-codice di un progetto gira fuori dal container di Daodan.
+## Component
 
-**Grafo UI** (la spec chiede almeno 4 app web/webview; ne servono 4 esplorate, su 10 dall'11 dicembre):
+| Part | Code |
+| --- | --- |
+| The exploration that presses controls | `daodan/core/dynamic/explore.cjs` (`LIMITS`; the gaps `login_not_passed`, `calls_unmapped`) |
+| The login wall of a page | `daodan/core/dynamic/login_wall.cjs` |
+| The handler of a press placed on the snapshot | `daodan/core/dynamic/app.py` |
+| The `attiva` (triggers) relation between two screens | `daodan/core/visual.py` (`build_envelope`) |
+| The run | `daodan/core/pipeline/__init__.py` (`run`), on Daodan's Kiri (`container.find_engine`, `kiri_linux.start`) |
 
-| Progetto | Perché | Verificato su |
+## Method
+
+### Corpus
+
+Projects of `examples/`, at the commit of their `source.json`. `CASES` in `modal_measure.py` holds the list.
+
+**UI edges** (ten projects, of which four must be explored):
+
+| Project | Why |
+| --- | --- |
+| `astro-paper` | Astro: a site of pages and links, no login |
+| `solid-hackernews` | SolidJS single-page app with a client-side router and a remote API |
+| `spring-petclinic` | Java: pages and forms rendered by the server, the contrast with single-page apps |
+| `healthchecks` | Django with JavaScript dialogs and a login |
+| `sveltekit-realworld` | SvelteKit with a login by registration |
+| `qwik-city-movies` | Qwik City: server pages resumed in the browser, remote API (TMDb) |
+| `convertx` | Bun and Elysia: HTML from the server, login by registration |
+| `flower` | Python and Tornado: pages from the server, optional `basic` access |
+| `saaskit-deno` | Deno Fresh: islands, access through GitHub OAuth |
+| `streamlit-llm-examples` | Streamlit: one page redrawn by the server, where a press does not navigate |
+
+**Access** (four projects, one for each case of the proposal):
+
+| Case | Project | Expected cause |
 | --- | --- | --- |
-| `astro-paper` | Astro, sito di pagine e link, nessun login | `commands.json`: `astro dev` (`package.json:9`), superficie `web`, `logins` vuoto |
-| `solid-hackernews` | SPA SolidJS con router lato client, API remota (Hacker News) | `commands.json`: avvio di `package.json:8`, `logins` vuoto |
-| `spring-petclinic` | Java, pagine e form generati dal server: il contrasto con le SPA, dove una pressione può navigare senza un gestore del progetto | `commands.json`: `./mvnw spring-boot:run` (`README.md:28`) senza servizi, `logins` vuoto |
-| `healthchecks` | Django con dialoghi JavaScript e un login | `commands.json`: `./manage.py runserver` (`README.md:132`); login a `templates/accounts/login.html:73` |
-| `sveltekit-realworld` | SvelteKit; già esplorato una volta (sotto) | `benchmarks/project-model/README.md`: 3 pagine, 16 pressioni |
-| `qwik-city-movies` | Qwik City, pagine dal server riprese nel browser, API remota (TMDb) | `commands.json`: `pnpm dev` (`package.json:16`), `logins` vuoto |
-| `convertx` | Bun ed Elysia, HTML dal server, login per registrazione | `commands.json`: `bun run dev`; login a `src/pages/user.tsx:361` |
-| `flower` | Python e Tornado, pagine dal server, accesso `basic` facoltativo | `commands.json`: `celery flower` (`Dockerfile:36`), serve Redis |
-| `saaskit-deno` | Deno Fresh, isole, accesso con GitHub OAuth | `commands.json`: `deno task start` (`deno.json:17`) |
-| `streamlit-llm-examples` | Streamlit: una pagina che si ridisegna dal server, il caso in cui una pressione non naviga | `commands.json`: `streamlit run Chatbot.py` (`README.md:49`) |
+| A Playwright setup project signs in | `full-stack-fastapi` (app `frontend`) | `login_not_passed` |
+| An auth service or database in Compose | `umami` | `secret_not_given` (`DATABASE_URL`, `APP_SECRET`) |
+| A remote identity provider | `auth0-go` | `secret_not_given` (`AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_CALLBACK_URL`) |
+| No sign-in test | `sveltekit-realworld` | `login_not_passed` |
 
-Gli ultimi cinque sono aggiunti l'11 dicembre 2026, prima della quinta misura, su richiesta del proprietario: dopo
-quattro misure un solo progetto dei primi cinque era esplorato nella stessa corsa. Sono le app web del catalogo con
-tutti i moduli pronti nella misura dell'avvio ([`module-runtime`](../module-runtime/README.md), run `48646612761` a
-`e03a851`) in meno di un'ora; scelte per l'avvio, non per ciò che danno le pressioni, che nessuno ha ancora contato.
-Restano fuori `microbin` e `nx-examples` (pronti, ma oltre 100 minuti), `chi` (esempi di API) e `pywebview-lib` (finestra).
+- `sveltekit-realworld` runs at `ce36ca4f4c`, not at the commit of its `source.json`: there `pnpm-lock.yaml` has a
+  duplicate key and the install fails.
+- `secret_not_given` belongs to the proposal's vocabulary: the product does not emit it, so the measure reports it as
+  `missing`.
+- No webview app is in the corpus: the measure covers the surface `web` only.
 
-**Accessi** (la spec chiede 4 progetti, uno per caso):
+### What is counted
 
-| Caso della spec | Progetto | Verificato su | Causa attesa (vocabolario della spec) |
-| --- | --- | --- | --- |
-| Setup Playwright | `full-stack-fastapi` | `frontend/playwright.config.ts:37` (progetto `setup`), `:43` (`storageState`), `:45` (`dependencies: ['setup']`), letto su GitHub al commit fissato | `login_not_passed` (form di `frontend/src/routes/login.tsx:35`) |
-| Servizio auth/DB in Compose | `umami` | `docker-compose.yml` al commit fissato: `db` `postgres:15-alpine` con `POSTGRES_PASSWORD`, `umami` con `DATABASE_URL` e `APP_SECRET: ${APP_SECRET:?...}`; l'avvio `next dev` chiede `DATABASE_URL` e `APP_SECRET` (`commands.json`) | `secret_not_given` (`DATABASE_URL`, `APP_SECRET`) |
-| IdP remoto | `auth0-go` | `01-Login/main.go:15-21` (esce senza `.env`), `01-Login/platform/authenticator/auth.go:20-23` (`oidc.NewProvider` su `https://$AUTH0_DOMAIN/` all'avvio) | `secret_not_given` (`AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_CALLBACK_URL`) |
-| Senza test di login | `sveltekit-realworld` | `commands.json`: un solo login, `registration` (`src/routes/login/+page.svelte:23`, verificato dall'API RealWorld), nessun `fixture` | `login_not_passed` (form) |
+Each project runs in a Modal VM Sandbox of its own (4 CPU, 16 GiB, at most two hours), as root, through the product's
+path: the pinned commit fetched, then the eight steps with `run_commands="preselected"`. No code of a project runs
+outside Daodan's container. The counts come from `observed-controls.json` and the events of `run_and_observe`:
 
-- `sveltekit-realworld` gira al commit `ce36ca4f4c`, non a quello di `source.json` (`df79670804`): lì `pnpm-lock.yaml`
-  ha una chiave duplicata e l'installazione fallisce (`restore_failed`, misurato in `benchmarks/project-model/README.md`).
-- L'esplorazione già misurata di `sveltekit-realworld` girava su Docker, non sul Kiri di Daodan: nessun progetto di
-  questo corpus è stato ancora esplorato sul Kiri.
-- **Punti aperti.** Nessuna app webview del corpus è verificata: l'unica provata (`actual`, Electron) resta
-  `build_failed`, quindi il grafo UI è solo `web`. Che `healthchecks` (senza `migrate` prima dell'avvio),
-  `solid-hackernews` (avvio composto con `&`) e `auth0-go` (Go con `.env` mancante) partano o meno, e quale avvio sceglie
-  la preselezione di `full-stack-fastapi` e `umami`, lo dice solo la corsa: un progetto che non parte conta come non
-  esplorato, con la sua lacuna.
+- **`apps`**: the counts of each explored app. The project's own counts are those of the app `CASES` names (`app`) or,
+  without one, of the app with the most presses.
+- **`presses`**: controls pressed (`state: pressed`, revealed ones included): `pressed`, `navigated`, `handler_id`,
+  `both`, `neither`.
+- **`screens`**: pages reached as themselves (not redirected, not outside the app) and, of those, the ones that show
+  a login; `login_pages` lists them, to read false positives by hand.
+- **`map`**: the screens of the envelope, the `attiva` relations between two screens, the pairs they join and the
+  `triggers` relations.
+- **`gaps`**: those of `run_and_observe`; `expected` and `missing` compare their kinds with the expected cause.
+- **`asked`**: the network questions. Each public host Kiri asks for is allowed once, for that project's analysis,
+  and the answer is recorded; the benchmark preapproves no host.
 
-## Parametri
+### Rerun
 
-Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`modal_measure.py`):
-
-- **Per app** (`apps`): i conteggi di ogni app esplorata; quelli del progetto (`presses`, `screens`) sono dell'app che
-  `CASES` nomina (`app`, scelta prima della misura) o, senza, di quella con più pressioni, così un avvio dichiarato due volte o un'app di contorno (un'anteprima di email) non si sommano.
-- **Pressioni** (`presses`): premute (`state: pressed`, comprese quelle rivelate), con `navigated`, con `handler_id`,
-  con entrambi, con nessuno dei due (`neither`). `handler_id` c'è solo quando `dynamic/app.py` colloca il gestore preso
-  da `explore.cjs` (`handler`) su una dichiarazione dello snapshot.
-- **Schermate raggiunte prima** (`screens`): pagine raggiunte come se stesse (non `redirected`, non `left_the_app`) e,
-  fra queste, quelle che mostrano un login (`login` di `login_wall.cjs`); `login_pages` le elenca, per leggere a mano i
-  falsi positivi.
-- **Mappa** (`map`, dall'11 dicembre): le schermate dell'involucro (`visual.build_envelope`), gli archi `attiva` fra
-  due schermate, le coppie di schermate che uniscono e gli archi `triggers`; `names` elenca le schermate, per leggere a
-  mano quante sono la stessa rotta con un parametro diverso.
-- **Lacune**: quelle di `run_and_observe`, con tipo e dettaglio; `expected` e `missing` confrontano i tipi con la causa
-  attesa della tabella.
-- **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte come dice `AGENTS.md` («Approvazioni di rete
-  nei test Kiri»): ogni host che Kiri chiede è permesso una volta, per l'analisi di quel progetto, e la decisione è
-  registrata; il benchmark non preapprova nessun host. Fino alla terza misura rifiutava ciò che chiedeva l'app fuori da
-  due elenchi suoi, quindi un'API remota restava fuori portata: quelle righe non si confrontano con le nuove.
-- **Fissati**: `run_commands="preselected"`, `LIMITS` di `explore.cjs` invariati, una VM Sandbox di Modal per progetto
-  (4 CPU, 16 GiB, al più due ore), motore `container.find_engine()` (il Kiri di Daodan come root).
-
-## Che cosa non si misura oggi
-
-- **Schermate raggiunte dopo**: misurabili solo dopo la Fase C (raccolta e riuso della sessione, elementi 12-14).
-- **Lacune con la causa nuova** (`secret_not_given`, `db_auth_failed`, `api_auth_required`, `service_auth_failed`,
-  `session_not_harvested`, `login_rejected`): il codice di oggi non le emette, quindi la corsa di oggi dà la linea di
-  base (`missing`); la causa giusta è misurabile solo dopo la Fase B.
-- **Richieste di credenziali alla persona**: misurabili solo dopo la Fase E (finestra delle credenziali, elementi 24-28).
-- **Falsi positivi sui controlli non di login**: nessun dato di riferimento per pagina; si leggono in `login_pages`.
-
-## Regola di decisione
-
-### Proposta, da confermare dal proprietario prima della corsa
-
-Gli stessi numeri sono costanti di `modal_measure.py`: si cambiano insieme. Un progetto è **esplorato** se ha almeno
-10 pressioni (sotto, l'esplorazione non dice nulla sugli archi).
-
-**Grafo UI (Fase D).**
-1. La misura vale se almeno 4 dei progetti UI sono esplorati. *Perché:* è il minimo della spec; sotto si dichiara la
-   lacuna e la Fase D non parte.
-2. L'arco `schermata --attiva--> schermata` entra se in almeno 3 progetti esplorati, e in almeno metà di quelli
-   esplorati (dall'11 dicembre: con dieci progetti, tre soli sarebbero una minoranza), almeno il 10% delle pressioni ha
-   `navigated`. *Perché:* tre stack diversi escludono il caso di un solo progetto; sotto una pressione su dieci l'arco
-   aggiunge poco alle rotte che Daodan già conosce.
-3. L'arco `schermata --attiva--> simbolo` entra se in almeno 3 progetti esplorati, e in almeno metà di quelli
-   esplorati, almeno il 10% delle pressioni ha `handler_id`. *Perché:* stesso motivo; un tipo d'arco che non passa resta una lacuna con la causa, l'altro entra da
-   solo.
-
-**Accessi (Fasi B, C, E).**
-4. Il riuso della sessione (Fase C) entra se in almeno 2 dei 4 progetti d'accesso almeno un terzo delle pagine
-   raggiunte mostra un login. *Perché:* raccogliere una sessione costa una corsa di setup, e ripaga solo dove il login
-   nasconde una parte grande dell'app in più di un progetto.
-5. Un tipo di lacuna nuovo (Fase B) entra solo se è la causa attesa e mancante in almeno 2 progetti d'accesso; gli altri
-   restano lacune con la causa. La corsa elenca solo i candidati (`causes_missed`): un progetto conta quando la lacuna
-   che ha fermato la sua app, letta a mano, è quella causa, e non un ripristino o una build falliti (prima misura:
-   `umami` contava senza motivo). *Perché:* «più progetti» di `AGENTS.md`; con il corpus di sopra la regola prevede solo
-   `secret_not_given`, e nessun rilevatore DB o API, finché un'altra misura non li chiede.
-6. Dopo le Fasi C ed E, sulla stessa corsa: le schermate senza login dopo sono più di quelle prima in
-   `full-stack-fastapi`, e le richieste di credenziali sono 0 dove il setup Playwright o Compose dà l'accesso
-   (`full-stack-fastapi`, `umami` se parte con Compose) e al più 1 per progetto altrove. *Perché:* è la metrica 4 della
-   spec, con una soglia.
-
-## Comando
+The measure runs from GitHub, by hand, through [`modal.yml`](../../.github/workflows/modal.yml):
 
 ```sh
-modal run benchmarks/ui-flows-auth/modal_measure.py
-modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,umami --parallel 2
+gh workflow run modal.yml -f run=measure                       # every project of CASES
+gh workflow run modal.yml -f run=measure -f only=astro-paper,umami
+gh run download <run id> -n ui-flows-auth-measure              # the run's measure.json
 ```
 
-Da una sessione cloud serve `pip install 'modal[api-proxy-support]'`. Il risultato va in
-[`measure.json`](measure.json), accanto a questo file: una riga per progetto (scritta appena finisce) e `decision`,
-la regola applicata. I conteggi si provano senza Modal con `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
-Ogni corsa costa una VM per progetto.
+The workflow runs `modal run benchmarks/ui-flows-auth/modal_measure.py --only "$ONLY"` and uploads
+`benchmarks/ui-flows-auth/measure.json` as the artifact `ui-flows-auth-measure`, also when the run fails. The script
+starts from the committed [`measure.json`](measure.json), replaces the rows of the projects it ran, writes the file
+after each project and recomputes `decision`; a run with `only` therefore keeps the other rows. The downloaded file
+replaces the committed one. The same command runs from a machine with a Modal token; `--parallel` (default 4) sets
+the VMs at once, and each run costs one VM per project.
 
-## Risultati
+The counts are tested without Modal: `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
 
-**Prima misura** (9 dicembre 2026, `daodan-kiri@0.3.2`; [`measure.json`](measure.json) unisce tre corse: i sei
-progetti a `b201bd7`, `astro-paper` a `a0748d8`, `full-stack-fastapi` a `31b764f`).
+## Decision rule
 
-| Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login | Perché non parte |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `healthchecks` | 300 | 248 | 0 | 0 | 52 | 24 | 1 | |
-| `full-stack-fastapi` (`frontend`) | 107 | 4 | 21 | 4 | 86 | 3 | 1 | il backend no: `image_build_failed` |
-| `astro-paper` | 0 | | | | | 0 | | `app_not_started`: telemetria di Astro |
-| `solid-hackernews` | 0 | | | | | 0 | | `restore_failed`: `pnpm-lock.yaml` versione 6.0 |
-| `spring-petclinic` | 0 | | | | | 0 | | `port_not_declared`: `gradle :bootRun` non stampa un indirizzo in 90 s |
-| `sveltekit-realworld` | 0 | | | | | 0 | | `app_not_started` in `vite`; `.npmrc` non entra nella copia (`file_withheld`) |
-| `umami` | 0 | | | | | 0 | | `restore_failed` (`ERR_PNPM_UNSUPPORTED_ENGINE`), `build_failed` (`EACCES` su `src/generated`) |
-| `auth0-go` | 0 | | | | | 0 | | `app_not_started`: `.env` mancante |
+The numbers are constants of `modal_measure.py` (`MIN_PRESSES`, `UI_EXPLORED`, `UI_SHARE`, `UI_PROJECTS`,
+`LOGIN_SHARE`, `ACCESS_PROJECTS`) and change together with this section. A project is **explored** with at least 10
+presses.
 
-**Verdetto della regola: la misura non vale.** Un solo progetto UI su 5 è esplorato (ne servono 4): né gli archi
-`attiva` né il riuso della sessione sono decisi, e la Fase D non parte.
+**UI edges**
 
-- Sei progetti su otto non arrivano all'esplorazione, per sei cause diverse di avvio: il collo di bottiglia misurato è
-  far partire l'app, prima del grafo UI.
-- I due esplorati sono opposti: `healthchecks` (pagine dal server) naviga nell'83% delle pressioni e non colloca nessun
-  gestore; `full-stack-fastapi` (SPA) naviga nel 4% e ne colloca il 20%.
-- `causes_enter` nomina `secret_not_given`, ma solo `auth0-go` manca davvero di un segreto (`.env`); `umami` non parte
-  per il ripristino e la build. La regola 5 conta una causa attesa come mancante anche quando l'app non è mai partita:
-  va corretta prima della prossima corsa.
+1. The measure counts only if at least 4 UI projects are explored in the same file.
+2. The edge `schermata --attiva--> schermata` (screen to screen) enters if, in at least 3 explored projects and at
+   least half of the explored ones, at least 10% of the presses have `navigated`.
+3. The edge `schermata --attiva--> simbolo` (screen to symbol) enters if, in at least 3 explored projects and at least
+   half of the explored ones, at least 10% of the presses have `handler_id`. A kind that does not pass stays a gap
+   with its cause; the other enters alone.
 
+**Access**
 
-**Seconda misura** (9 dicembre 2026, tre progetti a `cd3e0a0`, `daodan-kiri@0.3.2`; le altre righe di
-[`measure.json`](measure.json) restano quelle della prima).
+4. Session reuse enters if, in at least 2 of the 4 access projects, at least a third of the pages reached show a
+   login.
+5. A new gap kind enters only if it is the expected and missing cause in at least 2 access projects. The run lists
+   candidates only (`causes_missed`): a project counts when the gap that stopped its app, read by hand, is that cause
+   and not a failed restore or build.
+6. Once session reuse and the credentials request exist, on the same run: the screens without a login are more than
+   before in `full-stack-fastapi`, and the credential requests are 0 where a Playwright setup or Compose gives the
+   access and at most 1 per project elsewhere.
 
-La prima corsa di controllo (Modal, run `48425966265` di `modal.yml`, a `01bbdb5`) ha letto i log interi: `umami`,
-`sveltekit-realworld` e `astro-paper` fallivano tutti per `EACCES`. Il clone Node dà la copia e `HOME` a `65532`, e
-l'esecuzione girava come root senza `DAC_OVERRIDE` quando la preparazione era di root. *Regola, scritta prima:* il fix
-resta se almeno 2 dei 3 superano l'errore di scrittura. **Esito: 3 su 3** (run `48427783811`).
+## Result
 
-| Progetto | Prima | Dopo | Che cosa lo ferma ora |
+File: [`measure.json`](measure.json), engine `daodan-kiri@0.3.2+pasta@2026.05.26-r0` on every row. The file records
+one commit and one date for all its rows (`8c57f8a`, 2026-12-11) and no run id. Its rows come from two runs of
+`modal.yml`:
+
+| Rows | Run | Date | Daodan |
 | --- | --- | --- | --- |
-| `sveltekit-realworld` | `EACCES` su `/work/vite.config.js.timestamp-*.mjs` | esplorato: 16 pressioni, 10 `navigated`, 3 pagine, 2 con login | niente; l'API remota è rifiutata dalla politica della misura |
-| `astro-paper` | `EACCES` su `/daodan/state/home/.config/astro` | parte (`http://localhost:4321/`), 0 pressioni | il segnale d'intervallo del registratore (`SIGUSR2`) chiude `astro dev`: `explore_page_failed`, `call_tree_not_recorded` |
-| `umami` | `EACCES` su `/work/src/generated` e su `packages/mcp/tsup.config.bundled_*.mjs` | prisma e tsup scrivono; la build non finisce | `ERR_PNPM_UNSUPPORTED_ENGINE`: il progetto vuole pnpm 12.3.4, corepack ne dà 12.28.0 |
+| The ten UI projects | `48730594377` | 2026-12-11 | `8c57f8a` |
+| `full-stack-fastapi`, `umami`, `auth0-go` | `48665202675` | 2026-12-10 | `14fdbcd` |
 
-- I progetti UI esplorati sono 2 su 5 (`healthchecks`, `sveltekit-realworld`): la misura non vale ancora.
-- `.npmrc` escluso dalla copia (`file_withheld`) non impediva l'avvio di `sveltekit-realworld`.
-- La corsa stampa nel suo log, riga `EVIDENCE`, la fine del log di ogni avvio e build e i flag di ogni fase.
+### UI edges
 
-**Terza misura** (10 dicembre 2026, `solid-hackernews` a `cd59197`, run `48496538301`; le altre righe restano).
-Con il pnpm scelto dal formato del lockfile ([`pnpm-version`](../pnpm-version/README.md)) il progetto si ripristina,
-parte ed è esplorato: 17 pressioni, 15 `navigated`, 15 pagine. I progetti UI esplorati sono 3 su 5, ma qui le pagine
-sono quasi tutte file di `public/`, non schermate (causa non verificata): la misura non vale ancora.
-
-**Quarta misura** (10 dicembre 2026, gli otto progetti a `14fdbcd`, run `48665202675`; [`measure.json`](measure.json)
-è ora questa corsa intera). Prima corsa con ogni host permesso una volta.
-
-| Progetto | Pressioni | `navigated` | `handler_id` | Pagine | Che cosa lo ferma |
-| --- | --- | --- | --- | --- | --- |
-| `healthchecks` | 300 | 248 | 0 | 24 | |
-| `astro-paper` | 0 | | | 1 | `explore_page_failed`: `ERR_CONNECTION_REFUSED` su `:4321`; `call_tree_not_recorded` |
-| `solid-hackernews` | 0 | | | 0 | `app_not_started`: RollupError, la configurazione letta come modulo ES |
-| `spring-petclinic` | 0 | | | 0 | `explore_failed`: `TypeError: toolchains() takes 1 positional argument but 2 were given` (`preparation/base.py:386` chiama `preparation/jvm.py:509` con due argomenti) |
-| `sveltekit-realworld` | 0 | | | 0 | `not_ready`: `[500] GET /`, `fetch failed`, dopo 90 s |
-| `full-stack-fastapi` | 0 | | | 0 | `start_runner_not_supported`: nessuna versione esatta di bun dichiarata |
-| `umami` | 0 | | | 0 | `memory_limit_reached` (4 GB) nella build; `pnpm: command not found` nel passo di CI |
-| `auth0-go` | 0 | | | 0 | `app_not_started`: `.env` mancante |
-
-**Verdetto: la misura non vale**, 1 progetto UI esplorato su 5. Rispetto alla seconda e terza misura
-`sveltekit-realworld`, `solid-hackernews` e `full-stack-fastapi` non sono più esplorati: `develop` è a metà del
-rifacimento della preparazione dell'avvio (`daodan/core/preparation/`), e questa corsa ne misura lo stato, non il grafo UI.
-Su corse diverse tre progetti UI hanno superato il 10% di `navigated` (`healthchecks` 83%, `sveltekit-realworld` 62%,
-`solid-hackernews` 88%); mai quattro esplorati nella stessa corsa, come la regola 1 chiede.
-
-**Quinta misura** (11 dicembre 2026, i dieci progetti UI a `8c57f8a`, run `48730594377`; in [`measure.json`](measure.json)
-le righe dei tre progetti d'accesso restano della quarta).
-
-| Progetto | Pressioni | `navigated` | `handler_id` | Nessuno | Pagine | Con login | Che cosa lo ferma |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Project | Presses | `navigated` | `handler_id` | Neither | Pages | With login | What stops it |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `healthchecks` | 300 | 248 (83%) | 0 | 52 | 24 | 1 | |
 | `saaskit-deno` | 42 | 25 (60%) | 0 | 17 | 7 | 0 | |
-| `qwik-city-movies` | 18 | 7 (39%) | 0 | 11 | 5 | 0 | le pagine che chiedono TMDb mostrano «Unauthorized» |
+| `qwik-city-movies` | 18 | 7 (39%) | 0 | 11 | 5 | 0 | the pages that ask TMDb show «Unauthorized» (`page_without_controls`) |
 | `flower` | 45 | 12 (27%) | 0 | 33 | 4 | 0 | |
-| `convertx` | 1 | 1 | 0 | 0 | 1 | 1 | il login: tutto il resto è dietro (`login_not_passed`) |
-| `astro-paper` | 0 | | | | 1 | | `explore_page_failed`, come nella quarta |
-| `solid-hackernews` | 0 | | | | 0 | | `app_not_started`: RollupError |
-| `spring-petclinic` | 0 | | | | 0 | | `port_not_declared`: nessun indirizzo in 90 s |
-| `sveltekit-realworld` | 0 | | | | 0 | | `not_ready`: `[500] GET /` |
-| `streamlit-llm-examples` | 0 | | | | 0 | | `no_start_command`: la pipeline non trova l'avvio che il catalogo aveva |
+| `convertx` | 1 | 1 | 0 | 0 | 1 | 1 | `login_not_passed`: the rest of the app is behind the login |
+| `astro-paper` | 0 | | | | 1 | 0 | `explore_page_failed`: `ERR_CONNECTION_REFUSED` on `:4321` |
+| `solid-hackernews` | 0 | | | | 0 | | `app_not_started`: a RollupError on the configuration |
+| `spring-petclinic` | 0 | | | | 0 | | `port_not_declared`: no local address in 90 s |
+| `sveltekit-realworld` | 0 | | | | 0 | | `not_ready`: `[500] GET /` after 90 s |
+| `streamlit-llm-examples` | 0 | | | | 0 | | `no_start_command` |
 
-**Verdetto: la misura vale** (4 progetti UI esplorati, di quattro stack: Django, Deno Fresh, Qwik, Tornado).
+- **Rule 1: the measure counts.** Four UI projects are explored, on four stacks (Django, Deno Fresh, Qwik, Tornado).
+- **Rule 2: `schermata --attiva--> schermata` enters.** All four explored projects pass 10% (27% to 83%).
+- **Rule 3: `schermata --attiva--> simbolo` does not enter.** No press has a `handler_id`. The four explored projects
+  carry `calls_unmapped`, which stays the gap with that cause.
 
-- **L'arco `schermata --attiva--> schermata` entra**: 4 esplorati su 4 superano il 10% (dal 27% all'83%).
-- **L'arco `schermata --attiva--> simbolo` non entra**: nessun progetto UI ha una pressione con `handler_id`. Tutti e
-  quattro hanno `calls_unmapped` (script senza source map): resta una lacuna con questa causa.
-- Accessi: non decisi da questa corsa, che non ha rimisurato i progetti d'accesso. `convertx` è il caso più netto di
-  app chiusa dal login: una pagina, una pressione.
+### Access
 
-**Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
+| Project | Presses | Pages | Expected and missing | What stops it |
+| --- | ---: | ---: | --- | --- |
+| `full-stack-fastapi` | 0 | 0 | `login_not_passed` | `start_runner_not_supported`: no exact bun version stated |
+| `umami` | 0 | 0 | `secret_not_given` | `memory_limit_reached` (4 GB) in the build |
+| `auth0-go` | 0 | 0 | `secret_not_given` | `app_not_started`: `.env` is missing |
+| `sveltekit-realworld` | 0 | 0 | `login_not_passed` | `not_ready` |
 
-| Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `astro-paper` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `full-stack-fastapi` | 569 | 157 | 21 | 4 | 395 | 31 | 2 |
+- **Rule 4: session reuse does not enter.** No access project reached a page (`behind_login` is empty).
+- **Rule 5: no new gap kind enters.** `causes_missed` lists `secret_not_given` for `auth0-go` and `umami`, but read by
+  hand only `auth0-go` stops on a missing secret; `umami` stops in its build.
+- **Rule 6: not applicable.** Session reuse and the credentials request are not in the product.
 
-- `astro-paper` non è partito (`app_not_started`: `pnpm run dev` esce con codice 1 nella telemetria di Astro).
-- `full-stack-fastapi` contava tre app sommate (`.`, `frontend`, `packages/react-email`) ed è partito senza backend,
-  perché la politica rifiutava `ghcr.io` e `registry-1.docker.io`: da qui `apps` e `IMAGE_HOSTS`.
-- Seconda prova, per app: `frontend` 107 pressioni, 4 `navigated`, 21 `handler_id`; `.` è la stessa app avviata dalla
-  radice, con 0 `handler_id`; `packages/react-email` (anteprima delle email) 355 pressioni e 147 `navigated`: i 157
-  `navigated` della prima riga erano quasi tutti suoi. Il backend non si è costruito: mancava
-  `production.cloudfront.docker.com` fra gli host delle immagini.
-- Terza prova, con l'app nominata e gli host delle immagini: stessi conteggi per `frontend` (107, 4, 21). Il backend
-  non parte ancora, e non per la rete: `image_build_failed` a `backend/Dockerfile:58` («/bun.lock: not found»). Finché
-  non si costruisce, il login di questo progetto non si può passare e le sue schermate restano 3.
-- Aperto: una parte delle pressioni è sul pannello «TanStack Router Devtools», uno strumento di sviluppo e non l'app.
+## Limits
+
+- The access rows and the UI rows come from different commits of Daodan; the access projects were not measured again
+  with the UI ones.
+- No access project started its app, so the access rules are decided on no screen.
+- The rows of `measure.json` carry no `map` counts, so the number of `attiva` relations in the envelope is not
+  recorded.
+- Screens reached after a login, gaps with the proposal's new causes and credential requests cannot be measured
+  until the product has them.
+- False positives of the login wall on controls that are not a login have no reference data: they are read by hand
+  in `login_pages`.
+- Six UI projects of ten are not explored, each for a start or load failure; the measure says nothing about their
+  stacks.

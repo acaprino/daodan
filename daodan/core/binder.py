@@ -116,7 +116,7 @@ def _started(name: str, starts: list[dict], facts) -> tuple[str | None, str | No
 
 def _agrees(name: str, function: dict, facts) -> str | None:
     """How the name Noir gives agrees with the function at the line, or None. A function written with no name takes any (measured: no
-    nameless function bound so is not its route's handler, 0 of 391, `benchmarks/noir-binding`, «I tre dubbi», 1). Else: its name or
+    nameless function bound so is not its route's handler, 0 of 391, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/noir-binding`, «I tre dubbi», 1). Else: its name or
     qualified name; the same after a receiver or a variable in front (`api.GetPage` for Go's `SysApi.GetPage`: the part after the last
     dot of each); the class that owns it (a class view named by its class); the call that returns it (`recycles.f()`: a factory)."""
     if function["name"] in NAMELESS:

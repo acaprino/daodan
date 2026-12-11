@@ -44,8 +44,8 @@ build and a start. The prototype had to take what they prove and leave out what 
 
 ## Evidence
 
-- [`benchmarks/start-discovery/README.md`](../../benchmarks/start-discovery/README.md), «Fonti e reader», «Perimetro
-  del prototipo», «Regola dei due progetti (5 dicembre 2026)»
+- [`benchmarks/start-discovery/README.md`](../../benchmarks/start-discovery/README.md), «Sources and readers», «Prototype
+  scope», «Result»
 - [`benchmarks/start-discovery/results/source-comparison.json`](../../benchmarks/start-discovery/results/source-comparison.json)
 
 ## Related

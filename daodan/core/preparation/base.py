@@ -52,7 +52,7 @@ def unpacked(archive: str, home: str, program: str) -> str:
 
 UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
-# `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
+# `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
 # The JVM ignores HTTPS_PROXY: Java tools get the preparation's proxy as system properties, Maven also in its
 # settings (the same lines as `indexers.jvm.PREPARE`).

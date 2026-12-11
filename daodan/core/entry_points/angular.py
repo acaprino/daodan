@@ -93,7 +93,7 @@ def _components(context, file: str, gaps: list[dict]) -> list[dict]:
 
     Read from the syntax tree, a hand-written reader of the decorator (`entries.QUERIES["components"]`), for want of a
     tool the project is sure to have. Evaluated: the Angular language service's `getComponentLocationsForTemplate` and
-    `getTemplateLocationForComponent` (`benchmarks/angular-compiler/results/07_ls_join.txt`, `11_inline_more.txt`) give the
+    `getTemplateLocationForComponent` (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/results/07_ls_join.txt`, `11_inline_more.txt`) give the
     same link, and the exact range of an inline template, from a loaded TypeScript program: they need `typescript`, a
     `tsconfig.json` that reaches the component and `@angular/language-service` installed (a project's own packages do not
     always have it; 2.8 to 4.3 seconds to load the fixture), where `@angular/compiler` is what `parseTemplate` already needs. The

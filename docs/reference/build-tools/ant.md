@@ -67,4 +67,4 @@ The command of a node, a build or a start is `ant <target>`.
 - `tests/test_ant_command_nodes.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
-- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

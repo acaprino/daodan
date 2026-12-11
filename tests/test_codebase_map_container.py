@@ -1175,7 +1175,7 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
-        (Gradle then leaves the repository out for the whole build: `benchmarks/gradle-restore`)."""
+        (Gradle then leaves the repository out for the whole build: `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`)."""
         none = "import threading\ndef start(self):\n    raise RuntimeError\nthreading.Thread.start = start\n"
         server = subprocess.Popen([sys.executable, "-I", "-c", none + container.PROXY_SCRIPT, "0"],
                                   stdout=subprocess.PIPE, text=True)
@@ -1188,7 +1188,7 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(server.stdout.read(), "@@daodan-full\n")
 
     def test_the_proxy_holds_the_connections_of_a_parallel_build_within_what_select_reads(self):
-        """Gradle's `dependencies` of spring-petclinic opened up to 82 at once (`benchmarks/gradle-restore`); a tunnel is two
+        """Gradle's `dependencies` of spring-petclinic opened up to 82 at once (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`); a tunnel is two
         descriptors, and `select` reads none above 1023."""
         self.run_operation(["exit", "0"])
         [proxy] = [call for call in self.created() if "3128" in call]

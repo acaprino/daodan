@@ -37,8 +37,8 @@ only if ELK could not do it.
 
 ## Evidence
 
-- [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Pagina con 80.000 nodi in
-  archivio» (2026-12-02)
+- [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Result», «Page»
+  (2026-12-02)
 - [`docs/concepts/map-model.md`](../concepts/map-model.md#depth-opening-and-closing), «Depth: opening and closing»
 
 ## Related

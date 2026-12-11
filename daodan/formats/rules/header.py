@@ -1,9 +1,9 @@
-"""`.h`: Objective-C, C++ or C, read from the syntax tree (route R3dx of `benchmarks/header-language`).
+"""`.h`: Objective-C, C++ or C, read from the syntax tree (route R3dx of `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/header-language`).
 
 In order: Objective-C by its directives; C++ when its grammar finds a declaration C lacks outside a `__cplusplus` block;
 else the grammar that errs less, C on a tie. The text read is bounded by a count, never a clock: `detection.MAX_CHARS`
 characters of it (not bytes: the cut is `text[:MAX_CHARS]`), cut before a comment that never closes (the grammars are quadratic on `/* /* /*`). A header whose first C++
-declaration lies further reads as C, the suffix's answer, as it does with no grammar. (`benchmarks/header-language`
+declaration lies further reads as C, the suffix's answer, as it does with no grammar. (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/header-language`
 measures the bound: `results/product.json`.)
 
 Tool: the tree-sitter grammars of C and C++, injected through `PARSER` (Daodan's sha256-pinned bundle loader) or loaded

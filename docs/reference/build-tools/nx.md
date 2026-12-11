@@ -88,5 +88,5 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
   [`tests/test_codebase_map_modules.py`](../../../tests/test_codebase_map_modules.py).
 - With the real tools, on Modal:
   [`tests/test_real_monorepo_build_tools.py`](../../../tests/test_real_monorepo_build_tools.py).
-- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/javascript-and-python.md)
   (`results/nx-lerna-real.json`, `results/nx-real.json`).

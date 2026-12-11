@@ -37,8 +37,8 @@ absence from a trace says nothing: even an extended test base covers 12% to 81% 
 
 ## Evidence
 
-- [`docs/research/graph-construction-literature.md`](../research/graph-construction-literature.md), «Un arco osservato
-  si aggiunge» and the rejected options (C2, C5, C7)
+- [`docs/research/graph-construction-literature.md`](../research/graph-construction-literature.md), «An observed edge
+  is added, it does not delete a static one» and the rejected options (C2, C5, C7)
 - [`docs/research/flow-reconstruction-literature.md`](../research/flow-reconstruction-literature.md), §10 and §12
 - [`docs/architecture/services/ai-touchpoints.md`](../architecture/services/ai-touchpoints.md)
 - [`daodan/core/flows.py`](../../daodan/core/flows.py) (`link_facts`, `_join_observed_routes`, `_bfs_trace`);

@@ -70,4 +70,4 @@ The specialist's environment (`ENV`) sets `JAVA_HOME` to the image's JDK, `CLJ_C
 ## Tests
 
 - `tests/test_clojure_aliases.py`
-- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)
+- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

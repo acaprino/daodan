@@ -47,7 +47,7 @@ None recorded.
 ## Evidence
 
 - [Build tools supported by Daodan](../reference/build-tools/README.md), "Support scale"
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md)
+- [Tool coverage benchmarks](../../benchmarks/tool-coverage/README.md)
 
 ## Related
 

@@ -81,4 +81,4 @@ npx --no ng run <project>:<target>:<configuration>
 - `tests/test_codebase_map_premap_angular.py`, `tests/test_codebase_map_container_runner.py`.
 - `tests/test_codebase_map_dynamic_app.py`.
 - `tests/test_real_package_build_tools.py`.
-- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md).
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

@@ -11,7 +11,7 @@
 // (UTF-16 units), "targets"} or {"kind": "overridden", "file", "line", "targets"}, each target {"file", "line"}
 // in the project's sources.
 //
-// `KotlinAsk <kotlin-configs>`: questions on standard input, for benchmarks/inference-audit/adapters/
+// `KotlinAsk <kotlin-configs>`: questions on standard input, for https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit/adapters/
 // kotlin_analysis.py. It prints READY TAB <files> TAB <modules> TAB <source root>, then answers each query
 // <id> TAB <mode> TAB <absolute file> TAB <1-based line> TAB <column in UTF-16 units>:
 //   ref         the reference at the position (the occurrence of a name)

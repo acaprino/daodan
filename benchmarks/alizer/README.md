@@ -1,64 +1,97 @@
-# Alizer per i moduli di interesse
+# Alizer for the modules to start and observe
 
-Valutiamo se la rilevazione dei componenti di Alizer trova le cartelle che si avviano e si osservano. La base di confronto è il grafo statico di Daodan. Il candidato a quattro segnali è descritto nella [sezione 5 di box-context](../box-context/README.md#5-gli-avvii-e-i-test-che-servono-al-passo-dinamico-da-misurare).
+## Status
 
-## Regola di decisione
+Stopped at gate e: Alizer is not used, and the comparison on the corpus was not run. The decision is in
+[Do not use Alizer to choose the modules to start and observe](../../docs/adr/2026-12-05-do-not-use-alizer-to-choose-modules.md).
 
-- Se un cancello (a–e) fallisce, Alizer non si presta: si scrive quale e perché, e la misura si ferma lì.
-- Il giudizio sui moduli non si dà a occhio. Le uscite grezze restano nel repository e si valutano con le etichette
-  needed/ quando ci saranno, con la stessa soglia della regola a mano: almeno il 90% dei moduli di interesse
-  etichettati riconosciuti sui tredici casi; i componenti in più si contano come costo.
-- Fino ad allora valgono solo i tre controlli su actual e i conteggi del passo 5.
+## Question
 
-## Parametri
+Does the component detection of Alizer (`devfile/alizer`) find the folders that start and are worth observing, so
+that Daodan can take them from a ready tool?
 
-| Parametro | Valore |
+## Component
+
+The choice of the modules the dynamic step starts: Daodan's static graph of modules judged by the delegated task
+`runnable` (`daodan/core/delegated_tasks/runnable.py`). Alizer is the candidate measured against it; the labels of
+the modules of interest are those of [`box-context`](../box-context/README.md) (`benchmarks/box-context/needed/`).
+
+## Method
+
+| Parameter | Value |
 | --- | --- |
-| Alizer | `v1.10.0`, ultimo rilascio con un binario Linux, asset ufficiale `alizer-v1.10.0-linux-amd64`. |
-| Cancelli | a) nessuna esecuzione del codice del progetto, controllata prima nel sorgente, b) `component` e `analyze` con rete disabilitata, c) licenza adatta e attività negli ultimi 12 mesi, d) binario Linux ufficiale, e) JSON identico in due esecuzioni con gli stessi argomenti e input. |
-| Prova dei cancelli b/e | Prima del corpus, fixture con un pacchetto npm, sorgenti di pari peso e più servizi Compose associati alla stessa cartella. Stesso percorso nel container per ogni corsa. Si confrontano i byte di stdout senza normalizzarli. Si conservano due uscite per comando, scegliendo la prima coppia diversa se compare entro 32 corse. |
-| Corsa sul corpus | `alizer component /project` con la strategia porte predefinita, rete disabilitata. Una corsa cronometrata per caso, con stdout grezzo in `results/<caso>.json`. |
-| Daodan | Commit di `examples/<caso>/source.json`, clone e grafo statico ottenuti con [cases.py](../box-context/cases.py), senza container per il grafo. |
+| Alizer | `v1.10.0`, the last release with a Linux binary: the official asset `alizer-v1.10.0-linux-amd64`, checked by SHA-256 (`ALIZER_SHA256` in `check_gates.py`). |
+| Gates | a) no project code runs, checked first in the source; b) `component` and `analyze` work with the network disabled; c) a suitable licence and activity in the last 12 months; d) an official Linux binary; e) identical JSON in two runs with the same arguments and input. |
+| Proof of gates b and e | A fixture ([`fixtures/project`](fixtures/project)) with an npm package, sources of equal weight in two languages and several Compose services bound to the same folder. The same path in the container for every run, `--network=none`. The bytes of stdout are compared without normalising them; two outputs per command are kept, the first and the first different one within 32 runs (`MAX_RUNS`). |
+| Corpus run (not run) | `alizer component /project` with the default port strategy, network disabled, one timed run per case of `cases.CASES` in [`box-context/cases.py`](../box-context/cases.py) (thirteen cases), compared folder by folder with Daodan's modules and port by port with `examples/<case>/commands.json`. |
+| Checks on `actual` (not run) | `packages/sync-server`, `packages/desktop-client`, `packages/desktop-electron` and `packages/mobile-client` appear; `api`, `crdt`, `vite-plugin-peggy`, `eslint-plugin` and `ci-actions` do not; the sync server has port 5006 and the web client 3001. |
 
-`cases.CASES` fissa i tredici casi. `actual`, `biff`, `czkawka`, `fiber-go-template`, `healthchecks`, `javapoet`, `linkding`, `mealie`, `otel-demo`, `python-semver`, `simplenote-electron`, `tududi`, `zls`.
-
-Per ogni caso si confrontano cartelle relative alla radice, deduplicate. Si riportano moduli Daodan, componenti Alizer, intersezione e differenze. Per «solo Daodan» si legge la fonte al commit fissato e si indica se la cartella contiene qualcosa che si avvia oppure una libreria o altro contenuto escluso. Per le porte si confrontano gli insiemi per progetto: porte di Alizer e porte numeriche (`port` e voci di `ports`) negli avvii di `examples/<caso>/commands.json`. Si riportano intersezione, mancanti ed extra. Il controllo dedicato ad Actual verifica anche l'associazione porta–cartella.
-
-1. In Actual devono comparire `packages/sync-server`, `packages/desktop-client` (web), `packages/desktop-electron` e `packages/mobile-client`.
-2. In Actual devono essere assenti `api`, `crdt`, `vite-plugin-peggy`, `eslint-plugin` e `ci-actions`.
-3. Il server di sincronizzazione deve avere la porta 5006 e il client web la 3001.
-
-## Scheda dei fatti
-
-Verifica del 5 dicembre 2026. Il binario proviene da `v1.10.0` (22 giugno 2026), commit `119553af77cbaba35b6d9236186fad2b583ee6cd`. La release successiva è `1.11.0` (19 ottobre 2026). [Release v1.10.0](https://github.com/devfile/alizer/releases/tag/v1.10.0) · [Release 1.11.0](https://github.com/devfile/alizer/releases/tag/1.11.0)
-
-| Cancello | Esito | Evidenza |
-| --- | --- | --- |
-| a. Lettura statica | Sì | La CLI registra i tre sottocomandi. `component` e `analyze` percorrono i file locali, leggono i manifest e applicano analizzatori di testo. I Dockerfile sono letti con il parser di BuildKit. Non trovato alcun avvio di codice o comando del progetto in questi percorsi, né nel percorso di selezione di un devfile. Il file segnale della fixture è rimasto assente. [CLI](https://github.com/devfile/alizer/blob/v1.10.0/pkg/cli/cli.go) · [Lettura locale e parser Dockerfile](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/detector.go) · [Selezione devfile](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/devfile_recognizer.go) |
-| b. Offline | Sì | Entrambi i comandi hanno restituito JSON nel container Daodan con `--network=none`. [Rilevazione componenti](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/component_recognizer.go) · [Rilevazione linguaggi](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go) |
-| c. Licenza e attività | Sì | Licenza di repository Apache-2.0, adatta alla valutazione del binario ufficiale. Alcuni file conservano un'intestazione EPL-2.0. Ultima release il 19 ottobre 2026, ultimo commit su `main` il 4 dicembre 2026 (`7bac474`). [LICENSE](https://github.com/devfile/alizer/blob/v1.10.0/LICENSE) · [Esempio di intestazione](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go#L1-L9) · [Release](https://github.com/devfile/alizer/releases/tag/1.11.0) · [Commit](https://github.com/devfile/alizer/commit/7bac4749104bb4000f4c1f8e61ace660bdca6ab3) |
-| d. Binario Linux | Sì | Ufficiale per Linux amd64, arm64, ppc64le e s390x in `v1.10.0`. Allegati binari in `1.11.0`: non trovati. SHA-256 dell'asset amd64 verificato. [Asset v1.10.0](https://api.github.com/repos/devfile/alizer/releases/tags/v1.10.0) · [Asset 1.11.0](https://api.github.com/repos/devfile/alizer/releases/latest) |
-| e. JSON ripetibile | **No** | Entrambi producono JSON. `component` ha restituito 5001 alla prima corsa e 5002 alla sesta con input e argomenti identici. Compose sceglie il primo servizio corrispondente durante l'iterazione di una mappa Go. `analyze` ha invertito Python e JavaScript tra le prime due corse perché l'ordinamento stabile per peso conserva l'ordine della mappa a parità di peso. [Serializzazione](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/cliUtils.go#L30-L40) · [Selezione servizio Compose](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L184-L250) · [Pesi dei linguaggi](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go#L97-L120) |
-
-**f. Che cosa conta come componente.** La CLI cerca nelle cartelle i manifest `pom.xml` e `build.gradle` (Java), `go.mod` (Go), `package.json` (JS/TS, condiviso con PHP), `composer.json` (PHP), `requirements.txt` e `pyproject.toml` (Python), file `.*proj` e `appsettings.json` (C#, F#, VB.NET). Sono candidati anche Dockerfile e Containerfile, con un percorso di rilevazione di riserva. `Cargo.toml` è configurato per Rust, ma manca l'enricher richiesto per validarlo in questa versione. Per le cartelle senza manifest vale il linguaggio prevalente, se abilitato come componente e privo di file di configurazione obbligatorio per la rilevazione. La presenza di un avvio non è un requisito. La fixture npm senza comando `start` compare con il nome del pacchetto. [Manifest e linguaggi](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/langfiles/resources/languages-customization.yml) · [Regola componente](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/component_recognizer.go) · [Enricher disponibili](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L85-L110) · [Uscita della fixture](gates/component-first.json)
-
-**g. Porte.** Il comportamento predefinito è Dockerfile → Compose → sorgente, fermandosi alla prima strategia con porte (i componenti rilevati solo da un Dockerfile applicano solo la strategia Dockerfile). Il parser Dockerfile legge `EXPOSE` numerici nel primo Dockerfile/Containerfile trovato nella cartella o un livello sotto. Compose cerca `compose` o `docker-compose` con estensione YAML e prende `ports` lato container (`target`) ed `expose` dal primo servizio con `build` testuale compatibile. Le regole di sorgente e configurazione coprono Go standard, Beego, Echo, fasthttp, Gin, Fiber, Gorilla Mux, Angular, Express, Next.js, Nuxt, React, Svelte, Vue, Micronaut, Open Liberty, Quarkus, Spring Boot, Vert.x, JBoss EAP, WildFly, Django, Flask e Laravel. L'enricher .NET qui usa Docker e Compose. [Documentazione porte](https://github.com/devfile/alizer/blob/v1.10.0/docs/public/port_detection.md) · [Parser ed estrazione Dockerfile](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/detector.go#L380-L445) · [Compose](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L141-L250) · [Flask](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/framework/python/flask_detector.go#L81-L109) · [.NET](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/dotnet_enricher.go#L43-L69)
-
-**h. Devfile.** `alizer devfile` interroga via HTTP `/v2index`, sul registro pubblico per impostazione predefinita. Confronta i metadati con linguaggi, framework e strumenti rilevati e restituisce nome, linguaggio, tipo, tag e versioni. Per leggere le righe di comando serve il YAML del devfile. Al 5 dicembre l'indice segnala, nelle versioni predefinite, 26 stack con `run` (Java, Node.js, Go, Python, .NET, Laravel, fra gli altri), 14 con `debug` (Go, Node.js, Flask, Django e dieci stack Java), 5 con `test` (Node.js, Open Liberty e WebSphere Liberty, entrambi in versione Maven e Gradle). Il YAML Node.js ha tutti e tre i gruppi, Open Liberty li dichiara per Maven e Go dichiara avvio e debug. Si tratta di comandi del template del registro. [Richiesta e selezione](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/devfile_recognizer.go#L131-L170) · [Download dell'indice](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/devfile_recognizer.go#L233-L262) · [Indice ufficiale](https://registry.devfile.io/v2index) · [YAML Node.js](https://registry.devfile.io/devfiles/nodejs) · [YAML Open Liberty](https://registry.devfile.io/devfiles/java-openliberty) · [YAML Go](https://registry.devfile.io/devfiles/go)
-
-## Risultato e riproduzione
-
-**Alizer non supera il cancello e.** Il risultato di `component` cambia valore, quindi riordinare gli array del JSON lascerebbe la differenza tra le porte. Il confronto sui tredici casi, i tempi per caso e i tre controlli su Actual restano senza misura. La prova dei cancelli ha impiegato 9,91 s per sei corse di `component` e 0,59 s per due corse di `analyze`, inclusi avvio del container e caricamento della fixture, esclusi il pull dell'immagine e l'avvio del motore.
-
-| Comando | Prima corsa | Prima corsa diversa |
-| --- | --- | --- |
-| `alizer component /tmp/project` | [5001](gates/component-first.json) | [5002, corsa 6](gates/component-repeat.json) |
-| `alizer analyze /tmp/project` | [Python, JavaScript](gates/analyze-first.json) | [JavaScript, Python, corsa 2](gates/analyze-repeat.json) |
-
-Scarica l'[asset Linux amd64](https://github.com/devfile/alizer/releases/download/v1.10.0/alizer-v1.10.0-linux-amd64). Dal checkout di Daodan, con Python dell'ambiente del repository, passa il file e una nuova directory di uscita.
+Rerun the gates: download the
+[Linux amd64 asset](https://github.com/devfile/alizer/releases/download/v1.10.0/alizer-v1.10.0-linux-amd64) and, from
+a checkout of Daodan with the repository's Python environment, pass the file and a new output directory.
 
 ```sh
-python -B benchmarks/alizer/check_gates.py <binario-linux-amd64> <nuova-directory>
+python -B benchmarks/alizer/check_gates.py <linux-amd64-binary> <new-directory>
 ```
 
-Lo script controlla l'hash del binario, prepara l'immagine Debian Bookworm Slim fissata per digest, poi disabilita la rete in ogni corsa. Confronta stdout grezzo e restituisce 1 al cambio di uscita. Su questo sistema Alpine non ha caricato il binario (`not found`). Le corse su Debian sono riuscite. Le opzioni sono state verificate con `alizer --help` e con l'help dei sottocomandi sullo stesso binario.
+The script checks the hash of the binary, pulls the Debian image pinned by digest (`IMAGE`), runs every sample in
+Daodan's container engine with the network disabled, compares raw stdout and exits with 1 when the output changes.
+
+## Decision rule
+
+- If a gate (a to e) fails, Alizer is not fit: the README says which and why, and the measure stops there.
+- The judgement on the modules is not given by eye. The raw outputs stay in the repository and are scored against
+  the labels of `box-context/needed/`, with the threshold of the hand-written rule: at least 90% of the labelled
+  modules of interest recognised over the thirteen cases; extra components count as a cost.
+- Until the labels are scored, only the three checks on `actual` and the counts hold.
+
+## Result
+
+**Alizer does not pass gate e.** Checked on 2026-12-05 with the binary of `v1.10.0` (commit
+`119553af77cbaba35b6d9236186fad2b583ee6cd`, [release](https://github.com/devfile/alizer/releases/tag/v1.10.0)). The
+raw outputs are in [`gates/`](gates).
+
+| Gate | Outcome | Evidence |
+| --- | --- | --- |
+| a. Static reading | Yes | `component` and `analyze` walk local files, read the manifests and apply text analysers; Dockerfiles are read with BuildKit's parser. No start of project code or command was found on these paths, nor on the path that selects a devfile. The fixture's signal file stayed absent. [CLI](https://github.com/devfile/alizer/blob/v1.10.0/pkg/cli/cli.go) · [Local reading and Dockerfile parser](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/detector.go) · [Devfile selection](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/devfile_recognizer.go) |
+| b. Offline | Yes | Both commands returned JSON in Daodan's container with `--network=none`. [Component detection](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/component_recognizer.go) · [Language detection](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go) |
+| c. Licence and activity | Yes | Repository licence Apache-2.0; some files keep an EPL-2.0 header. Latest release `1.11.0` on 2026-10-19, last commit on `main` on 2026-12-04 (`7bac474`). [LICENSE](https://github.com/devfile/alizer/blob/v1.10.0/LICENSE) · [Header example](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go#L1-L9) · [Release](https://github.com/devfile/alizer/releases/tag/1.11.0) · [Commit](https://github.com/devfile/alizer/commit/7bac4749104bb4000f4c1f8e61ace660bdca6ab3) |
+| d. Linux binary | Yes | Official for Linux amd64, arm64, ppc64le and s390x in `v1.10.0`; no binary attached to `1.11.0`. [Assets of v1.10.0](https://api.github.com/repos/devfile/alizer/releases/tags/v1.10.0) · [Assets of 1.11.0](https://api.github.com/repos/devfile/alizer/releases/latest) |
+| e. Repeatable JSON | **No** | With identical input and arguments `component` returned port 5001 on the first run and 5002 on the sixth: Compose takes the first matching service while iterating a Go map. `analyze` swapped Python and JavaScript between the first two runs: the stable sort by weight keeps the map's order at equal weight. [Serialisation](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/cliUtils.go#L30-L40) · [Compose service selection](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L184-L250) · [Language weights](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/language_recognizer.go#L97-L120) |
+
+| Command | First run | First different run |
+| --- | --- | --- |
+| `alizer component /tmp/project` | [5001](gates/component-first.json) | [5002, run 6](gates/component-repeat.json) |
+| `alizer analyze /tmp/project` | [Python, JavaScript](gates/analyze-first.json) | [JavaScript, Python, run 2](gates/analyze-repeat.json) |
+
+The value of `component` changes, so sorting the arrays of the JSON would leave the difference between the ports.
+The comparison on the thirteen cases, the times per case and the three checks on `actual` have no measure.
+
+What the source of `v1.10.0` says of the three things the comparison would have used:
+
+- **What counts as a component.** A folder with a manifest: `pom.xml` and `build.gradle` (Java), `go.mod` (Go),
+  `package.json` (JavaScript and TypeScript), `composer.json` (PHP), `requirements.txt` and `pyproject.toml`
+  (Python), `.*proj` files and `appsettings.json` (.NET); a Dockerfile or Containerfile; for a folder without a
+  manifest, its prevailing language. `Cargo.toml` is configured for Rust, but the enricher that validates it is
+  missing in this version. A start is not required: the npm fixture without a `start` script appears under the
+  package's name. [Manifests and languages](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/langfiles/resources/languages-customization.yml)
+  · [Component rule](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/component_recognizer.go)
+  · [Enrichers](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L85-L110)
+  · [Fixture output](gates/component-first.json)
+- **Ports.** Dockerfile, then Compose, then source, stopping at the first strategy that gives ports. The Dockerfile
+  parser reads numeric `EXPOSE`; Compose takes the container side of `ports` and `expose` from the first service
+  whose textual `build` matches; the source rules cover a fixed list of Go, JavaScript, Java, Python and PHP
+  frameworks. [Port detection](https://github.com/devfile/alizer/blob/v1.10.0/docs/public/port_detection.md)
+  · [Dockerfile](https://github.com/devfile/alizer/blob/v1.10.0/pkg/utils/detector.go#L380-L445)
+  · [Compose](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/enricher/enricher.go#L141-L250)
+- **Devfile.** `alizer devfile` queries `/v2index` over HTTP, on the public registry by default, and returns the
+  name, language, type, tags and versions of a matching stack. The command lines are in the devfile's YAML and are
+  the commands of the registry's template, not of the project.
+  [Request and selection](https://github.com/devfile/alizer/blob/v1.10.0/pkg/apis/recognizer/devfile_recognizer.go#L131-L170)
+  · [Official index](https://registry.devfile.io/v2index)
+
+## Limits
+
+- The gates ran on one fixture; no project of the corpus was read by Alizer.
+- The image is Debian Bookworm Slim: the binary did not load on Alpine (`not found`).
+- `1.11.0` has no binary and was not measured.

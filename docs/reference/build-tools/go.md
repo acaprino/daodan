@@ -135,4 +135,4 @@ go run .                                       # the start; `go run ./<dir>` for
 - [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
-Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).
