@@ -37,9 +37,9 @@ on:
         type: string
         default: ""
       endpoint:
-        description: "corpus: the .mukade/endpoints.json profile of the command reader (anthropic-sonnet needs ANTHROPIC_API_KEY in the Modal secret daodan-llm)"
+        description: "corpus: the .mukade/endpoints.json profile of the command reader (openrouter-sonnet needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
         type: choice
-        options: [janura-bench, anthropic-sonnet]
+        options: [janura-bench, openrouter-sonnet]
         default: janura-bench
       approve_network:
         description: "corpus: automatically answer public network requests for this isolated benchmark"

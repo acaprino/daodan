@@ -4,7 +4,7 @@
     python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
     modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
 
-Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` (and `ANTHROPIC_API_KEY` for the `anthropic-sonnet`
+Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` (and `OPENROUTER_API_KEY` for the `openrouter-sonnet`
 profile). Kept in its own Modal app/image so regular
 offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
