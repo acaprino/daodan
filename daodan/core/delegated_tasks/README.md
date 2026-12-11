@@ -58,6 +58,10 @@ se esiste un avvio, in quale cartella e con quali argomenti. Se gli indizi sono 
 può indicare il motivo in `gaps`. Un avvio esplicito in `[project.gui-scripts]` è disponibile
 anche senza un delegate. Le proposte del delegate passano alla scelta dell’utente.
 
+Il rilevatore UI opzionale (`daodan.ui`) può anche riportare in `ui.json` un comando di avvio
+già presente nel contesto del progetto. Oggi `script_discovery.proposed` carica anche queste
+proposte quando `commands` è disattivato. Nel piano la fonte è indicata da `proposed_by`.
+
 Per vedere che cosa riceve il delegate, eseguire `daodan delegate commands manifest.sqlite --input` sul manifest dell’analisi. Per esempio, un import in `viewer.py` può comparire così nell’ingresso JSON.
 
 ```json
