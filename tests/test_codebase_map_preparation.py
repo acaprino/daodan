@@ -1479,5 +1479,7 @@ def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in
         done = subprocess.run(["bash", "-c", f'export CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
                               capture_output=True, text=True, timeout=60)
         seen[name] = done.stdout.strip()
-    given = len(os.sched_getaffinity(0))
+    # what the rule's own `nproc` says here: it also follows OMP_NUM_THREADS, which Modal sets, so the affinity is
+    # not the number to compare with (5 against 21 in the suite's run 48748383883)
+    given = int(subprocess.run(["nproc"], capture_output=True, text=True, timeout=60).stdout)
     assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen

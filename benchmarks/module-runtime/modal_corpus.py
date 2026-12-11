@@ -74,9 +74,9 @@ def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path
 def _logs(folder: Path) -> dict:
     """Keep enough of a failed phase's run log to identify the failing tool and its reported reason."""
     paths = sorted(path for path in folder.rglob("*.log")
-                   if path.name.startswith(("app-", "build-", "verify-", "prepare", "node-restore", "tests")))
-    found = {}
-    for path in paths[:24]:
+                   if path.name.startswith(("app-", "build-", "verify-", "prepare", "node-restore", "tests", "execute")))
+    found = {}  # `execute.log` carries the script's own marks (`DAODAN-CPUS`, `DAODAN-MEMORY`)
+    for path in paths[:25]:
         try:
             with path.open("rb") as stream:
                 first = stream.read(1800)
