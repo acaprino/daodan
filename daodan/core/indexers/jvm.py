@@ -255,7 +255,7 @@ def script(phase: str, body: str, *, setup: str = "", jdk: int = JDK, root: str 
     return jvm_prep.script(phase, body, setup=setup, jdk=jdk, root=root, java=java, prepare_head=PREPARE)
 
 
-toolchains = jvm_prep.toolchains
+toolchains = jvm_prep.record_toolchains
 _major = preparation.jdk_major
 daemon_jdk = jvm_prep.daemon_jdk
 for_tool = jvm_prep.for_tool

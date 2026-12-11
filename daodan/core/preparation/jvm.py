@@ -506,7 +506,9 @@ def script(
     return f"{first}{UNPACK_JDK}{selected}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
 
 
-def toolchains(record: dict) -> list[dict]:
+# Not the specialists' `toolchains(record, one)` hook: a JVM start takes its JDK from `jvm_build` below (the app's
+# `jvm` key), so the specialist states no toolchains of its own to the runner.
+def record_toolchains(record: dict) -> list[dict]:
     return [item for item in record.get("toolchains", []) if item.get("tool") in ("java", *ANDROID)]
 
 
@@ -620,7 +622,7 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
         (held for held, tools in build_tools(record).items() if tool in tools and inside(norm, held)),
         "" if norm == "." else norm,
     )
-    stated = applying(for_tool(toolchains(record), tool), build)
+    stated = applying(for_tool(record_toolchains(record), tool), build)
     runtime_files = {
         posixpath.join(build, name)
         for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
