@@ -215,11 +215,13 @@ packaged = preparation.packaged
 
 
 def restored(project: Path, planned: dict) -> dict:
-    """Aggregate tool setups, dependency restores, hosts, paths, and JVM build scripts across `TECHNOLOGIES`."""
+    """Aggregate tool setups, dependency restores, hosts, paths, Daodan's own input files, and JVM build scripts across
+    `TECHNOLOGIES`."""
     stated = preparation.mised_tools(planned.get("toolchains") or ())
     needs: set[str] = set()
     extra_setup: list[str] = []
     extra_files: list[tuple] = []
+    extra_inputs: dict[str, Path] = {}
     lines: list[str] = []
     extra_hosts: list[str] = []
     paths: dict[str, str] = {}
@@ -238,6 +240,7 @@ def restored(project: Path, planned: dict) -> dict:
         needs.update(part.get("needs", ()))
         extra_setup.extend(part.get("setup", ()))
         extra_files.extend(part.get("files", ()))
+        extra_inputs.update(part.get("inputs") or {})
         lines.extend(part.get("lines", ()))
         extra_hosts.extend(part.get("hosts", ()))
         paths.update(part.get("paths") or {})
@@ -253,6 +256,7 @@ def restored(project: Path, planned: dict) -> dict:
     return {
         "setup": [*tools["lines"], *extra_setup],
         "files": [*tools["files"], *extra_files],
+        "inputs": extra_inputs,
         "lines": lines,
         "hosts": (*tools["hosts"], *extra_hosts),
         "paths": paths,
@@ -823,6 +827,7 @@ def run_processes(
                 **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
+                **{f"{IN}/{name}": file for name, file in (others.get("inputs") or {}).items()},
                 **{
                     path: file for root, tool in others["builds"]
                     for path, file in preparation.jvm_builders(project / root, tool).items()
@@ -922,17 +927,31 @@ def run_processes(
                                        "see prepare.log and node-restore.log"}]
             elif failed:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
-                own_gaps = [
-                    {"kind": "module_test_unresolved", "path": test["path"],
-                     "detail": f"{one['root']}: Daodan could not resolve the declared test command"}
-                    if not one["verify"][index].get("argv") else
-                    memory_gap(one, "test", test["path"], limit, f"verify-{number}-{index}.log", cpus_seen)
-                    if (number, "test", index) in killed else
-                    {"kind": "module_test_failed", "path": test["path"],
-                     "detail": f"{one['root']}: the test exited with code {test['exit']}; "
-                               f"see verify-{number}-{index}.log"}
-                    for index, test in enumerate(checked) if test["state"] == "failed"
-                ]
+                own_gaps, held = [], []  # each failed test's gap, and what the start says of it
+                for index, test in enumerate(checked):
+                    if test["state"] != "failed":
+                        continue
+                    log = f"verify-{number}-{index}.log"
+                    if not one["verify"][index].get("argv"):
+                        said = "has no command Daodan could resolve"
+                        own_gaps.append({"kind": "module_test_unresolved", "path": test["path"],
+                                         "detail": f"{one['root']}: Daodan could not resolve the declared test command"})
+                    elif (number, "test", index) in killed:
+                        said = "was killed at the memory limit"
+                        own_gaps.append(memory_gap(one, "test", test["path"], limit, log, cpus_seen))
+                    elif test["exit"] == module_runtime.TIMED_OUT:
+                        said = f"did not end within {module_runtime.TEST_TIMEOUT} s"
+                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test {said}; see {log}",
+                                         "remedy": "choose a test command that ends (not a watch mode)"})
+                    else:
+                        said = f"exited with code {test['exit']}"
+                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test {said}; see {log}"})
+                    held.append(f"{test['path']} {said}")
+                own_gaps.insert(0, {"kind": "app_not_started", "path": one["declared_in"],
+                                    "detail": f"{command_text(one)} in {one['root']} was not started: its required "
+                                              f"test{'s' if len(held) > 1 else ''} {'; '.join(held)}"})
             elif svc_row and svc_row.get("outcome") != "ready":
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
                 own_gaps = [{

@@ -12,6 +12,7 @@ from daodan.core.preparation.base import folder, inside
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
+TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did not end in time
 # The script's own status lines, read word by word (`module_mark`, `version_mark`, `environment_failed`): a line of
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"

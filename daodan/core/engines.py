@@ -829,10 +829,8 @@ class MukadeRemote:
                         argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
                         cancelled=cancelled, mukade_dirs=True,
                     )
-                    if attempt == attempts:
-                        break
-                    cause = _remote_retry_cause(state, payload, transient)
-                    if cause is None:
+                    cause = _remote_retry_cause(state, payload, transient) if attempts > 1 else None
+                    if cause is None or attempt == attempts:
                         break
                     if cancelled():
                         return _outcome("cancelled")
@@ -842,7 +840,9 @@ class MukadeRemote:
                     say("retry", attempt=attempt + 1, cause=cause, wait_seconds=delay)
             except OSError as error:
                 return _outcome("failed", cause=f"mukade failed to start: {error}")
-        return _ask_outcome(state, code, payload, stderr, self.seconds, say)
+        outcome = _ask_outcome(state, code, payload, stderr, self.seconds, say)
+        # the retry ended on a cause a retry is for, as the first attempt did: the provider is down, not this call
+        return {**outcome, "unreachable": True} if cause is not None else outcome
 
 
 def _allowed(task: dict) -> list[str]:

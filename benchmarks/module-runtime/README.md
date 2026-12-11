@@ -64,10 +64,40 @@ Risultato (corse `48807078262` a `834a60a8` e `48810429330` a `90861107`, con la
 | Progetto | Esito | Causa |
 |---|---|---|
 | `ctk-theme-builder` | pronta, finestra «CTk Theme Builder»; `pytest` passa | Il modello conferma lo script dichiarato su `desktop`. Sulla superficie `web` (corsa `48808952550`) `python3-tk` non c'è e i test finiscono con `No module named 'tkinter'`: l'ambiente di Poetry usa l'interprete di sistema. |
-| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello non dà l'avvio, o lo dà con una citazione che il controllo scarta: nessun avvio. |
+| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello dà l'avvio e il controllo delle citazioni lo scarta: in `has` c'è un'etichetta (`starts[0] (desktop)`, `line`), non il testo della riga (`delegated_tasks/commands.py`, «does not hold»). |
 | `pyfa` | altra causa, del progetto | `uv` sceglie Python 3.14, per cui wxPython 4.3.1 non ha un pacchetto pronto: la sua build dal sorgente fallisce (`restore_failed`). |
 
 Per la regola: `libdbus-1` manca a un solo progetto e resta una lacuna con la causa (la dice `app_not_started`), finché un secondo progetto Qt non la mostra. Una sola app è pronta, con la sua finestra: la conferma della finestra non entra. La lista resta: `python3-tk` è confermato da `ctk-theme-builder`; le librerie di Qt non sono state raggiunte, perché `fluent-m3u8` si ferma prima.
+
+## Le librerie di sistema
+
+Parametro: le librerie di sistema di un avvio desktop. Prima: una lista per famiglia scritta a mano (`DESKTOP["python"]`, con le librerie del plugin `xcb` di Qt), senza alcun controllo dopo i restore. A `fluent-m3u8` mancava `libdbus-1.so.3`, che `libQt6DBus` chiede e la lista non aveva (corsa `48807078262`). Da provare: la scansione di `daodan/core/preparation/libraries.py`. Dopo i restore, `ldd` dice che cosa chiedono gli oggetti condivisi del progetto e degli ambienti Python e il loader non trova. La tabella `daodan/data/system-libraries.tsv` ne dà i pacchetti, e `apt-get` li installa. La tabella viene dagli indici `Contents` dell'archivio Ubuntu (`noble`, `-updates`, `-security`) e dal loader dell'immagine di Daodan; `.github/workflows/libraries.yml` la ricostruisce ogni settimana. `DESKTOP["python"]` tiene solo Tk e il nome `python`, che nessun oggetto dell'ambiente chiede.
+
+Regola, scritta prima della misura, sui quattro progetti desktop Python del catalogo (`fluent-m3u8`, `normcap`, `pyfa`, `ctk-theme-builder`), con la scoperta:
+
+- La scansione resta se si verificano tre condizioni: nessun progetto si ferma più su una libreria che la tabella conosce; `ctk-theme-builder` resta pronta con la sua finestra; la preparazione di nessun progetto dura più di tre minuti oltre quella delle corse `48807078262` e `48810429330`.
+- Una libreria che manca e che la tabella non conosce, o per cui ne conosce più di un pacchetto, resta una lacuna con la causa (la riga `DAODAN-LIBRARIES` del log), finché due progetti non la mostrano. Fra queste ci sono le librerie che arrivano nel percorso del loader solo con `update-alternatives` (`libblas.so.3`), che nessun indice elenca.
+- Se la scansione non resta, si toglie e torna la lista, con la regola della sezione precedente.
+
+La scoperta scarta l'avvio di `fluent-m3u8` in due corse su tre (sezione precedente): conta la corsa in cui l'avvio parte.
+
+Risultato: da misurare.
+
+## La citazione dei comandi del modello
+
+Parametro: come `SYSTEM` di `daodan/core/delegated_tasks/commands.py` dice il campo `has`, il pezzo della riga citata che il controllo cerca in quella riga. Prima, versione 5 del task («has the text of that line that holds it»). Nella corsa completa a `117b77a4` il controllo scarta 307 comandi in 91 progetti. Fra questi:
+
+- 255 hanno in `has` altro che un pezzo della riga: un'etichetta o un testo che la riga non ha (99), una spiegazione (60), niente (52), il percorso (34), il comando su una riga che non lo scrive (10);
+- 43 non hanno parole.
+
+I comandi scartati sono 213 test, per lo più comandi dello strumento (`cargo test` citando `Cargo.toml`), e 94 avvii. Il controllo resta com'è. Da provare: la versione 6, che dice `has` un pezzo della riga copiato carattere per carattere (per un comando dello strumento la riga del manifesto, come `[package]`), il motivo in `why` su ogni comando, e una lacuna al posto di un comando senza parole.
+
+Regola, scritta prima della misura. Il campione sono i quattordici progetti con più scarti nelle quattro parti della corsa che il gateway ha servito senza interruzioni: lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode, clash-verge-rev, czkawka, actual, auth0-go, paperless-ngx, quarkus-super-heroes, jasontaylor-cleanarchitecture. Si confrontano due colonne del CSV, `citazioni_scartate` e `comandi_llm`, contro la corsa completa. La versione 6 resta se:
+
+- gli scarti `does not hold` del campione scendono almeno alla metà (da 89);
+- i comandi tenuti non scendono di più del 5% (da 113).
+
+I progetti in cui il gateway non risponde si tolgono da entrambe le parti del confronto. Altrimenti si torna alla versione 5.
 
 ## Esecuzione
 
@@ -96,6 +126,8 @@ Nel log, le righe `KIRI_PHASE` distinguono la scoperta, l’attesa del lettore d
 
 Il report conserva lo stato della box e indica in `completezza_llm` le risposte parziali anche quando la box ha proseguito. `errori_llm` riporta i timeout del client o del lavoro Modal. Il JSON conserva il profilo e i tempi delle chiamate. Nel CSV, `chiamate_llm` conta le richieste logiche di scoperta e `risposte_llm` quelle per cui Daodan ha ottenuto una risposta JSON utilizzabile dopo il controllo dello schema. La verifica delle citazioni e la selezione degli avvii avvengono successivamente.
 
-La scoperta dei comandi può ripetere una richiesta di sola lettura dopo un timeout, un errore di trasporto o una risposta HTTP 408, 409, 429 o 5xx. Attende 2–5 secondi e fa al massimo due tentativi complessivi, anche se la causa cambia. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry.
+La scoperta dei comandi può ripetere una richiesta di sola lettura dopo un timeout, un errore di trasporto o una risposta HTTP 408, 409, 429 o 5xx. Attende 2–5 secondi e fa al massimo due tentativi complessivi, anche se la causa cambia. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry. Se anche il secondo tentativo fallisce per una di quelle cause, il gateway è giù: la scoperta non manda altre chiamate. Il log registra l’evento `unreachable`, il JSON la causa in `gateway.unreachable`, il CSV in `gateway_irraggiungibile`. Il riepilogo conta questi progetti in `progetti_gateway_irraggiungibile`, separati dagli errori del modello. Nella corsa completa a `117b77a4` il gateway non ha risposto in 77 progetti, tutti nelle quattro parti più tarde. Sui suoi dati, fermarsi dopo la prima chiamata fallita due volte avrebbe tolto 11.811 secondi di chiamate in 42 progetti, senza perdere una risposta.
+
+Il CSV riporta anche, per progetto, i comandi del modello tenuti (`comandi_llm`) e quelli scartati perché la riga citata non contiene `has` (`citazioni_scartate`).
 
 Nel riepilogo JSON, `progetti_con_chiamate_misurate` indica quanti progetti contribuiscono ai totali `chiamate_llm` e `risposte_llm`. In `progetti_per_errore_llm` ogni causa conta una volta per progetto. Uno stesso progetto può aver incontrato più cause.

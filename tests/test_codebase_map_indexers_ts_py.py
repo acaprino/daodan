@@ -413,7 +413,11 @@ def test_a_restore_runs_no_lifecycle_script_and_the_manager_s_rebuild_runs_them_
     assert f"timeout {preparation.LIMIT} sh -c 'npm rebuild'" in line and "DAODAN-GENERATE-FAILED npm %s" in line
     assert line.endswith("done; true") and "npm ci" not in line
     pnpm = preparation.rebuild("pnpm", ["."])
-    assert pnpm.startswith(preparation.COREPACK_INSTALL) and "'corepack pnpm rebuild --config.strict-dep-builds=false'" in pnpm
+    assert pnpm.startswith(f"{preparation.node.SCRIPTS_PROXY}; {preparation.COREPACK_INSTALL}")
+    assert "'corepack pnpm rebuild --config.strict-dep-builds=false'" in pnpm
+    # the scripts reach the network only through the proxy: Node's own clients, npm's config and Yarn read it so
+    assert all(line.startswith(preparation.node.SCRIPTS_PROXY) for line in (line, pnpm))
+    assert "NODE_USE_ENV_PROXY=1" in line and 'npm_config_https_proxy="$HTTPS_PROXY"' in line and "YARN_HTTPS_PROXY" in line
     # Yarn 1 has no `rebuild`: npm's walks the node_modules it lays out.
     assert "'if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi'" in preparation.rebuild("yarn", ["."])
     stderr = ("DAODAN-GENERATE-FAILED npm web/app\nnpm error code 1\nnpm error command sh -c svelte-kit sync\n"
