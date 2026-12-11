@@ -15,7 +15,7 @@ regola scritta prima della misura.
 Progetti di `examples/`, al commit di `source.json` salvo dove detto. Ognuno gira con il percorso del prodotto: nessun
 codice di un progetto gira fuori dal container di Daodan.
 
-**Grafo UI** (la spec chiede almeno 4 app web/webview; ne servono 4 esplorate su 5):
+**Grafo UI** (la spec chiede almeno 4 app web/webview; ne servono 4 esplorate, su 10 dall'11 dicembre):
 
 | Progetto | Perché | Verificato su |
 | --- | --- | --- |
@@ -24,6 +24,17 @@ codice di un progetto gira fuori dal container di Daodan.
 | `spring-petclinic` | Java, pagine e form generati dal server: il contrasto con le SPA, dove una pressione può navigare senza un gestore del progetto | `commands.json`: `./mvnw spring-boot:run` (`README.md:28`) senza servizi, `logins` vuoto |
 | `healthchecks` | Django con dialoghi JavaScript e un login | `commands.json`: `./manage.py runserver` (`README.md:132`); login a `templates/accounts/login.html:73` |
 | `sveltekit-realworld` | SvelteKit; già esplorato una volta (sotto) | `benchmarks/project-model/README.md`: 3 pagine, 16 pressioni |
+| `qwik-city-movies` | Qwik City, pagine dal server riprese nel browser, API remota (TMDb) | `commands.json`: `pnpm dev` (`package.json:16`), `logins` vuoto |
+| `convertx` | Bun ed Elysia, HTML dal server, login per registrazione | `commands.json`: `bun run dev`; login a `src/pages/user.tsx:361` |
+| `flower` | Python e Tornado, pagine dal server, accesso `basic` facoltativo | `commands.json`: `celery flower` (`Dockerfile:36`), serve Redis |
+| `saaskit-deno` | Deno Fresh, isole, accesso con GitHub OAuth | `commands.json`: `deno task start` (`deno.json:17`) |
+| `streamlit-llm-examples` | Streamlit: una pagina che si ridisegna dal server, il caso in cui una pressione non naviga | `commands.json`: `streamlit run Chatbot.py` (`README.md:49`) |
+
+Gli ultimi cinque sono aggiunti l'11 dicembre 2026, prima della quinta misura, su richiesta del proprietario: dopo
+quattro misure un solo progetto dei primi cinque era esplorato nella stessa corsa. Sono le app web del catalogo con
+tutti i moduli pronti nella misura dell'avvio ([`module-runtime`](../module-runtime/README.md), run `48646612761` a
+`e03a851`) in meno di un'ora; scelte per l'avvio, non per ciò che danno le pressioni, che nessuno ha ancora contato.
+Restano fuori `microbin` e `nx-examples` (pronti, ma oltre 100 minuti), `chi` (esempi di API) e `pywebview-lib` (finestra).
 
 **Accessi** (la spec chiede 4 progetti, uno per caso):
 
@@ -63,7 +74,7 @@ Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`
   registrata; il benchmark non preapprova nessun host. Fino alla terza misura rifiutava ciò che chiedeva l'app fuori da
   due elenchi suoi, quindi un'API remota restava fuori portata: quelle righe non si confrontano con le nuove.
 - **Fissati**: `run_commands="preselected"`, `LIMITS` di `explore.cjs` invariati, una VM Sandbox di Modal per progetto
-  (4 CPU, 16 GiB, al più 60 minuti), motore `container.find_engine()` (il Kiri di Daodan come root).
+  (4 CPU, 16 GiB, al più due ore), motore `container.find_engine()` (il Kiri di Daodan come root).
 
 ## Che cosa non si misura oggi
 
@@ -82,13 +93,14 @@ Gli stessi numeri sono costanti di `modal_measure.py`: si cambiano insieme. Un p
 10 pressioni (sotto, l'esplorazione non dice nulla sugli archi).
 
 **Grafo UI (Fase D).**
-1. La misura vale se almeno 4 dei 5 progetti UI sono esplorati. *Perché:* è il minimo della spec; sotto si dichiara la
+1. La misura vale se almeno 4 dei progetti UI sono esplorati. *Perché:* è il minimo della spec; sotto si dichiara la
    lacuna e la Fase D non parte.
-2. L'arco `schermata --attiva--> schermata` entra se in almeno 3 progetti esplorati almeno il 10% delle pressioni ha
+2. L'arco `schermata --attiva--> schermata` entra se in almeno 3 progetti esplorati, e in almeno metà di quelli
+   esplorati (dall'11 dicembre: con dieci progetti, tre soli sarebbero una minoranza), almeno il 10% delle pressioni ha
    `navigated`. *Perché:* tre stack diversi escludono il caso di un solo progetto; sotto una pressione su dieci l'arco
    aggiunge poco alle rotte che Daodan già conosce.
-3. L'arco `schermata --attiva--> simbolo` entra se in almeno 3 progetti esplorati almeno il 10% delle pressioni ha
-   `handler_id`. *Perché:* stesso motivo; un tipo d'arco che non passa resta una lacuna con la causa, l'altro entra da
+3. L'arco `schermata --attiva--> simbolo` entra se in almeno 3 progetti esplorati, e in almeno metà di quelli
+   esplorati, almeno il 10% delle pressioni ha `handler_id`. *Perché:* stesso motivo; un tipo d'arco che non passa resta una lacuna con la causa, l'altro entra da
    solo.
 
 **Accessi (Fasi B, C, E).**

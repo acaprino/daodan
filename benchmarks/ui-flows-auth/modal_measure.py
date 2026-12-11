@@ -11,7 +11,7 @@ gives back one row per project: the counts of `observed-controls.json` (`presses
     modal run benchmarks/ui-flows-auth/modal_measure.py
     modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,healthchecks --parallel 2
 
-Each run costs a VM per project (4 CPU, 16 GiB, at most 60 minutes). Standard library plus modal.
+Each run costs a VM per project (4 CPU, 16 GiB, at most two hours). Standard library plus modal.
 """
 from __future__ import annotations
 
@@ -46,6 +46,13 @@ CASES = {
     "healthchecks": {"ui": True, "expected": []},
     "sveltekit-realworld": {"ui": True, "expected": ["login_not_passed"],
                             "commit": "ce36ca4f4c2484781514393de06d12502c4afd71"},
+    # Added on 11 December 2026, before the fifth measure: the web apps whose every module was ready in the catalog's
+    # start measure (benchmarks/module-runtime, run 48646612761) in under an hour, whatever their presses give.
+    "qwik-city-movies": {"ui": True, "expected": []},
+    "convertx": {"ui": True, "expected": []},
+    "flower": {"ui": True, "expected": []},
+    "saaskit-deno": {"ui": True, "expected": []},
+    "streamlit-llm-examples": {"ui": True, "expected": []},
     "full-stack-fastapi": {"ui": False, "expected": ["login_not_passed"], "app": "frontend"},
     "umami": {"ui": False, "expected": ["secret_not_given"]},
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
@@ -55,7 +62,7 @@ CASES = {
 MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to count
 UI_EXPLORED = 4  # explored UI projects the decision needs (the spec's «almeno 4»)
 UI_SHARE = 0.10  # share of the presses of one project that give an edge kind
-UI_PROJECTS = 3  # projects that must reach UI_SHARE for that edge kind to enter
+UI_PROJECTS = 3  # projects that must reach UI_SHARE for that edge kind to enter, and at least half of the explored
 EVIDENCE = 6000  # the characters of each log the run prints as evidence
 LOGIN_SHARE = 1 / 3  # share of the reached pages that show a login
 ACCESS_PROJECTS = 2  # projects a need must be measured on («più progetti», AGENTS.md)
@@ -108,6 +115,10 @@ def decide(rows: dict) -> dict:
         return sorted(name for name, counted in explored.items() if counted[key] / counted["pressed"] >= UI_SHARE)
 
     valid = len(explored) >= UI_EXPLORED
+
+    def enters(names: list[str]) -> bool:
+        return len(names) >= UI_PROJECTS and 2 * len(names) >= len(explored)
+
     navigated, handled = enough("navigated"), enough("handler_id")
     access = {name: row for name, row in rows.items() if CASES.get(name, {}).get("expected") and "screens" in row}
     behind = sorted(name for name, row in access.items()
@@ -118,8 +129,8 @@ def decide(rows: dict) -> dict:
             missed.setdefault(kind, []).append(name)
     return {
         "ui": {"explored": sorted(explored), "valid": valid,
-               "navigated_edges": {"projects": navigated, "enters": valid and len(navigated) >= UI_PROJECTS},
-               "handler_edges": {"projects": handled, "enters": valid and len(handled) >= UI_PROJECTS}},
+               "navigated_edges": {"projects": navigated, "enters": valid and enters(navigated)},
+               "handler_edges": {"projects": handled, "enters": valid and enters(handled)}},
         "access": {"behind_login": {"projects": behind, "session_reuse_enters": len(behind) >= ACCESS_PROJECTS},
                    # candidates only: whether the gap that stopped the app is that cause is read by hand (README, 5)
                    "causes_missed": {kind: sorted(names) for kind, names in sorted(missed.items())}},
@@ -226,12 +237,12 @@ if modal is not None and __name__ != "__main__":
         """One project in a VM of its own: the driver's `RESULT`, or the `error` that stopped it."""
         boxes = modal.App.lookup("daodan-ui-flows-auth-boxes", create_if_missing=True)
         # `runtime` is named outright: on Python 3.14 reading the signature of `modal.Sandbox.create` raises (1.7.0).
-        box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
+        box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=7200, runtime="vm")
         result, pending, code, said = None, "", None, ""
         try:
             process = box.exec("env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
                                "PYTHONPATH=/repo", f"{MARKER}=sandbox", "python", "-B", DRIVER, "inside", case,
-                               workdir="/repo", timeout=3400)
+                               workdir="/repo", timeout=7000)
             for chunk in process.stdout:
                 *lines, pending = (pending + chunk).split("\n")
                 for line in lines:
