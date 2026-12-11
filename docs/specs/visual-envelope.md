@@ -170,7 +170,7 @@ No producer in `visual.py` writes an `address`. An entity that carries one has i
 | `uses` | application and its module | `confirmed` | |
 | `on` | application and device | `inferred` | |
 | `triggers` | screen and handler symbol | As `contains` between the application and that screen | |
-| `attiva` (activates) | screen and the screen a press opened | `observed` | `control_name`, `control_role` (null when the control has none), `event` (`click`), optional `opened_by`. Suffix ` click:<control name>` |
+| `attiva` (triggers) | screen and the screen a press opened | `observed` | `control_name`, `control_role` (null when the control has none), `event` (`click`), optional `opened_by`. Suffix ` click:<control name>` |
 
 `origin` on a link relation is one of `dedotto` (deduced), `dichiarato` (declared), `osservato` (observed). `grades`
 lists the grades the link holds. A route link is `uncertain` when the call site has conflicting destinations or when
@@ -224,7 +224,7 @@ gap with the reason.
 | Field | Type | Values and meaning |
 |---|---|---|
 | `source`, `target` | string | Entity refs. A link end `module:<name>` becomes the module's ref, or `external:<name>` or `technology:<name>` when such an entity exists |
-| `type` | string | `chiama` (calls), `attiva` (activates), `scrive` (writes), `legge` (reads), `usa` (uses) |
+| `type` | string | `chiama` (calls), `attiva` (triggers), `scrive` (writes), `legge` (reads), `usa` (uses) |
 | `origin` | string | `diretto` (a resolved call), `dedotto` (deduced), `dichiarato` (declared), `osservato` (observed) |
 | `site` | string | `path:line`, or a path alone |
 | `route` | list of string | Service, method and path, on a route link |

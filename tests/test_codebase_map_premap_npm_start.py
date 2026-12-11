@@ -1,5 +1,5 @@
 """The pre-map's `starts` and `builds` facets for a Node package: the commands it declares, read from the syntax
-tree of each script (tree-sitter bash), never run (spec of the project's interfaces, section 5).
+tree of each script (tree-sitter bash), never run (`docs/reference/build-tools/families/node.md`, «Model (step 4)»).
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_premap_npm_start.py
 """

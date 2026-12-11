@@ -60,10 +60,14 @@ argument error.
 ## Analysis: `daodan snapshot`
 
 `daodan snapshot <subcommand> …` has 24 subcommands. `MANIFEST` is the snapshot file of a run
-(`manifest.sqlite`, [data model](../concepts/data-model.md)); `RUN_DIR` is a run folder inside an analysis store.
+(`manifest.sqlite`, [data model](../concepts/data-model.md)); `RUN_DIR` is a run folder inside an analysis store
+([where a run folder lives](../concepts/data-model.md#where-a-run-folder-lives)). The delivery, the phases, the
+mirror and the cards that some subcommands name belong to the
+[Codebase Map plugin](plugins/codebase-map.md#runs-and-snapshots-as-the-skill-uses-them).
 
-A query marked *gated* first checks that the working run or the published run still matches the source. If it does
-not, the command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and exits 1.
+A query marked *gated* first checks that the working run or the published run
+([data model](../concepts/data-model.md#working-run-and-published-run)) still matches the source. If it does not, the
+command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and exits 1.
 
 ### Source tree and snapshot
 

@@ -7,7 +7,8 @@ of some types?
 
 ## Component
 
-`nodes_of_types` in `daodan/core/languages/_treesitter.py`, which picks by query (`query_captures`), against
+`nodes_of_types` in `daodan/core/languages/_treesitter.py`, which picks by a tree-sitter query (`get_query`, `QueryCursor.captures`; `measure.py` times `query_captures`, the same
+query call), against
 `descendants` in the same file, which visits every node. The decision is in
 [Pick syntax nodes by type with a tree-sitter query](../../docs/adr/2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md);
 the walks that remain are listed in [`docs/architecture/algorithms.md`](../../docs/architecture/algorithms.md).

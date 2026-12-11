@@ -3,9 +3,9 @@
 Every identifier the code writes in the `kind` field of a gap, by the step or service that emits it. What a gap is,
 its record and its classes are in [Gaps](../concepts/gaps.md); this page is the list.
 
-## How the list was made
+## How the list is derived
 
-The list is the result of four searches over `daodan/` (Python, and the scripts Daodan runs in a container: `.cjs`,
+The list holds what four searches find over `daodan/` (Python, and the scripts Daodan runs in a container: `.cjs`,
 `.js`, `.mjs`, `.go`, `.cs`, `.kt`):
 
 1. every literal after a `kind` key (`"kind": "..."`, and `kind: '...'` in the scripts), kept when the record is

@@ -8,7 +8,7 @@ Skaffold builds and deploys Kubernetes applications from one file with named pro
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading of profile names only; container model in step 4; profiles in step 8. No box commands, restore, step 6 index or step 7 run |
+| Capabilities | static reading of profile names only; container model in step 4; profiles in step 8. No command nodes, restore, step 6 index or step 7 run |
 | Official site | [skaffold.dev](https://skaffold.dev/) · [github.com/GoogleContainerTools/skaffold](https://github.com/GoogleContainerTools/skaffold) |
 | Pinned version | `2.25.0`, static Linux amd64 binary with its SHA-256: `SKAFFOLD` in `daodan/core/premap/profiles.py` |
 | Trigger files | a file named `skaffold*.yaml` or `skaffold*.yml` with a document whose `apiVersion` starts with `skaffold/`, with or without `profiles:` |

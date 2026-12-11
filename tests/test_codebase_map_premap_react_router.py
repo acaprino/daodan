@@ -742,7 +742,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_ro
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
-    """No source binds a row (spec 8.13, point 2): the pre-map row is the module with the exports its table says start a
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): the pre-map row is the module with the exports its table says start a
     function, and the links' binder puts each entry on the function the snapshot names."""
     from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT})

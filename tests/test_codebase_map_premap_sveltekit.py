@@ -624,7 +624,7 @@ def test_a_source_that_a_fake_adds_to_the_tuple_is_read_with_no_other_line_than_
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
-    """No source binds a row (spec 8.13, point 2): the pre-map row is the module with its table's exports, and the links' binder
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): the pre-map row is the module with its table's exports, and the links' binder
     puts each entry on the function the snapshot names."""
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project())

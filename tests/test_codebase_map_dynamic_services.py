@@ -6,7 +6,7 @@ by the container in the network namespace the tests run in.
 The engine is the fake Docker-compatible command line of the container's tests (`FAKE_CLI`), with the verbs a
 service needs before it (`SERVICES`); the observers are fakes. The last test runs only on Modal (`MODAL_TASK_ID`):
 a PostgreSQL service declared as chrisvel/tududi's CI declares it starts beside a network-blocked execution of the
-benchmark driver (`benchmarks/project-model/modal_pipeline.py`) and answers the tests at localhost.
+benchmark driver (`tests/fixtures/benchmarks/project-model/modal_pipeline.py`) and answers the tests at localhost.
 """
 from __future__ import annotations
 

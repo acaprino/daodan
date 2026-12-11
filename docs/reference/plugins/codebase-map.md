@@ -32,11 +32,9 @@ In the skill's texts `${CLAUDE_PLUGIN_ROOT}` is the root of the installed plugin
 
 ## Perimeter
 
-Below its target the map does not analyse what Git ignores, the directories whose name starts with a dot, the
-dependency and build directories (`__pycache__`, `build`, `dist`, `node_modules`, `target`, `vendor`, `venv`) and
-symbolic links. Four dot directories are read: `.config`, `.github`, `.maestro`, `.mise`. Both lists are data in
-`daodan/formats/data/file-formats.json`. The rule has one owner, `daodan/core/tree_scope.py`, and every tool that
-walks the tree applies it ([step 1](../../architecture/steps/01-list-files.md)).
+The map reads only the [perimeter](../../concepts/glossary.md) of its target; the rule (what Git ignores, dot
+directories, dependency and build directories, symbolic links) has one owner, `daodan/core/tree_scope.py`, described
+in [step 1](../../architecture/steps/01-list-files.md). What the skill adds:
 
 - The target is analysed as given: naming a dot directory as the target is the way to map it. A dot file beside the
   code (`.eslintrc.json`) is not a directory and stays.

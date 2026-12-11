@@ -37,7 +37,8 @@ The reasoning effort and the harness's executable, root and target have no varia
 
 ### Delegated tasks
 
-A delegated task is a question Daodan asks a model during `find_modules`; the tasks are `commands` and `runnable`
+A delegated task is a question Daodan asks a model: `commands` at the start of `run_and_observe`, and `runnable` only
+on request (`daodan delegate runnable`)
 (`TASKS` in `daodan/core/delegated_tasks/__init__.py`). See [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 | Variable | Meaning | Values and default |

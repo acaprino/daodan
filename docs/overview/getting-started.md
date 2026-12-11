@@ -80,12 +80,9 @@ claude plugin install senior-review@daodan
 ```
 
 The plugins hold no Daodan code. They call the installed `daodan` command, which must be on the `PATH` that Claude
-Code sees:
-
-- `codebase-map` declares the MCP server `codebase-map`, started as `daodan mcp --project ${CLAUDE_PROJECT_DIR}`, and
-  a PostToolUse hook, `daodan mcp --hook`, that refreshes the map after Edit, Write, NotebookEdit and Bash.
-- `senior-review` needs `codebase-map`. Its PreToolUse hook, `daodan review_guard --hook`, acts only during a review:
-  it blocks reading files in which Secretlint finds secrets, and writing outside the review's folders.
+Code sees. `codebase-map` declares the MCP server, started as `daodan mcp --project ${CLAUDE_PROJECT_DIR}`, and
+`senior-review` needs `codebase-map`. What each plugin's hook does is in
+[Surfaces](surfaces.md#claude-code-plugins).
 
 From a clone, pass its folder to `uv tool install` and to `claude plugin marketplace add`. Another MCP client starts
 the same server as a stdio command: `daodan mcp --project <folder>`.
@@ -150,7 +147,8 @@ Choose an `OUT` folder outside the project. Where each record of `OUT` comes fro
 | Shared by every project | The shared folder: `%LOCALAPPDATA%\Daodan` on Windows, `$XDG_CACHE_HOME/daodan` (by default `~/.cache/daodan`) elsewhere. `DAODAN_SHARED_DIR` names another, as an absolute path. It holds the pinned tools, the container engine and, on Windows, its WSL distribution. |
 
 Each record of a run sits beside its snapshot, `snapshot/manifest.sqlite`, with the event journal
-`pipeline-events.jsonl`. The data model is in the [glossary](../concepts/glossary.md).
+`pipeline-events.jsonl`. The records of a run are described in the [data model](../concepts/data-model.md), and the
+terms in the [glossary](../concepts/glossary.md).
 
 ## Turn on a model
 

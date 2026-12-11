@@ -28,7 +28,7 @@ Described elsewhere; listed here only to mark the boundary of the proposal.
 | The ten verbs of a flow step, taken from the kind of the step's edge; `stessa informazione` (same information) is an arrow of the map and never a step's verb | [Map model](../../concepts/map-model.md) |
 | The flow type `ui_ux` | [Map model](../../concepts/map-model.md) |
 | The family of an edge derived from its kind (`EDGE_FAMILY`) | [Map model](../../concepts/map-model.md) |
-| `applicazione` (application) and `schermata` (screen) nodes for each folder the browser explored, the `dispositivo` (device) node of the surface an application runs on, and the observed `attiva` (activates) edge from a screen to the screen a press navigated to | [Map model](../../concepts/map-model.md) |
+| `applicazione` (application) and `schermata` (screen) nodes for each folder the browser explored, the `dispositivo` (device) node of the surface an application runs on, and the observed `attiva` (triggers) edge from a screen to the screen a press navigated to | [Map model](../../concepts/map-model.md) |
 | The login wall of a web page read from standard signals, and the gap `login_not_passed` | [Step 7](../../architecture/steps/07-run-and-observe.md) |
 | The measure that gates this proposal | [`benchmarks/ui-flows-auth`](../../../benchmarks/ui-flows-auth/README.md) |
 

@@ -621,7 +621,7 @@ def test_the_shape_of_the_source_is_in_the_registry_so_no_question_is_asked_for_
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_report_the_call_default_as_a_gap(tmp_path):
-    """No source binds a row (spec 8.13, point 2): a server route's row is the handler file with the `default` export, and the
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): a server route's row is the handler file with the `default` export, and the
     links' binder reads the snapshot's export record: a `defineEventHandler(...)` call is no function, so the links' gap says so."""
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project("nuxt3"))

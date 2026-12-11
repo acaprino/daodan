@@ -1,4 +1,4 @@
-"""The plan (spec 8.4): which adapter runs on which files, and what each needs first, as plain data.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): which adapter runs on which files, and what each needs first, as plain data.
 
 `plan(rows)` takes `(path, {"language": ...})` pairs, `stored` reads them from a store (every executor takes its rows
 from it); a row may carry the file's `status` and, when it stands for a group of files, their number (`files`).

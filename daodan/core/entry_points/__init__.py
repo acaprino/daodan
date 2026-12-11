@@ -4,7 +4,7 @@
 model sources of the pre-map's kind (`NAME`, `VERSION`, `RANK`, `commands`, `read`): OWASP Noir (`noir_entries`) and each
 framework's own tool (`framework_entries`), run in Daodan's container by the runner the caller supplies. They run with the
 pre-map's machinery (`premap.Context`, `premap._run`, `premap.join`), each reading the pre-map (`Context.stated`): the
-toolchains a runner prepares and the restores it refuses come from there («Pacchetti ripristinati: da `find_modules`»). The record
+toolchains a runner prepares and the restores it refuses come from there (`docs/architecture/steps/05-find-entry-points.md`, «Contract»). The record
 is bound to the snapshot as the pre-map is, to the pre-map it read (its `inputs_digest`) and to its sources' versions. A framework's
 source runs only for a framework the stack found (`_chosen`, from `registry_build.READERS`); Noir runs on every project.
 Once the snapshot is read, the step also binds the routes to its functions with no rule (`bound`, kept under `bound`); the flows

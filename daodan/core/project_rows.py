@@ -197,7 +197,7 @@ def assign(rows: list[dict], ids: dict[str, str]) -> list[dict]:
 
 
 def tree_sha256(hashes: dict[str, str]) -> str:
-    """The perimeter's digest of «Identità e storia»: in binary order of the UTF-8 relative paths, for each file the
+    """The perimeter's digest of `docs/specs/project-file.md`, «`source_snapshots`»: in binary order of the UTF-8 relative paths, for each file the
     path's length in bytes (unsigned 64-bit big endian), the path and the binary SHA-256 of its bytes; the lowercase
     hexadecimal SHA-256 of the whole."""
     digest = hashlib.sha256()
@@ -230,7 +230,7 @@ def source(manifest: Path, commit: str | None = None, committed_at: str | None =
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The same node at the next analysis («Riconoscere lo stesso nodo alla rianalisi»)
+# The same node at the next analysis (`docs/specs/project-file.md`, «Recognising the same node at re-analysis»)
 
 
 def _key(row: dict) -> str | None:

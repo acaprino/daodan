@@ -11,7 +11,7 @@ the CLI does (`benchmarks/project-model/tauri-start.md`, «The configuration and
 `Cargo.toml` and a Tauri configuration that also declares official mobile signs (`TAURI_MOBILE`: `tauri.{android,ios}.conf.*`,
 `Tauri.{android,ios}.toml`, or `gen/{android,apple}`) emits `targets` `{root, surface, technology, declared_in}` so `dynamic.app`
 emits `ui_execution_deferred:<surface>` without stopping the desktop/web exploration. `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
-one the package declares (spec of the project's interfaces, section 5). A script states no surface: the technologies
+one the package declares (`docs/reference/build-tools/families/node.md`, «Model (step 4)»). A script states no surface: the technologies
 of its module decide it (`dynamic.app.surface`). The runner is the one of the nearest lockfile, the folder's or above it
 (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`), else the one the nearest `packageManager` names (the field
 corepack reads; the restore reads it too, `preparation.node_restores`), else npm.

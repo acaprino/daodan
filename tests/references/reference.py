@@ -4,8 +4,8 @@
     python reference.py check EXPECTED.json PROJECT_ROOT
     python reference.py pin EXPECTED.json PROJECT_ROOT [REPOSITORY_FOLDER ...]
 
-A reference is the system map a person who knows the product would draw (README, «Riferimenti dell'intero
-sistema»): the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`,
+A reference is the system map a person who knows the product would draw (`docs/reference/reference-corpus.md`, «The system map
+(`reference.py`)»): the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`,
 `role` and `mode` on a node, `has`, `entries` and `effects` on a flow, and `packages` and `gaps` on the map. Every
 node and every arrow cites a line of the project and a text that line holds, so a wrong citation is found without
 reading the reference by hand. With `commit` (an id, or folder to id when the case spans repositories) the files are

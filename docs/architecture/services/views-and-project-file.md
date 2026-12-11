@@ -10,8 +10,8 @@
 
 Turn the artifacts of a run ([data model](../../concepts/data-model.md)) into one document, the envelope
 `daodan/visual@1`, compute on the service every view a page draws from it, serve those views on `127.0.0.1` to the
-explorer and to the App, and record the envelope as revisions of the repository's project file, where a person's
-manual edits live. Nothing here analyses the project: every module composes what the eight steps wrote.
+explorer (the map page) and to the App, and record the envelope as revisions of the repository's project file,
+where a person's manual edits live. Nothing here analyses the project: every module composes what the eight steps wrote.
 
 ## Contract
 

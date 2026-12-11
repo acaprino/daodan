@@ -60,6 +60,7 @@ Stack Analyser `1.27.6-daodan.9` (the file records no date and no Modal run).
 ## Limits
 
 - The committed export is behind the checkout: the code pins Stack Analyser `1.27.6-daodan.10`, and more pre-map
-  modules declare `COMMAND_NODES` than the 11 sources the export lists. Rerun the generator before using the counts.
+  modules declare `COMMAND_NODES` than the 11 sources the export lists; `daodan/data/service-registry.json` and
+  `daodan/data/build-tools.json` hold more ids than the 2,653 and 12 the export counts. Rerun the generator before using the counts.
 - An id with an adapter is not a tool that was run: what was run on real projects is in the other pages of this
   folder.

@@ -73,7 +73,8 @@ The run folder and its files are described in the [data model](data-model.md).
 
 ## Classes of gap
 
-The identifiers below are the code's. They are representative, not the full list.
+The identifiers below are the code's. They are representative; the full list, by step, is in
+[Gap kinds](../reference/gap-kinds.md).
 
 ### No container
 

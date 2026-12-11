@@ -242,8 +242,8 @@ says nothing.
    `tests`, `starts` or `builds`, folder, `argv`.
 
 A command of the person has the grade `confermato` (confirmed); one of the assistant or of the task `commands` has
-`proposto` (proposed), is listed and never preselected, and runs only after the person confirms it. When several
-sources state a command for the same folder, the person's comes first, then the assistant's, then the CI's. Every
+`proposto` (proposed) and runs only after the person confirms it. The order of the sources, the preselection and
+the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
 `runnable` can name the units left for `commands` (every unit it did not mark `runnable: false`), as the
@@ -276,7 +276,8 @@ also holds the edge families.
 
 ## The reference corpus
 
-A case of the corpus names the same things as a person would. Its `graph.json` (`daodan/real-graph-expected/v1`)
+A case of the corpus names the same things as a person would; the files of a case and the rules they satisfy are
+in [Reference corpus](../reference/reference-corpus.md). Its `graph.json` (`daodan/real-graph-expected/v1`)
 lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the four classification fields and a
 `description`, and `module_edges`. Three points differ from the product:
 

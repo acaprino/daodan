@@ -23,12 +23,17 @@ sections, in this order.
 | Tests | The test files, and the benchmark folder that holds a measure on a real project |
 
 A card of a tool with no family also has `CPU and memory in the container`, after the commands; for the other tools
-that section is on the family page.
+that section is on the family page. [Docker Compose](docker-compose.md) and [BuildKit](buildkit.md), whose step 7
+differs from their family's, keep their own sizes under `Limits and known gaps`.
 
 Terms used on the cards: a *model source* is a module of `daodan/core/premap/` that asks a build tool for its own
 model in [step 4](../../architecture/steps/04-find-modules.md); a *command node* is one named command a file declares
 (`command_files` in `premap.json`); a *restore* downloads the project's dependencies in the preparation of a container
-run, the only phase that reaches the package registries. The [glossary](../../concepts/glossary.md) has the rest.
+run, the only phase that reaches the package registries; an *analyzer* is the indexer
+[step 6](../../architecture/steps/06-link-calls.md) runs for a language; an *observer* runs the project's tests in
+[step 7](../../architecture/steps/07-run-and-observe.md) under a *recorder*, which writes down the calls the tests
+make. The [glossary](../../concepts/glossary.md) has the rest, the pre-map (`premap.json`), the snapshot and the
+preparation among them.
 
 ## Support scale
 

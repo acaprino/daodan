@@ -595,7 +595,7 @@ def test_included_name_reaches_its_one_external_definition(ruled, project):
 
 
 # ---------------------------------------------------------------------------
-# `fixtures/clang-reader/annotations`: the sources of `benchmarks/project-model/fixtures/sys-c-macro-annotations`,
+# `fixtures/clang-reader/annotations`: the sources of `tests/fixtures/benchmarks/project-model/fixtures/sys-c-macro-annotations`,
 # a C library in the declarator style of zlib (`ZEXPORT`, `ZEXTERN`, `FAR`, `local`, `OF((args))`, K&R
 # definitions) and its C++ wrapper.
 # ---------------------------------------------------------------------------

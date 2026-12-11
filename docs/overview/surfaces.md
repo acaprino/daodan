@@ -83,8 +83,9 @@ the system map; Daodan checks them against the snapshot before it stores them.
 
 `daodan mcp --project DIR` serves the map of one local folder to a coding agent over stdio
 (`daodan/core/mcp_server.py` is the transport, `mcp_service.py` the operations). Without `--project` the folder is
-the client's `CLAUDE_PROJECT_DIR`, never the folder the server starts in. It is fixed for the life of the server. `--store` names another analysis store inside the project, and `--allow-tools a,b,…` exposes only the
-named tools, which is why the count is "up to" 28.
+the client's `CLAUDE_PROJECT_DIR`, never the folder the server starts in. It is fixed for the life of the server.
+`--store` names another analysis store inside the project, and `--allow-tools a,b,…` exposes only the named tools,
+which is why the count is "up to" 28.
 
 | Group | Tools (`codebase_map_` + name) |
 |---|---|
@@ -95,8 +96,8 @@ named tools, which is why the count is "up to" 28.
 | Commands | `set_command` |
 | Explorer | `ui`, `ui_requests`, `ui_done` |
 
-Fifteen tools are marked read-only and thirteen as writing. The server
-also publishes one resource, `daodan://project/live`, with the latest events of the store.
+Fifteen tools are marked read-only and thirteen as writing. The server also publishes one resource,
+`daodan://project/live`, with the latest events of the store.
 
 - The server starts no model and no agent. The client dispatches its own workers, and writes link rules, module
   proposals and the system map through `codebase_map_modules` and `codebase_map_flows`; Daodan checks each against
@@ -117,7 +118,8 @@ The plugins hold skills, roles and hooks, and no Daodan code: they call the inst
   started in the folder Claude Code is open in, and the skill `/codebase-map:map`. Its PostToolUse hook,
   `daodan mcp --hook`, runs after Edit, Write, NotebookEdit and Bash. It brings the working run to the current
   source, except after an edit of a file outside the published run's perimeter. It does nothing when the project has
-  no published run, and never fails the tool that triggered it. The map's writes stay confined by the skill's prompts and role contracts
+  no published run, and never fails the tool that triggered it. The map's writes stay confined by the skill's
+  prompts and role contracts
   ([ADR](../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)).
 - **`senior-review`** ([README](../../plugins/senior-review/README.md)) requires `codebase-map` and a
   finished map of the whole project. Its PreToolUse hook, `daodan review_guard --hook`, runs before Read, Write, Edit,

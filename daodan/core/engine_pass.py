@@ -1081,7 +1081,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
     return summary
 
 
-# The analyzers (docs/plans/2026-11-14-grafo-dall-indice.md), each from its adapter's own declaration.
+# The analyzers (docs/architecture/steps/06-link-calls.md, «Analyzers»), each from its adapter's own declaration.
 ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES),
                            getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
                            analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)

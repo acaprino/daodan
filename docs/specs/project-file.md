@@ -468,8 +468,8 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
 At each analysis every choice that holds is merged on the incoming row (three-way): an incoming value equal to the
 edit's base or to the choice keeps the choice silently; any other value keeps the choice too and records a conflict,
 unless an open conflict of that edit already holds the same value. An edited object the incoming analysis lacks stays
-active, with the rows it needs, and each of its choices is a conflict with an absent incoming value. A declared value (provenance `declared`) is treated as every other value of
-the analysis.
+active, with the rows it needs, and each of its choices is a conflict with an absent incoming value. A declared
+value (provenance `declared`) is treated as every other value of the analysis.
 
 | Column | Type | Meaning |
 |---|---|---|

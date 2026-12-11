@@ -8,7 +8,7 @@ uv is Astral's Python package and environment manager (`pyproject.toml` with `uv
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | Static read, model in the container, restore, index (step 6), tests and starts (step 7) |
+| Capabilities | Static read, model in the container, command nodes for `[project.scripts]` only (the static reader `_pyproject` of `premap/command_nodes.py`; uv's model states none), restore, index (step 6), tests and starts (step 7) |
 | Official site | [docs.astral.sh/uv](https://docs.astral.sh/uv/) |
 | Pinned version | `0.11.28`: `UV` in `daodan/core/preparation/base.py` (containers), `UV_VERSION` in `daodan/core/engine_tools.py` (host), `VERSION` in `daodan/core/premap/uv.py` |
 | Trigger files | A `uv.lock` beside a `pyproject.toml` |

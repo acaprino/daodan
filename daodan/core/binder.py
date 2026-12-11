@@ -1,4 +1,4 @@
-"""The links' binder, spec 8.13 point 2: the one place a row of an entries' source is tied to a function of the snapshot.
+"""The links' binder, `docs/architecture/steps/05-find-entry-points.md`, «Mechanics»: the one place a row of an entries' source is tied to a function of the snapshot.
 
 Two forms. An export in a file (`exports`, or `methods` when each export is a method of the route): the snapshot's own
 export records name the function (`exported_target`). A name at a position (`handler` with `site` `file:line`): the one

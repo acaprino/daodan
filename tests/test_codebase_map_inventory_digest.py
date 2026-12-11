@@ -1,5 +1,5 @@
-"""What `scan` and `recognize` write is bound to the inventory's digest, not the reading's (spec of the pipeline, 8.6 point 2;
-8.11 step 5, piece C).
+"""What `scan` and `recognize` write is bound to the inventory's digest, not the reading's (`docs/concepts/data-model.md`,
+«Freshness and reuse»).
 
 The pre-map, the structure of the module graph and the technologies read no symbol, so a new reading of the same files (another
 parser's identity: the logical digest changes) leaves them fresh, and only the module graph's `imports` and `calls`, which read

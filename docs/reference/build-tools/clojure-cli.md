@@ -42,7 +42,7 @@ clojure -Srepro -M:<alias>
 clojure -Srepro -X:<alias>
 ```
 
-Step 7, restore in the preparation (the `-M:`, `-X:` and `-A:` words of the command; it downloads and runs nothing):
+Step 7, restore in the preparation (the `-M:`, `-X:` and `-A:` words of the command; it downloads their dependencies and runs nothing):
 
 ```sh
 clojure -Srepro -P <alias options>

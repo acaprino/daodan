@@ -1,7 +1,7 @@
 """The CMake source of the pre-map: CMake's file API answers, recorded once in a Linux container, read into units.
 
 The answers are in `tests/fixtures/premap/cmake/<fixture>.json`, captured from the benchmark fixture of the same
-name (`benchmarks/project-model/fixtures/`) with CMake 4.4.5 in `buildpack-deps:noble`.
+name (`tests/fixtures/benchmarks/project-model/fixtures/`) with CMake 4.4.5 in `buildpack-deps:noble`.
 """
 from __future__ import annotations
 

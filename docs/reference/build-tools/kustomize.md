@@ -8,7 +8,7 @@ Kustomize is the Kubernetes tool that builds manifests from bases and overlays (
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | container model in step 4; profiles in step 8. No static reading, box commands, restore, step 6 index or step 7 run |
+| Capabilities | container model in step 4; profiles in step 8. No static reading, command nodes, restore, step 6 index or step 7 run |
 | Official site | [kustomize.io](https://kustomize.io/) · [github.com/kubernetes-sigs/kustomize](https://github.com/kubernetes-sigs/kustomize) |
 | Pinned version | `5.8.3`, static Linux amd64 archive with its SHA-256: `KUSTOMIZE` in `daodan/core/premap/profiles.py` |
 | Trigger files | `kustomization.yaml`, `kustomization.yml`, `Kustomization` (`KUSTOMIZE_NAMES`); a file whose first document is `kind: Component` is skipped |

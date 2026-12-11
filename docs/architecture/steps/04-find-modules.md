@@ -5,8 +5,9 @@
 
 ## Responsibility
 
-Build the project's build model by asking each ecosystem's own build tool: build units, workspaces, toolchains,
-package graphs, the test, start and build commands, CI services and steps, Dockerfile stages
+Build the project's build model, the [pre-map](../../concepts/glossary.md), by asking each ecosystem's own build
+tool: build units, workspaces, toolchains, package graphs, the test, start and build commands, CI services and
+steps, Dockerfile stages
 ([Build the pre-map from the build tools' own models](../../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
 Derive the modules from that model
 ([Take modules from the build](../../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md))
@@ -109,9 +110,8 @@ and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules
 
 `ui.json` holds what [`daodan.ui`](../../../daodan/ui/README.md) detects of the project's user interfaces: `state`
 (`ran` or `stub`), `stack`, `targets`, `gaps` and `inputs_digest`. The detector reads a packet of the records of
-Steps 1 to 4 and hash-verified file snippets; nothing executes. A model is configured with `DAODAN_UI_ENGINE`,
-`DAODAN_UI_MODEL_URL`, or a managed `llama-server` (`DAODAN_UI_GGUF_PATH`, or `DAODAN_UI_GGUF_URL` with its SHA-256);
-none is pinned by default (`ui_runtime.GGUF_ASSET` is `None`). Guards and provenance are in
+Steps 1 to 4 and hash-verified file snippets; nothing executes. No model is pinned by default
+(`ui_runtime.GGUF_ASSET` is `None`); how a person configures one, the guards and the provenance are in
 [AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `pipeline.plan`, the dynamic step and `visual`
 read the record; `script_discovery` turns its targets into start proposals (`ui_context.merge_proposed_starts`).
 

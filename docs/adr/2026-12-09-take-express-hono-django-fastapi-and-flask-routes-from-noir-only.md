@@ -48,4 +48,4 @@ paths, and what it adds is at least 5% of Noir's routes.
 - The measurement's README, removed from the tree with its subject:
   [`benchmarks/route-sources/README.md`](https://github.com/acaprino/daodan/blob/eab957ce93c32c33df69c566f13a6e62c8b6e82d/benchmarks/route-sources/README.md)
   (Modal, 2026-12-09, Kiri 0.3.2, Noir 1.5.0).
-- [`docs/upstream-gaps.md`](../upstream-gaps.md#noir), «Noir».
+- [`docs/upstream-gaps.md`](../upstream-gaps.md#noir), «Noir: the Express mount prefix».

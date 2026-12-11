@@ -675,7 +675,7 @@ def _explored(tmp_path, digest=None):
 
 
 def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_path):
-    """Spec 2.6 after the fifth measure (`benchmarks/ui-flows-auth`): without `ui.json` the explored folder is an
+    """`docs/concepts/map-model.md`, «The `attiva` edge» (measured in `benchmarks/ui-flows-auth`): without `ui.json` the explored folder is an
     application with its screens; each press with `navigated`, a revealed one too, is one `attiva` `observed`
     between the two screens, set apart by control name and event; a press without effect and one that left the app
     are none."""

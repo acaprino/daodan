@@ -1,5 +1,5 @@
 """The events between a Tauri shell and its page: an `emit` on one side and a `listen` on the other, joined by the event's name
-(plan task 11b; spec of the project's interfaces, 4.3).
+(`docs/concepts/flows-and-links.md`, «Connection points»).
 
 A name is a key, not a resolution: an event has no declaration, so the pair is a link with both positions, the emitter's call
 (`site`) and the listener's (`target_site`), `resolver` `tauri-event` and the name as `event`. What proves the call is Tauri's:

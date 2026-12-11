@@ -40,7 +40,7 @@ binary and ran only in the container; its Python binding has no wheel. `list_fil
 ## Evidence
 
 - [Pre-map tools survey](../research/stack-project-model-tools.md), §2.3 «Language per file»
-- [`REGISTRY-NOTICES.md`](../../daodan/data/REGISTRY-NOTICES.md), «Linguist»
+- [`REGISTRY-NOTICES.md`](../../daodan/data/REGISTRY-NOTICES.md), «Linguist (the catalogue of file formats)»
 - [`daodan.formats`](../../daodan/formats/README.md)
 
 ## Related

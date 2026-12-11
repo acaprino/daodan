@@ -16,7 +16,8 @@ An entry point is a place where something outside the code starts it: a person p
 arrives, a command is typed, a timer fires. Daodan ties each one to an exact function, so a flow has a first node.
 
 Every entry point has one of ten kinds. The list is closed and is data, `entry_kinds` in
-`daodan/data/entry-queries.json`; the values are stored in Italian:
+`daodan/data/entry-queries.json`; the values are stored in Italian. A link rule may also carry two older spellings,
+`azione` and `lavoro pianificato`, which `flows.validate_rules` accepts beside the ten:
 
 | Kind | Meaning |
 | --- | --- |

@@ -1,4 +1,4 @@
-"""The plan (spec 8.4, 8.10 proofs 3 and 4, 8.11 step 4): the choice of adapters in one function, executed by the steps.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_plan.py
 """

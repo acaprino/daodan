@@ -9,7 +9,7 @@ services start in Daodan's pod.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading; container model in step 4; box commands; step 7 start of services and built images; profiles in step 8. No restore and no step 6 index |
+| Capabilities | static reading; container model in step 4; command nodes; step 7 start of services and built images; profiles in step 8. No restore and no step 6 index |
 | Official site | [docs.docker.com/compose](https://docs.docker.com/compose/) · [`compose config`](https://docs.docker.com/reference/cli/docker/compose/config/) |
 | Pinned version | `5.6.1`, static binary `docker-compose-linux-x86_64` with its SHA-256: `VERSION` and `DOWNLOAD` in `daodan/core/premap/compose.py` |
 | Trigger files | `compose.{yaml,yml}`, `docker-compose.{yaml,yml}` (`COMPOSE_FILES`, one primary per folder in Compose's order); the override beside it (`OVERRIDE_FILES`); any other file `is_compose_file` accepts (`compose.`, `compose-`, `compose_` and the same with `docker-compose`); a `docker compose up` in a GitHub workflow step or an npm test script |

@@ -208,7 +208,7 @@ def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp
 
 
 def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_that_wrote_them(tmp_path):
-    """Spec of the pipeline, 8.8: on the same snapshot the second run skips the three steps whose records are fresh
+    """`docs/specs/pipeline-contract.md`, «Freshness and skipping»: on the same snapshot the second run skips the three steps whose records are fresh
     (`step.skipped`, with their outputs), with the result the first run gave (the module graph untouched, `action` "none"),
     and starts the others; once a file changes no step is skipped. The union completes the module graph in between, and
     leaves it fresh."""
@@ -613,8 +613,8 @@ def test_the_pipeline_declares_its_steps_in_one_place():
 
 
 def test_link_calls_stops_on_a_store_that_holds_only_its_inventory(tmp_path):
-    """The reading is `snapshot.read_project`'s alone (the owner's decision of 24 November 2026, spec 8.11 step 3): a store
-    with the inventory and no reading (8.6, point 3) stops `link_calls`, the first step that needs it, with its remedy; no
+    """The reading is `snapshot.read_project`'s alone (`docs/specs/pipeline-contract.md`, «The eight steps»): a store
+    with the inventory and no reading («Order and dependencies») stops `link_calls`, the first step that needs it, with its remedy; no
     one reads it, and no analyzer starts."""
     from daodan.core import file_inventory
     from daodan.core.snapshot_store import open_snapshot
@@ -691,7 +691,7 @@ def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarati
     """An analyzer is one adapter module under `indexers/`: it says its name, the languages it indexes, the unit
     kinds it takes its structure from and whether its build runs only in a container, and gives its index. No
     hand-written list names them: a module that declares itself is an analyzer of the pass. Its name is `NAME`, as
-    every adapter's, the observers' too (spec of the pipeline, 8.8 point 1), not `ENTRY`."""
+    every adapter's, the observers' too (`docs/architecture/steps/06-link-calls.md`, «Mechanics»), not `ENTRY`."""
     import importlib
     from daodan.core import dynamic
     from daodan.core import indexers
@@ -812,7 +812,7 @@ def _unmet(steps, given) -> list[tuple[str, str]]:
 
 
 def test_every_input_of_a_step_is_written_by_a_step_before_or_given_to_the_pipeline():
-    """Spec of the pipeline, 8.8 point 3, proof 6: the order of the steps is the one their inputs ask for."""
+    """`docs/specs/pipeline-contract.md`, «Order and dependencies»: the order of the steps is the one their inputs ask for."""
     assert _unmet(pipeline.STEPS, pipeline.INPUTS) == []
     # the check sees a step out of place: `analyze` first reads a pre-map no step has written yet
     misplaced = [pipeline.LinkCalls, *(step for step in pipeline.STEPS if step is not pipeline.LinkCalls)]

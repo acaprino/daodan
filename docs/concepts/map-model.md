@@ -15,7 +15,7 @@ them verbatim with an English meaning.
 
 A node is a thing of the system with a name and a stable identifier. Nodes live in two records that describe one map:
 
-- the **envelope** (`daodan/visual@1`, written by [`assemble_graph`](../architecture/steps/08-assemble-graph.md)):
+- the **envelope** (`daodan/visual@1`, built from the records of a run by `daodan/core/visual.py`):
   modules, directories, files, symbols, stores, external services, technologies and, where the interface was
   explored, devices, applications and screens. Its fields are in the [envelope spec](../specs/visual-envelope.md).
 - the **system map** (`daodan/system-map/v1`): things at the level a person names them («Orders», «Customer»).
@@ -46,7 +46,7 @@ Every node has exactly one **species**: what the thing is. The list is closed an
 | `entità` | entity: a datum of the domain («Order») | `dati` |
 | `store` | store: what the code writes or reads, named by its key | `dati` |
 | `modulo` | module | `codice` |
-| `cartella` | directory | `codice` |
+| `cartella` | folder | `codice` |
 | `file` | file | `codice` |
 | `simbolo` | symbol (a function, a class, a method) | `codice` |
 | `tecnologia` | technology (a framework or a tool) | `codice` |
@@ -59,11 +59,10 @@ Every node has exactly one **species**: what the thing is. The list is closed an
 | `rete` | network | `fisico` |
 | `gruppo` | group: a node that only holds other nodes | those of what it holds |
 
-An envelope node carries a `type`; its species follows from it (`node_model.species_of`, `ENVELOPE_SPECIES`):
-`module`, `component`, `build` and `virtual` are `modulo`; `feature` is `funzionalità`; `directory` is `cartella`;
-`file` is `file`; `symbol` is `simbolo`; `store` is `store`; `external` is `servizio o API`, or the species its
-`node_type` names; `technology` is `tecnologia`; `group` and `more` are `gruppo`. The nodes of the explored interface
-(`dispositivo`, `applicazione`, `schermata`) and the nodes of the system map carry a `type` that is already a species.
+An envelope node carries a `type`, and its species follows from it (`node_model.species_of`): a `build` module is
+a `modulo`, a `directory` a `cartella`. The whole table is in the
+[envelope spec](../specs/visual-envelope.md#fields-of-every-entity). The nodes of the system map carry a `type` that
+is already a species.
 
 ## Natures
 

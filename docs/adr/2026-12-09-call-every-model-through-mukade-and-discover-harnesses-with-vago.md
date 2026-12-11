@@ -62,8 +62,7 @@ local harness or an HTTP API, with tool isolation and a JSON Schema.
 
 ## Evidence
 
-- [AI touchpoints](../architecture/services/ai-touchpoints.md), «Shared transport and guard baseline» and «Engine
-  adapters»
+- [AI touchpoints](../architecture/services/ai-touchpoints.md), «Contract» and «Engine adapters»
 - [`tests/test_codebase_map_host_programs.py`](../../tests/test_codebase_map_host_programs.py),
   [`tests/test_boxes.py`](../../tests/test_boxes.py),
   [`tests/test_daodan_desktop.py`](../../tests/test_daodan_desktop.py)

@@ -9,7 +9,7 @@ reads build stages, and step 7 builds images.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading of the base images (`FROM` lines, `premap/module_graph.py`); container model in step 4; box commands (`build:<service>`); step 6 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
+| Capabilities | static reading of the base images (`FROM` lines, `premap/module_graph.py`); container model in step 4; command nodes (`build:<service>`); step 6 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
 | Official site | [docs.docker.com/build/buildkit](https://docs.docker.com/build/buildkit/) · [github.com/moby/buildkit](https://github.com/moby/buildkit) |
 | Pinned version | reading: Go modules `github.com/moby/buildkit` `v0.35.1` and `github.com/docker/buildx` `v0.39.1` (`VERSION`, `BUILDX` in `daodan/core/premap/dockerfile.py`, locked by `go.mod` and `go.sum` beside it). Building: the rootless image pinned by digest, `BUILDKIT_IMAGE` in `daodan/core/container.py` |
 | Trigger files | every file Linguist calls a Dockerfile (`Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`); the Dockerfile of each `build:` of a Compose file; a `docker` build command or a `docker/build-push-action` step in a GitHub workflow |

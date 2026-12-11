@@ -25,7 +25,7 @@ its input; the six others are its steps (`STEPS`):
    The analysis goes on without them: `link_calls` does not read them.
 6. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
    It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
-   (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
+   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
 7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
    checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one

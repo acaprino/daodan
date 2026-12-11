@@ -1,7 +1,7 @@
 """The GNU Make source of the pre-map: `make -pn` answers, recorded once in a Linux container, read into units.
 
 The answers are in `tests/fixtures/premap/make/<case>.json`, captured with GNU Make 4.3 in `buildpack-deps:noble`
-from the benchmark fixture of the same name (`benchmarks/project-model/fixtures/`) or from the project beside
+from the benchmark fixture of the same name (`tests/fixtures/benchmarks/project-model/fixtures/`) or from the project beside
 the answers (`tests/fixtures/premap/make/<case>/`).
 """
 from __future__ import annotations

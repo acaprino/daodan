@@ -3,7 +3,7 @@
 scip-dotnet (github.com/sourcegraph/scip-dotnet, Apache-2.0) loads a solution or a project with MSBuild's
 workspace and reads Roslyn's semantic model of each document. Loading evaluates the project's MSBuild logic and
 runs the analyzers and source generators its packages bring, so it happens only in a container
-(`container.run_in_container`, `docs/architecture/services/container-and-egress.md`, "Core guarantees"), never
+(`container.run_in_container`, `docs/architecture/services/container-and-egress.md`, «Contract»), never
 on the host: without a container the language is `unavailable`, with the gap's cause and remedy.
 
 - What runs: one run per solution file in the folder of each `dotnet` workspace of the pre-map, the build a

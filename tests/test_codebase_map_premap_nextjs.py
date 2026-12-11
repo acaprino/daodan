@@ -64,7 +64,7 @@ def test_the_pages_the_route_handler_and_the_layout_of_typegen_become_candidates
 
 
 def test_each_row_carries_the_exports_or_the_methods_its_table_says_and_binds_nothing(tmp_path):
-    """No source binds a row (spec 8.13, point 2): a page has its `exports`, a route handler its `methods`, a layout neither; the
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): a page has its `exports`, a route handler its `methods`, a layout neither; the
     links' binder ties them to the functions."""
     record, _, _ = read(tmp_path, SHOP, {".": done()})
     by_file = {c["site"]: c for c in record["framework_entries"]}

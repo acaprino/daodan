@@ -8,7 +8,7 @@ Helm is the package manager and template engine for Kubernetes (`Chart.yaml` wit
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | container model in step 4; profiles in step 8. No static reading, box commands, restore, step 6 index or step 7 run |
+| Capabilities | container model in step 4; profiles in step 8. No static reading, command nodes, restore, step 6 index or step 7 run |
 | Official site | [helm.sh](https://helm.sh/) · [github.com/helm/helm](https://github.com/helm/helm) |
 | Pinned version | `4.3.2`, static Linux amd64 archive with its SHA-256: `HELM` in `daodan/core/premap/profiles.py` |
 | Trigger files | every `Chart.yaml`. Values files: `values-*.{yaml,yml}` beside the chart, and every `.yaml` or `.yml` directly in the chart's `values/`, `env/` or `environments/` folder (`VALUES_FOLDERS`) |

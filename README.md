@@ -82,16 +82,12 @@ and a first map: [Getting started](docs/overview/getting-started.md).
 
 ## Safety
 
-Daodan treats the analyzed project as untrusted. On the host it only reads the project's files.
-Project code runs only in Daodan's container
-([ADR](docs/adr/2026-12-11-run-project-code-only-in-daodans-container.md)): builds, install scripts, tests and the app.
-The container is a disposable Linux container on Daodan's own pinned Kiri, never the user's Docker, Podman or Kiri,
-and it gets a copy of the project and no host folder. Where there is no container, those steps end in a gap and never
-run on the host. Every phase that runs project code reaches the network only through Daodan's egress proxy. Package
-registries and toolchain download hosts are open. Any other host needs a person's answer, given in the App; under MCP
-and the CLI an unanswered host is refused. Tests and apps run only when asked. Models are off until a person
-configures an engine. Secretlint masks secrets in the prompts the analysis and the App send to a model and in every
-MCP tool result. The threat model and the accepted limits: [Safety model](docs/overview/safety-model.md).
+Daodan treats the analyzed project as untrusted. On the host it only reads the project's files; project code (builds,
+install scripts, tests and the app) runs only in Daodan's disposable container, on a copy of the project
+([ADR](docs/adr/2026-12-11-run-project-code-only-in-daodans-container.md)), and where there is no container those
+steps end in a gap. The container reaches the network only through Daodan's egress proxy, tests and apps run only
+when asked, and models are off until a person configures an engine. The guarantees, the threat model and the accepted
+limits: [Safety model](docs/overview/safety-model.md).
 
 ## Documentation
 

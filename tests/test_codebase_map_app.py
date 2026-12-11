@@ -2289,7 +2289,7 @@ def test_graph_keeps_a_conflicting_call_at_the_twenty_first_site():
 
 
 def payments(linked: bool) -> dict:
-    """The spec's case («Seguire un flusso attraverso i gruppi»): the frontend calls A, B writes the ledger; A and B
+    """The spec's case (`docs/concepts/map-model.md`, «Following a flow across groups»): the frontend calls A, B writes the ledger; A and B
     are «Pagamenti»; with `linked`, A calls B."""
     def entity(ref, kind, **fields):
         return {"ref": ref, "type": kind, "name": ref.split(":", 1)[1], **fields}

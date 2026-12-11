@@ -47,7 +47,8 @@ project only by entering this file.
 ## Evidence
 
 - [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json)
-- [`README.md`](../../README.md), «Package registries of the preparation»
+- [Container isolation and egress firewall](../architecture/services/container-and-egress.md#network-egress-with-approval),
+  «Network egress with approval»
 - [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py)
   (`test_the_registries_are_the_hosts_of_the_package_managers_file`),
   [`tests/test_codebase_map_egress.py`](../../tests/test_codebase_map_egress.py)

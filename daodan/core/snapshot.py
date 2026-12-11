@@ -555,7 +555,7 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
         and hasattr(previous, "verified_reusable_headers")
         and previous._has_json_cache()
     )
-    # The plan's `read_code` nodes (spec 8.4; no entries exist yet, so no status): a file in none of them is not
+    # The plan's `read_code` nodes (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»; no entries exist yet, so no status): a file in none of them is not
     # read by a language adapter. It keeps its inventory row and a file-level entry that says so.
     from daodan.core.pipeline import plan as planning
     rows = dict(listed.iter_inventory())

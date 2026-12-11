@@ -2148,7 +2148,7 @@ def own(engine: Engine, image: str, copy: Path | None, mounts: list[str], limits
 
 def tool_script(tools: dict) -> str:
     """The script of `tool_phase`: the recipes (`tools`' `lines`) into the state volume, then the volume given to
-    `NOBODY`. Another engine runs it as the first part of its preparation (`benchmarks/project-model/modal_pipeline.py`)."""
+    `NOBODY`. Another engine runs it as the first part of its preparation (`tests/fixtures/benchmarks/project-model/modal_pipeline.py`)."""
     return "\n".join(["set -u", f'mkdir -p "$HOME" {STATE}/tools/bin', *tools["lines"], f"chown -R {NOBODY} {STATE}"])
 
 
