@@ -10,8 +10,8 @@ import subprocess
 import pytest
 
 from daodan.core import container, container_runner, modules, premap, preparation, snapshot
-from daodan.core.boxes import commands as command_box
-from daodan.core.boxes import module_commands, runnable
+from daodan.core.delegated_tasks import commands as command_box
+from daodan.core.delegated_tasks import module_commands, runnable
 from real_build_tools import report
 
 

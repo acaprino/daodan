@@ -1,49 +1,48 @@
-# `daodan.core.boxes`: le black box dell'analisi
+# Compiti delegati
 
-Una black box è un compito della pipeline con un ingresso e un'uscita fissi e un modello qualsiasi dietro: il
-modello piccolo che addestreremo, un'API compatibile con OpenAI, un harness locale, un server MCP. Cambia il motore,
-non il contratto né il record.
+Daodan prepara i dati del progetto, definisce la forma della risposta e controlla il risultato.
+L’utente sceglie in configurazione lo strumento che svolge ciascun compito. Per esempio,
+`commands` cerca i comandi di avvio e di test e `runnable` classifica i moduli e indica quali sono avviabili.
+La pipeline legge il risultato attraverso lo stesso contratto indipendentemente dallo strumento scelto.
+Gli adattatori disponibili oggi invocano un LLM tramite Mukade, usando un endpoint o un harness locale.
 
 ## Contratto
 
-`boxes.run(box, given, engine, project)` dà sempre lo stesso record (`daodan/box/v1`):
+Il risultato di un compito ha il formato versionato `daodan/box/v1`, usato anche dagli snapshot precedenti.
 
 | Campo | Che cosa dice |
 | --- | --- |
 | `state` | `stub` senza motore, `failed` se l'impostazione non si legge o nessuna chiamata ha risposta, `ran` altrimenti |
 | `engine` | il motore che ha risposto (`remote`, `claude_code`, `codex`, `opencode`, `pi`, … via Mukade) |
-| `output` | la risposta, valida per lo schema del box e controllata sul progetto (`check`) |
+| `output` | la risposta, valida per lo schema del compito e controllata sul progetto (`check`) |
 | `gaps` | ciò che manca o è stato scartato, con il motivo |
 
-Ogni box (`Box`) dichiara lo schema JSON dell'uscita, `asked(given, ask, project)` e `check`. `asked` costruisce la
-risposta con le chiamate che servono: ogni `ask(system, schema, text)` è una chiamata al motore, con la sua istruzione,
-lo schema della sua risposta e il testo che il modello legge. Il contesto lo costruisce Daodan, in modo statico; il
-modello dà solo la risposta. Lo schema va nel testo solo ai motori che non decodificano su di esso: un endpoint
-compatibile con OpenAI lo riceve in `response_format` e non ne legge i token due volte. Il testo di ogni chiamata passa
-da Secretlint prima di arrivare a qualsiasi motore; senza mascheramento non parte nulla. Una chiamata che fallisce
-lascia il suo gap e le altre proseguono. Un elemento che viola lo schema viene scartato da solo
-(`box_item_malformed`), gli altri restano.
+Ogni modulo espone `given` per costruire l’ingresso e un oggetto `Task` con nome, versione, schema JSON
+dell’uscita e controlli. Nell’implementazione attuale `asked` prepara le chiamate al modello.
+Daodan maschera il testo con Secretlint prima dell’invio, verifica la risposta rispetto allo schema e
+applica `check` ai dati del progetto. Per esempio, un comando di avvio dichiarato in un file deve
+superare il controllo sulla fonte citata. Gli elementi scartati hanno una motivazione in `gaps`.
 
 ## Motori
 
-Il motore di un box si imposta con un oggetto JSON in `DAODAN_BOX_<NOME>` (per esempio `DAODAN_BOX_COMMANDS`),
-altrimenti in `DAODAN_BOX`, che vale per tutti i box. La chiave non sta mai nell'impostazione: `api_key_env` nomina
+Il motore di un compito si imposta con un oggetto JSON in `DAODAN_TASK_<NOME>` (per esempio `DAODAN_TASK_COMMANDS`),
+altrimenti in `DAODAN_TASK`, che vale per tutti i compiti. La chiave non sta mai nell'impostazione: `api_key_env` nomina
 la variabile che la contiene.
 
 ```sh
 # un'API remota o locale (OpenAI Chat/Responses, Anthropic, Ollama, vLLM, llama-server) tramite Mukade CLI
-DAODAN_BOX_COMMANDS='{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'
-DAODAN_BOX_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "gpt-5", "api_key_env": "OPENAI_API_KEY"}'
+DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'
+DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "gpt-5", "api_key_env": "OPENAI_API_KEY"}'
 # oppure un profilo nominato in MUKADE_DATA_DIR/endpoints.json
-DAODAN_BOX_COMMANDS='{"engine": "remote", "endpoint": "janura-bench"}'
+DAODAN_TASK_COMMANDS='{"engine": "remote", "endpoint": "analisi"}'
 # un harness locale tramite Mukade CLI
-DAODAN_BOX_COMMANDS='{"engine": "claude_code"}'
-DAODAN_BOX_COMMANDS='{"engine": "codex"}'
+DAODAN_TASK_COMMANDS='{"engine": "claude_code"}'
+DAODAN_TASK_COMMANDS='{"engine": "codex"}'
 ```
 
 Ogni chiamata tramite Mukade CLI parte in una cartella vuota tutta sua, mai in quella del progetto.
 
-## Il box `commands`
+## Il compito `commands`
 
 Per ogni modulo del progetto, come il passo dinamico lo avvia dal vivo e come ne esegue i test. Daodan conosce i
 moduli (il grafo statico) e trova da solo ciò che può: la pre-mappa legge la configurazione di ogni build tool con il
@@ -78,14 +77,14 @@ dai file del modulo quelli che mancano.
   qualsiasi cosa, sul grafo statico di `link_calls`; i suoi avvii e test arrivano al passo dinamico come `proposto`,
   mai preselezionati, finché la persona non li conferma.
 
-## Il box `runnable`
+## Il compito `runnable`
 
 Il primo dei due step che danno i comandi al passo dinamico (`benchmarks/box-context/README.md`, sezione 5): quali
 moduli del progetto si avviano e si osservano, di che tipo sono e che cosa fanno. Il codice non decide nulla: raccoglie
 ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del progetto si legge o si esegue.
 
 - **Ingresso** (`daodan/box/runnable-input/v1`): `modules`, una riga per modulo del grafo, con l'unità che gli dà il
-  box `commands`: id del grafo, cartella, manifest, tipo di pacchetto, la descrizione del manifest (`says`), linguaggi,
+  compito `commands`: id del grafo, cartella, manifest, tipo di pacchetto, la descrizione del manifest (`says`), linguaggi,
   numero di file sorgente, strumenti, framework e superfici delle sue tecnologie, i processi che lo avviano, gli avvii
   della pre-mappa nella sua cartella, i moduli del progetto da cui dipende e che dipendono da lui.
 - **Chiamate**: le righe, una riga JSON per modulo, quante ne stanno in 24.000 caratteri: una chiamata per quasi
@@ -102,16 +101,20 @@ ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del pro
 - **Dove manca il giudizio il modulo resta dentro** (`runnable.units`): passano tutti i moduli se il record non è
   `ran`, e ogni modulo senza risposta. Ciò che il modello dice di un modulo vale com'è.
 - **Registro dei moduli** (`runnable.registry`): ogni riga dell'ingresso con le parole del modello, unite per id alla
-  lettura. Il file tenuto è il record del box (`runnable-box.json`), non una terza copia del grafo.
+  lettura. Il file tenuto è il record del compito (`runnable-box.json`), non una terza copia del grafo.
 - **Pipeline**: non è ancora collegato. Entra, e `commands` chiede solo i suoi moduli, dopo la misura sui tredici
   casi (criterio di successo nella stessa sezione 5).
 
 ## Comandi
 
+La CLI accetta anche il nome precedente `daodan box`. Le impostazioni `DAODAN_BOX_<NOME>` e `DAODAN_BOX`
+rimangono valide. L’impostazione specifica del compito ha precedenza su quella generale.
+A parità di ambito prevale il nome `DAODAN_TASK` o `DAODAN_TASK_<NOME>`.
+
 ```sh
-daodan box commands <manifest.sqlite>                  # il record dell'analisi, chiesto al motore impostato
-daodan box commands <manifest.sqlite> --input          # l'ingresso, senza chiedere nulla
-daodan box commands <manifest.sqlite> --prompt         # i testi delle prime chiamate (gli indici)
-daodan box commands input.json --root <progetto> --engine '{"engine": "claude_code"}'
-daodan box runnable <manifest.sqlite> --prompt         # le righe dei moduli, senza chiedere nulla
+daodan delegate commands <manifest.sqlite>                  # il record dell'analisi, chiesto al motore impostato
+daodan delegate commands <manifest.sqlite> --input          # l'ingresso, senza chiedere nulla
+daodan delegate commands <manifest.sqlite> --prompt         # i testi delle prime chiamate (gli indici)
+daodan delegate commands input.json --root <progetto> --engine '{"engine": "claude_code"}'
+daodan delegate runnable <manifest.sqlite> --prompt         # le righe dei moduli, senza chiedere nulla
 ```

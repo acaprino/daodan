@@ -5,7 +5,7 @@ from pathlib import Path
 
 import cases
 from daodan.core import file_inventory, pipeline, premap, stack_recognition
-from daodan.core.boxes import runnable
+from daodan.core.delegated_tasks import runnable
 
 
 def measure(case: str, work: Path) -> dict:

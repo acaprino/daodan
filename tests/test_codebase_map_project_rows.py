@@ -472,7 +472,7 @@ def test_visual_inputs_stamp_invalidates_when_runnable_box_changes(tmp_path):
     """Important #1: ViewCache stamp includes runnable-box.json so module classification updates are never stale."""
     import json
     from daodan.core import visual
-    from daodan.core.boxes import runnable
+    from daodan.core.delegated_tasks import runnable
 
     run_dir = tmp_path / "run1"
     snap = run_dir / "snapshot"

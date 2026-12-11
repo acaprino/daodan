@@ -3,7 +3,7 @@
     python benchmarks/box-context/measure_context.py <work> [--out results/evidence.json] [case ...]
 
 A label command of `examples/<case>/commands.json` that the project writes cites its line (`declared_in`) and the text
-of that line (`has`). The box `commands` covers it when the index of its evidence (`boxes.commands._evidence`: the
+of that line (`has`). The box `commands` covers it when the index of its evidence (`delegated_tasks.commands._evidence`: the
 snapshot's files no code analyzer reads and the text files Git tracks outside the snapshot) holds its file and the
 file holds that text (runs of white space as one): the ceiling of what any model can find by choosing in the index.
 A label outside it is in a file a code analyzer reads (`code`) or in no file the box lists (`absent`).
@@ -32,7 +32,7 @@ def place(declared_in: str) -> str:
 
 
 def measured(case: str, work: Path) -> dict:
-    from daodan.core.boxes import commands as box
+    from daodan.core.delegated_tasks import commands as box
     from daodan.core.snapshot_store import open_snapshot
     manifest = cases.analysed(case, work)
     labels = [command for command in json.loads((cases.EXAMPLES / case / "commands.json").read_text(encoding="utf-8"))

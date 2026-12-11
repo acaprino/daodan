@@ -93,7 +93,7 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     """Use the ordinary app selector. The pinned references stand in for a person's selection only
     when a missing start's folder and complete argv exactly match a command the model identified."""
     from daodan.core import dynamic
-    from daodan.core.boxes import commands
+    from daodan.core.delegated_tasks import commands
 
     record = commands.merged(native, answer)
     offered = dynamic.offered(None, record)
@@ -144,7 +144,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 manifest, runner=container_runner.runner(manifest))
             if mode == "discovery":
                 from daodan.core import modules
-                from daodan.core.boxes import commands
+                from daodan.core.delegated_tasks import commands
                 phase = "discovery_input"
                 graph = modules.sync_with_premap(manifest, record)
                 return {"state": "prepared", "network_decisions": network, "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),

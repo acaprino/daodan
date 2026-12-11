@@ -1,0 +1,688 @@
+"""The delegated task `commands`: for each module of the project, how the dynamic step starts it live and runs its tests.
+
+Daodan knows the modules (the static graph) and finds what it can on its own: the pre-map reads each build tool's
+configuration with the tool's own reader (`premap`: npm scripts, `[project.scripts]`, `cargo metadata`, `go list`,
+MSBuild, Gradle, Maven, Compose, the CI) and states starts and tests. The model confirms those for each module, corrects
+them, or builds the ones missing from the module's files. Input (`INPUT`, `given`), nothing of the project run:
+`modules`, the modules of the graph a file can belong to (`modules.owners_of`), each a unit (`unit`: its name, its
+folder where another has the same name), its folder, manifest and tools; `entries`, the processes that start each one
+(`find_entry_points` and the pre-map: one line each, no route); `found`, the pre-map's starts and tests as words
+(`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
+module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
+containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
+the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`),
+`evidence_partial` saying why where Git does not list them.
+
+The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
+unit's header (`header`: its module line, its entries and what the pre-map found): where its files fit in `READ`
+characters they are all read, else a `pick` call on the index chooses which; then `read` calls on them, each line after
+its number, as many files a call as it holds (a longer file in pieces). The last call of a unit says so (`LAST`) with
+what the earlier ones gave (`SO FAR`): only there may the model propose. The answers are joined, a command once, each
+with its unit. Measured in `benchmarks/box-context`.
+
+Output (`OUTPUT`): `commands`, starts and tests only, each `confirmed`, `corrected` or `added`, declared with the line
+that holds it (`declared_in`, `has`) or proposed with the places it rests on (`rests_on`, `why`), with the fields the
+dynamic step reads (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, a module that does not start or has no
+tests, and why. The schema is strict (every field present, `null` where it says nothing), so a small model decodes to
+it; `check` drops what the project does not show, with its gap. A reference of the corpus
+(`examples/*/commands.json`, `daodan/real-commands-expected/v1`, whose words are `KINDS`, `SOURCES`, `GAP_CLASSES` and
+`TEST_SCOPES`) is the label of its case through `label`.
+
+In the pipeline `run_and_observe` keeps the record beside the snapshot (`FILE`, `ensure`) before it runs anything, fresh
+while its sources are (`state`); its starts and tests are offered to the dynamic step as the assistant's, `proposto`,
+never preselected (`merged`): no command of a model runs until the person confirms it.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import contextlib
+import hashlib
+import json
+import os
+import posixpath
+import stat
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from daodan.core import delegated_tasks
+
+NAME, VERSION = "commands", 5
+INPUT = "daodan/box/commands-input/v3"
+FILE = "commands-box.json"
+PROPOSED_BY = "daodan.box.commands"
+ASKED = ("starts", "tests")  # what the dynamic step runs of the task's answer (`merged`)
+STATUSES = ("confirmed", "corrected", "added")  # of a command the pre-map found, or one it did not
+KINDS = ("tests", "starts", "builds", "prepares", "debug")  # the corpus' references: `commands.KINDS`, and two more
+SOURCES = {"ci": "dichiarato", "project": "dichiarato", "convention": "dichiarato", "proposal": "proposto"}
+TEST_SCOPES = ("unit", "integration", "ui")
+GAP_CLASSES = ("no_tests", "no_unit_tests", "no_ui_tests", "not_started", "no_debug", "no_start_outside_containers",
+               "other_kind", "port_not_declared", "environment_file", "secret_in_source", "no_login", "no_test_account",
+               "external_account_required", "outside_repository", "not_established")
+LABELLED_GAPS = {"no_tests": "tests", "no_unit_tests": "tests", "no_ui_tests": "tests", "not_started": "starts",
+                 "no_start_outside_containers": "starts"}  # the gaps of a reference the task's answer has
+FOUND = ASKED  # the pre-map's facts the model reads (`references/premap.md`)
+FACT_ITEMS, LIST_ITEMS, TEXT_CHARS = 40, 20, 200  # entries of a fact, items of a list, characters of a text
+ENTRY_ITEMS = 8  # the entries of a module, then a count of the others
+PIECE = 24_000  # the characters of a call's text (`benchmarks/box-context`)
+READ = 24_000  # the characters of the files of a unit the model may read
+HEAD_ITEMS = 20  # the found commands of a header
+FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
+WORKERS = 4  # the units asked side by side
+NEAR = 3  # a cited text is looked for this many lines around its line, as the corpus' checker does
+
+
+def _object(**properties) -> dict:
+    return {"type": "object", "additionalProperties": False, "required": list(properties), "properties": properties}
+
+
+def _null(schema: dict) -> dict:
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
+def _schema() -> dict:
+    from daodan.core.registry_build import SURFACES
+    text, words = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
+    one_of = lambda values: {"type": "string", "enum": list(values)}  # noqa: E731
+    command = _object(
+        kind=one_of(ASKED), status=one_of(STATUSES), root=text, argv=words, source=one_of(SOURCES),
+        declared_in=_null(text), has=_null(text), rests_on=words, why=_null(text), surface=_null(one_of(SURFACES)),
+        port=_null({"type": "integer"}), runner=_null(text))
+    gap = _object(kind=one_of(ASKED), why=text)
+    return _object(commands={"type": "array", "items": command}, gaps={"type": "array", "items": gap})
+
+
+OUTPUT = _schema()
+
+SYSTEM = (
+    "You give, for one module of a software project, how Daodan starts it live and runs its tests. You see UNIT (a "
+    "module of the project's graph, or the whole system for files no module holds), its ENTRY lines (the processes "
+    "that start it), its FOUND lines (the starts and tests Daodan's build tool readers found, each with its place), "
+    "its CALL lines (commands the project's own tool lists, with their working folder, source and optional text), "
+    "then files of the unit, or pieces of them, each under `=== path ===` and each line after its number.\n"
+    "- Check each FOUND command against the files: status confirmed if it starts or tests the unit as written, "
+    "corrected with the right words if not. Add what FOUND lacks: status added.\n"
+    "- starts: one per interface the unit serves (surface web, webview, desktop, tui, android, ios or windows; null "
+    "for a process with none, as an API, a worker or a command line), the development start that runs from source, "
+    "and port the TCP port it listens on where the files say it. tests: one command that runs the unit's tests, "
+    "runner its test tool.\n"
+    "- A command these lines write has source ci or project, declared_in that path and the number of the line that "
+    "writes it (or a FOUND place copied as it is), and has the text of that line that holds it. Copy a CALL's argv, "
+    "root and declared_in exactly when using it. A tool's own command "
+    "(source convention, as `cargo test` where a Cargo.toml is) cites the manifest line that makes it apply. Only "
+    "where the text ends with LAST (after SO FAR, what the unit's earlier calls gave) and nothing shows one: source "
+    "proposal, declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a "
+    "script, a file, a flag or a port.\n"
+    "- argv is the command's words, no shell operators; root the folder it runs in.\n"
+    "- A unit that does not start (a library, a plugin of a tool, or a support unit: workspace, config, tooling, test, "
+    "benchmark, example, docs) or has no tests: a gap with kind and why. Root scripts of a workspace that orchestrate "
+    "other modules belong to the whole system (or target the started modules), never as a start of the workspace itself. "
+    "Nothing else: no build, install, lint or release, no second place of the same command, no other environment of the "
+    "same interface.")
+PICK = (
+    "You help find how one module of a software project starts and runs its tests. You see UNIT (a module of its "
+    "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "
+    "a path and its size in characters, no text. Choose the files to read, the most telling first: the manifest, task "
+    "runners, CI workflows, container files, the documents that say how to run. You may read at most {read} "
+    "characters in all.")
+PICKED = _object(files={"type": "array", "items": {"type": "string"}})
+
+
+def _words(entry: dict) -> dict:
+    """An entry of the pre-map as words: texts and numbers, lists of them, a mapping's names; nothing else."""
+    kept = {}
+    for key, value in entry.items():
+        if isinstance(value, str):
+            kept[key] = value[:TEXT_CHARS]
+        elif isinstance(value, (bool, int, float)):
+            kept[key] = value
+        elif isinstance(value, dict) and value:
+            kept[key] = sorted(map(str, value))[:LIST_ITEMS]
+        elif isinstance(value, list) and value and all(isinstance(item, (str, int, float)) for item in value):
+            kept[key] = [item[:TEXT_CHARS] if isinstance(item, str) else item for item in value[:LIST_ITEMS]]
+    return kept
+
+
+def declared(record: dict) -> dict:
+    """The facts of the pre-map `record` the model reads (`FOUND`), each a list of entries as words (`_words`)."""
+    out = {}
+    for fact in FOUND:
+        entries = [_words(entry) for entry in (record.get(fact) or ())[:FACT_ITEMS] if isinstance(entry, dict)]
+        if entries:
+            out[fact] = entries
+    return out
+
+
+def _premap(manifest: Path) -> dict:
+    from daodan.core import premap
+    try:
+        record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return record if isinstance(record, dict) else {}
+
+
+def _graph(manifest: Path) -> dict:
+    from daodan.core import modules
+    try:
+        return modules.load_graph(modules.graph_name(manifest))
+    except (OSError, ValueError):
+        return {}
+
+
+def unit(module: dict, modules) -> str:
+    """Canonical `unit_key` for a module: `name`, `name@root`, or `name@root@tool` on cross-ecosystem same-root folders."""
+    from daodan.core.module_taxonomy import unit_key
+    return unit_key(module.get("name"), module.get("root"), module.get("tool"), all_units=list(modules))
+
+
+def _tool(one: dict) -> str | None:
+    ecosystems = one.get("ecosystems") or ()
+    return one.get("tool") or one.get("manager") or (ecosystems[0] if ecosystems else None)
+
+
+def _units(graph: dict) -> dict:
+    """The unit of each module a file can belong to (`modules.owners_of`), by the graph's id."""
+    from daodan.core import modules
+    found = [{"id": one["id"], "name": one.get("name") or one["id"],
+              "root": (one.get("paths") or ["."])[0], "tool": _tool(one)}
+             for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
+    return {one["id"]: unit(one, found) for one in found}
+
+
+def entries(manifest: Path, graph=None, *, rows=None) -> dict:
+    """The processes that start each module, as `find_entry_points` and the pre-map left them (`flow_entries.evidence`,
+    whose gaps that step told): one line each, its place, what it is and its name (a binary, a script, a service); a
+    route is no start and is left out. At most `ENTRY_ITEMS` a module and a count of the others. The module is the
+    graph's that holds the file (`modules.owners_of`); "" where none does."""
+    from daodan.core import modules
+    from daodan.core.entry_points import flow_entries
+    graph = _graph(Path(manifest)) if graph is None else graph
+    names = _units(graph)
+    if rows is None:
+        rows, _ = flow_entries.evidence(Path(manifest))
+    lines: dict = {}
+    for row in sorted((row for row in rows if not row.get("method")), key=lambda row: str(row.get("site") or "")):
+        site = str(row.get("site") or "")
+        file, _, line = site.rpartition(":")  # `path:line` or `path`: a text with no grammar
+        owners = modules.owners_of(graph, file if line.isdecimal() else site) if graph.get("modules") else []
+        words = (site, row.get("shape") or row.get("kind"), row.get("path") or row.get("label"))
+        lines.setdefault(names.get(owners[0], "") if owners else "", {})[
+            " ".join(str(word)[:TEXT_CHARS] for word in words if word)] = None
+    return {unit: [*list(found)[:ENTRY_ITEMS], *([f"+{len(found) - ENTRY_ITEMS}"] if len(found) > ENTRY_ITEMS else [])]
+            for unit, found in sorted(lines.items())}
+
+
+def _physical(graph: dict) -> list[dict]:
+    """The graph's modules a file can belong to (`modules.owners_of`), by name."""
+    from daodan.core import modules
+    found = [one for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
+    return sorted(found, key=lambda one: (str(one.get("name") or ""), str(one["id"])))
+
+
+def _module(one: dict) -> dict:
+    """A module of the graph as the model reads it: its name, folder, first manifest and the tools of its toolchains."""
+    tool = _tool(one)
+    return {"name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0],
+            "manifest": (one.get("manifests") or [None])[0],
+            "tools": sorted({t["tool"] for t in one.get("toolchains") or ()
+                             if isinstance(t, dict) and isinstance(t.get("tool"), str)}),
+            **({"tool": tool} if tool else {})}
+
+
+def _modules(graph: dict) -> list[dict]:
+    """The modules a file can belong to, each as `_module` gives it."""
+    return [_module(one) for one in _physical(graph)]
+
+
+def _tracked(inventory) -> tuple[dict, str | None]:
+    """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
+    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never one in a dependency folder, a link, one longer
+    than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
+    from daodan.core import source_files
+    from daodan.core.tree_scope import DEPENDENCY_DIRS
+    names, why = source_files.git_tracked(inventory.root)
+    sizes = {}
+    for rel in names:
+        parts = rel.split("/")
+        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts):
+            continue
+        path = inventory.root.joinpath(*parts)
+        try:
+            status = os.lstat(path)
+        except OSError:
+            continue
+        if stat.S_ISREG(status.st_mode) and 0 < status.st_size <= source_files.MAX_FILE_BYTES:
+            sizes[rel] = status.st_size
+    binary, unknown = source_files.git_binary(inventory.root, sorted(sizes))
+    return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
+
+
+def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, dict, str | None]:
+    """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
+    in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
+    the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
+    declares it; files shared by those units keep their first physical owner."""
+    from daodan.core import modules
+    names = _units(graph)
+    manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
+    outside, why = _tracked(inventory)
+    sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
+             if include_source or header.get("language") is None}
+    marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
+    found: dict = {}
+    for rel, size in sorted({**sizes, **outside}.items()):
+        owners = modules.owners_of(graph, rel) if size and graph.get("modules") else []
+        if size:
+            owner = next((candidate for candidate in owners if rel in manifests[candidate]), owners[0] if owners else "")
+            found.setdefault(names.get(owner, ""), {})[rel] = size
+    return found, marks, why
+
+
+@contextlib.contextmanager
+def _read(manifest: Path, graph: dict, *, include_source=False, bind=False):
+    """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
+    stands, a link never followed), with `_evidence`."""
+    from daodan.core import confinement, source_files
+    from daodan.core.module_inventory import StaleSource, _Inventory
+    from daodan.core.snapshot_store import inventory_digest, open_snapshot
+    with open_snapshot(manifest) as store:
+        inventory = _Inventory(store)
+        found, marks, why = _evidence(inventory, graph, include_source=include_source)
+        outside = marks.keys() - inventory.headers.keys()
+
+        def text(rel: str) -> str | None:
+            try:
+                if rel in outside:
+                    confinement.reject_link_chain(inventory.root / rel)
+                    return source_files.read_text(inventory.root / rel)
+                return inventory.text(rel)
+            except (StaleSource, OSError, ValueError):
+                return None
+        folders = {posixpath.dirname(rel) for rel in outside}
+        folders = {"/".join(folder.split("/")[:depth]) for folder in folders if folder
+                   for depth in range(1, folder.count("/") + 2)}
+        binding = (inventory_digest(store), store["root"]) if bind else None
+        yield (Project(frozenset(inventory.files) | outside, frozenset(inventory.directories) | folders, text, binding),
+               found, marks, why)
+
+
+def _calls(record: dict, project: Project, evidence: dict) -> dict[str, list[dict]]:
+    """The native invocations each unit can cite, assigned by the command's ownership file."""
+    from daodan.core.premap import command_nodes
+
+    listings = command_nodes.listings(command_nodes.bound(record, project.binding), project.text)
+    anchors = {command_nodes.ownership_file(node) for listing in listings.values() for node in listing["nodes"]}
+    owners = {file: name for name, files in evidence.items() for file in files if file in anchors}
+    calls = {}
+    for listing in listings.values():
+        for node in listing["nodes"]:
+            name = owners.get(command_nodes.ownership_file(node))
+            if name is None:
+                continue
+            held = calls.setdefault(name, [])
+            if len(held) >= HEAD_ITEMS:
+                continue
+            call = {"root": node["root"], "argv": node["call"], "declared_in": command_nodes.declaration(node),
+                    **({"description": node["description"][:TEXT_CHARS]} if node.get("description") else {}),
+                    **({"body": node["runs"][0][1][:TEXT_CHARS]} if node["runs"] else {})}
+            if len(_call_text(call)) <= 2 * TEXT_CHARS:
+                held.append(call)
+    return {name: held for name, held in calls.items() if held}
+
+
+def _call_text(call: dict) -> str:
+    return json.dumps(call, ensure_ascii=False, separators=(",", ":"))
+
+
+def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, calls=None) -> dict:
+    """The task's input from the records beside `manifest` (the static graph and the pre-map); nothing of the project
+    runs. `evidence` is `_evidence`'s index and why it is partial, read here where not given."""
+    manifest = Path(manifest)
+    graph = _graph(manifest) if graph is None else graph
+    record = premap_record if premap_record is not None else _premap(manifest)
+    if evidence is None or calls is None and record.get("command_files"):
+        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files"))) as (project, found, _marks, why):
+            if evidence is None:
+                evidence = found, why
+            if calls is None:
+                calls = _calls(record, project, evidence[0])
+    return {"schema": INPUT, "modules": _modules(graph), "entries": entries(manifest, graph),
+            "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1],
+            **({"calls": calls} if calls else {})}
+
+
+def header(given: dict, name: str) -> str:
+    """The unit's part of the input, the head of each of its calls: its module, or the modules for the whole system,
+    then its entries and what the pre-map found in its folder (all of it for the whole system)."""
+    modules = given.get("modules") or ()
+    module = next((one for one in modules if unit(one, modules) == name), None)
+    lines = [f"UNIT: {name or 'the whole system'}"]
+    if module is None:
+        lines += ["MODULES: " + ", ".join(f"{one['name']} @{one['root']}" for one in modules)]
+    else:
+        lines += [" ".join(f"{key}={','.join(value) if isinstance(value, list) else value}"
+                           for key, value in module.items() if value and key != "name")]
+    lines += [f"ENTRY: {entry}" for entry in (given.get("entries") or {}).get(name, ())]
+    lines += [f"FOUND {kind}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
+              for kind, found in (given.get("found") or {}).items() for entry in found
+              if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
+    lines += [f"CALL: {_call_text(call)}" for call in (given.get("calls") or {}).get(name, ())]
+    return "\n".join(lines)
+
+
+def _pieces(text: str, size: int) -> list[str]:
+    """`text` in pieces of at most `size` characters, cut at line ends (a longer line is cut where it must be)."""
+    out, piece = [], ""
+    for line in text.splitlines(keepends=True):
+        while len(line) > size:
+            out, piece, line = [*out, *([piece] if piece else []), line[:size]], "", line[size:]
+        if len(piece) + len(line) > size:
+            out, piece = [*out, piece], ""
+        piece += line
+    return [*out, *([piece] if piece else [])]
+
+
+def _packed(blocks: list[str], size: int) -> list[str]:
+    """`blocks` joined in order into texts of at most `size` characters: as many files a call as it holds."""
+    out, text = [], ""
+    for block in blocks:
+        if text and len(text) + len(block) > size:
+            out, text = [*out, text], ""
+        text += block
+    return [*out, *([text] if text else [])]
+
+
+def _numbered(body: str, first: int = 1) -> str:
+    """`body` as the model reads a file's text: each line after its number (`first` the number of its first)."""
+    numbered = "".join(f"{number}| {line}" for number, line in enumerate(body.splitlines(keepends=True), first))
+    return numbered if numbered.endswith("\n") or not numbered else numbered + "\n"
+
+
+def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False) -> list[dict]:
+    """Read the files of a unit, choosing from the index if they exceed the read budget."""
+    available = PIECE - len(head) - FOUND_CHARS
+    room = max(available - 32, 1) if facts_only else max(available, PIECE // 2)
+    chosen: list[str] = sorted(files) if sum(files.values()) <= READ else []  # all of them where they fit: no choice
+    for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room) if not chosen else ():
+        picked = ask(PICK.format(read=READ), PICKED, f"{head}\nFILES:\n{part}")
+        chosen += [rel for rel in (picked or {}).get("files", ()) if rel in files and rel not in chosen]
+    blocks, left = [], READ
+    for rel in chosen:
+        body = text(rel)
+        if body is None or len(body) > left:
+            continue  # the model knows the sizes and the count: a file over what is left is not read
+        left -= len(body)
+        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
+    answers, texts = [], _packed(blocks, room)
+    if not texts and facts_only:
+        texts = [""]
+    for index, part in enumerate(texts):
+        found = " | ".join(f"{one['kind']} {' '.join(one['argv'])}" for answer in answers for one in answer["commands"])
+        last = f"SO FAR: {found[:FOUND_CHARS] or '-'}\nLAST" if index == len(texts) - 1 else ""
+        output = ask(system, schema, f"{head}\n{part}{last}")
+        answers += [output] if output else []
+    return answers
+
+
+def _unit(given: dict, name: str, ask, text) -> list[dict]:
+    answers = _read_unit(given["evidence"][name], header(given, name), ask, text)
+    return [{field: [{**one, "unit": name or None} for one in answer[field]] for field in ("commands", "gaps")}
+            for answer in answers]
+
+
+def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, stopped=lambda: False) -> dict | None:
+    """The task's answer from its calls (see the module): None where calls were made and none was answered. Without a
+    project no file is read, and the answer is empty."""
+    answered: list[bool] = []
+
+    def counted(system: str, schema: dict, text: str) -> dict | None:
+        output = ask(system, schema, text)
+        answered.append(output is not None)
+        return output
+    text = project.text if project is not None else lambda rel: None
+
+    def read(name):
+        return [] if stopped() else _unit(given, name, counted, text)
+
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        answers = [answer for found in pool.map(read, sorted(given.get("evidence") or {})) for answer in found]
+    if answered and not any(answered):
+        return None
+    joined, seen = {"commands": [], "gaps": []}, set()
+    for answer in answers:
+        for field, identity in (("commands", lambda one: [one["kind"], one["root"], one["argv"]]),
+                                ("gaps", lambda one: one)):
+            for one in answer[field]:
+                key = json.dumps([field, identity(one)], sort_keys=True)
+                if key not in seen:
+                    seen.add(key)
+                    joined[field].append(one)
+    return joined
+
+
+@dataclass(frozen=True)
+class Project:
+    """The project an answer is checked against: its files, its folders and the text of a file (None where absent)."""
+    files: frozenset
+    folders: frozenset
+    text: Callable[[str], str | None]
+    binding: tuple | None = None
+
+
+def project(root: Path) -> Project:
+    """A project folder on disk, `.git` left out: what an answer to an input file is checked against."""
+    root = Path(root).resolve()
+    files = frozenset(path.relative_to(root).as_posix() for path in root.rglob("*")
+                      if ".git" not in path.relative_to(root).parts and path.is_file())
+
+    def text(rel: str) -> str | None:
+        path = (root / rel).resolve()
+        if rel not in files or not path.is_relative_to(root):
+            return None
+        try:
+            return path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return None
+    folders = {"/".join(rel.split("/")[:depth]) for rel in files for depth in range(1, rel.count("/") + 1)}
+    return Project(files, frozenset({".", *folders}), text)
+
+
+def _folder(raw: str) -> str | None:
+    """`raw` as a folder from the project's root, None where it is not one inside the project."""
+    if not isinstance(raw, str) or not raw.strip() or raw.startswith(("/", "\\")) or raw[1:3] in (":/", ":\\"):
+        return None
+    rel = posixpath.normpath(raw.strip().replace("\\", "/"))
+    return None if rel == ".." or rel.startswith("../") else rel
+
+
+class _Grounds:
+    """What an answer may cite: the project's files and lines, and the places of what the pre-map found. Without a
+    project the places are not checked (`check` says so)."""
+
+    def __init__(self, given: dict, project: Project | None, *, exact_manifests=False):
+        self.project = project
+        self.exact_manifests = exact_manifests
+        self.declared = {entry.get("declared_in") for entries in (given.get("found") or {}).values()
+                         for entry in entries if entry.get("declared_in")}
+
+    def lines(self, place: str) -> tuple[str, int | None, list[str] | None]:
+        """The file of a place, its line and the file's lines: `path:line`, `path`, or `path#part` as the pre-map
+        writes a place inside a manifest (a text with no grammar: the file is what stands before the mark)."""
+        rel, colon, line = place.rpartition(":")
+        if not (colon and line.isdigit()):
+            rel, line = place, ""
+        if self.project and rel not in self.project.files:
+            rel = rel.partition("#")[0]
+        text = self.project.text(rel) if self.project and rel in self.project.files else None
+        return rel, int(line) if line else None, None if text is None else text.splitlines()
+
+    def place(self, place: str) -> bool:
+        if self.project is None or place in self.declared:
+            return True
+        _rel, line, lines = self.lines(place)
+        return lines is not None and (line is None or 0 < line <= len(lines))
+
+    def cited(self, place: str | None, has: str | None) -> bool:
+        if self.project is None or place in self.declared:
+            return place is not None
+        if not place or not has:
+            return False
+        rel, line, lines = self.lines(place)
+        if not lines or line is not None and not 0 < line <= len(lines):
+            return False
+        exact = self.exact_manifests and posixpath.basename(rel) == "package.json"
+        if exact and line is None:
+            return False
+        distance = 0 if exact else NEAR
+        around = lines if line is None else lines[max(0, line - 1 - distance):line + distance]
+        return " ".join(has.split()) in " ".join(" ".join(around).split())  # runs of white space as one
+
+    def folder(self, root: str | None) -> bool:
+        return root is not None and (self.project is None or root in self.project.folders)
+
+    def command(self, one: dict, *, trusted=False) -> str | None:
+        """Why the project does not show `one`, None where it does."""
+        if not one["argv"]:
+            return "no argv"
+        if any(not word.strip() or any(ord(char) < 32 for char in word) for word in one["argv"]):
+            return "a word of argv is empty or holds a control character"
+        if not self.folder(_folder(one["root"])):
+            return f"root {one['root']!r} is not a folder of the project"
+        if one["port"] is not None and not 0 < one["port"] < 65536:
+            return f"port {one['port']} is not one"
+        if one["source"] == "proposal":
+            if one["declared_in"] is not None or not one["rests_on"] or not (one["why"] or "").strip():
+                return "a proposal has no declared_in, rests on places of the project and says why"
+            unseen = next((place for place in one["rests_on"] if not self.place(place)), None)
+            return None if unseen is None else f"it rests on {unseen!r}, no place of the project"
+        if trusted or self.cited(one["declared_in"], one["has"]):
+            return None
+        return f"{one['declared_in']!r} does not hold {one['has']!r}"
+
+
+def check(given: dict, output: dict, project: Project | None) -> tuple[dict, list[dict]]:
+    """`output` with each command the project does not show dropped, each with its gap; its roots as folders from the
+    project's root."""
+    grounds = _Grounds(given, project)
+    gaps = [] if project is not None else [delegated_tasks.gap(
+        "box_places_unchecked", "no project was given: no file was read and no place the answer cites is checked",
+        "give the project's folder")]
+    if given.get("evidence_partial"):
+        gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
+    calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
+             for name, group in (given.get("calls") or {}).items() for call in group}
+    kept = []
+    for index, one in enumerate(output["commands"]):
+        place = one["declared_in"]
+        trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
+        why = grounds.command(one, trusted=trusted)
+        if why is None:
+            kept.append({**one, "root": _folder(one["root"])})
+        else:
+            detail = f"commands[{index}] ({one['kind']} {' '.join(one['argv'])[:80]}): {why}"[:delegated_tasks.GAP_TEXT]
+            gaps.append(delegated_tasks.gap("box_commands_dropped", detail))
+    return {**output, "commands": kept}, gaps
+
+
+TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check)
+BOX = TASK  # former Python API
+
+
+def label(reference: dict) -> dict:
+    """The answer the task should give for a real case (`examples/<case>/commands.json`): its starts and tests, and the
+    gaps that say a unit does not start or has no tests (`LABELLED_GAPS`), in the task's schema, each `added`."""
+    commands = [{
+        "kind": one["kind"], "status": "added", "root": one["root"], "argv": one["argv"], "source": one["source"],
+        "declared_in": one.get("declared_in"), "has": one.get("has"), "rests_on": one.get("rests_on") or [],
+        "why": one.get("why"), "surface": one.get("surface"), "port": one.get("port"), "runner": one.get("runner"),
+    } for one in reference["commands"] if one["kind"] in ASKED]
+    gaps = [{"kind": LABELLED_GAPS[one["class"]], "why": one["why"]}
+            for one in reference.get("gaps") or () if one["class"] in LABELLED_GAPS]
+    return {"commands": commands, "gaps": gaps}
+
+
+def path(manifest: Path) -> Path:
+    """The task's record beside `manifest`."""
+    return Path(manifest).with_name(FILE)
+
+
+def recorded(manifest: Path) -> dict:
+    return delegated_tasks.recorded(path(manifest), TASK)
+
+
+def _sources(manifest: Path, graph, premap_record, marks: dict, calls=()) -> str:
+    """The digest of what the task reads: the modules, the entries, what the pre-map found and the mark of each file of
+    the evidence."""
+    found = declared(premap_record if premap_record is not None else _premap(manifest))
+    value = [_modules(graph), entries(manifest, graph), found, marks]
+    if calls:
+        value.append(calls)
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def state(manifest: Path, *, graph=None, premap_record=None, environment=os.environ) -> str:
+    """`fresh`, `stale` or `missing` for the record beside `manifest` (`delegated_tasks.state`)."""
+    manifest = Path(manifest).resolve()
+    if recorded(manifest)["state"] == "missing":
+        return "missing"
+    graph = _graph(manifest) if graph is None else graph
+    record = _premap(manifest) if premap_record is None else premap_record
+    try:
+        with _read(manifest, graph, bind=bool(record.get("command_files"))) as (project, found, marks, _why):
+            sources = _sources(manifest, graph, record, marks, _calls(record, project, found))
+    except (OSError, ValueError):
+        return "stale"
+    return delegated_tasks.state(TASK, path(manifest), sources, environment)
+
+
+def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None) -> dict:
+    """The record beside `manifest` (`delegated_tasks.ensure`), its files read from the snapshot and its answer checked
+    against them."""
+    manifest = Path(manifest).resolve()
+    graph = _graph(manifest) if graph is None else graph
+    record = _premap(manifest) if premap_record is None else premap_record
+    with _read(manifest, graph, bind=bool(record.get("command_files"))) as (checked, found, marks, why):
+        calls = _calls(record, checked, found)
+        sources = _sources(manifest, graph, record, marks, calls)
+        return delegated_tasks.ensure(TASK, path(manifest), sources,
+                            lambda: given(manifest, graph=graph, premap_record=record, evidence=(found, why), calls=calls),
+                            checked, environment=environment, engine=engine)
+
+
+def merged(record: dict, box_record: dict | None) -> dict:
+    """The pre-map `record` with the task's starts and tests after its own, in its form and `proposto` (`by`
+    `assistant`, never preselected); one the record already holds in its folder, or a folder whose command of that
+    kind the user set, is left out. The record itself is not changed."""
+    from daodan.core import commands as kept
+    if not isinstance(box_record, dict) or box_record.get("state") != "ran":
+        return record
+    out = dict(record)
+    for index, one in enumerate((box_record.get("output") or {}).get("commands") or ()):
+        kind = one.get("kind")
+        if kind not in ASKED or not one.get("argv"):
+            continue
+        there = list(out.get(kind) or ())
+        same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
+        if any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in same_root):
+            continue
+        same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
+        # An alternative can supply a README port or surface that the native reader could not establish.
+        # Keep its build prerequisites, and leave the original plan intact until the person selects it.
+        details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
+        if same_command and (kind != "starts" or not details or any(
+                all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
+            continue
+        original = same_command[0] if same_command else {}
+        entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
+                 "by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
+        if kind == "tests":
+            entry["runner"] = one.get("runner") or one["argv"][0]
+        else:
+            entry.setdefault("mode", "start")
+            entry.setdefault("runner", one["argv"][0])
+            entry.setdefault("needs_build", False)
+            entry.setdefault("port", None)
+            entry.update(details)
+        out[kind] = [*there, entry]
+    return out

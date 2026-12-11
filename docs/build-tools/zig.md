@@ -40,7 +40,7 @@ Compilatore e build system programmabile (`build.zig` + `build.zig.zon`): Daodan
 - [`daodan/core/premap/zig.py`](../../daodan/core/premap/zig.py): sorgente `model` (`COMMAND_NODES = True`, `MODEL_FACETS`), esegue `zig build --list-steps` in `prepare`, valida la tabella di uscita ed emette `builds`/`starts`/`tests`.
 - [`daodan/core/preparation/zig.py`](../../daodan/core/preparation/zig.py) (pin `VERSION = "0.16.0"`, `NEED`, `ENV`, il restore di `build.zig.zon`) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["zig"]`).
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): chiede a `preparation/zig.py` il restore in `prepare` e l'ambiente dell'esecuzione offline in `execute`.
-- [`daodan/core/boxes/module_commands.py`](../../daodan/core/boxes/module_commands.py), [`commands.py`](../../daodan/core/boxes/commands.py), [`runnable.py`](../../daodan/core/boxes/runnable.py): consumo dei nodi `zig`.
+- [`daodan/core/delegated_tasks/module_commands.py`](../../daodan/core/delegated_tasks/module_commands.py), [`commands.py`](../../daodan/core/delegated_tasks/commands.py), [`runnable.py`](../../daodan/core/delegated_tasks/runnable.py): consumo dei nodi `zig`.
 
 ## Limiti, sicurezza e gap noti
 

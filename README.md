@@ -161,7 +161,7 @@ workflow runs them with the tests. The release builds the pages again, checks th
 - **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Architecture Technical Index](docs/architecture/README.md)** · [Pipeline orchestration](docs/architecture/services/pipeline-orchestration.md) · [Container & Egress](docs/architecture/services/container-and-egress.md) · [Secrets & Masking](docs/architecture/services/secrets-and-masking.md) · [AI touchpoints](docs/architecture/services/ai-touchpoints.md) · [`daodan.formats`](daodan/formats/README.md)
 - [The architecture contract (the 8-step pipeline, tools, surfaces and plan)](docs/specs/architettura.md), [the active refactoring plan (T0–T3)](docs/plans/refactoring.md), and [the deferred backlog & retired approaches](docs/backlog.md); the specs and plans before them are in git's history, at commit `614c940`
 - [Codebase Map reference](docs/plugins/codebase-map.md)
-- [The black boxes of the analysis: a fixed input and output, any model behind it](daodan/core/boxes/README.md)
+- [Delegated analysis tasks and how to configure their tools](daodan/core/delegated_tasks/README.md)
 - [Research: context building](docs/research/context-retrieval-literature.md) · [Research: prompt design and brevity](docs/research/prompt-design-literature.md) · [Security classes in the reviewers](docs/research/review-security-classes.md)
 - [Roadmap](docs/roadmap.md)
 - [Working rules for agents in this repository](AGENTS.md)

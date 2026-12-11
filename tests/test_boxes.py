@@ -1,12 +1,4 @@
-"""The black boxes (`daodan.core.boxes`) and the box `commands`: one contract, any engine behind it.
-
-Covers the record of a box (stub, failed, ran), the masking of every call before any engine reads it, the answer read
-out of a harness's words and checked against its schema item by item, the engines a box takes (an OpenAI-compatible
-endpoint decoding to the schema, any local harness by its words, a tool of an MCP server in this process and over
-stdio), the box `commands` (its calls a unit at a time on the index of the evidence, the files Git tracks outside
-the snapshot, its schema against every label of the corpus, its checks against the project, its proposals in the
-dynamic step as `proposto`) and its record in the pipeline.
-"""
+"""The delegated command discovery task, its configured engines and the records consumed by the pipeline."""
 from __future__ import annotations
 
 import json
@@ -18,8 +10,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import boxes, engines, mcp_service, secret_mask  # noqa: E402
-from daodan.core.boxes import commands as box  # noqa: E402
+from daodan.core import delegated_tasks, engines, mcp_service, secret_mask  # noqa: E402
+from daodan.core.delegated_tasks import commands as box  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
@@ -78,21 +70,60 @@ def test_every_reference_of_the_corpus_is_a_label_the_box_s_schema_takes():
     assert len(references) >= 100
     for reference in references:
         labelled = box.label(json.loads(reference.read_text(encoding="utf-8")))
-        output, gaps = boxes.well_formed(labelled, box.OUTPUT)
+        output, gaps = delegated_tasks.well_formed(labelled, box.OUTPUT)
         assert gaps == [] and output == labelled, reference.parent.name
 
 
 def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
-    record = boxes.run(box.BOX, given())
+    record = delegated_tasks.run(box.TASK, given())
     assert record["state"] == "stub" and record["output"] is None
-    assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_BOX_COMMANDS" in record["gaps"][0]["remedy"]
+    assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_TASK_COMMANDS" in record["gaps"][0]["remedy"]
+
+
+def test_delegate_and_legacy_box_cli_share_the_python_contract(tmp_path, monkeypatch, capsys):
+    from daodan.__main__ import main
+    from daodan.core import boxes as legacy
+    from daodan.core.boxes.commands import BOX
+
+    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_BOX_COMMANDS", "DAODAN_TASK", "DAODAN_BOX"):
+        monkeypatch.delenv(key, raising=False)
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps(given()), encoding="utf-8")
+    assert legacy.Box is delegated_tasks.Task and BOX is box.TASK
+    record = legacy.run(box=BOX, given=given())
+    assert (record["schema"], record["box"], record["state"]) == ("daodan/box/v1", "commands", "stub")
+    for verb in ("delegate", "box"):
+        with pytest.raises(SystemExit) as exited:
+            main([verb, "commands", str(source)])
+        assert exited.value.code == 0
+        assert json.loads(capsys.readouterr().out) == record
+
+
+def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
+    import hashlib
+
+    raw = '{"engine":"codex"}'
+    old = {"DAODAN_BOX_COMMANDS": raw}
+    new = {"DAODAN_TASK_COMMANDS": raw}
+    assert delegated_tasks.setting("commands", {"DAODAN_BOX": raw}) == {"engine": "codex"}
+    assert delegated_tasks.raw_setting("commands", {**old, "DAODAN_TASK": "default"}) == raw
+    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_BOX_COMMANDS": "old"}) == raw
+    assert delegated_tasks.raw_setting("runnable", {"DAODAN_BOX": "old", "DAODAN_TASK": raw}) == raw
+
+    path = tmp_path / "commands-box.json"
+    key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", 5, "sources", raw]).encode()).hexdigest()
+    saved = {"schema": "daodan/box/v1", "box": "commands", "version": 5, "state": "ran",
+             "engine": "codex", "digest": key, "output": answer(), "gaps": []}
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    assert delegated_tasks.state(box.TASK, path, "sources", new) == "fresh"
+    assert delegated_tasks.recorded(path, box.TASK) == saved
 
 
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
     write(tmp_path, {"package.json": PACKAGE, "README.md": f"token {SECRET}\n"})
     engine = Said("Here it is:\n```json\n" + json.dumps(answer(command())) + "\n```\nDone.", picked=("package.json", "README.md"))
     asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 30_000}})  # more than a unit reads
-    record = boxes.run(box.BOX, asked, engine, box.project(tmp_path))
+    record = delegated_tasks.run(box.TASK, asked, engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "said" and record["gaps"] == []
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     pick, read = engine.tasks
@@ -102,11 +133,11 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("SO FAR: -\nLAST")
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
     # an engine that does not decode to the schema reads it after the call's instruction
-    assert read["system"] == f"{box.SYSTEM}\n{boxes.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
-    assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{boxes.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
-    assert boxes.first(box.BOX, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
+    assert read["system"] == f"{box.SYSTEM}\n{delegated_tasks.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
+    assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{delegated_tasks.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
+    assert delegated_tasks.first(box.TASK, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
     small = Said(json.dumps(answer(command())))
-    assert boxes.run(box.BOX, given(), small, box.project(tmp_path))["state"] == "ran"
+    assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"
     assert [task["schema"] for task in small.tasks] == [box.OUTPUT]  # files that fit are all read: no choice asked
 
 
@@ -116,24 +147,24 @@ def test_nothing_is_sent_where_masking_cannot_run(monkeypatch, tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
     monkeypatch.setattr(secret_mask, "masked", broken)
     engine = Said("{}")
-    record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_prompt_withheld" and engine.tasks == []
 
 
 def test_an_answer_that_breaks_the_schema_fails_and_a_broken_item_is_dropped_alone(tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
     there = box.project(tmp_path)
-    record = boxes.run(box.BOX, given(), Said("no json here"), there)
+    record = delegated_tasks.run(box.TASK, given(), Said("no json here"), there)
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"  # no call answered
-    record = boxes.run(box.BOX, given(), Said(json.dumps({"commands": "npm run dev"})), there)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps({"commands": "npm run dev"})), there)
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"
     broken = {k: v for k, v in command(argv=["npm", "test"]).items() if k != "runner"}
-    record = boxes.run(box.BOX, given(), Said(json.dumps(answer(command(), broken))), there)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps(answer(command(), broken))), there)
     assert record["state"] == "ran" and len(record["output"]["commands"]) == 1
     assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed"] and "commands[1]" in record["gaps"][0]["detail"]
-    record = boxes.run(box.BOX, given(), Said("", state="failed"), there)
+    record = delegated_tasks.run(box.TASK, given(), Said("", state="failed"), there)
     assert record["state"] == "failed" and "500" in record["gaps"][0]["detail"]
-    record = boxes.run(box.BOX, given(), Said(json.dumps(answer(command()))), there, cancelled=lambda: True)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps(answer(command()))), there, cancelled=lambda: True)
     assert record["state"] == "failed" and "cancelled" in record["gaps"][0]["detail"]
 
 
@@ -279,10 +310,10 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
         mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
         mukade_bin.chmod(0o755)
     env = {"BOX_KEY": "sk-local", "DAODAN_MUKADE": str(mukade_bin)}
-    engine = boxes.engine_of({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
+    engine = delegated_tasks.engine_of({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
                               "api_key_env": "BOX_KEY"}, env)
     assert isinstance(engine, engines.MukadeRemote) and engine.api_key == "sk-local"
-    record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "remote"
     sent = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
     assert len(sent) == 1
@@ -292,7 +323,7 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     assert "--protocol" in sent[0]["argv"] and "openai-chat" in sent[0]["argv"]
     assert "--no-tools" in sent[0]["argv"]
     # each call's schema is passed via --schema, never duplicated as text in the prompt
-    assert boxes.ANSWER not in sent[0]["prompt"]
+    assert delegated_tasks.ANSWER not in sent[0]["prompt"]
 
 
 def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_project(tmp_path):
@@ -320,9 +351,9 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
         mukade_bin = tmp_path / "mukade_h"
         mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
         mukade_bin.chmod(0o755)
-    engine = boxes.engine_of({"engine": "claude_code"}, {"DAODAN_MUKADE": str(mukade_bin), "PATH": ""})
+    engine = delegated_tasks.engine_of({"engine": "claude_code"}, {"DAODAN_MUKADE": str(mukade_bin), "PATH": ""})
     assert isinstance(engine, engines.MukadeHarness)
-    record = boxes.run(box.BOX, given(), engine, box.project(project))
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(project))
     assert record["state"] == "ran" and record["engine"] == "claude_code" and len(record["output"]["commands"]) == 1
     assert not marker.exists()
     folder, listed = json.loads(cwd_log.read_text(encoding="utf-8"))
@@ -330,22 +361,22 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
 
 
 def test_the_setting_of_a_box_comes_from_its_variable_else_every_box_s():
-    assert boxes.setting("commands", {}) is None
-    every = {"DAODAN_BOX": '{"engine": "codex"}'}
-    assert boxes.setting("commands", every) == {"engine": "codex"}
-    own = {**every, "DAODAN_BOX_COMMANDS": '{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'}
-    assert boxes.setting("commands", own)["engine"] == "remote"
-    assert isinstance(boxes.engine_of(boxes.setting("commands", own)), engines.MukadeRemote)
+    assert delegated_tasks.setting("commands", {}) is None
+    every = {"DAODAN_TASK": '{"engine": "codex"}'}
+    assert delegated_tasks.setting("commands", every) == {"engine": "codex"}
+    own = {**every, "DAODAN_TASK_COMMANDS": '{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'}
+    assert delegated_tasks.setting("commands", own)["engine"] == "remote"
+    assert isinstance(delegated_tasks.engine_of(delegated_tasks.setting("commands", own)), engines.MukadeRemote)
     for wrong in ('["codex"]', "{", '{"engine": 1}'):
         with pytest.raises(ValueError):
-            boxes.setting("commands", {"DAODAN_BOX": wrong})
+            delegated_tasks.setting("commands", {"DAODAN_TASK": wrong})
     for legacy in ({"engine": "gpt"}, {"engine": "openai", "base_url": "https://a.test/v1", "model": "m"},
                    {"engine": "claude"}, {"engine": "command", "argv": ["x"]},
                    {"engine": "mcp", "server": {"url": "http://127.0.0.1:1"}, "tool": "t"},
                    {"engine": "remote", "base_url": "https://a.test/v1", "model": "m", "api_key_env": 123},
                    {"engine": "remote", "base_url": "https://a.test/v1", "model": "-bad"}):
         with pytest.raises(ValueError):
-            boxes.engine_of(legacy)
+            delegated_tasks.engine_of(legacy)
 
 
 def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replace_the_user_s():
@@ -439,7 +470,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
         mukade_pipe.chmod(0o755)
     setting = {
         "DAODAN_MUKADE": str(mukade_pipe),
-        "DAODAN_BOX_COMMANDS": json.dumps({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "m"}),
+        "DAODAN_TASK_COMMANDS": json.dumps({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "m"}),
     }
     assert box.state(manifest, environment=setting) == "stale"
     record = box.ensure(manifest, environment=setting)
@@ -477,7 +508,7 @@ def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(t
     assert box.VERSION == 5
     manifest = tmp_path / "manifest.sqlite"
     manifest.write_bytes(b"")
-    old = {"schema": boxes.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
+    old = {"schema": delegated_tasks.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
            "output": {"commands": [], "gaps": []}, "gaps": [], "digest": "stale"}
     box.path(manifest).write_text(json.dumps(old), encoding="utf-8")
     assert box.recorded(manifest)["state"] == "missing"

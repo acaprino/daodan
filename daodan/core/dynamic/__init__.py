@@ -336,11 +336,11 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
 
 def _proposed(manifest: Path, record: dict) -> dict:
     """`record` (the pre-map with the user's and the assistant's commands) with the proposals of the models after
-    its own: `ui.json`'s starts, then the commands box's starts, tests and builds, all `proposto`."""
+    its own: `ui.json`'s starts, then the command discovery task's proposals, all `proposto`."""
     from daodan.core import ui_context
-    from daodan.core.boxes import commands as box_commands
+    from daodan.core.delegated_tasks import commands as command_task
     record = ui_context.merge_proposed_starts(record, ui_context.recorded(manifest))
-    return box_commands.merged(record, box_commands.recorded(manifest))
+    return command_task.merged(record, command_task.recorded(manifest))
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
