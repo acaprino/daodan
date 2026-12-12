@@ -162,7 +162,6 @@ reasons live here.
 | 2026-11-26 | [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md) | Accepted |
 | 2026-11-26 | [Show frameworks and tools as technology nodes, and libraries as tiles of their module](2026-11-26-show-frameworks-and-tools-as-technology-nodes-and-libraries-as-tiles.md) | Accepted |
 | 2026-11-28 | [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md) | Accepted |
-| 2026-11-28 | [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md) | Accepted |
 | 2026-11-28 | [Version in the `.daodan` the envelope the App shows, without symbols](2026-11-28-version-the-envelope-the-app-shows-without-symbols.md) | Accepted |
 | 2026-11-28 | [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md) | Accepted |
 | 2026-11-29 | [Use Rune Icons Brands marks as published until Daodan redraws them](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md) | Accepted |
@@ -170,6 +169,7 @@ reasons live here.
 | 2026-12-09 | [Take a flow step's verb from the kind of the edge it crosses](2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
 | 2026-12-12 | [Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) | Accepted |
 | 2026-12-12 | [Carry flows as references to map entities, one per entry point, and leave grouping by outcome to a model](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md) | Accepted |
+| 2026-12-12 | [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md) | Accepted |
 | 2026-12-12 | [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md) | Accepted |
 
 ### Review

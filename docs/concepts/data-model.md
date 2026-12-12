@@ -90,7 +90,7 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 | `entry-candidates.json` | JSON | `entries.cached_syntax` | The flows tool | A cache of the places where a flow may start, as read from the syntax trees |
 | `system-map.json` | JSON `daodan/system-map/v1` | The system map tool, from a model's answer | The MCP flow queries | The system map a model proposed and Daodan verified |
 | `visual.json` | JSON `daodan/visual@1` | `visual.export`, in `<store>/views/<run>/<digest>/` | `visual.py serve` | One exported envelope. See [the envelope's fields](../specs/visual-envelope.md) |
-| `project.daodan` | SQLite, format version 1 | The App, after the pass ends (`project_file.analyse`) | The App | The project file: the map as versioned objects, manual edits, network answers and commands. See [the project file format](../specs/project-file.md) |
+| `project.daodan` | SQLite, format version 2 | The App, after the pass ends (`project_file.analyse`) | The App | The project file: the map as versioned objects, manual edits, network answers and commands. See [the project file format](../specs/project-file.md) |
 
 A **box** is the record of a task delegated to a model; a **gap** is a recorded absence with its cause. Both words
 are in the [glossary](glossary.md), and gaps have their own page: [Gaps](gaps.md).

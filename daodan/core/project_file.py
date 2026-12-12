@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 1, its
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 2, its
 DDL in `project_schema.sql`, the one place it lives. This module creates, opens and recognises the file, writes its
 revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`) and its commands with
 the choice of what runs (`commands_kept`, `choice_kept`, for `commands`); it has no interface.
@@ -34,7 +34,7 @@ __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "adopt"
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
-FORMAT_VERSION = 1  # the one version until the first release: the schema changes in place, no migration
+FORMAT_VERSION = 2  # the schema changes in place with no migration, and each change raises the version
 SQLITE_MINIMUM = (3, 38)  # JSON functions and STRICT tables
 BUSY_TIMEOUT_S = 10
 
@@ -348,8 +348,8 @@ def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int, produce
         stored = db.execute("SELECT kind FROM objects WHERE object_id = ?", (object_id,)).fetchone()[0]
         if stored != kind:
             raise ProjectError(f"l'oggetto {object_id} è un {stored}, non un {kind}")
-        version = db.execute("INSERT INTO versions (object_id, from_rev, provenance) VALUES (?, ?, ?)",
-                             (object_id, rev, row.get("provenance") or "analysis")).lastrowid
+        version = db.execute("INSERT INTO versions (object_id, from_rev, producer_id) VALUES (?, ?, ?)", (
+            object_id, rev, _producer(db, {"origin": row.get("provenance") or "analysis"}, producers))).lastrowid
         columns = ["version_id"] + [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
         values = [version] + [json.dumps(fields.get(column, {} if column == "attributes" else None), sort_keys=True)
                               if column in JSON_COLUMNS else fields.get(column) for column in COLUMNS[kind]]
@@ -459,8 +459,8 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
     by_version: dict[int, dict] = {}
     for kind, table in TABLES.items():
         columns = [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
-        query = (f"SELECT v.object_id, v.version_id, v.provenance, {', '.join('t.' + column for column in columns)}"
-                 f" FROM versions AS v JOIN {table} AS t USING (version_id)"
+        query = (f"SELECT v.object_id, v.version_id, p.origin, {', '.join('t.' + column for column in columns)}"
+                 f" FROM versions AS v JOIN producers AS p USING (producer_id) JOIN {table} AS t USING (version_id)"
                  f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)")
         chosen = sorted(set(only)) if only is not None else None
         chunks = ([chosen[start:start + 500] for start in range(0, len(chosen), 500)]

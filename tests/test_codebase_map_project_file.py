@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 1 that
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 2 that
 Daodan recognises by its identity, its version and its schema, and refuses with the cause otherwise.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_file.py -q"
@@ -29,11 +29,12 @@ def _base(db: sqlite3.Connection) -> None:
     db.execute("INSERT INTO source_snapshots (source_id, git_commit) VALUES (1, ?)", ("a" * 40,))
     db.execute("INSERT INTO analyses VALUES (1, 1, 'test', '{}', '2026-11-28T00:00:00+00:00')")
     db.execute("INSERT INTO revisions VALUES (1, 'r1', NULL, 1, 'analysis', 'test', '2026-11-28T00:00:00+00:00', 'r1')")
+    db.execute("INSERT INTO producers (producer_id, origin) VALUES (1, 'analysis')")
 
 
 def _node(db: sqlite3.Connection, number: int, species: str) -> None:
     db.execute("INSERT INTO objects VALUES (?, 'node')", (f"n{number}",))
-    db.execute("INSERT INTO versions VALUES (?, ?, 1, NULL, 'analysis')", (number, f"n{number}"))
+    db.execute("INSERT INTO versions VALUES (?, ?, 1, NULL, 1)", (number, f"n{number}"))
     db.execute("INSERT INTO nodes (version_id, name, species, position, status, abstraction) "
                "VALUES (?, ?, ?, 'interno', 'confermato', 'concreto')", (number, f"n{number}", species))
 
@@ -43,7 +44,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
     project_file.create(path)
     with closing(project_file.open_project(path)) as db:
         assert db.execute("PRAGMA application_id").fetchone()[0] == 0x44414F44
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
         assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 26
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]
@@ -53,7 +54,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
 
 @pytest.mark.parametrize(("change", "cause"), [
     ("PRAGMA application_id = 1", "non è un file di progetto"),
-    ("PRAGMA user_version = 2", "chiede la versione 2 del formato di Daodan, questa legge la 1"),
+    ("PRAGMA user_version = 1", "chiede la versione 1 del formato di Daodan, questa legge la 2"),
     ("CREATE TABLE extra (x INTEGER) STRICT", "in più: table extra"),
     ("DROP INDEX edge_out", "mancante: index edge_out"),
 ])
@@ -103,7 +104,7 @@ def test_the_foreign_keys_hold_on_every_connection_also_read_only(tmp_path):
     with closing(project_file.open_project(path, write=True)) as db:
         _base(db)  # the JSON CHECKs of the DDL run on this connection
         with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"):
-            db.execute("INSERT INTO versions VALUES (1, 'missing', 1, NULL, 'analysis')")
+            db.execute("INSERT INTO versions VALUES (1, 'missing', 1, NULL, 1)")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -398,7 +399,7 @@ def test_edits_name_the_person_without_claiming_the_proposal_or_its_classificati
         assert node["provenance"] == "proposed" and node["field_provenance"] == {"runnable": model}
         assert "manual" not in node and "base_provenance" not in project_file.read(db, module)["attributes"]
         # an edit never rewrites where the object came from: no version of the file says `manual`
-        assert db.execute("SELECT count(*) FROM versions WHERE provenance = 'manual'").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM producers WHERE origin = 'manual'").fetchone() == (0,)
 
 
 def _classified(**producers):
@@ -417,8 +418,9 @@ def test_a_producer_is_written_once_and_a_change_of_producer_alone_is_a_new_vers
     project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(
         project_rows.from_envelope(_classified(runnable=model, module_kind=model), HASHES), {}))
     with closing(project_file.open_project(path, write=True)) as db:
-        assert db.execute("SELECT origin, producer, version, model FROM producers").fetchall() == \
+        assert db.execute("SELECT origin, producer, version, model FROM producers WHERE origin = 'model'").fetchall() == \
             [("model", "runnable", "10", "m1")]  # four fields of two modules name one row
+        assert db.execute("SELECT count(*), count(DISTINCT producer_id) FROM versions").fetchone()[1] == 1  # all `analysis`
         assert db.execute("SELECT count(*) FROM version_fields").fetchone() == (4,)
         module = _object(db, "module:core")
         assert "field_provenance" not in project_file.read(db, module)["attributes"]
@@ -435,7 +437,7 @@ def test_a_producer_is_written_once_and_a_change_of_producer_alone_is_a_new_vers
         # an equal analysis writes nothing
         assert project_file.analyse(db, rows=changed, hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 3
         assert project_file.changes(db, 2, 3) == {"added": [], "removed": [], "changed": []}
-        assert db.execute("SELECT count(*) FROM producers").fetchone() == (2,)
+        assert db.execute("SELECT count(*) FROM producers").fetchone() == (3,)  # analysis, the model, the declaration
         # a hand edit of the name leaves the producers of the other fields as they were
         project_file.edit(db, object_id=module, field_path="/name", value="Nucleo", author="ada", base_rev=3)
         edited = project_file.state(db, only=[module])[module]
@@ -450,11 +452,12 @@ def test_a_revision_with_a_producer_that_does_not_read_writes_nothing(tmp_path):
     with closing(project_file.open_project(path, write=True)) as db:
         module = _object(db, "module:core")
         now = project_file.state(db, only=[module])[module]
+        known = db.execute("SELECT count(*) FROM producers").fetchone()
         for wrong in ({"producer": "runnable"}, {"origin": "model", "author": "ada"}, {"origin": "model", "model": 3}, "model"):
             with pytest.raises(ProjectError, match="produttore non valido|non valido"):
                 project_file.commit(db, expected_head=1, kind="analysis", author="daodan", summary="x", closed=[module],
                                     opened=[{**now, "sources": {"runnable": wrong}}])
-        assert project_file.head(db) == 1 and db.execute("SELECT count(*) FROM producers").fetchone() == (0,)
+        assert project_file.head(db) == 1 and db.execute("SELECT count(*) FROM producers").fetchone() == known
         assert project_file.state(db, only=[module])[module]["version_id"] == now["version_id"]
 
 

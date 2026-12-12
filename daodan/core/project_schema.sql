@@ -1,8 +1,8 @@
--- Daodan project file, format version 1. Initialize an empty database only.
+-- Daodan project file, format version 2. Initialize an empty database only.
 PRAGMA foreign_keys = ON;
 BEGIN;
 PRAGMA application_id = 0x44414F44; -- "DAOD"
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 
 CREATE TABLE source_snapshots (
     source_id INTEGER PRIMARY KEY,
@@ -43,6 +43,18 @@ CREATE TABLE project (
     head_rev INTEGER NOT NULL REFERENCES revisions
 ) STRICT;
 
+-- Who produced a value: an origin, the tool or task, its version and the model, once for every version and field
+-- that names it.
+-- An empty text is «not recorded»: NULLs would defeat the uniqueness.
+CREATE TABLE producers (
+    producer_id INTEGER PRIMARY KEY,
+    origin TEXT NOT NULL CHECK (origin <> ''),
+    producer TEXT NOT NULL DEFAULT '',
+    version TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL DEFAULT '',
+    UNIQUE (origin, producer, version, model)
+) STRICT;
+
 -- Identities are never recycled. Intervals are [from_rev, until_rev).
 CREATE TABLE objects (
     object_id TEXT PRIMARY KEY NOT NULL,
@@ -53,7 +65,7 @@ CREATE TABLE versions (
     object_id TEXT NOT NULL REFERENCES objects,
     from_rev INTEGER NOT NULL REFERENCES revisions,
     until_rev INTEGER REFERENCES revisions,
-    provenance TEXT NOT NULL,
+    producer_id INTEGER NOT NULL REFERENCES producers, -- where the version comes from
     UNIQUE (object_id, from_rev),
     CHECK (until_rev IS NULL OR from_rev < until_rev)
 ) STRICT;
@@ -61,17 +73,7 @@ CREATE UNIQUE INDEX one_open_version ON versions(object_id) WHERE until_rev IS N
 CREATE INDEX versions_ending ON versions(until_rev) WHERE until_rev IS NOT NULL;
 CREATE INDEX versions_starting ON versions(from_rev);
 
--- Who produced a value: an origin, the tool or task, its version and the model, once for every field that names it.
--- An empty text is «not recorded»: NULLs would defeat the uniqueness.
-CREATE TABLE producers (
-    producer_id INTEGER PRIMARY KEY,
-    origin TEXT NOT NULL CHECK (origin <> ''),
-    producer TEXT NOT NULL DEFAULT '',
-    version TEXT NOT NULL DEFAULT '',
-    model TEXT NOT NULL DEFAULT '',
-    UNIQUE (origin, producer, version, model)
-) STRICT;
--- The producer of the value the analysis gave a field of a version, where it is not the version's own origin.
+-- The producer of the value the analysis gave a field of a version, where it is not the version's own.
 -- A choice made by hand that holds on the field (`manual_edits`) is read over it and never rewrites it.
 CREATE TABLE version_fields (
     version_id INTEGER NOT NULL REFERENCES versions,

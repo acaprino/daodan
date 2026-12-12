@@ -18,8 +18,9 @@ fact, and an edit of one field changed the origin of the whole object.
 
 - **A dictionary of producers.** The table `producers` holds an origin, the tool or task, its version and the model,
   one row for each distinct combination. An empty text means «not recorded».
-- **A reference by field.** The table `version_fields` gives a field of a version its producer. A field with no row
-  has the origin of its version. The rows belong to their version, so a producer that changes under an equal value
+- **One reference by version, one by field.** A version names its producer (`versions.producer_id`, in place of a
+  `provenance` text), and the table `version_fields` gives a field its own. A field with no row has the producer of
+  its version. The rows belong to their version, so a producer that changes under an equal value
   opens a new version and stays in the history.
 - **An edit keeps the origin.** No version says `manual`. A version with a manual edit keeps its origin and the
   producers of its fields; who chose a value is read from `manual_edits` and the revision's author.
@@ -56,6 +57,6 @@ fact, and an edit of one field changed the origin of the whole object.
 
 ## Related
 
-- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)
 - [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)

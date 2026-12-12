@@ -33,7 +33,7 @@ file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-hist
 | Pragma | Value | Meaning |
 |---|---|---|
 | `application_id` | `0x44414F44` (the bytes `DAOD`, decimal `1145130820`) | a Daodan project file |
-| `user_version` | `1` | the version of the on-disk format |
+| `user_version` | `2` | the version of the on-disk format |
 
 ```bash
 sqlite3 -readonly examples/linkding/linkding.daodan "PRAGMA application_id; PRAGMA user_version;"
@@ -47,9 +47,9 @@ Requirements and rules of the reader (`project_file.open_project`):
 - The reader checks, in order, `application_id`, `user_version`, and that the schema (`sqlite_schema`: every table and
   index with its SQL text) equals the one the DDL creates in an empty database. A file that fails is refused with a
   `ProjectError` that says which of the three differs.
-- The format has the single version 1 and the schema changes in place, with no migration: a file whose schema is not
-  the current DDL's is refused. See [Keep the `.daodan` format at version 1, without migrations, until the first
-  release](../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+- The format has one version at a time, now 2. The schema changes in place, with no migration, and each change
+  raises the version: a file of another version, or whose schema is not the current DDL's, is refused. See [Change the `.daodan` format in place, without migrations, and raise its version at each
+  change](../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 - Every connection is read-only unless write is asked, has `foreign_keys` on, and has `trusted_schema` off where the
   SQLite build still runs the JSON constraints without trust.
 - A new file is created in rollback-journal mode (`journal_mode=DELETE`): one file, with no `-wal` beside it.
@@ -202,7 +202,7 @@ time.
 | `versions` | `version_id` | INTEGER key |
 | | `object_id` | → `objects` |
 | | `from_rev`, `until_rev` | → `revisions`. The version holds in `[from_rev, until_rev)`; an empty `until_rev` means still valid. `from_rev < until_rev` |
-| | `provenance` | where the version comes from (below) |
+| | `producer_id` | → `producers`: where the version comes from; its `origin` is the version's `provenance` (below) |
 
 An object has at most one open version (`one_open_version`) and at most one version starting at a given revision. The
 content of a version is the row with the same `version_id` in the table of its kind: `nodes`, `edges`, `flows`,
@@ -217,7 +217,7 @@ Evidence, endpoints, the edges of a step and its transitions belong to the versi
 `version_id`): changing them opens a new version. `project_file.changes` gives the difference between two revisions
 by object id: added, removed, changed.
 
-`provenance` is free text. The values Daodan writes:
+`project_file.state` gives the origin as the row's `provenance`. It is free text. The values Daodan writes:
 
 | Value | When |
 |---|---|
@@ -236,7 +236,8 @@ edit ([Manual edits and conflicts](#manual-edits-and-conflicts)).
 
 ### `producers`, `version_fields`
 
-The origin of a version is the object's. A field whose value has another producer names it here.
+A version names its producer (`versions.producer_id`): the object's origin. A field whose value has another
+producer names it in `version_fields`. Both point at `producers`, so no fact has two places.
 
 | Table | Column | Meaning |
 |---|---|---|
@@ -249,13 +250,13 @@ The origin of a version is the object's. A field whose value has another produce
 | | `field` | TEXT, not empty: the field's name as the envelope gives it (`runnable`, `entry_kind`) |
 | | `producer_id` | → `producers` |
 
-- A producer is one row however many fields name it (`UNIQUE (origin, producer, version, model)`): a thousand
+- A producer is one row however many versions and fields name it (`UNIQUE (origin, producer, version, model)`): a thousand
   modules classified by one model share it.
 - The key of `version_fields` is (`version_id`, `field`). The rows belong to their version: a producer that changes
   under an equal value opens a new version, so the change is in the history.
 - A row names the producer of the value the analysis gave. A choice made by hand that holds on the field is read
   over it and never rewrites it; an edit of one field leaves the rows of the others.
-- A field with no row has the origin of its version. Nothing is deduced for it.
+- A field with no row has the producer of its version. Nothing is deduced for it.
 
 `project_file.state` gives the rows of a version as `sources`: field → `{origin, producer, version, model}`, without
 what is not recorded.
@@ -600,7 +601,7 @@ analysis.
 | `analyses.daodan_version` | the package version | `reference` |
 | `analyses.config_json` | `run_id` and the run's digests | `reference: true`, `case`, `from`, `state`, `written`, `made` |
 | `revisions.author` of revision 1 | `daodan` | `reference` |
-| `versions.provenance` | `analysis`, `declared`, `proposed`, … | `reference` |
+| The origin of a version (`producers.origin`) | `analysis`, `declared`, `proposed`, … | `reference` |
 | `identity.producer` | `daodan/visual@1` | `reference` |
 | `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
 | `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |

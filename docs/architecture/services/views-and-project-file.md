@@ -176,7 +176,7 @@ App, through `/api/app/map`.
 
 The format and its rules are in the [project file specification](../../specs/project-file.md); the decisions are
 [one SQLite file](../../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md) and
-[one format version](../../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+[one format version](../../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 
 `project_rows` holds no connection to the file; it converts.
 
