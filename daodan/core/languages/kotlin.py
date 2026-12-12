@@ -37,10 +37,11 @@ _KOTLIN_STDLIB_PREFIXES = (
 _APIS = {
     "database": CallNames(("Connection", "PreparedStatement", "ResultSet", "EntityManager", "JdbcTemplate",
                            "RoomDatabase", "SqlDriver", "Exposed", "TransactionManager", "executeQuery", "executeUpdate",
-                           "transaction")),
-    "network": CallNames(("HttpClient", "OkHttpClient", "Retrofit", "WebClient", "HttpURLConnection", "Socket", "URL", "URI")),
+                           "transaction"), receivers=("Exposed", "TransactionManager")),
+    "network": CallNames(("HttpClient", "OkHttpClient", "Retrofit", "WebClient", "HttpURLConnection", "Socket", "URL", "URI"),
+                         receivers=("OkHttpClient", "Retrofit", "WebClient", "URI", "URL")),
     "filesystem": CallNames(("File", "FileInputStream", "FileOutputStream", "Path", "readText", "writeText"),
-                            receivers=("Files", "Paths")),
+                            receivers=("File", "Files", "Paths")),
     "messaging": CallNames(("KafkaProducer", "KafkaConsumer", "RabbitTemplate", "Channel", "BroadcastChannel", "SharedFlow")),
     "ipc": CallNames(("ProcessBuilder", "Runtime.getRuntime", "CoroutineScope", "Dispatchers.IO")),
 }

@@ -44,12 +44,14 @@ _APIS = {
                            "MongoClient", "Repository", "Session", "executeQuery", "executeUpdate", "prepareStatement",
                            "createStatement", "persist", "merge", "find", "findAll", "save", "delete")),
     "network": CallNames(("HttpClient", "HttpRequest", "HttpURLConnection", "OkHttpClient", "WebClient", "RestTemplate",
-                          "RestClient", "Socket", "ServerSocket", "URL", "URI")),
+                          "RestClient", "Socket", "ServerSocket", "URL", "URI"),
+                         receivers=("HttpClient", "HttpRequest", "OkHttpClient", "WebClient", "RestClient", "URI", "URL")),
     "filesystem": CallNames(("File", "FileInputStream", "FileOutputStream", "FileReader", "FileWriter", "BufferedReader",
-                             "BufferedWriter"), receivers=("Files", "Paths")),
+                             "BufferedWriter"), receivers=("File", "Files", "Paths")),
     "messaging": CallNames(("KafkaProducer", "KafkaConsumer", "JmsTemplate", "RabbitTemplate", "MessageProducer",
                             "MessageConsumer")),
-    "ipc": CallNames(("Runtime.getRuntime", "ProcessBuilder", "Process", "Thread.start", "ExecutorService", "ForkJoinPool")),
+    "ipc": CallNames(("Runtime.getRuntime", "ProcessBuilder", "Process", "Thread.start", "ExecutorService", "ForkJoinPool"),
+                     receivers=("ProcessBuilder", "ForkJoinPool")),
 }
 
 

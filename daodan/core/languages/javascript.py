@@ -55,18 +55,20 @@ def _is_internal_module(module: str) -> bool:
 
 
 _APIS = {
-    "database": CallNames(("mysql", "pg", "mongoose", "sequelize", "prisma", "knex", "typeorm", "mongodb",
-                           "MongoClient", "createConnection", "createPool"),
+    "database": CallNames(("knex", "MongoClient", "createConnection", "createPool"),
+                          receivers=("mysql", "pg", "mongoose", "sequelize", "prisma", "knex", "typeorm", "mongodb",
+                                     "MongoClient"),
                           methods=("query", "execute", "findOne", "findMany", "findAll", "insertOne", "updateOne",
                                    "deleteOne", "save", "aggregate")),
-    "network": CallNames(("fetch", "axios", "got", "http.get", "http.request", "https.get", "https.request", "grpc"),
+    "network": CallNames(("fetch", "axios", "got", "http.get", "http.request", "https.get", "https.request"),
+                         receivers=("axios", "got", "grpc"),
                          constructors=("XMLHttpRequest", "WebSocket", "EventSource")),
     "filesystem": CallNames(("fs.readFile", "fs.readFileSync", "fs.writeFile", "fs.writeFileSync", "fs.appendFile",
                              "fs.unlink", "fs.mkdir", "fs.rmdir", "fs.stat", "fs.createReadStream", "fs.createWriteStream"),
                             receivers=("fs.promises",)),
-    "messaging": CallNames(("kafkajs", "amqplib", "redis", "ioredis", "bull", "bullmq", "nats", "mqtt", "socket.io"),
+    "messaging": CallNames(receivers=("kafkajs", "amqplib", "redis", "ioredis", "bull", "bullmq", "nats", "mqtt", "socket.io"),
                            methods=("publish", "subscribe", "consume", "sendMessage")),
-    "ipc": CallNames(("child_process", "spawn", "exec", "fork", "worker_threads", "process.send"), receivers=("cluster",)),
+    "ipc": CallNames(("spawn", "exec", "fork", "process.send"), receivers=("cluster", "child_process", "worker_threads")),
 }
 
 

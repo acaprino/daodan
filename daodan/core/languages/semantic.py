@@ -1074,6 +1074,15 @@ def rust_uses(declaration, text):
                 yield prefix, rust_path(path, text), alias, path.child_by_field_name("name") or path
 
 
+def rust_bindings(declaration, text):
+    """Local name, full path, imported name and site, shared with the Tauri registration lookup."""
+    for prefix, path, alias, site in rust_uses(declaration, text):
+        namespace = bool(prefix) and site.type == "self"
+        full = prefix if namespace else "::".join(filter(None, (prefix, path)))
+        local = text(alias) if alias is not None else full.rpartition("::")[-1]
+        yield local, full, "*" if namespace else text(site), alias or site
+
+
 def go_semantics(root, src):
     return treesitter_semantics(root, src, "go")
 
@@ -1400,19 +1409,15 @@ class _TreeSitterEvidence(_Evidence):
             self.tauri_traits.add(full)
 
     def _use_tree(self, declaration):
-        for prefix, path, alias, site in rust_uses(declaration, self.text):
+        for local, full, imported, site in rust_bindings(declaration, self.text):
             if site.type == "use_wildcard":
                 self.block("wildcard use declaration introduces unknown bindings")
                 continue
-            namespace = bool(prefix) and site.type == "self"
-            full = prefix if namespace else "::".join(filter(None, (prefix, path)))
             self.note_use(full)
-            local = self.text(alias) if alias is not None else full.rpartition("::")[-1]
             if local and local != "_":
                 self.data["imports"].append({
-                    "scope": self.scope, "local": local, "module": full,
-                    "imported": "*" if namespace else self.text(site),
-                    "mode": "namespace" if namespace else "named", "span": self.span(alias or site),
+                    "scope": self.scope, "local": local, "module": full, "imported": imported,
+                    "mode": "namespace" if imported == "*" else "named", "span": self.span(site),
                 })
 
     def _go_import_spec(self, spec):

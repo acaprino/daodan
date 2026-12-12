@@ -529,70 +529,96 @@ _CALL_QUERIES = {
 }
 
 
-def _reference_parts(node: Any, source_bytes: bytes) -> tuple[str, ...]:
-    """Identifiers and their separators from a call target. Arguments and comments have no part in it."""
-    if node is None:
-        return ()
+_TARGET_NAMES = frozenset({
+    "identifier", "simple_identifier", "field_identifier", "property_identifier", "type_identifier",
+    "namespace_identifier", "private_property_identifier", "this", "super", "base", "self", "crate",
+    "this_expression", "super_expression", "predefined_type", "constructor", "import",
+})
+
+
+def _target_fields(node: Any) -> tuple[Any, str, Any]:
+    """The grammar's operands and separator, or a single operand with an optional suffix."""
     kind = node.type
+    field = node.child_by_field_name
+    if kind == "macro_invocation":
+        return field("macro"), "", None
+    if kind in ("new_expression", "object_creation_expression", "explicit_constructor_invocation"):
+        return field("constructor") or field("type"), "", None
+    if kind == "method_invocation":
+        return field("object"), ".", field("name")
     if kind in _CALL_NODE_TYPES:
-        # A chained call has its own node. Its result is a receiver in the enclosing call.
-        name = _callee_name_from_node(node, source_bytes)
-        return (name + "()",) if name else ()
-    if kind in ("navigation_expression", "scoped_type_identifier"):
-        # Kotlin and Java give these operands in order, without field names.
+        target = (field("function") or field("expression") or field("name")
+                  or next((c for c in node.named_children if not c.is_extra), None))
+        return target, "", None
+    if kind in ("navigation_expression", "scoped_type_identifier", "conditional_access_expression"):
         named = [c for c in node.named_children if not c.is_extra and c.type != "annotation"]
-        if len(named) < 2:
-            return ()
-        owner, member = named[0], named[-1]
-    elif kind in ("member_expression", "member_access_expression", "field_expression", "selector_expression",
-                  "scoped_identifier", "qualified_name", "qualified_identifier", "field_access"):
-        owner = (node.child_by_field_name("object") or node.child_by_field_name("expression")
-                 or node.child_by_field_name("value") or node.child_by_field_name("operand")
-                 or node.child_by_field_name("path") or node.child_by_field_name("scope")
-                 or node.child_by_field_name("qualifier") or node.child_by_field_name("argument"))
-        member = (node.child_by_field_name("property") or node.child_by_field_name("field")
-                  or node.child_by_field_name("name"))
-    elif kind in ("parenthesized_expression", "non_null_expression", "generic_function", "generic_type",
-                  "generic_name", "template_function", "template_method", "navigation_suffix"):
-        child = next((c for c in node.named_children
+        if len(named) >= 2:
+            return named[0], "?." if kind == "conditional_access_expression" else ".", named[-1]
+    if kind in ("member_expression", "member_access_expression", "field_expression", "selector_expression",
+                "scoped_identifier", "qualified_name", "qualified_identifier", "field_access", "alias_qualified_name"):
+        owner = (field("object") or field("expression") or field("value") or field("operand") or field("path")
+                 or field("scope") or field("qualifier") or field("argument") or field("alias"))
+        member = field("property") or field("field") or field("name")
+        sep = "::" if kind in ("scoped_identifier", "qualified_identifier", "alias_qualified_name") else "."
+        return owner, sep, member
+    if kind in ("parenthesized_expression", "non_null_expression", "generic_function", "generic_type",
+                "generic_name", "template_function", "template_method", "navigation_suffix", "member_binding_expression",
+                "try_expression"):
+        inner = next((c for c in node.named_children
                       if not c.is_extra and c.type not in ("type_arguments", "type_argument_list")), None)
-        return _reference_parts(child, source_bytes)
-    elif kind in ("subscript_expression", "index_expression"):
-        owner = node.child_by_field_name("object") or node.child_by_field_name("value")
-        name = "".join(_reference_parts(owner, source_bytes))
-        return (name + "[]",) if name else ()
-    elif kind in ("identifier", "simple_identifier", "field_identifier", "property_identifier", "type_identifier",
-                  "namespace_identifier", "private_property_identifier", "this", "super", "base", "self", "crate",
-                  "this_expression", "super_expression", "predefined_type", "constructor"):
-        return (node_text(node, source_bytes),)
-    else:
-        return ()
-
-    left = _reference_parts(owner, source_bytes)
-    right = _reference_parts(member, source_bytes)
-    if kind in ("scoped_identifier", "qualified_identifier"):
-        return (*left, "::", *right) if left and right else right
-    return (*left, ".", *right) if left and right else ()
+        return inner, "?" if kind == "try_expression" else "", None
+    if kind in ("subscript_expression", "index_expression"):
+        return field("object") or field("value"), "[]", None
+    return None, "", None
 
 
-def _callee_parts(node: Any, source_bytes: bytes) -> tuple[str, ...]:
-    """Use the grammar's fields for the function, method, constructor or macro being called."""
-    if node.type == "macro_invocation":
-        target = node.child_by_field_name("macro")
-    elif node.type in ("new_expression", "object_creation_expression", "explicit_constructor_invocation"):
-        target = node.child_by_field_name("constructor") or node.child_by_field_name("type")
-    elif node.type == "method_invocation":
-        member = _reference_parts(node.child_by_field_name("name"), source_bytes)
-        owner = _reference_parts(node.child_by_field_name("object"), source_bytes)
-        return (*owner, ".", *member) if owner and member else member
-    else:
-        target = (node.child_by_field_name("function") or node.child_by_field_name("expression")
-                  or node.child_by_field_name("name") or next((c for c in node.named_children if not c.is_extra), None))
-    return _reference_parts(target, source_bytes)
+def _call_targets(nodes: list[Any], source_bytes: bytes):
+    """Read targets bottom up, retaining the source order of calls in the result.
+
+    Only the grammar's target fields participate. A nested call becomes one receiver, so its
+    arguments never enter the name and a chain never uses the Python call stack.
+    """
+    targets = {}
+    for node in reversed(nodes):
+        fields = {}
+        wanted = {node}
+        parts = {}
+        for item in descendants(node, descend=wanted.__contains__):
+            if item not in wanted:
+                continue
+            if item in targets:
+                name = _call_name(item, targets[item])
+                parts[item] = (name + "()",) if name else ()
+                wanted.remove(item)
+            elif item.type in _TARGET_NAMES:
+                parts[item] = (node_text(item, source_bytes),)
+                wanted.remove(item)
+            else:
+                fields[item] = _target_fields(item)
+                left, _, right = fields[item]
+                if left is not None:
+                    wanted.add(left)
+                if right is not None:
+                    wanted.add(right)
+
+        for item, (left, op, right) in reversed(fields.items()):
+            head, tail = parts.pop(left, ()), parts.pop(right, ())
+            if right is not None:
+                if head and tail:
+                    parts[item] = (*head, op, *tail)
+                else:
+                    parts[item] = tail if left is None or item.type == "method_invocation" else ()
+            elif head and op:
+                parts[item] = ("".join(head) + op,)
+            else:
+                parts[item] = head
+        targets[node] = parts[node]
+    for node in nodes:
+        yield node, targets[node]
 
 
-def _callee_name_from_node(node: Any, source_bytes: bytes) -> str:
-    name = "".join(_callee_parts(node, source_bytes))
+def _call_name(node: Any, parts: tuple[str, ...]) -> str:
+    name = "".join(parts)
     return name + "!" if name and node.type == "macro_invocation" else name
 
 
@@ -636,8 +662,8 @@ def extract_ast_calls(
     seen: list[str] = []
     seen_set: set[str] = set()
 
-    for node in _ast_call_nodes(body_node, language):
-        callee = _callee_name_from_node(node, source_bytes)
+    for node, parts in _call_targets(_ast_call_nodes(body_node, language), source_bytes):
+        callee = _call_name(node, parts)
         if callee and callee not in seen_set:
             seen_set.add(callee)
             seen.append(callee)
@@ -667,26 +693,25 @@ def scan_ast_external_calls(
     lines = content.split("\n")
     calls = []
     seen = set()
-    for node in _ast_call_nodes(root, language, owned=False):
-        parts = _callee_parts(node, source_bytes)
+    for node, parts in _call_targets(_ast_call_nodes(root, language, owned=False), source_bytes):
         if not parts:
             continue
-        # Parts alternate identifiers with the separators given by the tree. For std::fs::File::open,
-        # std::fs is a receiver and File::open is the last qualified name.
-        identifiers = set(parts[::2])
-        receivers = set(parts[:-2:2])
-        if len(parts) >= 3:
-            identifiers.add("".join(parts[-3:]))
-            receivers.update("".join(parts[:end]) for end in range(3, len(parts), 2))
-        method = parts[-1] if len(parts) >= 3 and parts[-2] == "." else None
+        # Only the last name is called. A receiver must be explicitly listed, either
+        # as the immediate owner (Files) or as a namespace prefix (std::fs).
+        name = parts[-1]
+        owner = parts[-3] if len(parts) >= 3 else None
+        method = name if owner and parts[-2] in (".", "?.") else None
+        qualified = f"{owner}.{name}" if method else "".join(parts[-3:])
+        receiver = "".join(parts[:-2])
         constructor = node.type in ("new_expression", "object_creation_expression")
         line_number = node.start_point[0] + 1
         for kind, api in categories.items():
             key = kind, line_number
             if key in seen:
                 continue
-            if (not identifiers.isdisjoint(api.names) or not receivers.isdisjoint(api.receivers)
-                    or method in api.methods or (constructor and parts[-1] in api.constructors)):
+            if (name in api.names or qualified in api.names or method in api.methods
+                    or (constructor and name in api.constructors) or owner in api.receivers
+                    or any(receiver == r or receiver.startswith((r + ".", r + "::")) for r in api.receivers)):
                 seen.add(key)
                 calls.append(ExternalCallInfo(kind, _API_LABELS[kind], line_number,
                                               lines[line_number - 1].strip()[:100]))

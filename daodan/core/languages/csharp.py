@@ -36,10 +36,12 @@ _CSHARP_STDLIB_PREFIXES = (
 
 _APIS = {
     "database": CallNames(("DbContext", "DbSet", "SqlConnection", "SqlCommand", "IDbConnection", "Dapper",
-                           "ExecuteReader", "ExecuteNonQuery", "ExecuteScalar", "SaveChanges", "SaveChangesAsync")),
-    "network": CallNames(("HttpClient", "HttpRequestMessage", "WebClient", "HttpWebRequest", "GrpcChannel", "Socket")),
+                           "ExecuteReader", "ExecuteNonQuery", "ExecuteScalar", "SaveChanges", "SaveChangesAsync"),
+                          receivers=("Dapper", "SqlConnection")),
+    "network": CallNames(("HttpClient", "HttpRequestMessage", "WebClient", "HttpWebRequest", "GrpcChannel", "Socket"),
+                         receivers=("HttpWebRequest", "GrpcChannel", "Socket")),
     "filesystem": CallNames(("FileStream", "StreamReader", "StreamWriter"), receivers=("File", "Directory", "Path")),
-    "messaging": CallNames(("ServiceBusClient", "IMessageSession", "Channel.Create", "RabbitMQ", "Kafka")),
+    "messaging": CallNames(("ServiceBusClient", "IMessageSession", "Channel.Create"), receivers=("RabbitMQ", "Kafka")),
     "ipc": CallNames(("Process.Start", "ProcessStartInfo", "NamedPipeServerStream", "Task.Run")),
 }
 
