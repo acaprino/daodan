@@ -7,12 +7,12 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
 
-html, body { margin: 0; background: #0b3dff; overflow-x: clip; }
+html, body { margin: 0; background: #2546a6; overflow-x: clip; }
 
 :root {
-  --blue: #0b3dff;        /* the field */
-  --blue-deep: #0629c4;
-  --blue-dark: #041c8f;
+  --blue: #2546a6;        /* the field: a muted cobalt, not a vivid electric blue */
+  --blue-deep: #1b3687;
+  --blue-dark: #132766;
   --fluo: #6ff6ff;        /* the one fluorescent accent: what is lit */
   --white: #ffffff;
   --paper: #eef3fb;       /* cool white */
@@ -118,7 +118,7 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 .pulse .f-t { animation: pulse 4.8s ease-in-out infinite; animation-delay: calc(var(--d) * 0.8s); }
 @keyframes march { to { stroke-dashoffset: -20; } }
 @keyframes pulse { 0%, 70%, 100% { fill: var(--d-top); } 82% { fill: var(--d-lit-l); } }
-.field { --d-line: #ffffffd9; --d-pane: #0b3dff40; --d-top: #2a5bff; --d-left: #0a32d6; --d-right: #0626ab; --d-lit: var(--fluo); --d-lit-l: #21c4e0; --d-lit-r: #1296b4; }
+.field { --d-line: #ffffffd9; --d-pane: #2546a640; --d-top: #3a5bbd; --d-left: #213f9a; --d-right: #183280; --d-lit: var(--fluo); --d-lit-l: #21c4e0; --d-lit-r: #1296b4; }
 .scene .slab.is-on, .scene .route { filter: drop-shadow(0 0 6px #6ff6ffcc); }
 .light { --d-line: var(--blue); --d-pane: none; --d-top: var(--white); --d-left: #d5e0ff; --d-right: #b4c6ff; --d-lit: var(--blue); --d-lit-l: var(--blue-deep); --d-lit-r: var(--blue-dark); }
 
