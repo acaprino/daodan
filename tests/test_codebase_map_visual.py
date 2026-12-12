@@ -333,15 +333,18 @@ class LinkRelationTests(unittest.TestCase):
             (cls.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (cls.project / rel).write_text(text, encoding="utf-8")
         git_project(cls.project)
+        from daodan.core import premap
+        from model_answers import answered, npm_package
         service = mcp_service.MapService(cls.project)
-        service.create_run(".", "links", engine=False)
-        run = cls.project / ".daodan/map/runs/links"
-        cls.before = visual.build_envelope(run)
         rules = json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"]
         rules += [{"written": "cache.set", "in": ["server"], "link": "scrive", "store": "cache", "key": "arg0"},
                   {"written": "cache.get", "in": ["worker"], "link": "legge", "store": "cache", "key": "arg0"}]
-        service.flows("links", rules=rules)
-        cls.after = visual.build_envelope(run)
+        run = cls.project / ".daodan/map/runs/links"
+        with answered(premap.npm, [npm_package("web", "web")]):  # npm names the package of web/
+            service.create_run(".", "links", engine=False)
+            cls.before = visual.build_envelope(run)
+            service.flows("links", rules=rules)
+            cls.after = visual.build_envelope(run)
         visual.validate_envelope(cls.after)
 
     @classmethod

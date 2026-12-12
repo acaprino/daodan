@@ -7,10 +7,12 @@ from pathlib import Path
 import pytest
 
 CORE = Path(__file__).resolve().parents[1] / "daodan/core"
+from daodan.core import premap  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
+from model_answers import answered  # noqa: E402
 from test_codebase_map_stack_recognition import fact, package_signs, recognized  # noqa: E402
 
 
@@ -76,7 +78,7 @@ def test_similar_names_and_optional_transitives_do_not_declare_a_backend(real_st
     assert not_declared.isdisjoint(ident for ident, *_ in matches)
 
 
-def test_reader_only_scan_and_stack_identify_spring_boot_in_its_declaring_modules(real_stack, tmp_path):
+def test_a_fast_scan_given_the_models_units_identifies_spring_boot_in_its_declaring_modules(real_stack, tmp_path):
     root = tmp_path / "project"
     for module, group, artifact in (
         ("api", "org.springframework.boot", "spring-boot-starter-web"),
@@ -107,8 +109,14 @@ def test_reader_only_scan_and_stack_identify_spring_boot_in_its_declaring_module
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
     context = Context(manifest, events.Bus(), fast_scan=True)
-    RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
-    facts = json.loads(Path(FindModules.run(context)["premap"]).read_text(encoding="utf-8"))
+    # Maven and Gradle name the modules, in the container: the test answers their units.
+    maven_units = [{"name": f"example:{module}", "display_name": module, "kind": "maven-module", "root": module,
+                    "manifest": f"{module}/pom.xml"} for module in ("api", "other", "collision")]
+    gradle_units = [{"name": ":", "display_name": "worker", "kind": "gradle-project", "root": "worker",
+                     "manifest": "worker/build.gradle.kts"}]
+    with answered(premap.maven, maven_units), answered(premap.gradle, gradle_units):
+        RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
+        facts = json.loads(Path(FindModules.run(context)["premap"]).read_text(encoding="utf-8"))
     record = json.loads(technologies.path(manifest).read_text(encoding="utf-8"))
 
     packages = {(p["name"], p.get("version"), p["declared_in"]) for p in facts["packages"] if p["ecosystem"] == "maven"}

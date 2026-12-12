@@ -325,7 +325,11 @@ class RecognizeTests(unittest.TestCase):
                         ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
             subprocess.run(command, cwd=project, check=True, capture_output=True)
         manifest = cls.work / "snapshot/manifest.sqlite"
-        snapshot.main(["write", str(project), "--out", str(manifest), "--no-engine", "--no-index"])
+        from daodan.core import premap
+        from model_answers import answered, npm_package
+        with answered(premap.npm, [npm_package(".", "root"), npm_package("web", "web"),
+                                   npm_package("packages/resend", "resend")]):  # npm names the workspace's packages
+            snapshot.main(["write", str(project), "--out", str(manifest), "--no-engine", "--no-index"])
         cls.manifest = manifest
 
     def setUp(self):

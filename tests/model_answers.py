@@ -20,3 +20,9 @@ def npm_package(root, name):
     """The unit npm states for the package.json of `root`."""
     return {"name": name, "kind": "npm-package", "root": root,
             "manifest": "package.json" if root == "." else f"{root}/package.json"}
+
+
+def go_module(root, name):
+    """The unit the go command states for the go.mod of `root`."""
+    manifest = "go.mod" if root == "." else f"{root}/go.mod"
+    return {"name": name, "kind": "go-module", "root": root, "manifest": manifest, "source_roots": [root]}
