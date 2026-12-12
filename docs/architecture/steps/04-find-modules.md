@@ -122,6 +122,10 @@ A failed source, unreadable declaration or partial model result carries a cause 
 The adapter's advice takes precedence over general recovery instructions. A deferred command keeps the
 completion instruction in its detail until a runner attempts it.
 
+Indexers take their build roots from the recorded units and workspaces. A model can finish before the
+container becomes unavailable for indexing. In that case the roots remain in the pre-map and the index
+stage reports the container error and its remedy.
+
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
