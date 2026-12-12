@@ -1,5 +1,5 @@
 // Download and verify the CLI-only binaries of Vago's latest production release and of Mukade's pinned release
-// (`tag`, the same as `MUKADE_VERSION` in `daodan/core/engines.py`)
+// (`MUKADE_TAG`, checked against the bundled binary's `--identity`)
 // (`vago.exe`, `mukade.exe` + licenses, never `vago-ui.exe` or `mukade-ui.exe`) into `<dest>`
 // for Daodan's Windows desktop zip, recording tag, version and SHA-256 in `PROVENANCE.json`.
 import { createHash } from 'node:crypto';
@@ -7,6 +7,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+
+const MUKADE_TAG = 'v0.1.6'; // `MUKADE_VERSION` of `daodan/core/engines.py`
 
 const TOOLS = [
   {
@@ -30,7 +32,7 @@ const TOOLS = [
   {
     id: 'mukade',
     repo: 'acaprino/mukade',
-    tag: 'v0.1.6',
+    tag: MUKADE_TAG,
     binary: 'mukade.exe',
     forbidden: ['mukade-ui.exe', 'intent-prompts', 'mukade-data'],
     licenseDest: 'Mukade-LICENSE.txt',
@@ -41,8 +43,8 @@ const TOOLS = [
         MUKADE_INTENT_DIR: path.join(scratch, 'mukade-intents'),
       };
       const identity = JSON.parse(execFileSync(exe, ['--identity'], { encoding: 'utf8', env }));
-      if (identity.name !== 'mukade') {
-        throw new Error(`unexpected mukade --identity: ${JSON.stringify(identity)}`);
+      if (identity.name !== 'mukade' || identity.version !== MUKADE_TAG.slice(1)) {
+        throw new Error(`unexpected mukade --identity (want ${MUKADE_TAG}): ${JSON.stringify(identity)}`);
       }
       const askHelp = execFileSync(exe, ['ask', '--help'], { encoding: 'utf8', env });
       if (!askHelp.includes('remote') || !askHelp.includes('--base-url') || !askHelp.includes('--mcp') || !askHelp.includes('--schema')) {
