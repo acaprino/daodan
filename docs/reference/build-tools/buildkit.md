@@ -96,11 +96,11 @@ runs with Daodan's unprivileged flags.
   `base` empty, so no reader takes what is left (`/app:1`, `build-`) for an image: the stage gives no package, no
   image to the stack and no base image in the system brief. Where the tag alone lacks its value (`node:${V}`), the
   helper finds the same repository with the arguments given two different words, by BuildKit's lexer and the
-  reference parser, and keeps the base: the repository is a package, and the gap stays. A shell default
-  (`${REGISTRY:-docker.io}`) that gives the name a valid image reference counts as a value. BuildKit's lexer does not
-  say which argument a shell default filled, so where another argument leaves the name no image reference, the probe
-  gives the defaulted one two words too: `${REGISTRY:-docker.io}/library/node:${V}` has an empty base, and the gap
-  names both arguments.
+  reference parser, and keeps the base. BuildKit lists unset variables even where a shell default supplies
+  their value. The helper probes each lookup separately with BuildKit's lexer. Only an insertion that leaves
+  the rest of the expansion unchanged counts as a missing value. For `${REGISTRY:-docker.io}/library/node:${V}`
+  the base stays `docker.io/library/node:`, the package is `node`, and the gap names only `V`.
+  If expansion fails on a required argument, the gap keeps the unset names BuildKit reported.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
 - **CI commands not read.** A command with a word the shell or the CI computes (`$`, a backtick, `${{ }}`) is not
