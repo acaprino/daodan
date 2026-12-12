@@ -212,6 +212,22 @@ def test_a_repository_dependency_is_a_package_of_its_ecosystem_and_never_a_unit_
     assert {(u["kind"], u["name"]) for u in units} >= {("mix-project", "plug"), ("gem", "tool")}
     assert all(unit["depends_on"] == [] for unit in units)  # the repository gives them, not the folder
 
+
+def test_pub_explicit_sources_keep_their_packages_and_only_the_path_links(tmp_path):
+    files = {
+        "app/pubspec.yaml": "name: app\ndependencies:\n  kit:\n    git: {url: https://repo.example/kit.git}\n"
+                            "  core: {path: ../core}\ndev_dependencies:\n"
+                            "  util: {hosted: https://pub.example, version: ^2.0.0}\n",
+        "kit/pubspec.yaml": "name: kit\n", "util/pubspec.yaml": "name: util\n", "core/pubspec.yaml": "name: core\n",
+    }
+    assert _versions(tmp_path, files, module_graph) == {
+        ("pub", "kit", "app/pubspec.yaml"): None, ("pub", "util", "app/pubspec.yaml"): "^2.0.0"}
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    with open_snapshot(manifest) as store:
+        units = module_graph.run(premap.Context(manifest, store))["facts"]["units"]
+    assert {u["name"]: u["depends_on"] for u in units} == {"app": ["core"], "core": [], "kit": [], "util": []}
+
+
 def test_requirements_files_carry_each_line_s_specifier(tmp_path):
     files = {"requirements.txt": "fastapi>=0.115,<1\nuvicorn[standard] == 0.30.1 ; python_version >= '3.9'\n"
                                  "httpx==0.27.0 --hash=sha256:abc\nanyio==4.4.0 \\\n    --hash=sha256:def\n"

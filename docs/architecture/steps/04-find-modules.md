@@ -141,7 +141,7 @@ Files sharing a directory can declare separate constraints. A local Deno import 
 A package's `ecosystem` is the namespace its manifest's tool names it in, not the host it is fetched from.
 A dependency taken from a repository or a URL (an npm Git URL or hosted shorthand, a PEP 508 `name @ URL`, a uv git or URL source, a Cargo, Mix or Bundler git source) is a package of that ecosystem, with the version its manifest writes, if any.
 The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
-Poetry `git` and `url` tables, uv repository sources, Bundler and Mix git sources and Zig URLs.
+Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, Bundler and Mix git sources and Zig URLs.
 The Python reader takes literal `install_requires` and `extras_require` from the syntax tree of `setup.py`.
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
 and an external package. Frozen uv projects take their local edges from uv.

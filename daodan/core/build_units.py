@@ -463,6 +463,8 @@ def _pubspec(inv, rel, text):
                 deps.add(dep)
                 if isinstance(spec, dict) and isinstance(spec.get("path"), str):
                     unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec["path"])})
+                elif isinstance(spec, dict) and ("git" in spec or "hosted" in spec):
+                    unit["path_dependencies"].append({"name": dep, "path": None, "remote": True})
     unit["dependencies"] = sorted(deps)
     unit["versions"] = {**_versions(_table(data.get("dev_dependencies"))), **_versions(_table(data.get("dependencies")))}
     if sdks:
