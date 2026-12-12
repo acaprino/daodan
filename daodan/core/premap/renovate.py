@@ -43,9 +43,10 @@ GitLab's runner gives it (docs.gitlab.com/ci/services, /ci/yaml): `host` and `al
 it by (its aliases, then its image without tag and registry port, `/` as `__` and as `-`); `env`, the job's
 variables and its own; `job_env`, the job's (the global ones it inherits, its templates', its own), each expanded
 once for literal variable references, `computed` naming unknown references or unsupported interpolation;
-`entrypoint` and `command` as written; `wait` `ports`, the runner's wait for the ports its image exposes. A file
-the pipeline includes is not read: an `include_not_read` gap names it; a job that runs Docker Compose, on the Docker
-the job starts, is a `compose_not_read` one.
+`entrypoint` and `command` as written; `wait` `ports`, the runner's wait for the ports its image exposes. A service
+whose image names a variable the CI gives is none: a `model_partial` gap names it, since its image and names are
+unknown. A file the pipeline includes is not read: an `include_not_read` gap names it; a job that runs Docker
+Compose, on the Docker the job starts, is a `compose_not_read` one.
 
 A step of a workflow or a line of GitLab's pipeline whose command starts, as its program, a test runner an observer of
 the dynamic step declares (`dynamic.observers()`: their `RUNNERS` and `RUNNER`; a package manager runs a package's
@@ -679,7 +680,9 @@ def _inherits(job: dict, kind: str, key: str) -> bool:
 def _hosts(image: str, alias) -> list[str]:
     """The names gitlab-runner gives a service: its aliases (spaces or commas between them), then its image
     without tag, digest and registry port, with `/` as `__`, then as `-` (`services.SplitNameAndVersion`)."""
-    # urlsplit separates the registry authority (including a port) from the image path.
+    # The runner's own rule is Go (gitlab-runner's `SplitNameAndVersion`), which Renovate does not expose and the
+    # container's helper does not link: this follows it. urlsplit separates the registry authority (and its port)
+    # from the path.
     ref = urlsplit("//" + image.partition("@")[0])
     path = ref.path.partition(":")[0]
     if not ref.hostname:
@@ -816,7 +819,11 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
             if not isinstance(service, dict) or not service.get("name"):
                 continue
             image, unknown = _expand(str(service["name"]), given)
-            image = str(service["name"]) if unknown else image
+            if unknown:  # a variable the CI gives: the image, and the names the runner derives from it, are unknown
+                gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}.services.{index}",
+                             "detail": f"The GitLab service image {service['name']} uses a variable the CI gives.",
+                             "remedy": "Give the service a literal image reference, or check it in the CI."})
+                continue
             try:
                 hosts = _hosts(image, service.get("alias"))
             except ValueError:

@@ -21,12 +21,6 @@ of the tool and at least once a month; whoever checks updates the date.
 | Renovate 44.239.1 | The pnpm of a `pnpm-lock.yaml` without `packageManager`: the extraction (`--dry-run=extract`) derives the npm and Yarn constraints from the lockfile format (`extractedConstraints`, `extract/post/locked-versions.ts`), and the pnpm one only when Renovate rewrites a lockfile (`getConstraintFromLockFile`, `extract/pnpm.ts`) | A hand-written table of one row (`PNPM_LOCKS` in `daodan/core/preparation/node.py`: lockfile format 6 gives pnpm 8); measured in [`benchmarks/pnpm-version`](../benchmarks/pnpm-version/README.md) ([ADR](adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)) | No issue of ours, and existing ones were not searched; to propose: the extraction reports `extractedConstraints.pnpm` | 9 December 2026: source read at tag 44.239.1 | The extraction of a release reports the pnpm constraint from the lockfile: Daodan reads it there and removes `PNPM_LOCKS` |
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 
-**Deno specifiers.** The pre-map reads JSON and JSONC with the project name, workspace members, import aliases
-and local import maps. The reader has no Deno specifier parser. An alias of an `npm:`, `jsr:` or URL specifier
-is not a package name, so the reader states no package for it. It records `deno_specifier_unread` for `npm:`,
-`jsr:` and URL imports and leaves the package and its version to a tool that reports them. Remove this gap when a Deno
-model can report the declared package and version for each alias. This is a coverage limit in Daodan.
-
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
 in `indexer/SymbolFormatter.cc`; for scip-dotnet, `ScipDotnet/ScipCSharpSyntaxWalker.cs` has `VisitGenericName` and
@@ -43,10 +37,11 @@ measurement on Modal named in the notes below (tinyxml2, eShop): the same number
 
 These gaps concern the models and grammars available to the pre-map. They require no tool fork.
 
-| Manifest | Missing fact | How to check it | Coverage needed |
-| --- | --- | --- | --- |
-| `*.cabal` | Package name and build dependencies | Read `name` and the component-specific `build-depends` fields, including conditionals | A Cabal model or Cabal package-description grammar |
-| `dune-project` | Project name | Read the top-level `name` stanza | A Dune model or a grammar that distinguishes Dune stanzas |
+| Manifest | What is missing | What Daodan does | Upstream | Last checked | Removed when |
+| --- | --- | --- | --- | --- | --- |
+| `*.cabal` | Package name and build dependencies (`name`, each component's `build-depends`, conditionals included) | A unit without a name and a `manifest_partial` gap (`_cabal` in `daodan/core/build_units.py`). The official reader is the Cabal library (`cabal`), which needs GHC in the container and is no pre-map source; tree-sitter-language-pack 1.13.5 has `haskell` and no Cabal grammar | None: a coverage limit of Daodan | 12 December 2026: `_supported_languages.py` of tree-sitter-language-pack 1.13.5 | A Cabal model runs in the container, or the pinned pack carries a Cabal grammar |
+| `dune-project` | Project name (the top-level `name` stanza) | A unit without a name and a `manifest_partial` gap (`_dune` in `daodan/core/build_units.py`). The official reader is `dune describe`, which needs OCaml and Dune in the container and is no pre-map source; the pack has no Dune grammar, and its S-expression grammars (`scheme`, `commonlisp`, `racket`) lex other languages, not Dune's atoms, `%{…}` forms and comments | None: a coverage limit of Daodan | 12 December 2026: as above | A Dune model runs in the container, or the pinned pack carries a Dune grammar |
+| `deno.json`, `deno.jsonc` | The package and version of an `npm:`, `jsr:` or URL import specifier | JSON and JSONC give the name, the workspace members, the aliases and local import maps; each `npm:`, `jsr:` and URL import is a `deno_specifier_unread` gap and no package (`_deno` in `daodan/core/build_units.py`). Deno's own reading (`deno info --json`) runs Deno and resolves the specifiers over the network, and is no pre-map source | None: a coverage limit of Daodan | 12 December 2026 | A Deno model in the container reports the package and version of each alias |
 
 ## Version rules: how they are maintained
 

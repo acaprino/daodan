@@ -271,6 +271,16 @@ def test_a_source_with_nothing_to_read_is_not_needed(tmp_path):
     assert {s["source"]: s["state"] for s in record["sources"]}["extra@1"] == "not_needed"
 
 
+def test_a_manifest_its_failed_model_names_is_one_gap_and_the_remedy_follows_the_state():
+    inventory = SimpleNamespace(files=["api/App.csproj", "web/package.json", "go.mod"], headers={}, _uv_manifests=set())
+    record = {"units": [], "sources": [{"source": "dotnet@1", "state": "ran"}, {"source": "npm@1", "state": "not_run"}]}
+    failed = [{"kind": "model_failed", "source": "dotnet@1", "path": "api/App.csproj", "detail": "dotnet msbuild: error"}]
+    missing = {gap["path"]: gap for gap in module_graph.missing_units(record, inventory, failed)}
+    assert set(missing) == {"web/package.json", "go.mod"}  # the csproj's cause is the model's own gap
+    assert missing["web/package.json"]["remedy"] == module_graph.REMEDIES["not_run"]
+    assert missing["go.mod"]["remedy"] == module_graph.REMEDIES["not selected"]
+
+
 def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     _, manifest, record = build(tmp_path, "go_nested")
     states = {s["source"].split("@")[0]: s for s in record["sources"]}

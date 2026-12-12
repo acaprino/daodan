@@ -447,7 +447,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v3"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v4"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -467,11 +467,11 @@ def _inputs(digest, root, sources) -> str:
     if meson in sources:
         value.append("meson-cross-files-v3")
     if make in sources:
-        value.append("make-command-files-v4")
+        value.append("make-command-files-v5")
     if npm in sources:
         value.append("npm-command-files-v2")
     if compose in sources:
-        value.append("compose-command-files-v4")
+        value.append("compose-command-files-v5")
     if dockerfile in sources:
         value.append("buildkit-stages-and-variables-v3")
     if dotnet in sources:
@@ -483,6 +483,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")
         value.append("renovate-preset-hosts-v1")
+        value.append("gitlab-computed-services-v1")
     if maven in sources:
         value.append("maven-managed-versions-v1")
         value.append("maven-starts-v1")
@@ -651,7 +652,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     for unit in record["units"]:
         unit.setdefault("depends_on", [])
     if module_graph in sources:
-        gaps.extend(module_graph.missing_units(record, context.inventory))
+        gaps.extend(module_graph.missing_units(record, context.inventory, gaps))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
     record["gaps"] = (gaps + _run_facts(record, context) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))

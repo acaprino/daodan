@@ -699,8 +699,12 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         gaps += preparation.unreached(gaps, declared)
         gaps = {"gaps": gaps} if gaps else {}
         if result.get("state"):
-            return {"available": False, "engine": resolver, "indexer": indexer, "reason": result.get("reason"),
-                    **({"install": result.get("install")} if result["state"] == "unavailable" else {}), **gaps}
+            # an indexer with no unit of the pre-map (`no_unit`) has the cause of the build model that gave none
+            cause = _model_cause(module, record) if result.get("no_unit") else None
+            reason, install = (cause["detail"], cause.get("remedy") or result.get("install")) if cause else (
+                result.get("reason"), result.get("install"))
+            return {"available": False, "engine": resolver, "indexer": indexer, "reason": reason,
+                    **({"install": install} if result["state"] == "unavailable" and install else {}), **gaps}
         built, rows = {}, {}
         try:
             with code_graph.Snapshot(manifest) as snap:
@@ -753,6 +757,17 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
 
 
 INDEX_CACHE = "index-cache"
+
+
+MODEL_GAPS = ("model_not_run", "model_failed", "source_failed", "source_unavailable", "model_unit_missing")
+
+
+def _model_cause(module, record: dict) -> dict | None:
+    """The pre-map's gap for a build model the indexer takes its folders from (`MODELS`): where the model did not
+    run or failed, an indexer with no unit to build has that cause, not a project that declares no build."""
+    models = set(getattr(module, "MODELS", ()))
+    return next((gap for gap in record.get("gaps", ()) if gap.get("kind") in MODEL_GAPS
+                 and str(gap.get("source", "")).partition("@")[0] in models), None)
 
 
 def _model_options(spec: EngineSpec, module, record: dict) -> tuple[dict, dict]:

@@ -321,6 +321,28 @@ def test_without_a_container_an_analyzer_with_nothing_to_build_says_that(tmp_pat
     assert "the build runs only in a container" in report["reason"]
 
 
+def test_an_analyzer_with_no_unit_takes_the_cause_of_its_build_model_s_gap():
+    """Where Maven did not run or failed, the Java analyzer's cause is that, not a project that declares no build."""
+    from daodan.core.indexers import java, rust
+    failed = {"kind": "model_failed", "source": "maven@3.10.0", "path": ".", "detail": "mvn: exit code 1"}
+    record = {"gaps": [{"kind": "model_not_run", "source": "cargo@1.99.1", "cause": "deferred", "detail": "x"}, failed]}
+    assert engine_pass._model_cause(java, record) is failed
+    assert engine_pass._model_cause(rust, record)["cause"] == "deferred"
+    assert engine_pass._model_cause(java, {"gaps": [{"kind": "model_failed", "source": "npm@1", "detail": "x"}]}) is None
+
+
+def test_an_analyzer_with_no_unit_says_its_build_model_s_failure_and_stays_unavailable(tmp_path):
+    from daodan.core import premap
+    project, manifest = _project(tmp_path, {"src/A.java": "class A {}\n"}, fixture=None)
+    spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-java")
+    record = premap.ensure(manifest)
+    failed = {"kind": "model_failed", "source": "maven@3.10.0", "path": ".", "detail": "mvn: the POM does not parse",
+              "remedy": "fix the POM"}
+    with mock.patch("daodan.core.premap.ensure", return_value={**record, "gaps": [*record.get("gaps", ()), failed]}):
+        report = engine_pass.index_stage(spec, manifest, project)
+    assert (report["available"], report["reason"], report["install"]) == (False, failed["detail"], "fix the POM")
+
+
 def test_a_language_with_no_parsed_file_is_unavailable_in_the_pass_with_the_reason(tmp_path):
     """A host without the grammar leaves a language's files `lexical`: the pass still names the language, starts
     no stage for it and says why, in its report, its state and on the bus."""

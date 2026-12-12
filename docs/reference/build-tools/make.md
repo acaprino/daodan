@@ -30,7 +30,8 @@ What differs from the family in step 4
   goal of the GNU Coding Standards or `test` (`STANDARD`). Its sources are the project files among its prerequisites;
   the units among them are its edges. The Make syntax tree identifies automatic variables. The shell
   tree identifies arguments and redirection destinations and excludes comments: its name is a whole argument,
-  `$@` an expansion anywhere in one (`-o$@`, `--output=$@`).
+  `$@` an expansion that ends one (`-o$@`, `--output=$@`, `"$@"`), not one inside text (`"Building $@"`) or
+  before a suffix (`$@.d`).
 - The last database of the output is read: a recursive make prints its own first.
 - Every rule with a recipe origin, a phony mark or prerequisites, a unit's included, is a command node, cited at
   the line the database gives and matched with the static reader's node for its recipe as written.

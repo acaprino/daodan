@@ -221,6 +221,14 @@ def test_a_malformed_service_registry_is_a_gap():
     assert gap["kind"] == "model_partial" and "registry" in gap["detail"] and gap["remedy"]
 
 
+def test_a_service_image_the_ci_computes_is_a_gap_and_no_service():
+    doc = {"test": {"script": ["true"], "services": ["$CI_REGISTRY_IMAGE/db:1"]}}
+    services, gaps = renovate._gitlab(renovate.GITLAB, doc)
+    assert not services
+    [gap] = gaps
+    assert gap["kind"] == "model_partial" and "$CI_REGISTRY_IMAGE" in gap["detail"] and gap["remedy"]
+
+
 def test_each_service_a_gitlab_job_runs_with_is_a_fact_with_the_names_and_variables_its_runner_gives_it(tmp_path):
     """GitLab's rules (docs.gitlab.com/ci/services, /ci/yaml): a job's services are its own, its templates'
     (`extends`) or `default:`'s unless it inherits none; the runner names a service by its aliases and by its
@@ -397,6 +405,17 @@ def test_the_shell_words_of_a_step_say_which_docker_compose_up_it_runs():
     assert compose.options(["CI=1", "docker", "compose", "-f", "a.yml", "--profile", "up", "--dry-run", "up", "-d",
                             "--wait", "--scale", "db=2", "-t", "5", "--no-deps", "db"]) == (
         ["-f", "a.yml", "--profile", "up", "--dry-run"], ["db"], True, {"CI": "1"})
+
+
+@pytest.mark.parametrize("line", ["sudo -E docker compose up -d", "env CI=1 docker compose up -d",
+                                  "docker --context ci compose up -d", "sudo -u root docker compose up -d"])
+def test_a_compose_up_behind_options_daodan_does_not_read_is_a_line_not_read(line):
+    """A wrapper's options, `env`'s variables and Docker's global options hide Compose's own: the line is a gap."""
+    other = "pip install docker-compose\ndocker --context ci compose ps\nsudo -E docker compose --profile up ps"
+    assert compose.invocations(f"{line}\n{other}") == ([], [line])
+    assert compose.mentions(line)
+    assert not any(map(compose.mentions, ("pip install docker-compose", "sudo apt-get install -y docker-compose",
+                                          "command -v docker-compose")))
 
 
 def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_variables(tmp_path):
@@ -883,6 +902,24 @@ def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_a
                               {".env": {"POSTGRES_PASSWORD": "changethis"}})
     assert filled["env"]["POSTGRES_PASSWORD"] == "changethis" and filled["args"][1] == "pg_isready -U changethis ${OTHER}"
     assert container.filled(SPEC, {".env": {"POSTGRES_PASSWORD": "x"}}) == SPEC
+
+
+def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
+    """A default fills the registry the host cannot read; a value of an env file stays a variable, and no package."""
+    files = {"compose.yaml": "services:\n  app:\n    image: ${REG:-ghcr.io}/team/app:1\n  db:\n    image: postgres:16\n"
+                             "  cache: {}\n  worker:\n    image: postgres:16\n",
+             "compose.ci.yaml": "services:\n  mail:\n    image: axllent/mailpit\n"}
+    model = {"services": {"app": {"image": "ghcr.io/team/app:1"}, "db": {"image": "postgres:16"},
+                          "worker": {"image": "postgres:16"}, "mail": {"image": "axllent/mailpit"},
+                          "cache": {"image": "daodan-dotenv-" + ".env".encode().hex() + "-" + "IMG".encode().hex()}}}
+    command = {"tool": compose.NAME, "argv": ["docker-compose", "-f", "compose.yaml", "-f", "compose.ci.yaml", "config",
+                                              "--format", "json"], "cwd": ".", "env": {}, "phase": "execute"}
+    context = SimpleNamespace(stated={}, inventory=SimpleNamespace(text=files.get))
+    out = compose.read(context, [command], [{"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}])
+    assert out["facts"]["packages"] == [  # one for each image and file, as the host reads them
+        {"ecosystem": "docker", "name": "ghcr.io/team/app", "declared_in": "compose.yaml#L3"},
+        {"ecosystem": "docker", "name": "postgres", "declared_in": "compose.yaml#L5"},
+        {"ecosystem": "docker", "name": "axllent/mailpit", "declared_in": "compose.ci.yaml#L3"}]
 
 
 def test_a_service_compose_builds_starts_after_what_it_depends_on_with_no_wiring_of_daodan():
