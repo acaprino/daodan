@@ -375,7 +375,7 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     snapshot.read_project(project, manifest)
     writer = entry_points if source in entry_points.SOURCES else premap  # Noir and the frameworks write their own record
     record = writer.write(manifest, sources=sources, runner=container_runner.runner(manifest, engine=engine))
-    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record["units"]),
+    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record.get("units", ())),
                       "gaps": record["gaps"][:5]}, indent=1)[:3000])
     assert [s["state"] for s in record["sources"]] == ["ran"] * len(sources), record["sources"]
     assert not [g for g in record["gaps"] if g["kind"] in ("source_failed", "model_failed")]
