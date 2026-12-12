@@ -232,7 +232,9 @@ def read(context, commands, results):
     from daodan.core.premap import autotools
     built = autotools.configures(context)  # an Autotools build reads its folders' Makefile.am
     for rel in sorted(context.inventory.files):
-        if PurePosixPath(rel).name in ("Makefile.am", "Makefile.in") and any(
+        if PurePosixPath(rel).name == "Makefile.am":  # autotools.run also reports orphan templates
+            continue
+        if PurePosixPath(rel).name == "Makefile.in" and any(
                 autotools._inside(_folder(rel), folder) for folder in built):
             continue
         if PurePosixPath(rel).name == "Makefile.in" and _folder(rel) in own:
