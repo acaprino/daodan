@@ -1,0 +1,14 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch({ headless: false, args: ['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--disable-vulkan-surface'] });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('http://localhost:8765/retro/');
+await p.waitForSelector('.hero__holo.is-live', { timeout: 30000 });
+await p.waitForTimeout(3000);
+await p.click('.hud__btn'); await p.waitForTimeout(3000);
+let n=0; const shot = async () => { const f=`pz-${n++}.png`; await p.screenshot({ path: f }); return f; };
+const a = await shot(); await p.waitForTimeout(3000); const c = await shot();
+console.log(JSON.stringify({ errs, a, c, pressed: await p.getAttribute('.hud__btn','aria-pressed') }));
+await p.click('.hud__btn'); await p.waitForTimeout(3000); const d = await shot();
+console.log(JSON.stringify({ d }));
+await b.close();
