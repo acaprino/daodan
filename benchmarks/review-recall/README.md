@@ -55,8 +55,8 @@ leaves no remote, so no later commit (a fix of a known defect) can be fetched; t
 Daodan's static pipeline in Kiri (`run_commands="none"`, every public host answered «once» for that analysis, the
 answers kept in `run.json`) and fetches Secretlint. Then, as an unprivileged user in the project's folder, Claude
 Code (the version pinned in the script) runs two sessions without a person: the map skill on that run
-(`--resume-from --run-name review`), then `/senior-review:review-method .` on the `full` basis. Each session loads
-the two plugins of this repository from their folders and the user's settings alone (`--setting-sources user`, so
+(`--resume-from --run-name review`), then `/senior-review:review-method` on the case's `target` (`.` when it names
+none), on the `full` basis. Each session loads the two plugins of this repository from their folders and the user's settings alone (`--setting-sources user`, so
 the case's own hooks never run outside Kiri; a case with a root `.mcp.json` is refused), has the web tools denied,
 the fork subagent off as in an interactive session, and a spending cap (`--max-usd`, 30 dollars unless given).
 RUN_DIR receives `run.json` (configuration, model, findings of `final-report.json`, tokens and cost of every model
@@ -97,24 +97,35 @@ reviewers or of the map, named with the defect, and never a reason for a rule ab
 
 ## Result
 
-None yet. Two trials on `typer` (configuration B, Claude Sonnet, 12 December 2026) checked the launcher, not the
-review:
+None yet. Three trials on `typer` (configuration B, Claude Sonnet, 12 December 2026) checked the launcher and the
+method, not the review's recall: the case lists no defect.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
 | 1 | Image, checkout, static pipeline (no step failed), Secretlint, both plugins and the map's server loaded; both sessions ended at their first turn on the subscription's weekly limit | 0 dollars |
 | 2 | The map skill resumed the run, completed phases 0–7 and published it in 12 minutes, wrote one link rule and a partial system map (292 of 539 entry points). The review of the whole repository bound 205 discovery jobs (14 roles over 765 files, `deep`), estimated 110 to 238 million tokens before verification, and stopped before dispatch because the session's cap of 25 dollars could not finish it: `final-report.json` says `INCOMPLETE`, no finding | 3.35 dollars (map 2.93, review 0.42) |
+| 3 | Target `typer` (35 files). Map as in trial 2. The review chose two roles, bound 8 jobs at `standard` rigor, dispatched them to the plugin's isolated workers and wrote a complete report: 25 findings (8 Medium, 17 Low), none verified, because the rigor verifies only Critical and High. 22 minutes, 29.2 million tokens | 10.03 dollars (map 3.46, review 6.57) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
 configuration, and the map stays whole.
 
+The third trial did not measure B. The review checks the map's freshness with `daodan snapshot diff`, whose first
+argument is the run's folder; the review passed the run's name, and the command, which accepts a folder that does
+not exist, reported all 765 files changed. The review then used the map only as leads and no worker opened it,
+although the map session's own check of the same run had found no file changed. Every worker's first delivery was
+also refused by `composition account`: the worker's contract names `member_results` but not the keys of its rows,
+so the review resumed every worker to deliver again. A reading of the source, without running it, upholds
+all 25 findings, at a severity of Medium for 3 and Low for 22; two are defects of the vendored Click that Click 8.4.0
+fixed. Since this trial `run.json` sums the turns of every wake-up of a session and counts the hook events.
+
 ## Limits
 
 - The model is Claude through Claude Code, not the internal gateway: the owner's choice for this benchmark
   (12 December 2026), because the plugin's worker, hook and tools are declared in Claude Code's format.
-- Whether a `claude -p` session loads a plugin's worker, hook and MCP server from `--plugin-dir`, and whether the
-  map skill completes a map as an unprivileged user on a run that root prepared, is what the first trial run shows.
+- A `claude -p` session loads the plugins' worker and MCP server from `--plugin-dir`, and the map skill completes a
+  map as the unprivileged user on the run that root prepared (trials 2 and 3). Whether the review guard's hook runs
+  is in the hook events that `run.json` counts, from the run after trial 3.
 - The tokens of `run.json` are those of every model call (`modelUsage`), subagents included, cache reads among
   them; cost in dollars is the figure the decision rule compares.
 - The sessions' network stays open (the dependency reviewers check registries): a reviewer with a shell can still

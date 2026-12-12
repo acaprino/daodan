@@ -66,8 +66,9 @@ def checkout(project: Path, source: dict) -> None:
 
 
 def parse(stream: Path) -> dict:
-    """What a session's stream says: the plugins and servers it loaded, the tools it called, and its result."""
-    init, result, tools = {}, {}, Counter()
+    """What a session's stream says: the plugins and servers it loaded, the tools it called, the hooks that ran, and
+    its result."""
+    init, result, tools, hooks, turns = {}, {}, Counter(), Counter(), 0
     with stream.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
             try:
@@ -79,7 +80,11 @@ def parse(stream: Path) -> dict:
             if event.get("type") == "system" and event.get("subtype") == "init" and not init:
                 init = event
             elif event.get("type") == "result":
-                result = event
+                # A session that waits on background subagents ends one turn per wake-up, each with its own
+                # `num_turns`; cost and `modelUsage` are cumulative, so the last result carries them.
+                result, turns = event, turns + int(event.get("num_turns") or 0)
+            elif event.get("type") == "system" and str(event.get("subtype") or "").startswith("hook"):
+                hooks[f'{event.get("subtype")}:{event.get("hook_name") or event.get("hook_event") or "?"}'] += 1
             elif event.get("type") == "assistant":
                 for part in (event.get("message") or {}).get("content") or ():
                     if isinstance(part, dict) and part.get("type") == "tool_use":
@@ -91,12 +96,13 @@ def parse(stream: Path) -> dict:
         "plugins": plugins, "plugin_errors": init.get("plugin_errors") or [], "mcp_servers": servers,
         "loaded": all(name in plugins for name in PLUGINS)
         and any("codebase-map" in name and status == "connected" for name, status in servers.items()),
-        "subtype": result.get("subtype"), "is_error": result.get("is_error"), "turns": result.get("num_turns"),
+        "subtype": result.get("subtype"), "is_error": result.get("is_error"), "turns": turns,
         "cost_usd": result.get("total_cost_usd"),
         # `usage` counts the main loop alone; `modelUsage` counts every subagent too.
         "tokens": sum(int(row.get(key) or 0) for row in usage.values() if isinstance(row, dict) for key in TOKENS)
         if usage else None,
-        "tools": dict(tools.most_common()), "answer": str(result.get("result") or "")[-2000:],
+        "tools": dict(tools.most_common()), "hooks": dict(hooks.most_common()),
+        "answer": str(result.get("result") or "")[-2000:],
     }
 
 
@@ -111,7 +117,9 @@ def session(project: Path, label: str, prompt: str, model: str, limit: int, max_
                "CLAUDE_CODE_FORK_SUBAGENT=0",
                # `-p` stops background subagents after 10 idle minutes: a review wave can be quieter than that.
                f"CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS={limit * 1000}",
-               CLAUDE, "-p", prompt, "--output-format", "stream-json", "--verbose", "--model", model,
+               # Hook events show whether the review guard ran: a hook that allows leaves no other trace.
+               CLAUDE, "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-hook-events",
+               "--model", model,
                "--max-budget-usd", f"{max_usd:.2f}", "--setting-sources", "user",
                "--plugin-dir", "/repo/plugins/codebase-map", "--plugin-dir", "/repo/plugins/senior-review",
                "--dangerously-skip-permissions", "--disallowedTools", *NO_WEB]
