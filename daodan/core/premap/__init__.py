@@ -443,6 +443,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v1"]
+    if sbt in sources:
+        value.append("sbt-project-names-v2")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")

@@ -8,7 +8,7 @@ Scala code. Family: [JVM build tools](families/jvm.md).
 | Field | Value |
 | --- | --- |
 | Support level | 4/5 ([scale](README.md#support-scale)): no step 6 index |
-| Capabilities | static read, container model, command nodes, restore, step 7 observed tests, builds and starts |
+| Capabilities | container model, command nodes, restore, step 7 observed tests, builds and starts |
 | Official site | [scala-sbt.org](https://www.scala-sbt.org/) |
 | Pinned version | launcher `1.13.1`: `VERSION` and `ARCHIVE` in `daodan/core/preparation/sbt.py`, `VERSION` and `DOWNLOAD` in `daodan/core/premap/sbt.py`. The launcher loads the `sbt.version` the build states |
 | Trigger files | `build.sbt`, `project/build.properties` |
@@ -19,7 +19,7 @@ Scala code. Family: [JVM build tools](families/jvm.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | nothing gates the source |
-| 4 `find_modules` | host (`build_units`, `renovate`), container (`sbt`, phase `prepare`) | `sbt projects`, then `show <id>/thisProject` for each project the loaded build has, whatever defines it | `units` of kind `sbt-project` with their dependencies, an `sbt` `workspace`, one `builds` and one `tests` entry per build (runner `sbt`), `command_files` with `compile`, `test` and `run` nodes per project |
+| 4 `find_modules` | container (`sbt`, phase `prepare`) | `sbt projects`, then `show <id>/thisProject` for each project the loaded build has, whatever defines it | `units` of kind `sbt-project` with their dependencies, an `sbt` `workspace`, one `builds` and one `tests` entry per build (runner `sbt`), `command_files` with `compile`, `test` and `run` nodes per project |
 | 6 `link_calls` | none | scip-java builds only Gradle and Maven: Java and Kotlin under an `sbt-project` are `unavailable`; no analyzer indexes Scala | a stated cause, no index |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the declared `tests` entry under the agent; builds and starts through the runner | observed call sites, test counts, running apps |
 
@@ -54,7 +54,7 @@ $SBT update compile
 
 ## Code
 
-- `daodan/core/premap/sbt.py`, `daodan/core/build_units.py` (`_sbt`), `daodan/core/premap/renovate.py` (the Scala
+- `daodan/core/premap/sbt.py`, `daodan/core/premap/renovate.py` (the Scala
   and sbt versions as toolchains)
 - `daodan/core/preparation/sbt.py`, `daodan/core/container_runner.py` (`TOOLS["sbt"]`)
 - `daodan/core/indexers/jvm.py` (`OTHER_BUILDS`)
@@ -62,7 +62,9 @@ $SBT update compile
 
 ## Limits and known gaps
 
-- A build that does not load, or lists no project, is `model_failed`.
+- The fast scan detects the build files. Projects, classpath edges and workspace membership wait for the background
+  run to load the Scala build in the container. The selected project's display name comes from sbt's load message.
+- A build that does not load, or lists no project, is `model_failed`. Resolve the build error and rerun the model.
 - No step 6 index: Java and Kotlin under an `sbt-project` are `unavailable`, with the cause the
   [family](families/jvm.md#step-6-analyzers) quotes.
 - sbt reaches `repo.scala-sbt.org` and `scala.jfrog.io` beside the registries. In step 4 they pass `egress.preflight`:

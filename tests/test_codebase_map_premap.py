@@ -1296,8 +1296,13 @@ def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_decla
             name = suffix_table.NAMES.get(language, language)
             assert table.get(name, frozenset()) == frozenset(analyzer.UNIT_KINDS), name
     assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package", "nx-project"})
-    _, _, record = build(tmp_path, "mixed", extra={"legacy/build.sbt": 'name := "legacy"\n',
-                                                   "legacy/src/main/java/A.java": "class A {}\n"})
+    def loaded(commands):
+        return [{"returncode": 0, "root": "/work", "stderr": "",
+                 "stdout": "[info] Project(id legacy, base: /work/legacy, dependencies: List())\n"}]
+
+    _, _, record = build(tmp_path, "mixed", sources=(premap.sbt,), runner=loaded,
+                         extra={"legacy/build.sbt": 'name := "legacy"\n',
+                                "legacy/src/main/java/A.java": "class A {}\n"})
     assert "legacy" in by_root(record, "sbt-project")
     [gap] = [g for g in gaps(record, "code_outside_units") if g["language"] == "Java"]
     assert gap["path"] == "legacy/src/main/java" and "sbt-project" not in gap["detail"]

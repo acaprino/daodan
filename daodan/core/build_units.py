@@ -709,19 +709,6 @@ def _stack(inv, rel, text):
     return [_unit(rel, "stack-workspace", None, members=members)]
 
 
-def _sbt(inv, rel, text):
-    units = []
-    for val, path in re.findall(r"""lazy\s+val\s+(\w+)\s*=\s*(?:\(\s*)?project(?:\s+in\s+file|\.in\s*\(\s*file)\s*\(\s*"([^"]+)"\s*\)""", text):
-        unit = _unit(rel, "sbt-project", val, directory=_join(_dirname(rel), path))
-        unit["path_dependencies"] = [{"name": dep, "path": None} for dep in re.findall(
-            rf"""lazy\s+val\s+{val}\b(?:(?!lazy\s+val)[\s\S])*?dependsOn\s*\(([^)]*)\)""", text) for dep in re.findall(r"\w+", dep)]
-        units.append(unit)
-    if not units:
-        name = re.search(r"""\bname\s*:=\s*"([^"]+)\"""", text)
-        units.append(_unit(rel, "sbt-project", name.group(1) if name else None))
-    return units
-
-
 def _terraform(inv, rel, text):
     """Only direct source attributes of top-level module blocks can register local members."""
     from daodan.core.manifest_syntax import tree
@@ -861,7 +848,7 @@ READERS: dict[str, tuple[str, object]] = {
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
     "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
-    "build.sbt": ("sbt", _sbt), "build.zig.zon": ("zig", _zig),
+    "build.zig.zon": ("zig", _zig),
     "Project.toml": ("julia", _julia),
     "dune-project": ("dune", _dune), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
 }
@@ -876,7 +863,8 @@ SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
 MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "go.work": "go", "go.mod": "go",
                    "Cargo.toml": "cargo",
-                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet"}
+                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
+                   "build.sbt": "sbt"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 
