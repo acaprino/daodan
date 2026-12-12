@@ -206,7 +206,6 @@ function animate(scene) {
         route.tile.classList.add('is-on');
         ring(now, route.pts[n], RING.land);
         ring(now, route.pts[n], RING.echo);
-        scene.dispatchEvent(new CustomEvent('land', { detail: route.tile })); // the field's wave starts from the file
         if (count) count.textContent = String(index + 1).padStart(2, '0');
         if (readoutText) readoutText.textContent = route.file;
       }
@@ -399,13 +398,114 @@ for (const root of document.querySelectorAll('[data-cta]')) {
 // hero, the holographic top of the finding in its drawing, and the foil seal beside the name at the foot. Each has a CSS
 // look under it that stays where the browser has no WebGPU adapter, saves data, has scripts off or the GPU fails for
 // good. The library (about 880 KB compressed) is fetched once for all three, and they share one GPU device.
+// A graph that draws itself on the drawing's own isometric axes (edges at 30°, upright and at -30°), one step at a
+// time: at each step the nodes one hop further out light up, round, with a small ring, and the edges to them draw
+// from the nearer end. The newest part is fluorescent, what it has passed settles to a faint white; then the graph
+// fades and a new one grows. With `dissolve` each line and node fades out that many seconds after its glow, so only
+// a band just behind the front is in sight. Hops are counted on the lattice (hex distance from the source node).
+const orthoGraph = (lib) => lib.defineShader({
+  name: 'IsoGraph',
+  animatedTime: { speed: 'speed' },
+  props: {
+    glow: { default: '#6ff6ff', transform: lib.transformColor },
+    line: { default: '#ffffff', transform: lib.transformColor },
+    center: { default: { x: 0.75, y: 0.35 }, transform: lib.transformPosition },
+    density: { default: 12 },  // lattice rows down the height
+    links: { default: 0.42 },  // share of lattice edges that are drawn
+    stepTime: { default: 0.5 },// seconds a hop
+    extent: { default: 12 },   // hops it grows
+    rest: { default: 0.14 },   // opacity of what the front has passed
+    nodeSize: { default: 3.2 },// node radius in pixels
+    dissolve: { default: 0 },  // seconds a line takes to fade after its glow; 0 keeps it
+    lag: { default: 0 },       // seconds this graph starts after the cycle does
+    period: { default: 10 },   // seconds from one graph to the next
+    seed: { default: 0 },
+    speed: { default: 1 },
+  },
+  paint: lib.wgsl`
+    let ps = viewport.y / density;
+    let p = vec2f(uv.x * aspect, uv.y) * density;
+    let sp = vec2f(center.x * aspect, center.y) * density;
+    let si = round(sp.x / 0.8660254);
+    let sj = round(sp.y - 0.5 * si);
+    let cyc = floor(time / period);
+    let tc = time - cyc * period - lag;
+    let fade = 1.0 - smoothstep(period - 1.5, period, tc + lag);
+    let k = vec3f(12.9898, 78.233, 37.719);
+    let fi = p.x / 0.8660254;
+    let fj = p.y - 0.5 * fi;
+    let ci = floor(fi);
+    let cj = floor(fj);
+    let lw = 0.6 / ps;
+    let nr = nodeSize / ps;
+    let drawT = 0.7 * stepTime;
+    let glowT = 2.0 * stepTime;
+    let cs = cyc + seed * 17.0;
+    var aMax = 0.0;
+    var hMax = 0.0;
+    for (var a = 0; a < 2; a++) {
+      for (var b = 0; b < 2; b++) {
+        let ni = ci + f32(a);
+        let nj = cj + f32(b);
+        let np = vec2f(0.8660254 * ni, 0.5 * ni + nj);
+        let dn = (abs(ni - si) + abs(nj - sj) + abs(ni - si + nj - sj)) * 0.5;
+        var deg = 0.0;
+        for (var d = 0; d < 3; d++) {
+          var e = vec2f(1.0, 0.0);
+          if (d == 1) { e = vec2f(0.0, 1.0); }
+          if (d == 2) { e = vec2f(1.0, -1.0); }
+          let on = step(fract(sin(dot(vec3f(ni * 3.0 + f32(d), nj, cs), k)) * 43758.5453), links);
+          deg = deg + on;
+          let mi = ni + e.x;
+          let mj = nj + e.y;
+          let dm = (abs(mi - si) + abs(mj - sj) + abs(mi - si + mj - sj)) * 0.5;
+          let mp = vec2f(0.8660254 * mi, 0.5 * mi + mj);
+          let ev = mp - np;
+          let t = clamp(dot(p - np, ev) / dot(ev, ev), 0.0, 1.0);
+          let dist = length(p - np - ev * t);
+          let cov = on * (1.0 - smoothstep(lw * 0.5, lw * 1.5, dist));
+          let near = min(dn, dm);
+          let sAlong = select(t, 1.0 - t, dm < dn);
+          let t0 = near * stepTime;
+          let prog = smoothstep(0.0, 1.0, clamp((tc - t0) / drawT, 0.0, 1.0));
+          let shown = step(sAlong, prog) * step(0.0, tc - t0) * (1.0 - smoothstep(extent - 2.0, extent, near));
+          let age = tc - (t0 + sAlong * drawT);
+          let head = 1.0 - smoothstep(0.0, glowT, age);
+          let gone = select(1.0, 1.0 - smoothstep(glowT, glowT + dissolve, age), dissolve > 0.0);
+          let al = cov * shown * mix(rest, 1.0, head) * gone;
+          if (al > aMax) { aMax = al; hMax = head; }
+        }
+        // incoming edges, for whether the node exists
+        deg = deg + step(fract(sin(dot(vec3f((ni - 1.0) * 3.0, nj, cs), k)) * 43758.5453), links);
+        deg = deg + step(fract(sin(dot(vec3f(ni * 3.0 + 1.0, nj - 1.0, cs), k)) * 43758.5453), links);
+        deg = deg + step(fract(sin(dot(vec3f((ni - 1.0) * 3.0 + 2.0, nj + 1.0, cs), k)) * 43758.5453), links);
+        let lit = dn * stepTime;
+        let nAge = tc - lit;
+        let nOn = step(0.5, deg) * step(0.0, nAge) * (1.0 - smoothstep(extent - 2.0, extent, dn));
+        let r = length(p - np);
+        let pop = smoothstep(0.0, 0.18, nAge);
+        let disc = 1.0 - smoothstep(nr * pop - 1.0 / ps, nr * pop, r);
+        let nHead = 1.0 - smoothstep(0.0, glowT * 1.5, nAge);
+        let nGone = select(1.0, 1.0 - smoothstep(glowT, glowT + dissolve, nAge), dissolve > 0.0);
+        let an = nOn * disc * mix(rest * 2.0, 1.0, nHead) * nGone;
+        if (an > aMax) { aMax = an; hMax = nHead; }
+        let ringR = nr + clamp(nAge, 0.0, 0.6) * 14.0 / ps;
+        let ring = nOn * (1.0 - smoothstep(0.0, 1.2 / ps, abs(r - ringR))) * (1.0 - smoothstep(0.0, 0.6, nAge)) * 0.8;
+        if (ring > aMax) { aMax = ring; hMax = 1.0; }
+      }
+    }
+    let c = mix(line.rgb, glow.rgb, hMax);
+    return vec4f(c, aMax * fade);
+  `,
+});
+
 let shaders = null;
 const loadShaders = () => (shaders ??= (async () => {
   if (!navigator.gpu || navigator.connection?.saveData) return null;
   if (!(await navigator.gpu.requestAdapter())) return null; // a GPU on the blocklist, a headless browser: no download
   const lib = await import('../vendor/shaders.js');
   const gpu = await lib.createSharedDevice();
-  return gpu ? { createShader: lib.createShader, gpu } : null;
+  return gpu ? { createShader: lib.createShader, gpu, components: [orthoGraph(lib)] } : null;
 })().catch(() => null));
 
 // Draws layers in a canvas (class cls) inside host. Returns run(on): the loop runs or stops on its last frame, and
@@ -425,7 +525,7 @@ async function shade(host, layers, cls, onDrop) {
   // the library also reports a device loss it recovers from on its own: only a failure for good takes the shader away
   const failed = () => { if (!shader || shader.getFailureReason()) drop(); };
   try {
-    shader = await lib.createShader(canvas, { components: layers }, { gpu: lib.gpu, disableTelemetry: true /* else 5% of visits report to shaders.com */, onReady: () => ready(), onError: failed });
+    shader = await lib.createShader(canvas, { components: layers }, { gpu: lib.gpu, components: lib.components, disableTelemetry: true /* else 5% of visits report to shaders.com */, onReady: () => ready(), onError: failed });
   } catch {
     drop();
   }
@@ -473,34 +573,29 @@ if (seal) {
   near.observe(seal);
 }
 
-// The hero. Its field follows the drawing: a mesh of cobalt blues drifting slowly, the drawing's isometric lattice
-// faint across it (it takes the place of the ruled lines), a fine grain, and a navy shade toward the foot, where the
-// small text is. Each time a trace lands in a file, a wave leaves that tile and lights the lattice fluorescent as it
-// crosses the field, then fades out before the next trace. The top of the finding is holographic foil, laid in the
+// The hero. Its field is a code map drawing itself on two planes: on a still cobalt ground, an isometric graph grows
+// out of the finding one hop at a time, its round nodes and their edges lit fluorescent as they appear and gone a
+// moment later, so only a band just behind the front is in sight; a smaller, fainter graph behind it, on a finer
+// lattice, gives the depth. Both stay inside the drawing's box (a mask measured on it, so no line passes behind the
+// text) and fade before a new pair grows. It takes the place of the ruled lines. The top of the finding is holographic foil, laid in the
 // drawing (a foreignObject in the finding's group, so it moves and scales with it, clipped to the face by an SVG
 // clipPath); each trace flashes it fluorescent as before, then the foil comes back with its spectrum turned a step.
 // Both mount as the first trace starts, after the opening, and run while the drawing runs: its Pause button, a hidden
-// tab and off screen stop them. Reduced motion: still frames, no wave.
-const LATTICE = { cells: 12, rotation: 30, softness: 0 }; // rotated 30°: lines upright and at ±30°, as in the drawing
+// tab and off screen stop them. Reduced motion: still frames.
+const GRAPH = { reach: 0.6 }; // how far the graphs grow, as a share of the drawing's diagonal
 const FIELD = [
   { type: 'MeshGradient', id: 'mesh', props: { stops: [
-    { color: '#13296e', position: 0 }, { color: '#2546a6', position: 0.3 }, { color: '#1d3f9c', position: 0.55 },
-    { color: '#1f56bf', position: 0.78 }, { color: '#172f86', position: 1 },
-  ], colorSpace: 'oklab', count: 5, smoothness: 2.5, swirl: 0.25, drift: 0.5, speed: 0.5, seed: 7 } },
-  { type: 'TriangularGrid', id: 'lattice', props: { ...LATTICE, colorA: '#000000', colorB: '#ffffff', thickness: 0.4, blendMode: 'screen', opacity: 0.05 } },
-  { type: 'RoundedRect', id: 'zone', props: { center: { x: 0.5, y: 0.5 }, width: 0.01, height: 0.01, rounding: 0, softness: 0.1, visible: false } },
-  { type: 'Ring', id: 'wave', props: { center: { x: 0.5, y: 0.5 }, radius: 0, thickness: 0.12, softness: 0.1, visible: false } },
-  // the light stays inside the drawing's box (zone), never behind the text
-  { type: 'Group', id: 'light', props: { maskSource: 'zone', blendMode: 'screen', opacity: 0 }, children: [
-    { type: 'TriangularGrid', id: 'lit', props: { ...LATTICE, colorA: 'transparent', colorB: '#6ff6ff', thickness: 1, maskSource: 'wave' } },
-    { type: 'Ring', id: 'front', props: { center: { x: 0.5, y: 0.5 }, radius: 0, thickness: 0.01, softness: 0.1, color: '#6ff6ff', opacity: 0.45 } },
+    { color: '#13296e', position: 0 }, { color: '#2546a6', position: 0.35 }, { color: '#1f4fb4', position: 0.7 }, { color: '#172f86', position: 1 },
+  ], colorSpace: 'oklab', count: 4, smoothness: 3, swirl: 0.1, drift: 0, speed: 0, seed: 7 } }, // still: the graphs are the motion
+  { type: 'RoundedRect', id: 'zone', props: { center: { x: 0.75, y: 0.35 }, width: 0.3, height: 0.3, rounding: 0, softness: 0.1, visible: false } },
+  // the graphs stay in the drawing's box (zone), so no line passes behind the text
+  { type: 'Group', id: 'graphs', props: { maskSource: 'zone', blendMode: 'screen' }, children: [
+    { type: 'IsoGraph', id: 'far', props: { density: 26, links: 0.42, stepTime: 0.32, extent: 20, rest: 0.06, dissolve: 0.9, nodeSize: 2, period: 10, seed: 3, opacity: 0.5 } },
+    { type: 'IsoGraph', id: 'near', props: { density: 11, links: 0.45, stepTime: 0.55, extent: 9, rest: 0.12, dissolve: 1.2, period: 10, lag: 0.6 } },
   ] },
-  { type: 'FilmGrain', id: 'grain', props: { strength: 0.18, bias: 2 } },
+  { type: 'FilmGrain', id: 'grain', props: { strength: 0.12, bias: 2 } },
   { type: 'Vignette', id: 'shade', props: { color: '#0b1a52', center: { x: 0.6, y: 0.15 }, radius: 0.45, falloff: 0.9, intensity: 0.75 } },
 ];
-// the wave: it grows over the drawing (to `reach` of its diagonal) in `ms`, eased out, and fades to nothing at its
-// edge, so it never lights the lattice behind the text; it is over before the trace goes out
-const WAVE = { ms: 1600, reach: 0.55, lit: 0.45 };
 const FOIL = { turnMs: 1100, by: 50, hue: 180 };
 const scene = document.querySelector('[data-scene]');
 const face = scene?.querySelector('.finding .f-t');
@@ -512,32 +607,20 @@ if (scene && face && hero && !matchMedia('(forced-colors: active)').matches) {
   let running = true; // the foils mount at the first trace, so the drawing runs then
   let hue = FOIL.hue;
   let turning = 0;
-  let waving = 0;
-  const calm = () => { cancelAnimationFrame(waving); field?.set('light', { opacity: 0 }); };
-  const runAll = () => { field?.run(running); foil?.run(running); if (!running) calm(); };
+  const runAll = () => { field?.run(running); foil?.run(running); };
   scene.addEventListener('running', (e) => { running = e.detail; runAll(); });
-  // a wave from the tile the trace landed in, across the field, on the drawing's clock
-  scene.addEventListener('land', (e) => {
-    if (!field || !running || motion.matches) return;
+  // the graphs grow out of the finding, as far as the drawing reaches
+  const place = () => {
     const h = hero.getBoundingClientRect();
-    const t = e.detail.getBoundingClientRect();
+    const f = scene.querySelector('[data-finding]').getBoundingClientRect();
     const d = scene.getBoundingClientRect();
-    const center = { x: (t.left + t.width / 2 - h.left) / h.width, y: (t.top + t.height / 2 - h.top) / h.height };
-    const reach = (WAVE.reach * Math.hypot(d.width, d.height)) / h.height; // a ring's radius counts in the field's height
-    field.set('zone', { center: { x: (d.left + d.width / 2 - h.left) / h.width, y: (d.top + d.height / 2 - h.top) / h.height }, width: d.width / 2 / h.height, height: d.height / 2 / h.height });
-    cancelAnimationFrame(waving);
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = clamp01((now - t0) / WAVE.ms);
-      const radius = reach * (1 - (1 - k) ** 2); // eased out (quad)
-      const fade = 1 - k;
-      field?.set('wave', { center, radius });
-      field?.set('front', { center, radius });
-      field?.set('light', { opacity: WAVE.lit * fade });
-      if (k < 1) waving = requestAnimationFrame(step);
-    };
-    waving = requestAnimationFrame(step);
-  });
+    const center = { x: (f.left + f.width / 2 - h.left) / h.width, y: (f.top + f.height / 2 - h.top) / h.height };
+    const reach = GRAPH.reach * Math.hypot(d.width, d.height);
+    field?.set('zone', { center: { x: (d.left + d.width / 2 - h.left) / h.width, y: (d.top + d.height / 2 - h.top) / h.height }, width: d.width / 2 / h.height, height: d.height / 2 / h.height });
+    for (const { id, props } of FIELD.find((l) => l.id === 'graphs').children) {
+      field?.set(id, { center, extent: Math.max(4, Math.ceil(reach / (h.height / props.density))) }); // a hop is the height over the density
+    }
+  };
   const SVG = 'http://www.w3.org/2000/svg';
   const mountField = async () => {
     const host = document.createElement('div');
@@ -548,6 +631,8 @@ if (scene && face && hero && !matchMedia('(forced-colors: active)').matches) {
     field = await shade(host, FIELD, 'hero__gl', ruled);
     if (!field) { host.remove(); return; }
     document.documentElement.classList.add('holo-field'); // the ruled lines give way to the living field
+    place();
+    new ResizeObserver(place).observe(hero);
     field.run(running);
   };
   const mountFace = async () => {
