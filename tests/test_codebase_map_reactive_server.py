@@ -159,8 +159,11 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
 
 def test_create_run_and_hook_refresh_never_probe_containers_under_lock_and_expose_stack(real_stack, tmp_path):
     project = _make_project(tmp_path / "proj")
+    from daodan.core import premap
+    from model_answers import answered
+    api = {"name": "com.acme:api", "display_name": "api", "kind": "maven-module", "root": "api", "manifest": "api/pom.xml"}
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
-                                      "LOCALAPPDATA": str(tmp_path / ".shared")}):
+                                      "LOCALAPPDATA": str(tmp_path / ".shared")}), answered(premap.maven, [api]):
         service = mcp_service.MapService(project)
         with mock.patch.object(container, "find_engine", side_effect=AssertionError("must not probe container under lock")):
             created = service.create_run(".", "r1", engine=False)
