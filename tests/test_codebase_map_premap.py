@@ -8,6 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from jvm_answers import gradle_answer
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
@@ -363,7 +365,8 @@ def test_every_command_is_data_with_its_network():
 # -------------------------------------------------------- what the run needs
 
 def test_a_build_that_runs_project_code_says_so_with_its_reason(tmp_path):
-    _, _, record = build(tmp_path, "gradle")
+    _, _, record = build(tmp_path, "gradle", sources=(premap.gradle,),
+                         runner=gradle_answer("shop", {":": "build.gradle"}))
     [shop] = [u for u in record["units"] if u["kind"] == "gradle-project"]
     assert shop["run"]["executes_project_code"] is True and shop["run"]["reason"].startswith("build.gradle")
 
@@ -468,8 +471,15 @@ pkg = { git = "https://git.corp.example/pkg.git" }
 
 
 def test_the_jvm_files_give_the_wrapper_and_the_java_a_pom_declares(tmp_path):
-    _, _, record = build(tmp_path, "jvm_files")
-    [shop] = [u for u in record["units"] if u["kind"] == "gradle-project"]
+    _, manifest, record = build(tmp_path, "jvm_files")
+    assert not by_root(record, "gradle-project")
+    [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(premap.gradle)]
+    assert "container" in gap["detail"]
+    loaded = premap.write(manifest, sources=(premap.jvm_files, premap.gradle),
+                          runner=gradle_answer("shop", {":": "build.gradle.kts"}))
+    [shop] = [u for u in loaded["units"] if u["kind"] == "gradle-project"]
+    assert shop["name"] == ":" and shop["display_name"] == "shop"
+    assert shop["sources"] == [premap.label(premap.gradle)]
     assert shop["config"]["wrapper"] == {
         "file": "gradle/wrapper/gradle-wrapper.properties",
         "distribution_url": "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip",
@@ -774,34 +784,19 @@ def _module(ident, root, kind, ecosystem, name, *, named=True, aliases=(), manif
             "provenance": "build", "external": list(external)}
 
 
-def test_a_unit_is_named_as_its_build_tool_names_it_and_referred_to_by_root_when_the_name_cannot_tell():
-    """One conversion of the module graph, the product's: Gradle's project path, Maven's coordinates, no name
-    where no file gives one; an entry refers to such a unit, or to one of several with the same name, by root."""
+def test_the_graph_keeps_file_names_and_refers_to_unnamed_or_ambiguous_units_by_root():
     graph = {"modules": [
-        _module("g", ".", "gradle-project", "gradle", "billing", manifests=["settings.gradle.kts", "build.gradle.kts"],
-                external=["org.postgresql:postgresql"]),
-        _module("ga", "app/core", "gradle-project", "gradle", "core", manifests=["app/core/build.gradle.kts"]),
-        _module("gi", "tools", "gradle-build", "gradle", "tools", manifests=["tools/settings.gradle.kts"]),
-        _module("gb", "buildSrc", "gradle-project", "gradle", "buildSrc", manifests=["buildSrc/build.gradle.kts"]),
-        _module("m", "svc", "maven-module", "maven", "svc", aliases=["com.acme:svc"], manifests=["svc/pom.xml"]),
+        _module("a", "apps/a", "python-package", "python", "same", manifests=["apps/a/pyproject.toml"]),
+        _module("b", "apps/b", "python-package", "python", "same", manifests=["apps/b/pyproject.toml"]),
         _module("p", "scripts", "python-package", "python", "scripts", named=False,
                 manifests=["scripts/requirements.txt"], external=["requests"]),
-        _module("other", "second", "gradle-project", "gradle", "second", manifests=["second/settings.gradle"]),
-    ], "edges": [{"source": "g", "target": "ga", "kind": "contains"},
-                 {"source": "g", "target": "gi", "kind": "contains"},
-                 {"source": "ga", "target": "g", "kind": "declares"}]}
+    ], "edges": [{"source": "a", "target": "b", "kind": "declares"}]}
     facts = module_graph.facts(graph)
-    names = {u["root"]: u["name"] for u in facts["units"]}
-    assert names == {".": ":", "app/core": ":app:core", "tools": ":tools", "buildSrc": ":buildSrc",
-                     "svc": "com.acme:svc", "scripts": None, "second": ":"}
     by_root = {u["root"]: u for u in facts["units"]}
-    assert by_root["app/core"]["depends_on"] == ["."]  # two builds are `:`; the root tells them apart
-    assert {(d["unit"], d["name"]) for d in facts["dependencies"]} == {(".", "org.postgresql:postgresql"),
-                                                                    ("scripts", "requests")}
-    # an included build is no member
-    assert facts["workspace"] == [{"tool": "gradle", "root": ".", "members": ["app/core"]}]
-    assert module_graph.references(graph) == {"g": ".", "ga": ":app:core", "gi": ":tools", "gb": ":buildSrc",
-                                              "m": "com.acme:svc", "p": "scripts", "other": "second"}
+    assert by_root["apps/a"]["depends_on"] == ["apps/b"]
+    assert by_root["scripts"]["name"] is None
+    assert {(d["unit"], d["name"]) for d in facts["dependencies"]} == {("scripts", "requests")}
+    assert module_graph.references(graph) == {"a": "apps/a", "b": "apps/b", "p": "scripts"}
 
 
 def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path):

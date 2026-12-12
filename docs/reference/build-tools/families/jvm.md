@@ -63,7 +63,9 @@ Each tool has a model source in `daodan/core/premap/` that asks the tool itself 
 `premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven
 build declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
 `gradle/gradle-daemon-jvm.properties`, and the packages a pom, a Gradle script or `gradle/libs.versions.toml` names.
-A value it cannot resolve is a `toolchain_undeclared` gap.
+The properties grammar identifies each wrapper and daemon setting, including its line. Wrapper configuration
+belongs to the unit that the corresponding model supplies. The fast scan can report the tool version on its own.
+A toolchain value it cannot resolve is a `toolchain_undeclared` gap.
 
 ## Restore and proxy
 

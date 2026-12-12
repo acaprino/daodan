@@ -91,6 +91,8 @@ def _location(node, tag: str) -> tuple[str | None, int | None]:
 
 
 def read(context, commands, results):
+    from daodan.core.premap import jvm_files
+
     units, workspaces, packages, gaps, seen_pkgs, central, starts = [], [], [], [], set(), {}, []
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
@@ -165,6 +167,7 @@ def read(context, commands, results):
                 break
             units.append({"name": key, "kind": "maven-module", "root": folder,
                           "manifest": manifest,
+                          **jvm_files.wrapper(context, NAME, folder, gaps),
                           "source_roots": sorted({s for s in sources if s and s in context.inventory.directories}),
                           "depends_on": sorted(all_deps & set(found) - {key}),
                           **({"registries": sorted(registries)} if registries else {}),

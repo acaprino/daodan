@@ -347,26 +347,6 @@ def _pom(inv, rel, text):
     return [unit]
 
 
-def _gradle_settings(inv, rel, text):
-    name = re.search(r"""rootProject\.name\s*=\s*['"]([^'"]+)['"]""", text)
-    unit = _unit(rel, "gradle-build", name.group(1) if name else None)
-    members = []
-    for block in re.findall(r"\binclude\b\s*\(?([^)\n]+)\)?", text):
-        for project in re.findall(r"""['"]:?([^'"]+)['"]""", block):
-            members.append(project.replace(":", "/"))
-    for build in re.findall(r"""includeBuild\s*\(?\s*['"]([^'"]+)['"]""", text):
-        members.append(build)
-    unit["members"] = members
-    return [unit]
-
-
-def _gradle_build(inv, rel, text):
-    unit = _unit(rel, "gradle-project", None)
-    for project in re.findall(r"""project\s*\(\s*(?:path\s*[:=]\s*)?['"]:?([^'"]+)['"]""", text):
-        unit["path_dependencies"].append({"name": project, "path": project.replace(":", "/")})
-    return [unit]
-
-
 def _slnx(inv, rel, text):
     projects = [_posix(node.get("Path", "")) for node in ET.fromstring(text).iter("Project")]
     return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem,
@@ -843,8 +823,6 @@ READERS: dict[str, tuple[str, object]] = {
     "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "pom.xml": ("maven", _pom),
-    "settings.gradle": ("gradle", _gradle_settings), "settings.gradle.kts": ("gradle", _gradle_settings),
-    "build.gradle": ("gradle", _gradle_build), "build.gradle.kts": ("gradle", _gradle_build),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
     "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
@@ -864,7 +842,8 @@ MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "go.work": "go", "go.mod": "go",
                    "Cargo.toml": "cargo",
                    ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
-                   "build.sbt": "sbt"}
+                   "build.sbt": "sbt",
+                   "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

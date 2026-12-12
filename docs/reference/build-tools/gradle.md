@@ -29,6 +29,17 @@ The init script reports only the Java and Kotlin targets the build sets, never a
 Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when it applies
 `org.springframework.boot` (`bootRun`) or `application` (`run`); the first wins, and the entry has no port.
 
+## Fast scan
+
+The fast scan reads literal package arguments and catalog uses in `plugins` and `dependencies` from the Kotlin
+and Groovy syntax trees. Dependency calls cover JVM configurations, their source sets and explicit `add` calls.
+The TOML catalog supplies versions and declaration lines. A missing grammar or syntax
+error leaves a `manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
+
+The background run asks Gradle for project paths, the root display name, the included builds and the project
+dependencies. This keeps relocated projects and projects without a build file in the correct workspace.
+The wrapper can state a tool version before Gradle supplies the root unit that owns its configuration.
+
 ## Commands Daodan runs
 
 Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):
@@ -71,7 +82,7 @@ gradle <path>:run
 
 ## Code
 
-- `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `jvm_files.py`; `daodan/core/build_units.py`
+- `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `gradle_syntax.py`, `jvm_files.py`
 - `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`), `daodan/core/container_runner.py`
   (`TOOLS["gradle"]`)
 - `daodan/core/indexers/jvm.py` (`SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`), `java.py`, `kotlin.py`

@@ -212,12 +212,15 @@ def test_the_projects_the_settings_make_by_code_are_the_units(tmp_path):
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
-def test_the_model_names_the_projects_the_file_reader_found_and_drops_none(tmp_path):
-    """Beside the file readers, each project the reader found under a folder keeps one entry, named by Gradle."""
-    record = gradle_build(tmp_path, "computed-include",
-                          sources=(*[s for s in premap.SOURCES if not hasattr(s, "commands")], gradle))
-    by_root = {u["root"]: u["name"] for u in record["units"] if u["kind"] == "gradle-project"}
-    assert by_root["modules/a"] == ":modules:a" and by_root["services/api-v2"] == ":api"
+def test_only_gradle_puts_computed_project_paths_and_the_build_name_on_the_map(tmp_path):
+    readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    assert not projects(gradle_build(tmp_path / "fast", "computed-include", sources=readers))
+    record = gradle_build(tmp_path / "whole", "computed-include", sources=(*readers, gradle))
+    units = projects(record)
+    assert units[":"]["display_name"] == "shop"
+    assert units[":api"]["root"] == "services/api-v2"
+    assert units[":api"]["depends_on"] == [":modules:a"]
+    assert all(unit["sources"] == [premap.label(gradle)] for unit in units.values())
 
 
 def test_the_java_version_a_gradle_build_sets_and_where(tmp_path):
@@ -351,3 +354,44 @@ def test_the_rust_edition_a_manifest_writes_is_a_toolchain_and_an_inherited_one_
     record = build(tmp_path, "sys-rust-workspace", (cargo,))
     assert toolchains(record, "rust-edition") == [("rust-edition", "2021", "Cargo.toml"),
                                                   ("rust-edition", "2021", "crates/experimental/Cargo.toml")]
+
+
+def test_gradle_syntax_keeps_only_declared_literals_and_catalog_uses(tmp_path):
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "shop"\n',
+        "gradle/libs.versions.toml": '# acme:core\n[libraries]\ncore = "acme:core:7"\n',
+        "build.gradle.kts": (
+            'val sample = """id("demo.fake") version "0"\nimplementation("fake:dep:1")"""\n'
+            'plugins {\n  id(\n    "demo.real"\n  ) version "2"\n}\n'
+            'dependencies {\n  // implementation(libs.core)\n  implementation(\n    libs.core\n  )\n'
+            '  implementation(platform(\n    "acme:bom:1"\n  ))\n'
+            '  implementation("real:lib:9") { because("reason:why") }\n'
+            '  println("fake:pkg:1")\n}\n'),
+        "other/build.gradle": (
+            "/* plugins { id 'demo.fake' version '7' } */\n"
+            "plugins { id 'demo.groovy' version '3' }\n"
+            "dependencies {\n  implementation 'org.example:artifact:4'\n"
+            "  implementation('real:other:8') { because('reason:why') }\n}\n"),
+        "gradle/gradle-daemon-jvm.properties": "# toolchainVersion=7\ntoolchainVersion=17\ntoolchainVersion=21\n",
+    }
+    record = build(tmp_path, "scripts", (jvm_files,), files=files)
+    assert not record["units"]
+    assert not [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    packages = {p["name"]: p for p in record["packages"]}
+    assert {name: p["version"] for name, p in packages.items()} == {
+        "demo.real": "2", "demo.groovy": "3", "acme:bom": "1", "acme:core": "7", "org.example:artifact": "4",
+        "real:lib": "9", "real:other": "8"}
+    assert packages["acme:core"]["declared_in"] == "gradle/libs.versions.toml#L3"
+    assert packages["acme:core"]["used_in"] == ["build.gradle.kts#L11"]
+    assert packages["acme:bom"]["declared_in"] == "build.gradle.kts#L14"
+    assert [(t["version"], t["line"]) for t in record["toolchains"]] == [("21", 3)]
+
+
+def test_a_broken_build_script_leaves_a_local_gap_and_does_not_hide_the_other_build(tmp_path):
+    record = build(tmp_path, "bad", (jvm_files,), files={
+        "build.gradle.kts": 'dependencies { implementation("unfinished:one:2"\n',
+        "nested/build.gradle": "dependencies { implementation 'known:dep:3' }\n",
+    })
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "build.gradle.kts" and "kotlin" in gap["detail"] and gap["cause"] and gap["remedy"]
+    assert [p["name"] for p in record["packages"]] == ["known:dep"]

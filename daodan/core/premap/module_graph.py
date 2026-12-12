@@ -1,10 +1,8 @@
 """Source: the build modules of the module graph (`module_derive.build_graph`, in memory), its units as the pre-map names them.
 
 Units, the workspaces that contain them and the declared edges between units (`depends_on`). A module of
-several kinds in one folder (settings and build script, `package.json` beside a workspace file) is one unit per
-kind the pre-map knows; a
-workspace member without its own manifest is a member, not a unit; an included Gradle build is a unit, not a
-member. A unit is named as its build tool names it (`_names`), and has no name where no file gives one.
+several kinds in one folder (`package.json` beside a workspace file) is one unit per kind the pre-map knows.
+A workspace member without its own manifest is a member. A unit has no name where no file gives one.
 Another entry refers to a unit by `references`: its name, or its root when the name cannot tell it apart. The
 graph's gaps are kept. The SDK a pub package's dependency comes from (`sdk: flutter`) is a toolchain of its pubspec;
 the SDK itself (`flutter: {sdk: flutter}`) is no package (`build_units`). This is the one conversion of the graph: the benchmark's adapter calls `facts`, which
@@ -27,7 +25,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.17.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.18.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
@@ -61,7 +59,7 @@ def declared_image(reference: str) -> str:
 
 KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo-crate": "cargo-crate",
         "go-module": "go-module", "maven-module": "maven-module", "maven-aggregator": "maven-module",
-        "gradle-project": "gradle-project", "gradle-build": "gradle-project", "dotnet-project": "dotnet-project",
+        "dotnet-project": "dotnet-project",
         "cmake-project": "cmake-target", "composer-package": "composer-package", "ruby-gem": "gem",
         "ruby-bundle": "bundler-project", "dart-package": "pub-package", "swift-package": "swift-package",
         "mix-project": "mix-project", "mix-umbrella": "mix-project", "deno-package": "deno-project",
@@ -76,7 +74,6 @@ WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspac
 JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",), "maven-module": ("pom.xml",),
-            "gradle-project": ("build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"),
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",), "cmake-target": ("CMakeLists.txt",),
             "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
@@ -95,28 +92,12 @@ def _root(module: dict) -> str:
     return module["members"][0]["path"]
 
 
-def _included(module: dict) -> bool:
-    return "gradle-build" in module["kind"].split("+")
-
-
-def _names(build: list[dict], holder: dict) -> dict:
-    """A unit's name as its build tool writes it: Maven `groupId:artifactId`, the alias the pom gives; Gradle the
-    project path, `:` for the root of a build, the build path for an included build and `buildSrc`; None when
-    no file names the unit."""
+def _names(build: list[dict]) -> dict:
     names = {}
     for module in build:
         name = module["name"] if module.get("named", True) else None
         if "maven" in module["ecosystems"]:
             name = next((alias for alias in module["aliases"] if ":" in alias), name)
-        elif "gradle" in module["ecosystems"]:
-            parent = holder.get(module["id"])
-            if parent is None:
-                name = ":buildSrc" if PurePosixPath(_root(module)).name == "buildSrc" else ":"
-            elif _included(module):
-                name = ":" + module["name"]
-            else:
-                inside = _root(module) if _root(parent) == "." else _root(module)[len(_root(parent)) + 1:]
-                name = ":" + inside.replace("/", ":")
         names[module["id"]] = name
     return names
 
@@ -138,12 +119,12 @@ def _read(graph: dict):
     build = [m for m in graph["modules"] if m["provenance"] == "build"]
     by_id = {m["id"]: m for m in build}
     edges = [e for e in graph.get("edges") or [] if e["source"] in by_id and e["target"] in by_id]
-    names = _names(build, {e["target"]: by_id[e["source"]] for e in edges if e["kind"] == "contains"})
+    names = _names(build)
     kinds_of = {m["id"]: _unit_kinds(m) for m in build}
     same_name = Counter((names[i], kind) for i, kinds in kinds_of.items() for kind in kinds)
     same_root = Counter((_root(by_id[i]), kind) for i, kinds in kinds_of.items() for kind in kinds)
     # How another entry refers to a unit: its name, or its root when the name is None or a unit of the same kind
-    # has it too (three separate Gradle builds are all ":") and the root tells them apart.
+    # has it too and the root tells them apart.
     ref = {i: _root(by_id[i]) if n is None or any(same_name[n, k] > 1 and same_root[_root(by_id[i]), k] == 1
                                                    for k in kinds_of[i]) else n for i, n in names.items()}
     return build, by_id, edges, names, kinds_of, ref
@@ -169,7 +150,7 @@ def facts(graph: dict) -> dict:
                              for name in module.get("external") or []]
     workspaces: dict[str, dict] = {}
     for edge in edges:
-        if edge["kind"] != "contains" or _included(by_id[edge["target"]]):  # an included build is not a member
+        if edge["kind"] != "contains":
             continue
         parent = by_id[edge["source"]]
         kinds = parent["kind"].split("+")

@@ -7,6 +7,8 @@ import sys
 
 import pytest
 
+from jvm_answers import gradle_answer
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
@@ -562,7 +564,8 @@ def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    stack = technologies.ensure(manifest, facts=premap.write(manifest))
+    runner = gradle_answer("inventory", {":": None, ":domain": "domain/build.gradle.kts", ":api": "api/build.gradle.kts"})
+    stack = technologies.ensure(manifest, facts=premap.write(manifest, sources=(jvm_files, gradle), runner=runner))
     assert "jackson" in {item["id"] for item in stack["technologies"]}
     uses = sorted((lib["path"], lib["line"], lib.get("id")) for unit in stack["modules"] for lib in unit["libraries"]
                   if lib["name"] == "com.fasterxml.jackson.core:jackson-databind")
