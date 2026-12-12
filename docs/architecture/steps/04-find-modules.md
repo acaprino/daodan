@@ -144,6 +144,8 @@ The graph skips local name matching for remote PEP 508 references in `pyproject.
 Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
 Bundler and Mix git sources and Zig URLs.
 The Python reader takes literal `install_requires` and `extras_require` from the syntax tree of `setup.py`.
+For strings and items in lists or tuples, pip's line reader handles multiline declarations, continuations
+and comments. Each requirement is validated separately, preserving URL fragments such as `#subdirectory=pkg`.
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
 and an external package. Frozen uv projects take their local edges from uv.
 Cargo's model links only path dependencies.

@@ -27,6 +27,11 @@ func TestBaseDefaultsSurviveAMissingArgument(t *testing.T) {
 		missing    []string
 	}{
 		{"${REGISTRY:-docker.io}/library/node:${V}", "docker.io/library/node:", []string{"V"}},
+		{"${PREFIX:-}node:${V}", "node:", []string{"V"}},
+		{"${PREFIX-}node:$TAG", "node:", []string{"TAG"}},
+		{"${V:-}node:$V", "node:", []string{"V"}},
+		{"${HOST:-${PREFIX:-}}node:$V", "node:", []string{"V"}},
+		{"${HOST:-${PREFIX}}node:$V", "", []string{"PREFIX", "V"}},
 		{"${REGISTRY-registry.example}/api:$TAG", "registry.example/api:", []string{"TAG"}},
 		{"${HOST:-${ALT:-registry.example}}/api:$TAG", "registry.example/api:", []string{"TAG"}},
 		{"${V:-registry.example}/api:$V", "registry.example/api:", []string{"V"}},

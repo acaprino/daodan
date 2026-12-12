@@ -461,7 +461,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7",
-             "compose-dotenv-v1"]
+             "compose-dotenv-v2"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -487,7 +487,7 @@ def _inputs(digest, root, sources) -> str:
     if compose in sources:
         value.append("compose-command-files-v5")
     if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v5")
+        value.append("buildkit-stages-and-variables-v6")
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:

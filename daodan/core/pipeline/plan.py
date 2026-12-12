@@ -315,7 +315,7 @@ def _env_context(manifest, project: str | None, record: dict | None = None) -> d
     locally saved user variable keys (never exposing user values in the plan)."""
     import json
     from pathlib import Path
-    from daodan.core import commands, container, premap
+    from daodan.core import commands, container, dynamic, premap
     if record is None:
         try:
             path = premap.path(manifest)
@@ -329,7 +329,9 @@ def _env_context(manifest, project: str | None, record: dict | None = None) -> d
         except (container.Gap, OSError):
             tracked = {}
     user_vals = commands.env_values(project) if project else {}
-    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals, "gaps": []}
+    examples = commands._read_store(dynamic.example_store(project)) if project else {}
+    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals,
+            "examples": examples, "gaps": []}
 
 
 def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None = None) -> dict:
@@ -357,7 +359,7 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
             c = dynamic._slot_choice(choices, kind, root, runner)
             uvals = env_ctx["user_values"].get(commands.env_slot_key(kind, root, runner)) or {}
             bundle = dynamic.variables_of(env_ctx["record"], env_ctx["project"], kind, root, runner, choice=c,
-                                          user_values=uvals, tracked=env_ctx["tracked"],
+                                          user_values=uvals, tracked=env_ctx["tracked"], cached_examples=env_ctx["examples"],
                                           declared_in=active_alt.get("declared_in") if active_alt else None)
             for gap in bundle.get("gaps", ()):
                 if gap not in env_ctx["gaps"]:
