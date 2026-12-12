@@ -300,14 +300,17 @@ def json_strings(node, said) -> list[str]:
 
 def json_lines(text: str) -> dict[tuple, int]:
     """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line)."""
-    root, said, _ = _tree("json", text)
+    root, said, picked = _tree("json", text)
     lines: dict[tuple, int] = {}
-
-    def walk(held, head: tuple) -> None:  # depth-first, pre-order, over the objects of the text
+    paths = {part.start_byte: () for part in root.named_children if part.type == "object"}
+    for held in picked(root, ("object",)):
+        if held.start_byte not in paths:
+            continue
+        head = paths[held.start_byte]
         for key, value, line in _pairs(held, said):
             lines[(*head, key)] = line
-            walk(value, (*head, key))
-    walk(next((part for part in root.named_children if part.type == "object"), None), ())
+            if value.type == "object":
+                paths[value.start_byte] = (*head, key)
     return lines
 
 

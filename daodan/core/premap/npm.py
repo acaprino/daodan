@@ -16,6 +16,10 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core import preparation
+from daodan.core.premap import npm_lock, npm_start
+from daodan.core.premap.origins import origin
+
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
@@ -24,6 +28,17 @@ QUERY = ["npm", "query", ":root, .workspace"]
 # The packages a `file:` dependency links to a folder of the project: outside any workspace npm lists them
 # only here, and an edge to one is an edge between units.
 LINKS = ["npm", "query", ":link", "--package-lock-only"]
+# npm query returns Git shorthands as written. Use the same npm-package-arg npm installs with the pinned Node.
+HOSTS = ["node", "-e",
+         f"const npa = require('{preparation.T}/node/lib/node_modules/npm/node_modules/npm-package-arg');"
+         "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
+         "const hosts = new Set();"
+         f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
+         "for (const [name, spec] of Object.entries(pkg[group] || {})) {"
+         "  if (typeof spec !== 'string') continue;"
+         "  let arg; try { arg = npa.resolve(name, spec); } catch { continue; }"
+         "  if (arg.hosted) hosts.add('https://' + arg.hosted.domain);"
+         "} process.stdout.write(JSON.stringify([...hosts]));"]
 
 
 def _parent(rel: str) -> str:
@@ -41,9 +56,11 @@ def commands(context):
     if not folders:
         return None
     env = {"npm_config_update_notifier": "false"}
+    manifests = npm_start._manifests(context)
     return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"}] + [
         {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
-        for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS)]
+        for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS, HOSTS)
+        if argv != HOSTS or npm_lock.needs_host_parser(manifests.get(folder, {}))]
 
 
 def _strings(value) -> list[str]:
@@ -79,7 +96,7 @@ def _local(nodes: list) -> list[dict]:
 
 
 def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> dict | None:
-    from daodan.core.premap import command_nodes, npm_start
+    from daodan.core.premap import command_nodes
 
     scripts, reported = manifest.get("scripts"), node.get("scripts")
     if not isinstance(scripts, dict) or not isinstance(reported, dict) or not reported:
@@ -94,32 +111,39 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
 
 
 def read(context, commands, results):
-    from daodan.core.premap import npm_start
-
     manifests = npm_start._manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict] = {}
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
+    declarations, gaps = [], []
     for command, result in zip(commands[1:], results[1:]):
+        if command["argv"] == HOSTS:
+            hosts = _nodes(result)
+            if hosts is None:
+                gaps.append({"kind": "model_partial", "path": _join(command["cwd"], "package.json"),
+                             "detail": "npm-package-arg could not resolve hosted Git names. "
+                                       "Check the dependencies and retry with the bundled Node in the container."})
+            elif hosts:
+                declarations.append({"root": command["cwd"], "registries": sorted(
+                    {address for host in hosts if isinstance(host, str) and (address := origin(host))})})
+            continue
         locked = "--package-lock-only" in command["argv"]
         mode = "links" if command["argv"] == LINKS else "lock" if locked else "tree"
         answers.setdefault(command["cwd"], {})[mode] = result
-    gaps, units, workspaces, command_files, covered = [], [], [], [], set()
+    units, workspaces, command_files, covered = [], [], [], set()
     for folder in sorted(answers, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
         nodes, mode = None, None
         for mode in ("lock", "tree"):
             result = answers[folder].get(mode)
-            if result and result["returncode"] == 0:
-                try:
-                    nodes = json.loads(result["stdout"])
-                    break
-                except ValueError:
-                    pass
-        if not isinstance(nodes, list):
+            nodes = _nodes(result)
+            if nodes and _local(nodes):
+                break
+        if not nodes or not _local(nodes):
             stderr = "; ".join((answers[folder][m]["stderr"] or "").strip()[-200:] for m in ("lock", "tree"))
-            gaps.append({"kind": "model_failed", "path": folder, "detail": f"npm query: {stderr}"})
+            gaps.append({"kind": "model_failed", "path": folder,
+                         "detail": f"npm query returned no local package. Check package.json and retry. {stderr}"})
             continue
         base = result.get("root")
 
@@ -158,16 +182,22 @@ def read(context, commands, results):
                     command_files.append(listing)
         if locked and linked is None:
             gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": "npm query :link did not answer: no edge between units stated"})
+                         "detail": "npm query :link did not answer. Check the lockfile and retry to get local links."})
+        if not locked and any(spec.startswith(("file:", "link:")) for _, _, spec in
+                              npm_lock.dependencies(manifests.get(folder, {}))):
+            gaps.append({"kind": "model_partial", "path": folder,
+                         "detail": "npm query could not resolve local links. Supply the package lockfile and retry."})
         root_node = next((n for n in local if not n.get("location")), None)
         if root_node is None or not root_node.get("workspaces"):
             continue
         top = place(root_node)
         if not locked:
             gaps.append({"kind": "model_partial", "path": top,
-                         "detail": "npm query answered without the lockfile: no workspace member before an install"})
+                         "detail": "npm query answered without the lockfile. Supply it to resolve workspace members."})
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location"))})
-    return {"version": version, "facts": {"units": units, "workspace": workspaces, "command_files": command_files},
-            "gaps": gaps}
+    facts = {"units": units, "workspace": workspaces, "command_files": command_files}
+    if declarations:
+        facts["node_declarations"] = declarations
+    return {"version": version, "facts": facts, "gaps": gaps}

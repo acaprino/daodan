@@ -97,8 +97,9 @@ try {
   let result;
   try {
     result = fromGraph();
-  } catch {
+  } catch (error) {
     result = fromShow();
+    result.gaps.push(`Nx show lists projects without graph edges. Check nx graph in the container. ${detail(error)}`);
   }
   process.stdout.write(`${JSON.stringify(result)}\n`);
 } catch (error) {

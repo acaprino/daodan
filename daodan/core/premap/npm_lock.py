@@ -1,80 +1,128 @@
-"""Source: what `package.json` and the lockfiles declare about installing, read from the files, never run.
+"""Declared Node dependencies, install scripts and registry URLs, without inferring packages of the workspace.
 
-Daodan installs a unit's packages with `npm ci --ignore-scripts`: the install scripts a `package.json` declares
-(`preinstall`, `install`, `postinstall`, `prepare`) and those of the dependencies the lockfile marks
-`hasInstallScript` are a `not_executed` gap. A unit's registries are the origins its install reaches: of the URLs
-its lockfile records (`package-lock.json`'s `resolved`, every URL of `pnpm-lock.yaml` and `yarn.lock`), of the
-registries `.yarnrc.yml` names, and of the URLs its `package.json` dependencies name, npm's shorthands for a
-hosted git repository (`github:`, `owner/repo`, `gitlab:`, `bitbucket:`, `gist:`) included.
+npm query owns package units, resolved links and membership. JSON gives the declarations independently, including
+the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
+in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
 """
 from __future__ import annotations
 
 import json
 from pathlib import PurePosixPath
-import re
 
-from daodan.core.premap.origins import found, origin
+from daodan.core.build_units import _described, _table, _yaml, jsonc
+from daodan.core.module_inventory import _join
+from daodan.core.premap import command_nodes
+from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v1", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v2", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
-HOSTED = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
-          "gist": "https://gist.github.com"}  # npm's shorthands for a hosted git repository (hosted-git-info)
-SHORTHAND = re.compile(r"^(?:(github|gitlab|bitbucket|gist):)?[\w.-]+/[\w.-]+(?:#.*)?$")
-LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")  # a folder, an alias: no host
-REGISTRY_SERVER = re.compile(r"npmRegistryServer:\s*[\"']?([^\s\"']+)")  # Yarn's, in .yarnrc.yml
+LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
 
 
-def _json(context, rel: str) -> dict:
+def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
+    if path not in inventory.headers:
+        return {}
+    text = inventory.text(path)
     try:
-        value = json.loads(context.inventory.text(rel)) if rel in context.inventory.headers else {}
+        data = parse(text)
+        if not isinstance(data, dict):
+            raise ValueError("not an object")
+        return data
     except ValueError:
-        return {}  # an unreadable manifest is the module graph's gap
-    return value if isinstance(value, dict) else {}
+        # Parser errors can include the source line and its credentials.
+        gaps.append({"kind": "manifest_unreadable", "path": path,
+                     "detail": f"Cannot read {path} as a mapping. Check the file syntax and refresh the snapshot."})
+        return {}
 
 
-def _spec(value) -> str | None:
-    """The origin a dependency's spec names: a URL's, or the host of npm's shorthand for a hosted git repository."""
-    if not isinstance(value, str) or value.startswith(LOCAL):
-        return None
-    shorthand = SHORTHAND.match(value)
-    return HOSTED[shorthand.group(1) or "github"] if shorthand else origin(value) if "://" in value else None
+def dependencies(manifest: dict):
+    for field in DECLARED:
+        for name, spec in _table(manifest.get(field)).items():
+            if name and isinstance(spec, str):
+                yield field, name, spec.strip()
+
+
+def needs_host_parser(manifest: dict) -> bool:
+    """Ask npm about unresolved slash-containing specifications. Only its parser identifies a Git shorthand."""
+    return any("/" in spec and not spec.startswith(LOCAL) and not origin(spec)
+               for _, _, spec in dependencies(manifest))
+
+
+def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
+    urls = [_table(entry).get("resolved") for entry in packages.values()]
+    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _yaml)
+    for entry in _table(pnpm.get("packages")).values():
+        resolution = _table(_table(entry).get("resolution"))
+        urls.extend((resolution.get("tarball"), resolution.get("repo")))
+    yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
+    urls.extend(_table(scope).get("npmRegistryServer") for scope in [yarn, *_table(yarn.get("npmScopes")).values()])
+    bun = _document(inventory, _join(root, "bun.lock"), gaps, jsonc)
+    # Bun's package tuple holds the package identifier then the resolved URL.
+    urls.extend(entry[1] for entry in _table(bun.get("packages")).values() if isinstance(entry, list) and len(entry) > 1)
+    return {address for url in urls if isinstance(url, str) and (address := origin(url))}
 
 
 def run(context):
-    manifests = [rel for rel in context.inventory.files if PurePosixPath(rel).name == "package.json"]
+    inventory = context.inventory
+    manifests = [rel for rel in inventory.files if PurePosixPath(rel).name == "package.json"]
     if not manifests:
         return None
-    units, gaps = [], []
+    declarations, signs, gaps = [], [], []
     for rel in manifests:
-        root = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-        manifest = _json(context, rel)
-        scripts = manifest.get("scripts")
-        own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if isinstance(scripts, dict) and k in scripts]
-        lock_rel = "package-lock.json" if root == "." else f"{root}/package-lock.json"
-        packages = _json(context, lock_rel).get("packages")
-        packages = packages if isinstance(packages, dict) else {}
+        root = str(PurePosixPath(rel).parent)
+        manifest = _document(inventory, rel, gaps)
+        scripts = _table(manifest.get("scripts"))
+        own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
+        lock = _document(inventory, _join(root, "package-lock.json"), gaps)
+        packages = _table(lock.get("packages"))
         theirs = sorted(key.rsplit("node_modules/", 1)[-1] for key, entry in packages.items()
-                        if key and isinstance(entry, dict) and entry.get("hasInstallScript"))
+                        if key and _table(entry).get("hasInstallScript"))
         if own or theirs:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
-                         "detail": f"install scripts are not run ({named}): what they generate is unknown"})
-        beside = (lambda name: name if root == "." else f"{root}/{name}")  # noqa: E731
-        origins = {origin(entry["resolved"]) for entry in packages.values() if isinstance(entry, dict)
-                   and isinstance(entry.get("resolved"), str)}
-        origins |= {_spec(spec) for field in DECLARED if isinstance(manifest.get(field), dict)
-                    for spec in manifest[field].values()}
-        pnpm = beside("pnpm-lock.yaml")
-        origins |= found(context.inventory.text(pnpm) if pnpm in context.inventory.headers else "")
-        bun_lock = beside("bun.lock")
-        origins |= found(context.inventory.text(bun_lock) if bun_lock in context.inventory.headers else "")
-        yarn_lock = beside("yarn.lock")
-        origins |= found(context.inventory.text(yarn_lock) if yarn_lock in context.inventory.headers else "")
-        yarnrc = beside(".yarnrc.yml")
-        origins |= {origin(url) for url in REGISTRY_SERVER.findall(
-            context.inventory.text(yarnrc) if yarnrc in context.inventory.headers else "")}
-        origins.discard(None)
+                         "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
+        origins = _registries(inventory, root, packages, gaps)
+        declaration = {}
+        _described(declaration, manifest)
+        try:
+            lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
+        except (ValueError, LookupError):
+            lines = {}
+            gaps.append({"kind": "manifest_unreadable", "path": rel,
+                         "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
+        seen = set()
+        for field, name, spec in dependencies(manifest):
+            if spec.startswith(("file:", "link:")):
+                declaration.setdefault("path_dependencies", []).append(
+                    {"name": name, "path": _join(root, spec.partition(":")[2])})
+            if address := origin(spec):
+                origins.add(address)
+            if name in seen:
+                continue
+            seen.add(name)
+            line = lines.get((field, name))
+            sign = {"ecosystem": "npm", "name": name, "declared_in": f"{rel}#L{line}" if line else rel}
+            if spec and ":" not in spec and "/" not in spec:
+                sign["version"] = spec
+            signs.append(sign)
         if origins:
-            units.append({"root": root, "kind": "npm-package", "registries": sorted(origins)})
-    return {"facts": {"units": units}, "gaps": gaps}
+            declaration["registries"] = sorted(origins)
+        if declaration:
+            declarations.append({"root": root, **declaration})
+    return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations)) if items},
+            "gaps": gaps}
+
+
+def attach(record: dict) -> None:
+    """Enrich only the package units a model supplied. A declaration on its own cannot establish a unit."""
+    by_root = {row["root"]: row for row in record.get("node_declarations", ())}
+    for unit in record.get("units", ()):
+        if unit["kind"] != "npm-package" or unit["root"] not in by_root:
+            continue
+        row = by_root[unit["root"]]
+        for field in ("description", "path_dependencies"):
+            if field in row:
+                unit.setdefault(field, row[field])
+        if "registries" in row:
+            unit["registries"] = sorted({*unit.get("registries", ()), *row["registries"]})

@@ -35,6 +35,10 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 def replay(name):
     """The runner of the outputs `benchmarks/project-model/modal_premap.py --store` saved from a Linux container."""
     stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
+    for run in stored["runs"]:
+        argv = run["command"]["argv"]
+        if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
+            argv[2] = renovate.YARN_LOCKS
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
@@ -73,7 +77,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert premap.path(manifest).parent == manifest.parent
     assert on_disk == record and record["schema"] == premap.SCHEMA
     assert {(u["root"], u["kind"], u["name"]) for u in record["units"]} == {
-        (".", "python-project", "acme"), ("web", "npm-package", "@acme/web")}
+        (".", "python-project", "acme")}
+    assert any(g["path"] == "web/package.json" for g in gaps(record, "model_unit_missing"))
     assert all(item["sources"] and all("@" in s for s in item["sources"]) for item in record["units"])
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
@@ -381,17 +386,16 @@ def test_setup_py_read_and_not_run_is_a_gap(tmp_path):
 
 def test_install_scripts_not_run_are_a_gap_and_the_lock_names_the_registry(tmp_path):
     _, _, record = build(tmp_path, "npm_scripts")
-    [site] = record["units"]
-    assert site["run"]["executes_project_code"] is False and site["registries"] == ["https://registry.npmjs.org"]
+    assert not record["units"]
+    [site] = record["node_declarations"]
+    assert site["registries"] == ["https://registry.npmjs.org"]
     [gap] = gaps(record, "not_executed")
     assert gap["path"] == "package.json" and "scripts.postinstall, esbuild" in gap["detail"]
     assert gap["source"].startswith("npm-files@")
 
 
 def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfiles_and_the_manifest(tmp_path):
-    """Where a Node package's dependencies come from, as npm, pnpm and Yarn record it in their lockfiles, Yarn's
-    registries in `.yarnrc.yml`, and the manifest's own URLs with npm's shorthands for GitHub, GitLab and
-    Bitbucket. A URL's credentials stay out."""
+    """Keep parsed registry fields and explicit dependency URLs. Yarn locks and Git shorthands await the tools."""
     def package(name, dependencies=None):
         return json.dumps({"name": name, "dependencies": dependencies or {}})
     lock = {"lockfileVersion": 3, "packages": {"": {"name": "a"}, "node_modules/tool": {
@@ -400,6 +404,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
     _, _, record = build(tmp_path, "npm_scripts", extra={
         "a/package.json": package("a"), "a/package-lock.json": json.dumps(lock),
         "b/package.json": package("b"), "b/pnpm-lock.yaml": (
+            "# https://comment.example\n"
             "packages:\n  tool@https://codeload.github.com/acme/tool/tar.gz/0123:\n"
             "    resolution: {tarball: https://codeload.github.com/acme/tool/tar.gz/0123}\n"
             "  lib@git+https://gitlab.com/acme/lib.git#4567:\n"
@@ -408,22 +413,26 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
             '# yarn lockfile v1\n\n"x@^1.0.0":\n  version "1.0.0"\n'
             '  resolved "https://npm.corp.example/x/-/x-1.0.0.tgz#abc"\n'),
         "d/package.json": package("d"), "d/.yarnrc.yml": (
+            '# npmRegistryServer: https://comment.example\n'
             'npmRegistryServer: "https://registry.corp.example"\nnpmScopes:\n  acme:\n'
             '    npmRegistryServer: "https://acme.example/npm"\n'),
         "d/yarn.lock": ('__metadata:\n  version: 8\n\n"y@https://github.com/acme/y.git#commit=89ab":\n'
                         '  resolution: "y@https://github.com/acme/y.git#commit=89ab"\n'),
+        "f/package.json": package("f"), "f/bun.lock": (
+            '{ // https://comment.example\n "packages": {"pkg": ["pkg@1", "https://abc:secret@bun.example/tool",'
+            ' {"description": "https://other.example/"}, "sha",],},}'),
         "e/package.json": package("e", {"a": "github:acme/a#v1", "b": "acme/b", "c": "gitlab:acme/c",
                                          "d": "bitbucket:acme/d", "e": "git+https://git.example.org/e.git",
                                          "f": "https://cdn.example.com/f.tgz", "g": "^1.0.0", "h": "file:../h",
                                          "i": "npm:other@1", "j": "workspace:*"})})
-    units = by_root(record, "npm-package")
-    assert {root: units[root].get("registries") for root in "abcde"} == {
+    declarations = {row["root"]: row["registries"] for row in record["node_declarations"]}
+    assert "c" not in declarations
+    assert {root: declarations[root] for root in "abdef"} == {
         "a": ["https://npm.example.org", "ssh://github.com"],
         "b": ["https://codeload.github.com", "https://gitlab.com"],
-        "c": ["https://npm.corp.example"],
-        "d": ["https://acme.example", "https://github.com", "https://registry.corp.example"],
-        "e": ["https://bitbucket.org", "https://cdn.example.com", "https://git.example.org", "https://github.com",
-              "https://gitlab.com"]}
+        "d": ["https://acme.example", "https://registry.corp.example"],
+        "e": ["https://cdn.example.com", "https://git.example.org"],
+        "f": ["https://bun.example"]}
 
 
 def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_path):
@@ -832,7 +841,7 @@ def test_the_folders_an_indexer_runs_in_come_from_the_units_and_the_workspaces(t
     assert premap.roots(rust_record, {"cargo-crate"}, {"cargo"}) == {"", "flags", "gen"}
     assert premap.roots(rust_record, {"go-module"}, {"go"}) == set()
     _, _, mixed = build(tmp_path / "mixed", "mixed", sources=(module_graph,))
-    assert premap.roots(mixed, {"npm-package"}, {"npm", "pnpm", "lerna"}) == {"web"}
+    assert not premap.roots(mixed, {"npm-package"}, {"npm", "pnpm", "lerna"})
     assert premap.roots(mixed, {"python-project"}, {"uv"}) == {""}
 
 
@@ -848,12 +857,13 @@ def test_npm_reader_gives_workspace_members_and_entry_files(tmp_path):
 
 
 def test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names(tmp_path):
-    """No workspace: `packages/app` depends on `file:../lib`. npm knows the link from the lockfile; a source that
-    asked only for the root and the workspaces would state no edge and hide the one `modules.py` reads."""
+    """The lockfile's npm query supplies the edge for a local file link outside a workspace."""
     _, _, record = build(tmp_path, "npm_local_link", runner=replay("npm_local_link"))
     units = by_root(record, "npm-package")
     assert set(units) == {"packages/app", "packages/lib"}
     assert units["packages/app"]["depends_on"] == ["@acme/lib"]
+    assert units["packages/app"]["path_dependencies"] == [{"name": "@acme/lib", "path": "packages/lib"}]
+    assert all(all(not source.startswith("modules.py@") for source in unit["sources"]) for unit in units.values())
     assert units["packages/lib"]["depends_on"] == []
     assert [w for w in record["workspace"] if w["tool"] == "npm"] == []
 
@@ -1158,15 +1168,15 @@ def test_an_absent_submodule_is_excluded_and_a_gap(tmp_path):
 
 def test_python_code_without_a_manifest_is_a_gap_not_a_unit(tmp_path):
     _, _, record = build(tmp_path, "loose_python")
-    assert {u["kind"] for u in record["units"]} == {"npm-package"}
-    [gap] = gaps(record, "code_outside_units")
+    assert not record["units"]
+    [gap] = [row for row in gaps(record, "code_outside_units") if row["language"] == "Python"]
     assert gap["path"] == "scripts" and gap["language"] == "Python" and gap["files"] == 2
 
 
-def test_the_module_graph_gaps_are_kept_with_their_source(tmp_path):
+def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     _, _, record = build(tmp_path, "mixed", extra={"broken/package.json": "{not json"})
     [gap] = gaps(record, "manifest_unreadable")
-    assert gap["path"] == "broken/package.json" and gap["source"].startswith("modules.py@")
+    assert gap["path"] == "broken/package.json" and gap["source"].startswith("npm-files@")
 
 
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):
@@ -1178,7 +1188,7 @@ def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_g
     assert ("lib", "cargo-crate") in {(u["root"], u["kind"]) for u in first["units"]}
     modules.sync_with_premap(manifest, first)
     again = premap.write(manifest, sources=(module_graph,))
-    assert {(u["root"], u["kind"]) for u in again["units"]} == {(".", "python-project"), ("web", "npm-package")}
+    assert {(u["root"], u["kind"]) for u in again["units"]} == {(".", "python-project")}
 
 
 def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path, monkeypatch):
@@ -1208,7 +1218,7 @@ def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path
 def test_two_build_units_in_one_folder_keep_their_ambiguous_ownership_as_a_gap(tmp_path):
     """Which of two units in one folder owns its files the build tells apart, not the folder: a fact of the build
     units that the pre-map keeps as the module graph states it."""
-    extra = {"package.json": '{"name": "site"}', "main.py": "VALUE = 1\n"}
+    extra = {"deno.json": '{"name": "site"}', "main.py": "VALUE = 1\n"}
     _, _, record = build(tmp_path, "mixed", sources=(module_graph,), extra=extra)
     [gap] = gaps(record, "ownership_ambiguous")
     assert gap["path"] == "." and gap["source"].startswith("modules.py@")

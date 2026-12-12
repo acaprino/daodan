@@ -25,10 +25,10 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.20.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.21.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
-    "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
+    "deno": "npm",
     "python": "pypi", "cargo": "crates", "go": "go",
     "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
     "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
@@ -67,10 +67,10 @@ KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
         "terraform-root": "terraform-module", "angular-project": "angular-project",
         "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
-ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate"}  # a unit only when a file names it
+ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate", "deno-workspace": "deno-project"}
 WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
              "melos-workspace": "melos", "stack-workspace": "stack", "dotnet-solution": "dotnet",
-             "uv-workspace": "uv", "angular-workspace": "angular"}
+             "uv-workspace": "uv", "angular-workspace": "angular", "deno-workspace": "deno"}
 JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",),
@@ -277,7 +277,7 @@ def package_facts(manifest: Path) -> list[dict]:
     parts = []
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
-        for source in (premap.module_graph, premap.requirements, premap.jvm_files, premap.project_files):
+        for source in (premap.module_graph, premap.npm_lock, premap.requirements, premap.jvm_files, premap.project_files):
             result = source.run(context)
             if result and (result.get("facts") or {}).get("packages"):
                 parts.append({"source": premap.label(source), "rank": source.RANK,
@@ -302,6 +302,8 @@ def missing_units(record: dict, inventory) -> list[dict]:
     for path in inventory.files:
         file = PurePosixPath(path)
         family = MODEL_MANIFESTS.get(file.name) or MODEL_MANIFESTS.get(file.suffix.lower())
+        if file.name == "project.json" and any((p / "nx.json").as_posix() in inventory.headers for p in file.parents):
+            family = "nx"
         if not family:
             continue
         tool = {"angular": "angular-workspace"}.get(family, family)

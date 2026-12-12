@@ -21,7 +21,7 @@ from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
-def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):
+def test_fast_scan_preserves_node_declarations_without_resolving_the_workspace(tmp_path):
     files = {
         "package.json": '{"name":"root","workspaces":["packages/**/client"]}',
         "packages/client/package.json": '{"name":"direct"}',
@@ -50,14 +50,16 @@ def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):
     RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
     graph = modules.load_graph(Path(FindModules.run(context)["graph"]))
     record = json.loads(technologies.path(manifest).read_text(encoding="utf-8"))
-    edges = [(e["kind"], e["source"], e["target"]) for e in graph["edges"]]
-    assert {(src, dst) for kind, src, dst in edges if kind == "declares"} == {
-        ("worker@a", "left"), ("worker@b", "right")}
-    assert {dst for kind, src, dst in edges if src == "root" and kind == "contains"} == {"direct", "nested"}
+    assert not [m for m in graph["modules"] if m["provenance"] == "build" and "npm" in m["ecosystems"]]
+    fast = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    assert not any(w["tool"] == "npm" for w in fast.get("workspace", ()))
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("npm@") for g in fast["gaps"])
+    assert {d["root"]: d["path_dependencies"] for d in fast["node_declarations"]} == {
+        "a": [{"name": "left", "path": "l"}], "b": [{"name": "right", "path": "r"}]}
+    assert any(p["name"] == "react" and p["declared_in"].startswith("web/package.json")
+               for p in module_graph.package_facts(manifest))
     libs = {unit["id"]: {lib["name"] for lib in unit["libraries"]} for unit in record["units"]}
-    assert libs["web"] == {"react"}
     assert libs["remote"] == {"sentry-sdk"}
-    assert not libs["worker@a"] and not libs["worker@b"]
 
 
 def _versions(tmp_path, files, source) -> dict:
@@ -98,8 +100,15 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(r
     snapshot.read_project(project, manifest)
     report = {"repositories": {"local": {"packageFiles": {"pep621": [
         {"packageFile": local_manifest, "deps": [{"depName": "sentry-sdk", "currentValue": "*"}]}]}}}}
-    facts = premap.write(manifest, sources=(module_graph, requirements, renovate),
-                         runner=lambda commands: [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
+    def replay(commands):
+        if commands[0]["tool"] == "renovate":
+            return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}]
+        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else
+                 json.dumps([] if cmd["argv"] == premap.npm.LINKS else [{"name": "web", "location": ""}])}
+                for cmd in commands]
+
+    facts = premap.write(manifest, sources=(module_graph, requirements, renovate, premap.npm_lock, premap.npm),
+                         runner=replay)
     assert not any(item["state"] == "failed" for item in facts["sources"])
     assert any(unit["name"] == "app" and "sentry_sdk" in unit["depends_on"] for unit in facts["units"])
     assert {p["declared_in"].split("#")[0] for p in facts["packages"] if p["ecosystem"] == "pypi"} == {
@@ -152,13 +161,11 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
                          '<PackageReference Include="Dapper" Version="$(DapperVersion)" />'
                          '<PackageReference Include="xunit" /></ItemGroup></Project>',
     }
-    got = _versions(tmp_path, files, module_graph)
+    got = {**_versions(tmp_path, files, module_graph), **_versions(tmp_path / "npm", files, premap.npm_lock)}
     got.update(_versions(tmp_path / "jvm", files, jvm_files))
     assert {key: version for key, version in got.items() if version} == {
         ("npm", "react", "web/package.json"): "^18.2.0",
         ("npm", "vitest", "web/package.json"): "1.6.0",
-        ("npm", "preact", "deno/deno.json"): "^10.19.0",
-        ("npm", "assert", "deno/deno.json"): "^1.0.0",
         ("pypi", "requests", "py/pyproject.toml"): ">=2.31,<3",
         ("pypi", "httpx", "py/pyproject.toml"): ">=0.27",
         ("pypi", "click", "py/pyproject.toml"): "^8.1",
@@ -179,6 +186,7 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
     }
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
+                   ("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
                    ("npm", "oak", "deno/deno.json"), ("pypi", "rich", "py/pyproject.toml"),
                    ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),

@@ -134,8 +134,8 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         f'node {YAML} --json --single --strict --merge --visit {VISITOR} < "$f" 2> /tmp/daodan-yaml.err'
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
 # Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
-# JSON `{lock: [descriptor]}`, the descriptors (an entry's key lists them, joined by ", ") whose range, after the
-# name's `@`, names a folder protocol. A descriptor is an identifier, no grammar: Yarn's structUtils is not in the image.
+# JSON per lock: the folder descriptors and the origins of Yarn Classic's resolved and Berry's resolution URLs.
+# Yarn's structUtils is not in the image. Compare the protocol in each parsed descriptor with the folder protocols.
 YARN_PARSERS = "3.1.0"
 YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
 YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require('fs');\n"
@@ -143,8 +143,20 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              f"if (version !== '{YARN_PARSERS}') {{ console.error(`@yarnpkg/parsers ${{version}}, not {YARN_PARSERS}`);"
              " process.exit(2); }\n"
              "const { parseSyml } = require(dir); const out = {};\n"
-             "for (const lock of locks) out[lock] = Object.keys(parseSyml(fs.readFileSync(lock, 'utf8')))"
-             ".flatMap(key => key.split(', ')).filter(d => /^(file|link|portal):/.test(d.slice(d.indexOf('@', 1) + 1)));\n"
+             "const range = d => d.slice(d.indexOf('@', 1) + 1);\n"
+             "for (const lock of locks) {\n"
+             "  const entries = parseSyml(fs.readFileSync(lock, 'utf8'));\n"
+             "  const descriptors = Object.keys(entries).flatMap(key => key.split(', '))"
+             ".filter(d => ['file:', 'link:', 'portal:'].some(p => range(d).startsWith(p)));\n"
+             "  const origins = new Set();\n"
+             "  for (const entry of Object.values(entries)) {\n"
+             "    const value = entry?.resolved || (entry?.resolution && range(entry.resolution));\n"
+             "    if (!value || !URL.canParse(value)) continue;\n"
+             "    const url = new URL(value);\n"
+             "    if (url.host) origins.add(url.protocol + '//' + url.host);\n"
+             "  }\n"
+             "  out[lock] = {descriptors, origins: [...origins]};\n"
+             "}\n"
              "process.stdout.write(JSON.stringify(out));")
 YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
               f'node {YARN_SCRIPT} "$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/@yarnpkg/parsers"'
@@ -241,18 +253,25 @@ def _yarn_locks(context) -> list[str]:
     return locks
 
 
-def _yarn_refused(result: dict) -> list[dict]:
+def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[dict]:
     """The `local_dependency_refused` gaps of the descriptors the Yarn command prints (`YARN_LOCKS`): the path of
     `name@protocol:path`, less Berry's `::` parameters, from the lock's folder or from the workspace its `locator`
     parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
     from urllib.parse import parse_qs
     from daodan.core import preparation
+    from daodan.core.premap.origins import origin
     if result["returncode"] != 0:
         return [{"kind": "model_failed", "path": ".",
-                 "detail": f"yarn.lock: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]
+                 "detail": "Yarn could not parse yarn.lock. Check its syntax and retry in the container."}]
     gaps = []
-    for lock, descriptors in json.loads(result["stdout"]).items():
+    for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
+        # Stored extraction reports can give just a list of folder descriptors.
+        descriptors = answer if isinstance(answer, list) else answer["descriptors"]
+        if declarations is not None and isinstance(answer, dict) and answer.get("origins"):
+            registries = sorted({url for item in answer["origins"] if (url := origin(item))})
+            if registries:
+                declarations.append({"root": folder, "registries": registries})
         for descriptor in descriptors:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]
@@ -331,12 +350,7 @@ def _shell(item) -> str | None:
 def _npm_script(words: list[str], scripts: dict) -> str | None:
     """The package script a command's `words` run: `npm test`, `npm run <name>`, `yarn|pnpm [run] <name>`, `bun run
     <name>`."""
-    tool, rest = words[0].rsplit("/", 1)[-1], [word for word in words[1:] if not word.startswith("-")]
-    if tool in ("npm", "yarn", "pnpm") and rest[:1] in (["test"], ["t"], ["tst"]):
-        return "test"
-    if tool in PACKAGE_MANAGERS and rest[:1] in (["run"], ["run-script"]) and len(rest) > 1:
-        return rest[1]
-    return rest[0] if tool in ("yarn", "pnpm") and rest and rest[0] in scripts else None
+    return npm_tests.dispatched(words, scripts)[0]
 
 
 def _inside(path: str, folder: str) -> bool:
@@ -920,7 +934,10 @@ def read(context, commands, results):
     declared, gaps = _workflows(workflows, compose.reader(context), tests) if workflows else ({}, [])
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
-    gaps += [*unread, *(_yarn_refused(yarn) if yarn else ())]
+    declarations = []
+    gaps += [*unread, *(_yarn_refused(yarn, declarations) if yarn else ())]
+    if declarations:
+        declared["node_declarations"] = declarations
     if result["returncode"] != 0:
         return {"facts": declared, "gaps": [*gaps, {
             "kind": "model_failed", "path": ".",

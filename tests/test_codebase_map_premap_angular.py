@@ -705,7 +705,7 @@ def test_the_script_gives_in_angular_20_the_events_and_the_rows_it_gives_in_22(t
 
 # ---------------------------------------------------------------- the workspace: how each project starts and builds
 WORKSPACE = json.loads((Path(__file__).parent / "fixtures/premap/projects.json").read_text(encoding="utf-8"))["angular_workspace"]
-WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v2"
+WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v3"
 # What `angular_workspace.mjs` prints for the case: `readWorkspace` gives each project of `angular.json` in the file's order with
 # its `root` as written and each target (written under `architect` or `targets`) with its `builder` and `options`; the script
 # keeps an integer `options.port`. Written from the script and the reader's documented model, not recorded:
@@ -736,6 +736,12 @@ def test_each_folder_with_a_workspace_file_is_one_command_of_daodans_script_and_
 
 def test_the_serve_and_build_targets_of_each_project_are_its_start_and_its_build_in_its_root(tmp_path):
     record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(ANSWER) + "\n", "stderr": "", "root": "/work"})
+    assert [(u["root"], u["kind"], u["name"], u["manifest"]) for u in record["units"]] == [
+        ("projects/kit", "angular-project", "kit", "angular.json"),
+        ("projects/shop", "angular-project", "shop", "angular.json")]
+    assert record["workspace"] == [{"root": ".", "tool": "angular", "manifest": "angular.json",
+                                    "members": ["projects/kit", "projects/shop"],
+                                    "sources": [WORKSPACE_SOURCE]}]
     assert [{k: v for k, v in s.items() if k != "sources"} for s in record["starts"]] == [
         {"root": "projects/shop", "mode": "dev", "runner": "npx", "argv": ["npx", "--no", "ng", "serve", "--project", "shop"],
          "declared_in": "angular.json#projects.shop.targets.serve", "port": 4300, "needs_build": False}]

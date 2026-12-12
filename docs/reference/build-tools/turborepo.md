@@ -67,9 +67,9 @@ A recorded test of runner `turbo` is the package's script: `npm run <script>`.
 
 ## Code
 
-- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v1`).
+- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v2`).
 - [`daodan/core/premap/command_nodes.py`](../../../daodan/core/premap/command_nodes.py): `_turbo`, `TURBOFILES`.
-- [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py): runner `turbo`, `ENDLESS["turbo"]`.
+- [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py) checks runner `turbo` and its watch mode.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["turbo"]`, whose `PATH`
   includes Corepack's folder.
 - [`daodan/core/preparation/node.py`](../../../daodan/core/preparation/node.py): `TURBO_ENV`.

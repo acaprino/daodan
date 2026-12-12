@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from daodan.core.module_inventory import _Inventory, _digest, _dirname, _inside, _join, _line_of, slug
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _inside, _join, _line_of, slug
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 
@@ -260,8 +260,9 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
                     continue
                 member_key = (member, family, None)
                 if member_key not in by_directory:
-                    if any(ch in pattern for ch in "*?["):
-                        continue  # a glob selects the units it finds; it declares none
+                    if any(ch in pattern for ch in "*?[") and not (
+                            "pnpm" in merged["ecosystems"] and _join(member, "package.json") in inventory.headers):
+                        continue  # pnpm can explicitly register a package pending its model
                     by_directory[member_key] = {
                         "directory": member, "name": None, "aliases": [], "kinds": ["workspace-member"],
                         "ecosystems": [merged["ecosystems"][0]], "description": None, "manifests": [],
@@ -755,6 +756,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     resolved_units: list[tuple[dict, str]] = []
     added_dirs: set[str] = set()
     taken_ids = {m["id"] for m in modules}
+    renamed = {}
     units = [u for u in premap_record.get("units") or () if u.get("name") or "manifest" in u]
     workspaces = premap_record.get("workspace") or ()
     for ws in workspaces:
@@ -762,6 +764,9 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         if path or ws.get("tool") == "bazel":
             units.append({"root": ws["root"], "kind": ws["tool"] + "-workspace", "manifest": path,
                           "workspace_family": _workspace_family(ws)})
+    if any((u.get("root") or ".") == "." and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
+           and set(s.split("@", 1)[0] for s in u.get("sources") or ()) != {"requirements"} for u in units):
+        taken_ids -= {m["id"] for m in modules if m["provenance"] == "virtual"}
     solutions = {}
     for unit in units:
         root = unit.get("root") or "."
@@ -788,12 +793,24 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             if not workspace and matched["nature"] == "virtual":
                 matched["nature"] = "concrete"
                 if uname:
-                    matched.update(name=unit.get("display_name") or uname, named=True)
+                    name = unit.get("display_name") or uname
+                    ident = slug(name)
+                    if ident and ident not in taken_ids:
+                        renamed[matched["id"]] = ident
+                        matched["id"] = ident
+                        taken_ids.add(ident)
+                    matched.update(name=name, named=True)
+                    matched["aliases"] = sorted(set(matched["aliases"]) - {name})
             if unit.get("description"):
                 matched["description"] = unit["description"]
             resolved_units.append((unit, matched["id"]))
             continue
-        if not eco or root not in inventory.directories:
+        if not eco:
+            continue
+        if root not in inventory.directories and inventory.absence(root) != EMPTY_DIRECTORY:
+            gaps.append({"kind": "directory_missing", "path": manifest_rel or root,
+                         "detail": f"{unit['kind']} at {root} is outside the inventory",
+                         "cause": "missing model directory", "remedy": "Include the project directory and rescan."})
             continue
         unit_sources = {s.split("@", 1)[0] for s in unit.get("sources") or ()}
         if unit_sources and unit_sources <= {"requirements"}:
@@ -843,10 +860,15 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
 
     by_id = {m["id"]: m for m in modules}
     edges = _Edges(by_id)
-    edges.edges = {e["id"]: dict(e) for e in graph["edges"] if e["source"] in by_id and e["target"] in by_id}
+    for edge in graph["edges"]:
+        src, dst = (renamed.get(edge[key], edge[key]) for key in ("source", "target"))
+        if src in by_id and dst in by_id:
+            key = f'{edge["kind"]}:{src}->{dst}'
+            edges.edges[key] = {**edge, "id": key, "source": src, "target": dst}
     targets: dict[tuple[str, str], set[str]] = {}
     owners: dict[str, set[str]] = {}
     roots: dict[tuple[str, str], set[str]] = {}
+    resolved_units = [(u, renamed.get(i, i)) for u, i in resolved_units]
     for unit, ident in resolved_units:
         family = _family(by_id[ident]["ecosystems"][0])
         roots.setdefault((family, unit.get("root") or "."), set()).add(ident)
@@ -901,7 +923,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             src["dependencies"] = sorted({*src["dependencies"], ref})
             if f"declares:{src_id}->{dst}" not in edges.edges:
                 path = unit.get("manifest")
-                site = {"path": path, "line": None} if path in inventory.headers else None
+                site = ({"path": path, "line": None} if path in inventory.headers
+                        else next(iter(src["evidence"]), None))
                 edges.add("declares", src_id, dst, "confirmed", site)
     for package in premap_record.get("packages") or ():
         for site in package.get("used_in") or [package.get("declared_in") or ""]:

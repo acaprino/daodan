@@ -9,7 +9,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `lerna.json`; model in the container (`lerna list`); command nodes; restore with `lerna bootstrap` for Lerna before 7, else as the [Node family](families/node.md); step 6 index; step 7 recorded tests |
+| Capabilities | Workspace and dependency graph from `lerna list`, command nodes, restore with `lerna bootstrap` for Lerna before 7 or through the [Node family](families/node.md), indexing and recorded tests |
 | Official site | [lerna.js.org](https://lerna.js.org/) |
 | Pinned version | none: the project's own `./node_modules/.bin/lerna` (`commands` in `daodan/core/premap/lerna.py`). `preparation.lerna_major` reads the major the project has |
 | Trigger files | `lerna.json` (`lerna.WORKSPACE`, `RESTORES["lerna"]["marks"]`); a package script that runs `lerna run test` (`premap/npm_tests.py`) |
@@ -19,7 +19,6 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `build_units._lerna` reads `packages` of `lerna.json` (default `packages/*`) | a unit `lerna-workspace` with its member patterns |
 | 4 `find_modules` | host | `npm_tests.py` finds package scripts that run `lerna … run … test` | `tests` with runner `lerna`; `--watch` counts as a run that never ends |
 | 4 `find_modules` | container | `premap/lerna.py` asks Lerna for its packages and their graph | `workspace` (`tool: "lerna"`), `units` (`npm-package` with `depends_on` among members), `command_files` on `lerna.json` |
 | 4 to 7, every Node restore | container | where Lerna is before 7, `lerna bootstrap` installs and links the members the root's restore does not cover | linked `node_modules` |
@@ -72,23 +71,21 @@ npx --no lerna run <script>
 
 ## Code
 
-- [`daodan/core/premap/lerna.py`](../../../daodan/core/premap/lerna.py) (`lerna@daodan/premap/v1`).
-- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py): `_lerna`.
+- [`daodan/core/premap/lerna.py`](../../../daodan/core/premap/lerna.py) (`lerna@daodan/premap/v2`).
 - [`daodan/core/preparation/node.py`](../../../daodan/core/preparation/node.py): `RESTORES["lerna"]`, `_lerna`,
   `lerna_major`, `_lerna_bootstraps`, `node_prepare`.
-- [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py): runner `lerna`, `ENDLESS["lerna"]`.
+- [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py) checks runner `lerna` and `WATCH["lerna"]`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["lerna"]`.
 
 ## Limits and known gaps
 
-- `model_failed`: `lerna list --all --json` exited non-zero or printed no list. A failed `--graph` call is not a
-  gap: the members have no `depends_on`.
+- `model_failed` means `lerna list --all --json` exited non-zero or printed no list.
+- `model_partial` covers a failed `--graph` call or a member outside the snapshot.
 - `restore_failed`: a member's packages are not installed. The detail says which case: the bootstrap at the Lerna
   root does not cover the folder, or Lerna 7 or later has no bootstrap and the package manager's workspaces do not
   name it.
 - The bootstrap runs with `--ignore-scripts`, and `RESTORES["lerna"]` has no `rebuild` line of its own. How
   lifecycle scripts run after a restore: [Node family](families/node.md).
-- A listed package outside `/work`, or with no `package.json` in the inventory, is left out without a gap.
 
 ## Tests
 

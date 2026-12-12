@@ -57,6 +57,7 @@ SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm
 BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
+    "node_declarations": (("root",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
@@ -152,7 +153,7 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     if name not in holder:
         holder[name] = value
         entry["_from"][where] = source
-    elif (facet, where) == ("units", "registries"):  # each source states where some dependencies come from
+    elif facet in ("units", "node_declarations") and where == "registries":  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
     elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
         held = {node["id"] for node in holder[name]}
@@ -463,7 +464,7 @@ def _inputs(digest, root, sources) -> str:
     if make in sources:
         value.append("make-command-files-v3")
     if npm in sources:
-        value.append("npm-command-files-v1")
+        value.append("npm-command-files-v2")
     if compose in sources:
         value.append("compose-command-files-v3")
     if dockerfile in sources:
@@ -472,6 +473,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("dotnet-solutions-v2")
     if renovate in sources:
         value.append("workflow-triggers-v3")
+        value.append("yarn-origins-v1")
         value.append("package-roles-v1")
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")
@@ -608,6 +610,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
               "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
+    npm_lock.attach(record)
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},

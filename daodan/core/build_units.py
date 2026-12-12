@@ -130,31 +130,6 @@ def _described(record: dict, table) -> None:
         record["description"] = value.strip()[:200]
 
 
-def _package_json(inv, rel, text):
-    data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("not an object")
-    unit = _unit(rel, "npm-package", data.get("name") if isinstance(data.get("name"), str) else None)
-    _described(unit, data)
-    deps = set()
-    for key in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
-        deps.update(_names(data.get(key)))
-        for dep, spec in _versions(_table(data.get(key))).items():  # a range or a tag; `proto:`, a URL, a path is none
-            if ":" not in spec and "/" not in spec:
-                unit["versions"].setdefault(dep, spec)
-        for dep, spec in _table(data.get(key)).items():
-            if isinstance(spec, str) and spec.startswith(("file:", "link:")):
-                unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec.split(":", 1)[1])})
-    unit["dependencies"] = sorted(deps)
-    workspaces = data.get("workspaces")
-    if isinstance(workspaces, dict):
-        workspaces = workspaces.get("packages")
-    if isinstance(workspaces, list):
-        unit["kind"] = "npm-workspace"
-        unit["members"] = [w for w in workspaces if isinstance(w, str)]
-    return [unit]
-
-
 def _pnpm_workspace(inv, rel, text):
     data = _yaml(text)
     raw = data.get("packages")
@@ -162,29 +137,58 @@ def _pnpm_workspace(inv, rel, text):
     return [_unit(rel, "pnpm-workspace", None, members=packages)]
 
 
-def _lerna(inv, rel, text):
-    data = json.loads(text)
+def jsonc(text: str) -> dict:
+    """JSON with comments and trailing commas (Deno and Bun). Only syntax nodes are removed.
+
+    The JSON grammar rejects trailing commas. Its JavaScript counterpart parses these two extensions,
+    and json.loads checks the remaining text, rejecting JavaScript expressions without evaluating anything.
+    """
+    from daodan.core.manifest_syntax import tree
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        expression = f"({text}\n)"
+        root, _, pick = tree("javascript", expression)
+        raw = bytearray(expression.encode())
+        for node in pick(root, ("comment", "object", "array")):
+            if node.type == "comment":
+                raw[node.start_byte:node.end_byte] = b" " * (node.end_byte - node.start_byte)
+            else:
+                last = next((child for child in reversed(node.children[:-1]) if child.type != "comment"), None)
+                if last is not None and last.type == ",":
+                    raw[last.start_byte] = ord(" ")
+        data = json.loads(raw[1:-2])
     if not isinstance(data, dict):
-        return [_unit(rel, "lerna-workspace", None, members=[])]
-    packages = data.get("packages", ["packages/*"])  # Lerna defaults to `packages/*` when omitted
-    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages if isinstance(p, str)]
-                  if isinstance(packages, list) else [])]
+        raise ValueError("not an object")
+    return data
 
 
 def _deno(inv, rel, text):
-    data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("not an object")
+    data = jsonc(text)
     unit = _unit(rel, "deno-package", data.get("name") if isinstance(data.get("name"), str) else None)
     imports = dict(_table(data.get("imports")))
-    import_map = _join(unit["directory"], data["importMap"]) if isinstance(data.get("importMap"), str) else None
-    if import_map in inv.headers:
-        imports.update(_table(_table(json.loads(inv.text(import_map))).get("imports")))
+    requested = data.get("importMap")
+    if isinstance(requested, str) and (requested.startswith("/") or ":" in requested):
+        unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": rel,
+                                            "detail": "Deno import map outside the snapshot.",
+                                            "remedy": "Supply a local JSON import map."})
+        requested = None
+    import_map = _join(unit["directory"], requested) if isinstance(requested, str) else None
+    if import_map is not None:
+        try:
+            if import_map not in inv.headers:
+                raise ValueError("outside the snapshot")
+            imports.update(_table(jsonc(inv.text(import_map)).get("imports")))
+        except ValueError as error:
+            unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
+                                                "detail": f"Deno import map: {error}",
+                                                "remedy": "Supply a local JSON import map."})
     unit["dependencies"] = sorted(k for k, v in imports.items() if isinstance(v, str) and not v.startswith((".", "/")))
-    for alias, specifier in imports.items():  # `npm:` and `jsr:` specifiers: `scheme:[@scope/]name[@version][/path]`
-        match = re.match(r"^(?:npm|jsr):(?:@[^/@]+/)?[^/@]+@([^/]+)", specifier) if isinstance(specifier, str) else None
-        if match:
-            unit["versions"][alias] = match.group(1)
+    if any(isinstance(value, str) and value.startswith(("npm:", "jsr:")) for value in imports.values()):
+        unit.setdefault("gaps", []).append({
+            "kind": "deno_specifier_unread", "path": rel,
+            "detail": "JSON gives the import aliases but has no Deno specifier parser.",
+            "remedy": "Check the npm: and jsr: versions in the imports or import map."})
     workspace = data.get("workspace")
     if isinstance(workspace, dict):
         workspace = workspace.get("members")
@@ -195,18 +199,15 @@ def _deno(inv, rel, text):
 
 
 def _nx_project(inv, rel, text):
+    # Nx computes its project graph for each nx.json. Only standalone declarations have no Nx workspace to ask.
+    if any((path / "nx.json").as_posix() in inv.headers for path in PurePosixPath(rel).parents):
+        return []
     data = json.loads(text)
     if not isinstance(data, dict) or not isinstance(data.get("name"), str):
         return []
     deps = data.get("implicitDependencies")
-    return [_unit(rel, "nx-project", data["name"], dependencies=_names(deps) if isinstance(deps, list) else [])]
-
-
-def _angular(inv, rel, text):
-    projects = {name: spec.get("root") or "." for name, spec in _table(_table(json.loads(text)).get("projects")).items()
-                if isinstance(spec, dict)}
-    return [_unit(rel, "angular-workspace", None, members=list(projects.values())),
-            *(_unit(rel, "angular-project", name, directory=_join(_dirname(rel), root)) for name, root in projects.items())]
+    return [_unit(rel, "nx-project", data["name"],
+                  dependencies=sorted({d for d in deps if isinstance(d, str)}) if isinstance(deps, list) else [])]
 
 
 def _pyproject(inv, rel, text):
@@ -769,9 +770,9 @@ def _daodan_plugin(inv, rel, text):
 
 
 READERS: dict[str, tuple[str, object]] = {
-    "package.json": ("npm", _package_json), "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
-    "lerna.json": ("lerna", _lerna), "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
-    "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
+    "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
+    "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
+    "project.json": ("nx", _nx_project), "pyproject.toml": ("python", _pyproject),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
@@ -795,7 +796,8 @@ MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "build.sbt": "sbt",
                    "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
                    "pom.xml": "maven",
-                   "CMakeLists.txt": "cmake"}
+                   "CMakeLists.txt": "cmake",
+                   "package.json": "npm", "lerna.json": "lerna", "nx.json": "nx", "angular.json": "angular", ".angular.json": "angular"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

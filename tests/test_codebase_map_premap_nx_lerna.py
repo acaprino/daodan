@@ -38,6 +38,7 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
         "libs/ui/package.json": json.dumps({"name": "@org/ui", "scripts": {"build": "tsc"}}, indent=2),
     })
     cmds = premap.nx.commands(ctx)
+    assert not premap.module_graph.run(ctx)["facts"]["units"]
     payload = {
         "projects": [
             {
@@ -91,9 +92,8 @@ def test_lerna_model_emits_workspace_units_graph_and_command_files(tmp_path):
         "packages/a/package.json": json.dumps({"name": "pkg-a", "scripts": {"build": "tsc", "test": "jest"}}),
         "packages/b/package.json": json.dumps({"name": "pkg-b", "scripts": {"test": "jest"}}),
     })
-    # Static reader defaults to packages/* when `packages` is omitted in lerna.json.
-    [static_unit] = build_units._lerna(ctx.inventory, "lerna.json", json.dumps({"version": "1.0.0"}))
-    assert static_unit["members"] == ["packages/*"]
+    assert "lerna.json" not in build_units.READERS
+    assert not premap.module_graph.run(ctx)["facts"]["workspace"]
 
     cmds = premap.lerna.commands(ctx)
     assert len(cmds) == 2 and all(c["tool"] == "lerna" for c in cmds)
@@ -111,6 +111,11 @@ def test_lerna_model_emits_workspace_units_graph_and_command_files(tmp_path):
     units = {u["name"]: u for u in facts["units"]}
     assert "depends_on" not in units["pkg-a"]
     assert units["pkg-b"]["depends_on"] == ["pkg-a"]
+    partial = premap.lerna.read(ctx, cmds, [
+        {"returncode": 0, "stdout": list_json, "stderr": ""},
+        {"returncode": 1, "stdout": "", "stderr": "unable to graph"},
+    ])
+    assert partial["gaps"][0]["kind"] == "model_partial" and "--graph" in partial["gaps"][0]["detail"]
     [listing] = facts["command_files"]
     assert listing["path"] == "lerna.json"
     assert [n["call"] for n in listing["nodes"]] == [["npx", "--no", "lerna", "run", "build"],

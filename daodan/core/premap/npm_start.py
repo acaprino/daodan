@@ -36,7 +36,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v6", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v7", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -55,10 +55,10 @@ TAURI_MOBILE = (
 MAIN = ("", ".js", ".cjs", ".mjs", "/index.js")  # what Node finds a `main` by (its CommonJS resolution), in that order
 
 
-def _commands(script: str) -> list[tuple[dict, str, list[str]]] | None:
+def _commands(script: str, path: str, gaps: list[dict]) -> list[tuple[dict, str, list[str]]] | None:
     """The commands of a script (`shell.commands`): `(assignments, name, arguments)`, the program's name without its
     folder; None where the bash grammar is not available."""
-    found = shell.commands(script)
+    found = shell.package_script(script, path, gaps)
     return None if found is None else [(assigned, PurePosixPath(words[0]).name, words[1:]) for assigned, words in found]
 
 
@@ -94,7 +94,7 @@ def _electron(root: str, rel: str, manifest: dict, runner: str, context) -> dict
             "needs_build": not any(path + end in context.inventory.headers for end in MAIN)}
 
 
-def _tauri(root: str, rel: str, scripts: dict, runner: str, context) -> dict | None:
+def _tauri(root: str, rel: str, scripts: dict, runner: str, context, gaps: list[dict]) -> dict | None:
     """The start of a Tauri app (see the module's docstring); None for a package that is none. npm alone takes the words of
     a script after `--`."""
     held = {path.rpartition("/")[2] for path in context.inventory.headers
@@ -102,7 +102,7 @@ def _tauri(root: str, rel: str, scripts: dict, runner: str, context) -> dict | N
     script = scripts.get("tauri")
     if not isinstance(script, str) or "Cargo.toml" not in held or not held & set(TAURI):
         return None
-    if [(name, words) for _, name, words in _commands(script) or ()] != [("tauri", [])]:
+    if [(name, words) for _, name, words in _commands(script, f"{rel}#scripts.tauri", gaps) or ()] != [("tauri", [])]:
         return None
     return {"root": root, "mode": "dev", "runner": runner,
             "argv": [runner, "run", "tauri", *(["--"] if runner == "npm" else []), "dev", "--no-watch"],
@@ -176,10 +176,11 @@ def _manifests(context) -> dict[str, dict]:
     for rel in sorted(context.inventory.files):
         if PurePosixPath(rel).name != "package.json":
             continue
+        text = context.inventory.text(rel)
         try:
-            manifest = json.loads(context.inventory.text(rel))
+            manifest = json.loads(text)
         except ValueError:
-            continue  # an unreadable manifest is the module graph's gap
+            continue  # npm-files reports an unreadable manifest
         if isinstance(manifest, dict):
             found[PurePosixPath(rel).parent.as_posix() if "/" in rel else "."] = manifest
     return found
@@ -197,7 +198,7 @@ def run(context):
         scripts = manifest.get("scripts")
         if not isinstance(scripts, dict):
             continue
-        tauri = _tauri(root, rel, scripts, manager, context)
+        tauri = _tauri(root, rel, scripts, manager, context, gaps)
         starts += [tauri] if tauri else []
         if isinstance(scripts.get("build"), str):
             builds.append({"root": root, "runner": manager, "argv": [manager, "run", "build"],
@@ -206,10 +207,8 @@ def run(context):
             script = scripts.get(mode)
             if not isinstance(script, str) or not script.strip():
                 continue
-            commands = _commands(script)
+            commands = _commands(script, f"{rel}#scripts.{mode}", gaps)
             if commands is None:
-                gaps.append({"kind": "shell_grammar_unavailable", "path": rel,
-                             "detail": f"{rel}: the bash grammar is not available: the `{mode}` script is not read"})
                 continue
             if not any(_is_start(name, arguments) for _, name, arguments in commands):
                 gaps.append({"kind": "no_start_command", "path": rel, "script": mode,
