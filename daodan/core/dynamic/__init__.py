@@ -754,12 +754,56 @@ def _job_prefix(declared_in: str) -> str:
     return declared_in
 
 
-def _example_files(project: Path | str | None, root: str, tracked: dict | None, gaps: list) -> list[tuple[str, dict[str, str]]]:
+def example_store(project: Path | str) -> str:
+    from daodan.core.premap import compose
+    key = hashlib.sha256(str(Path(project).resolve()).encode("utf-8", "surrogatepass")).hexdigest()
+    return f"command-examples-{compose.VERSION}-{key}.json"
+
+
+def _example_text(base: Path, rel: str) -> tuple[str, str]:
+    from daodan.core import confinement, source_files
+    read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
+    if read is None:
+        raise ValueError
+    return hashlib.sha256(read[1]).hexdigest(), read[1].decode("utf-8-sig")
+
+
+def _resolved_example(values) -> bool:
+    return isinstance(values, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
+
+
+def prepare_examples(project: str) -> None:
+    """Resolve published examples during analysis. Only plan display uses the per-user cache."""
+    from daodan import secrets
+    from daodan.core import commands, compose_env, container
+    store = example_store(project)
+    previous, current = commands._read_store(store), {}
+    for rel in container.tracked(Path(project)):
+        if not secrets.is_env_example(rel):
+            continue
+        try:
+            digest, text = _example_text(Path(project), rel)
+        except (OSError, ValueError):
+            continue  # the plan reports the unreadable file
+        if digest not in current:
+            cached = previous.get(digest)
+            try:
+                current[digest] = cached if _resolved_example(cached) else container.parse_dotenv(text)
+            except compose_env.Rejected:
+                current[digest] = None  # syntax failure, no diagnostics
+            except TimeoutError:
+                continue  # keep successful siblings and retry this example on the next analysis
+    if current != previous:
+        commands._write_store(store, current)
+
+
+def _example_files(project: Path | str | None, root: str, tracked: dict | None, gaps: list,
+                   cached: dict | None = None) -> list[tuple[str, dict[str, str]]]:
     """Git-tracked example environment files (`secrets.is_env_example`) in exact folder `root`, parsed into `{name: value}`."""
     if project is None:
         return []
     from daodan import secrets
-    from daodan.core import confinement, container, source_files
+    from daodan.core import container
     base = Path(project)
     if tracked is None:
         try:
@@ -771,10 +815,14 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
     for rel in sorted(tracked):
         if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
-                read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
-                if read is None:
+                digest, text = _example_text(base, rel)
+                if cached is not None and digest not in cached:
+                    raise container.Gap("no current Compose result for this example",
+                                        "run a full analysis to refresh the environment choices")
+                values = cached[digest] if cached is not None else container.parse_dotenv(text)
+                if not _resolved_example(values):
                     raise ValueError
-                out.append((rel, container.parse_dotenv(read[1].decode("utf-8-sig"))))
+                out.append((rel, values))
                 continue
             except container.Gap as gap:
                 cause, remedy = gap.cause, gap.remedy
@@ -799,7 +847,7 @@ def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str |
 
 def variables_of(record: dict, project: Path | str | None, kind: str, root: str, runner: str | None = None,
                  choice: dict | None = None, user_values: dict[str, str] | None = None,
-                 tracked: dict | None = None, declared_in: str | None = None) -> dict:
+                 tracked: dict | None = None, declared_in: str | None = None, cached_examples: dict | None = None) -> dict:
     """Every environment variable and CI pre-step found for a command slot `(kind, root, runner)` with all candidate
     values, sources, profiles (`ci`, `example`), preselection and active choice (`T3.B.35`).
 
@@ -882,7 +930,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # 3. Tracked example `.env` files in exact folder
     gaps = []
-    examples = _example_files(project, norm, tracked, gaps)
+    examples = _example_files(project, norm, tracked, gaps, cached_examples)
     for rel, parsed in examples:
         for key, val in parsed.items():
             add(key, {"id": f"example:{rel}", "kind": "example", "source": rel, "value": val,

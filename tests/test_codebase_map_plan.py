@@ -886,6 +886,26 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     assert (actions["mob"]["state"], actions["mob"]["gap"]) == ("not_possible", "ui_execution_deferred:android")
 
 
+def test_plan_retries_only_the_timed_out_example(tmp_path, shared, monkeypatch):
+    from daodan.core import container, dynamic
+    files = {".env.example": "OK=demo", ".env.sample": "LATE=123"}
+    for path, text in files.items():
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(container, "tracked", lambda project: files)
+    calls = []
+
+    def parse(text):
+        calls.append(text)
+        if text == files[".env.sample"] and len(calls) == 2:
+            raise TimeoutError
+        return {"OK": "demo"} if text == files[".env.example"] else {"LATE": "123"}
+
+    monkeypatch.setattr(container, "parse_dotenv", parse)
+    dynamic.prepare_examples(str(tmp_path))
+    dynamic.prepare_examples(str(tmp_path))
+    assert calls == ["OK=demo", "LATE=123", "LATE=123"]
+
+
 def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
     """`T3.B.35`: `plan._found` attaches per-slot `variables` showing CI, `.env.example`, hidden tracked `.env`
     (`compose_env.placeholder`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
@@ -931,7 +951,20 @@ def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_p
     monkeypatch.setattr(entry_points, "state", lambda m: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "state", lambda m: "stale")
 
-    found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+    from daodan.core import container, dynamic
+    from unittest.mock import patch
+    with patch.object(container, "dotenv_program", side_effect=AssertionError("status launched Compose")):
+        cold = planning._env_context(manifest, key)
+        planning._found(manifest, {}, {}, [], lambda *_: None, key, env_ctx=cold)
+        assert [gap["path"] for gap in cold["gaps"]] == [".env.example"]
+    dynamic.prepare_examples(key)
+    assert "super-secret-value" not in (shared / dynamic.example_store(key)).read_text(encoding="utf-8")
+    with patch.object(container, "parse_dotenv", side_effect=AssertionError("status launched Compose")):
+        found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+        (project / ".env.example").write_text("CHANGED=value\n", encoding="utf-8")
+        stale = planning._env_context(manifest, key)
+        changed = planning._found(manifest, {}, {}, [], lambda *_: None, key, env_ctx=stale)
+        assert stale["gaps"][0]["remedy"] and "placeholder.invalid" not in json.dumps(changed)
     [explore_action] = found["explore"]
     [bundle] = explore_action["variables"]
     # Exact-folder CI has no values (backend/ is another folder), so default profile is `example`.

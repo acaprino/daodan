@@ -22,7 +22,8 @@ map or the container copy for its name or its content; three mechanisms guard wh
 
 - **Reads:** file names, the tracked environment files inside a reader container, and each outgoing text.
 - **Writes:** no artifact of its own. It rewrites the container copy, a run's kept logs and outputs, and the outgoing
-  text. Values read from environment files live only in the run and are never recorded.
+  text. Private environment values live only in the run. The user's local cache holds resolved
+  public examples for display.
 - **Guarantees:**
   - `daodan.secrets` opens no file and forbids none; it imports nothing from `daodan.core`.
   - When Secretlint is missing, times out, fails or answers what cannot be read, `secret_mask.masked` raises `Gap` and
@@ -64,7 +65,10 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
    `compose-go/dotenv`. Daodan supplies the model, an empty project environment file and a clean process
    environment. Compose can resolve its own project name (`daodan`), the isolated `DOCKER_CONFIG` directory
    (`docker`) and, on Windows, `SystemRoot` before variables in the file. No project Compose file is loaded.
-   On the host, only published examples go to this reader.
+   On the host, only published examples go to this reader. A full analysis caches their resolved
+   values for display in the user's local command cache, outside the shared project. The plan reads
+   this cache by project, Compose version and file digest. A missing or stale entry produces a gap
+   without downloading or launching Compose. Execution resolves the project files independently.
    If Compose rejects the batch, the reader checks the private files together and retries published
    examples individually. A rejected private file stops the run before project commands start. A rejected
    example gets a gap naming its path and contributes no variables. Pre-map commands see an empty file
