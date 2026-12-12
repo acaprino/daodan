@@ -1,6 +1,6 @@
 # Build the service registry from pinned public catalogs and curated additions
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md)
 - **Date:** 2026-11-12
 
 ## Context
@@ -54,6 +54,7 @@ seconds without a model, and missed others its manifests declared: useful, not e
 
 ## Related
 
+- [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md)
 - [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)
 - [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md)
 - [Use Rune Icons Brands marks as published until Daodan redraws them](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md)

@@ -73,6 +73,7 @@ the contract. Every step and service page has the same sections: responsibility,
 | [Configuration](reference/configuration.md) | Environment variables, the settings store, the keyring |
 | [Gap kinds](reference/gap-kinds.md) | Every gap identifier, by step, with its cause |
 | [Reference corpus](reference/reference-corpus.md) | The files of a case under `examples/` and how a case is verified |
+| [Service registry](reference/service-registry.md) | Where the registry's content is taken from and how it is refreshed |
 | [Languages and tools](reference/languages.md) | Languages read, and every tool with its pinned version and where it runs |
 | [Codebase Map plugin](reference/plugins/codebase-map.md) | Runs, entry modes, roles, phases and contracts of the plugin |
 | [senior-review catalog](reference/plugins/senior-review-catalog.md) | The reviewers, what composes them and when the roster picks them |
