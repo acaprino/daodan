@@ -15,7 +15,9 @@ symbol, blob_ref}`), and for a variant its `endpoints` (`{role, node_id, descrip
 """
 from __future__ import annotations
 
+import contextlib
 import functools
+import hashlib
 import json
 import os
 import sqlite3
@@ -27,15 +29,15 @@ from pathlib import Path
 from jsonpointer import JsonPointer, JsonPointerException, resolve_pointer, set_pointer  # RFC 6901: not in the stdlib
 from daodan.core.snapshot_store import _plain
 
-__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "adopt", "analyse", "answers", "applied",
-           "change_commands", "changes", "choice_kept", "commands_kept", "commit", "confirm", "confirm_field",
-           "conflicts", "copy", "create", "edit", "edit_details", "ensure", "field_history", "find", "head",
-           "history", "incoming", "keep_answer", "keep_choice", "key_of", "open_project", "pair", "read", "release",
-           "resolve", "source_of", "started", "state"]
+__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_command", "adopt", "analyse",
+           "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
+           "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
+           "field_history", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
+           "key_of", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
-FORMAT_VERSION = 3  # the schema changes in place with no migration, and each change raises the version
+FORMAT_VERSION = 4  # the schema changes in place with no migration, and each change raises the version
 SQLITE_MINIMUM = (3, 38)  # JSON functions and STRICT tables
 BUSY_TIMEOUT_S = 10
 
@@ -1149,13 +1151,11 @@ def source_of(db: sqlite3.Connection) -> dict:
     return dict(zip(SOURCE, found))
 
 
-def copy(source: Path | str, target: Path | str, *, received_by: str | None = None) -> None:
+def copy(source: Path | str, target: Path | str) -> None:
     """A consistent copy of the project file at `source` at `target`, which it replaces: `Connection.backup` into a
-    file beside `target`, recognised by `open_project` before it takes `target`'s place.
-
-    On import, portable authorship cannot establish a local approval. Keep network answers and commands as
-    proposals, even where an imported author matches the local one, and start with no command selection.
-    """
+    file beside `target`, recognised by `open_project` before it takes `target`'s place. The copy is whole: its
+    network answers, commands and choice keep their authors, and none of them applies at the new place until the
+    person approves it there (`egress.approved` goes by the file's place)."""
     target = Path(target)
     _plain(target)
     staging = target.with_name(f".{target.name}.{uuid.uuid4().hex}.new")
@@ -1163,14 +1163,7 @@ def copy(source: Path | str, target: Path | str, *, received_by: str | None = No
         target.parent.mkdir(parents=True, exist_ok=True)
         with closing(open_project(source)) as db, closing(sqlite3.connect(staging)) as out:
             db.backup(out)
-        with closing(open_project(staging, write=received_by is not None)) as db:
-            if received_by is not None:
-                db.execute("BEGIN IMMEDIATE")
-                imported_author = f"{received_by} (imported)"
-                db.execute("UPDATE network_answers SET author = ? WHERE author = ?", (imported_author, received_by))
-                db.execute("UPDATE commands SET author = ? WHERE author = ?", (imported_author, received_by))
-                db.execute("DELETE FROM command_choice")
-                db.execute("COMMIT")
+        open_project(staging).close()
         os.replace(staging, target)
     except sqlite3.Error as error:
         raise ProjectError(f"cannot copy the project file: {error}") from error
@@ -1179,105 +1172,143 @@ def copy(source: Path | str, target: Path | str, *, received_by: str | None = No
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The network's answers that last (`egress`): the project's approved and blocked hosts, one row a host
+# The logs outside the revisions: network answers, commands and the choice of what runs. Rows are only added; what
+# holds is the last row of its key. Whether a row applies on this computer is the caller's (`egress.approved`), by
+# the row's `fingerprint`.
 
 NETWORK_ANSWERS = ("always", "block")
+_ANSWER = ("host", "answer", "author", "answered_at")
+COMMAND_COLUMNS = ("kind", "root", "runner", "argv", "port", "surface", "by", "proposed_by", "author", "stated_at")
+COMMAND_ACTIONS = ("set", "confirm", "remove")
 
 
-def answers(db: sqlite3.Connection, person: str) -> tuple[list[dict], list[dict]]:
-    """The network's answers the file keeps, each `{host, answer, author, answered_at}` in the order of the hosts:
-    `person`'s own, which apply, and the others', from a file received from someone, which apply only once `person`
-    confirms them (`adopt`)."""
-    rows = [dict(zip(("host", "answer", "author", "answered_at"), row)) for row in db.execute(
-        "SELECT host, answer, author, answered_at FROM network_answers ORDER BY host")]
-    return [row for row in rows if row["author"] == person], [row for row in rows if row["author"] != person]
+def path_of(db: sqlite3.Connection) -> Path:
+    """The file the connection reads: the place the person's approvals of its rows go by."""
+    (found,) = [file for _, name, file in db.execute("PRAGMA database_list") if name == "main"]
+    return Path(found)
 
 
-def keep_answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> None:
-    """`author`'s answer about `host` (one of `NETWORK_ANSWERS`), given now: it takes the place of the host's row."""
-    if answer not in NETWORK_ANSWERS:
-        raise ProjectError(f"una risposta che resta è una di {', '.join(NETWORK_ANSWERS)}: {answer!r}")
-    try:
-        db.execute("INSERT INTO network_answers VALUES (?, ?, ?, ?) ON CONFLICT (host) DO UPDATE SET"
-                   " answer = excluded.answer, author = excluded.author, answered_at = excluded.answered_at",
-                   (host.lower(), answer, author, _now()))
-    except sqlite3.IntegrityError as error:
-        raise ProjectError(f"risposta non valida per {host!r}: {error}") from error
+def fingerprint(area: str, row: dict) -> str:
+    """The digest that names one row of a log (`area`: `network`, `commands` or `choice`) by its whole content, its
+    author and its instant: the same in the file and in the person's approvals, and of no other row."""
+    return hashlib.sha256(json.dumps([area, row], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def adopt(db: sqlite3.Connection, hosts: list[str], person: str) -> None:
-    """`person` confirms the others' answers about `hosts`, which become `person`'s, given now; the others' answers
-    about any other host are dropped, and those hosts ask again. All or nothing."""
-    wanted = {host.lower() for host in hosts}
+@contextlib.contextmanager
+def _adding(db: sqlite3.Connection, what: str):
+    """One write transaction that adds rows to a log, all or nothing."""
     db.execute("BEGIN IMMEDIATE")
     try:
-        _, others = answers(db, person)
-        if unknown := sorted(wanted - {row["host"] for row in others}):
-            raise ProjectError(f"nessuna risposta da confermare per {', '.join(unknown)}")
-        for row in others:
-            if row["host"] in wanted:
-                db.execute("UPDATE network_answers SET author = ?, answered_at = ? WHERE host = ?",
-                           (person, _now(), row["host"]))
-            else:
-                db.execute("DELETE FROM network_answers WHERE host = ?", (row["host"],))
+        yield
         db.execute("COMMIT")
+    except sqlite3.IntegrityError as error:
+        db.execute("ROLLBACK")
+        raise ProjectError(f"{what}: {error}") from error
     except BaseException:
         db.execute("ROLLBACK")
         raise
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# The commands and the choice of what runs (`commands`): one row a command, one row the choice
+def answers(db: sqlite3.Connection) -> list[dict]:
+    """The network's answers that hold, each `{host, answer, author, answered_at}` in the order of the hosts: the last
+    row of each host, unless it forgets the host."""
+    return [dict(zip(_ANSWER, row)) for row in db.execute(
+        "SELECT host, answer, author, answered_at FROM network_answers AS a"
+        " WHERE entry_id = (SELECT max(entry_id) FROM network_answers WHERE host = a.host) AND answer <> 'forget'"
+        " ORDER BY host")]
 
-COMMAND_COLUMNS = ("kind", "root", "runner", "argv", "port", "surface", "by", "proposed_by", "author", "stated_at")
+
+def answer_log(db: sqlite3.Connection) -> list[dict]:
+    """Every answer ever given, oldest first, `forget` included: who said what about which host, and when."""
+    return [dict(zip(_ANSWER, row)) for row in db.execute(
+        "SELECT host, answer, author, answered_at FROM network_answers ORDER BY entry_id")]
+
+
+def _answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> dict:
+    row = dict(zip(_ANSWER, (host.lower(), answer, author, _now())))
+    db.execute("INSERT INTO network_answers (host, answer, author, answered_at) VALUES (?, ?, ?, ?)", tuple(row.values()))
+    return row
+
+
+def keep_answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> dict:
+    """`author`'s answer about `host` (one of `NETWORK_ANSWERS`), given now, added to the log: it holds in place of
+    the host's earlier one, which stays in the log. The row."""
+    if answer not in NETWORK_ANSWERS:
+        raise ProjectError(f"una risposta che resta è una di {', '.join(NETWORK_ANSWERS)}: {answer!r}")
+    with _adding(db, f"risposta non valida per {host!r}"):
+        return _answer(db, host, answer, author)
+
+
+def adopt(db: sqlite3.Connection, hosts: list[str], author: str, waiting: list[str]) -> list[dict]:
+    """`author` confirms the answers that hold about `hosts`, among those of `waiting` (the hosts whose answer does
+    not apply yet): each is given again, by `author`, now, and the earlier one keeps its author in the log. The other
+    hosts of `waiting` are forgotten, by `author`, and ask again. All or nothing. The rows that confirm."""
+    wanted, waiting = {host.lower() for host in hosts}, set(waiting)
+    with _adding(db, "conferma non valida"):
+        held = {row["host"]: row for row in answers(db)}
+        if unknown := sorted(wanted - (waiting & set(held))):
+            raise ProjectError(f"nessuna risposta da confermare per {', '.join(unknown)}")
+        confirmed = [_answer(db, host, held[host]["answer"], author) for host in sorted(wanted)]
+        for host in sorted((waiting & set(held)) - wanted):
+            _answer(db, host, "forget", author)
+        return confirmed
+
+
+def _command(row: tuple) -> dict:
+    held = dict(zip(COMMAND_COLUMNS, row))
+    held["argv"] = json.loads(held["argv"])
+    return {key: value for key, value in held.items() if value not in (None, "")}
+
+
+_COMMAND_SELECT = "SELECT kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author, stated_at FROM commands"
 
 
 def commands_kept(db: sqlite3.Connection) -> list[dict]:
-    """The commands the file keeps, in the order they were kept, each `{kind, root, argv, by, author, stated_at}` with
-    `runner`, `port`, `surface` and `proposed_by` where it has them: the entries of `commands`, as written there."""
-    found = []
-    for row in db.execute("SELECT kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author,"
-                          " stated_at FROM commands ORDER BY rowid"):
-        held = dict(zip(COMMAND_COLUMNS, row))
-        held["argv"] = json.loads(held["argv"])
-        found.append({key: value for key, value in held.items() if value not in (None, "")})
-    return found
+    """The commands that hold, in the order they were kept, each `{kind, root, argv, by, author, stated_at}` with
+    `runner`, `port`, `surface` and `proposed_by` where it has them: the last row of each slot (kind, root, runner),
+    unless it removes the command. A confirmation leaves a command where it was in the order."""
+    slot = "FROM commands WHERE kind = c.kind AND root = c.root AND runner = c.runner"
+    return [_command(row) for row in db.execute(
+        _COMMAND_SELECT + f" AS c WHERE entry_id = (SELECT max(entry_id) {slot}) AND action <> 'remove'"
+        f" ORDER BY (SELECT max(entry_id) {slot} AND action <> 'confirm')")]
 
 
-def change_commands(db: sqlite3.Connection, change) -> list[dict]:
-    """The commands after `change(commands_kept) -> rows`, written whole in their place, all or nothing."""
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        rows = change(commands_kept(db))
-        db.execute("DELETE FROM commands")
-        db.executemany("INSERT INTO commands VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-            (row["kind"], row["root"], row.get("runner") or "", json.dumps(row["argv"]), row.get("port"),
-             row.get("surface"), row["by"], row.get("proposed_by"), row["author"], row["stated_at"]) for row in rows])
-        db.execute("COMMIT")
-    except sqlite3.IntegrityError as error:
-        db.execute("ROLLBACK")
-        raise ProjectError(f"comando non valido: {error}") from error
-    except BaseException:
-        db.execute("ROLLBACK")
-        raise
-    return rows
+def command_log(db: sqlite3.Connection) -> list[dict]:
+    """Every row of the commands' log, oldest first, each a command with its `action` (`set`, `confirm`, `remove`):
+    who stated, confirmed or removed what, and when."""
+    return [{"action": action, **_command(row)} for action, *row in db.execute(
+        "SELECT action, kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author, stated_at"
+        " FROM commands ORDER BY entry_id")]
+
+
+def add_command(db: sqlite3.Connection, decide) -> tuple[dict, list[dict]]:
+    """Add to the commands' log the row `decide(commands_kept) -> (action, row)` gives, read and written in one
+    transaction: `set` and `confirm` make `row` the command of its slot, `remove` ends it, and `row` says who did it
+    and when. The row and the commands that hold after it."""
+    with _adding(db, "comando non valido"):
+        action, row = decide(commands_kept(db))
+        if action not in COMMAND_ACTIONS:
+            raise ProjectError(f"azione sconosciuta su un comando: {action!r}")
+        db.execute("INSERT INTO commands (action, kind, root, runner, argv_json, port, surface, stated_by, proposed_by,"
+                   " author, stated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (action, row["kind"], row["root"], row.get("runner") or "", json.dumps(row["argv"]), row.get("port"),
+                    row.get("surface"), row["by"], row.get("proposed_by"), row["author"], row["stated_at"]))
+        return row, commands_kept(db)
 
 
 def choice_kept(db: sqlite3.Connection) -> dict | None:
-    """The choice of what runs the file keeps, `{choices, author, chosen_at}` (`choices` the list `commands.choose`
-    keeps); None where none is kept."""
-    found = db.execute("SELECT choices_json, author, chosen_at FROM command_choice").fetchone()
-    return None if found is None else {"choices": json.loads(found[0]), "author": found[1], "chosen_at": found[2]}
+    """The choice of what runs that holds, `{choices, author, chosen_at}` (`choices` the list `commands.choose`
+    keeps): the last row of its log; None where there is none or the last one forgets it."""
+    found = db.execute("SELECT choices_json, author, chosen_at FROM command_choice ORDER BY entry_id DESC LIMIT 1").fetchone()
+    if found is None or found[0] is None:
+        return None
+    return {"choices": json.loads(found[0]), "author": found[1], "chosen_at": found[2]}
 
 
-def keep_choice(db: sqlite3.Connection, choices: list | None, author: str) -> None:
-    """`author`'s choice of what runs, made now, in place of the one kept; None removes it."""
-    try:
-        if choices is None:
-            db.execute("DELETE FROM command_choice")
-        else:
-            db.execute("INSERT INTO command_choice VALUES (1, ?, ?, ?) ON CONFLICT (one) DO UPDATE SET choices_json ="
-                       " excluded.choices_json, author = excluded.author, chosen_at = excluded.chosen_at",
-                       (json.dumps(choices), author, _now()))
-    except sqlite3.IntegrityError as error:
-        raise ProjectError(f"scelta non valida: {error}") from error
+def keep_choice(db: sqlite3.Connection, choices: list | None, author: str) -> dict | None:
+    """`author`'s choice of what runs, made now, added to the log: it holds in place of the earlier one, which stays
+    in the log; None forgets the choice. The row that holds, or None."""
+    with _adding(db, "scelta non valida"):
+        db.execute("INSERT INTO command_choice (choices_json, author, chosen_at) VALUES (?, ?, ?)",
+                   (None if choices is None else json.dumps(choices), author, _now()))
+        return choice_kept(db)

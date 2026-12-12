@@ -33,7 +33,7 @@ file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-hist
 | Pragma | Value | Meaning |
 |---|---|---|
 | `application_id` | `0x44414F44` (the bytes `DAOD`, decimal `1145130820`) | a Daodan project file |
-| `user_version` | `3` | the version of the on-disk format |
+| `user_version` | `4` | the version of the on-disk format |
 
 ```bash
 sqlite3 -readonly examples/linkding/linkding.daodan "PRAGMA application_id; PRAGMA user_version;"
@@ -115,6 +115,8 @@ The schema has 11 named indexes. They are part of the schema the reader compares
 | `steps_using_edge` | `step_edges(edge_id)` | |
 | `versions_by_evidence` | `version_evidence(evidence_id)` | |
 | `edits_by_field` | `manual_edits(object_id, field_path, rev)` | |
+| `network_answers_by_host` | `network_answers(host, entry_id)` | the last answer of a host |
+| `commands_by_slot` | `commands(kind, root, runner, entry_id)` | the last row of a command's slot |
 
 ## Metadata tables
 
@@ -565,28 +567,45 @@ is a new analysis: if only an edge changed, the flow keeps the chosen name; if t
 Three tables hold choices that are not map. They have no versions and may have rows before the first analysis
 (`project_file.ensure` creates the file with the schema alone).
 
+Each is a log in addition only: a row is never changed or deleted, so who gave an answer, stated a command or chose
+what runs, and when, stays as it was. What holds is the last row of its key. The writer has no `UPDATE` and no
+`DELETE` on these tables.
+
+The file tells who did what. It never says whether a row applies on a computer: the person's approvals are kept on
+their computer, outside the file, by the place of the file and the fingerprint of the row
+(`project_file.fingerprint`: the SHA-256 of the row's content, author and instant). See [Keep a person's approvals on
+their computer, and never rewrite an author in the `.daodan`](../adr/2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md).
+
 ### `network_answers`
 
-The lasting answers about network hosts. See [Keep network answers in the project's `.daodan`, applied only from
-their author](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md).
+The lasting answers about network hosts. See [Keep network answers as a log in the project's `.daodan`, applied only
+where the person approved them](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md).
 
 | Column | Type | Meaning |
 |---|---|---|
-| `host` | TEXT, key, lowercase, not empty | the host |
-| `answer` | `always` or `block` | the answer |
+| `entry_id` | INTEGER, key | the order of the log |
+| `host` | TEXT, lowercase, not empty | the host |
+| `answer` | `always`, `block` or `forget` | the answer; `forget` ends the host's answer, and the host asks again |
 | `author` | TEXT, not empty | who gave it |
 | `answered_at` | TEXT | UTC instant |
 
-An answer applies only when its author is the person who opens the file; the others wait for that person's
-confirmation (`project_file.answers`, `adopt`).
+The answer that holds for a host is its last row, unless it is `forget` (`project_file.answers`; the whole log is
+`answer_log`). An answer applies only where the person approved it; the others wait for the person's confirmation,
+which gives each confirmed answer again as a row of the person and forgets the others (`egress.answers_of`,
+`egress.adopt`).
+
+Example. Bob answers `always` for `a.example.com` and passes the file on. Ada opens it: the answer waits. She
+confirms it: a second row, `always` by Ada, is added and approved on her computer. Bob's row is still the first.
 
 ### `commands`
 
-The commands a person or the assistant stated. See [Keep each stated command with its author and trust only the
-person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md).
+The commands a person or the assistant stated. See [Keep each stated command as a log, with its source and author,
+and trust only what the person approved](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md).
 
 | Column | Type | Meaning |
 |---|---|---|
+| `entry_id` | INTEGER, key | the order of the log |
+| `action` | `set`, `confirm` or `remove` | the command is stated, confirmed by a person, or no longer kept |
 | `kind` | `tests`, `starts` or `builds` | what the command does |
 | `root` | TEXT, not empty | the folder it runs in |
 | `runner` | TEXT | not empty for `tests`, empty for the other kinds |
@@ -595,26 +614,29 @@ person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-tru
 | `surface` | TEXT, optional, not empty | the surface a start opens; the writer (`commands`) admits the values of `registry_build.SURFACES` |
 | `stated_by` | `user` or `assistant` | who stated it |
 | `proposed_by` | `assistant`, optional | set when the assistant proposed it |
-| `author` | TEXT, not empty | who kept the row |
+| `author` | TEXT, not empty | who added the row |
 | `stated_at` | TEXT | UTC instant |
 
-The key is (`kind`, `root`, `runner`).
+The slot of a command is (`kind`, `root`, `runner`). The command that holds for a slot is its last row, unless it is
+a `remove` (`project_file.commands_kept`; the whole log is `command_log`). A `remove` row repeats the command it ends,
+with who removed it and when. A confirmation leaves a command where it was in the order.
 
 ### `command_choice`
 
 | Column | Type | Meaning |
 |---|---|---|
-| `one` | INTEGER, always `1` | forces the single row |
-| `choices_json` | a JSON array | what runs, chosen among the commands |
+| `entry_id` | INTEGER, key | the order of the log |
+| `choices_json` | a JSON array, optional | what runs, chosen among the commands; empty when the choice is forgotten |
 | `author` | TEXT, not empty | who chose |
 | `chosen_at` | TEXT | UTC instant |
 
+The choice that holds is the last row.
+
 ### Copies
 
-`project_file.copy` makes a consistent copy with SQLite's backup API and recognises it before it takes the target's
-place. A copy received from someone (`received_by`) carries no local approval: its network answers and commands
-become proposals to confirm, also where the author's name equals the receiver's, and it starts with no command
-choice.
+`project_file.copy` makes a consistent, whole copy with SQLite's backup API and recognises it before it takes the
+target's place. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
+and choice is approved there: they are proposals to confirm, also where a row names the receiver as its author.
 
 ## The App's file and a corpus case's file
 

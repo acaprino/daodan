@@ -44,7 +44,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
     project_file.create(path)
     with closing(project_file.open_project(path)) as db:
         assert db.execute("PRAGMA application_id").fetchone()[0] == 0x44414F44
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
         assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 26
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]
@@ -54,7 +54,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
 
 @pytest.mark.parametrize(("change", "cause"), [
     ("PRAGMA application_id = 1", "non è un file di progetto"),
-    ("PRAGMA user_version = 2", "chiede la versione 2 del formato di Daodan, questa legge la 3"),
+    ("PRAGMA user_version = 3", "chiede la versione 3 del formato di Daodan, questa legge la 4"),
     ("CREATE TABLE extra (x INTEGER) STRICT", "in più: table extra"),
     ("DROP INDEX edge_out", "mancante: index edge_out"),
 ])
@@ -176,43 +176,45 @@ def test_a_project_that_breaks_its_integrity_is_never_created(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_the_network_answers_are_one_a_host_with_author_and_instant_and_the_ddl_refuses_another_answer(tmp_path):
+def test_the_network_answers_are_a_log_whose_last_row_of_a_host_holds_and_no_author_is_rewritten(tmp_path):
     path = tmp_path / "project.daodan"
     project_file.create(path)
     with closing(project_file.open_project(path, write=True)) as db:
-        project_file.keep_answer(db, "Git.Example.com", "always", "ada")
+        first = project_file.keep_answer(db, "Git.Example.com", "always", "ada")
         project_file.keep_answer(db, "bad.example.com", "always", "bob")
-        project_file.keep_answer(db, "bad.example.com", "block", "ada")  # the latest answer takes the host's row
-        own, others = project_file.answers(db, "ada")
-        assert [(row["host"], row["answer"], row["author"]) for row in own] == [
+        last = project_file.keep_answer(db, "bad.example.com", "block", "ada")  # the latest answer of the host holds
+        held = project_file.answers(db)
+        assert held == [last, first] and all(row["answered_at"].endswith("+00:00") for row in held)
+        assert [(row["host"], row["answer"], row["author"]) for row in held] == [
             ("bad.example.com", "block", "ada"), ("git.example.com", "always", "ada")]
-        assert others == [] and all(row["answered_at"].endswith("+00:00") for row in own)
-        assert project_file.answers(db, "bob") == ([], own)
+        # a fingerprint names one row by its content, author and instant, and no other
+        prints = {project_file.fingerprint("network", row) for row in project_file.answer_log(db)}
+        assert len(prints) == 3 and project_file.fingerprint("network", {**last, "author": "bob"}) not in prints
+        assert project_file.fingerprint("commands", last) not in prints
         with pytest.raises(ProjectError, match="always, block"):
             project_file.keep_answer(db, "x.example.com", "once", "ada")
         for row in (("x.example.com", "maybe", "ada", "t"), ("X.example.com", "always", "ada", "t"),
                     ("x.example.com", "always", "", "t")):
             with pytest.raises(sqlite3.IntegrityError):
-                db.execute("INSERT INTO network_answers VALUES (?, ?, ?, ?)", row)
-
-
-def test_the_answers_of_someone_else_become_the_persons_once_confirmed_and_the_others_are_dropped(tmp_path):
-    path = tmp_path / "project.daodan"
-    project_file.create(path)
-    with closing(project_file.open_project(path, write=True)) as db:
+                db.execute("INSERT INTO network_answers (host, answer, author, answered_at) VALUES (?, ?, ?, ?)", row)
+        # bob's answers wait (the caller says which: `waiting`): ada confirms two, the third is forgotten
         for host, said in (("a.example.com", "always"), ("b.example.com", "block"), ("c.example.com", "always")):
             project_file.keep_answer(db, host, said, "bob")
-        project_file.keep_answer(db, "d.example.com", "always", "ada")
-        with pytest.raises(ProjectError, match="nessuna risposta da confermare per d.example.com"):
-            project_file.adopt(db, ["a.example.com", "d.example.com"], "ada")  # all or nothing
-        assert len(project_file.answers(db, "ada")[1]) == 3
-        project_file.adopt(db, ["B.example.com", "a.example.com"], "ada")
-        own, others = project_file.answers(db, "ada")
-        assert others == [] and [(row["host"], row["answer"], row["author"]) for row in own] == [
-            ("a.example.com", "always", "ada"), ("b.example.com", "block", "ada"), ("d.example.com", "always", "ada")]
-        project_file.keep_answer(db, "e.example.com", "block", "bob")
-        project_file.adopt(db, [], "ada")  # none confirmed: they ask again
-        assert project_file.answers(db, "ada")[1] == []
+        waiting = ["a.example.com", "b.example.com", "c.example.com"]
+        before = project_file.answer_log(db)
+        with pytest.raises(ProjectError, match="nessuna risposta da confermare per git.example.com"):
+            project_file.adopt(db, ["a.example.com", "git.example.com"], "ada", waiting)  # all or nothing
+        assert project_file.answer_log(db) == before
+        confirmed = project_file.adopt(db, ["B.example.com", "a.example.com"], "ada", waiting)
+        assert [(row["host"], row["answer"], row["author"]) for row in confirmed] == [
+            ("a.example.com", "always", "ada"), ("b.example.com", "block", "ada")]
+        assert [row["host"] for row in project_file.answers(db)] == [
+            "a.example.com", "b.example.com", "bad.example.com", "git.example.com"]
+        log = project_file.answer_log(db)
+        assert log[:len(before)] == before  # nothing changed or deleted: bob's rows are there, by bob
+        assert [(row["host"], row["answer"], row["author"]) for row in log[len(before):]] == [
+            ("a.example.com", "always", "ada"), ("b.example.com", "block", "ada"), ("c.example.com", "forget", "ada")]
+        assert project_file.path_of(db) == path.resolve()
 
 
 def test_a_file_with_the_network_answers_alone_is_no_project_yet_and_the_first_analysis_fills_it(tmp_path):
@@ -225,7 +227,7 @@ def test_a_file_with_the_network_answers_alone_is_no_project_yet_and_the_first_a
     project_file.create(path, name="demo", source=SOURCE, analysis=ANALYSIS, rows=_rows(), author="daodan")
     assert project_file.started(path)
     with closing(project_file.open_project(path)) as db:
-        assert project_file.head(db) == 1 and [row["host"] for row in project_file.answers(db, "ada")[0]] == [
+        assert project_file.head(db) == 1 and [row["host"] for row in project_file.answers(db)] == [
             "git.example.com"]
     with pytest.raises(ProjectError, match="esiste già"):
         project_file.create(path, name="demo", source=SOURCE, analysis=ANALYSIS, rows=_rows())
@@ -237,34 +239,46 @@ COMMAND = {"kind": "tests", "root": ".", "runner": "pytest", "argv": ["pytest", 
            "stated_at": "2026-11-28T10:00:00+00:00"}
 
 
-def test_the_commands_are_one_a_kind_folder_and_runner_with_author_and_instant_and_kept_whole(tmp_path):
-    """`change_commands` writes the commands whole, in their order, all or nothing; the DDL refuses one that breaks
-    its rules, and the file stays as it was. The choice is one row with its author and instant, beside them."""
+def test_the_commands_and_the_choice_are_logs_whose_last_row_holds_with_author_and_instant(tmp_path):
+    """`add_command` adds one row, read and written in one transaction; the DDL refuses one that breaks its rules,
+    and the log stays as it was. A command confirmed or removed, and a choice changed or forgotten, is a new row."""
     path = tmp_path / "project.daodan"
     project_file.ensure(path)
     project_file.ensure(path)  # there already: no error
     start = {"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"], "port": 5173, "surface": "web",
-             "by": "user", "proposed_by": "assistant", "author": "bob", "stated_at": "2026-11-28T11:00:00+00:00"}
+             "by": "assistant", "author": "bob", "stated_at": "2026-11-28T11:00:00+00:00"}
     with closing(project_file.open_project(path, write=True)) as db:
         assert project_file.commands_kept(db) == [] and project_file.choice_kept(db) is None
-        assert project_file.change_commands(db, lambda rows: [*rows, start, COMMAND]) == [start, COMMAND]
-        assert project_file.commands_kept(db) == [start, COMMAND]
+        assert project_file.add_command(db, lambda rows: ("set", start)) == (start, [start])
+        assert project_file.add_command(db, lambda rows: ("set", COMMAND)) == (COMMAND, [start, COMMAND])
         for bad in ({**COMMAND, "kind": "lint"}, {**COMMAND, "runner": None}, {**start, "runner": "npm"},
                     {**COMMAND, "argv": []}, {**start, "port": 0}, {**COMMAND, "by": "ci"}, {**COMMAND, "author": ""}):
             with pytest.raises(ProjectError, match="comando non valido"):
-                project_file.change_commands(db, lambda rows, bad=bad: [*rows, bad])
-        with pytest.raises(ProjectError, match="comando non valido"):  # one a kind, folder and runner
-            project_file.change_commands(db, lambda rows: [*rows, {**COMMAND, "argv": ["pytest"]}])
+                project_file.add_command(db, lambda rows, bad=bad: ("set", bad))
+        with pytest.raises(ProjectError, match="azione sconosciuta"):
+            project_file.add_command(db, lambda rows: ("drop", COMMAND))
+        with pytest.raises(ValueError, match="no"):  # what `decide` raises leaves the log as it was
+            project_file.add_command(db, lambda rows: (_ for _ in ()).throw(ValueError("no")))
         assert project_file.commands_kept(db) == [start, COMMAND]
+        # ada confirms bob's proposal: a new row by ada; bob's stays in the log, by bob
+        mine = {**start, "by": "user", "proposed_by": "assistant", "author": "ada", "stated_at": "2026-11-28T12:00:00+00:00"}
+        assert project_file.add_command(db, lambda rows: ("confirm", mine))[1] == [mine, COMMAND]  # where it was
+        gone = {**COMMAND, "author": "carla", "stated_at": "2026-11-28T13:00:00+00:00"}
+        assert project_file.add_command(db, lambda rows: ("remove", gone))[1] == [mine]
+        assert project_file.command_log(db) == [{"action": "set", **start}, {"action": "set", **COMMAND},
+                                                {"action": "confirm", **mine}, {"action": "remove", **gone}]
+        assert project_file.fingerprint("commands", mine) != project_file.fingerprint("commands", start)
         project_file.keep_choice(db, [], "ada")
-        project_file.keep_choice(db, [{"kind": "tests", "root": ".", "source": None}], "bob")
-        held = project_file.choice_kept(db)
+        held = project_file.keep_choice(db, [{"kind": "tests", "root": ".", "source": None}], "bob")
+        assert held == project_file.choice_kept(db)
         assert (held["choices"], held["author"]) == ([{"kind": "tests", "root": ".", "source": None}], "bob")
         assert held["chosen_at"].endswith("+00:00")
         with pytest.raises(ProjectError, match="scelta non valida"):
             project_file.keep_choice(db, [], "")
-        project_file.keep_choice(db, None, "ada")
-        assert project_file.choice_kept(db) is None
+        assert project_file.keep_choice(db, None, "ada") is None and project_file.choice_kept(db) is None
+        assert [(choices, author) for choices, author in db.execute(
+            "SELECT choices_json, author FROM command_choice ORDER BY entry_id")] == [
+            ("[]", "ada"), ('[{"kind": "tests", "root": ".", "source": null}]', "bob"), (None, "ada")]
     assert not project_file.started(path)  # outside the revisions: the first analysis fills the file
 
 

@@ -23,7 +23,7 @@ files and the build tool's convention.
   source; one button starts the preselections as they are, and the person can pick another command, none, or a
   command of their own.
 - The preselection is the first of user, CI, project and convention (`dynamic.preselected`). A proposal, the
-  assistant's or another author's (grade `proposto`), is offered and never preselected, and never run from MCP or the
+  assistant's or one the person did not approve on their computer (grade `proposto`), is offered and never preselected, and never run from MCP or the
   command line, until the person confirms it in the App.
 - `DAODAN_DYNAMIC=off` is removed: there is one way to switch the step.
 

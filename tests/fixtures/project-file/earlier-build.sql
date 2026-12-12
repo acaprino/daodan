@@ -2,7 +2,7 @@
 PRAGMA foreign_keys = ON;
 BEGIN;
 PRAGMA application_id = 0x44414F44; -- "DAOD"
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 
 CREATE TABLE source_snapshots (
     source_id INTEGER PRIMARY KEY,

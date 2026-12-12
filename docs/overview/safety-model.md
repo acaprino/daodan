@@ -109,7 +109,7 @@ with the analysis, and each is recorded with the author `flag` in the analysis's
 A blocked or refused host that a run still tries to reach gives a `host_denied` gap. Kept answers live in the
 project's `.daodan` file, beside the App's own checkout and never inside the analysed project. Only the answers whose
 recorded author is the person running Daodan apply
-([ADR](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 
 ## What runs only when asked
 

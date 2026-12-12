@@ -40,7 +40,7 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
 - **The App and the window.** The proxy holds the connection, the App shows the request, and the run waits for the
   person with no time limit. `always` and `block` are written to the repository's project file, and only the rows
   written by the person running Daodan apply
-  ([ADR](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+  ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 - **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and the step records the gap
   `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
   `codebase_map_status` and `daodan egress PROJECT…` list the waiting requests; neither can answer one.
@@ -112,7 +112,7 @@ Fifteen tools are marked read-only and thirteen as writing. The server also publ
   proposals and the system map through `codebase_map_modules` and `codebase_map_flows`; Daodan checks each against
   the snapshot.
 - `codebase_map_set_command` only proposes a command, stored as `proposto` (proposed). Only a person confirms it, in
-  the App ([ADR](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+  the App ([ADR](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
 - `codebase_map_ui` starts the explorer, the same map page as the App's, on `127.0.0.1` with a token, bound to this
   project. The person can start a run there and leave requests for the agent (`codebase_map_ui_requests`). The page
   answers no network request.

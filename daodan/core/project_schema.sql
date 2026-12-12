@@ -2,7 +2,7 @@
 PRAGMA foreign_keys = ON;
 BEGIN;
 PRAGMA application_id = 0x44414F44; -- "DAOD"
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 
 CREATE TABLE source_snapshots (
     source_id INTEGER PRIMARY KEY,
@@ -223,16 +223,21 @@ CREATE TABLE conflict_evidence (
     PRIMARY KEY (conflict_id, evidence_id)
 ) STRICT;
 
--- The network's answers that last, of this project (`egress`): one a host, by who gave it and when. Outside the
--- revisions: a row holds before the first analysis too. One whose author is not the person who opens the file waits
--- for that person's confirmation.
+-- Three logs outside the revisions, in addition only: a row is never changed or deleted, so who gave an answer,
+-- stated a command or chose what runs, and when, stays as it was. What holds is the last row of a host, of a
+-- command's slot (kind, root, runner) and of the choice. A row may be there before the first analysis. Whether a row
+-- applies on a computer is not in the file: the person's approvals stay on their computer (`egress.approved`).
 CREATE TABLE network_answers (
-    host TEXT PRIMARY KEY CHECK (host <> '' AND host = lower(host)),
-    answer TEXT NOT NULL CHECK (answer IN ('always','block')),
+    entry_id INTEGER PRIMARY KEY,
+    host TEXT NOT NULL CHECK (host <> '' AND host = lower(host)),
+    answer TEXT NOT NULL CHECK (answer IN ('always','block','forget')),
     author TEXT NOT NULL CHECK (author <> ''),
     answered_at TEXT NOT NULL
 ) STRICT;
+CREATE INDEX network_answers_by_host ON network_answers(host, entry_id);
 CREATE TABLE commands (
+    entry_id INTEGER PRIMARY KEY,
+    action TEXT NOT NULL CHECK (action IN ('set','confirm','remove')),
     kind TEXT NOT NULL CHECK (kind IN ('tests','starts','builds')),
     root TEXT NOT NULL CHECK (root <> ''),
     runner TEXT NOT NULL CHECK ((kind = 'tests') = (runner <> '')),
@@ -242,12 +247,12 @@ CREATE TABLE commands (
     stated_by TEXT NOT NULL CHECK (stated_by IN ('user','assistant')),
     proposed_by TEXT CHECK (proposed_by = 'assistant'),
     author TEXT NOT NULL CHECK (author <> ''),
-    stated_at TEXT NOT NULL,
-    PRIMARY KEY (kind, root, runner)
+    stated_at TEXT NOT NULL
 ) STRICT;
+CREATE INDEX commands_by_slot ON commands(kind, root, runner, entry_id);
 CREATE TABLE command_choice (
-    one INTEGER PRIMARY KEY CHECK (one = 1),
-    choices_json TEXT NOT NULL CHECK (json_type(choices_json) = 'array'),
+    entry_id INTEGER PRIMARY KEY,
+    choices_json TEXT CHECK (choices_json IS NULL OR json_type(choices_json) = 'array'),
     author TEXT NOT NULL CHECK (author <> ''),
     chosen_at TEXT NOT NULL
 ) STRICT;

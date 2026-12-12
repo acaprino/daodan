@@ -197,7 +197,7 @@ The format and its rules are in the [project file specification](../../specs/pro
 | `edit`, `release`, `resolve` | set one field by JSON Pointer (the App allows `name` and `description`, `FIELDS`), let it follow the analysis again, settle a conflict | the same |
 | `confirm`, `pair` | settle an identity proposal | [Recognising the same node](../../specs/project-file.md#recognising-the-same-node-at-re-analysis) |
 | `applied`, `history`, `conflicts`, `changes` | lay the manual edits on a run's envelope; read the revisions | |
-| `copy` | consistent copy; with `received_by`, an import | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) |
+| `copy` | consistent, whole copy; nothing in it is approved at the new place | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) |
 
 ### Card store (`card_store.py`)
 

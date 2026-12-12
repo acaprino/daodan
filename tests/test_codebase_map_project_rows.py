@@ -168,7 +168,7 @@ def test_a_received_copy_distinguishes_proposals_ui_registry_and_static_analysis
     project_file.create(path, name="demo", source={"git_commit": "a" * 40},
                         analysis={"daodan_version": "test", "config": {}},
                         rows=project_rows.assign(project_rows.from_envelope(env), {}))
-    project_file.copy(path, copy, received_by="ada")
+    project_file.copy(path, copy)
     with closing(project_file.open_project(copy)) as db:
         nodes = {item["ref"]: item for item in project_rows.to_envelope(db)["entities"]}
     assert (nodes["component:web"]["provenance"], nodes["component:web"]["status"]) == ("proposed", "inferred")

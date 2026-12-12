@@ -760,13 +760,13 @@ class App:
 
     def project_network(self, query: dict) -> dict:
         """The network's answers of the project file that are someone else's, from a file received
-        (`project_file.answers`): `{"answers": [{host, answer, author, answered_at}]}`. None applies until the person
+        (`egress.answers_of`): `{"answers": [{host, answer, author, answered_at}]}`. None applies until the person
         confirms it (`network_confirm`); a file not written yet has none."""
         path = self._project_path()
         if not path.exists():
             return {"answers": []}
         with self._opened(path) as db:
-            return {"answers": project_file.answers(db, egress.person())[1]}
+            return {"answers": egress.answers_of(db)[1]}
 
     def network_confirm(self, body: dict) -> dict:
         """The person confirms the answers of `{"hosts": [...]}` among those `project_network` lists: they become the
@@ -778,8 +778,8 @@ class App:
         if not path.exists():
             raise ValueError("the project has no file yet: it is written when the analysis ends")
         with self._opened(path, write=True) as db:
-            project_file.adopt(db, hosts, egress.person())
-            return {"answers": project_file.answers(db, egress.person())[1]}
+            egress.adopt(db, hosts)
+            return {"answers": egress.answers_of(db)[1]}
 
     def _busy_locked(self) -> bool:
         """Whether checkout, analysis pipeline, or engine work is currently active (caller holds `self._lock`)."""
@@ -802,7 +802,7 @@ class App:
         target = opened_dir / f"{safe_id}.daodan"
         with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
             staged = Path(temporary) / "project.daodan"
-            project_file.copy(received, staged, received_by=egress.person())
+            project_file.copy(received, staged)
             with self._opened(staged) as db:
                 head_rev = project_file.head(db)
                 project_name = db.execute("SELECT name FROM project").fetchone()[0]

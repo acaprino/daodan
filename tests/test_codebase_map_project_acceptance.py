@@ -248,7 +248,7 @@ def test_the_24_species_are_accepted_and_an_invented_one_is_refused_by_the_ddl_a
     loose = tmp_path / "loose.daodan"
     with closing(sqlite3.connect(loose, isolation_level=None)) as db:
         db.executescript(EARLIER.read_text(encoding="utf-8"))
-    with pytest.raises(ProjectError, match="lo schema non è quello della versione 3"):
+    with pytest.raises(ProjectError, match="lo schema non è quello della versione 4"):
         project_file.open_project(loose).close()
 
 
