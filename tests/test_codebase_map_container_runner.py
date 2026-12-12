@@ -386,8 +386,9 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     if tool == "next":
         assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
             ("/api/pay", "app/api/pay/route.ts"), ("/checkout", "app/checkout/page.tsx")}
-    if tool == "react-router":
-        assert {(r["path"], r.get("handler")) for r in record["framework_entries"]} >= {("/api/pay", "action"), ("/checkout", "default")}
+    if tool == "react-router":  # a row is the route's module; the links bind its exports (`binder`)
+        assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
+            ("/api/pay", "app/routes/api/pay.ts"), ("/checkout", "app/routes/shop/checkout.tsx")}
     if tool == "nuxt":
         assert {(r["path"], r.get("method"), r["site"].split(":")[0]) for r in record["framework_entries"]} >= {
             ("/api/hello", "GET", "server/api/hello.get.ts"), ("/api/users", "POST", "server/api/users/index.post.ts")}
