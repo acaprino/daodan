@@ -15,7 +15,7 @@ from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
 
-NAME, VERSION, RANK = "nx", "daodan/premap/v2", "model"
+NAME, VERSION, RANK = "nx", "daodan/premap/v3", "model"
 COMMAND_NODES = True
 SCRIPT = "nx_model.mjs"
 WORKSPACE = "nx.json"
@@ -68,7 +68,8 @@ def read(context, commands, results):
         if not isinstance(document, dict) or not isinstance(document.get("projects"), list):
             said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
             gaps.append({"kind": "model_failed", "path": marker,
-                         "detail": f"Nx did not return its projects (status {answer['returncode']}): {said}"})
+                         "detail": f"Nx did not return its projects (status {answer['returncode']}): {said}. "
+                                   "Check nx.json and restore the local Nx CLI in the container."})
             continue
         gaps.extend({"kind": "model_partial", "path": marker, "detail": str(detail)}
                     for detail in document.get("gaps") or ())
@@ -129,8 +130,7 @@ def read(context, commands, results):
             if "test" in targets and targets["test"].get("executor") != "nx:noop":
                 tests.append({"root": root, "runner": NAME, "argv": [*CLI, "run", f"{name}:test"],
                               "declared_in": f"{anchor}#targets.test", "args": []})
-        if members:
-            workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})
+        workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})
     facts = {k: v for k, v in (("units", units), ("workspace", workspaces), ("starts", starts), ("builds", builds),
                                ("tests", tests), ("command_files", list(listings.values()))) if v}
     return {"facts": facts, "gaps": gaps}

@@ -24,8 +24,8 @@ where mise cannot install it, that is a gap and the configure runs with the pin.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`build_units.py`) | reads `project()` and `add_subdirectory()` | a `cmake-project` unit |
-| 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset that is not hidden and each Conan profile; reads the file API and CTest's listing | `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
+| 4 `find_modules` | host (`premap/cmake.py`) | uses the CMake syntax tree for nested `project()` calls and preset compiler assignments | a configure plan and `model_not_run` until the container answers |
+| 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset that is not hidden and each Conan profile; reads the file API and CTest's listing | `cmake-project` units, `workspace` membership, `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
 | 6 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-6); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a Debug build with `BUILD_TESTING=ON`, then CTest under Callgrind; a root where CTest registers no test is skipped | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution | the outcome of the start |
@@ -37,7 +37,10 @@ What the model of step 4 states to run:
   test's program;
 - each test CTest registers is a command node `ctest --test-dir build -R ^<name>$` at the line of its `add_test`.
 
-`UTILITY` and imported targets make no unit; interface libraries do.
+The File API names each project and its first directory. The workspace groups the subdirectories reported
+in `childIndexes` at every depth under their configure root. The C and C++ indexer can then configure the
+whole tree once. Projects and targets can share a name. The model includes interface
+libraries and excludes `UTILITY` and imported targets. The fast scan waits for the model for all these facts.
 
 ## Commands Daodan runs
 
@@ -79,7 +82,6 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 
 ## Code
 
-- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_cmake`): the static read.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): the file API model, presets, the choice of
   Conan or vcpkg, the package graphs.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["cmake"]`): what the step 4
@@ -94,7 +96,8 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 ## Limits and known gaps
 
 1. A configure that fails is `model_failed` (with its `preset` or `profile`); a `CMakeLists.txt` no configure
-   reached is `model_partial`.
+   reached is `model_partial`. The same gap identifies a nested project or compiler the grammar could
+   not read, a computed compiler, or a File API reply missing a project name or directory.
 2. In step 6 FetchContent downloads nothing. A root that needs a download is `unavailable`
    (`download-outside-registries`) with the hosts CMake recorded; hosts nobody decided give `approval_required`,
    refused ones `host_denied`. The proxy opens only `https` URLs at port 443: git's scp form (`git@host:path`) is

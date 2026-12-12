@@ -83,8 +83,8 @@ def test_a_start_that_runs_a_file_the_snapshot_does_not_hold_needs_the_build(tmp
 
 def test_a_start_that_needs_a_build_the_package_does_not_declare_is_a_gap(tmp_path):
     record = premapped(tmp_path, {"package.json": package(start="next start")})
-    assert [gap["kind"] for gap in record["gaps"]] == ["build_command_missing"]
-    assert record["gaps"][0]["path"] == "package.json"
+    [missing] = [gap for gap in record["gaps"] if gap["kind"] == "build_command_missing"]
+    assert missing["path"] == "package.json"
     assert "builds" not in record
 
 

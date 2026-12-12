@@ -9,13 +9,16 @@ reads build stages, and step 7 builds images.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading of the base images (`FROM` lines, `premap/module_graph.py`); container model in step 4; command nodes (`build:<service>`); step 6 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
+| Capabilities | base images and build stages from the container model in step 4; command nodes (`build:<service>`); step 6 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
 | Official site | [docs.docker.com/build/buildkit](https://docs.docker.com/build/buildkit/) · [github.com/moby/buildkit](https://github.com/moby/buildkit) |
 | Pinned version | reading: Go modules `github.com/moby/buildkit` `v0.35.1` and `github.com/docker/buildx` `v0.39.1` (`VERSION`, `BUILDX` in `daodan/core/premap/dockerfile.py`, locked by `go.mod` and `go.sum` beside it). Building: the rootless image pinned by digest, `BUILDKIT_IMAGE` in `daodan/core/container.py` |
 | Trigger files | every file Linguist calls a Dockerfile (`Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`); the Dockerfile of each `build:` of a Compose file; a `docker` build command or a `docker/build-push-action` step in a GitHub workflow |
 | `build-tools.json` gate | none: the source runs on every project |
 
 ## In the pipeline
+
+Base images follow BuildKit’s expanded stages. Each external repository is a package at its first stage line.
+An intermediate stage and `scratch` supply no external package. The fast scan defers this listing to the container.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
@@ -90,7 +93,8 @@ runs with Daodan's unprivileged flags.
   a `ci_builds` entry. A `docker` command that is no build states nothing.
 - **Values of environment files.** The helper alone sees the true values, kept beside the copy
   (`TOOLS["daodan-dockerfile"]` `values`); it uses them to resolve a context or Dockerfile path, and facts keep
-  `${NAME}` with the file in `dotenv`.
+  `${NAME}` with the file in `dotenv`. Compose's `compose-go` library identifies variable names in the
+  uninterpolated build settings, including nested defaults. Escaped dollars stay literal.
 - **`not_reproduced`** (step 6). The replay refuses, naming the Dockerfile's line: a build argument without a
   value, a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
   stage or image, of a remote source or an archive, or with `--parents`, `--exclude`, `--checksum`, `--chown` or

@@ -93,6 +93,10 @@ the copy.
   it did not find as blank.
 - **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
   that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose.
+  The Bash syntax tree distinguishes commands from quoted examples and comments. For CI invocations of Make,
+  the Make syntax tree supplies recipe locations, prerequisites and single literal variable definitions for this
+  diagnostic. A computed recipe program or an unread include can leave the command unknown. A literal
+  `docker compose up` in a GitHub Actions step lets the Compose model inspect the services.
 - **`command_origin_missing`.** A service Compose resolves has no declaration in the selected files.
 - **`service_unavailable`, `service_incomplete`.** A service that cannot start as declared, or starts without
   part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies). Among the

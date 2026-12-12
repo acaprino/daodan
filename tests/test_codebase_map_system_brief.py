@@ -223,15 +223,15 @@ class DeclaredTests(unittest.TestCase):
         self.assertEqual((declared[("service", "db")]["image"], declared[("service", "db")]["file"]),
                          ("postgres", "docker-compose.yml"))
         self.assertIn(("service", "web"), declared)
-        self.assertEqual(declared[("base image", "node")]["file"], "Dockerfile")
+        self.assertNotIn(("base image", "node"), declared)  # BuildKit runs after a fast scan
         self.assertEqual(value["runtime_files"], ["Dockerfile", "docker-compose.yml"])
         postgres = next(e for e in value["externals"] if e["id"] == "postgresql")
         self.assertEqual(postgres["from"], ["registry"])
         self.assertEqual(postgres["paths"], ["docker-compose.yml"])
         self.assertIn(f"{postgres['name']} id postgresql [", text(value))  # the mapper copies it as `registry`
         self.assertIn("\n## Runtime files\nR1 Dockerfile\nR2 docker-compose.yml\n## Declared\n"
-                      "S1 base image node in Dockerfile:1\nS2 service web in docker-compose.yml:2\n"
-                      "S3 service db (postgres) in docker-compose.yml:4", text(value))
+                      "S1 service web in docker-compose.yml:2\n"
+                      "S2 service db (postgres) in docker-compose.yml:4", text(value))
 
     def test_global_brief_reopens_only_changed_unmodelled_yaml(self):
         work = Path(tempfile.mkdtemp(prefix="brief-reuse-"))
@@ -260,7 +260,7 @@ class DeclaredTests(unittest.TestCase):
         with patch.object(Path, "open", count):
             first = service.flows("brief", brief=True)["brief"]
             self.assertIn("Component shop", first)
-            self.assertIn("base image node", first)
+            self.assertNotIn("base image node", first)
             self.assertIn("service db", first)
             self.assertIn("kube.yaml", first)
             self.assertCountEqual(opened, ["catalog-info.yaml", "kube.yaml"])

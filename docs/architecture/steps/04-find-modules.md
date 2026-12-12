@@ -68,6 +68,13 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
+   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
+   expression records a reason to skip replay. GitLab variable substitution supports a single pass over
+   `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed.
+   For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
+   toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
+   format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `packages`,
@@ -77,7 +84,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`
-   (`module_derive.enrich_with_premap`) and stores `premap_digest`.
+   (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
+   model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
+   The second write resolves imports and calls against these same physical scopes.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
@@ -87,10 +96,51 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 ### Fast scan
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
-readers run, each model source with commands for the project records `not_run`, and the map opens. A pass with a
+readers run, each model source with commands for the project records `not_run`, and the map opens.
+A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
+A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.
+
+### Static manifest declarations
+
+Both scans read the following declarations from syntax trees. A computed value outside the supported literals
+leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manifest never executes it.
+
+- Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
+  gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
+
+- SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
+  local module. A URL identifies a package, with its version argument when present. Branches and revisions
+  identify commits. The Swift tools version comes from the directive in the first line comment.
+
+- Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
+  `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
+  modules. Unrelated tuples in aliases or other functions do not contribute packages.
+
+- Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
+  A `source` key inside an object belongs to that object.
+
+- Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
+  `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
+
+### Manifest registration without a parser
+
+In both scans the manifest path establishes a unit. The folder supplies a display label. A
+[`manifest_partial` gap](../../upstream-gaps.md#manifest-coverage) identifies the unsupported declaration.
+
+- A `.cabal` file registers a package folder. Its declared name and build dependencies remain unknown.
+  Stack workspace membership comes from `stack.yaml` independently.
+
+- A `dune-project` file registers its project folder. Its declared name remains unknown.
+
+For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
+`uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can
+still report declared requirements and scripts. Build settings augment the units uv reports. Projects
+outside the scope of a frozen uv model keep their declared units. Test dependencies that require tox
+evaluation wait for `tox config`.
 
 ### Canonical module taxonomy (`module_taxonomy.py`)
 

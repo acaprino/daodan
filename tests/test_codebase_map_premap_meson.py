@@ -116,7 +116,9 @@ def test_each_cross_file_is_configured_with_the_compiler_it_names_and_its_target
 def test_commands_configure_each_cross_file_with_the_needs_of_its_compilers():
     texts = {"meson.build": "project('a', 'c')\n",
              "cross/arm.txt": "[binaries]\nc = 'arm-none-eabi-gcc'\n[host_machine]\nsystem = 'none'\n",
-             "native.ini": "[binaries]\nc = 'gcc'\n", "doc/notes.txt": "x"}
+             "native.ini": "[binaries]\nc = 'gcc'\n# [host_machine]\n", "doc/notes.txt": "x",
+             "cross/second.ini": "[host_machine]\nsystem = 'none'\n[binaries]\ncpp = ['arm-none-eabi-g++', '-v']",
+             "cross/other.ini": "[constants]\nc = 'arm-none-eabi-gcc'\n[host_machine]\nsystem = 'none'"}
 
     class Inventory:
         files = list(texts)
@@ -128,7 +130,25 @@ def test_commands_configure_each_cross_file_with_the_needs_of_its_compilers():
 
     commands = meson.commands(Context())
     cross = [c for c in commands if "--cross-file" in c["argv"][2]]
-    assert [(c["argv"][-1], c.get("needs")) for c in cross] == [("cross/arm.txt", ["arm-none-eabi"])]
+    assert [(c["argv"][-1], c.get("needs")) for c in cross] == [
+        ("cross/arm.txt", ["arm-none-eabi"]), ("cross/other.ini", None), ("cross/second.ini", ["arm-none-eabi"])]
+
+
+def test_a_computed_cross_compiler_leaves_setup_to_meson_and_reports_the_preparation_gap():
+    class Inventory:
+        files = ["meson.build", "target.ini", "malformed.ini"]
+        text = staticmethod({"target.ini": "[host_machine]\n[binaries]\nc = prefix + 'gcc'",
+                             "malformed.ini": "[host_machine]\nbroken"}.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    commands = meson.commands(Context())
+    assert commands[-1]["argv"][-1] == "target.ini" and "needs" not in commands[-1]
+    result = {"returncode": 0, "stdout": '{"targets": []}', "stderr": ""}
+    malformed, computed = meson.read(Context(), commands, [result] * len(commands))["gaps"]
+    assert malformed["path"] == "malformed.ini" and "INI" in malformed["detail"] and malformed["remedy"]
+    assert computed["path"] == "target.ini" and "[binaries] c" in computed["detail"] and computed["remedy"]
 
 
 def test_meson_read_emits_tests_starts_builds_and_command_files():

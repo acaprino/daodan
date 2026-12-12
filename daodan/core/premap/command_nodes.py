@@ -45,6 +45,7 @@ import posixpath
 import tomllib
 
 from daodan.core.languages import _treesitter
+from daodan.core.manifest_syntax import tree
 from daodan.core.premap import compose, make
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
@@ -64,14 +65,7 @@ TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "
 TURBOFILES = ("turbo.json", "turbo.jsonc")
 
 
-def _tree(language: str, text: str):
-    """A text's syntax tree: its root, the text of a node, the nodes of some types under one (`nodes_of_types`)."""
-    loaded = _treesitter.get_parser(language)
-    if loaded is None:
-        raise LookupError(f"the {language} grammar is not available")
-    source = text.encode("utf-8")
-    return (loaded[0].parse(source).root_node, partial(_treesitter.node_text, source_bytes=source),
-            partial(_treesitter.nodes_of_types, language))
+_tree = partial(tree, strict=False)
 
 
 def _line(node) -> int:
@@ -167,8 +161,30 @@ def computed_rules(text: str) -> dict[int, int]:
     return found
 
 
-def _make(file: str, text: str, npm: str):
+def _recipe_text(line, said, picked, literals: dict) -> str:
+    """A shell fragment for CI, unittest and Make output discovery. Callers supply literal variable values
+    by name or automatic variables by spelling. Mask other Make expressions before parsing with Bash."""
+    data = said(line).encode()
+    result, start = bytearray(), line.start_byte
+    for ref in picked(line, ["variable_reference", "substitution_reference", "function_call", "shell_function",
+                             "automatic_variable"]):
+        if ref.start_byte < start:  # inside an expression already kept opaque
+            continue
+        result.extend(data[start - line.start_byte:ref.start_byte - line.start_byte])
+        word = ref.named_children[0] if ref.named_child_count == 1 else None
+        key = (said(word) if ref.type == "variable_reference" and word is not None and word.type == "word"
+               and not said(ref).startswith("$$") else None)
+        if ref.type == "automatic_variable":
+            key = said(ref)
+        result.extend(literals.get(key, "${MAKE_EXPRESSION}").encode())
+        start = ref.end_byte
+    result.extend(data[start - line.start_byte:])
+    return result.decode().replace("\\\n", " ").lstrip("@-+ ")
+
+
+def _make(file: str, text: str, npm: str, *, recipes: dict | None = None):
     root, said, picked = _tree("make", text)
+    literals = {"MAKE": "make"}
 
     def names(under, said=said) -> list[str]:
         return [said(word) for one in picked(under, ["variable_reference"])
@@ -181,8 +197,14 @@ def _make(file: str, text: str, npm: str):
             if name is not None:
                 # `NAME?=` and `NAME+=`: the grammar leaves the operator's first sign in the name, GNU make does not
                 glued = operator is not None and operator.start_byte == name.end_byte and said(operator) == "="
-                variables.setdefault(said(name).removesuffix("?").removesuffix("+") if glued else said(name),
-                                     []).append((line or _line(one), _flat(said(one)), names(one, said)))
+                key = said(name).removesuffix("?").removesuffix("+") if glued else said(name)
+                variables.setdefault(key, []).append((line or _line(one), _flat(said(one)), names(one, said)))
+                if recipes is not None:
+                    value = one.child_by_field_name("value")
+                    literals.pop(key, None)
+                    if (len(variables[key]) == 1 and one.child_by_field_name("target_or_pattern") is None
+                            and value is not None and "$" not in said(value)):
+                        literals[key] = said(value).replace("\\\n", " ")
     define(root)
     for one in picked(root, ["recipe_line"]):
         held = one.parent
@@ -198,6 +220,8 @@ def _make(file: str, text: str, npm: str):
         recipe = next((part for part in rule.named_children if part.type == "recipe"), None)
         lines = picked(recipe, ["recipe_line"]) if recipe is not None else []
         runs = [(_line(one), said(one).replace("\\\n", " ")) for one in lines]
+        if recipes is not None:
+            recipes.update({_line(one): _recipe_text(one, said, picked, literals) for one in lines})
         opens = [name for one in lines for name in names(one)]
         for word in next((part.named_children for part in rule.named_children if part.type == "targets"), ()):
             name = said(word)
@@ -210,7 +234,8 @@ def _make(file: str, text: str, npm: str):
                     held[key] += [item for item in new[key] if item not in held[key]]
     gaps = _errors(root) + [f"line {_line(one)}: `{_flat(said(one))}` is not read"
                             for one in picked(root, ["include_directive"])]
-    return [node for node in nodes.values() if node["runs"] or node["needs"]], variables, gaps
+    # An empty first target still matters for a CI invocation with no goal.
+    return [node for node in nodes.values() if recipes is not None or node["runs"] or node["needs"]], variables, gaps
 
 
 def _just(file: str, text: str, npm: str):
@@ -275,14 +300,17 @@ def json_strings(node, said) -> list[str]:
 
 def json_lines(text: str) -> dict[tuple, int]:
     """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line)."""
-    root, said, _ = _tree("json", text)
+    root, said, picked = _tree("json", text)
     lines: dict[tuple, int] = {}
-
-    def walk(held, head: tuple) -> None:  # depth-first, pre-order, over the objects of the text
+    paths = {part.start_byte: () for part in root.named_children if part.type == "object"}
+    for held in picked(root, ("object",)):
+        if held.start_byte not in paths:
+            continue
+        head = paths[held.start_byte]
         for key, value, line in _pairs(held, said):
             lines[(*head, key)] = line
-            walk(value, (*head, key))
-    walk(next((part for part in root.named_children if part.type == "object"), None), ())
+            if value.type == "object":
+                paths[value.start_byte] = (*head, key)
     return lines
 
 

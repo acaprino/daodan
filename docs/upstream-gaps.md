@@ -22,6 +22,11 @@ of the tool and at least once a month; whoever checks updates the date.
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 | Mukade | `--no-tools` turns the native tools off only for `claude_code`, `opencode` and `pi`; `codex`, `hermes`, `deepseek_harness` and `antigravity` have no such option | For `codex`, passes Codex's own options after `--` (`--sandbox read-only`, `--disable shell_tool`, `--disable unified_exec`); for the other three, refuses the call with the cause (`MUKADE_NO_TOOLS` and `_run` in `daodan/core/engines.py`) | To ask of Mukade: `--no-tools` for every harness, refused by Mukade itself where a harness cannot turn its tools off | 2026-12-12 | Mukade accepts `--no-tools` for every harness: Daodan then passes only that option and drops `MUKADE_NO_TOOLS` and the Codex options |
 
+**Deno specifiers.** The pre-map reads JSON and JSONC with the project name, workspace members, import aliases
+and local import maps. The reader has no Deno specifier parser. It records `deno_specifier_unread` for
+`npm:` and `jsr:` imports and leaves version extraction to a tool that reports the version. Remove this gap
+when a Deno model can report declared versions for each alias. This is a coverage limit in Daodan.
+
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
 in `indexer/SymbolFormatter.cc`; for scip-dotnet, `ScipDotnet/ScipCSharpSyntaxWalker.cs` has `VisitGenericName` and
@@ -33,6 +38,15 @@ remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the ad
 `csharp.py` to the official release (`sourcegraph/scip-dotnet`) and delete the fork's branch; if the release holds only
 one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
 measurement on Modal named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix.
+
+## Manifest coverage
+
+These gaps concern the models and grammars available to the pre-map. They require no tool fork.
+
+| Manifest | Missing fact | How to check it | Coverage needed |
+| --- | --- | --- | --- |
+| `*.cabal` | Package name and build dependencies | Read `name` and the component-specific `build-depends` fields, including conditionals | A Cabal model or Cabal package-description grammar |
+| `dune-project` | Project name | Read the top-level `name` stanza | A Dune model or a grammar that distinguishes Dune stanzas |
 
 ## Version rules: how they are maintained
 

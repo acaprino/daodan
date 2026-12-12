@@ -17,6 +17,8 @@ Family: [JVM build tools](families/jvm.md).
 
 ## In the pipeline
 
+POM and MSBuild XML share one Expat reader for element locations. A comment that mentions a coordinate cannot supply its line.
+
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `maven` source is enabled |
@@ -26,6 +28,15 @@ Family: [JVM build tools](families/jvm.md).
 
 A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `exec-maven-plugin` with a
 `mainClass` in its configuration (`STARTS`; the first wins). The entry has no port and needs no build first.
+
+## Fast scan
+
+The XML parser reads the POM's direct toolchain declarations, package versions, parent and plugin coordinates
+and their source lines. Invalid XML leaves a `manifest_unreadable` gap for that POM. Correct the XML and repeat
+the scan. Values that depend on an undeclared compiler property leave a `toolchain_undeclared` gap.
+
+The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
+artifact name, description, source folders, workspace membership and edges to the other modules.
 
 ## Commands Daodan runs
 
@@ -71,14 +82,14 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 
 ## Code
 
-- `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/build_units.py` (`_pom`)
+- `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`
 - `daodan/core/preparation/jvm.py`, `daodan/core/container_runner.py` (`TOOLS["maven"]`)
 - `daodan/core/indexers/jvm.py` (`MAVEN_KOTLIN`, `SCIP_INDEX`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/runner.py`
 
 ## Limits and known gaps
 
-- A failed or empty `effective-pom` answer is `model_failed`. A `pom.xml` no reactor holds states nothing.
+- A failed or empty `effective-pom` answer is `model_failed`. Maven supplies no unit for a POM outside the reactor.
 - Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 6, and its `distributionUrl` must be
   on Maven Central, as the [family](families/jvm.md#official-distributions-and-wrappers) says.
 - scip-java's index is written to `.daodan-scip-targetroot`, outside every module's `target/`, so the build's `clean`

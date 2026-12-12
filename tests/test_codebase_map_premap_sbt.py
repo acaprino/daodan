@@ -47,12 +47,16 @@ def test_every_project_the_build_loads_is_a_unit_those_a_plugin_adds_too(tmp_pat
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
-def test_beside_the_file_readers_the_projects_only_sbt_knows_are_found(tmp_path):
+def test_sbt_supplies_the_display_name_and_project_ids_even_for_projects_defined_in_code(tmp_path):
     readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
     before = build(tmp_path / "a", "projects-in-code", sources=readers)
     after = build(tmp_path / "b", "projects-in-code", sources=(*readers, sbt))
-    names = lambda r: {u["name"] for u in r["units"] if u["kind"] == "sbt-project"}  # noqa: E731
-    assert {"core", "api"} - names(before) and {"core", "api"} <= names(after)
+    assert not [u for u in before["units"] if u["kind"] == "sbt-project"]
+    projects = {u["name"]: u for u in after["units"] if u["kind"] == "sbt-project"}
+    assert projects.keys() == {"root", "core", "api"}
+    assert projects["root"]["display_name"] == "shop"
+    assert projects["api"]["depends_on"] == ["core"]
+    assert all(unit["sources"] == [LABEL] for unit in projects.values())
 
 
 def test_a_build_that_does_not_load_is_a_gap_and_states_no_unit():

@@ -3,34 +3,29 @@ the hosts the preparation reaches), and the files that state them which the snap
 from __future__ import annotations
 
 from pathlib import Path
-import re
 from urllib.parse import urlsplit
 
-VCS = re.compile(r"^(?:git|hg|svn|bzr)\+")
-# The URL a requirement names: `name @ URL` (PEP 508), a bare URL, pip's `-e URL` or `URL#egg=name`.
-REQUIREMENT = re.compile(r"(?:^|@|\s)\s*((?:(?:git|hg|svn|bzr)\+)?[a-z][a-z0-9+.-]*://[^\s;,\"']+)")
-URL = re.compile(r"(?:(?:git|hg|svn|bzr)\+)?[a-z][a-z0-9+.-]*://[^\s\"'#,;}]+")
+from daodan.core import python_manifests
 
 
 def origin(url) -> str | None:
     """`scheme://host[:port]` of `url` without its credentials, a VCS URL's without its `git+`; None for none."""
     try:
-        parts = urlsplit(VCS.sub("", str(url).strip()))
+        parts = urlsplit(str(url).strip())
         host, port = parts.hostname, parts.port
     except ValueError:
         return None
-    return f"{parts.scheme}://{host}{f':{port}' if port else ''}" if parts.scheme and host else None
+    prefix, _, transport = parts.scheme.partition("+")
+    scheme = transport if prefix in {"git", "hg", "svn", "bzr"} and transport else parts.scheme
+    if host and ":" in host:
+        host = f"[{host}]"
+    return f"{scheme}://{host}{f':{port}' if port is not None else ''}" if scheme and host else None
 
 
 def requirement(text) -> str | None:
     """The origin of the URL a requirement names, None for a requirement an index answers."""
-    found = REQUIREMENT.search(str(text))
-    return origin(found.group(1)) if found else None
-
-
-def found(text: str) -> set[str]:
-    """The origins of every URL in `text`, a lockfile's."""
-    return {o for url in URL.findall(text) for o in [origin(url)] if o}
+    req = python_manifests.requirement(text)
+    return origin(req.url) if req and req.url else None
 
 
 def disk_text(context, rel: str) -> str | None:

@@ -18,7 +18,7 @@ from pathlib import PurePosixPath
 
 from daodan.core.premap import command_nodes
 
-NAME, VERSION, RANK = "lerna", "daodan/premap/v1", "model"
+NAME, VERSION, RANK = "lerna", "daodan/premap/v2", "model"
 COMMAND_NODES = True
 WORKSPACE = "lerna.json"
 COMMAND_MANIFESTS = (WORKSPACE,)
@@ -75,15 +75,18 @@ def read(context, commands, results):
             said = ((list_res or {}).get("stderr") or (list_res or {}).get("stdout") or "").strip()[-400:]
             rc = (list_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": marker,
-                         "detail": f"lerna list --all --json failed (status {rc}): {said}"})
+                         "detail": f"lerna list --all --json failed (status {rc}): {said}. "
+                                   "Restore the local Lerna CLI and check its workspace configuration."})
             continue
 
         graph_res = answers.get("graph")
         try:
-            graph = json.loads(graph_res["stdout"]) if graph_res and graph_res["returncode"] == 0 else {}
+            graph = json.loads(graph_res["stdout"]) if graph_res and graph_res["returncode"] == 0 else None
         except ValueError:
-            graph = {}
+            graph = None
         if not isinstance(graph, dict):
+            gaps.append({"kind": "model_partial", "path": marker,
+                         "detail": "Lerna returned no dependency graph. Check lerna list --all --graph in the container."})
             graph = {}
 
         member_names = {item["name"] for item in items if isinstance(item, dict) and isinstance(item.get("name"), str)}
@@ -94,9 +97,13 @@ def read(context, commands, results):
                 continue
             root = _rel_root(item.get("location", ""), workspace)
             if root is None:
+                gaps.append({"kind": "model_partial", "path": marker,
+                             "detail": f"Lerna returned no project-relative root for {item['name']}. Check its location."})
                 continue
             pkg_rel = posixpath.normpath(posixpath.join(root, "package.json"))
             if pkg_rel not in context.inventory.headers:
+                gaps.append({"kind": "model_partial", "path": pkg_rel,
+                             "detail": "Lerna member outside the snapshot. Include its manifest and scan again."})
                 continue
             members.append(root)
             name = item["name"]
@@ -113,8 +120,7 @@ def read(context, commands, results):
             if isinstance(pkg.get("scripts"), dict):
                 scripts_found.update(k for k, v in pkg["scripts"].items() if isinstance(k, str) and isinstance(v, str))
 
-        if members:
-            workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})
+        workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})
         if scripts_found and marker in context.inventory.headers:
             nodes = []
             for script_name in sorted(scripts_found):

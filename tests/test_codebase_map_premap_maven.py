@@ -49,11 +49,17 @@ def test_the_reactor_holds_the_module_a_default_profile_adds_and_not_the_others(
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
-def test_beside_the_file_reader_the_workspace_takes_the_profile_module(tmp_path):
+def test_only_the_model_supplies_the_reactor_including_its_active_profile(tmp_path):
     readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    fast = build(tmp_path / "fast", "profile-module", sources=readers)
+    assert not [u for u in fast["units"] if u["kind"] == "maven-module"]
     record = build(tmp_path, "profile-module", sources=(*readers, maven))
     [workspace] = [w for w in record["workspace"] if w["tool"] == "maven"]
-    assert workspace["members"] == ["core", "extras"] and LABEL in workspace["sources"]
+    assert workspace["members"] == ["core", "extras"] and workspace["sources"] == [LABEL]
+    units = {u["name"]: u for u in record["units"] if u["kind"] == "maven-module"}
+    assert units["com.example:extras"]["display_name"] == "extras"
+    assert units["com.example:extras"]["depends_on"] == ["com.example:core"]
+    assert all(unit["sources"] == [LABEL] for unit in units.values())
 
 
 def test_commands_evaluate_each_top_reactor_with_the_registries_open():
@@ -205,3 +211,39 @@ def test_a_version_the_parent_s_dependency_management_writes_is_one_package_used
     jackson = [p for p in joined["packages"] if p["name"] == "com.fasterxml.jackson.core:jackson-databind"]
     assert [(p["declared_in"].split("#")[0], p.get("version"), p["used_in"]) for p in jackson] == [
         ("pom.xml", "2.17.2", ["api/pom.xml#L18", "core/pom.xml#L17"])]
+
+
+def test_pom_locations_come_from_elements_and_plugin_paths_keep_their_versions(tmp_path):
+    from jvm_answers import maven_answer
+
+    project = tmp_path / "proj"
+    (project / "broken").mkdir(parents=True)
+    (project / "broken/pom.xml").write_text("<project>", encoding="utf-8")
+    (project / "pom.xml").write_text("""<project xmlns="http://maven.apache.org/POM/4.0.0">
+<!-- <java.version>7</java.version> <artifactId>processor</artifactId> -->
+<groupId>com.acme</groupId><artifactId>lib</artifactId>
+<properties>
+  <java.version>21</java.version>
+  <processor.version>3</processor.version>
+</properties>
+<build><plugins><plugin><artifactId>maven-compiler-plugin</artifactId>
+<configuration><annotationProcessorPaths><path>
+  <groupId>com.external</groupId>
+  <artifactId>processor</artifactId>
+  <version>${processor.version}</version>
+</path></annotationProcessorPaths></configuration></plugin></plugins></build>
+</project>
+""", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.jvm_files, maven)
+    fast = premap.write(manifest, sources=sources)
+    assert not fast["units"]
+    [gap] = [g for g in fast["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "broken/pom.xml" and gap["cause"] == "ExpatError" and gap["remedy"]
+    assert [(t["line"], t["version"]) for t in fast["toolchains"]] == [(5, "21")]
+    [processor] = [p for p in fast["packages"] if p["name"] == "com.external:processor"]
+    assert (processor["declared_in"], processor["version"]) == ("pom.xml#L11", "3")
+    complete = premap.write(manifest, sources=sources, runner=maven_answer({".": "lib"}))
+    [unit] = complete["units"]
+    assert (unit["name"], unit["display_name"], unit["description"]) == ("com.acme:lib", "lib", "Module lib")

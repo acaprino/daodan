@@ -2,14 +2,15 @@
 read programmatically, no heuristics."""
 from __future__ import annotations
 
-import ast
 import configparser
 import json
-import re
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
 
+from packaging.utils import canonicalize_name
+
+from daodan.core import python_manifests
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
 
 
@@ -40,41 +41,17 @@ def _names(values) -> list[str]:
     if isinstance(values, dict):
         return sorted(k for k in values if isinstance(k, str))
     if isinstance(values, list):
-        found = []
-        for item in values:
-            if isinstance(item, str):
-                match = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9._@/-]*)", item)
-                if match:
-                    found.append(match.group(1))
-        return sorted(set(found))
+        return sorted({item for item in values if isinstance(item, str) and item})
     return []
 
 
-# PEP 508: a name, its extras, the version specifier (bare or in parentheses), then the markers after `;`.
-REQUIREMENT = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*\(?\s*([<>=!~][^;()@]*?)\s*\)?\s*(?:;|$)")
-GEM_REQUIREMENTS = r"""((?:\s*,\s*['"][^'"]*['"])*)"""  # the string arguments after a gem's name
-
-
-def requirement_version(text: str) -> str | None:
-    """The version specifier of a PEP 508 requirement as written, None when it has none (a bare name, a URL)."""
-    match = REQUIREMENT.match(text)
-    return match.group(2) if match else None
-
-
 def _versions(values) -> dict[str, str]:
-    """Each dependency's version requirement as the manifest writes it: a list's PEP 508 specifier; a table's string
-    value or its `version` (Poetry, Cargo, pubspec, Composer). One with none (a path, a URL, a workspace) is absent."""
+    """The version strings in a table, directly or under each entry's version key."""
     found: dict[str, str] = {}
-    if isinstance(values, dict):
-        for name, spec in values.items():
-            spec = spec.get("version") if isinstance(spec, dict) else spec
-            if isinstance(name, str) and isinstance(spec, str) and spec.strip():
-                found[name] = spec.strip()
-    elif isinstance(values, list):
-        for item in values:
-            match = REQUIREMENT.match(item) if isinstance(item, str) else None
-            if match:
-                found.setdefault(match.group(1), match.group(2))
+    for name, spec in _table(values).items():
+        spec = spec.get("version") if isinstance(spec, dict) else spec
+        if isinstance(name, str) and isinstance(spec, str) and spec.strip():
+            found[name] = spec.strip()
     return found
 
 
@@ -107,8 +84,8 @@ def _family(ecosystem: str) -> str:
 
 
 def normalize_pypi_name(name: str) -> str:
-    """PEP 503 normalizes distribution identifiers. The standalone readers require only the stdlib."""
-    return re.sub(r"[-_.]+", "-", str(name)).casefold()
+    """Use the same distribution identifiers as pip."""
+    return canonicalize_name(str(name))
 
 
 def _dependency_name(name: str, family: str) -> str:
@@ -117,7 +94,7 @@ def _dependency_name(name: str, family: str) -> str:
 
 def _unit(rel: str, kind: str, name: str | None = None, **fields) -> dict:
     """One build unit as a manifest declares it; `directory` is the unit root; `versions`, a dependency's version
-    requirement as the manifest writes it, for those that have one."""
+    requirement (canonical for PEP 508), for those that have one."""
     record = {"path": rel, "directory": _dirname(rel), "kind": kind, "name": name, "aliases": [],
               "description": None, "dependencies": [], "versions": {}, "path_dependencies": [], "members": [],
               "line": None}
@@ -131,31 +108,6 @@ def _described(record: dict, table) -> None:
         record["description"] = value.strip()[:200]
 
 
-def _package_json(inv, rel, text):
-    data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("not an object")
-    unit = _unit(rel, "npm-package", data.get("name") if isinstance(data.get("name"), str) else None)
-    _described(unit, data)
-    deps = set()
-    for key in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
-        deps.update(_names(data.get(key)))
-        for dep, spec in _versions(_table(data.get(key))).items():  # a range or a tag; `proto:`, a URL, a path is none
-            if ":" not in spec and "/" not in spec:
-                unit["versions"].setdefault(dep, spec)
-        for dep, spec in _table(data.get(key)).items():
-            if isinstance(spec, str) and spec.startswith(("file:", "link:")):
-                unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec.split(":", 1)[1])})
-    unit["dependencies"] = sorted(deps)
-    workspaces = data.get("workspaces")
-    if isinstance(workspaces, dict):
-        workspaces = workspaces.get("packages")
-    if isinstance(workspaces, list):
-        unit["kind"] = "npm-workspace"
-        unit["members"] = [w for w in workspaces if isinstance(w, str)]
-    return [unit]
-
-
 def _pnpm_workspace(inv, rel, text):
     data = _yaml(text)
     raw = data.get("packages")
@@ -163,29 +115,58 @@ def _pnpm_workspace(inv, rel, text):
     return [_unit(rel, "pnpm-workspace", None, members=packages)]
 
 
-def _lerna(inv, rel, text):
-    data = json.loads(text)
+def jsonc(text: str) -> dict:
+    """JSON with comments and trailing commas (Deno and Bun). Only syntax nodes are removed.
+
+    The JSON grammar rejects trailing commas. Its JavaScript counterpart parses these two extensions,
+    and json.loads checks the remaining text, rejecting JavaScript expressions without evaluating anything.
+    """
+    from daodan.core.manifest_syntax import tree
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        expression = f"({text}\n)"
+        root, _, pick = tree("javascript", expression)
+        raw = bytearray(expression.encode())
+        for node in pick(root, ("comment", "object", "array")):
+            if node.type == "comment":
+                raw[node.start_byte:node.end_byte] = b" " * (node.end_byte - node.start_byte)
+            else:
+                last = next((child for child in reversed(node.children[:-1]) if child.type != "comment"), None)
+                if last is not None and last.type == ",":
+                    raw[last.start_byte] = ord(" ")
+        data = json.loads(raw[1:-2])
     if not isinstance(data, dict):
-        return [_unit(rel, "lerna-workspace", None, members=[])]
-    packages = data.get("packages", ["packages/*"])  # Lerna defaults to `packages/*` when omitted
-    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages if isinstance(p, str)]
-                  if isinstance(packages, list) else [])]
+        raise ValueError("not an object")
+    return data
 
 
 def _deno(inv, rel, text):
-    data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("not an object")
+    data = jsonc(text)
     unit = _unit(rel, "deno-package", data.get("name") if isinstance(data.get("name"), str) else None)
     imports = dict(_table(data.get("imports")))
-    import_map = _join(unit["directory"], data["importMap"]) if isinstance(data.get("importMap"), str) else None
-    if import_map in inv.headers:
-        imports.update(_table(_table(json.loads(inv.text(import_map))).get("imports")))
+    requested = data.get("importMap")
+    if isinstance(requested, str) and (requested.startswith("/") or ":" in requested):
+        unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": rel,
+                                            "detail": "Deno import map outside the snapshot.",
+                                            "remedy": "Supply a local JSON import map."})
+        requested = None
+    import_map = _join(unit["directory"], requested) if isinstance(requested, str) else None
+    if import_map is not None:
+        try:
+            if import_map not in inv.headers:
+                raise ValueError("outside the snapshot")
+            imports.update(_table(jsonc(inv.text(import_map)).get("imports")))
+        except ValueError as error:
+            unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
+                                                "detail": f"Deno import map: {error}",
+                                                "remedy": "Supply a local JSON import map."})
     unit["dependencies"] = sorted(k for k, v in imports.items() if isinstance(v, str) and not v.startswith((".", "/")))
-    for alias, specifier in imports.items():  # `npm:` and `jsr:` specifiers: `scheme:[@scope/]name[@version][/path]`
-        match = re.match(r"^(?:npm|jsr):(?:@[^/@]+/)?[^/@]+@([^/]+)", specifier) if isinstance(specifier, str) else None
-        if match:
-            unit["versions"][alias] = match.group(1)
+    if any(isinstance(value, str) and value.startswith(("npm:", "jsr:")) for value in imports.values()):
+        unit.setdefault("gaps", []).append({
+            "kind": "deno_specifier_unread", "path": rel,
+            "detail": "JSON gives the import aliases but has no Deno specifier parser.",
+            "remedy": "Check the npm: and jsr: versions in the imports or import map."})
     workspace = data.get("workspace")
     if isinstance(workspace, dict):
         workspace = workspace.get("members")
@@ -196,44 +177,69 @@ def _deno(inv, rel, text):
 
 
 def _nx_project(inv, rel, text):
+    # Nx computes its project graph for each nx.json. Only standalone declarations have no Nx workspace to ask.
+    if any((path / "nx.json").as_posix() in inv.headers for path in PurePosixPath(rel).parents):
+        return []
     data = json.loads(text)
     if not isinstance(data, dict) or not isinstance(data.get("name"), str):
         return []
     deps = data.get("implicitDependencies")
-    return [_unit(rel, "nx-project", data["name"], dependencies=_names(deps) if isinstance(deps, list) else [])]
+    return [_unit(rel, "nx-project", data["name"],
+                  dependencies=sorted({d for d in deps if isinstance(d, str)}) if isinstance(deps, list) else [])]
 
 
-def _angular(inv, rel, text):
-    projects = {name: spec.get("root") or "." for name, spec in _table(_table(json.loads(text)).get("projects")).items()
-                if isinstance(spec, dict)}
-    return [_unit(rel, "angular-workspace", None, members=list(projects.values())),
-            *(_unit(rel, "angular-project", name, directory=_join(_dirname(rel), root)) for name, root in projects.items())]
+def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
+    names, versions, gaps = set(), {}, []
+    for where, items in groups:
+        if items is None:
+            continue
+        if not isinstance(items, list):
+            gaps.append({"kind": "manifest_unreadable", "cause": "invalid dependency list",
+                         "detail": f"{where} must be a list of PEP 508 requirements",
+                         "remedy": "Declare each dependency as a string in an array."})
+            continue
+        for index, value in enumerate(items):
+            if (where.startswith("dependency-groups.") and isinstance(value, dict)
+                    and set(value) == {"include-group"} and isinstance(value["include-group"], str)):
+                continue
+            req = python_manifests.requirement(value)
+            if req is None:
+                gaps.append({"kind": "manifest_unreadable", "cause": "invalid requirement",
+                             "detail": f"{where}[{index}] is not a valid PEP 508 requirement.",
+                             "remedy": "Supply a complete requirement with a package name."})
+                continue
+            names.add(req.name)
+            if req.specifier:
+                versions.setdefault(req.name, str(req.specifier))
+    return names, versions, gaps
+
+
+def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict]]:
+    """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
+    names, versions, gaps = _python_requirements(python_manifests.lists(data))
+    for where, group in python_manifests.poetry_tables(data):
+        for name in _names(group):
+            if name != "python" or where != "tool.poetry.dependencies":
+                names.add(name)
+        for name, spec in _versions(group).items():
+            if name in names:
+                versions.setdefault(name, spec)
+    return names, versions, gaps
 
 
 def _pyproject(inv, rel, text):
+    if rel in python_manifests.uv_manifests(inv):
+        return []  # python_build reports the declarations. uv owns units, members and local edges.
     data = tomllib.loads(text)
-    project = data.get("project") if isinstance(data.get("project"), dict) else {}
-    tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
-    poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    uv = tool.get("uv") if isinstance(tool.get("uv"), dict) else {}
+    project, tool = _table(data.get("project")), _table(data.get("tool"))
+    poetry, uv = _table(tool.get("poetry")), _table(tool.get("uv"))
     name = project.get("name") or poetry.get("name")
-    unit = _unit(rel, "python-package", name if isinstance(name, str) else None)
+    deps, versions, gaps = python_dependencies(data)
+    unit = _unit(rel, "python-package", name if isinstance(name, str) else None,
+                 dependencies=sorted(deps), versions=versions, gaps=gaps)
     _described(unit, project)
     if unit["description"] is None:
         _described(unit, poetry)
-    deps = set()
-    for group in [project.get("dependencies"), _table(data.get("build-system")).get("requires"),
-                  *_table(project.get("optional-dependencies")).values(), poetry.get("dependencies"),
-                  *_table(data.get("dependency-groups")).values(),
-                  *_table(_table(tool.get("pdm")).get("dev-dependencies")).values(),
-                  *(_table(g).get("dependencies") for g in _table(poetry.get("group")).values()),
-                  *(_table(e).get("dependencies") for e in _table(_table(tool.get("hatch")).get("envs")).values())]:
-        deps.update(_names(group))
-        for dep, version in _versions(group).items():
-            unit["versions"].setdefault(dep, version)
-    if "python" in _table(poetry.get("dependencies")):
-        deps.discard("python")  # Poetry's interpreter, not a package
-    unit["dependencies"] = sorted(deps)
     workspace = uv.get("workspace") if isinstance(uv.get("workspace"), dict) else {}
     if isinstance(workspace.get("members"), list):
         unit["kind"] = "uv-workspace"
@@ -259,184 +265,26 @@ def _pyproject(inv, rel, text):
 
 
 def _setup_cfg(inv, rel, text):
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read_string(text)
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    parser, groups = python_manifests.setup_cfg(text)
     name = parser.get("metadata", "name", fallback=None)
-    requirements = [parser.get("options", "install_requires", fallback="")]
-    if parser.has_section("options.extras_require"):
-        requirements += [value for _, value in parser.items("options.extras_require")]
-    lines = [line for value in requirements for line in value.splitlines()]
-    return [_unit(rel, "python-package", name.strip() if name else None, dependencies=_names(lines),
-                  versions=_versions(lines))]
+    deps, versions, gaps = _python_requirements(groups)
+    return [_unit(rel, "python-package", name.strip() if name else None,
+                  dependencies=sorted(deps), versions=versions, gaps=gaps)]
 
 
 def _setup_py(inv, rel, text):
-    """Extract the package name from `setup.py` via Python's AST (never executing project code or matching comments)."""
-    name = None
-    try:
-        tree = ast.parse(text, filename=rel)
-    except SyntaxError:
-        tree = None
-    if tree is not None:
-        constants: dict[str, str] = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        constants[target.id] = node.value.value
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            callee = node.func.id if isinstance(node.func, ast.Name) else (
-                node.func.attr if isinstance(node.func, ast.Attribute) else None)
-            if callee != "setup":
-                continue
-            for kw in node.keywords:
-                if kw.arg == "name":
-                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str) and kw.value.value:
-                        name = kw.value.value
-                        break
-                    if isinstance(kw.value, ast.Name) and kw.value.id in constants:
-                        name = constants[kw.value.id]
-                        break
-            if name is not None:
-                break
-        if name is None and "name" in constants:
-            name = constants["name"]
-    return [_unit(rel, "python-package", name)]
-
-
-def _cargo(inv, rel, text):
-    data = tomllib.loads(text)
-    package = data.get("package") if isinstance(data.get("package"), dict) else {}
-    unit = _unit(rel, "cargo-crate", package.get("name") if isinstance(package.get("name"), str) else None)
-    _described(unit, package)
-    deps = set()
-    for holder in [data, *_table(data.get("target")).values()]:
-        for key in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for dep, raw in _table(_table(holder).get(key)).items():
-                spec = _table(raw)
-                dep = spec["package"] if isinstance(spec.get("package"), str) else dep
-                deps.add(dep)
-                version = raw if isinstance(raw, str) else spec.get("version")  # `{ workspace = true }` has none
-                if isinstance(version, str) and version:
-                    unit["versions"].setdefault(dep, version)
-                if isinstance(spec.get("path"), str):
-                    unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec["path"])})
-                elif isinstance(spec.get("git"), str):
-                    unit["path_dependencies"].append({"name": dep, "path": "", "git": spec["git"]})
-    unit["dependencies"] = sorted(deps)
-    workspace = data.get("workspace") if isinstance(data.get("workspace"), dict) else {}
-    if isinstance(workspace.get("members"), list):
-        unit["kind"] = "cargo-workspace"
-        unit["members"] = [m for m in workspace["members"] if isinstance(m, str)]
-        unit["members"].extend("!" + m for m in workspace.get("exclude", []) if isinstance(m, str))
-    return [unit]
-
-
-def _go_mod(inv, rel, text):
-    match = re.search(r"^module\s+(\S+)", text, re.M)
-    unit = _unit(rel, "go-module", match.group(1).strip('"') if match else None)
-    deps = set()
-    requiring = False
-    for raw in text.splitlines():
-        line, _, comment = raw.partition("//")
-        line = line.strip()
-        require = re.match(r"require\s+(.+)", line)
-        if require and require.group(1) == "(":
-            requiring = True
-            continue
-        if line == ")":
-            requiring = False
-            continue
-        declaration = require.group(1) if require else line if requiring else ""
-        match = re.fullmatch(r'("[^"]+"|[^\s"]+)\s+(v[^\s]+)', declaration)
-        if match and comment.strip() != "indirect":
-            deps.add(match.group(1).strip('"'))
-            unit["versions"][match.group(1).strip('"')] = match.group(2)
-    unit["dependencies"] = sorted(deps)
-    for dep, target in re.findall(r"^\s*(?:replace\s+)?(\S+)(?:\s+\S+)?\s+=>\s+(\.{1,2}/\S+|/\S+)", text, re.M):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], target)})
-    return [unit]
-
-
-def _go_work(inv, rel, text):
-    members = re.findall(r"^\s*(?:use\s+)?(\.{1,2}/[^\s)]+|\./?)\s*$", text, re.M)
-    return [_unit(rel, "go-workspace", None, members=members)]
-
-
-def _pom(inv, rel, text):
-    root = ET.fromstring(text)
-    ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
-
-    def child(node, name):
-        found = node.find(ns + name)
-        return found.text.strip() if found is not None and found.text else None
-
-    artifact = child(root, "artifactId")
-    group = child(root, "groupId")
-    parent = root.find(ns + "parent")
-    if group is None and parent is not None:
-        group = child(parent, "groupId")
-    unit = _unit(rel, "maven-module", artifact)
-    _described(unit, {"description": child(root, "description")})
-    if group and artifact:
-        unit["aliases"] = [f"{group}:{artifact}"]
-    deps = set()
-    properties = {node.tag.split("}")[-1]: (node.text or "").strip() for node in root.findall(f"{ns}properties/*")}
-    plugins = root.findall(f"{ns}build/{ns}plugins/{ns}plugin")
-    used = [node for plugin in plugins for tag in ("dependency", "path") for node in plugin.iter(ns + tag)]
-    for dep in [*root.findall(f"{ns}dependencies/{ns}dependency"), *plugins, *used]:
-        name = child(dep, "artifactId")
-        if name:
-            dep_group = child(dep, "groupId") or ("org.apache.maven.plugins" if dep in plugins else None)
-            if dep_group in ("${project.groupId}", "${pom.groupId}"):
-                dep_group = group
-            deps.add(f"{dep_group}:{name}" if dep_group else name)
-            version = pom_version(child(dep, "version"), properties)
-            if version:
-                unit["versions"].setdefault(f"{dep_group}:{name}" if dep_group else name, version)
-    unit["dependencies"] = sorted(deps)
-    members = [m.text.strip() for m in root.findall(f"{ns}modules/{ns}module") if m.text and m.text.strip()]
-    if members:
-        unit["kind"] = "maven-aggregator"
-        unit["members"] = members
-    if root.find(ns + "profiles") is not None:
-        unit["gaps"] = [{"kind": "profiles_not_evaluated",
-                         "detail": "Only unconditional Maven modules and dependencies are read; profiles are not evaluated"}]
-    return [unit]
-
-
-def _gradle_settings(inv, rel, text):
-    name = re.search(r"""rootProject\.name\s*=\s*['"]([^'"]+)['"]""", text)
-    unit = _unit(rel, "gradle-build", name.group(1) if name else None)
-    members = []
-    for block in re.findall(r"\binclude\b\s*\(?([^)\n]+)\)?", text):
-        for project in re.findall(r"""['"]:?([^'"]+)['"]""", block):
-            members.append(project.replace(":", "/"))
-    for build in re.findall(r"""includeBuild\s*\(?\s*['"]([^'"]+)['"]""", text):
-        members.append(build)
-    unit["members"] = members
-    return [unit]
-
-
-def _gradle_build(inv, rel, text):
-    unit = _unit(rel, "gradle-project", None)
-    for project in re.findall(r"""project\s*\(\s*(?:path\s*[:=]\s*)?['"]:?([^'"]+)['"]""", text):
-        unit["path_dependencies"].append({"name": project, "path": project.replace(":", "/")})
-    return [unit]
-
-
-def _sln(inv, rel, text):
-    units, members = [], []
-    for name, path in re.findall(r"""Project\("\{[^}]+\}"\)\s*=\s*"([^"]+)",\s*"([^"]+)\""""
-                                 , text):
-        posix = _posix(path)
-        if posix.lower().endswith((".csproj", ".fsproj", ".vbproj")):
-            members.append(_dirname(posix))
-            units.append(_unit(_join(_dirname(rel), posix), "dotnet-project", name,
-                               directory=_dirname(_join(_dirname(rel), posix)), declared_by=rel))
-    return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem, members=members)] + units
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    values = python_manifests.setup_keywords(text)
+    name = values.get("name")
+    if isinstance(name, str) and name:
+        return [_unit(rel, "python-package", name)]
+    gaps = [{"kind": "not_executed", "cause": "no static name",
+             "detail": "No single setup() call supplies a literal package name.",
+             "remedy": "Declare a name in pyproject.toml or setup.cfg, or supply a literal setup(name=...)."}]
+    return [_unit(rel, "python-package", gaps=gaps)]
 
 
 def _slnx(inv, rel, text):
@@ -455,28 +303,6 @@ def _vcxproj(inv, rel, text):
     return [unit]
 
 
-def _msbuild_project(inv, rel, text):
-    root = ET.fromstring(text)
-    name = None
-    for node in root.iter():
-        if node.tag.endswith("AssemblyName") and node.text and node.text.strip():
-            name = node.text.strip()
-            break
-    unit = _unit(rel, "dotnet-project", name or PurePosixPath(rel).stem)
-    for node in root.iter():
-        if node.tag.endswith("ProjectReference") and node.get("Include"):
-            target = _posix(node.get("Include"))
-            unit["path_dependencies"].append({"name": PurePosixPath(target).stem,
-                                              "path": _dirname(_join(unit["directory"], target))})
-        elif node.tag.endswith("PackageReference") and node.get("Include"):
-            unit["dependencies"].append(node.get("Include"))
-            version = msbuild_version(node)
-            if version:
-                unit["versions"][node.get("Include")] = version
-    unit["dependencies"].sort()
-    return [unit]
-
-
 def _composer(inv, rel, text):
     data = json.loads(text)
     if not isinstance(data, dict):
@@ -492,28 +318,84 @@ def _composer(inv, rel, text):
     return [unit]
 
 
-def _gemspec(inv, rel, text):
-    match = re.search(r"""\.name\s*=\s*['"]([^'"]+)['"]""", text)
-    unit = _unit(rel, "ruby-gem", match.group(1) if match else PurePosixPath(rel).stem)
-    _gems(unit, re.findall(r"""add(?:_runtime|_development)?_dependency\s*\(?\s*['"]([^'"]+)['"]""" + GEM_REQUIREMENTS,
-                           text))
+def _manifest_gap(unit, detail, remedy):
+    gap = {"kind": "manifest_partial", "detail": detail, "remedy": remedy}
+    if gap not in unit.setdefault("gaps", []):
+        unit["gaps"].append(gap)
+
+
+def _literal(node, said, kind, content):
+    """Only direct text. Interpolation and escapes require interpretation by the language."""
+    if node is not None and node.type == kind and all(child.type == content for child in node.named_children):
+        return "".join(said(child) for child in node.named_children)
+    return None
+
+
+def _ruby(unit, text, *, specification=False):
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("ruby", text)
+    receiver = ""
+    methods = {"gem"}
+    if specification:
+        methods = {"add_dependency", "add_runtime_dependency", "add_development_dependency"}
+        blocks = [call.child_by_field_name("block") for call in picked(root, ["call"])
+                  if said(call.child_by_field_name("receiver")) in ("Gem::Specification", "::Gem::Specification")
+                  and said(call.child_by_field_name("method")) == "new"]
+        params = blocks[0].child_by_field_name("parameters") if len(blocks) == 1 and blocks[0] else None
+        if not params or not params.named_children or params.named_children[0].type != "identifier":
+            _manifest_gap(unit, "RubyGems specification block could not be identified.",
+                          "Inspect the gemspec with RubyGems in an isolated environment.")
+            return [unit]
+        root = blocks[0]
+        receiver = said(params.named_children[0])
+        for assignment in picked(root, ["assignment"]):
+            left = assignment.child_by_field_name("left")
+            if (left.type == "call" and said(left.child_by_field_name("receiver")) == receiver
+                    and said(left.child_by_field_name("method")) == "name"):
+                unit["name"] = _literal(assignment.child_by_field_name("right"), said, "string", "string_content")
+        if not unit["name"]:
+            _manifest_gap(unit, "No literal RubyGems package name.", "Check the name in the specification block.")
+
+    def literal(node, fact):
+        value = _literal(node, said, "string", "string_content")
+        if not value:
+            _manifest_gap(unit, f"Ruby dependency {fact} is not a literal string.",
+                          "Check the dependency declaration in the Gemfile or gemspec.")
+        return value
+
+    dependencies = set()
+    for call in picked(root, ["call"]):
+        if (said(call.child_by_field_name("receiver")) != receiver
+                or said(call.child_by_field_name("method")) not in methods):
+            continue
+        arguments = call.child_by_field_name("arguments")
+        args = [c for c in arguments.named_children if c.type != "comment"] if arguments else []
+        name = literal(args[0] if args else None, "name")
+        if not name:
+            continue
+        dependencies.add(name)
+        requirements = []
+        for arg in args[1:]:
+            if arg.type == "pair":
+                if said(arg.child_by_field_name("key")) in ("path", ":path"):
+                    path = literal(arg.child_by_field_name("value"), f"path for {name}")
+                    if path:
+                        unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], path)})
+            else:
+                requirements.append(literal(arg, f"requirement for {name}"))
+        if requirements and all(requirements):
+            unit["versions"].setdefault(name, ", ".join(requirements))
+    unit["dependencies"] = sorted(dependencies)
     return [unit]
 
 
-def _gems(unit: dict, found: list[tuple[str, str]]) -> None:
-    """RubyGems' `name, *requirements`: the requirements, the strings after the name, joined as RubyGems prints them."""
-    unit["dependencies"] = sorted({name for name, _ in found})
-    for name, requirements in found:
-        if requirements:
-            unit["versions"].setdefault(name, ", ".join(re.findall(r"""['"]([^'"]*)['"]""", requirements)))
+def _gemspec(inv, rel, text):
+    return _ruby(_unit(rel, "ruby-gem"), text, specification=True)
 
 
 def _gemfile(inv, rel, text):
-    unit = _unit(rel, "ruby-bundle", None)
-    for gem, path in re.findall(r"""gem\s+['"]([^'"]+)['"][^\n]*?path:\s*['"]([^'"]+)['"]""", text):
-        unit["path_dependencies"].append({"name": gem, "path": _join(unit["directory"], path)})
-    _gems(unit, re.findall(r"""^\s*gem\s+['"]([^'"]+)['"]""" + GEM_REQUIREMENTS, text, re.M))
-    return [unit]
+    return _ruby(_unit(rel, "ruby-bundle"), text)
 
 
 def _pubspec(inv, rel, text):
@@ -552,58 +434,179 @@ def _melos(inv, rel, text):
                   members=packages)]
 
 
+def _swift_call(node, said):
+    """The callee and its own arguments. A leading dot may qualify the call or its callee."""
+    prefix = ""
+    if node.type == "prefix_expression" and said(node.child_by_field_name("operation")) == ".":
+        prefix, node = ".", node.child_by_field_name("target")
+    if node.type not in ("call_expression", "constructor_expression"):
+        return "", {}
+    callee = prefix + said(node.named_children[0])
+    suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+    args = next((c for c in suffix.named_children if c.type == "value_arguments"), None) if suffix else None
+    return callee, ({said(arg.child_by_field_name("name")): arg for arg in args.named_children
+                     if arg.type == "value_argument"} if args else {})
+
+
 def _package_swift(inv, rel, text):
-    name = re.search(r"""Package\s*\(\s*name\s*:\s*"([^"]+)\"""", text)
-    unit = _unit(rel, "swift-package", name.group(1) if name else None)
-    for path in re.findall(r"""\.package\s*\(\s*(?:name\s*:\s*"[^"]+"\s*,\s*)?path\s*:\s*"([^"]+)\"""", text):
-        unit["path_dependencies"].append({"name": PurePosixPath(path).name, "path": _join(unit["directory"], path)})
-    # SwiftPM's requirement is the argument after the URL (`from: "2.0.0"`, `"1.0.0"..<"2.0.0"`, `.exact("1.2.3")`);
-    # a branch or a revision names a commit, not a version.
-    found = re.findall(r"""\.package\s*\([^)]*?url\s*:\s*"[^"]*/([^/"]+?)(?:\.git)?\""""
-                       r"""(?:\s*,\s*((?:[^()]|\([^()]*\))*?)\s*\))?""", text)
-    unit["dependencies"] = sorted({name for name, _ in found})
+    from daodan.core.manifest_syntax import tree
 
-    def _is_ref(requirement: str) -> bool:
-        stripped = requirement[1:] if requirement.startswith(".") else requirement
-        for kw in ("branch", "revision"):
-            if stripped.startswith(kw) and (len(stripped) == len(kw) or not (stripped[len(kw)].isalnum() or stripped[len(kw)] == "_")):
-                return True
-        return False
+    root, said, picked = tree("swift", text)
+    unit = _unit(rel, "swift-package")
+    remedy = "Inspect the package description with SwiftPM in an isolated environment."
 
-    unit["versions"] = {name: requirement for name, requirement in found
-                        if requirement and not _is_ref(requirement)}
+    def string(value):
+        return _literal(value, said, "line_string_literal", "line_str_text")
+
+    def value(args, key):
+        return args[key].child_by_field_name("value") if key in args else None
+
+    packages = [args for call in picked(root, ["call_expression", "constructor_expression"])
+                for name, args in [_swift_call(call, said)] if name in ("Package", "PackageDescription.Package")]
+    if len(packages) != 1:
+        _manifest_gap(unit, "No unambiguous SwiftPM Package declaration.", remedy)
+        return [unit]
+    package, = packages
+    unit["name"] = string(value(package, "name"))
+    if not unit["name"]:
+        _manifest_gap(unit, "The SwiftPM package name is not a literal.", remedy)
+    dependencies = value(package, "dependencies")
+    if dependencies is None:
+        return [unit]
+    if dependencies.type != "array_literal":
+        _manifest_gap(unit, "SwiftPM dependencies are computed outside the package declaration.", remedy)
+        return [unit]
+    names = set()
+    for element in dependencies.children_by_field_name("element"):
+        callee, args = _swift_call(element, said)
+        if callee not in (".package", "Package.Dependency.package"):
+            _manifest_gap(unit, "The SwiftPM dependency is not a package declaration.", remedy)
+            continue
+        path, url = string(value(args, "path")), string(value(args, "url"))
+        if path:
+            unit["path_dependencies"].append({"name": PurePosixPath(path).name, "path": _join(unit["directory"], path)})
+            continue
+        if not url:
+            _manifest_gap(unit, "The SwiftPM dependency has no literal URL or local path.", remedy)
+            continue
+        name = PurePosixPath(url).name.removesuffix(".git")
+        names.add(name)
+        for label, argument in args.items():
+            if label in ("name", "url", "branch", "revision"):
+                continue
+            requirement = value(args, label)
+            if requirement is None:
+                continue
+            method, bounds = _swift_call(requirement, said)
+            if method in (".branch", ".revision"):
+                continue
+            if ((label in ("from", "exact") and string(requirement))
+                    or (requirement.type == "range_expression"
+                        and all(string(requirement.child_by_field_name(key)) for key in ("start", "end")))
+                    or (method in (".exact", ".upToNextMajor", ".upToNextMinor")
+                        and bounds and all(string(value(bounds, key)) for key in bounds))):
+                unit["versions"][name] = said(argument)
+            else:
+                _manifest_gap(unit, f"SwiftPM version requirement for {name} is not a literal.", remedy)
+    unit["dependencies"] = sorted(names)
     return [unit]
 
 
 def _mix(inv, rel, text):
-    app = re.search(r"\bapp:\s*:(\w+)", text)
-    unit = _unit(rel, "mix-project", app.group(1) if app else None)
-    apps_path = re.search(r"""apps_path:\s*"([^"]+)\"""", text)
-    if apps_path:
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("elixir", text)
+    unit = _unit(rel, "mix-project")
+    remedy = "Check the project configuration and dependency list with Mix in an isolated environment."
+
+    def keyword_values(node):
+        return {said(pair.child_by_field_name("key")).strip().removesuffix(":"): pair.child_by_field_name("value")
+                for group in node.named_children if group.type == "keywords"
+                for pair in group.named_children if pair.type == "pair"}
+
+    def atom(node):
+        if node is not None and node.type == "atom":
+            return said(node).removeprefix(":")
+        return _literal(node, said, "quoted_atom", "quoted_content")
+
+    def function_name(node):
+        if node.type == "identifier":
+            return said(node)
+        if node.type == "call" and not any(c.named_children for c in node.named_children if c.type == "arguments"):
+            return said(node.child_by_field_name("target"))
+        return None
+
+    # A zero-argument function can return a list via a do block or a do: keyword.
+    lists = {}
+    for call in picked(root, ["call"]):
+        if said(call.child_by_field_name("target")) not in ("def", "defp"):
+            continue
+        args = next((c for c in call.named_children if c.type == "arguments"), None)
+        if not args or not args.named_children:
+            continue
+        name = function_name(args.named_children[0])
+        body = next((c for c in call.named_children if c.type == "do_block"), None)
+        result = (next((c for c in reversed(body.named_children) if c.type != "comment"), None)
+                  if body else keyword_values(args).get("do"))
+        if name:
+            lists[name] = result if name not in lists and result is not None and result.type == "list" else None
+    if not lists.get("project"):
+        _manifest_gap(unit, "Mix project/0 does not return an unambiguous literal list.", remedy)
+        return [unit]
+    project = keyword_values(lists["project"])
+    unit["name"] = atom(project.get("app"))
+    if "apps_path" in project:
         unit["kind"] = "mix-umbrella"
-        unit["members"] = [apps_path.group(1).rstrip("/") + "/*"]
-    for dep, path in re.findall(r"""\{\s*:(\w+)\s*,[^}]*?path:\s*"([^"]+)\"""", text):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], path)})
-    for dep in re.findall(r"\{\s*:(\w+)\s*,[^}]*?in_umbrella:\s*true", text):
-        unit["path_dependencies"].append({"name": dep, "path": None})
-    found = re.findall(r"""\{\s*:(\w+)\s*,\s*"([~>=<\d][^"]*)\"""", text)  # Mix's `{:name, requirement, opts}`
-    unit["dependencies"] = sorted({name for name, _ in found})
-    unit["versions"] = dict(reversed(found))
-    return [unit]
+        path = _literal(project["apps_path"], said, "string", "quoted_content")
+        if path:
+            unit["members"] = [path.rstrip("/") + "/*"]
+        else:
+            _manifest_gap(unit, "The Mix apps_path is not a literal.", remedy)
+    if not unit["name"] and ("app" in project or "apps_path" not in project):
+        _manifest_gap(unit, "No literal Mix application name.", remedy)
 
-
-def _cmake(inv, rel, text):
-    name = re.search(r"\bproject\s*\(\s*([A-Za-z0-9_.-]+)", text)
-    unit = _unit(rel, "cmake-project", name.group(1) if name else None)
-    unit["members"] = re.findall(r"\badd_subdirectory\s*\(\s*([^\s)]+)", text)
+    deps = project.get("deps")
+    if deps is None:
+        return [unit]
+    if deps.type != "list":
+        deps = lists.get(function_name(deps))
+    if deps is None:
+        _manifest_gap(unit, "Mix dependencies are not a literal list.", remedy)
+        return [unit]
+    names = set()
+    for entry in deps.named_children:
+        if entry.type == "comment":
+            continue
+        parts = [c for c in entry.named_children if c.type != "comment"] if entry.type == "tuple" else []
+        name = atom(parts[0]) if len(parts) in (2, 3) else None
+        if not name:
+            _manifest_gap(unit, "Mix dependency is not a tuple with a literal name.", remedy)
+            continue
+        options = keyword_values(parts[-1] if parts[-1].type == "list" else entry)
+        if "path" in options:
+            path = _literal(options["path"], said, "string", "quoted_content")
+            if path:
+                unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], path)})
+            else:
+                _manifest_gap(unit, f"The path for Mix dependency {name} is not a literal.", remedy)
+        elif said(options.get("in_umbrella")) == "true":
+            unit["path_dependencies"].append({"name": name, "path": None})
+        elif not ({"git", "github"} & options.keys()):
+            names.add(name)
+        if parts[1].type not in ("keywords", "list"):
+            version = _literal(parts[1], said, "string", "quoted_content")
+            if version:
+                unit["versions"].setdefault(name, version)
+            else:
+                _manifest_gap(unit, f"The requirement for Mix dependency {name} is not a literal.", remedy)
+    unit["dependencies"] = sorted(names)
     return [unit]
 
 
 def _cabal(inv, rel, text):
-    name = re.search(r"^name:\s*(\S+)", text, re.M | re.I)
-    unit = _unit(rel, "cabal-package", name.group(1) if name else PurePosixPath(rel).stem)
-    depends = " ".join(re.findall(r"^\s*build-depends:\s*([^\n]+)", text, re.M | re.I))
-    unit["dependencies"] = sorted(set(re.findall(r"(?:^|,)\s*([A-Za-z][\w-]*)", depends)))
+    unit = _unit(rel, "cabal-package")
+    _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
+                  "Check name and build-depends in the .cabal file, including the component and conditional sections.")
     return [unit]
 
 
@@ -619,33 +622,98 @@ def _stack(inv, rel, text):
     return [_unit(rel, "stack-workspace", None, members=members)]
 
 
-def _sbt(inv, rel, text):
-    units = []
-    for val, path in re.findall(r"""lazy\s+val\s+(\w+)\s*=\s*(?:\(\s*)?project(?:\s+in\s+file|\.in\s*\(\s*file)\s*\(\s*"([^"]+)"\s*\)""", text):
-        unit = _unit(rel, "sbt-project", val, directory=_join(_dirname(rel), path))
-        unit["path_dependencies"] = [{"name": dep, "path": None} for dep in re.findall(
-            rf"""lazy\s+val\s+{val}\b(?:(?!lazy\s+val)[\s\S])*?dependsOn\s*\(([^)]*)\)""", text) for dep in re.findall(r"\w+", dep)]
-        units.append(unit)
-    if not units:
-        name = re.search(r"""\bname\s*:=\s*"([^"]+)\"""", text)
-        units.append(_unit(rel, "sbt-project", name.group(1) if name else None))
-    return units
-
-
 def _terraform(inv, rel, text):
-    """A root that calls local modules: each `module "x" { source = "./y" }` registers y as a member."""
-    unit = _unit(rel, "terraform-root", None)
-    for name, source in re.findall(r"""module\s+"([^"]+)"\s*\{[^}]*?source\s*=\s*"(\.{1,2}/[^"]+)\"""", text, re.S):
-        unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
-        unit["members"].append(source)
-    return [unit] if unit["members"] else []
+    """Only direct source attributes of top-level module blocks can register local members."""
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("terraform", text)
+    unit = _unit(rel, "terraform-root")
+    body = next((child for child in root.named_children if child.type == "body"), None)
+
+    def literal(node):
+        if node is not None and node.type == "string_lit":
+            value = next((said(child) for child in node.named_children if child.type == "template_literal"), None)
+            if value and "\\" not in value:
+                return value
+        return None
+
+    for block in picked(root, ["block"]):
+        if block.parent != body:
+            continue
+        header = [c for c in block.named_children if c.type in ("identifier", "string_lit")]
+        if said(header[0]) != "module":
+            continue
+        name = None
+        if len(header) == 2:
+            name = said(header[1]) if header[1].type == "identifier" else literal(header[1])
+        sources = [arg for inner in block.named_children if inner.type == "body"
+                   for attr in inner.named_children if attr.type == "attribute" and said(attr.named_children[0]) == "source"
+                   for arg in attr.named_children if arg.type == "expression"]
+        source = None
+        if len(sources) == 1:
+            values = [c for c in sources[0].named_children if c.type != "comment"]
+            if len(values) == 1 and values[0].type == "literal_value":
+                source = literal(values[0].named_children[0])
+        if not name or not source:
+            _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
+                          "Check the module block and its source attribute with Terraform.")
+        elif source.startswith(("./", "../")):
+            unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
+            unit["members"].append(source)
+    return [unit] if unit["members"] or unit.get("gaps") else []
 
 
 def _zig(inv, rel, text):
-    name = re.search(r"""\.name\s*=\s*\.?"?([\w.-]+)"?""", text)
-    unit = _unit(rel, "zig-package", name.group(1) if name else None)
-    for dep, path in re.findall(r"""\.(\w+)\s*=\s*\.\{[^}]*?\.path\s*=\s*"([^"]+)\"""", text, re.S):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], path)})
+    """ZON's anonymous struct is a Zig InitList, including at the file root."""
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("zig", text)
+    unit = _unit(rel, "zig-package")
+    remedy = "Check the package name and local dependency paths in build.zig.zon."
+
+    def name(node):
+        if node is None:
+            return None
+        if node.type == "IDENTIFIER":
+            if not node.named_children:
+                return said(node)
+            node = node.named_children[0]  # Zig's @"quoted-identifier"
+        if node.type == "STRINGLITERALSINGLE" and not node.named_children:
+            return said(node)[1:-1]
+        return None
+
+    # Associate each simple expression with the field that owns it, never a containing object.
+    expressions = {}
+    for value in picked(root, ["SuffixExpr"]):
+        parent = value.parent
+        owner = parent.parent
+        if (parent.type == "ErrorUnionExpr" and owner.type in ("ContainerField", "FieldInit")
+                and parent.named_child_count == 1 and value.named_child_count == 1):
+            literal = value.named_children[0]
+            if literal.type != "IDENTIFIER" or value.child_by_field_name("field_constant") == literal:
+                expressions[owner] = literal
+
+    def fields(node):
+        if node is None or node.type != "InitList":
+            _manifest_gap(unit, "Expected a Zig object literal in build.zig.zon.", remedy)
+            return {}
+        return {name(c.child_by_field_name("field_member")): expressions.get(c)
+                for c in node.named_children if c.type == "FieldInit"}
+
+    objects = [expressions.get(c) for c in root.named_children if c.type == "ContainerField"]
+    package = fields(objects[0] if len(objects) == 1 else None)
+    unit["name"] = name(package.get("name"))
+    if not unit["name"]:
+        _manifest_gap(unit, "No literal Zig package name.", remedy)
+    if "dependencies" in package:
+        for dep, value in fields(package["dependencies"]).items():
+            options = fields(value)
+            if "path" in options:
+                path = options["path"]
+                if dep and path and path.type == "STRINGLITERALSINGLE" and name(path):
+                    unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], name(path))})
+                else:
+                    _manifest_gap(unit, "Zig path dependency has no literal name or path.", remedy)
     return [unit]
 
 
@@ -657,8 +725,10 @@ def _julia(inv, rel, text):
 
 
 def _dune(inv, rel, text):
-    name = re.search(r"\(name\s+([^\s)]+)\)", text)
-    return [_unit(rel, "dune-project", name.group(1) if name else None)]
+    unit = _unit(rel, "dune-project")
+    _manifest_gap(unit, "No Dune model or dune-project grammar is available for the project name.",
+                  "Check the top-level name stanza in dune-project.")
+    return [unit]
 
 
 def _buf(inv, rel, text):
@@ -667,12 +737,6 @@ def _buf(inv, rel, text):
     return [_unit(rel, "buf-module", m.get("name") if isinstance(m.get("name"), str) else None,
                   directory=_join(_dirname(rel), m["path"]), dependencies=_names(data.get("deps")))
             for m in modules or [{"path": ".", "name": data.get("name")}]]
-
-
-def _clojure(inv, rel, text):
-    """Static unit registration for `deps.edn` without a hand-written EDN parser: `premap/clojure.py` runs
-    `clojure.tools.deps.edn/create-edn-maps` in Daodan's container for alias details."""
-    return [_unit(rel, "clojure-project", None)]
 
 
 def _daodan_plugin(inv, rel, text):
@@ -687,29 +751,35 @@ def _daodan_plugin(inv, rel, text):
 
 
 READERS: dict[str, tuple[str, object]] = {
-    "package.json": ("npm", _package_json), "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
-    "lerna.json": ("lerna", _lerna), "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
-    "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
-    "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py), "Cargo.toml": ("cargo", _cargo),
-    "go.mod": ("go", _go_mod), "go.work": ("go", _go_work), "pom.xml": ("maven", _pom),
-    "settings.gradle": ("gradle", _gradle_settings), "settings.gradle.kts": ("gradle", _gradle_settings),
-    "build.gradle": ("gradle", _gradle_build), "build.gradle.kts": ("gradle", _gradle_build),
+    "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
+    "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
+    "project.json": ("nx", _nx_project), "pyproject.toml": ("python", _pyproject),
+    "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
-    "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
-    "build.sbt": ("sbt", _sbt), "build.zig.zon": ("zig", _zig), "deps.edn": ("clojure", _clojure),
+    "mix.exs": ("mix", _mix), "stack.yaml": ("stack", _stack),
+    "build.zig.zon": ("zig", _zig),
     "Project.toml": ("julia", _julia),
     "dune-project": ("dune", _dune), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
 }
 
 
-SUFFIX_READERS = {".sln": ("dotnet", _sln), ".slnx": ("dotnet", _slnx), ".csproj": ("dotnet", _msbuild_project),
+SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
                   ".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
-                  ".fsproj": ("dotnet", _msbuild_project), ".vbproj": ("dotnet", _msbuild_project),
                   ".gemspec": ("rubygems", _gemspec), ".cabal": ("cabal", _cabal), ".tf": ("terraform", _terraform)}
 
 
-ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]})
+# A filename only schedules the model or explains a missing fact. It never names a unit.
+MODEL_MANIFESTS = {"deps.edn": "clojure",
+                   "go.work": "go", "go.mod": "go",
+                   "Cargo.toml": "cargo",
+                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
+                   "build.sbt": "sbt",
+                   "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
+                   "pom.xml": "maven",
+                   "CMakeLists.txt": "cmake",
+                   "package.json": "npm", "lerna.json": "lerna", "nx.json": "nx", "angular.json": "angular", ".angular.json": "angular"}
+ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 
 def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
@@ -724,7 +794,9 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
         try:
             found = read(inventory, rel, text)
         except (ValueError, TypeError, KeyError, configparser.Error, tomllib.TOMLDecodeError, ET.ParseError) as error:
-            gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": f"{type(error).__name__}: {error}"})
+            gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                         "detail": f"{type(error).__name__}: {error}",
+                         "remedy": "Check the manifest syntax and parser availability, then scan again."})
             continue
         for unit in found:
             gaps.extend({"path": rel, **gap} for gap in unit.pop("gaps", []))

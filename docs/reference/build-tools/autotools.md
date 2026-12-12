@@ -9,7 +9,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, container model, command nodes, step 6 index, step 7 tests and starts; no restore |
+| Capabilities | orphan template checks, container model, command nodes, step 6 index, step 7 tests and starts; no restore |
 | Official site | [gnu.org/software/automake](https://www.gnu.org/software/automake/) |
 | Pinned version | none of its own: `autoconf`, `automake`, `libtool` and `make` are those of the image `buildpack-deps:noble`, pinned by digest (`IMAGE` in `daodan/core/container_runner.py`; `NEED = None` in `daodan/core/preparation/autotools.py`). Bear `3.1.3` as the family |
 | Trigger files | `configure.ac` or `configure.in`; `Makefile.am` in the folders below |
@@ -19,8 +19,8 @@ Family: [C and C++](families/c-cpp.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`premap/autotools.py`, source `autotools`, rank `reader`) | reads the outermost `configure.ac` of a folder (its `AC_INIT` name) and the `_SOURCES` variables of the `Makefile.am` files below it; runs nothing | `units` (`autotools-project`, with `sources`) |
-| 4 `find_modules` | container (source `autotools-model`, rank `model`) | traces `AC_INIT` and `AC_CONFIG_SUBDIRS`, generates and runs `configure` in a build folder of its own, reads Make's database | `units` (name, `subdirs`), `command_files` (the goals `all`, `check`, `install`, `clean` the Makefile declares, as `make <goal>`), `builds`, `starts` (each `bin_PROGRAMS` entry), `tests` (`make check`) |
+| 4 `find_modules` | host (`premap/autotools.py`, source `autotools`, rank `reader`) | checks whether each `Makefile.am` has an enclosing `configure.ac` or `configure.in` | `not_executed` for orphan templates |
+| 4 `find_modules` | container (source `autotools-model`, rank `model`) | traces `AC_INIT` and `AC_CONFIG_SUBDIRS`, generates and runs `configure` in a build folder of its own, reads Make's database and expanded Automake variables | `autotools-project` units (name, `subdirs`, `sources`), `command_files` (the goals `all`, `check`, `install`, `clean` the Makefile declares, as `make <goal>`), `builds`, `starts` (each `bin_PROGRAMS` entry), `tests` (`make check`) |
 | 6 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `autoreconf`, out-of-tree `configure`, `make` under Bear | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | configures with `-g -O0`, builds `all`, then runs `make check` under Callgrind, the shell of each recipe line traced | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/autotools.py`) | starts a `bin_PROGRAMS` program: `autoreconf` and `configure` in the preparation, `make` and the program in the execution | the outcome of the start |
@@ -40,6 +40,9 @@ autoconf --trace='AC_CONFIG_SUBDIRS:$1'
 autoreconf -fi && b=$(mktemp -d) && src="$PWD" && (cd "$b" && "$src/configure") \
   && make -C "$b" -pnk | grep -E "^(all|check|install|clean|bin_PROGRAMS)[[:space:]]*[:=]"
 ```
+
+For each folder with a `Makefile.am`, GNU Make expands `SOURCES` and `DIST_SOURCES` from its configured
+Makefile with a dry-run goal. The model keeps the paths present in the snapshot.
 
 Step 6 (`clang_run.py`, `autotools`; the last line runs once more with `bear --append` when it ends with an error):
 
@@ -68,7 +71,7 @@ make -C <b> -j2 all                                                             
 
 ## Code
 
-- [`daodan/core/premap/autotools.py`](../../../daodan/core/premap/autotools.py): the reader (`run`) and the container
+- [`daodan/core/premap/autotools.py`](../../../daodan/core/premap/autotools.py): the orphan check (`run`) and the container
   model (`MODEL`).
 - [`daodan/core/premap/make.py`](../../../daodan/core/premap/make.py): leaves the `Makefile.am` and `Makefile.in` of
   an Autotools build to this source.
@@ -81,11 +84,11 @@ make -C <b> -j2 all                                                             
 
 ## Limits and known gaps
 
-1. `configure` runs with its defaults. Where it fails (a missing system library, an option the project needs), step 4
-   states `model_failed` and the reader's unit stays; step 6 makes the unit `failed` with the step's output; step 7
-   states `tests_not_started` with the step that failed.
-2. The reader lists every file a `_SOURCES` variable names, conditional ones included: which of them a build compiles
-   is known only from the compilation database.
+1. The fast scan reports `model_not_run`. The unit and its source list wait for the container. A failed
+   default configure or Make probe leaves a `model_failed` gap.
+2. Missing `AC_INIT` output or a Makefile that fails to report its source lists leaves a `model_partial` gap.
+   The distribution list can include conditional sources. Step 6 uses the compilation database for the files
+   actually compiled.
 3. Only `bin_PROGRAMS` entries are starts.
 4. The outcome of `make check` is its exit code: no count of tests passed and failed. A non-zero code is
    `tests_failed`.

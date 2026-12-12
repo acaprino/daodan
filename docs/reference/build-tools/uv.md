@@ -24,6 +24,11 @@ uv is Astral's Python package and environment manager (`pyproject.toml` with `uv
 | 6 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the interpreter | `/daodan/state/venvs/<folder>` |
 
+The host uses `tool.uv.workspace` patterns in a locked project to identify which manifests to defer.
+Only uv establishes the units, workspace membership and local edges for these projects. During a fast
+scan, `model_not_run` explains their absence. If uv omits a selected project, check workspace membership
+and refresh the lock. A project outside this scope keeps the units declared by its Python manifests.
+
 ## Commands Daodan runs
 
 Step 4, in each folder with a `uv.lock` beside a `pyproject.toml`, with `UV_OFFLINE=1`, `UV_PYTHON_DOWNLOADS=never`

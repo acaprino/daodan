@@ -28,7 +28,8 @@ What differs from the family in step 4
 - Make also states **build units**. A target is a `make-target` unit when it is explicit, not phony, has a
   prerequisite and a recipe that names it (`$@` or its name), is not an object file (`.o`, `.obj`, `.lo`) and is not a
   goal of the GNU Coding Standards or `test` (`STANDARD`). Its sources are the project files among its prerequisites;
-  the units among them are its edges.
+  the units among them are its edges. The Make syntax tree identifies automatic variables. The shell
+  tree identifies complete arguments and redirection destinations and excludes comments.
 - The last database of the output is read: a recursive make prints its own first.
 - Every rule with a recipe origin, a phony mark or prerequisites, a unit's included, is a command node, cited at
   the line the database gives and matched with the static reader's node for its recipe as written.
@@ -70,8 +71,9 @@ execution runs the node's call, `make <target>`.
 - `make -pnk` is a dry run of the default goal, in which Make runs `$(shell …)`, `$(MAKE)` and `+` lines all the
   same: it runs in the container only.
 - `not_executed`: a makefile GNU Make does not read (`makefile.*`, `*.mak`, `*.mms`, `descrip.mms`), and a
-  `Makefile.in` or `Makefile.am` that neither an Autotools build nor a configure run here turns into a Makefile.
+  `Makefile.in` with no configure. [Autotools](autotools.md) reports orphan `Makefile.am` files.
 - `model_failed`: the output holds no database. `model_partial`: Make exited with an error after printing one.
+  A recipe outside the Make or Bash grammar leaves a `model_partial` gap for that target.
 - `command_origin_missing`: the database or a source location is incomplete, such as a target a configure adds
   without a rule in `Makefile.in`.
 - The static reader reads no included file and names no target a variable computes.

@@ -79,8 +79,8 @@ zig build <step>             # execution, offline
 - The step names are read from the fixed-width table Zig prints (28 columns for the name). A row with no unambiguous
   name is skipped, with a `model_partial` gap. A failed command, or a list without the `install` and `uninstall`
   steps, is `model_failed`.
-- The static reader takes `build.zig.zon` with regular expressions and sees the name and the `.path` dependencies
-  only.
+- The static reader uses the Zig syntax tree for the `build.zig.zon` package name and the `.path` entries in
+  `.dependencies`. An unreadable object or name leaves a gap. `zig build --list-steps` supplies the build steps.
 - A failed package fetch is `restore_failed`, and the module's tests or start do not run after it (`checks`). A
   package host outside the package registries opens only after the person approves it
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).

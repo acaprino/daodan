@@ -59,11 +59,11 @@ def test_a_project_msbuild_evaluates_as_an_executable_is_a_start_and_a_library_i
     assert record["starts"][0]["sources"] == [LABEL] and "builds" not in record
 
 
-def test_beside_the_file_readers_the_edge_joins_the_reader_unit(tmp_path):
+def test_only_msbuild_states_the_project_and_its_references(tmp_path):
     readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
     record = build(tmp_path, "property-reference", sources=(*readers, dotnet))
     [app] = [u for u in record["units"] if u["kind"] == "dotnet-project" and u["root"] == "src/App"]
-    assert app["depends_on"] == ["Lib"] and LABEL in app["sources"]
+    assert app["depends_on"] == ["Lib"] and app["sources"] == [LABEL]
 
 
 def test_commands_evaluate_each_project_file_offline():
@@ -74,7 +74,8 @@ def test_commands_evaluate_each_project_file_offline():
         inventory = Inventory()
 
     commands = dotnet.commands(Context())
-    assert [(c["cwd"], c["argv"][2]) for c in commands] == [("src/App", "App.csproj"), ("src/Fs", "Fs.fsproj")]
+    assert [(c["cwd"], c["argv"][2]) for c in commands] == [("src/App", "App.csproj"), ("src/Fs", "Fs.fsproj"), (".", "Shop.sln")]
+    assert commands[-1]["argv"] == ["dotnet", "sln", "Shop.sln", "list"]
     assert {c["phase"] for c in commands} == {"execute"}
 
 
@@ -157,7 +158,8 @@ def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_p
     context = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=files, directories=set()))
     commands = dotnet.commands(context)
     projects = [f"{c['cwd']}/{c['argv'][2]}" for c in commands]
-    answers = {"src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
+    listing = {"returncode": 0, "stdout": "Project(s)\n----------\nt/t.csproj\n", "stderr": ""}
+    answers = {"two/a.sln": listing, "two/b.sln": listing, "src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
                "src/cart/tests/cart.tests.csproj": evaluated("Microsoft.NET.Test.Sdk", "xunit"),
                "tools/check/check.tests.csproj": evaluated("microsoft.net.test.sdk"),
                "two/t/t.csproj": evaluated("Microsoft.NET.Test.Sdk")}
@@ -167,3 +169,42 @@ def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_p
         {"root": "tools/check", "runner": "dotnet test", "declared_in": "tools/check/check.tests.csproj"},
         # two solutions in a folder: `dotnet test` there asks which, so the project's own folder
         {"root": "two/t", "runner": "dotnet test", "declared_in": "two/t/t.csproj"}]
+
+
+def test_solution_members_come_from_the_sdk_and_xml_lines_skip_comments(tmp_path):
+    project = tmp_path / "project"
+    (project / "A").mkdir(parents=True)
+    (project / "Shop.sln").write_text("Microsoft Visual Studio Solution File, Format Version 12.00\n")
+    (project / "A/App.csproj").write_text(
+        '<Project><!-- <PackageReference Include="Lib"/> -->\n<ItemGroup>\n'
+        '<PackageReference Include="Lib" Version="1.0" /></ItemGroup></Project>')
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.project_files, dotnet)
+    pending = premap.write(manifest, sources=sources)
+    assert not pending["units"] and any(g["kind"] == "model_unit_missing" for g in pending["gaps"])
+    assert pending["packages"][0]["declared_in"] == "A/App.csproj#L3"
+
+    def runner(commands):
+        return [{"returncode": 0, "stderr": "", "stdout": (
+            "Project(s)\n----------\nA\\App.csproj\n" if c["argv"][1] == "sln" else
+            '{"Properties":{"AssemblyName":"Evaluated"}}')} for c in commands]
+
+    record = premap.write(manifest, sources=sources, runner=runner)
+    assert record["workspace"][0]["members"] == ["A"] and record["units"][0]["name"] == "Evaluated"
+    from types import SimpleNamespace
+    context = SimpleNamespace(inventory=SimpleNamespace(files=[]))
+    failed = dotnet.read(context, [{"argv": ["dotnet", "sln", "Shop.sln", "list"], "cwd": "."}],
+                         [{"returncode": 1, "stderr": "bad solution", "stdout": ""}])
+    assert "bad solution" in failed["gaps"][0]["detail"] and failed["gaps"][0]["remedy"]
+
+
+def test_bad_msbuild_output_keeps_the_other_project_and_explains_the_edge(tmp_path):
+    from types import SimpleNamespace
+    files = ["A.csproj", "B.csproj"]
+    context = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=files, directories=set()))
+    data = {"Properties": {}, "Items": {"ProjectReference": [{"FullPath": "/B.csproj"}]}}
+    result = dotnet.read(context, dotnet.commands(context),
+                         [{"returncode": 0, "stdout": text, "stderr": ""} for text in (json.dumps(data), "{")])
+    assert [u["name"] for u in result["facts"]["units"]] == ["A"]
+    assert {g["kind"] for g in result["gaps"] if g["remedy"]} == {"dependency_unresolved", "model_failed"}

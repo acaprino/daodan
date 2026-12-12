@@ -21,7 +21,7 @@ Every command of Cargo runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._cargo` reads `Cargo.toml` with `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target and one `builds` entry for each member that has one; one `tests` entry per workspace |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target and one `builds` entry for each member that has one; one `tests` entry per workspace |
 | [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name>` for a start | Observed call sites; the start of a binary |
 
@@ -100,7 +100,8 @@ cargo run --bin <name>                   # the start
 
 ## Code
 
-- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_cargo`): the static reader of `Cargo.toml`.
+- `premap.module_graph._cargo_requirements` preserves version spelling from dependency tables. Crates, workspace
+  members and local path edges wait for Cargo. A missing model leaves a gap for the manifest.
 - [`daodan/core/premap/cargo.py`](../../../daodan/core/premap/cargo.py): the model source.
 - [`daodan/core/preparation/rust.py`](../../../daodan/core/preparation/rust.py): the pins with their SHA-256, the
   restore line, the toolchain lookup; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py)

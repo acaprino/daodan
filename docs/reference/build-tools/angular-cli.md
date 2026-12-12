@@ -8,9 +8,9 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `angular.json`; model in the container with the project's own `@angular-devkit/core`; command nodes for every target and configuration; restore as the family; step 5 template events with the project's `@angular/compiler`; step 6 index as the family; step 7 builds, `ng serve` and recorded `ng test` |
+| Capabilities | Workspace and target discovery with the project's own `@angular-devkit/core`, command nodes, restore, template events with `@angular/compiler`, indexing, builds, `ng serve` and recorded `ng test` |
 | Official site | [angular.dev](https://angular.dev/), [workspace configuration](https://angular.dev/reference/configs/workspace-config) |
-| Pinned version | none: the packages the project installs (`@angular/cli`, `@angular-devkit/core`, `@angular/compiler`). Daodan's source is `angular-workspace`, `daodan/premap/v2` (`VERSION` in `daodan/core/premap/angular_workspace.py`) |
+| Pinned version | The project installs `@angular/cli`, `@angular-devkit/core` and `@angular/compiler`. Daodan's source is `angular-workspace`, `daodan/premap/v3` (`VERSION` in `daodan/core/premap/angular_workspace.py`) |
 | Trigger files | `angular.json`, `.angular.json` (`FILES`); for step 5, the stack names `angular` and a `package.json` declares `@angular/core` or `@angular/compiler` |
 | `build-tools.json` gate | none: the source is offered on every project and runs where a workspace file exists |
 
@@ -18,8 +18,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `build_units._angular` reads the workspace file | units `angular-workspace` and `angular-project` |
-| 4 `find_modules` | container | `angular_workspace.mjs` calls `workspaces.readWorkspace` of the project's `@angular-devkit/core`, over a host object that reads files and refuses every write, after the family's restore | `starts`, `builds`, `tests`, `command_files` |
+| 4 `find_modules` | container | `angular_workspace.mjs` calls `workspaces.readWorkspace` of the project's `@angular-devkit/core` after the family's restore | `angular-project` units, workspace membership, `starts`, `builds`, `tests`, `command_files` |
 | 5 `find_entry_points` | container | `angular_templates.mjs` parses the templates with the project's `@angular/compiler` and asks its template type-checker which method a call reaches ([step 5](../../architecture/steps/05-find-entry-points.md)) | template events and what they call |
 | 6 `link_calls` | container | as the [family](families/node.md#index-step-6-scip-typescript) | |
 | 7 `run_and_observe` | container | the emitted commands run as Node commands (`npx`); `ng test` runs as written under the family's recorder | build and start outcomes, observed call sites |
@@ -60,7 +59,6 @@ npx --no ng run <project>:<target>:<configuration>
 
 ## Code
 
-- `daodan/core/build_units.py`: `_angular`.
 - `daodan/core/premap/angular_workspace.py`, `angular_workspace.mjs`: the workspace model.
 - `daodan/core/entry_points/angular.py`, `angular_templates.mjs`: the templates.
 - `daodan/core/container_runner.py`: `TOOLS["angular-workspace"]`, `TOOLS["angular"]`.

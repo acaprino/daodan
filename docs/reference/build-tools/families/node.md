@@ -32,22 +32,28 @@ source reads files and runs nothing of the project.
 
 | Source | Where | What it states |
 |---|---|---|
-| module graph (`daodan/core/build_units.py`) | host | a unit per `package.json` (`npm-package`), `pnpm-workspace.yaml` (`pnpm-workspace`), `lerna.json` (`lerna-workspace`) and `angular.json` (`angular-workspace`, `angular-project`) |
+| module graph (`daodan/core/build_units.py`) | host | pnpm workspace declarations and named standalone Nx projects outside an Nx workspace |
 | `npm` (`premap/npm.py`) | container | npm's own model: units, the workspace, edges between units, entry files, confirmed script nodes ([npm](../npm.md)) |
-| `npm-files` (`premap/npm_lock.py`) | host | install scripts that are not run (`not_executed`) and the registries each unit's install reaches |
+| `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, descriptions, file links, registry URLs and install script warnings |
 | `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
 | `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
 | `tsc` (`premap/tsc.py`) | container | each `tsconfig*.json` as TypeScript resolves it ([tsc](../tsc.md)) |
 | `angular-workspace` (`premap/angular_workspace.py`) | container | the projects and targets of an Angular workspace ([Angular CLI](../angular-cli.md)) |
 | `renovate` (`premap/renovate.py`) | container | the stated toolchains (Node, Bun, `packageManager`), catalogs, and the `yarn.lock` check ([Yarn](../yarn.md)) |
 
+**Fast scan.** The map opens with package declarations and scripts. Package units, npm links, Lerna membership,
+Nx workspace projects and Angular projects wait for their tools in the container. A `model_not_run` gap identifies
+each pending source. The `node_declarations` facet stores descriptions, local dependency paths and registry
+origins by folder. When a model supplies the package, its unit receives the folder's metadata.
+
 **Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
 nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,
 `package-lock.json`, `npm-shrinkwrap.json`), else the one the nearest `packageManager` field names, else npm. The
 command is `<runner> run <script>`.
 
-**Scripts are read from their syntax tree.** `npm-start` reads each script with tree-sitter bash
-(`premap/shell.py`). It takes a port only from a literal (`--port N`, `--port=N`, `-p N`, `PORT=N`). It sets
+**Scripts are read from their syntax tree.** `npm-start` and `npm-tests` read Bash commands and their arguments
+with tree-sitter (`premap/shell.py`). A missing grammar or syntax error leaves a gap at the script. Quoted
+arguments stay whole. `npm-start` takes a port only from a literal (`--port N`, `--port=N`, `-p N`, `PORT=N`). It sets
 `needs_build` for `next start`, `nuxt start`, `vite preview`, `astro preview`, and for `node` run on a file the
 snapshot does not hold. Gaps: `no_start_command`, `build_command_missing`, `shell_grammar_unavailable`.
 

@@ -17,7 +17,7 @@ from pathlib import PurePosixPath
 
 from daodan.core.premap import command_nodes, npm_start
 
-NAME, VERSION, RANK = "turbo", "daodan/premap/v1", "model"
+NAME, VERSION, RANK = "turbo", "daodan/premap/v2", "model"
 COMMAND_NODES = True
 CONFIGS = command_nodes.TURBOFILES
 COMMAND_MANIFESTS = CONFIGS
@@ -144,7 +144,7 @@ def read(context, commands, results):
                 builds.append({"root": root, "runner": CLI[0], "argv": [*CLI, "run", task_id],
                                "declared_in": declared_in})
             elif persistent and task_name in ("dev", "start", "serve") and (root, declared_in) not in seen_starts:
-                parsed = npm_start._commands(cmd)
+                parsed = npm_start._commands(cmd, declared_in, gaps)
                 if parsed is not None and any(npm_start._is_start(n, args) for _, n, args in parsed):
                     seen_starts.add((root, declared_in))
                     starts.append({"root": root, "mode": "dev" if task_name in ("dev", "serve") else "start",

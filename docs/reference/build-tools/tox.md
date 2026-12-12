@@ -20,13 +20,17 @@ it has no entry in `RESTORES` and makes its own environments.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `tox` source is enabled with `python` |
-| 4 `find_modules` | Container | tox prints its environments and their resolved configuration, with every factor and `{...}` substitution expanded by tox | `command_files`: one `tox run -e <env>` node per environment that has commands. `tests`: one `tox` entry per folder |
-| 4 `find_modules` | Host | `command_nodes._tox` gives the declaration lines of a `tox.ini`; `python_tests` reads a `tox.ini` for a pytest or unittest command and its `deps` | Lines of the nodes; `tests` entries of the runners pytest and unittest |
+| 4 `find_modules` | Container | tox prints its environments and their resolved configuration, with every factor and `{...}` substitution expanded by tox | `command_files`: one `tox run -e <env>` node per environment that has commands. `tests` includes one `tox` entry per folder with a compatible test environment and resolved dependencies for matching direct runners |
+| 4 `find_modules` | Host | `command_nodes._tox` gives the declaration lines of a `tox.ini`; `python_tests` reads the `[pytest]` section and literal `python -m unittest` commands under `[testenv]` or named test environments | Lines of the nodes; `tests` entries of the runners pytest and unittest |
 | 6 `link_calls` | Container | As the [family](families/python.md#the-index-step-6); tox is not run | |
 | 7 `run_and_observe` | Container | The environment is made in the preparation, the tests run in the execution under the family's recorder | Observed call sites, the run's log and outcome |
 
-The `tests` entry of a folder names one environment: among those whose commands run pytest or unittest, one for
-Python 3.13 first, then 3.12, then one named `py3`, `py`, `test`, `tests` or `unit`, then one for a later Python
+The fast scan leaves environment dependencies to `tox config`. Each command is split into arguments so a
+mention of pytest or unittest in a message cannot select an environment. Invalid quoting produces a
+`model_failed` gap. A direct runner receives the dependencies of its highest-ranked compatible environment.
+
+The `tox` entry of a folder selects one environment whose commands run pytest or unittest. The selection
+prefers Python 3.13, then 3.12, then an environment named `py3`, `py`, `test`, `tests` or `unit`, then one for a later Python
 (the lowest first), then any other. An environment for a Python below 3.12 is never chosen.
 
 When a folder has both a tox entry and a pytest or unittest entry, the observer runs one of them: the direct entry

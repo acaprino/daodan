@@ -177,7 +177,7 @@ BERRY = ["abs@link:/srv/abs/berry::locator=berry-app%40workspace%3A.",
 
 
 def _yarn() -> dict:
-    return _answer("sh", ".", "-c", renovate.YARN_LOCKS, renovate.YARN_NAME)
+    return next(run["result"] for run in RUNS if run["command"]["argv"][3:4] == [renovate.YARN_NAME])
 
 
 def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():

@@ -18,7 +18,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `build_units._nx_project` reads a `project.json` that has a `name` | a unit `nx-project` with its `implicitDependencies` |
+| 4 `find_modules` | host | `build_units._nx_project` reads a named `project.json` only outside folders governed by `nx.json` | a standalone `nx-project` with its declared `implicitDependencies` |
 | 4 `find_modules` | container | `nx_model.mjs` asks the project's Nx for projects, targets and the project graph | `units` (`npm-package` where the project has a `package.json`, else `nx-project`, with `depends_on`), `workspace` (`tool: "nx"`), `command_files`, `builds`, `starts`, `tests` |
 | 6 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
 | 7 `run_and_observe` | container | recorded tests as the [family](families/js-monorepos.md#recorded-tests-run-live-never-from-the-cache), with `CI=true` before the command; builds and starts with `NX_ENV` | observed call sites, run logs |
@@ -66,7 +66,7 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
 
 ## Code
 
-- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v2`) and
+- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v3`) and
   [`nx_model.mjs`](../../../daodan/core/premap/nx_model.mjs).
 - [`daodan/core/build_units.py`](../../../daodan/core/build_units.py): `_nx_project`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["nx"]`.
@@ -80,7 +80,7 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
 - `command_origin_missing`: a project whose root leaves the workspace, or that has neither `project.json` nor
   `package.json` in the inventory. It gets no unit and no node.
 - An inferred target has no declaring key: its node has `line: None` and the listing is `partial`.
-- The `nx show` path gives no project graph: units have no `depends_on`.
+- The `nx show` fallback leaves a `model_partial` gap for missing project edges.
 
 ## Tests
 

@@ -19,8 +19,8 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `npm-files` reads the origins in `yarn.lock` and `npmRegistryServer` in `.yarnrc.yml`; `npm-start` names the runner | `registries`; `starts` and `builds` with `runner: "yarn"` |
-| 4 `find_modules` | container | the `renovate` source parses each `yarn.lock` beside a `package.json` and lists the descriptors with a folder protocol (`file:`, `link:`, `portal:`) | `local_dependency_refused` gaps; catalogs (`yarn.catalog.<name>`) as shared version tables |
+| 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
+| 4 `find_modules` | container | Yarn's parser beside Renovate reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins, `local_dependency_refused` gaps and Renovate's catalog entries |
 | 4 `find_modules` | container | as [npm](npm.md): `npm query`, whose lockfile answer needs npm's own lockfile | units from the manifests |
 | 5 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
 | 6 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |

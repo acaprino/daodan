@@ -8,6 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from jvm_answers import gradle_answer
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
@@ -33,6 +35,10 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 def replay(name):
     """The runner of the outputs `benchmarks/project-model/modal_premap.py --store` saved from a Linux container."""
     stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
+    for run in stored["runs"]:
+        argv = run["command"]["argv"]
+        if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
+            argv[2] = renovate.YARN_LOCKS
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
@@ -71,7 +77,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert premap.path(manifest).parent == manifest.parent
     assert on_disk == record and record["schema"] == premap.SCHEMA
     assert {(u["root"], u["kind"], u["name"]) for u in record["units"]} == {
-        (".", "python-project", "acme"), ("web", "npm-package", "@acme/web")}
+        (".", "python-project", "acme")}
+    assert any(g["path"] == "web/package.json" for g in gaps(record, "model_unit_missing"))
     assert all(item["sources"] and all("@" in s for s in item["sources"]) for item in record["units"])
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
@@ -269,7 +276,8 @@ def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     assert states["go"]["state"] == "not_run" and states["go"]["commands"] > 0
     [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(go)]
     assert "container" in gap["detail"]
-    assert set(by_root(record, "go-module")) == {".", "_examples/demo"}  # from modules.py alone
+    assert not by_root(record, "go-module")
+    assert any(g.get("remedy") and g["path"] == "go.mod" for g in gaps(record, "model_unit_missing"))
     assert premap.state(manifest)["state"] == "fresh"
     assert premap.state(manifest, runner=replay("go_nested"))["state"] == "stale"
 
@@ -362,7 +370,8 @@ def test_every_command_is_data_with_its_network():
 # -------------------------------------------------------- what the run needs
 
 def test_a_build_that_runs_project_code_says_so_with_its_reason(tmp_path):
-    _, _, record = build(tmp_path, "gradle")
+    _, _, record = build(tmp_path, "gradle", sources=(premap.gradle,),
+                         runner=gradle_answer("shop", {":": "build.gradle"}))
     [shop] = [u for u in record["units"] if u["kind"] == "gradle-project"]
     assert shop["run"]["executes_project_code"] is True and shop["run"]["reason"].startswith("build.gradle")
 
@@ -377,17 +386,16 @@ def test_setup_py_read_and_not_run_is_a_gap(tmp_path):
 
 def test_install_scripts_not_run_are_a_gap_and_the_lock_names_the_registry(tmp_path):
     _, _, record = build(tmp_path, "npm_scripts")
-    [site] = record["units"]
-    assert site["run"]["executes_project_code"] is False and site["registries"] == ["https://registry.npmjs.org"]
+    assert not record["units"]
+    [site] = record["node_declarations"]
+    assert site["registries"] == ["https://registry.npmjs.org"]
     [gap] = gaps(record, "not_executed")
     assert gap["path"] == "package.json" and "scripts.postinstall, esbuild" in gap["detail"]
     assert gap["source"].startswith("npm-files@")
 
 
 def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfiles_and_the_manifest(tmp_path):
-    """Where a Node package's dependencies come from, as npm, pnpm and Yarn record it in their lockfiles, Yarn's
-    registries in `.yarnrc.yml`, and the manifest's own URLs with npm's shorthands for GitHub, GitLab and
-    Bitbucket. A URL's credentials stay out."""
+    """Keep parsed registry fields and explicit dependency URLs. Yarn locks and Git shorthands await the tools."""
     def package(name, dependencies=None):
         return json.dumps({"name": name, "dependencies": dependencies or {}})
     lock = {"lockfileVersion": 3, "packages": {"": {"name": "a"}, "node_modules/tool": {
@@ -396,6 +404,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
     _, _, record = build(tmp_path, "npm_scripts", extra={
         "a/package.json": package("a"), "a/package-lock.json": json.dumps(lock),
         "b/package.json": package("b"), "b/pnpm-lock.yaml": (
+            "# https://comment.example\n"
             "packages:\n  tool@https://codeload.github.com/acme/tool/tar.gz/0123:\n"
             "    resolution: {tarball: https://codeload.github.com/acme/tool/tar.gz/0123}\n"
             "  lib@git+https://gitlab.com/acme/lib.git#4567:\n"
@@ -404,22 +413,26 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
             '# yarn lockfile v1\n\n"x@^1.0.0":\n  version "1.0.0"\n'
             '  resolved "https://npm.corp.example/x/-/x-1.0.0.tgz#abc"\n'),
         "d/package.json": package("d"), "d/.yarnrc.yml": (
+            '# npmRegistryServer: https://comment.example\n'
             'npmRegistryServer: "https://registry.corp.example"\nnpmScopes:\n  acme:\n'
             '    npmRegistryServer: "https://acme.example/npm"\n'),
         "d/yarn.lock": ('__metadata:\n  version: 8\n\n"y@https://github.com/acme/y.git#commit=89ab":\n'
                         '  resolution: "y@https://github.com/acme/y.git#commit=89ab"\n'),
+        "f/package.json": package("f"), "f/bun.lock": (
+            '{ // https://comment.example\n "packages": {"pkg": ["pkg@1", "https://abc:secret@bun.example/tool",'
+            ' {"description": "https://other.example/"}, "sha",],},}'),
         "e/package.json": package("e", {"a": "github:acme/a#v1", "b": "acme/b", "c": "gitlab:acme/c",
                                          "d": "bitbucket:acme/d", "e": "git+https://git.example.org/e.git",
                                          "f": "https://cdn.example.com/f.tgz", "g": "^1.0.0", "h": "file:../h",
                                          "i": "npm:other@1", "j": "workspace:*"})})
-    units = by_root(record, "npm-package")
-    assert {root: units[root].get("registries") for root in "abcde"} == {
+    declarations = {row["root"]: row["registries"] for row in record["node_declarations"]}
+    assert "c" not in declarations
+    assert {root: declarations[root] for root in "abdef"} == {
         "a": ["https://npm.example.org", "ssh://github.com"],
         "b": ["https://codeload.github.com", "https://gitlab.com"],
-        "c": ["https://npm.corp.example"],
-        "d": ["https://acme.example", "https://github.com", "https://registry.corp.example"],
-        "e": ["https://bitbucket.org", "https://cdn.example.com", "https://git.example.org", "https://github.com",
-              "https://gitlab.com"]}
+        "d": ["https://acme.example", "https://registry.corp.example"],
+        "e": ["https://cdn.example.com", "https://git.example.org"],
+        "f": ["https://bun.example"]}
 
 
 def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_path):
@@ -467,8 +480,15 @@ pkg = { git = "https://git.corp.example/pkg.git" }
 
 
 def test_the_jvm_files_give_the_wrapper_and_the_java_a_pom_declares(tmp_path):
-    _, _, record = build(tmp_path, "jvm_files")
-    [shop] = [u for u in record["units"] if u["kind"] == "gradle-project"]
+    _, manifest, record = build(tmp_path, "jvm_files")
+    assert not by_root(record, "gradle-project")
+    [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(premap.gradle)]
+    assert "container" in gap["detail"]
+    loaded = premap.write(manifest, sources=(premap.jvm_files, premap.gradle),
+                          runner=gradle_answer("shop", {":": "build.gradle.kts"}))
+    [shop] = [u for u in loaded["units"] if u["kind"] == "gradle-project"]
+    assert shop["name"] == ":" and shop["display_name"] == "shop"
+    assert shop["sources"] == [premap.label(premap.gradle)]
     assert shop["config"]["wrapper"] == {
         "file": "gradle/wrapper/gradle-wrapper.properties",
         "distribution_url": "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip",
@@ -569,12 +589,17 @@ def test_a_nested_go_module_without_a_replace_depends_on_the_published_module(tm
     _, _, record = build(tmp_path, "go_published", runner=replay("go_published"))
     units = by_root(record, "go-module")
     assert set(units) == {".", "_examples/use"} and units["_examples/use"]["depends_on"] == []
+    assert any(p["name"] == "example.com/app" and p.get("version") and premap.label(go) in p["sources"]
+               for p in record["packages"])
 
 
 def test_cargo_reader_gives_crates_and_the_build_script_as_a_fact(tmp_path):
+    _, _, fast = build(tmp_path / "fast", "rust_buildrs", sources=(module_graph, cargo))
+    assert not by_root(fast, "cargo-crate") and gaps(fast, "model_unit_missing")
     _, _, record = build(tmp_path, "rust_buildrs", runner=replay("rust_buildrs"))
     crates = by_root(record, "cargo-crate")
-    assert set(crates) == {"gen", "flags"} and all(premap.label(cargo) in c["sources"] for c in crates.values())
+    assert set(crates) == {"gen", "flags"} and all(premap.label(module_graph) not in c["sources"] and premap.label(cargo) in c["sources"]
+                                                for c in crates.values())
     assert crates["gen"]["config"]["build_script"] == "gen/build.rs" and crates["gen"]["source_roots"] == ["gen/src"]
     assert all(c["run"]["executes_project_code"] is False for c in crates.values())
     assert sorted(g["path"] for g in gaps(record, "not_executed")) == ["flags/build.rs", "gen/build.rs"]
@@ -768,34 +793,19 @@ def _module(ident, root, kind, ecosystem, name, *, named=True, aliases=(), manif
             "provenance": "build", "external": list(external)}
 
 
-def test_a_unit_is_named_as_its_build_tool_names_it_and_referred_to_by_root_when_the_name_cannot_tell():
-    """One conversion of the module graph, the product's: Gradle's project path, Maven's coordinates, no name
-    where no file gives one; an entry refers to such a unit, or to one of several with the same name, by root."""
+def test_the_graph_keeps_file_names_and_refers_to_unnamed_or_ambiguous_units_by_root():
     graph = {"modules": [
-        _module("g", ".", "gradle-project", "gradle", "billing", manifests=["settings.gradle.kts", "build.gradle.kts"],
-                external=["org.postgresql:postgresql"]),
-        _module("ga", "app/core", "gradle-project", "gradle", "core", manifests=["app/core/build.gradle.kts"]),
-        _module("gi", "tools", "gradle-build", "gradle", "tools", manifests=["tools/settings.gradle.kts"]),
-        _module("gb", "buildSrc", "gradle-project", "gradle", "buildSrc", manifests=["buildSrc/build.gradle.kts"]),
-        _module("m", "svc", "maven-module", "maven", "svc", aliases=["com.acme:svc"], manifests=["svc/pom.xml"]),
+        _module("a", "apps/a", "python-package", "python", "same", manifests=["apps/a/pyproject.toml"]),
+        _module("b", "apps/b", "python-package", "python", "same", manifests=["apps/b/pyproject.toml"]),
         _module("p", "scripts", "python-package", "python", "scripts", named=False,
                 manifests=["scripts/requirements.txt"], external=["requests"]),
-        _module("other", "second", "gradle-project", "gradle", "second", manifests=["second/settings.gradle"]),
-    ], "edges": [{"source": "g", "target": "ga", "kind": "contains"},
-                 {"source": "g", "target": "gi", "kind": "contains"},
-                 {"source": "ga", "target": "g", "kind": "declares"}]}
+    ], "edges": [{"source": "a", "target": "b", "kind": "declares"}]}
     facts = module_graph.facts(graph)
-    names = {u["root"]: u["name"] for u in facts["units"]}
-    assert names == {".": ":", "app/core": ":app:core", "tools": ":tools", "buildSrc": ":buildSrc",
-                     "svc": "com.acme:svc", "scripts": None, "second": ":"}
     by_root = {u["root"]: u for u in facts["units"]}
-    assert by_root["app/core"]["depends_on"] == ["."]  # two builds are `:`; the root tells them apart
-    assert {(d["unit"], d["name"]) for d in facts["dependencies"]} == {(".", "org.postgresql:postgresql"),
-                                                                    ("scripts", "requests")}
-    # an included build is no member
-    assert facts["workspace"] == [{"tool": "gradle", "root": ".", "members": ["app/core"]}]
-    assert module_graph.references(graph) == {"g": ".", "ga": ":app:core", "gi": ":tools", "gb": ":buildSrc",
-                                              "m": "com.acme:svc", "p": "scripts", "other": "second"}
+    assert by_root["apps/a"]["depends_on"] == ["apps/b"]
+    assert by_root["scripts"]["name"] is None
+    assert {(d["unit"], d["name"]) for d in facts["dependencies"]} == {("scripts", "requests")}
+    assert module_graph.references(graph) == {"a": "apps/a", "b": "apps/b", "p": "scripts"}
 
 
 def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path):
@@ -817,7 +827,9 @@ def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_projec
         if expected:
             assert premap.state(manifest)["state"] == "fresh"
             assert "premap:" in done.stdout
-            assert premap.roots(premap.ensure(manifest), {"go-module"}, {"go"}) == {"", "_examples/demo"}
+            record = premap.ensure(manifest)
+            assert not premap.roots(record, {"go-module"}, {"go"})
+            assert gaps(record, "model_unit_missing")
 
 
 def test_the_folders_an_indexer_runs_in_come_from_the_units_and_the_workspaces(tmp_path):
@@ -829,7 +841,7 @@ def test_the_folders_an_indexer_runs_in_come_from_the_units_and_the_workspaces(t
     assert premap.roots(rust_record, {"cargo-crate"}, {"cargo"}) == {"", "flags", "gen"}
     assert premap.roots(rust_record, {"go-module"}, {"go"}) == set()
     _, _, mixed = build(tmp_path / "mixed", "mixed", sources=(module_graph,))
-    assert premap.roots(mixed, {"npm-package"}, {"npm", "pnpm", "lerna"}) == {"web"}
+    assert not premap.roots(mixed, {"npm-package"}, {"npm", "pnpm", "lerna"})
     assert premap.roots(mixed, {"python-project"}, {"uv"}) == {""}
 
 
@@ -845,12 +857,13 @@ def test_npm_reader_gives_workspace_members_and_entry_files(tmp_path):
 
 
 def test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names(tmp_path):
-    """No workspace: `packages/app` depends on `file:../lib`. npm knows the link from the lockfile; a source that
-    asked only for the root and the workspaces would state no edge and hide the one `modules.py` reads."""
+    """The lockfile's npm query supplies the edge for a local file link outside a workspace."""
     _, _, record = build(tmp_path, "npm_local_link", runner=replay("npm_local_link"))
     units = by_root(record, "npm-package")
     assert set(units) == {"packages/app", "packages/lib"}
     assert units["packages/app"]["depends_on"] == ["@acme/lib"]
+    assert units["packages/app"]["path_dependencies"] == [{"name": "@acme/lib", "path": "packages/lib"}]
+    assert all(all(not source.startswith("modules.py@") for source in unit["sources"]) for unit in units.values())
     assert units["packages/lib"]["depends_on"] == []
     assert [w for w in record["workspace"] if w["tool"] == "npm"] == []
 
@@ -1155,15 +1168,15 @@ def test_an_absent_submodule_is_excluded_and_a_gap(tmp_path):
 
 def test_python_code_without_a_manifest_is_a_gap_not_a_unit(tmp_path):
     _, _, record = build(tmp_path, "loose_python")
-    assert {u["kind"] for u in record["units"]} == {"npm-package"}
-    [gap] = gaps(record, "code_outside_units")
+    assert not record["units"]
+    [gap] = [row for row in gaps(record, "code_outside_units") if row["language"] == "Python"]
     assert gap["path"] == "scripts" and gap["language"] == "Python" and gap["files"] == 2
 
 
-def test_the_module_graph_gaps_are_kept_with_their_source(tmp_path):
+def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     _, _, record = build(tmp_path, "mixed", extra={"broken/package.json": "{not json"})
     [gap] = gaps(record, "manifest_unreadable")
-    assert gap["path"] == "broken/package.json" and gap["source"].startswith("modules.py@")
+    assert gap["path"] == "broken/package.json" and gap["source"].startswith("npm-files@")
 
 
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):
@@ -1175,7 +1188,7 @@ def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_g
     assert ("lib", "cargo-crate") in {(u["root"], u["kind"]) for u in first["units"]}
     modules.sync_with_premap(manifest, first)
     again = premap.write(manifest, sources=(module_graph,))
-    assert {(u["root"], u["kind"]) for u in again["units"]} == {(".", "python-project"), ("web", "npm-package")}
+    assert {(u["root"], u["kind"]) for u in again["units"]} == {(".", "python-project")}
 
 
 def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path, monkeypatch):
@@ -1195,7 +1208,8 @@ def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path
         _, manifest, record = build(tmp_path / name, name, sources=(module_graph,), extra=extra)
         with open_snapshot(manifest) as store:
             graph = module_graph.facts(module_derive.derive(store, ledger=[]))
-        assert record["units"] and sorted(map(shape, record["units"])) == sorted(map(shape, graph["units"])), name
+        assert record["units"] or gaps(record, "model_unit_missing"), name
+        assert sorted(map(shape, record["units"])) == sorted(map(shape, graph["units"])), name
         assert sorted(map(members, record.get("workspace", []))) == sorted(map(members, graph["workspace"])), name
         assert not modules.graph_name(manifest).exists(), name
         assert name != "mixed" or not gaps(record, "modules_unreadable")
@@ -1204,7 +1218,7 @@ def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path
 def test_two_build_units_in_one_folder_keep_their_ambiguous_ownership_as_a_gap(tmp_path):
     """Which of two units in one folder owns its files the build tells apart, not the folder: a fact of the build
     units that the pre-map keeps as the module graph states it."""
-    extra = {"package.json": '{"name": "site"}', "main.py": "VALUE = 1\n"}
+    extra = {"deno.json": '{"name": "site"}', "main.py": "VALUE = 1\n"}
     _, _, record = build(tmp_path, "mixed", sources=(module_graph,), extra=extra)
     [gap] = gaps(record, "ownership_ambiguous")
     assert gap["path"] == "." and gap["source"].startswith("modules.py@")
@@ -1287,8 +1301,13 @@ def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_decla
             name = suffix_table.NAMES.get(language, language)
             assert table.get(name, frozenset()) == frozenset(analyzer.UNIT_KINDS), name
     assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package", "nx-project"})
-    _, _, record = build(tmp_path, "mixed", extra={"legacy/build.sbt": 'name := "legacy"\n',
-                                                   "legacy/src/main/java/A.java": "class A {}\n"})
+    def loaded(commands):
+        return [{"returncode": 0, "root": "/work", "stderr": "",
+                 "stdout": "[info] Project(id legacy, base: /work/legacy, dependencies: List())\n"}]
+
+    _, _, record = build(tmp_path, "mixed", sources=(premap.sbt,), runner=loaded,
+                         extra={"legacy/build.sbt": 'name := "legacy"\n',
+                                "legacy/src/main/java/A.java": "class A {}\n"})
     assert "legacy" in by_root(record, "sbt-project")
     [gap] = [g for g in gaps(record, "code_outside_units") if g["language"] == "Java"]
     assert gap["path"] == "legacy/src/main/java" and "sbt-project" not in gap["detail"]

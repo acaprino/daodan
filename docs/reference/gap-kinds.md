@@ -87,11 +87,13 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | |
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define | |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
-| `submodule_absent` | `gitmodules.py` | a Git submodule is not checked out | |
-| `submodule_outside_project` | `gitmodules.py` | a submodule points outside the project or through a link | |
+| `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
+| `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
+| `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |
 | `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | |
-| `shell_grammar_unavailable` | `npm_start.py` | the bash grammar did not load: a script is not read | |
+| `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
+| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:` and `jsr:` versions | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |

@@ -18,7 +18,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | the readers of the [family](families/node.md#model-step-4) | units, `starts`, `builds`, `tests`, registries |
+| 4 `find_modules` | host | the readers of the [family](families/node.md#model-step-4) | `packages`, `node_declarations`, `starts`, `builds`, `tests` |
 | 4 `find_modules` | container | `npm query` in each folder that holds a `package.json`; it installs nothing, runs no script and reaches no registry | `units` (`npm-package`, with `depends_on` and `config.entry_files`), `workspace` (`tool: "npm"`), `command_files` |
 | 5 `find_entry_points` | container | the restore, for the framework extractors, as the [family](families/node.md#shared-seed-volumes) | restored packages |
 | 6 `link_calls` | container | as the [family](families/node.md#index-step-6-scip-typescript) | |
@@ -27,6 +27,8 @@ Family: [Node.js](families/node.md).
 What the model states:
 
 - npm answers from the lockfile first (`--package-lock-only`), else from the manifests.
+- Hosted Git shorthand is resolved by npm's bundled `npm-package-arg` in the container. The pre-map stores the
+  host alone. Explicit URLs supply their origin through the URL parser.
 - The `workspace` fact, its members and the edges between units come from the lockfile's answer only. A `file:`
   dependency that links a folder of the project is an edge too (`npm query ":link"`).
 - `config.entry_files` are the files `main`, `module`, `browser`, `bin` and `exports` name.
@@ -43,6 +45,9 @@ npm query ':root, .workspace' --package-lock-only
 npm query ':root, .workspace'
 npm query ':link' --package-lock-only
 ```
+
+In folders with a possible Git shorthand, `node -e` calls `npm-package-arg.resolve` on dependency entries. The
+script reads the manifest as JSON and returns the domains of hosted repositories.
 
 Restore and lifecycle scripts (`RESTORES["npm"]`):
 
@@ -79,8 +84,8 @@ npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no
 ## Limits and known gaps
 
 - `model_failed`: neither query answered in a folder.
-- `model_partial`: npm answered without a lockfile, so it states no workspace member and no edge; or
-  `npm query :link` did not answer.
+- `model_partial` covers missing lockfile information for a workspace or local link, an unavailable
+  `npm query :link` result or a failed Git host query.
 - `not_executed`: the install scripts of the manifest (`preinstall`, `install`, `postinstall`, `prepare`) and of
   the dependencies the lockfile marks `hasInstallScript` are not run by the model.
 - A wrapper before a command (`cross-env NODE_ENV=x next start`) hides the command's port and its `needs_build`.
