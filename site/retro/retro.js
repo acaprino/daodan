@@ -12,15 +12,13 @@ document.documentElement.classList.add('js');
 // Motion tokens of the hero. Durations in ms; curves are functions of t in 0–1.
 const easeOut = (t) => 1 - (1 - t) ** 4;                                       // entering, landing (quart)
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);   // one hop between two nodes (cubic)
-const easeOutBack = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2; // a landing about 10% past its place
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
-const wave = (s, rate) => Math.sin(2 * Math.PI * rate * s);
 
 /* Opening, ms after the drawing first comes into view (once a visit, and not before the headline's full stop lands: see retro.css)
  *    0  the repository tiles rise into place, one diagonal after another, 45ms apart (420ms each)
  *  380  the map layer lifts off the repository to its height (520ms); from 620 its edges draw (480ms)
  *  760  the review layer lifts off the map to its height (520ms)
- * 1180  the finding lands on the review layer, a little past its place and back (420ms)
+ * 1180  the finding lands on the review layer (420ms); after the opening the stack stands still
  * 1800  the first trace starts, after a 200ms rest on the landed finding
  */
 const OPEN = { map: 380, edges: 620, review: 760, finding: 1180, trace: 1800 };
@@ -38,7 +36,6 @@ const OPENING = { tileRise: 18, tileGap: 45, tileMs: 420, layerMs: 520, layerFad
  */
 const TRACE = { flashMs: 180, hopMs: 300, trailMs: 110, landMs: 220, hold: 2200, fadeMs: 320, rest: 320, bump: 8, bumpUp: 140, bumpDown: 360, decodeMs: 460 };
 const RING = { ms: 700, ratio: 0.577, hop: [20, 0.5], land: [60, 1], echo: [38, 0.6, 130] }; // radius, opacity, delay; a circle on the ground seen in this projection
-const AMBIENT = { rate: 0.11, breathe: 7 }; // cycles a second, px
 const PACKET = { r: 5, px: 3.5 }; // radius in drawing units, and never under this many pixels on screen
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -74,7 +71,7 @@ function animate(scene) {
   };
   finished.lit.forEach((el) => el.classList.remove('is-on'));
 
-  // Where each layer is now: how far it sits from its place, in px, from the opening and the breathing. The drawing
+  // Where each layer is now: how far it sits from its place, in px, during the opening. The drawing
   // does not follow the pointer: it stands still under it, as something to rely on.
   const offset = [0, 0, 0];
   const shift = (l) => [0, offset[l]];
@@ -147,7 +144,7 @@ function animate(scene) {
     posts.forEach(({ el }) => { el.style.opacity = String(fade[2]); });
     edges.forEach((e) => { e.style.strokeDashoffset = String(1 - easeOut(clamp01((t - OPEN.edges) / OPENING.edgeMs))); });
     const land = clamp01((t - OPEN.finding) / OPENING.findingMs);
-    finding.style.transform = `translate(0px, ${(-(1 - easeOutBack(land)) * OPENING.findingDrop).toFixed(2)}px)`;
+    finding.style.transform = `translate(0px, ${(-(1 - easeOut(land)) * OPENING.findingDrop).toFixed(2)}px)`;
     finding.style.opacity = String(clamp01(land * 3));
   };
 
@@ -257,12 +254,11 @@ function animate(scene) {
       opening(t);
       opened = t >= OPEN.trace;
     }
-    // each layer lifts off the one below; then the stack breathes, opening and closing a little, the top layer most
+    // each layer lifts off the one below, then stands still: the drawing is something to rely on
     const up1 = easeOut(clamp01((t - OPEN.map) / OPENING.layerMs));
     const up2 = easeOut(clamp01((t - OPEN.review) / OPENING.layerMs));
-    const b = wave(t / 1000, AMBIENT.rate) * AMBIENT.breathe;
-    offset[1] = (1 - up1) * gap - b * 0.5;
-    offset[2] = (1 - up2) * gap + (1 - up1) * gap - b;
+    offset[1] = (1 - up1) * gap;
+    offset[2] = (1 - up2) * gap + (1 - up1) * gap;
     layers.forEach((g, l) => {
       const [dx, dy] = shift(l);
       g.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
@@ -274,12 +270,13 @@ function animate(scene) {
     frame = requestAnimationFrame(tick);
   };
 
-  // Off screen, or in a hidden tab, the clocks stop: nothing jumps ahead when the drawing is seen again.
+  // Off screen, in a hidden tab or held by its button, the clocks stop: nothing jumps ahead when it moves again.
   let inView = false;
+  let held = false;
   const run = () => {
     if (stopped) return;
     const now = performance.now();
-    const next = inView && !document.hidden;
+    const next = inView && !document.hidden && !held;
     if (next === visible) return;
     visible = next;
     if (!visible) { paused = now; return; }
@@ -294,6 +291,17 @@ function animate(scene) {
   };
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; run(); }).observe(scene);
   document.addEventListener('visibilitychange', run);
+
+  // The pause button (WCAG 2.2.2): the drawing moves on its own for more than 5s, so the person can stop it.
+  const hold = document.querySelector('[data-hold]');
+  if (hold) {
+    hold.hidden = false;
+    hold.addEventListener('click', () => {
+      held = !held;
+      hold.setAttribute('aria-pressed', String(held));
+      run();
+    });
+  }
 
   // Reduced motion turned on during the visit: stop, and put the finished drawing back.
   motion.addEventListener('change', () => {
@@ -310,6 +318,7 @@ function animate(scene) {
     show(finished.text);
     if (readoutText) readoutText.textContent = finished.text;
     if (count) count.textContent = '01';
+    if (hold) hold.hidden = true;
     delete scene.dataset.ready;
   });
 }
@@ -322,7 +331,7 @@ for (const root of document.querySelectorAll('[data-setup]')) {
   const show = (index) => {
     steps.forEach((step, i) => {
       step.classList.toggle('is-on', i === index);
-      step.querySelector('.step__btn').setAttribute('aria-expanded', String(i === index));
+      step.querySelector('.step__btn').setAttribute('aria-pressed', String(i === index)); // one of three is chosen
     });
     lines.forEach((line, i) => line.classList.toggle('is-on', i === index));
   };
@@ -356,9 +365,12 @@ for (const root of document.querySelectorAll('[data-cta]')) {
   const show = (state, text) => {
     if (state) root.dataset.state = state;
     else delete root.dataset.state;
-    status.textContent = text;
+    // emptied first, so the same message is announced again on a second copy
+    status.textContent = '';
+    if (text) requestAnimationFrame(() => { status.textContent = text; });
     clearTimeout(timer);
-    if (state) timer = setTimeout(() => show('', ''), 5000);
+    // the confirmation goes after 5s; the error stays, with its instruction, until the next press
+    if (state === 'copied') timer = setTimeout(() => show('', ''), 5000);
   };
   button.addEventListener('click', async () => {
     try {
@@ -374,6 +386,83 @@ for (const root of document.querySelectorAll('[data-cta]')) {
       show('error', root.dataset.failed);
     }
   });
+}
+
+// The foil seal on the name. Its CSS foil is the page; where WebGPU runs, the Shaders library (vendor/shaders.js, MIT)
+// draws a real holographic foil over it. The library (about 880 KB compressed) is fetched only when the seal comes near
+// the screen, on a browser with a WebGPU adapter and without data saving. On entering view the spectrum turns once (SEAL.turnMs,
+// under 5 s) and settles; then the loop stops and the last frame stays. Reduced motion: one still frame. Any GPU failure
+// takes the canvas away, so the CSS foil is what remains.
+const SEAL = { turnMs: 3600, hueFrom: 200, hueTo: 320 };
+const seal = document.querySelector('[data-seal]');
+if (seal && navigator.gpu && !navigator.connection?.saveData) {
+  let started = false;
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || started) return;
+    started = true;
+    near.disconnect();
+    mountSeal(seal);
+  }, { rootMargin: '400px 0px' });
+  near.observe(seal);
+}
+async function mountSeal(host) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'seal__gl';
+  host.prepend(canvas);
+  let shader = null;
+  let settled = false; // the turn is over and the loop is stopped
+  const drop = () => { shader?.destroy(); shader = null; canvas.remove(); host.classList.remove('is-live'); };
+  const foil = (hue) => ({
+    shape: JSON.stringify({ type: 'circleSDF', radius: 0.48 }),
+    edgeSoftness: 0.01, saturation: 0.55, foilScale: 1.2, roughness: 0.2, crinkle: 0.35, sparkle: 0.3,
+    speed: 0, // the library's own drift would run for ever; the turn below is ours, finite
+    hueShift: hue,
+  });
+  const turn = () => {
+    if (!shader) return;
+    if (motion.matches) { settled = true; shader.pause(); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!shader) return;
+      if (motion.matches) { settled = true; shader.update('foil', { hueShift: SEAL.hueTo }); shader.pause(); return; }
+      const k = easeOut(clamp01((now - t0) / SEAL.turnMs));
+      shader.update('foil', { hueShift: SEAL.hueFrom + (SEAL.hueTo - SEAL.hueFrom) * k });
+      if (k < 1) requestAnimationFrame(step);
+      else { settled = true; shader.pause(); } // the last frame stays on the canvas
+    };
+    requestAnimationFrame(step);
+  };
+  try {
+    // no adapter (a GPU on the blocklist, a headless browser): keep the CSS foil and skip the download
+    if (!(await navigator.gpu.requestAdapter())) { drop(); return; }
+    const { createShader } = await import('../vendor/shaders.js');
+    let ready;
+    const isReady = new Promise((r) => { ready = r; });
+    shader = await createShader(canvas, { components: [{ type: 'Holographic', id: 'foil', props: foil(motion.matches ? SEAL.hueTo : SEAL.hueFrom) }] }, {
+      disableTelemetry: true, // the library samples 5% of sessions to shaders.com otherwise
+      onReady: () => ready(),
+      onError: () => { drop(); ready(); }, // a terminal failure: the CSS foil stays
+    });
+    await isReady;
+    if (!canvas.isConnected) { shader = null; return; }
+    host.classList.add('is-live');
+    // a paused canvas is not redrawn when the seal changes size: draw a few frames, then stop again
+    let redraw = 0;
+    new ResizeObserver(() => {
+      if (!settled || !shader) return;
+      shader.resume();
+      cancelAnimationFrame(redraw);
+      redraw = requestAnimationFrame(() => { redraw = requestAnimationFrame(() => shader?.pause()); });
+    }).observe(host);
+    const seen = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio < 0.6) return;
+      seen.disconnect();
+      turn();
+    }, { threshold: 0.6 });
+    seen.observe(host);
+  } catch {
+    drop();
+  }
 }
 
 window.__site = true; // last: tells the fallback in index.html that the script ran through
