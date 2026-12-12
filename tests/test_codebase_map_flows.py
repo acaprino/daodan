@@ -175,8 +175,11 @@ class FlowFixtureTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(project)], check=True, capture_output=True)
         service = mcp_service.MapService(project)
         (project / "app/web/package.json").write_text('{"name": "web", "dependencies": {"express": "5"}}', encoding="utf-8")
-        service.create_run("app", "flows", engine=False)
-        asked = service.flows("flows")
+        from daodan.core import premap
+        from model_answers import answered, npm_package
+        with answered(premap.npm, [npm_package("app/web", "web")]):
+            service.create_run("app", "flows", engine=False)
+            asked = service.flows("flows")
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
                          [(["."], ["python"]), (["app/web"], ["express", "nodejs", "typescript"])])

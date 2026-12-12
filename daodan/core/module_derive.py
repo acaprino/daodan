@@ -23,7 +23,7 @@ PHYSICAL = ("build", "virtual")
 NATURES = ("concrete", "logical", "virtual")
 STATUSES = ("confirmed", "inferred", "incomplete")
 MAX_EDGE_EVIDENCE = 20
-VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "dotnet-solution", "stack-workspace", "pnpm-workspace",
+VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "stack-workspace", "pnpm-workspace",
                                  "lerna-workspace", "melos-workspace", "angular-workspace", "workspace-member",
                                  "gradle-build"})
 WORKSPACE_PACKAGE_KINDS = frozenset({"cargo-workspace", "uv-workspace", "npm-workspace", "deno-workspace",

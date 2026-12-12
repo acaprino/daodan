@@ -241,9 +241,12 @@ def test_pom_locations_come_from_elements_and_plugin_paths_keep_their_versions(t
     assert not fast["units"]
     [gap] = [g for g in fast["gaps"] if g["kind"] == "manifest_unreadable"]
     assert gap["path"] == "broken/pom.xml" and gap["cause"] == "ExpatError" and gap["remedy"]
+    assert {g["path"] for g in fast["gaps"] if g["kind"] == "model_unit_missing"} == {"pom.xml"}  # broken: its gap
     assert [(t["line"], t["version"]) for t in fast["toolchains"]] == [(5, "21")]
     [processor] = [p for p in fast["packages"] if p["name"] == "com.external:processor"]
     assert (processor["declared_in"], processor["version"]) == ("pom.xml#L11", "3")
     complete = premap.write(manifest, sources=sources, runner=maven_answer({".": "lib"}))
     [unit] = complete["units"]
     assert (unit["name"], unit["display_name"], unit["description"]) == ("com.acme:lib", "lib", "Module lib")
+    [missing] = [g for g in complete["gaps"] if g["kind"] == "model_unit_missing"]  # Maven ran: its answer decides
+    assert (missing["path"], missing["remedy"]) == ("broken/pom.xml", premap.module_graph.REMEDIES["ran"])

@@ -31,8 +31,9 @@ Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when 
 
 ## Fast scan
 
-The fast scan reads literal package arguments and catalog uses in `plugins` and `dependencies` from the Kotlin
-and Groovy syntax trees. Dependency calls cover JVM configurations, their source sets and explicit `add` calls.
+The fast scan reads literal package arguments and catalog uses in `plugins`, `dependencies` and `constraints` from
+the Kotlin and Groovy syntax trees, in any configuration a call names ([family](families/jvm.md)). A dependency in
+another form is a `manifest_partial` gap in both scans: the background run's model states only the platforms.
 The TOML catalog supplies versions and declaration lines. A missing grammar or syntax
 error leaves a `manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
 
@@ -45,7 +46,8 @@ The wrapper can state a tool version before Gradle supplies the root unit that o
 Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):
 
 ```sh
-i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --init-script "$i" help
+i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --no-configure-on-demand \
+  --init-script "$i" help
 ```
 
 Restore, and the Android packages the pre-map states:
@@ -101,7 +103,10 @@ gradle <path>:run
 - An Android value the plugin's model does not give is `toolchain_undeclared`; an SDK package whose version is not a
   plain name, or that `sdkmanager` does not install, is `toolchain_unavailable`.
 - A Gradle build's Java version lives in scripts only Gradle runs: `jvm-files` states it only from
-  `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared`.
+  `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared` at the build's folder. A build that configures
+  in the background run closes that gap: Gradle's model states the targets the build sets, or the build sets none.
+  The model runs with configure on demand off, so every project of the root build is configured; an included build
+  that no project record shows configured (one the root build does not need) keeps its gap.
 - Step 6: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.

@@ -15,19 +15,24 @@ from daodan.core.premap.origins import disk_text
 NAME, VERSION, RANK = "autotools", "daodan/premap/v2", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
 STANDARD_GOALS = ("all", "check", "install", "clean")
-# grep filters only GNU Make's unstructured database output. The extra goal expands Automake's
-# lists after Make has read each generated Makefile, including variables and configuration choices.
+# grep filters only GNU Make's unstructured database output, for the standard goals. The extra goals expand
+# Automake's lists in each folder after Make has read its generated Makefile, including variables and configuration
+# choices: the sources, and the programs, which are built in that folder of the build tree.
 PROBE_SCRIPT = (
     'echo "===DAODAN-INIT===" && autoconf --trace=\'AC_INIT:$1|$2\' 2>/dev/null || true; '
     'echo "===DAODAN-SUBDIRS===" && autoconf --trace=\'AC_CONFIG_SUBDIRS:$1\' 2>/dev/null || true; '
     'echo "===DAODAN-CONFIGURE==="; '
     'autoreconf -fi >&2 && b=$(mktemp -d) && src="$PWD" && (cd "$b" && "$src/configure" >&2) '
     '&& echo "===DAODAN-MAKE===" '
-    '&& make -C "$b" -pnk 2>/dev/null | grep -E "^(all|check|install|clean|bin_PROGRAMS)[[:space:]]*[:=]"'
+    '&& make -C "$b" -pnk 2>/dev/null | grep -E "^(all|check|install|clean)[[:space:]]*:"'
     ' && echo "===DAODAN-SOURCES===" && for dir in "$@"; do '
     'if files=$(make -C "$b/$dir" -sn --no-print-directory -f Makefile '
     "--eval='__daodan_sources:;$(info $(SOURCES) $(DIST_SOURCES))' __daodan_sources); then "
     'printf "%s\\t%s\\n" "$dir" "$files"; fi; done'
+    ' && echo "===DAODAN-PROGRAMS===" && for dir in "$@"; do '
+    'if programs=$(make -C "$b/$dir" -sn --no-print-directory -f Makefile '
+    "--eval='__daodan_programs:;$(info $(bin_PROGRAMS))' __daodan_programs); then "
+    'printf "%s\\t%s\\n" "$dir" "$programs"; fi; done'
 )
 
 
@@ -92,7 +97,7 @@ class _Model:
     """Container-backed Autotools model: `autoconf --trace`, `autoreconf -fi`, VPATH `configure` and `make -pnk`."""
 
     NAME = "autotools-model"
-    VERSION = "daodan/premap/v2"
+    VERSION = "daodan/premap/v3"
     RANK = "model"
     COMMAND_NODES = True
     MODEL_FACETS = ("units", "starts", "builds", "tests")
@@ -132,19 +137,10 @@ class _Model:
             init_line = next((line.strip() for line in sections.get("INIT", ()) if line.strip()), "")
             name = init_line.split("|", 1)[0].strip() if init_line else None
             subdirs = sorted({word for line in sections.get("SUBDIRS", ()) for word in line.split() if word})
-            goals: set[str] = set()
-            bins: list[str] = []
-            for line in sections.get("MAKE", ()):
-                if line.startswith("bin_PROGRAMS"):
-                    _, _, rhs = line.partition("=")
-                    for token in rhs.split():
-                        clean = token.replace("$(EXEEXT)", "").strip()
-                        if clean and not clean.startswith("$") and clean not in bins:
-                            bins.append(clean)
-                else:
-                    goal = line.split(":", 1)[0].strip()
-                    if goal in STANDARD_GOALS:
-                        goals.add(goal)
+            goals = {line.split(":", 1)[0].strip() for line in sections.get("MAKE", ())} & set(STANDARD_GOALS)
+            bins = list(dict.fromkeys(posixpath.normpath(posixpath.join(folder, program))
+                                      for line in sections.get("PROGRAMS", ()) if "\t" in line
+                                      for folder, programs in [line.split("\t", 1)] for program in programs.split()))
             if not name:
                 gaps.append({"kind": "model_partial", "path": manifest,
                              "detail": "Autoconf did not trace a project name from AC_INIT",

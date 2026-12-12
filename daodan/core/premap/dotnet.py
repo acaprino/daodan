@@ -39,7 +39,7 @@ DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
-SOLUTIONS = (".sln", ".slnx")  # what `dotnet test` runs where a folder holds one
+SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
@@ -59,7 +59,7 @@ def commands(context):
              "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
                     "cwd": _folder(path), "env": ENV, "phase": "execute"}
-                   for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() == ".sln")
+                   for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() in SOLUTIONS)
     return queries or None
 
 
@@ -131,7 +131,7 @@ def read(context, commands, results):
                                   "").split(";") if f]
         config = {key: value for key, value in (("type", properties.get("OutputType")),
                                                 ("target_frameworks", frameworks)) if value}
-        feeds = _feeds(context, _folder(manifest))
+        feeds = _feeds(context, _folder(manifest), gaps)
         units.append({"name": names[manifest], "kind": "dotnet-project", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
@@ -159,16 +159,21 @@ def read(context, commands, results):
 CONFIGS = ("nuget.config", "NuGet.config", "NuGet.Config")  # the names NuGet looks for on Linux
 
 
-def _feeds(context, folder: str) -> list[str]:
+def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
+    """The package sources of the nuget.config files from the root down to `folder`; one XML cannot read is a gap."""
     sources, disabled = {}, set()
     parts = [] if folder == "." else folder.split("/")
     for depth in range(len(parts) + 1):
         here = "/".join(parts[:depth]) or "."
-        text = next((t for name in CONFIGS for t in [disk_text(context, name if here == "." else f"{here}/{name}")]
-                     if t is not None), None)
+        path, text = next(((rel, t) for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
+                           for t in [disk_text(context, rel)] if t is not None), (None, None))
         try:
             tree = ET.fromstring(text) if text else None
-        except ET.ParseError:
+        except ET.ParseError as error:
+            gap = {"kind": "manifest_unreadable", "path": path, "detail": f"nuget.config: {error}",
+                   "remedy": "Fix the XML of the NuGet configuration: its package sources are not known."}
+            if gap not in gaps:
+                gaps.append(gap)
             tree = None
         if tree is None:
             continue

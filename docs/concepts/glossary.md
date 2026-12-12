@@ -18,7 +18,7 @@ runner. See [07 · Dynamic observation](../architecture/steps/07-run-and-observe
 **`unit_key`.** The unique, deterministic identifier of a build unit in a project. It is the unit's `name` when that
 is unique, else `name@root`, else `name@root@tool`; an unnamed unit takes its `root`, or `root@tool` when the folder
 holds more than one. See [Identity](modules.md#identity-id-and-unit_key) and the
-[ADR](../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
 
 **Action.** One unit of work the plan lists for a step: a kind (`read`, `model`, `resolve`, `observe`, ...), a
 target, whether it needs the container, and a state. See [The plan](../specs/pipeline-contract.md#the-plan).
@@ -122,7 +122,7 @@ an HTTP call that reaches a route, a write or a read of a store. The edge's kind
 `Dipendenza`, `Comunicazione`, `Flusso`). A model writes no edge directly; the two cases where its output decides
 one, marked by the edge's *Generator*, are in the [safety model](../overview/safety-model.md). See
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
-[ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
 **Egress proxy.** Daodan's own HTTP CONNECT proxy, the container's only way out to the network
 (`daodan/core/egress_proxy.py`). It opens the package registries and toolchain hosts without asking. Any other host
@@ -185,7 +185,7 @@ build manifest, the group of build tools that share one ecosystem; see
 **Flow.** A path through the map that starts at an entry point and follows links: calls, routes, store writes and
 reads. A flow holds references to nodes and edges that already exist, never copies. See
 [Map model](map-model.md#flows), [Tracing a flow](flows-and-links.md#tracing-a-flow) and the
-[ADR](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md).
+[ADR](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md).
 
 **Freshness.** Whether a derived record still matches the inputs it stores a digest of; a fresh record is reused and
 a stale one is derived again. See [Freshness and reuse](data-model.md#freshness-and-reuse).
@@ -354,7 +354,7 @@ steps 3 to 5 run and the engine pass starts. See
 
 **Registry (service registry).** The shipped catalog of technologies, frameworks, tools and external services that
 gives each recognized technology its id, category and type (`daodan/data/service-registry.json`). See the
-[ADR](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md).
+[ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md).
 
 **Resolver.** The name, stored on an edge, of the analyzer, observer or rule that produced it. See
 [06 · Call resolution](../architecture/steps/06-link-calls.md).
@@ -403,7 +403,7 @@ memory a run gets (`container.shape`); see the
 [03 · Recognize stack](../architecture/steps/03-recognize-stack.md).
 
 **Sigrid.** The design system whose components the App's screens are composed of, the package `@acaprino/sigrid`
-at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-11-24-draw-graphs-with-sigrid-graphcanvas.md).
+at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 **Slot, alternative.** In step 7, a slot is a folder with a runner, and its alternatives are the commands offered for
 it. See [07 · Run and observe](../architecture/steps/07-run-and-observe.md).

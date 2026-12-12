@@ -820,6 +820,7 @@ NATIVE = frozenset({CMAKE_UNIT, *OTHER_BUILDS, *BUILDS})  # the units that build
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-clang", ("c", "cpp"), NATIVE, True
+MODELS = ("cmake", "meson", "make", "bazel", "autotools-model")  # the pre-map sources of NATIVE but cgo modules
 
 
 
@@ -955,8 +956,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     others = builds(units, workspace, lambda root: meson_top(project_dir, root))
     states = unbuilt(units)
     if not roots and not others:
-        return unavailable("; ".join(dict.fromkeys(item["cause"] for item in states)) or NO_UNIT,
-                           "none: the project's C and C++ files keep their static facts")
+        return {**unavailable("; ".join(dict.fromkeys(item["cause"] for item in states)) or NO_UNIT,
+                              "none: the project's C and C++ files keep their static facts"),
+                **({} if states else {"no_unit": True})}
     if container.architecture() != "x64":
         return unavailable(f"scip-clang {VERSION} has an x86_64 Linux build only", "index on an x86_64 machine")
     restored = restores(project_dir, roots)

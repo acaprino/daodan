@@ -41,6 +41,7 @@ KEY_ENV = "DAODAN_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"
+MUKADE_TAG = "v0.1.6"  # `MUKADE_VERSION` of `daodan/core/engines.py`
 
 _MIN_CONTEXT_WINDOW = 1024
 _MAX_CONTEXT_WINDOW = 100_000_000
@@ -200,14 +201,10 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
             "binaries only. On Linux use `python tests/modal_pytest.py --live-llm` or set DAODAN_MUKADE."
         )
 
-    release_url = (
-        f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag, safe='')}"
-        if tag
-        else f"https://api.github.com/repos/{MUKADE_REPO}/releases/latest"
-    )
+    release_url = f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag or MUKADE_TAG, safe='')}"
     release = json.loads(_fetch_bytes(release_url, accept="application/vnd.github+json", timeout=timeout))
-    if tag is None and (release.get("prerelease") or release.get("draft")):
-        raise RuntimeError(f"{MUKADE_REPO}: latest release {release.get('tag_name')} is prerelease/draft")
+    if release.get("prerelease") or release.get("draft"):
+        raise RuntimeError(f"{MUKADE_REPO}: release {release.get('tag_name')} is prerelease/draft")
 
     asset = next(
         (item for item in release.get("assets") or () if str(item.get("name", "")).lower().endswith("-windows-x64.zip")),
@@ -344,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     setup_p = sub.add_parser("setup", help="Download and verify mukade CLI into .mukade/bin/ (Windows).")
-    setup_p.add_argument("--tag", default=None, help="Optional GitHub release tag (default: latest release).")
+    setup_p.add_argument("--tag", default=None, help=f"Optional GitHub release tag (default: {MUKADE_TAG}).")
 
     sub.add_parser("check", help="Validate .mukade/endpoints.json, mukade binary, and key env status.")
 

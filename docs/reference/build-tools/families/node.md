@@ -68,21 +68,30 @@ Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24
 `nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
 this Node ships.
 
-The project's Node or Bun is installed by mise when the pre-map states an exact version
-([ADR](../../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)):
+The project's Node or Bun is installed by mise when the pre-map states a version, a name or a range, at the most
+specific release the declaration allows
+([ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)):
+
+- A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
+  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
+- A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
+  `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
+  of the same tool beside the range is installed instead, and the range is only checked by `verify`.
 
 - `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
   wins over a Dockerfile.
 - `plan_runtime` builds, for step 7's builds, tests and starts, one scope per folder: the `bin` directory of the
-  exact versions it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of versions), the manager
-  that restores it, the pnpm version, and the declarations to verify.
+  versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
+  manager that restores it, the pnpm version, and the declarations to verify. An image's tag that names no release
+  installs nothing there: the folder runs on Daodan's Node, and the tag is only verified.
 - `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
   installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
-  `process.release.lts`. Two exact versions of one tool for one folder fail the check. A failed check is the
+  `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
   `module_environment_failed` gap.
-- A version mise cannot install is a `toolchain_unavailable` gap.
+- A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
-scip-typescript always runs on Daodan's Node, whatever Node the project states.
+scip-typescript always runs on Daodan's Node, whatever Node the project states. The TypeScript analyzer installs the
+project's Node only for a whole or partial version.
 
 ## Corepack
 

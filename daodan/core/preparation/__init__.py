@@ -7,9 +7,12 @@ the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers 
 """
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import re
+import shlex
+
+from daodan.formats import detection
 
 from . import (
     ant,
@@ -234,7 +237,16 @@ MISE_HOSTS = {
     "gradle": ("services.gradle.org", *GITHUB),
 }
 MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
+# How a version request is told apart before its tool's own authority reads it (`is_range`): regexes on the request's
+# alphabet, not on a grammar. A whole or partial version, which mise resolves (`24`, `24.3`, `21.0.2+13`); a name,
+# which mise resolves too (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`, `ref:…`); anything else is a range,
+# which only its tool's resolver reads (`RESOLVERS`), an x-range part (`20.x`, `x`) included.
 EXACT = re.compile(r"^v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?$")
+NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.:/-]*$")
+XRANGE = re.compile(r"(^|\.)[xX*](\.|$)")
+# The official resolver of a tool's ranges, run in the container: `(files, command)`, the command printing the newest
+# release that satisfies every range (`node.newest`: npm's semver over mise's list; `python.newest`: uv's PEP 440).
+RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest, "python": python.newest}
 MINIMUMS = {"go": go.MINIMUMS}
 
 RESTORES = {
@@ -267,12 +279,14 @@ def setup(names) -> dict:
 
 def mised_tools(stated: list[dict]) -> set[str]:
     """Tool names among `stated` that `mise` installs rather than falling back to Daodan's bundled binaries."""
-    eligible = [
-        item for item in stated or ()
-        if item.get("tool") == "go" or EXACT.match(str(item.get("version") or ""))
-    ]
-    bundled = set(toolchains(eligible, bundled={"go": NEEDS["go"]["version"]})["bundled"])
-    return {str(item["tool"]) for item in eligible if item.get("tool")} - bundled
+    wanted, ranges, _gaps, _hosts = _requests(stated or (), {"go": NEEDS["go"]["version"]})
+    return {*wanted, *ranges}
+
+
+def is_range(version: str) -> bool:
+    """Whether a version request is a range (`>=20`, `^20.1`, `20.x`, `>=3.10,<4`): neither a whole or partial version
+    nor a name."""
+    return bool(XRANGE.search(version)) or not (EXACT.match(version) or NAME.match(version))
 
 
 def _release(version: str) -> tuple[int, ...]:
@@ -290,9 +304,22 @@ def _fuzzy(held: str, other: str) -> str | None:
     return ".".join(long) if long[:len(short)] == short else None
 
 
-def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
-    """`{files, lines, hosts, gaps}` installing exact stated toolchains via `mise`."""
-    wanted, least, second, gaps, hosts_of = {}, {}, [], [], []
+def _imaged(item: dict) -> bool:
+    """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
+    names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
+    from daodan.core.premap import compose
+
+    file = str(item.get("declared_in") or "").partition("#")[0]
+    return detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"] or posixpath.basename(file) in (
+        *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+
+
+def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict, list, list]:
+    """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
+    into one; the declarations nothing installs; the JDK vendors' hosts. A version is a tool's most specific request,
+    then a name (one release, as mise resolves it), then a range: one beside a more specific one is no second
+    version."""
+    wanted, names, ranges, least, second, clashes, gaps, hosts_of = {}, {}, {}, {}, [], [], [], []
     for item in stated:
         tool, version = item.get("tool"), str(item.get("version") or "")
         vendor = item.get("vendor") if tool == "java" else None
@@ -300,9 +327,16 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
         if minimum and tool == "go":
             version = version.removeprefix("go")
+        if tool == "node":
+            version = node.NVM.get(version, version)
+        ranged = is_range(version)
+        exact = not ranged and EXACT.match(version)
+        ranged = ranged or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
         why = (
             "no installer for this tool" if tool not in MISE_HOSTS else
-            "a range, not a version to install" if not EXACT.match(version) else
+            "no version stated" if not version else
+            "an image's tag, which names no release" if not ranged and not exact and _imaged(item) else
+            f"a range, and no resolver of {tool}'s ranges is wired" if ranged and tool not in RESOLVERS else
             f"mise has no JDK of the vendor {vendor}" if vendor and not (row and row["mise"]) else None
         )
         if why:
@@ -315,8 +349,16 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
                 "detail": f"{tool} {version}: {why}",
             })
             continue
+        if ranged:
+            ranges.setdefault(tool, {}).setdefault(version, item)
+            continue
         version = mise_version(item) if vendor else version
-        if minimum:
+        if not exact:  # a name, mise's as written
+            if names.setdefault(tool, version) != version:
+                clashes.append((item, version))
+            elif row:
+                hosts_of += row["hosts"]
+        elif minimum:
             least[tool] = max(least.get(tool, version), version, key=_release)
         elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
             if (same := _fuzzy(held, version.lstrip("v"))) is not None:
@@ -331,6 +373,9 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
             continue
         if tool not in wanted or _release(wanted[tool]) < _release(version):
             wanted[tool] = version.lstrip("v")
+    named = {tool: name for tool, name in names.items() if tool not in wanted}
+    second += [(item, version) for item, version in clashes if item["tool"] in named]
+    wanted.update(named)
     gaps += [
         {
             "kind": "toolchain_unavailable",
@@ -342,25 +387,44 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         }
         for item, version in second
     ]
-    supplied = {"bundled": [tool for tool in bundled if tool not in wanted]} if bundled else {}
-    if not wanted:
+    return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted}, gaps, hosts_of
+
+
+def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: str, resolve: str = "") -> str:
+    """The line installing `tool` at `version` with mise and wrapping its programs in `bin_dir`; with `version` None,
+    at the release `resolve` leaves in `$v`. A failure says `DAODAN-MISSING <said>`."""
+    word, inner = (f"{tool}@{version}",) * 2 if version else (f'{tool}@"$v"', f"{tool}@'\"$v\"'")
+    wrap = (
+        f'for d in $({mise_cmd} bin-paths {word}); do for b in "$d"/*; do n=${{b##*/}};'
+        f" printf '#!/bin/sh\\nexec env {mise_cmd} x {inner} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
+        f" && chmod 755 {bin_dir}/$n; done; done"
+    )
+    return (f"{{ {resolve}{mise_cmd} install {word} >&2 && {wrap}; }}"
+            f" || echo {shlex.quote(f'DAODAN-MISSING {said}')} >&2")
+
+
+def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
+    """`{files, lines, hosts, gaps}` installing the stated toolchains via `mise` at the most specific release each
+    allows: a version or a name as mise resolves it, a range as the newest release its tool's resolver finds."""
+    wanted, ranges, gaps, hosts_of = _requests(stated, bundled)
+    supplied = {"bundled": [tool for tool in bundled if tool not in {*wanted, *ranges}]} if bundled else {}
+    if not wanted and not ranges:
         return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
     mise_cmd = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {T}/bin/mise"
-    lines = list(NEEDS["mise"]["setup"])
+    files, lines = [MISE], list(NEEDS["mise"]["setup"])
     if bin_dir != f"{T}/bin":
         lines.append(f"mkdir -p {bin_dir}")
+    # the ranges first: their resolvers run on Daodan's own uv, before a stated `uv` is wrapped in `T/bin`
+    for tool, asked in sorted(ranges.items()):
+        said = f"{tool}@{','.join(''.join(text.split()) for text in asked)}"  # one word, as `MISSING` reads it
+        needed, newest = RESOLVERS[tool](tool, asked, said, mise_cmd)
+        files += [file for file in needed if file not in files]
+        lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && "))
     for tool, version in sorted(wanted.items()):
-        wrap = (
-            f'for d in $({mise_cmd} bin-paths {tool}@{version}); do for b in "$d"/*; do n=${{b##*/}};'
-            f" printf '#!/bin/sh\\nexec env {mise_cmd} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
-            f" && chmod 755 {bin_dir}/$n; done; done"
-        )
-        lines.append(
-            f"{{ {mise_cmd} install {tool}@{version} >&2 && {wrap}; }}"
-            f" || echo 'DAODAN-MISSING {tool}@{version}' >&2"
-        )
-    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in sorted(wanted) for h in MISE_HOSTS[tool]), *hosts_of]))
-    return {"files": [MISE], "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
+        lines.append(_install(tool, version, f"{tool}@{version}", mise_cmd, bin_dir))
+    chosen = sorted({*wanted, *ranges})
+    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in chosen for h in MISE_HOSTS[tool]), *hosts_of]))
+    return {"files": files, "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
 
 
 def restores(files) -> dict[str, list[str]]:

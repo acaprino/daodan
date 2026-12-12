@@ -603,6 +603,7 @@ def with_gaps(part: dict, result: dict) -> dict:
 
 BUILDS = jvm_prep.BUILDS
 BUILD_KINDS = jvm_prep.BUILD_KINDS
+MODELS = ("gradle", "maven")  # the pre-map sources of BUILD_KINDS: their gaps are why none is there
 BUILD_TOOLS = jvm_prep.BUILD_TOOLS
 build_tools = jvm_prep.build_tools
 
@@ -674,8 +675,9 @@ def combined(parts: list[tuple[str, dict]], others=(), **joined) -> dict:
         return unavailable(f"built with {tools}: Daodan builds Java and Kotlin only with Gradle and Maven",
                            "none yet: these files have no graph")
     if not parts:
-        return unavailable("no Gradle or Maven build in the pre-map: nothing builds these files",
-                           "declare the build of the project (settings.gradle, build.gradle or pom.xml)")
+        return {**unavailable("no Gradle or Maven build in the pre-map: nothing builds these files",
+                              "declare the build of the project (settings.gradle, build.gradle or pom.xml)"),
+                "no_unit": True}  # the stage gives the cause of the build model where it has one
     runs, indexes, states = [], [], []
     gaps = [gap for _root, part in parts for gap in part.get("gaps", ())]
     joined = {**joined, **({"gaps": gaps} if gaps else {})}

@@ -116,6 +116,7 @@ LISTED = re.compile(r'"([^"]+\.(?:cs|vb)proj)"')  # the projects a solution list
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True
+MODELS = ("dotnet",)  # the pre-map source of UNIT_KINDS
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -545,7 +546,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
         said = "".join(f"; {item['root'] or '.'}: {item['reason']}" for item in states)
         return {**unavailable(f"no solution or C# project in the pre-map: nothing builds these files{said}",
                               "declare the project (a .csproj, or a solution that lists it)"),
-                **({"builds": states} if states else {})}
+                **({"builds": states} if states else {"no_unit": True})}
     out_dir = work_dir / "container"
     back = out_dir / Path(OUT).name
     shutil.rmtree(back, ignore_errors=True)

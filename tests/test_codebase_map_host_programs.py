@@ -358,7 +358,12 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
         "                        'data_dir': os.environ.get('MUKADE_DATA_DIR'),\n"
         "                        'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
         "                        'mcp_cfg': mcp_cfg, 'schema_cfg': schema_cfg}) + '\\n')\n"
-        "if args and args[0] == 'models':\n"
+        "if args and args[0] == 'harnesses':\n"
+        "    name = args[1]\n"
+        "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
+        "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
+        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+        "elif args and args[0] == 'models':\n"
         "    target = args[1]\n"
         "    print(json.dumps({'schema': 'mukade.models/1', 'harnesses': [{'harness': target, 'ok': True,\n"
         "        'source': 'endpoint' if target == 'remote' else 'catalog', 'note': 'ok',\n"
@@ -391,13 +396,16 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     )
     assert listed_remote["ok"] is True and listed_remote["source"] == "endpoint"
 
-    # Box-style tool-free harness call: every harness gets --no-tools, and Mukade's refusal is the task's cause
+    # Box-style tool-free harness call: every harness gets --no-tools, and only one Mukade says runs with no tool at all
     h_out = engines.MukadeHarness("claude_code", model="sonnet", effort="high", environment=env).run({"prompt": "hi"})
     assert h_out["state"] == "done" and h_out["text"] == "answered"
-    for other_harness in ("hermes", "deepseek_harness", "antigravity"):
+    for other_harness in ("hermes", "deepseek_harness"):
         assert engines.MukadeHarness(other_harness, environment=env).run({"prompt": "hi"})["state"] == "done"
         refused = engines.MukadeHarness(other_harness, model="EARLY_EXIT", environment=env).run({"prompt": "hi"})
         assert refused["state"] == "failed" and refused["cause"] == "early refusal"
+    for kept, why in (("codex", "apply_patch"), ("antigravity", "no switch removes its tools")):
+        refused = engines.MukadeHarness(kept, environment=env).run({"prompt": "hi"})
+        assert refused["state"] == "failed" and why in refused["cause"]  # Mukade says tools stay: never asked
 
     # Early exit without reading large stdin preserves Mukade's real JSON error; cancel and timeout stop cleanly
     early = engines.MukadeHarness("claude_code", model="EARLY_EXIT", environment=env).run({"prompt": "x" * 200_000})
@@ -409,13 +417,13 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     st, _c, _p, _e = engines._run_tool_json([str(mukade_bin), "ask", "claude_code", "--model", "SLOW_CALL"], stdin_text="hi", env=env, timeout=1)
     assert st == "timeout" and timed.mukade_harness == "claude_code"
 
-    # Isolated MCP call on claude_code and codex; fail-closed on unverified harness (`pi`)
+    # Isolated MCP call on claude_code; codex keeps tools and is refused; fail-closed on unverified harness (`pi`)
     mcp = {"command": "/usr/bin/python3", "args": ["-I", "-m", "daodan", "mcp"]}
     tools_spec = [{"name": "codebase_map_read"}]
     c_out = engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     x_out = engines.MukadeHarness("codex", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     p_out = engines.MukadeHarness("pi", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
-    assert c_out["state"] == "done" and x_out["state"] == "done"
+    assert c_out["state"] == "done" and x_out["state"] == "failed" and "apply_patch" in x_out["cause"]
     assert p_out["state"] == "failed" and "isolated Daodan MCP" in (p_out["cause"] or "")
 
     # Remote ask via Mukade v0.1.1: key passes only via env var; --mcp + --schema work across all 3 protocols;
@@ -504,8 +512,9 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     claude_mcp_call = next(c for c in mukade_calls if "--mcp-config" in c["argv"])
     assert "--strict-mcp-config" in claude_mcp_call["argv"] and "--allowedTools" in claude_mcp_call["argv"]
     assert not Path(claude_mcp_call["argv"][claude_mcp_call["argv"].index("--mcp-config") + 1]).exists()
-    codex_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "codex"])
-    assert "--disable" in codex_mcp_call["argv"] and "shell_tool" in codex_mcp_call["argv"]
+    assert not [c for c in mukade_calls if c["argv"][:2] == ["ask", "codex"]]  # Codex keeps tools: never asked
+    asked = [c["argv"][1] for c in mukade_calls if c["argv"][0] == "harnesses"]
+    assert asked and len(asked) == len(set(asked))  # Mukade's `no_tools` is read once for each harness
 
 
 # ------------------------------------------------------------------ Secretlint, on a project that sets traps for it

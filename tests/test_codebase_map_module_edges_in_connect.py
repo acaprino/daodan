@@ -22,12 +22,13 @@ from daodan.core import store_graph  # noqa: E402,F401
 from test_codebase_map_container_runner import manifest_of  # noqa: E402
 
 FILES = {
-    "libs/a/package.json": '{"name":"@acme/a","dependencies":{"@acme/b":"1"}}', "libs/a/project.json": '{"name":"a"}',
+    "libs/a/package.json": '{"name":"@acme/a","dependencies":{"@acme/b":"1"}}', "libs/a/project.json": '{"name":"a","implicitDependencies":["b"]}',
     "libs/a/index.ts": 'import { b } from "../b/index";\n\nexport function a() {\n  return b();\n}\n',
-    "libs/b/package.json": '{"name":"@acme/b"}', "libs/b/index.ts": "export function b() {\n  return 1;\n}\n",
+    "libs/b/package.json": '{"name":"@acme/b"}', "libs/b/project.json": '{"name":"b"}',
+    "libs/b/index.ts": "export function b() {\n  return 1;\n}\n",
 }
-# The graph of before (measured on commit b2835a9, scan and the edges in one pass): `@acme/a` declares and imports `@acme/b`.
-BEFORE = {"imports": [["@acme/a", "@acme/b"]], "declares": [["@acme/a", "@acme/b"]], "calls": [], "contains": [], "uses": []}
+# Scan and the edges in one pass: the standalone Nx project `a` declares and imports `b`. The npm names wait for npm.
+BEFORE = {"imports": [["a", "b"]], "declares": [["a", "b"]], "calls": [], "contains": [], "uses": []}
 
 
 def _kinds(graph: dict) -> set[str]:
@@ -66,7 +67,7 @@ def test_the_union_step_leaves_the_whole_graph(tmp_path):
     assert "imports" in _kinds(graph)
 
 
-# A call the names alone do not decide (two `run`), which an analyzer's index ends in `@acme/b`; the declared module is
+# A call the names alone do not decide (two `run`), which an analyzer's index ends in `b`; the declared module is
 # there because `calls` are derived only beside a module of members (`module_derive._module_edges`).
 PROVEN = {
     "codebase-modules.json": json.dumps({"schema": modules.DECLARED_SCHEMA, "modules": [
@@ -100,5 +101,5 @@ def test_a_whole_graph_gains_the_calls_an_analyzer_proves_after_it_was_completed
     with mock.patch.object(engine_pass, "from_source", return_value=True):  # the stub's entry, read as the pinned analyzer's
         again = modules.ensure_graph(manifest)
     assert again["action"] == "completed" and "structure_only" not in again
-    assert _relations(modules.load_graph(Path(again["graph"])))["calls"] == [["@acme/a", "@acme/b"]]
+    assert _relations(modules.load_graph(Path(again["graph"])))["calls"] == [["a", "b"]]
     assert modules.ensure_graph(manifest)["action"] == "none"

@@ -55,7 +55,7 @@ for declarations outside those models. The following manifests identify the proj
 | Rust, Go, Zig | `Cargo.toml`, `go.mod`, `go.work`, `build.zig.zon` |
 | JVM | `pom.xml`, `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `build.sbt`, `deps.edn` |
 | .NET, C, C++ | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.vcproj`, `CMakeLists.txt` |
-| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `plugin.toml` |
+| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `*.tf.json`, `plugin.toml` |
 
 During a [fast scan](../architecture/steps/04-find-modules.md#fast-scan), a project awaiting its tool has
 a gap with the manifest, cause and remedy. The full pass adds the model's units, such as npm packages, Go modules
@@ -111,7 +111,7 @@ root.
 
 A name counts as taken also when an unnamed unit sits in a folder of that name. `tool` is the tool as written, not
 its family. In `modules.json` every module has a name, so the tasks use only the first three forms. See the
-[ADR](../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
 
 ## File membership
 
@@ -195,7 +195,7 @@ A record of `modules.json` carries these fields. How the envelope shows a module
 | `members`, `excluded`, `files`, `paths` | What the module is made of (for a physical module, its folder); nested units' folders; the inventoried files it owns; the paths to read it by. |
 | `languages` | The number of owned files per language, manifests left out. |
 | `toolchains` | `{tool, version, declared_in}` for each runtime, SDK or build tool the module needs, including those a file of an enclosing folder declares. |
-| `dependencies`, `external` | The dependencies the manifest declares; those that match no build unit of the project. |
+| `dependencies`, `external` | The dependencies the manifest declares; those no build unit of the project provides. A dependency its reader marks as fetched from a repository or a URL (a uv `git`, `url` or `index` source, a Bundler git source, a Mix `git:` or `github:` option, a Zig URL), or a local path with no unit there, is external even when a unit has its name. |
 | `description`, `responsibility` | What the manifest says of the unit; what a declared or proposed module is responsible for. |
 | `evidence`, `gaps`, `conflicts`, `coverage` | The lines that prove the module; what could not be established for it; members shared with another module; counts of members and files. |
 
@@ -247,9 +247,10 @@ A command of the person has the grade `confermato` (confirmed); one of the assis
 the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
-`runnable` can name the units left for `commands` (every unit it did not mark `runnable: false`), as the
-[ADR](../adr/2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) decides; the
-pipeline does not apply that selection.
+`commands` is asked for every module. `runnable` judges each module, and selecting among the commands gathered
+by that judgement is what the
+[ADR](../adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) decides; the
+pipeline does not apply that selection yet.
 
 ## Edges between modules
 

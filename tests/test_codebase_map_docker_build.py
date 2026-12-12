@@ -222,6 +222,10 @@ def test_each_instruction_it_cannot_reproduce_is_a_gap_naming_its_line(tmp_path)
     plan = docker_build.plan({"dockerfile": "app/Dockerfile", "context": "app", "args": {}, "stages": stages},
                              work, ["app/main.go"], GO_BUILD)
     assert plan["gaps"][-1]["path"] == "app/Dockerfile:9" and "does not run" in plan["gaps"][-1]["detail"]
+    stages[0].update(base="", unmatched=["REGISTRY"])  # BuildKit names no image: none is asked of a registry
+    plan = docker_build.plan({"dockerfile": "app/Dockerfile", "context": "app", "args": {}, "stages": stages},
+                             work, ["app/main.go"], GO_BUILD)
+    assert plan["gaps"][0]["path"] == "app/Dockerfile:1" and "REGISTRY without a value" in plan["gaps"][0]["detail"]
 
 
 def test_the_base_image_is_named_by_the_digest_its_registry_gives(monkeypatch):

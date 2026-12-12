@@ -24,7 +24,7 @@ from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v5", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")

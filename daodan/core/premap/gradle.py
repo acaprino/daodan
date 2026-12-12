@@ -28,7 +28,11 @@ model that it is a platform. A project's registries are the origins of the
 repositories it and its buildscript resolve from and of those its build's settings declare (plugin management,
 dependency resolution management). A build whose
 settings did not evaluate is a `model_failed` gap; one that failed while configuring keeps its projects and is
-`model_partial`: their edges, targets and starts are unknown.
+`model_partial`: their edges, targets and starts are unknown. A build that configured in a command it appears in (the
+command exited 0 and printed a project record for each of its build files) answers for its Java version (`covers`
+`toolchain_undeclared` at its root): what `jvm_files` could not read there is closed by the targets stated, or by none
+set. The command turns configure on demand off, so Gradle configures every project of the root build; an included
+build whose projects print no record in a command was not configured there.
 
 A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
 entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
@@ -61,7 +65,10 @@ ASKS = re.compile(r"requires at least JVM runtime version (\d+)\. This build use
 ANDROID = {"android.compileSdk": ("android-sdk", "platforms;android-"),
            "android.buildToolsVersion": ("android-build-tools", "build-tools;")}
 INIT = Path(__file__).with_name("gradle_model.gradle").read_text(encoding="utf-8")
-SCRIPT = 'i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --init-script "$i" help'
+# Configure on demand off, Gradle's own switch over a build's `org.gradle.configureondemand`: every project is
+# configured, so a build whose command exits 0 has stated each project's edges, targets and starts.
+SCRIPT = ('i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --no-configure-on-demand'
+          ' --init-script "$i" help')
 # The plugins that give a project the task that starts it, with the task; the first one applied wins. The init script
 # asks the model for these ids (`applies`).
 STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"))
@@ -117,18 +124,20 @@ def read(context, commands, results):
 
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}
     headers = getattr(getattr(context, "inventory", None), "headers", {})
-    starts, uses = [], {}
+    starts, uses, answered = [], {}, set()
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
-        # Two builds of one repository both have `:app`: a unit is held by its build's root and its path there.
-        roots = {}
+        # Two builds of one repository both have `:app`, and two nested builds can share a name (every buildSrc is
+        # `buildSrc`): a unit is held by its build's root and its path there, which a project's record reaches by its
+        # build file.
+        owners = {}
 
         def rel(path: str) -> str | None:
             value = posixpath.relpath(posixpath.normpath(path), root)
             return None if value.startswith("..") else value
 
         records = [json.loads(line[1:]) for line in (result["stdout"] or "").split("\n") if line.startswith(SEPARATOR)]
-        builds = [r for r in records if r["kind"] == "build"]
+        builds, scripted = [r for r in records if r["kind"] == "build"], []
         detail = (result["stderr"] or "").strip()[-400:]
         if not builds:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": f"gradle settings: {detail}"})
@@ -140,7 +149,9 @@ def read(context, commands, results):
             version = version or build["gradle"]
             build_root = rel(build["root"])
             if build_root is not None:
-                roots[build["name"] if build["nested"] else None] = build_root
+                owners.update({project["buildFile"]: (build_root, project["path"]) for project in build["projects"]})
+                scripted.append((build_root, [project["buildFile"] for project in build["projects"]
+                                              if project["buildFileExists"]]))
             if build_root is None or build_root in seen:
                 continue
             seen.add(build_root)
@@ -162,8 +173,15 @@ def read(context, commands, results):
                              in headers), None)
             workspaces.append({"tool": "gradle", "root": build_root, "members": members,
                                **({"manifest": settings} if settings else {})})
+        # A build Gradle configured answers for its Java targets: stated below, or none set. Configure on demand is off,
+        # but Gradle configures an included build only where the root build needs it: one whose projects printed no
+        # record was not configured. A build is matched by its build files, as its units are, and checked in every
+        # command it appears in, its own command too.
+        configured = {r["buildFile"] for r in records if r["kind"] == "project"}
+        answered |= {build_root for build_root, files in scripted
+                     if result["returncode"] == 0 and all(file in configured for file in files)}
         for project in (r for r in records if r["kind"] == "project"):
-            key = (roots.get(project["build"]), project["path"])
+            key = owners.get(project["buildFile"])
             unit, build_file = units.get(key), rel(project["buildFile"])
             if unit is not None and result["returncode"] == 0:
                 uses[key] = [((key[0], path), _name(project["build"], path)) for path in project["uses"]]
@@ -187,7 +205,9 @@ def read(context, commands, results):
                 if value == "" and field in ANDROID:  # the Android plugin applies and its model gives no value
                     gaps.append({"kind": "toolchain_undeclared", "path": build_file, "detail": f"{where}: Gradle's"
                                  f" model of the Android plugin gives none: no {ANDROID[field][1]}* SDK package is"
-                                 " installed for this project"})
+                                 " installed for this project",
+                                 "remedy": "Set this value in the build file to an API level or build-tools version "
+                                           "the SDK manager installs: the plugin's model names no SDK package for it."})
                     continue
                 item = {"tool": ANDROID.get(field, ("java",))[0], "version": str(value), "declared_in": where}
                 if item not in toolchains:
@@ -204,4 +224,5 @@ def read(context, commands, results):
     facts = {key: value for key, value in (("units", list(units.values())), ("workspace", workspaces),
                                            ("toolchains", toolchains), ("packages", packages),
                                            ("starts", starts)) if value}
-    return {"facts": facts, "gaps": gaps, **({"version": version} if version else {})}
+    covers = {"covers": {"toolchain_undeclared": sorted(answered)}} if answered else {}
+    return {"facts": facts, "gaps": gaps, **covers, **({"version": version} if version else {})}

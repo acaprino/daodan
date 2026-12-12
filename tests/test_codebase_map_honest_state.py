@@ -17,10 +17,12 @@ from unittest import mock
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import pipeline  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
+from model_answers import answered, go_module  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/code-graph"
 POM = ("<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId>"
@@ -206,7 +208,8 @@ def test_a_unit_or_a_run_that_gave_no_index_is_a_gap_of_the_stage(tmp_path):
                                                            "tools/tool.go": "package tools\n"}, fixture=None)
     probe = [{"prefix": "", "returncode": 1, "index": None, "stderr_tail": "no go.mod"},
              {"prefix": "tools", "returncode": 0, "index": "x.scip"}]
-    _result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(runs=probe))
+    with answered(premap.go, [go_module("tools", "example.com/tools")]):  # the go command names the module's folder
+        _result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(runs=probe))
     assert not _gaps(seen, "link_calls", "build_not_indexed")
 
 
@@ -254,7 +257,8 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
         built.append(options)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            answered(premap.go, [go_module(".", "example.com/fx")]):  # a module to build: the request comes first
         result, seen = _run(manifest, index, fields={"needs_container": True})
         assert built == [] and result["link_calls"]["languages"]["go"]["state"] in ("failed", "unavailable")
         [gap] = _gaps(seen, "link_calls", "approval_required")
@@ -289,7 +293,8 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
         built.append(project_dir)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            answered(premap.go, [go_module("sub", "example.com/fx")]):  # the store's paths start at the root
         _run(manifest, index, fields={"needs_container": True})
         assert built == [] and egress.pending(below) == []
         assert [(row["host"], row["declared_in"]) for row in egress.pending(key)] == [
@@ -315,10 +320,33 @@ def test_without_a_container_an_analyzer_with_nothing_to_build_says_that(tmp_pat
     spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-java")
     report = engine_pass.index_stage(spec, manifest, project)
     assert report["available"] is False and "no Gradle or Maven build" in report["reason"]
-    assert "container" not in report["reason"]
+    assert "container" not in report["reason"] and "declare the build" in report["install"]
     with_build = _project(tmp_path / "built", {"src/A.java": "class A {}\n", "pom.xml": "<project/>\n"}, fixture=None)
     report = engine_pass.index_stage(spec, with_build[1], with_build[0])
-    assert "the build runs only in a container" in report["reason"]
+    assert "Daodan's container" in report["reason"]  # Maven's model, which names the units, runs only there
+    assert report["install"] == premap.module_graph.REMEDIES["not_run"] and report["install"] not in report["reason"]
+
+
+def test_an_analyzer_with_no_unit_takes_the_cause_of_its_build_model_s_gap():
+    """Where Maven did not run or failed, the Java analyzer's cause is that, not a project that declares no build."""
+    from daodan.core.indexers import java, rust
+    failed = {"kind": "model_failed", "source": "maven@3.10.0", "path": ".", "detail": "mvn: exit code 1"}
+    record = {"gaps": [{"kind": "model_not_run", "source": "cargo@1.99.1", "cause": "deferred", "detail": "x"}, failed]}
+    assert engine_pass._model_cause(java, record) is failed
+    assert engine_pass._model_cause(rust, record)["cause"] == "deferred"
+    assert engine_pass._model_cause(java, {"gaps": [{"kind": "model_failed", "source": "npm@1", "detail": "x"}]}) is None
+
+
+def test_an_analyzer_with_no_unit_says_its_build_model_s_failure_and_stays_unavailable(tmp_path):
+    from daodan.core import premap
+    project, manifest = _project(tmp_path, {"src/A.java": "class A {}\n"}, fixture=None)
+    spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-java")
+    record = premap.ensure(manifest)
+    failed = {"kind": "model_failed", "source": "maven@3.10.0", "path": ".", "detail": "mvn: the POM does not parse",
+              "remedy": "fix the POM"}
+    with mock.patch("daodan.core.premap.ensure", return_value={**record, "gaps": [*record.get("gaps", ()), failed]}):
+        report = engine_pass.index_stage(spec, manifest, project)
+    assert (report["available"], report["reason"], report["install"]) == (False, failed["detail"], "fix the POM")
 
 
 def test_a_language_with_no_parsed_file_is_unavailable_in_the_pass_with_the_reason(tmp_path):

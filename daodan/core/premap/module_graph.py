@@ -24,7 +24,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.25.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.28.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "deno": "npm",
@@ -36,6 +36,9 @@ PACKAGE_ECOSYSTEM = {
 
 def normalize_image(reference: str) -> str:
     """Repository identity, dropping the tag, digest and optional Docker Hub spelling."""
+    # Docker's rule is distribution/reference (`FamiliarName`), Go, which only the container's helper links; the host
+    # reader of a fast scan cannot run it. In a full scan Compose and BuildKit resolve the name first; this keeps only
+    # the familiar form of a name already resolved.
     name = reference.split("@", 1)[0].lower()
     if ":" in name.rsplit("/", 1)[-1]:
         name = name.rsplit(":", 1)[0]
@@ -68,7 +71,7 @@ KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo
         "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
 ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate", "deno-workspace": "deno-project"}
 WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
-             "melos-workspace": "melos", "stack-workspace": "stack", "dotnet-solution": "dotnet",
+             "melos-workspace": "melos", "stack-workspace": "stack",
              "uv-workspace": "uv", "angular-workspace": "angular", "deno-workspace": "deno"}
 JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
@@ -271,8 +274,20 @@ def package_facts(manifest: Path) -> list[dict]:
         return external_packages(context.graph, premap.join(parts).get("packages", [])) if parts else []
 
 
-def missing_units(record: dict, inventory) -> list[dict]:
-    """Account for each expected model even when stack selection omitted its source."""
+FAILED = ("model_failed", "model_partial", "manifest_unreadable")
+REMEDIES = {  # what the person does about a manifest no unit holds, by the state of its source
+    "ran": "Read the build tool's output for this file: it ran and stated no unit for it.",
+    "not_needed": "Check that the file is in the snapshot: the build tool found nothing to run for it.",
+    "not_run": "Complete the scan with the container enabled.",
+    "not selected": "Check the stack record: the stack step did not name this build tool for the project.",
+}
+
+
+def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
+    """Account for each expected model even when stack selection omitted its source. A manifest has no gap here where
+    its source named a failure at it or its folder, or where its source did not run and any source could not read that
+    very file (`manifest_unreadable`): that gap stands for the file, and the source's `model_not_run` gives the tool's
+    remedy. When the tool ran, its own answer decides."""
     locked = python_manifests.uv_manifests(inventory)
     labels = {s["source"].partition("@")[0]: s for s in record["sources"]}
     covered = set()
@@ -285,7 +300,10 @@ def missing_units(record: dict, inventory) -> list[dict]:
                 covered.add((tool, (PurePosixPath(fact["root"]) / "go.work").as_posix()))
             if tool != "go" and (fact.get("tool") or fact.get("name") or fact.get("manifest")):
                 covered.add((tool, fact["root"]))
-    gaps = []
+    named = {(gap["source"].partition("@")[0], gap["path"]) for gap in gaps  # a failure the source named at a file
+             if gap.get("kind") in FAILED and gap.get("source") and gap.get("path")}
+    unreadable = {gap.get("path") for gap in gaps if gap.get("kind") == "manifest_unreadable"}  # by any source
+    missing = []
     for path in inventory.files:
         file = PurePosixPath(path)
         family = MODEL_MANIFESTS.get(file.name) or MODEL_MANIFESTS.get(file.suffix.lower())
@@ -296,18 +314,23 @@ def missing_units(record: dict, inventory) -> list[dict]:
         if not family:
             continue
         tool = {"angular": "angular-workspace"}.get(family, family)
-        if (tool, path) in covered or (file.suffix.lower() not in (".csproj", ".fsproj", ".vbproj", ".sln")
+        if (tool, path) in covered or (file.suffix.lower() not in (".csproj", ".fsproj", ".vbproj", ".sln", ".slnx")
                                       and (tool, file.parent.as_posix()) in covered):
             continue
+        if (tool, path) in named or (tool, file.parent.as_posix()) in named:
+            continue  # the source's own gap names this file already
         source = labels.get(tool, {})
         state = source.get("state", "not selected")
         if tool == "cmake" and state == "ran":
             continue  # included scripts can configure without defining a project or target
-        gaps.append({"kind": "model_unit_missing", "path": path, "source": source.get("source", tool),
-                     "cause": source.get("reason") or f"{tool}: {state}",
-                     "detail": f"{path}: {tool} supplied no unit or workspace ({state})",
-                     "remedy": "Complete the scan with the container enabled and check the build tool diagnostics."})
-    return gaps
+        if state != "ran" and path in unreadable:
+            continue  # no build tool answered for the file and a source could not read it: that gap stands for it
+        missing.append({"kind": "model_unit_missing", "path": path, "source": source.get("source", tool),
+                        "cause": source.get("reason") or f"{tool}: {state}",
+                        "detail": f"{path}: {tool} supplied no unit or workspace ({state})",
+                        "remedy": REMEDIES.get(state, "Complete the scan with the container enabled and check the "
+                                                      "build tool diagnostics.")})
+    return missing
 
 
 def run(context) -> dict:

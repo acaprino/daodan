@@ -190,12 +190,23 @@ def _writes(name: str, entry: dict) -> bool:
         target.update(dict.fromkeys(("$(@F)", "${@F}"), "$@"))
     script = "\n".join(command_nodes._recipe_text(line, said, picked, target)
                        for line in picked(root, ["recipe_line"]))
-    root, _, picked = manifest_syntax.tree("bash", script)
+    root, said, picked = manifest_syntax.tree("bash", script)
     source = script.encode("utf-8")
+
+    def ends(word) -> bool:
+        """Whether the word ends with the target variable, alone or after an option: `$@`, `-o$@`, `--output=$@`,
+        `"$@"`; not inside text (`"Building $@"`) or before a suffix (`$@.d`)."""
+        if word.type == "simple_expansion":
+            return said(word) == "$@"
+        if word.type == "string":
+            return len(word.named_children) == 1 and ends(word.named_children[0])
+        # a Make expression with no literal value may be empty, as `$(EXEEXT)` is on Linux: `-o $@$(EXEEXT)`
+        parts = [part for part in word.children if said(part) != "${MAKE_EXPRESSION}"]
+        return word.type == "concatenation" and bool(parts) and ends(parts[-1])
     for node in picked(root, ["command", "file_redirect"]):
         for field in ("argument", "destination"):
             for arg in node.children_by_field_name(field):
-                if shell._word(arg, source) in (name, "$@"):
+                if shell._word(arg, source) == name or ends(arg):
                     return True
     return False
 

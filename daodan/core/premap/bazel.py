@@ -110,6 +110,9 @@ def read(context, commands, results):
             units.append({"name": module.get("name") or None, "kind": "bazel-module", "root": top,
                           "manifest": mod_path,
                           "source_roots": [], "depends_on": [], "config": {}})
+            if not module.get("name"):  # a MODULE.bazel that declares no module(name = ...)
+                gaps.append({"kind": "model_partial", "path": mod_path, "detail": "bazel mod: the module has no name",
+                             "remedy": "Declare module(name = ...) in MODULE.bazel."})
             mod_nodes = _mod_graph_nodes(module)
             if mod_nodes:
                 graphs.append({"ecosystem": NAME, "path": mod_path, "nodes": mod_nodes})

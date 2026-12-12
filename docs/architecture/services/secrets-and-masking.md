@@ -1,8 +1,8 @@
 # Cross-cutting · Secrets and masking
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) ·
-> **Decisions:** [no file left out, Secretlint where a text leaves](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md),
-> [one rule for environment files](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md) ·
+> **Decisions:** [no file left out, Secretlint where a text leaves](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md),
+> [one rule for environment files](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) ·
 > **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container and egress](container-and-egress.md) ·
 > [AI touchpoints](ai-touchpoints.md) · [Glossary](../../concepts/glossary.md)
 
@@ -37,7 +37,7 @@ The [pipeline contract](../../specs/pipeline-contract.md#common-services) puts m
 leaves. The channels marked unmasked or unchecked in [Secretlint boundary](#secretlint-boundary) do not pass through
 it. File texts are stored unscanned in `manifest.sqlite` and `retrieval.sqlite`: the scan before a text enters the
 graph, point 4 of the
-[decision](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md), is not
+[decision](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md), is not
 built.
 
 ## Mechanics

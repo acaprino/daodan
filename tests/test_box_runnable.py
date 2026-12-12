@@ -237,13 +237,16 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
 
 def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_while_they_are(tmp_path):
     """The record beside a snapshot, after the static steps: of the project only its command files are read, none is run."""
-    from daodan.core import pipeline
+    from daodan.core import pipeline, premap
+    from model_answers import answered, npm_package
     project = write(tmp_path / "shop", {"package.json": PACKAGE, "src/main.js": "console.log(1)\n"})
     service = mcp_service.MapService(project)
-    service.create_run(".", "r1", engine=False)
-    manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
-                                    json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    with answered(premap.npm, [npm_package(".", "shop")]):
+        service.create_run(".", "r1", engine=False)
+        manifest = resolve_run_snapshot(
+            project / ".daodan/map/runs/r1",
+            json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+        pipeline.run(manifest, stop="link_calls", fast_scan=True)
     asked = runnable.given(manifest)
     assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
     assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]

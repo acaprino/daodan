@@ -26,7 +26,7 @@ the Dockerfile's line, and the stage is not run: a build argument without a valu
 or a tmpfs, a heredoc, an insecure RUN, a COPY or ADD from another stage or image, of a remote source or an
 archive, with --parents, --exclude, --checksum, --chown or --chmod, a source outside the context or not in it, a
 USER other than root, a word that expands a variable the Dockerfile does not set (the base image's environment
-may), FROM scratch, and a last RUN that does not run the build.
+may), FROM scratch, a FROM whose base BuildKit left unresolved or empty, and a last RUN that does not run the build.
 """
 from __future__ import annotations
 
@@ -287,6 +287,11 @@ def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: st
 
     if image == "scratch":
         gap({"line": stages[chain[0]]["line"], "original": f"FROM {image}"}, "an empty filesystem has no shell")
+    for stage in (stages[index] for index in chain):  # a FROM BuildKit left unresolved names no sure image or stage
+        if stage.get("unmatched") or not stage["base"]:
+            gap({"line": stage["line"], "original": f"FROM {stage['base']}".rstrip()},
+                f"BuildKit left the base unresolved: {', '.join(stage['unmatched'])} without a value"
+                if stage.get("unmatched") else "BuildKit names no base image")
     if not runs or not re.search(builds, " ".join(runs[-1].get("cmd") or ())):
         item = runs[-1] if runs else {"line": last["line"], "original": f"FROM {last['base']}"}
         gap(item, f"the stage's last RUN does not run the build the analyzer replaces (`{builds}`)")

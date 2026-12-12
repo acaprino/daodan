@@ -1312,14 +1312,14 @@
     },
     "units": [
       [
-        "Hub",
-        "dotnet-solution",
+        "proj",
+        "dotnet-workspace",
         ".",
         []
       ],
       [
-        "lib",
-        "workspace-member",
+        "Leaf",
+        "dotnet-project",
         "lib",
         []
       ]
@@ -1327,10 +1327,35 @@
     "declares": [],
     "contains": [
       [
-        "Hub",
-        "lib"
+        "proj",
+        "Leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "Hub.slnx",
+      "lib/Leaf.csproj"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "Leaf",
+          "kind": "dotnet-project",
+          "root": "lib",
+          "manifest": "lib/Leaf.csproj",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "dotnet",
+          "root": ".",
+          "members": [
+            "lib"
+          ],
+          "manifest": "Hub.slnx"
+        }
+      ]
+    }
   },
   "_vcxproj": {
     "files": {

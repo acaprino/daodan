@@ -130,9 +130,10 @@ card is complete by itself.
 | [Zig](zig.md) | none | 4 | - | partial | `zig` | yes | yes | - | partial | `0.16.0` |
 
 The pins are constants of `daodan/core/preparation/` (one module per technology), `daodan/core/premap/` (the model
-sources) and `daodan/core/container_runner.py` (`TOOLS`); each card names its own. A toolchain version the project
-declares exactly is installed by mise in place of the pin
-([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+sources) and `daodan/core/container_runner.py` (`TOOLS`); each card names its own. A toolchain the project declares
+as a whole or partial version or a name is installed by mise in place of the pin, and a range of Node, Bun, Deno or
+Python as the newest release its tool's own resolver admits
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 
 ## Tools without a card
 
@@ -158,6 +159,6 @@ container. They get no level.
 | Cabal and Stack | `*.cabal`, `stack.yaml` |
 | Dune | `dune-project` |
 | MSBuild for C++ | `*.vcxproj`, `*.vcproj` |
-| Terraform | `*.tf` |
+| Terraform | `*.tf`, `*.tf.json` |
 | Julia | `Project.toml` |
 | Buf | `buf.yaml` |

@@ -66,3 +66,25 @@ def test_a_partial_answer_and_a_failed_tool_reach_both_records(tmp_path):
         assert partial["cause"] == "no lock file" and partial["remedy"] == "Supply the lock file."
         [dune] = [g for g in result["gaps"] if g["kind"] == "manifest_partial"]
         assert dune["path"] == "dune-project" and dune["remedy"]
+
+
+def test_a_rebuilt_graph_keeps_the_modules_only_the_model_states(tmp_path):
+    from types import SimpleNamespace
+    from daodan.core import premap
+
+    import json
+    declared = {"schema": modules.DECLARED_SCHEMA, "modules": [{
+        "name": "Runner", "kind": "component", "responsibility": "Run", "members": ["a/a.go::Run"], "evidence": ["a/a.go"]}]}
+    manifest, _ = build(tmp_path, {"go.work": "go 1.22\n", "a/a.go": "package a\n\nfunc Run() {}\n", "b/b.go": "package b\n",
+                                   "codebase-modules.json": json.dumps(declared)})
+    tool = SimpleNamespace(NAME="test-model", RANK="model", VERSION="1", run=lambda _: {"facts": {"units": [
+        {"root": name, "name": name, "kind": "go-module", "manifest": None} for name in ("a", "b")]}})
+    record = premap.write(manifest, sources=(premap.module_graph, tool))
+    synced = modules.sync_with_premap(manifest, record)
+    rebuilt = modules.write_graph(manifest)  # what a proposal, a forced build and a stale graph run
+    assert {"a", "b"} <= set(by_id(rebuilt)) == set(by_id(synced))
+    assert rebuilt["premap_digest"] == synced["premap_digest"] and "structure_only" not in rebuilt
+    assert modules.graph_state(manifest) == {**modules.graph_state(manifest), "state": "fresh"}
+    assert "structure_only" not in modules.graph_state(manifest)
+    again = modules.write_graph(manifest)["changes"]  # compared after the edges, with the members' digests of the completion
+    assert again["changed"] == [] and set(again["unchanged"]) == set(by_id(rebuilt))

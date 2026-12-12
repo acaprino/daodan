@@ -18,9 +18,9 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
 The decisions these measures support are
-[Compute every map view on the service, in one place](../../docs/adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md),
-[Draw and navigate graphs with Sigrid's GraphCanvas](../../docs/adr/2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) and
-[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-01-keep-node-positions-with-elks-interactive-layout.md).
+[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md),
+[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) and
+[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Method
 

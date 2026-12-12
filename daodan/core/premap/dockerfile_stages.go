@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/compose-spec/compose-go/v2/template"
+	"github.com/distribution/reference"
 	"github.com/docker/buildx/commands"
 	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
@@ -101,6 +102,10 @@ type stage struct {
 	BaseStage *int      `json:"base_stage"`
 	Line      int       `json:"line"`
 	Platform  string    `json:"platform,omitempty"`
+	// The arguments BuildKit has no value for in a base name that is then no image reference: a platform argument, an
+	// ARG without a default. Base is then empty where the repository depends on them (`oneRepository`); it stays where
+	// an earlier stage has what is left as its name, or where the tag alone lacks its value (`node:`).
+	Unmatched []string  `json:"unmatched,omitempty"`
 	Commands  []command `json:"commands"`
 }
 
@@ -421,6 +426,26 @@ func withoutTrailingGlob(pattern *patternmatcher.Pattern) string {
 	return strings.TrimSuffix(text, string(filepath.Separator)+"*")
 }
 
+// Whether `word` names one repository whatever its variables left without a value hold, by BuildKit's lexer and the
+// reference parser: expanded twice, each of them (a shell default's too) given another word, it parses both times to
+// the same repository (`node:${V}`); a digest given by a variable is not probed (a word is no digest).
+func oneRepository(lex *shell.Lex, word string, meta *variables, unmatched map[string]struct{}) bool {
+	found := map[string]bool{}
+	for _, value := range []string{"a", "b"} {
+		scope := meta.clone()
+		for name := range unmatched {
+			scope.set(name, value)
+		}
+		result, _ := lex.ProcessWordWithMatches(word, scope)
+		named, err := reference.ParseNormalizedNamed(result.Result)
+		if err != nil {
+			return false
+		}
+		found[named.Name()] = true
+	}
+	return len(found) == 1
+}
+
 // The stages of the Dockerfile at `path` as BuildKit reads them with the build arguments `given`.
 func read(path string, given map[string]string) ([]stage, error) {
 	source, err := os.Open(path)
@@ -454,6 +479,19 @@ func read(path string, given map[string]string) ([]stage, error) {
 		base, _ := lex.ProcessWordWithMatches(st.BaseName, meta)
 		start, _ := lines(st.Location)
 		item := stage{Name: st.Name, Base: base.Result, Line: start, Platform: st.Platform, Commands: []command{}}
+		// A variable left without a value names the stage's gap only where the base is no image reference: one whose
+		// shell default (`${X:-docker.io}`) filled it is BuildKit's base all the same. Where the repository then depends
+		// on such a variable, what is left names no image, so the base is empty, as where the name expands to nothing;
+		// an earlier stage of that name is still the base, and a base whose tag alone lacks a value keeps it.
+		if _, err := reference.ParseNormalizedNamed(base.Result); err != nil && len(base.Unmatched) > 0 {
+			if _, earlier := names[strings.ToLower(base.Result)]; !earlier && !oneRepository(lex, st.BaseName, meta, base.Unmatched) {
+				item.Base = ""
+			}
+			for name := range base.Unmatched {
+				item.Unmatched = append(item.Unmatched, name)
+			}
+			sort.Strings(item.Unmatched)
+		}
 		scope := &variables{values: map[string]string{}}
 		if parent, ok := names[strings.ToLower(base.Result)]; ok { // stage names are case-insensitive
 			item.BaseStage = &parent
@@ -544,8 +582,17 @@ func read(path string, given map[string]string) ([]stage, error) {
 				entry.User = c.User
 			case *instructions.ShellCommand:
 				entry.ShellForm = c.Shell
-			case *instructions.ExposeCommand:
-				entry.Ports = c.Ports
+			case *instructions.ExposeCommand: // BuildKit expands EXPOSE when it dispatches it (dispatchExpose)
+				for _, port := range c.Ports {
+					result, err := lex.ProcessWordWithMatches(port, scope)
+					if err != nil {
+						return nil, fmt.Errorf("line %d: %w", first, err)
+					}
+					for name := range result.Unmatched {
+						unmatched[name] = struct{}{}
+					}
+					entry.Ports = append(entry.Ports, result.Words...)
+				}
 			}
 			for name := range unmatched {
 				entry.Unmatched = append(entry.Unmatched, name)

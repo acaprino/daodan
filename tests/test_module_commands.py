@@ -346,7 +346,8 @@ def test_an_environment_file_is_recognised_by_its_name_and_an_example_by_a_word_
 def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_path):
     """On a snapshot, after the static steps: the root's README, each line after its number, opens every unit's text;
     a module's own README follows it, and a line of it can be cited."""
-    from daodan.core import modules, pipeline
+    from daodan.core import modules, pipeline, premap
+    from model_answers import answered, npm_package
     readme = "# Shop\n\nStart it with `npm run dev`.\n"
     root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
     project = write(tmp_path / "shop", {
@@ -354,10 +355,12 @@ def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_
         "apps/web/package.json": PACKAGE.replace("shop", "web"), "apps/web/src/main.js": "console.log(2)\n",
         "apps/web/README.md": "# Web\n"})
     service = mcp_service.MapService(project)
-    service.create_run(".", "r1", engine=False)
-    manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
-                                    json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    with answered(premap.npm, [npm_package(".", "shop"), npm_package("apps/web", "web")]):
+        service.create_run(".", "r1", engine=False)
+        manifest = resolve_run_snapshot(
+            project / ".daodan/map/runs/r1",
+            json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+        pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
     modules.ensure_graph(manifest)
     with module_commands.prepared(manifest) as (given, read):
         units = given["modules"]

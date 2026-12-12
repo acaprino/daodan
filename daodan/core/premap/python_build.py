@@ -23,7 +23,7 @@ import tomllib
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v8", "reader"
 
 
 def _join(root: str, folder: str) -> str:

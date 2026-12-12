@@ -4,7 +4,7 @@ This note founds how Daodan grades and combines the edges of its code graph: eve
 and how certain it is (`daodan/core/code_graph.py`, `daodan/core/edge_store.py`;
 [Resolve calls through one evidence model over SCIP indexes](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)),
 an observed edge is added beside the static ones and never by a model (`daodan/core/dynamic/`;
-[Add edges only from analysis or observation, never from a model](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)),
+[Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)),
 and modules come from the build while PageRank only orders the reading (`daodan/core/modules.py`,
 `daodan/core/dependency_graph.py`;
 [Take modules from the build and PageRank only as a reading order](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)).

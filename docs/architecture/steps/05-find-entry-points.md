@@ -117,7 +117,7 @@ the `source` that said it, and emits each one as a `gap` event.
 
 | Kind | Cause | State of the source |
 |---|---|---|
-| `model_not_run` | No runner (`fast_scan=True`) or no container engine: the commands did not run. The gap carries the engine's `cause` and `remedy` when one was asked | `not_run` |
+| `model_not_run` | No runner (`fast_scan=True`) or no container engine: the commands did not run. The gap carries its `cause` (`deferred` without a runner, else the engine's) and its `remedy` | `not_run` |
 | `source_failed` | The source raised: Noir exited non-zero, its report has no `endpoints` array, or the runner answered fewer commands than asked | `failed` |
 | `source_unavailable` | The source raised an error that names what to install | `unavailable` |
 | `model_failed` | A framework tool exited non-zero, was ended by `timeout`, or printed no output of the known layout. The source's other folders still count | `ran` |
