@@ -104,6 +104,13 @@ runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `no
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.
 
+### Evidence for declarations
+
+The module graph retains each manifest’s dependency names until the package facts have been emitted.
+Files sharing a directory can declare separate constraints. Source locations come from the format parser or
+an unambiguous syntax node. A missing or ambiguous location leaves the file as evidence without a line.
+The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
+
 ### Static manifest declarations
 
 Both scans read the following declarations from syntax trees. A computed value outside the supported literals

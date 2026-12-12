@@ -125,8 +125,21 @@ def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp
     assert [(w["tool"], w["members"]) for w in record["workspace"]] == [("deno", ["tool"])]
     assert {p["name"]: p.get("version") for p in record["packages"]} == {
         "alias": None, "preact": None, "remote": None}
+    gaps = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
+    assert {g["path"] for g in gaps} == {"deno.jsonc", "imports.json"}
+    assert all("parser" in g["detail"] and "Check" in g["remedy"] for g in gaps)
+
+
+def test_an_external_deno_mapping_owns_its_alias_and_version_gap(tmp_path):
+    manifest = _project(tmp_path, {
+        "app/deno.json": '{"name":"@scope/app", "importMap":"imports.json"}',
+        "app/imports.json": '{"imports":{\n"alias":"npm:react@18"}}',
+    })
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    [package] = record["packages"]
+    assert (package["name"], package["declared_in"]) == ("alias", "app/imports.json#L2")
     [gap] = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
-    assert gap["path"] == "deno.jsonc" and "parser" in gap["detail"] and "Check" in gap["remedy"]
+    assert gap["path"] == "app/imports.json" and gap["cause"] and gap["remedy"]
 
 
 def test_invalid_jsonc_and_missing_import_map_do_not_erase_other_entries(tmp_path):

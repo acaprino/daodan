@@ -13,7 +13,6 @@ from __future__ import annotations
 from collections import Counter
 from importlib import metadata
 from pathlib import Path, PurePosixPath
-import re
 import tomllib
 
 from daodan.core import modules, python_manifests
@@ -25,7 +24,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.22.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.23.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "deno": "npm",
@@ -205,16 +204,6 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     """Declared package and container image signs from manifests, pubspec SDKs and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
     units = [m for m in graph["modules"] if m["provenance"] == "build"]
-    lines_cache: dict[str, list[str]] = {}
-
-    def lines_of(rel: str) -> list[str]:
-        if rel not in lines_cache:
-            try:
-                lines_cache[rel] = inventory.text(rel).splitlines()
-            except (KeyError, OSError, ValueError):
-                lines_cache[rel] = []
-        return lines_cache[rel]
-
     packages: list[dict] = []
     seen: set[tuple[str, str, str]] = set()
 
@@ -233,24 +222,20 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
         for ecosystem in ecosystems:
             # Python signs are resolved per declaring manifest by external_packages after joining all readers.
             dependencies = unit["dependencies"] if ecosystem == "pypi" else unit["external"]
-            for name in dependencies:
-                needle = name.split(":", 1)[-1] if ecosystem == "maven" and ":" in name else name
-                path, line = next(
-                    ((p, n) for p in unit["manifests"] for n, text in enumerate(lines_of(p), 1)
-                     if re.search(rf"""(^|[\s"'/:>]){re.escape(name)}($|[\s"'=<>~^@:,\[/])""", text)
-                     or (needle != name and re.search(rf"""(^|[\s"'/:>]){re.escape(needle)}($|[\s"'=<>~^@:,\[/<])""", text))),
-                    (unit["manifests"][0] if unit["manifests"] else None, None),
-                )
-                add(ecosystem, name, path, line, ((unit.get("versions") or {}).get(path) or {}).get(name))
+            for path, names in unit.get("declarations", {}).items():
+                versions = (unit.get("versions") or {}).get(path, {})
+                for name in sorted(set(dependencies).intersection(names)):
+                    add(ecosystem, name, path, inventory.line_of(path, name), versions.get(name))
 
     configured, gaps = [], []
     for rel in inventory.files:
         base = PurePosixPath(rel).name
         if base == "Cargo.toml":
+            text = inventory.text(rel)
             try:
-                for name, requirement in _cargo_requirements(inventory.text(rel)):
+                for name, requirement in _cargo_requirements(text):
                     if isinstance(name, str):
-                        add("crates", name, rel, None, requirement if isinstance(requirement, str) else None)
+                        add("crates", name, rel, inventory.line_of(rel, name), requirement if isinstance(requirement, str) else None)
             except (ValueError, AttributeError, TypeError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
                              "remedy": "Check the Cargo dependency tables and retry the scan."})

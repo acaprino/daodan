@@ -27,3 +27,21 @@ def test_two_targets_and_catalog_use_sites(tmp_path):
     graph = modules.sync_with_premap(manifest, record)
     assert by_id(graph)["a"]["external"] == ["Lib"]
     assert by_id(graph)["b"]["external"] == []
+
+
+def test_versions_follow_their_manifest_and_skip_mentions_in_comments(tmp_path):
+    from daodan.core import premap
+    manifest, _ = build(tmp_path, {
+        "pyproject.toml": '# other>=9\n# requests>=0\n[project]\nname = "web"\ndependencies = ["requests>=2"]\n',
+        "setup.cfg": "[metadata]\nname = web\n[options]\ninstall_requires =\n    other>=1\n",
+    })
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    assert {(p["name"], p["declared_in"], p["version"]) for p in record["packages"]} == {
+        ("requests", "pyproject.toml#L5", ">=2"), ("other", "setup.cfg", ">=1")}
+
+
+def test_two_literal_sites_leave_file_evidence_only(tmp_path):
+    from daodan.core import premap
+    manifest, _ = build(tmp_path, {"composer.json": '{"description": "vendor/pkg", "require": {"vendor/pkg": "1"}}'})
+    [package] = premap.write(manifest, sources=(premap.module_graph,))["packages"]
+    assert package["declared_in"] == "composer.json"

@@ -11,7 +11,7 @@ from pathlib import PurePosixPath
 from packaging.utils import canonicalize_name
 
 from daodan.core import python_manifests
-from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _posix
 
 
 _YAML_LOADER = None
@@ -156,15 +156,18 @@ def _deno(inv, rel, text):
         try:
             if import_map not in inv.headers:
                 raise ValueError("outside the snapshot")
-            imports.update(_table(jsonc(inv.text(import_map)).get("imports")))
+            external = _table(jsonc(inv.text(import_map)).get("imports"))
+            imports.update(external)
+            unit["dependency_files"] = {key: import_map for key in external}
         except ValueError as error:
             unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
                                                 "detail": f"Deno import map: {error}",
                                                 "remedy": "Supply a local JSON import map."})
     unit["dependencies"] = sorted(k for k, v in imports.items() if isinstance(v, str) and not v.startswith((".", "/")))
-    if any(isinstance(value, str) and value.startswith(("npm:", "jsr:")) for value in imports.values()):
+    for path in sorted({unit.get("dependency_files", {}).get(key, rel) for key, value in imports.items()
+                        if isinstance(value, str) and value.startswith(("npm:", "jsr:"))}):
         unit.setdefault("gaps", []).append({
-            "kind": "deno_specifier_unread", "path": rel,
+            "kind": "deno_specifier_unread", "path": path, "cause": "Deno specifier parser unavailable",
             "detail": "JSON gives the import aliases but has no Deno specifier parser.",
             "remedy": "Check the npm: and jsr: versions in the imports or import map."})
     workspace = data.get("workspace")
@@ -319,7 +322,7 @@ def _composer(inv, rel, text):
 
 
 def _manifest_gap(unit, detail, remedy):
-    gap = {"kind": "manifest_partial", "detail": detail, "remedy": remedy}
+    gap = {"kind": "manifest_partial", "cause": detail, "detail": detail, "remedy": remedy}
     if gap not in unit.setdefault("gaps", []):
         unit["gaps"].append(gap)
 
@@ -799,13 +802,14 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
                          "remedy": "Check the manifest syntax and parser availability, then scan again."})
             continue
         for unit in found:
-            gaps.extend({"path": rel, **gap} for gap in unit.pop("gaps", []))
+            gaps.extend({"path": rel, "cause": gap["detail"], **gap} for gap in unit.pop("gaps", []))
             absence = None if unit["directory"] in inventory.directories else inventory.absence(unit["directory"])
             if absence not in (None, EMPTY_DIRECTORY):  # a folder of files the snapshot does not inventory is still the unit's
                 gaps.append({"kind": "directory_missing", "path": rel,
                              "detail": f"{unit['name'] or unit['kind']} at {unit['directory']}: {absence}"})
                 continue
             unit["ecosystem"] = ecosystem
-            unit["line"] = _line_of(text, unit["name"]) if unit["name"] else None
+            if unit.get("line") is None and unit["name"]:
+                unit["line"] = inventory.line_of(rel, unit["name"])
             units.append(unit)
     return units, gaps

@@ -343,7 +343,7 @@ def _turbo(file: str, text: str, npm: str):
 def _toml(text: str) -> tuple[dict, dict, list[str]]:
     """A TOML text as `tomllib` reads it, and the line of each table and pair by its key path, in a table, a dotted
     key or an inline table (the `toml` grammar: `tomllib` keeps no line). A key is unquoted by `tomllib` itself."""
-    root, said, _ = _tree("toml", text)
+    root, said, picked = _tree("toml", text)
 
     def path(key) -> tuple:
         held, parts = tomllib.loads(f"{said(key)} = 0"), []
@@ -353,16 +353,18 @@ def _toml(text: str) -> tuple[dict, dict, list[str]]:
         return tuple(parts)
     lines: dict[tuple, int] = {}
 
-    def walk(held, head: tuple) -> None:
-        for one in held.named_children:
-            if one.type in ("table", "pair") and one.named_children:
-                at = (head if one.type == "pair" else ()) + path(one.named_children[0])
-                for cut in range(1, len(at) + 1):  # a dotted key is also the first line of each table on its way
-                    lines.setdefault(at[:cut], _line(one))
-                walk(one, at)
-            elif one.type == "inline_table":
-                walk(one, head)
-    walk(root, ())
+    paths = {root: ()}
+    for one in picked(root, ("table", "pair", "inline_table")):
+        if one.type == "inline_table":
+            if one.parent in paths:
+                paths[one] = paths[one.parent]
+            continue
+        if not one.named_children or one.parent not in paths:
+            continue
+        at = paths[one.parent] + path(one.named_children[0])
+        for cut in range(1, len(at) + 1):
+            lines.setdefault(at[:cut], _line(one))
+        paths[one] = at
     return tomllib.loads(text), lines, _errors(root)
 
 

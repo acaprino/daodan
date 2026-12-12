@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _inside, _join, _line_of, slug
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _inside, _join, slug
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 
@@ -215,11 +215,16 @@ def _merge_units(units: list[dict]) -> dict[tuple[str, str, str | None], dict]:
     for unit in sorted(units, key=lambda u: (u["directory"].count("/"), u["directory"], u["path"])):
         key = (unit["directory"], _family(unit["ecosystem"]), unit.get("slot"))
         merged = by_directory.get(key)
+        declarations = merged["declarations"] if merged else {}
+        for name in unit["dependencies"]:
+            path = unit.get("dependency_files", {}).get(name, unit["path"])
+            declarations.setdefault(path, set()).add(name)
         if merged is None:
             by_directory[key] = {
                 "directory": unit["directory"], "name": unit["name"], "aliases": list(unit["aliases"]),
                 "kinds": [unit["kind"]], "ecosystems": [unit["ecosystem"]], "description": unit["description"],
                 "manifests": [unit["path"]], "evidence": [{"path": unit["path"], "line": unit["line"]}],
+                "declarations": declarations,
                 "dependencies": set(unit["dependencies"]), "versions": {unit["path"]: dict(unit["versions"])},
                 "sdks": {unit["path"]: unit["sdks"]} if unit.get("sdks") else {},
                 "path_dependencies": list(unit["path_dependencies"]),
@@ -266,9 +271,9 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
                     by_directory[member_key] = {
                         "directory": member, "name": None, "aliases": [], "kinds": ["workspace-member"],
                         "ecosystems": [merged["ecosystems"][0]], "description": None, "manifests": [],
-                        "evidence": [], "dependencies": set(), "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [],
+                        "evidence": [], "dependencies": set(), "declarations": {}, "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [],
                         "registered_by": []}
-                site = {"path": manifest, "line": _line_of(inventory.text(manifest), pattern)}
+                site = {"path": manifest, "line": inventory.line_of(manifest, pattern)}
                 by_directory[member_key]["registered_by"].append((key, site))
                 by_directory[member_key]["evidence"].append(site)
 
@@ -292,6 +297,7 @@ def _build_module(inventory: _Inventory, merged: dict, by_directory: dict) -> di
         "excluded": excluded, "manifests": sorted(merged["manifests"]),
         "registered_by": sorted({key[0] for key, _ in merged["registered_by"]}), "registrations": merged["registered_by"],
         "evidence": merged["evidence"], "dependencies": sorted(merged["dependencies"]),
+        "declarations": {path: sorted(names) for path, names in merged["declarations"].items()},
         "versions": merged["versions"],  # manifest -> dependency -> its version requirement: the pre-map's, not modules.json's
         "sdks": merged["sdks"],  # manifest -> the SDKs pub's `sdk:` source names: the pre-map's toolchains
         "path_dependencies": merged["path_dependencies"], "conflicts": [], "gaps": [], "status": "confirmed",
@@ -497,7 +503,12 @@ def _names_by_package(units: list[dict], build_by_key: dict) -> dict[tuple[str, 
     return by_name
 
 
-def _path_dependency_edges(module: dict, text: str, family: str, build_by_key: dict, by_name: dict,
+def _declaration_path(module: dict, name: str) -> str | None:
+    return next((path for path, names in module["declarations"].items() if name in names),
+                module["manifests"][0] if len(module["manifests"]) == 1 else None)
+
+
+def _path_dependency_edges(module: dict, inventory: _Inventory, family: str, build_by_key: dict, by_name: dict,
                            edges: _Edges) -> tuple[set[str], set[str]]:
     """Dependencies with a source: the names resolved locally and those that must not be matched by name."""
     path_names = set()  # settled by path; a path that holds no unit leaves its name a declared dependency
@@ -516,8 +527,8 @@ def _path_dependency_edges(module: dict, text: str, family: str, build_by_key: d
                 targets = {t for t in targets if workspace.intersection(
                     {edges.by_id[t]["members"][0]["path"], *edges.by_id[t]["registered_by"]})}
         targets = targets - {module["id"]}
-        site = {"path": module["manifests"][0] if module["manifests"] else module["members"][0]["path"],
-                "line": _line_of(text, item["name"])}
+        path = _declaration_path(module, item["name"])
+        site = {"path": path, "line": inventory.line_of(path, item["name"])} if path else None
         if len(targets) == 1:
             edges.add("declares", module["id"], next(iter(targets)), "confirmed", site)
         elif len(targets) > 1:
@@ -538,10 +549,9 @@ def _build_edges(inventory: _Inventory, modules: list[dict], units: list[dict], 
     for module in modules:
         if module["provenance"] != "build":
             continue
-        text = inventory.text(module["manifests"][0]) if module["manifests"] else ""
         family = _family(module["ecosystems"][0])
         external = []
-        path_names, outside = _path_dependency_edges(module, text, family, build_by_key, by_name, edges)
+        path_names, outside = _path_dependency_edges(module, inventory, family, build_by_key, by_name, edges)
         for name in module["dependencies"]:
             normalized = _dependency_name(name, family)
             if normalized in outside:  # conditional sources can include both a local path and a registry
@@ -553,8 +563,9 @@ def _build_edges(inventory: _Inventory, modules: list[dict], units: list[dict], 
             if family == "go":
                 targets = {t for t in targets if set(module["registered_by"]) & set(edges.by_id[t]["registered_by"])}
             if len(targets) == 1:
+                path = _declaration_path(module, name)
                 edges.add("declares", module["id"], next(iter(targets)), "confirmed",
-                          {"path": module["manifests"][0], "line": _line_of(text, name)})
+                          {"path": path, "line": inventory.line_of(path, name)} if path else None)
             elif not targets:
                 external.append(name)
             else:
@@ -695,6 +706,7 @@ def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> di
     for module in modules:
         module.pop("path_dependencies", None)
         module.pop("versions", None)
+        module.pop("declarations", None)
         module.pop("sdks", None)
     return _graph(store, inventory, modules, edge_list, gaps)
 
