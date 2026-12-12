@@ -7,7 +7,7 @@
 A configuration that declares none states nothing: the build backend's default (`src` when it
 holds the package, else the root) is the backend's rule, and Pyright's, not a fact of the file. The unit's
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
-name (`project.dependencies`, its extras, `dependency-groups`, setup.cfg's `install_requires` and extras), uv's
+name (`project.dependencies`, its extras, `dependency-groups`, `install_requires` and extras in setup.cfg and setup.py), uv's
 indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`) and Poetry's (`tool.poetry.source`), the git
 and URL sources of either. Each script of `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
@@ -23,7 +23,7 @@ import tomllib
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v9", "reader"
 
 
 def _join(root: str, folder: str) -> str:
@@ -78,9 +78,7 @@ def _origins(data: dict) -> set:
     found = {requirement(s) for _where, items in python_manifests.lists(data) for s in _strings(items)}
     found |= {origin(url) for key in ("index-url", "extra-index-url", "find-links") for url in _strings(uv.get(key))}
     found |= {origin(t.get("url")) for t in [*_tables(uv.get("index")), *_tables(poetry.get("source"))]}
-    tables = [uv.get("sources"), *(deps for _, deps in python_manifests.poetry_tables(data))]
-    found |= {origin(t.get("git") or t.get("url")) for deps in tables
-              if isinstance(deps, dict) for value in deps.values() for t in _tables(value)}
+    found |= {origin(t.get("git") or t.get("url")) for _, _, t in python_manifests.sources(data)}
     return found - {None}
 
 
@@ -90,7 +88,7 @@ def run(context):
     locked = python_manifests.uv_manifests(inventory)
 
     def declarations(rel, parsed):
-        deps, versions, unread = parsed
+        deps, versions, unread, _ = parsed
         packages.extend({"ecosystem": "pypi", "name": dep, "declared_in": rel,
                          **({"version": versions[dep]} if dep in versions else {})}
                         for dep in sorted(deps))
@@ -146,8 +144,11 @@ def run(context):
                 found = [mapping[""]] if "" in mapping else []
                 origins = {requirement(line) for _where, items in groups for line in items} - {None}
             else:
-                origins = set()
                 values = python_manifests.setup_keywords(text)
+                groups = list(python_manifests.setup_groups(values))
+                if _join(root, "pyproject.toml") in locked:
+                    declarations(rel, build_units._python_requirements(groups))
+                origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
                 mapping = values.get("package_dir", {})
                 if not isinstance(mapping, dict) or not all(isinstance(k, str) and isinstance(v, str)
                                                             for k, v in mapping.items()):
@@ -155,7 +156,7 @@ def run(context):
                                  "detail": "setup() computes its package_dir.",
                                  "remedy": "Use a literal mapping or declare tool.setuptools.package-dir "
                                            "in pyproject.toml."})
-                    continue
+                    mapping = {}
                 if mapping:
                     config.setdefault("package_dir", mapping)
                 found = [mapping[""]] if "" in mapping else []

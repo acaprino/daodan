@@ -116,7 +116,9 @@ gradle <path>:run
 
 ## Tests
 
-- `tests/test_codebase_map_premap_versions.py`
+- `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
+  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` on Modal and
+  replace the recordings with the files from `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`

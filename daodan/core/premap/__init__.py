@@ -460,7 +460,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7",
+             "compose-dotenv-v1"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -486,7 +487,7 @@ def _inputs(digest, root, sources) -> str:
     if compose in sources:
         value.append("compose-command-files-v5")
     if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v4")
+        value.append("buildkit-stages-and-variables-v5")
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:
@@ -505,6 +506,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("gradle-starts-v1")
         value.append("gradle-covers-v1")
         value.append("gradle-android-remedy-v1")
+        value.append("gradle-build-owners-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 

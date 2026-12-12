@@ -20,6 +20,30 @@ func TestNamedUsesComposeInterpolation(t *testing.T) {
 	}
 }
 
+func TestBaseDefaultsSurviveAMissingArgument(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Dockerfile")
+	for _, tc := range []struct {
+		word, base string
+		missing    []string
+	}{
+		{"${REGISTRY:-docker.io}/library/node:${V}", "docker.io/library/node:", []string{"V"}},
+		{"${REGISTRY-registry.example}/api:$TAG", "registry.example/api:", []string{"TAG"}},
+		{"${HOST:-${ALT:-registry.example}}/api:$TAG", "registry.example/api:", []string{"TAG"}},
+		{"${V:-registry.example}/api:$V", "registry.example/api:", []string{"V"}},
+		{"${HOST:-registry.example}/$IMAGE:$TAG", "", []string{"IMAGE", "TAG"}},
+		{"${HOST}/api:${TAG:-latest}", "", []string{"HOST"}},
+		{"node:${V:?required}", "", []string{"V"}},
+	} {
+		if err := os.WriteFile(path, []byte("FROM "+tc.word+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		stages, err := read(path, nil)
+		if err != nil || len(stages) != 1 || stages[0].Base != tc.base || !slices.Equal(stages[0].Unmatched, tc.missing) {
+			t.Errorf("FROM %s: stages %+v, error %v", tc.word, stages, err)
+		}
+	}
+}
+
 func TestReadNamesTheArgumentsABaseLacks(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "Dockerfile")
 	text := "ARG REGISTRY\nARG TAG=1\nARG NODE_VERSION\nFROM ${REGISTRY}/app:${TAG}\nFROM build-${TARGETARCH}\n" +

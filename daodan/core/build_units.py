@@ -7,6 +7,7 @@ import json
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
+from urllib.parse import urlsplit
 
 from packaging.utils import canonicalize_name
 
@@ -196,10 +197,14 @@ def _nx_project(inv, rel, text):
                   dependencies=sorted({d for d in deps if isinstance(d, str)}) if isinstance(deps, list) else [])]
 
 
-def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
-    names, versions, gaps = set(), {}, []
+def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict], set[str]]:
+    names, versions, gaps, remote = set(), {}, [], set()
     for where, items in groups:
         if items is None:
+            if where.startswith("setup."):
+                gaps.append({"kind": "not_executed", "cause": "computed requirements",
+                             "detail": f"{where} has no literal requirements.",
+                             "remedy": "Declare literal requirements or move them to pyproject.toml."})
             continue
         if not isinstance(items, list):
             gaps.append({"kind": "manifest_unreadable", "cause": "invalid dependency list",
@@ -223,14 +228,23 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
                              "remedy": "Supply a complete requirement with a package name."})
                 continue
             names.add(req.name)
+            if req.url:
+                try:
+                    if urlsplit(req.url).scheme not in ("", "file"):
+                        remote.add(req.name)
+                except ValueError:
+                    gaps.append({"kind": "manifest_unreadable", "cause": "invalid requirement URL",
+                                 "detail": f"{where}[{index}] has an invalid URL.",
+                                 "remedy": "Correct the direct reference URL in the requirement."})
+                    remote.add(req.name)  # a broken URL does not license a match by name
             if req.specifier:
                 versions.setdefault(req.name, str(req.specifier))
-    return names, versions, gaps
+    return names, versions, gaps, remote
 
 
-def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict]]:
+def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict], set[str]]:
     """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
-    names, versions, gaps = _python_requirements(python_manifests.lists(data))
+    names, versions, gaps, remote = _python_requirements(python_manifests.lists(data))
     dynamic = _table(data.get("project")).get("dynamic")
     for field in ("dependencies", "optional-dependencies"):
         if isinstance(dynamic, list) and field in dynamic:  # PEP 621: the build backend supplies the field
@@ -244,7 +258,14 @@ def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict
         for name, spec in _versions(group).items():
             if name in names:
                 versions.setdefault(name, spec)
-    return names, versions, gaps
+    return names, versions, gaps, remote
+
+
+def _python_unit(rel, name, parsed):
+    deps, versions, gaps, remote = parsed
+    return _unit(rel, "python-package", name if isinstance(name, str) and name else None,
+                 dependencies=sorted(deps), versions=versions, gaps=gaps,
+                 path_dependencies=[{"name": dep, "path": None, "remote": True} for dep in sorted(remote)])
 
 
 def _pyproject(inv, rel, text):
@@ -254,9 +275,7 @@ def _pyproject(inv, rel, text):
     project, tool = _table(data.get("project")), _table(data.get("tool"))
     poetry, uv = _table(tool.get("poetry")), _table(tool.get("uv"))
     name = project.get("name") or poetry.get("name")
-    deps, versions, gaps = python_dependencies(data)
-    unit = _unit(rel, "python-package", name if isinstance(name, str) else None,
-                 dependencies=sorted(deps), versions=versions, gaps=gaps)
+    unit = _python_unit(rel, name, python_dependencies(data))
     _described(unit, project)
     if unit["description"] is None:
         _described(unit, poetry)
@@ -265,22 +284,16 @@ def _pyproject(inv, rel, text):
         unit["kind"] = "uv-workspace"
         unit["members"] = [m for m in workspace["members"] if isinstance(m, str)]
         unit["members"].extend("!" + m for m in workspace.get("exclude", []) if isinstance(m, str))
-    declared = {_dependency_name(dep, "python") for dep in deps}
-    for dep, spec in (uv.get("sources") or {}).items() if isinstance(uv.get("sources"), dict) else []:
+    declared = {_dependency_name(dep, "python") for dep in unit["dependencies"]}
+    for where, dep, source in python_manifests.sources(data):
         if _dependency_name(dep, "python") not in declared:
             continue
-        for source in spec if isinstance(spec, list) else [spec]:
-            if not isinstance(source, dict):
-                continue
-            if isinstance(source.get("path"), str):
-                unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], source["path"])})
-            elif source.get("workspace") is True:
-                unit["path_dependencies"].append({"name": dep, "path": None, "workspace": True})
-            elif any(source.get(key) for key in ("index", "git", "url")):
-                unit["path_dependencies"].append({"name": dep, "path": None, "remote": True})
-    for dep, spec in poetry.get("dependencies", {}).items() if isinstance(poetry.get("dependencies"), dict) else []:
-        if isinstance(spec, dict) and isinstance(spec.get("path"), str):
-            unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec["path"])})
+        if isinstance(source.get("path"), str):
+            unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], source["path"])})
+        elif where == "tool.uv.sources" and source.get("workspace") is True:
+            unit["path_dependencies"].append({"name": dep, "path": None, "workspace": True})
+        elif source.get("git") or source.get("url") or (where == "tool.uv.sources" and source.get("index")):
+            unit["path_dependencies"].append({"name": dep, "path": None, "remote": True})
     return [unit]
 
 
@@ -289,22 +302,19 @@ def _setup_cfg(inv, rel, text):
         return []
     parser, groups = python_manifests.setup_cfg(text)
     name = parser.get("metadata", "name", fallback=None)
-    deps, versions, gaps = _python_requirements(groups)
-    return [_unit(rel, "python-package", name.strip() if name else None,
-                  dependencies=sorted(deps), versions=versions, gaps=gaps)]
+    return [_python_unit(rel, name.strip() if name else None, _python_requirements(groups))]
 
 
 def _setup_py(inv, rel, text):
     if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
         return []
     values = python_manifests.setup_keywords(text)
-    name = values.get("name")
-    if isinstance(name, str) and name:
-        return [_unit(rel, "python-package", name)]
-    gaps = [{"kind": "not_executed", "cause": "no static name",
-             "detail": "No single setup() call supplies a literal package name.",
-             "remedy": "Declare a name in pyproject.toml or setup.cfg, or supply a literal setup(name=...)."}]
-    return [_unit(rel, "python-package", gaps=gaps)]
+    unit = _python_unit(rel, values.get("name"), _python_requirements(python_manifests.setup_groups(values)))
+    if not unit["name"]:
+        unit["gaps"].append({"kind": "not_executed", "cause": "no static name",
+                             "detail": "No single setup() call supplies a literal package name.",
+                             "remedy": "Declare a name in pyproject.toml or setup.cfg, or supply a literal setup(name=...)."})
+    return [unit]
 
 
 def _vcxproj(inv, rel, text):
@@ -453,6 +463,8 @@ def _pubspec(inv, rel, text):
                 deps.add(dep)
                 if isinstance(spec, dict) and isinstance(spec.get("path"), str):
                     unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec["path"])})
+                elif isinstance(spec, dict) and ("git" in spec or "hosted" in spec):
+                    unit["path_dependencies"].append({"name": dep, "path": None, "remote": True})
     unit["dependencies"] = sorted(deps)
     unit["versions"] = {**_versions(_table(data.get("dev_dependencies"))), **_versions(_table(data.get("dependencies")))}
     if sdks:
@@ -558,6 +570,7 @@ def _package_swift(inv, rel, text):
             continue
         name = PurePosixPath(url).name.removesuffix(".git")
         names.add(name)
+        unit["path_dependencies"].append({"name": name, "path": None, "remote": True})
         for label in ("from", "exact", ""):  # the labels SwiftPM takes a version requirement under
             requirement = value(args, label)
             if requirement is None:

@@ -75,7 +75,7 @@ def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     except tomllib.TOMLDecodeError:
         return []
     found = []
-    for _where, key, entry in _sources(data):
+    for _where, key, entry in python_manifests.sources(data):
         if isinstance(entry.get("path"), str):
             found.append((key, entry["path"]))
     for item in _lists(data):
@@ -92,16 +92,6 @@ def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
 def _lists(data: dict) -> list[str]:
     """PEP 508 declaration strings shared with unit, registry and test discovery."""
     return [item for _where, items in python_manifests.lists(data) for item in _strings(items)]
-
-
-def _sources(data: dict) -> list[tuple[str, str, dict]]:
-    """`(table, name, entry)` of each source table of a `pyproject.toml`: `[tool.uv.sources]` (an entry or a list
-    of them) and Poetry's dependency tables."""
-    tool = _table(data.get("tool"))
-    tables = [("tool.uv.sources", _table(_table(tool.get("uv")).get("sources"))),
-              *python_manifests.poetry_tables(data)]
-    return [(where, key, entry) for where, table in tables for key, value in table.items()
-            for entry in (value if isinstance(value, list) else [value]) if isinstance(entry, dict)]
 
 
 def vcs(text: str) -> tuple[str, str] | None:
@@ -123,10 +113,6 @@ def _strings(value) -> list[str]:
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
-def _table(value) -> dict:
-    return value if isinstance(value, dict) else {}
-
-
 def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     """The VCS requirements a Python manifest declares, `(name, URL)`: a requirements file read by pip's parser;
     in `pyproject.toml` (`tomllib`) the PEP 508 lists (`[project]` dependencies and extras, `[dependency-groups]`,
@@ -142,7 +128,8 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
         except tomllib.TOMLDecodeError:
             return []
         found += [vcs(item) for item in _lists(data)]
-        found += [(key, entry["git"]) for _where, key, entry in _sources(data) if isinstance(entry.get("git"), str)]
+        found += [(key, entry["git"]) for _, key, entry in python_manifests.sources(data)
+                  if isinstance(entry.get("git"), str)]
     elif name == "setup.cfg":
         try:
             parser, groups = python_manifests.setup_cfg(text)
@@ -156,8 +143,8 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
             values = python_manifests.setup_keywords(text)
         except ValueError:
             return []
-        groups = [values.get(key) for key in ("install_requires", "setup_requires", "tests_require", "dependency_links")]
-        groups.extend(_table(values.get("extras_require")).values())
+        groups = [items for _, items in python_manifests.setup_groups(values)]
+        groups.extend(values.get(key) for key in ("setup_requires", "tests_require", "dependency_links"))
         found += [vcs(item) for group in groups for item in _strings(group)]
     else:  # a requirements file
         found += [(req.name or "", req.link.url.split("+", 1)[1]) for req in read(text).requirements

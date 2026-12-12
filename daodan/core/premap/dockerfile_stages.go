@@ -134,7 +134,7 @@ func fail(err error) {
 }
 
 // The values of the tracked .env files, which the pre-map's container keeps beside the copy (Daodan's
-// container.named, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
+// container.dotenv_copy, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
 const dotenvValues = "/daodan/state/dotenv-values.json"
 
 // Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the
@@ -426,17 +426,56 @@ func withoutTrailingGlob(pattern *patternmatcher.Pattern) string {
 	return strings.TrimSuffix(text, string(filepath.Separator)+"*")
 }
 
-// Whether `word` names one repository whatever its variables left without a value hold, by BuildKit's lexer and the
-// reference parser: expanded twice, each of them (a shell default's too) given another word, it parses both times to
-// the same repository (`node:${V}`); a digest given by a variable is not probed (a word is no digest).
-func oneRepository(lex *shell.Lex, word string, meta *variables, unmatched map[string]struct{}) bool {
+// BuildKit's Unmatched includes lookups that a shell default filled. Probe by lookup, since the same name can
+// have a default in one position and no value in another. BuildKit evaluates nested words before their operators.
+type baseProbe struct {
+	*variables
+	count int
+	fill  map[int]bool
+	value string
+	name  string
+}
+
+func (p *baseProbe) Get(key string) (string, bool) {
+	if value, ok := p.variables.Get(key); ok {
+		return value, true
+	}
+	index := p.count
+	p.count++
+	if p.fill[index] {
+		p.name = key
+		return p.value, true
+	}
+	return "", false
+}
+
+// An empty substitution inserts the probe into the original expansion. A default replaces text instead,
+// and a lookup in an unused branch inserts nothing. The marker cannot occur in an image reference.
+func missingBaseArgs(lex *shell.Lex, word, expanded string, meta *variables) (map[int]bool, map[string]struct{}) {
+	missing, names := map[int]bool{}, map[string]struct{}{}
+	for i := 0; ; i++ {
+		probe := &baseProbe{variables: meta, fill: map[int]bool{i: true}, value: "\x00"}
+		result, err := lex.ProcessWordWithMatches(word, probe)
+		before, after, inserted := strings.Cut(result.Result, probe.value)
+		if err == nil && probe.name != "" && inserted && before+after == expanded {
+			missing[i], names[probe.name] = true, struct{}{}
+		}
+		if i+1 >= probe.count {
+			break
+		}
+	}
+	return missing, names
+}
+
+// Expand only the missing lookups with two different words. A missing tag leaves the parsed repository unchanged.
+func oneRepository(lex *shell.Lex, word string, meta *variables, missing map[int]bool) bool {
 	found := map[string]bool{}
 	for _, value := range []string{"a", "b"} {
-		scope := meta.clone()
-		for name := range unmatched {
-			scope.set(name, value)
+		scope := &baseProbe{variables: meta, fill: missing, value: value}
+		result, err := lex.ProcessWordWithMatches(word, scope)
+		if err != nil {
+			return false
 		}
-		result, _ := lex.ProcessWordWithMatches(word, scope)
 		named, err := reference.ParseNormalizedNamed(result.Result)
 		if err != nil {
 			return false
@@ -476,7 +515,7 @@ func read(path string, given map[string]string) ([]stage, error) {
 	}
 	names, out, ends := map[string]int{}, []stage{}, map[int]*variables{}
 	for index, st := range stages {
-		base, _ := lex.ProcessWordWithMatches(st.BaseName, meta)
+		base, expandErr := lex.ProcessWordWithMatches(st.BaseName, meta)
 		start, _ := lines(st.Location)
 		item := stage{Name: st.Name, Base: base.Result, Line: start, Platform: st.Platform, Commands: []command{}}
 		// A variable left without a value names the stage's gap only where the base is no image reference: one whose
@@ -484,8 +523,14 @@ func read(path string, given map[string]string) ([]stage, error) {
 		// on such a variable, what is left names no image, so the base is empty, as where the name expands to nothing;
 		// an earlier stage of that name is still the base, and a base whose tag alone lacks a value keeps it.
 		if _, err := reference.ParseNormalizedNamed(base.Result); err != nil && len(base.Unmatched) > 0 {
-			if _, earlier := names[strings.ToLower(base.Result)]; !earlier && !oneRepository(lex, st.BaseName, meta, base.Unmatched) {
+			if expandErr != nil { // a required argument failed expansion: keep the names BuildKit reported
 				item.Base = ""
+			} else {
+				var missing map[int]bool
+				missing, base.Unmatched = missingBaseArgs(lex, st.BaseName, base.Result, meta)
+				if _, earlier := names[strings.ToLower(base.Result)]; !earlier && !oneRepository(lex, st.BaseName, meta, missing) {
+					item.Base = ""
+				}
 			}
 			for name := range base.Unmatched {
 				item.Unmatched = append(item.Unmatched, name)

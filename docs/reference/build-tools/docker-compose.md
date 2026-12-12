@@ -21,7 +21,7 @@ services start in Daodan's pod.
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
 | 5 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
-| 7 `run_and_observe` | container | starts the services from the resolved model in Daodan's pod, beside the tests and the app; Compose is not run ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)) | service rows in the run's record; started apps |
+| 7 `run_and_observe` | host for published examples, container for the run | Compose reads environment files. Daodan [starts services in its pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) beside the tests and the app | environment choices, service rows in the run's record and started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
 
 When a CI step invokes a script without a shell suffix, the Bash grammar reads the interpreter line.
@@ -108,7 +108,8 @@ the copy.
   part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies). Among the
   services a CI step's `up` starts beside the tests, one with `build:` or with an image the CI computes is
   `service_unavailable`.
-- **Values of environment files.** In the step 4 copy each value is a placeholder, except a boolean word, a
+- **Values of environment files.** The [isolated reader](../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  uses Compose's `env_file` resolution. In the step 4 copy each value is a placeholder, except a boolean word, a
   number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and
   `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name.
 

@@ -58,7 +58,9 @@ for target in package.targets { _ = target.dependencies }
     assert unit["name"] == "Main"
     assert unit["dependencies"] == ["four", "one", "three", "two"]
     assert unit["versions"] == {"one": "from 1.2.3", "three": "exact 3.0.0", "four": "1.0.0..<2.0.0"}
-    assert unit["path_dependencies"] == [{"name": "Library", "path": "app/Modules/Library"}]
+    assert unit["path_dependencies"] == [{"name": "Library", "path": "app/Modules/Library"},
+                                         *({"name": name, "path": None, "remote": True}
+                                           for name in ("one", "two", "three", "four"))]
     gap, = unit["gaps"]
     assert "URL" in gap["detail"] and gap["remedy"]
 

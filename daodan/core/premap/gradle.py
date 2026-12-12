@@ -127,8 +127,10 @@ def read(context, commands, results):
     starts, uses, answered = [], {}, set()
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
-        # Two builds of one repository both have `:app`: a unit is held by its build's root and its path there.
-        roots = {}
+        # Two builds of one repository both have `:app`, and two nested builds can share a name (every buildSrc is
+        # `buildSrc`): a unit is held by its build's root and its path there, which a project's record reaches by its
+        # build file.
+        owners = {}
 
         def rel(path: str) -> str | None:
             value = posixpath.relpath(posixpath.normpath(path), root)
@@ -147,7 +149,7 @@ def read(context, commands, results):
             version = version or build["gradle"]
             build_root = rel(build["root"])
             if build_root is not None:
-                roots[build["name"] if build["nested"] else None] = build_root
+                owners.update({project["buildFile"]: (build_root, project["path"]) for project in build["projects"]})
                 scripted.append((build_root, [project["buildFile"] for project in build["projects"]
                                               if project["buildFileExists"]]))
             if build_root is None or build_root in seen:
@@ -173,13 +175,13 @@ def read(context, commands, results):
                                **({"manifest": settings} if settings else {})})
         # A build Gradle configured answers for its Java targets: stated below, or none set. Configure on demand is off,
         # but Gradle configures an included build only where the root build needs it: one whose projects printed no
-        # record was not configured. A build is matched by its build files, since two nested builds can share a name
-        # (every buildSrc is `buildSrc`), and checked in every command it appears in, its own command too.
+        # record was not configured. A build is matched by its build files, as its units are, and checked in every
+        # command it appears in, its own command too.
         configured = {r["buildFile"] for r in records if r["kind"] == "project"}
         answered |= {build_root for build_root, files in scripted
                      if result["returncode"] == 0 and all(file in configured for file in files)}
         for project in (r for r in records if r["kind"] == "project"):
-            key = (roots.get(project["build"]), project["path"])
+            key = owners.get(project["buildFile"])
             unit, build_file = units.get(key), rel(project["buildFile"])
             if unit is not None and result["returncode"] == 0:
                 uses[key] = [((key[0], path), _name(project["build"], path)) for path in project["uses"]]

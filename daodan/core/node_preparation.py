@@ -167,7 +167,7 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     lock.mkdir(exist_ok=True)
     owner = int((folder / "owner").read_text(encoding="ascii"))
     with confinement.project_lock(lock, timeout=timeout):
-        names, gaps = _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner,
+        names, gaps = _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, owner,
                             egress.name(project))
     # Copy work and package caches. Each consumer bootstraps its own adapter and tools at their pinned versions.
     # Its helper files go in with this phase: an engine fills a volume from what is copied in before the start
@@ -186,7 +186,7 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     return None, gaps  # nothing is left for the consumer's preparation to copy in
 
 
-def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner, project):
+def _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, owner, project):
     from daodan.core import container
     from daodan.core import egress
     ready = lock / "ready"
@@ -229,7 +229,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             asked.start()
             asking.append(asked)
         paused = asking[0].waiting if asking else None
-        script = (container.named() if visibility == "blind" else "") + request["script"]
+        script = request["script"]  # dotenv_copy masked the checkout before the seed was split
         env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
         mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
         (out_dir / "node-restore.log").unlink(missing_ok=True)  # the tools, then the restore, write it

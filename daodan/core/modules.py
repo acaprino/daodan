@@ -42,6 +42,7 @@ from daodan.core.module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PRO
                            derive, enrich_with_premap, premap_digest, complete_edges)
 
 GRAPH_FILE = "modules.json"
+UNIT_RESOLUTION = "unit-resolution.31"
 VIEW_FILE = "modules.md"
 MAX_BRIEF_SYMBOLS = 2000
 
@@ -64,7 +65,7 @@ def load_graph(path: Path) -> dict:
 
 
 def _inputs_digest(manifest: Path, store) -> str:
-    return _digest(["unit-resolution.28", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
+    return _digest([UNIT_RESOLUTION, inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
 
 
 def _edges_stamp(manifest: Path) -> list:

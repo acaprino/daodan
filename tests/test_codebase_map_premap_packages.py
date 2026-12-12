@@ -197,20 +197,40 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
 
 
 def test_a_repository_dependency_is_a_package_of_its_ecosystem_and_never_a_unit_of_the_same_name(tmp_path):
-    """A Mix `github:` dependency and a Bundler `git:` gem are named as their manifests name them, like a uv git
-    source: packages of their tools' ecosystems, never a unit of the project that has their name."""
+    """Repository dependencies keep their ecosystem and any declared requirement."""
     files = {
         "ex/mix.exs": 'defmodule Ex.MixProject do\n  def project, do: [app: :ex, deps: [{:plug, github: "elixir-plug/plug"}]]\nend\n',
         "plug/mix.exs": 'defmodule Plug.MixProject do\n  def project, do: [app: :plug]\nend\n',
         "rb/Gemfile": 'gem "tool", git: "https://example.test/tool.git"\n',
         "tool/tool.gemspec": 'Gem::Specification.new do |s|\n  s.name = "tool"\nend\n',
+        "sw/Package.swift": 'let package = Package(name: "App", dependencies: ['
+                            '.package(url: "https://repo.example/Lib.git", from: "1.0.0")])\n',
+        "lib/Package.swift": 'let package = Package(name: "Lib")\n',
     }
-    assert _versions(tmp_path, files, module_graph) == {("hex", "plug", "ex/mix.exs"): None,
-                                                         ("rubygems", "tool", "rb/Gemfile"): None}
+    assert _versions(tmp_path, files, module_graph) == {
+        ("hex", "plug", "ex/mix.exs"): None, ("rubygems", "tool", "rb/Gemfile"): None,
+        ("swiftpm", "Lib", "sw/Package.swift"): "from 1.0.0"}
     with open_snapshot(tmp_path / "out" / "manifest.sqlite") as store:
         units = module_graph.run(premap.Context(tmp_path / "out" / "manifest.sqlite", store))["facts"]["units"]
-    assert {(u["kind"], u["name"]) for u in units} >= {("mix-project", "plug"), ("gem", "tool")}
+    assert {(u["kind"], u["name"]) for u in units} >= {("mix-project", "plug"), ("gem", "tool"),
+                                                      ("swift-package", "Lib")}
     assert all(unit["depends_on"] == [] for unit in units)  # the repository gives them, not the folder
+
+
+def test_pub_explicit_sources_keep_their_packages_and_only_the_path_links(tmp_path):
+    files = {
+        "app/pubspec.yaml": "name: app\ndependencies:\n  kit:\n    git: {url: https://repo.example/kit.git}\n"
+                            "  core: {path: ../core}\ndev_dependencies:\n"
+                            "  util: {hosted: https://pub.example, version: ^2.0.0}\n",
+        "kit/pubspec.yaml": "name: kit\n", "util/pubspec.yaml": "name: util\n", "core/pubspec.yaml": "name: core\n",
+    }
+    assert _versions(tmp_path, files, module_graph) == {
+        ("pub", "kit", "app/pubspec.yaml"): None, ("pub", "util", "app/pubspec.yaml"): "^2.0.0"}
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    with open_snapshot(manifest) as store:
+        units = module_graph.run(premap.Context(manifest, store))["facts"]["units"]
+    assert {u["name"]: u["depends_on"] for u in units} == {"app": ["core"], "core": [], "kit": [], "util": []}
+
 
 def test_requirements_files_carry_each_line_s_specifier(tmp_path):
     files = {"requirements.txt": "fastapi>=0.115,<1\nuvicorn[standard] == 0.30.1 ; python_version >= '3.9'\n"

@@ -124,8 +124,8 @@ def test_what_a_build_s_dockerignore_leaves_out_is_read_by_buildkit_s_own_matche
 
 
 def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_it_found_unset():
-    """OpenTelemetry Demo's compose.yaml without the `.env` Daodan never reads (Compose 5.6.1 on Modal, 16 November
-    2026): Compose stops on a volume its blank HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
+    """OpenTelemetry Demo's compose.yaml without its `.env` file. Compose stops on a volume its blank
+    HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
     variable it interpolates blank; the warnings come after the error."""
     files = ("compose.yaml", "src/currency/Dockerfile")
     commands = dockerfile.commands(context(*files))
@@ -141,21 +141,21 @@ def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_i
     [gap] = [g for g in out["gaps"] if g["path"] == "compose.yaml"]
     assert gap == {"kind": "model_failed", "path": "compose.yaml", "detail": (
         "buildkit: docker compose config: invalid spec: :/hostfs:ro: empty section between colons; not set, so "
-        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION (Daodan reads no .env: it may "
-        "hold secrets)")}
+        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION. Check the tracked .env file "
+        "or set defaults in Compose.")}
     # The Dockerfile is then read as `docker build` of its folder reads it.
     assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [
         ("src/currency/Dockerfile", "src/currency")]
 
 
 def placeholder(file, name):
-    """`container.named`'s placeholder of a tracked .env file's variable, as Compose interpolates it."""
+    """`compose_env.placeholder` for a tracked .env file's variable, as Compose interpolates it."""
     return f"./daodan-dotenv-{file.encode().hex()}-{name.encode().hex()}"
 
 
 def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
     """OpenTelemetry Demo's currency: the helper runs Compose with the tracked .env's values the pre-map's container
-    keeps (`container.named`), and once without interpolating, which says what names a variable. It reads the
+    keeps (`container.DOTENV_VALUES`), and once without interpolating, which says what names a variable. It reads the
     Dockerfile CURRENCY_DOCKERFILE gives, a tracked path, and says the variable; an argument, and the words BuildKit
     expanded with it, keep `${NAME}`: no value reaches the fact. A value that names no file of the checkout is a gap
     naming the variable, as is a placeholder in Compose's own error (`compose._named`)."""
@@ -184,7 +184,7 @@ def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
 
 def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
-    out = dockerfile.read(context("dispatch/Dockerfile"), [command("dispatch/Dockerfile")],
+    out = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")],
                           [{"returncode": 0, "stdout": answer, "stderr": ""}])
     [build] = out["facts"]["docker_builds"]
     assert build == {"dockerfile": "dispatch/Dockerfile", "context": "dispatch", "args": {},
@@ -208,6 +208,20 @@ def test_a_build_argument_without_a_value_stays_unset_and_a_given_one_is_expande
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": "1.28.0"}]
     [arg] = [c for c in unset[1]["commands"] if c["kind"] == "ARG"]
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": None}] and arg["line"] == 26
+
+
+def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_it_copies():
+    """robot-shop's dispatch copies `*.go`: with them in its folder it is a start; without them `docker build` of
+    the folder would stop at the COPY, so it is a gap naming the line and the source, and the fact stays."""
+    answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
+    run = [{"returncode": 0, "stdout": answer, "stderr": ""}]
+    held = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")], run)
+    assert [start["declared_in"] for start in held["facts"]["starts"]] == ["dispatch/Dockerfile"]
+    lacking = dockerfile.read(context("dispatch/Dockerfile", "main.go"), [command("dispatch/Dockerfile")], run)
+    assert "starts" not in lacking["facts"] and lacking["facts"]["docker_builds"][0]["context"] == "dispatch"
+    [gap] = lacking["gaps"]
+    assert gap["kind"] == "image_build_unstated" and gap["path"] == "dispatch/Dockerfile"
+    assert "line 5 copies *.go, which dispatch does not hold" in gap["detail"]
 
 
 def test_a_dockerfile_buildkit_does_not_read_is_a_gap_naming_it():
@@ -258,10 +272,12 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
                         ("otel-demo-currency.Dockerfile", "src/currency/Dockerfile")):
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
+    (project / ".env").write_text("ENV_TEST_KEY=helper-only\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
-    script = (f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
+    script = (f"test -s {container_runner.STATE}/dotenv-values.json && "
+              f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
               f" && cd {container_runner.STATE}/dockerfile && export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOPROXY=off"
               " GOTOOLCHAIN=local && go vet . && go test .")
     cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),
@@ -343,11 +359,8 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
         "declared_in": "api/Dockerfile", "port": 8080, "needs_build": False,
         "image": {"dockerfile": "api/Dockerfile", "context": "api", "args": {}},
     }]
-    currency_out = dockerfile.read(context("src/currency/Dockerfile"), [command("src/currency/Dockerfile")],
-                                   [{"returncode": 0,
-                                     "stdout": (FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"),
-                                     "stderr": ""}])
-    assert currency_out["facts"]["starts"][0]["port"] == 7001
+    currency = json.loads((FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"))["stages"]
+    assert dockerfile._exposed_port(currency) == 7001
 
     # 2. Unstarted Compose file (no CI step in `stated`)
     ctx = context("docker-compose.yml", "Dockerfile")

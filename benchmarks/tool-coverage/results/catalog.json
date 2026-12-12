@@ -3,15 +3,15 @@
   "inputs": {
     "registry": "daodan/data/service-registry.json",
     "versions": {
-      "stack-analyser": "1.27.6-daodan.9",
+      "stack-analyser": "1.27.6-daodan.10",
       "simple-icons": "16.37.0",
       "rune-brands": "0.1.0",
       "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
     },
     "pinned_stack_analyser": {
-      "version": "1.27.6-daodan.9",
-      "release": "https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.9/stack-analyzer-daodan-1.27.6-daodan.9.tgz",
-      "sha256": "758642d6fd39ed9e1ad51e0143d19d62a707d5c543e215e615f8fe7e875a519d"
+      "version": "1.27.6-daodan.10",
+      "release": "https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.10/stack-analyzer-daodan-1.27.6-daodan.10.tgz",
+      "sha256": "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d"
     },
     "official_types": true,
     "premap_routes": "daodan/data/build-tools.json",
@@ -24,13 +24,13 @@
     }
   },
   "summary": {
-    "registry_ids": 2653,
-    "stack_rule_ids": 1304,
+    "registry_ids": 2677,
+    "stack_rule_ids": 1329,
     "categories": {
-      "framework": 1425,
+      "framework": 1410,
       "library": 217,
-      "service": 830,
-      "tool": 181
+      "service": 873,
+      "tool": 177
     },
     "stack_types": {
       "ai": 31,
@@ -69,37 +69,47 @@
       "test": 50,
       "tool": 140,
       "ui": 51,
-      "ui_framework": 56,
+      "ui_framework": 81,
       "validation": 11
     },
-    "premap_route_ids": 12,
+    "premap_route_ids": 14,
     "dedicated_reader_ids": 10,
-    "historical_command_context_ids": 253,
+    "historical_command_context_ids": 254,
     "native_command_sources": [
+      "angular-workspace",
       "ant",
+      "autotools-model",
+      "bazel",
       "buildkit",
       "clojure",
+      "cmake",
       "compose",
       "just",
+      "lerna",
       "make",
+      "meson",
       "mise",
       "npm",
       "nx",
+      "sbt",
       "task",
+      "tox",
+      "tsc",
+      "turbo",
       "zig"
     ],
     "sources_by_stage": {
-      "build_manifests": 42,
+      "build_manifests": 24,
       "entry_points": 7,
       "file_inventory": 1,
-      "native_runner_tools": 33,
-      "premap": 37,
-      "restore": 13,
+      "native_runner_tools": 38,
+      "premap": 44,
+      "restore": 14,
       "runtime_observer": 7,
       "semantic_index": 9,
-      "start_runner_family": 9,
-      "static_command_nodes": 8,
-      "toolchain_preparation": 13
+      "start_runner_family": 21,
+      "static_command_nodes": 10,
+      "toolchain_preparation": 22
     }
   },
   "stack_catalogue": [
@@ -844,8 +854,9 @@
       "name": "Alibaba Cloud Container Registry (ACR)",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -1184,6 +1195,36 @@
       "stack_rule": true,
       "historical_fixture_hits": 4,
       "stack_type": "ui_framework",
+      "historical_command_contexts": [
+        {
+          "fixture": "js-angular",
+          "path": "angular.json",
+          "native_sources": [
+            "angular-workspace"
+          ]
+        },
+        {
+          "fixture": "real-app-jhipster-sample",
+          "path": "angular.json",
+          "native_sources": [
+            "angular-workspace"
+          ]
+        },
+        {
+          "fixture": "real-stack-jasontaylor-cleanarchitecture",
+          "path": "src/Web/ClientApp/angular.json",
+          "native_sources": [
+            "angular-workspace"
+          ]
+        },
+        {
+          "fixture": "real-stack-paperless-ngx",
+          "path": "src-ui/angular.json",
+          "native_sources": [
+            "angular-workspace"
+          ]
+        }
+      ],
       "dedicated_reader": "daodan/core/entry_points/angular.py"
     },
     {
@@ -1546,8 +1587,9 @@
       "name": "Apache Zookeeper",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -1953,6 +1995,20 @@
       ],
       "stack_rule": false,
       "historical_fixture_hits": 0
+    },
+    {
+      "id": "appjar",
+      "name": "appJar",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "apple",
@@ -2791,8 +2847,9 @@
       "name": "Authelia",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -4026,8 +4083,9 @@
       "name": "Azure Pipelines",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -5387,8 +5445,9 @@
       "name": "Buildkite",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -5526,7 +5585,13 @@
       ],
       "stack_rule": true,
       "historical_fixture_hits": 2,
-      "stack_type": "runtime"
+      "stack_type": "runtime",
+      "premap_routes": [
+        "npm",
+        "npm-files",
+        "npm-start",
+        "npm-tests"
+      ]
     },
     {
       "id": "bytebase",
@@ -7215,8 +7280,9 @@
       "name": "Cloudsmith",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -8360,8 +8426,9 @@
       "name": "crates.io",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -9152,6 +9219,20 @@
       "stack_type": "tool"
     },
     {
+      "id": "dearpygui",
+      "name": "Dear PyGui",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "deepchecks",
       "name": "Deepchecks",
       "kind": "project",
@@ -9343,8 +9424,9 @@
       "name": "Depot",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -9416,8 +9498,9 @@
       "name": "Develocity",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -9476,8 +9559,9 @@
       "name": "Dex",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -9916,8 +10000,9 @@
       "name": "Docker Hub",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -11126,6 +11211,20 @@
       "stack_rule": true,
       "historical_fixture_hits": 0,
       "stack_type": "payment"
+    },
+    {
+      "id": "enaml",
+      "name": "Enaml",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "encore",
@@ -12833,8 +12932,9 @@
       "name": "FOSSA",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -12868,6 +12968,20 @@
       "stack_rule": true,
       "historical_fixture_hits": 0,
       "stack_type": "db"
+    },
+    {
+      "id": "freesimplegui",
+      "name": "FreeSimpleGUI",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "freshdesk",
@@ -13872,8 +13986,9 @@
       "name": "Gitpod",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -14180,6 +14295,20 @@
       "historical_fixture_hits": 0
     },
     {
+      "id": "gooey",
+      "name": "Gooey",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "google",
       "name": "Google",
       "kind": "service",
@@ -14273,8 +14402,9 @@
       "name": "Google Container Registry",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -14324,8 +14454,9 @@
       "name": "Google Stackdriver",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -14678,8 +14809,9 @@
       "name": "Grafana Loki",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -14800,8 +14932,9 @@
       "name": "Graphite",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -15140,6 +15273,48 @@
       ],
       "stack_rule": false,
       "historical_fixture_hits": 0
+    },
+    {
+      "id": "guidata",
+      "name": "guidata",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "guiqwt",
+      "name": "guiqwt",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "guizero",
+      "name": "guizero",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "gulp",
@@ -15510,8 +15685,9 @@
       "name": "Hazelcast IMDG",
       "kind": "project",
       "registry_type": "database",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -16313,8 +16489,9 @@
       "name": "Humio",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -17183,8 +17360,9 @@
       "name": "Istio",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -17519,8 +17697,9 @@
       "name": "JFrog Artifactory",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -17571,8 +17750,9 @@
       "name": "Jina Reader",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -18565,6 +18745,20 @@
       "stack_type": "ui_framework"
     },
     {
+      "id": "kivymd",
+      "name": "KivyMD",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "klarna",
       "name": "Klarna",
       "kind": "service",
@@ -18621,8 +18815,9 @@
       "name": "Knative",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -21496,6 +21691,20 @@
       "stack_type": "auth"
     },
     {
+      "id": "magicgui",
+      "name": "magicgui",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "mailchannels",
       "name": "MailChannels",
       "kind": "service",
@@ -22311,8 +22520,9 @@
       "name": "Mergify",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -22526,8 +22736,9 @@
       "name": "Microcks",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -22735,8 +22946,9 @@
       "name": "Milvus",
       "kind": "project",
       "registry_type": "database",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -22810,7 +23022,7 @@
       "name": "Mintlify",
       "kind": "project",
       "registry_type": "schermata",
-      "category": "tool",
+      "category": "service",
       "origins": [
         "additions",
         "simple-icons",
@@ -23983,8 +24195,9 @@
       "name": "Netflix Eureka",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -25902,7 +26115,7 @@
       "name": "NuGet",
       "kind": "project",
       "registry_type": "altro",
-      "category": "tool",
+      "category": "service",
       "origins": [
         "additions",
         "simple-icons",
@@ -26694,8 +26907,9 @@
       "name": "OpenBao",
       "kind": "project",
       "registry_type": "autenticazione",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -26835,8 +27049,9 @@
       "name": "OpenFGA",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -26859,8 +27074,9 @@
       "name": "openGauss",
       "kind": "project",
       "registry_type": "database",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -27148,8 +27364,9 @@
       "name": "OpenStack",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -27249,8 +27466,9 @@
       "name": "OpenTSDB",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -27791,8 +28009,9 @@
       "name": "Ozone",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -28773,7 +28992,8 @@
       "historical_fixture_hits": 0,
       "stack_type": "tool",
       "premap_routes": [
-        "requirements"
+        "requirements",
+        "uv-pip"
       ]
     },
     {
@@ -29338,7 +29558,10 @@
       ],
       "stack_rule": true,
       "historical_fixture_hits": 0,
-      "stack_type": "package_manager"
+      "stack_type": "package_manager",
+      "premap_routes": [
+        "poetry"
+      ]
     },
     {
       "id": "polardb",
@@ -30557,6 +30780,34 @@
       "historical_fixture_hits": 0
     },
     {
+      "id": "pyface",
+      "name": "Pyface",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "pygubu",
+      "name": "Pygubu",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "pyodide",
       "name": "Pyodide",
       "kind": "project",
@@ -30583,8 +30834,36 @@
       "stack_type": "ui_framework"
     },
     {
+      "id": "pyqtgraph",
+      "name": "PyQtGraph",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "pyside",
       "name": "PySide",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "pysimplegui",
+      "name": "PySimpleGUI",
       "kind": "project",
       "registry_type": "schermata",
       "category": "framework",
@@ -30705,7 +30984,9 @@
       "premap_routes": [
         "python-tests",
         "requirements",
-        "uv"
+        "tox",
+        "uv",
+        "uv-pip"
       ]
     },
     {
@@ -30812,6 +31093,20 @@
       "stack_type": "db"
     },
     {
+      "id": "qfluentwidgets",
+      "name": "PyQt-Fluent-Widgets",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "qingcloud-kubernetes-engine-qke",
       "name": "QingCloud Kubernetes Engine (QKE)",
       "kind": "service",
@@ -30916,6 +31211,20 @@
       "stack_type": "db"
     },
     {
+      "id": "qtpy",
+      "name": "QtPy",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "quai-network",
       "name": "Quai Network",
       "kind": "project",
@@ -30976,8 +31285,9 @@
       "name": "Quay",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -32574,7 +32884,7 @@
       "name": "Read The Docs",
       "kind": "project",
       "registry_type": "schermata",
-      "category": "tool",
+      "category": "service",
       "origins": [
         "additions",
         "simple-icons",
@@ -32601,8 +32911,9 @@
       "name": "Red Hat OpenShift",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -32873,6 +33184,20 @@
       "stack_rule": true,
       "historical_fixture_hits": 0,
       "stack_type": "ci"
+    },
+    {
+      "id": "remi",
+      "name": "Remi",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "remixicons",
@@ -35301,8 +35626,9 @@
       "name": "sigstore",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "rune-brands"
       ],
@@ -35893,8 +36219,9 @@
       "name": "Sonatype",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape",
         "simple-icons"
       ],
@@ -37439,6 +37766,20 @@
       ],
       "stack_rule": false,
       "historical_fixture_hits": 0
+    },
+    {
+      "id": "superqt",
+      "name": "superqt",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "superstruct",
@@ -39168,16 +39509,60 @@
       ]
     },
     {
+      "id": "tkcalendar",
+      "name": "tkcalendar",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "tkinter",
       "name": "Tkinter",
       "kind": "project",
       "registry_type": "schermata",
       "category": "framework",
       "origins": [
-        "additions"
+        "additions",
+        "stack-analyser"
       ],
-      "stack_rule": false,
-      "historical_fixture_hits": 0
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "tkinterdnd2",
+      "name": "TkinterDnD2",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "tksheet",
+      "name": "tksheet",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "tmdb",
@@ -39383,11 +39768,25 @@
       "historical_fixture_hits": 0
     },
     {
+      "id": "traitsui",
+      "name": "TraitsUI",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
       "id": "travisci",
       "name": "TravisCI",
       "kind": "service",
       "registry_type": "servizio o API",
-      "category": "tool",
+      "category": "service",
       "origins": [
         "additions",
         "cncf-landscape",
@@ -39711,6 +40110,34 @@
       ],
       "stack_rule": false,
       "historical_fixture_hits": 0
+    },
+    {
+      "id": "ttkbootstrap",
+      "name": "ttkbootstrap",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
+    },
+    {
+      "id": "ttkthemes",
+      "name": "ttkthemes",
+      "kind": "project",
+      "registry_type": "schermata",
+      "category": "framework",
+      "origins": [
+        "additions",
+        "stack-analyser"
+      ],
+      "stack_rule": true,
+      "historical_fixture_hits": 0,
+      "stack_type": "ui_framework"
     },
     {
       "id": "tui-rs",
@@ -41278,8 +41705,9 @@
       "name": "Vector",
       "kind": "project",
       "registry_type": "altro",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -43950,8 +44378,9 @@
       "name": "XTDB",
       "kind": "project",
       "registry_type": "database",
-      "category": "framework",
+      "category": "service",
       "origins": [
+        "additions",
         "cncf-landscape"
       ],
       "stack_rule": false,
@@ -44659,44 +45088,14 @@
     },
     {
       "stage": "build_manifests",
-      "id": "*.csproj",
-      "ecosystem": "dotnet",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "*.fsproj",
-      "ecosystem": "dotnet",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
       "id": "*.gemspec",
       "ecosystem": "rubygems",
       "file": "daodan/core/build_units.py"
     },
     {
       "stage": "build_manifests",
-      "id": "*.sln",
-      "ecosystem": "dotnet",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "*.slnx",
-      "ecosystem": "dotnet",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
       "id": "*.tf",
       "ecosystem": "terraform",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "*.vbproj",
-      "ecosystem": "dotnet",
       "file": "daodan/core/build_units.py"
     },
     {
@@ -44709,18 +45108,6 @@
       "stage": "build_manifests",
       "id": "*.vcxproj",
       "ecosystem": "msbuild",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "CMakeLists.txt",
-      "ecosystem": "cmake",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "Cargo.toml",
-      "ecosystem": "cargo",
       "file": "daodan/core/build_units.py"
     },
     {
@@ -44743,32 +45130,8 @@
     },
     {
       "stage": "build_manifests",
-      "id": "angular.json",
-      "ecosystem": "angular",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
       "id": "buf.yaml",
       "ecosystem": "buf",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "build.gradle",
-      "ecosystem": "gradle",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "build.gradle.kts",
-      "ecosystem": "gradle",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "build.sbt",
-      "ecosystem": "sbt",
       "file": "daodan/core/build_units.py"
     },
     {
@@ -44803,24 +45166,6 @@
     },
     {
       "stage": "build_manifests",
-      "id": "go.mod",
-      "ecosystem": "go",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "go.work",
-      "ecosystem": "go",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "lerna.json",
-      "ecosystem": "lerna",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
       "id": "melos.yaml",
       "ecosystem": "melos",
       "file": "daodan/core/build_units.py"
@@ -44833,12 +45178,6 @@
     },
     {
       "stage": "build_manifests",
-      "id": "package.json",
-      "ecosystem": "npm",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
       "id": "plugin.toml",
       "ecosystem": "daodan",
       "file": "daodan/core/build_units.py"
@@ -44847,12 +45186,6 @@
       "stage": "build_manifests",
       "id": "pnpm-workspace.yaml",
       "ecosystem": "pnpm",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "pom.xml",
-      "ecosystem": "maven",
       "file": "daodan/core/build_units.py"
     },
     {
@@ -44871,18 +45204,6 @@
       "stage": "build_manifests",
       "id": "pyproject.toml",
       "ecosystem": "python",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "settings.gradle",
-      "ecosystem": "gradle",
-      "file": "daodan/core/build_units.py"
-    },
-    {
-      "stage": "build_manifests",
-      "id": "settings.gradle.kts",
-      "ecosystem": "gradle",
       "file": "daodan/core/build_units.py"
     },
     {
@@ -44968,9 +45289,12 @@
           ".justfile",
           "BUILD",
           "BUILD.bazel",
+          "Cargo.lock",
+          "Containerfile",
           "Dockerfile",
           "Gemfile",
           "Justfile",
+          "Kustomization",
           "MODULE.bazel",
           "Package.swift",
           "WORKSPACE",
@@ -44979,6 +45303,7 @@
           "build.xml",
           "build.zig",
           "build.zig.zon",
+          "bun.lock",
           "deps.edn",
           "dune-project",
           "go.mod",
@@ -44986,7 +45311,11 @@
           "justfile",
           "meson.build",
           "meson.options",
-          "mix.exs"
+          "mix.exs",
+          "pdm.lock",
+          "poetry.lock",
+          "uv.lock",
+          "yarn.lock"
         ],
         "source_extensions": {
           ".astro": "astro",
@@ -45060,7 +45389,9 @@
           ".cmake",
           ".cmd",
           ".config",
+          ".containerfile",
           ".csproj",
+          ".dockerfile",
           ".fsproj",
           ".gemspec",
           ".gql",
@@ -45137,6 +45468,11 @@
     },
     {
       "stage": "native_runner_tools",
+      "id": "autotools-model",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
       "id": "bazel",
       "file": "daodan/core/container_runner.py"
     },
@@ -45172,11 +45508,6 @@
     },
     {
       "stage": "native_runner_tools",
-      "id": "flask",
-      "file": "daodan/core/container_runner.py"
-    },
-    {
-      "stage": "native_runner_tools",
       "id": "go",
       "file": "daodan/core/container_runner.py"
     },
@@ -45188,6 +45519,11 @@
     {
       "stage": "native_runner_tools",
       "id": "just",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
+      "id": "lerna",
       "file": "daodan/core/container_runner.py"
     },
     {
@@ -45237,6 +45573,11 @@
     },
     {
       "stage": "native_runner_tools",
+      "id": "poetry",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
       "id": "profiles",
       "file": "daodan/core/container_runner.py"
     },
@@ -45267,12 +45608,27 @@
     },
     {
       "stage": "native_runner_tools",
+      "id": "tox",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
       "id": "tsc",
       "file": "daodan/core/container_runner.py"
     },
     {
       "stage": "native_runner_tools",
+      "id": "turbo",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
       "id": "uv",
+      "file": "daodan/core/container_runner.py"
+    },
+    {
+      "stage": "native_runner_tools",
+      "id": "uv-pip",
       "file": "daodan/core/container_runner.py"
     },
     {
@@ -45285,9 +45641,21 @@
       "id": "angular-workspace",
       "file": "daodan/core/premap/angular_workspace.py",
       "rank": "model",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v3",
       "uses_container": true,
-      "stack_route_ids": []
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "filenames": [
+        ".angular.json",
+        "angular.json"
+      ],
+      "model_facets": [
+        "builds",
+        "starts",
+        "tests",
+        "units",
+        "workspace"
+      ]
     },
     {
       "stage": "premap",
@@ -45310,9 +45678,25 @@
       "id": "autotools",
       "file": "daodan/core/premap/autotools.py",
       "rank": "reader",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v2",
       "uses_container": false,
       "stack_route_ids": []
+    },
+    {
+      "stage": "premap",
+      "id": "autotools-model",
+      "file": "daodan/core/premap/autotools.py",
+      "rank": "model",
+      "version": "daodan/premap/v3",
+      "uses_container": true,
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "model_facets": [
+        "builds",
+        "starts",
+        "tests",
+        "units"
+      ]
     },
     {
       "stage": "premap",
@@ -45321,14 +45705,23 @@
       "rank": "model",
       "version": "9.3.1",
       "uses_container": true,
-      "stack_route_ids": []
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "model_facets": [
+        "builds",
+        "package_graphs",
+        "starts",
+        "tests",
+        "units",
+        "workspace"
+      ]
     },
     {
       "stage": "premap",
       "id": "buildkit",
       "file": "daodan/core/premap/dockerfile.py",
       "rank": "model",
-      "version": "v0.34.2",
+      "version": "v0.35.1",
       "uses_container": true,
       "stack_route_ids": [],
       "emits_command_nodes": true,
@@ -45373,7 +45766,8 @@
       "rank": "model",
       "version": "4.4.5",
       "uses_container": true,
-      "stack_route_ids": []
+      "stack_route_ids": [],
+      "emits_command_nodes": true
     },
     {
       "stage": "premap",
@@ -45391,6 +45785,7 @@
         "docker-compose.yml"
       ],
       "model_facets": [
+        "packages",
         "profiles",
         "services",
         "starts"
@@ -45410,7 +45805,7 @@
       "id": "gitmodules",
       "file": "daodan/core/premap/gitmodules.py",
       "rank": "reader",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v2",
       "uses_container": false,
       "stack_route_ids": []
     },
@@ -45456,9 +45851,26 @@
       "id": "jvm-files",
       "file": "daodan/core/premap/jvm_files.py",
       "rank": "reader",
-      "version": "daodan/premap/v5",
+      "version": "daodan/premap/v9",
       "uses_container": false,
       "stack_route_ids": []
+    },
+    {
+      "stage": "premap",
+      "id": "lerna",
+      "file": "daodan/core/premap/lerna.py",
+      "rank": "model",
+      "version": "daodan/premap/v2",
+      "uses_container": true,
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "filenames": [
+        "lerna.json"
+      ],
+      "model_facets": [
+        "units",
+        "workspace"
+      ]
     },
     {
       "stage": "premap",
@@ -45499,7 +45911,14 @@
       "rank": "model",
       "version": "1.12.1",
       "uses_container": true,
-      "stack_route_ids": []
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "model_facets": [
+        "builds",
+        "starts",
+        "tests",
+        "units"
+      ]
     },
     {
       "stage": "premap",
@@ -45511,8 +45930,13 @@
       "stack_route_ids": [],
       "emits_command_nodes": true,
       "filenames": [
+        ".config/mise.toml",
+        ".config/mise/config.toml",
+        ".config/mise/mise.toml",
         ".mise.toml",
-        "mise.toml"
+        ".mise/config.toml",
+        "mise.toml",
+        "mise/config.toml"
       ]
     },
     {
@@ -45520,7 +45944,7 @@
       "id": "modules.py",
       "file": "daodan/core/premap/module_graph.py",
       "rank": "reader",
-      "version": "daodan/module-graph/v1+compose.1.pyyaml.installed.unit-resolution.4.image.2.sdk.1",
+      "version": "daodan/module-graph/v1+compose.1.pyyaml.installed.unit-resolution.31.image.3.sdk.1",
       "uses_container": false,
       "stack_route_ids": []
     },
@@ -45532,6 +45956,7 @@
       "version": "bundled with Node",
       "uses_container": true,
       "stack_route_ids": [
+        "bunsh",
         "nodejs",
         "npm",
         "pnpm",
@@ -45551,9 +45976,10 @@
       "id": "npm-files",
       "file": "daodan/core/premap/npm_lock.py",
       "rank": "reader",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v2",
       "uses_container": false,
       "stack_route_ids": [
+        "bunsh",
         "nodejs",
         "npm",
         "pnpm",
@@ -45565,9 +45991,10 @@
       "id": "npm-start",
       "file": "daodan/core/premap/npm_start.py",
       "rank": "reader",
-      "version": "daodan/premap/v6",
+      "version": "daodan/premap/v7",
       "uses_container": false,
       "stack_route_ids": [
+        "bunsh",
         "nodejs",
         "npm",
         "pnpm",
@@ -45579,9 +46006,10 @@
       "id": "npm-tests",
       "file": "daodan/core/premap/npm_tests.py",
       "rank": "reader",
-      "version": "daodan/premap/v6",
+      "version": "daodan/premap/v8",
       "uses_container": false,
       "stack_route_ids": [
+        "bunsh",
         "nodejs",
         "npm",
         "pnpm",
@@ -45593,12 +46021,30 @@
       "id": "nx",
       "file": "daodan/core/premap/nx.py",
       "rank": "model",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v3",
       "uses_container": true,
       "stack_route_ids": [],
       "emits_command_nodes": true,
       "filenames": [
         "nx.json"
+      ],
+      "model_facets": [
+        "builds",
+        "starts",
+        "tests",
+        "units",
+        "workspace"
+      ]
+    },
+    {
+      "stage": "premap",
+      "id": "poetry",
+      "file": "daodan/core/premap/poetry.py",
+      "rank": "model",
+      "version": "2.5.0",
+      "uses_container": true,
+      "stack_route_ids": [
+        "poetry"
       ]
     },
     {
@@ -45624,7 +46070,7 @@
       "id": "project-files",
       "file": "daodan/core/premap/project_files.py",
       "rank": "reader",
-      "version": "daodan/premap/v2",
+      "version": "daodan/premap/v6",
       "uses_container": false,
       "stack_route_ids": []
     },
@@ -45633,7 +46079,7 @@
       "id": "python-build",
       "file": "daodan/core/premap/python_build.py",
       "rank": "reader",
-      "version": "daodan/premap/v4",
+      "version": "daodan/premap/v9",
       "uses_container": false,
       "stack_route_ids": []
     },
@@ -45642,7 +46088,7 @@
       "id": "python-tests",
       "file": "daodan/core/premap/python_tests.py",
       "rank": "reader",
-      "version": "daodan/premap/v1",
+      "version": "daodan/premap/v3",
       "uses_container": false,
       "stack_route_ids": [
         "python"
@@ -45662,7 +46108,7 @@
       "id": "requirements",
       "file": "daodan/core/premap/requirements.py",
       "rank": "reader",
-      "version": "daodan/premap/v2",
+      "version": "daodan/premap/v5",
       "uses_container": false,
       "stack_route_ids": [
         "pip",
@@ -45676,7 +46122,14 @@
       "rank": "model",
       "version": "1.13.1",
       "uses_container": true,
-      "stack_route_ids": []
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "model_facets": [
+        "builds",
+        "tests",
+        "units",
+        "workspace"
+      ]
     },
     {
       "stage": "premap",
@@ -45688,8 +46141,30 @@
       "stack_route_ids": [],
       "emits_command_nodes": true,
       "filenames": [
+        "Taskfile.dist.yaml",
+        "Taskfile.dist.yml",
         "Taskfile.yaml",
-        "Taskfile.yml"
+        "Taskfile.yml",
+        "taskfile.dist.yaml",
+        "taskfile.dist.yml",
+        "taskfile.yaml",
+        "taskfile.yml"
+      ]
+    },
+    {
+      "stage": "premap",
+      "id": "tox",
+      "file": "daodan/core/premap/tox.py",
+      "rank": "model",
+      "version": "4.67.21",
+      "uses_container": true,
+      "stack_route_ids": [
+        "python"
+      ],
+      "emits_command_nodes": true,
+      "filenames": [
+        "tox.ini",
+        "tox.toml"
       ]
     },
     {
@@ -45701,6 +46176,30 @@
       "uses_container": true,
       "stack_route_ids": [
         "typescript"
+      ],
+      "emits_command_nodes": true,
+      "model_facets": [
+        "builds",
+        "units"
+      ]
+    },
+    {
+      "stage": "premap",
+      "id": "turbo",
+      "file": "daodan/core/premap/turbo.py",
+      "rank": "model",
+      "version": "daodan/premap/v2",
+      "uses_container": true,
+      "stack_route_ids": [],
+      "emits_command_nodes": true,
+      "filenames": [
+        "turbo.json",
+        "turbo.jsonc"
+      ],
+      "model_facets": [
+        "builds",
+        "starts",
+        "tests"
       ]
     },
     {
@@ -45717,6 +46216,27 @@
     },
     {
       "stage": "premap",
+      "id": "uv-pip",
+      "file": "daodan/core/premap/uv_pip.py",
+      "rank": "model",
+      "version": "0.11.28",
+      "uses_container": true,
+      "stack_route_ids": [
+        "pip",
+        "python"
+      ]
+    },
+    {
+      "stage": "premap",
+      "id": "vcpkg",
+      "file": "daodan/core/premap/vcpkg.py",
+      "rank": "reader",
+      "version": "daodan/premap/v1",
+      "uses_container": false,
+      "stack_route_ids": []
+    },
+    {
+      "stage": "premap",
       "id": "zig",
       "file": "daodan/core/premap/zig.py",
       "rank": "model",
@@ -45728,25 +46248,29 @@
         "build.zig"
       ],
       "model_facets": [
+        "builds",
+        "starts",
+        "tests",
         "units"
       ]
     },
     {
       "stage": "restore",
       "id": "bun",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "node",
       "filenames": [
         "package.json"
       ],
       "lockfiles": [
-        "bun.lock"
+        "bun.lock",
+        "bun.lockb"
       ]
     },
     {
       "stage": "restore",
       "id": "cargo",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "cargo",
       "filenames": [
         "Cargo.toml"
@@ -45757,8 +46281,18 @@
     },
     {
       "stage": "restore",
+      "id": "clojure",
+      "file": "daodan/core/preparation/__init__.py",
+      "family": "clojure",
+      "filenames": [
+        "deps.edn"
+      ],
+      "lockfiles": []
+    },
+    {
+      "stage": "restore",
       "id": "dotnet",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "dotnet",
       "filenames": [],
       "lockfiles": []
@@ -45766,7 +46300,7 @@
     {
       "stage": "restore",
       "id": "go",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "go",
       "filenames": [
         "go.mod"
@@ -45776,7 +46310,7 @@
     {
       "stage": "restore",
       "id": "gradle",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "gradle",
       "filenames": [
         "build.gradle",
@@ -45789,7 +46323,7 @@
     {
       "stage": "restore",
       "id": "lerna",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "lerna",
       "filenames": [
         "lerna.json"
@@ -45799,7 +46333,7 @@
     {
       "stage": "restore",
       "id": "maven",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "maven",
       "filenames": [
         "pom.xml"
@@ -45809,7 +46343,7 @@
     {
       "stage": "restore",
       "id": "npm",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "node",
       "filenames": [
         "package.json"
@@ -45822,7 +46356,7 @@
     {
       "stage": "restore",
       "id": "pip",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "python",
       "filenames": [
         "pyproject.toml",
@@ -45833,7 +46367,7 @@
     {
       "stage": "restore",
       "id": "pnpm",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "node",
       "filenames": [
         "package.json"
@@ -45845,7 +46379,7 @@
     {
       "stage": "restore",
       "id": "poetry",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "python",
       "filenames": [
         "pyproject.toml",
@@ -45858,7 +46392,7 @@
     {
       "stage": "restore",
       "id": "uv",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "python",
       "filenames": [
         "pyproject.toml",
@@ -45871,7 +46405,7 @@
     {
       "stage": "restore",
       "id": "yarn",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "family": "node",
       "filenames": [
         "package.json"
@@ -45883,7 +46417,7 @@
     {
       "stage": "runtime_observer",
       "id": "dynamic-callgrind-clang",
-      "version": "3.22.0+1",
+      "version": "3.22.0+2",
       "languages": [
         "c",
         "cpp"
@@ -45920,7 +46454,7 @@
     {
       "stage": "runtime_observer",
       "id": "dynamic-record-javascript",
-      "version": "2",
+      "version": "3",
       "languages": [
         "javascript",
         "typescript"
@@ -45999,7 +46533,7 @@
         "python"
       ],
       "file": "daodan/core/indexers/python.py",
-      "requires_container": false
+      "requires_container": true
     },
     {
       "stage": "semantic_index",
@@ -46029,7 +46563,7 @@
         "stylesheet"
       ],
       "file": "daodan/core/indexers/css.py",
-      "requires_container": false
+      "requires_container": true
     },
     {
       "stage": "start_runner_family",
@@ -46038,7 +46572,27 @@
     },
     {
       "stage": "start_runner_family",
+      "id": "autotools",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "bazel",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
       "id": "cargo",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "clojure",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "cmake",
       "file": "daodan/core/dynamic/runner.py"
     },
     {
@@ -46063,7 +46617,27 @@
     },
     {
       "stage": "start_runner_family",
+      "id": "just",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "make",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
       "id": "maven",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "meson",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "mise",
       "file": "daodan/core/dynamic/runner.py"
     },
     {
@@ -46075,6 +46649,34 @@
       "stage": "start_runner_family",
       "id": "python",
       "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "sbt",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "task",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "tox",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "start_runner_family",
+      "id": "zig",
+      "file": "daodan/core/dynamic/runner.py"
+    },
+    {
+      "stage": "static_command_nodes",
+      "id": "_ant",
+      "file": "daodan/core/premap/command_nodes.py",
+      "filenames": [
+        "build.xml"
+      ]
     },
     {
       "stage": "static_command_nodes",
@@ -46112,10 +46714,8 @@
       "stage": "static_command_nodes",
       "id": "_mise",
       "file": "daodan/core/premap/command_nodes.py",
-      "filenames": [
-        ".mise.toml",
-        "mise.toml"
-      ]
+      "filenames": [],
+      "matcher": "<lambda>"
     },
     {
       "stage": "static_command_nodes",
@@ -46138,8 +46738,14 @@
       "id": "_taskfile",
       "file": "daodan/core/premap/command_nodes.py",
       "filenames": [
+        "Taskfile.dist.yaml",
+        "Taskfile.dist.yml",
         "Taskfile.yaml",
-        "Taskfile.yml"
+        "Taskfile.yml",
+        "taskfile.dist.yaml",
+        "taskfile.dist.yml",
+        "taskfile.yaml",
+        "taskfile.yml"
       ]
     },
     {
@@ -46151,81 +46757,144 @@
       ]
     },
     {
+      "stage": "static_command_nodes",
+      "id": "_turbo",
+      "file": "daodan/core/premap/command_nodes.py",
+      "filenames": [
+        "turbo.json",
+        "turbo.jsonc"
+      ]
+    },
+    {
       "stage": "toolchain_preparation",
       "id": "ant",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "1.10.18"
     },
     {
       "stage": "toolchain_preparation",
       "id": "arm-none-eabi",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "15.2.rel1"
     },
     {
       "stage": "toolchain_preparation",
+      "id": "bazel",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "9.3.1"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "clojure",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "1.12.8.1686"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "cmake",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "3.28.3"
+    },
+    {
+      "stage": "toolchain_preparation",
       "id": "cmdline-tools",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "15859902"
     },
     {
       "stage": "toolchain_preparation",
       "id": "conan",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "2.34.0"
     },
     {
       "stage": "toolchain_preparation",
       "id": "dotnet",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "10.0.404"
     },
     {
       "stage": "toolchain_preparation",
       "id": "git",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "debian"
     },
     {
       "stage": "toolchain_preparation",
       "id": "go",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "1.27.3"
     },
     {
       "stage": "toolchain_preparation",
+      "id": "just",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "1.59.0"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "meson",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "1.12.1"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "mise",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "2026.11.8"
+    },
+    {
+      "stage": "toolchain_preparation",
       "id": "node",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "24.22.3"
     },
     {
       "stage": "toolchain_preparation",
       "id": "poetry",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "2.5.0"
     },
     {
       "stage": "toolchain_preparation",
       "id": "rust",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "1.99.1"
     },
     {
       "stage": "toolchain_preparation",
+      "id": "sbt",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "1.13.1"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "task",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "3.55.0"
+    },
+    {
+      "stage": "toolchain_preparation",
+      "id": "tox",
+      "file": "daodan/core/preparation/__init__.py",
+      "version": "4.67.21"
+    },
+    {
+      "stage": "toolchain_preparation",
       "id": "uv",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "0.11.28"
     },
     {
       "stage": "toolchain_preparation",
       "id": "vcpkg",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "2026-10-29"
     },
     {
       "stage": "toolchain_preparation",
       "id": "zig",
-      "file": "daodan/core/preparation.py",
+      "file": "daodan/core/preparation/__init__.py",
       "version": "0.16.0"
     }
   ]

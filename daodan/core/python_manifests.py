@@ -81,6 +81,33 @@ def poetry_tables(data: dict):
         yield f"tool.poetry.group.{name}.dependencies", table(table(group).get("dependencies"))
 
 
+def sources(data: dict):
+    """Source tables, including each alternative of a conditional uv or Poetry dependency."""
+    uv = table(table(data.get("tool")).get("uv"))
+    for where, group in [("tool.uv.sources", table(uv.get("sources"))), *poetry_tables(data)]:
+        for name, value in group.items():
+            for entry in value if isinstance(value, list) else [value]:
+                if isinstance(entry, dict):
+                    yield where, name, entry
+
+
+def setup_groups(values: dict):
+    """Distribution requirements declared in setup(). Keep a computed argument visible to the reader."""
+    def group(value):
+        if isinstance(value, str):
+            return [value]
+        return list(value) if isinstance(value, tuple) else value
+
+    if "install_requires" in values:
+        yield "setup.install_requires", group(values["install_requires"])
+    extras = values.get("extras_require", {})
+    if isinstance(extras, dict):
+        for name, items in extras.items():
+            yield f"setup.extras_require.{name}", group(items)
+    else:
+        yield "setup.extras_require", None
+
+
 def setup_cfg(text: str):
     """Read setup.cfg once per consumer. A URL fragment is part of the requirement."""
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=("#",))

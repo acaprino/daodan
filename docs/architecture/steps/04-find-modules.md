@@ -140,7 +140,13 @@ The module graph retains each manifest’s dependency names until the package fa
 Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
 A package's `ecosystem` is the namespace its manifest's tool names it in, not the host it is fetched from.
 A dependency taken from a repository or a URL (an npm Git URL or hosted shorthand, a PEP 508 `name @ URL`, a uv git or URL source, a Cargo, Mix or Bundler git source) is a package of that ecosystem, with the version its manifest writes, if any.
-Only the uv, Bundler, Mix and Zig readers mark such a dependency as a repository, so that no unit of the project takes it by its name. The other static readers do not mark it: a unit with its name takes a PEP 508 `name @ URL` of a `pyproject.toml`, `setup.cfg` or `setup.py`, a Poetry `git` table, a pub `git` or `hosted` dependency and a SwiftPM `.package(url:)`. Cargo's model links only path dependencies.
+The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
+Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
+Bundler and Mix git sources and Zig URLs.
+The Python reader takes literal `install_requires` and `extras_require` from the syntax tree of `setup.py`.
+Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
+and an external package. Frozen uv projects take their local edges from uv.
+Cargo's model links only path dependencies.
 Zig has no package ecosystem, so its URL dependencies are no package.
 Where a package comes from is the unit's `registries`, when a source states it.
 Source locations come from the format parser or an unambiguous syntax node.

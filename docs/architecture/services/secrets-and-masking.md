@@ -58,18 +58,24 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
 1. **Copy.** `container.copy_perimeter` (`carried`) tars every file the perimeter walks and every file Git tracks,
    whatever its name. What Git ignores stays out. The result names the environment files (`dotenv`) and the other
    tracked files (`published`).
-2. **Reader.** `dotenv_values` runs the script `RESOLVE` in a container of Daodan's own (`PROXY_IMAGE`,
-   `--network none`, user `65532`, 64 MiB, 16 processes). It returns each file's variables as Compose reads them, the
-   placeholder text of each file, and the values that also stand in another tracked file. `dotenv_answer`,
-   `_named_answer` and `published` raise `RuntimeError` on a non-zero exit or malformed JSON.
-3. **Placeholders.** `_named_copy` writes `copy-named.tar`, where each non-example environment file carries
-   `./daodan-dotenv-<file hex>-<name hex>` in place of each value. Empty values, boolean words and numbers of up to
-   five digits (`UNMASKED`) stay as written. BuildKit image builds (`_build_image_once`) do the same.
-4. **Blind commands.** `run_commands` prepends the shell of `named()`, which rewrites every environment file found by
-   `secrets.find_env_shell` inside the container and exits on failure. With no service and no `dotenv_env` the reader
-   is not run, and what the commands print is kept as printed (only `secret_env` values are masked). Only
-   `run_commands(values=True)`, set for the helper `daodan-dockerfile`, keeps the real values, in
-   `/daodan/state/dotenv-values.json` inside its container.
+2. **Reader.** `dotenv_values` runs `RESOLVE` in Daodan's `PROXY_IMAGE` with networking disabled, user
+   `65532`, 256 MiB and a limit of 64 processes. `compose_env.read` passes one temporary service per file to
+   the pinned Docker Compose binary. Its `config --format json` command resolves each `env_file` with
+   `compose-go/dotenv`. Daodan supplies the model, an empty project environment file and a clean process
+   environment. Compose can resolve its own project name (`daodan`), the isolated `DOCKER_CONFIG` directory
+   (`docker`) and, on Windows, `SystemRoot` before variables in the file. No project Compose file is loaded.
+   On the host, only published examples go to this reader.
+   A rejected example gets a gap in the plan. A rejected file in the container stops the run before project
+   commands start. Compose diagnostics may contain private values, so the gap gives a remedy without quoting them.
+3. **Placeholders.** `dotenv_copy` replaces non-example environment files in the private run archive before
+   preparation, including Node restores and BuildKit image builds. Each resolved key gets
+   `./daodan-dotenv-<file hex>-<name hex>`. Empty values, boolean words and numbers of up to five digits
+   (`UNMASKED`) keep their resolved values. Comments and continuation lines are discarded.
+4. **Blind commands.** Pre-map commands receive placeholders even for examples. Without services or
+   `dotenv_env`, the isolated reader returns only the replacement texts. Other runs also receive the resolved
+   variables and the values found in other tracked files for masking and service configuration. Only
+   `run_commands(values=True)` gives the Dockerfile helper a private file of values at
+   `/daodan/state/dotenv-values.json` outside the checkout. The run discards its temporary archive on exit.
 5. **Masks.** `secret()` selects what to hide: values of non-example files that no other tracked file holds, plus the
    values a person typed (`secret_env`). `masker` replaces each, as an exact string, with `[<file>:<name>]`: values of
    four characters or more anywhere, shorter ones only as whole words, `UNMASKED` values never. `mask_file` masks a
@@ -137,7 +143,7 @@ Isolation limits of the container are in [Container and egress](container-and-eg
 | Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
 | The review guard does not match Bash and an uncaught error ends the hook without blocking; `review_html` skips directive neutralisation and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.source_lines`, `article` | catch every exception and exit `2`; call `_neutralize_directives` first |
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
-| `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.named`, `DOTENV_VALUES` | run the helper with `--network none` |
+| `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.dotenv_copy`, `DOTENV_VALUES` | run the helper with `--network none` |
 | Variable names of environment files are shown; values are not | low | `dynamic.variables_of` | none: intended |
 
 ## Handoffs

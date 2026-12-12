@@ -888,7 +888,7 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
 
 def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
     """`T3.B.35`: `plan._found` attaches per-slot `variables` showing CI, `.env.example`, hidden tracked `.env`
-    (`container.named`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
+    (`compose_env.placeholder`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
     CI variables and pre-steps from another folder appear with `other_folder: True` and are never preselected."""
     import json
     import subprocess

@@ -23,6 +23,14 @@
       "key_env": "DAODAN_API_KEY",
       "context_window": 131072,
       "max_output": 16384
+    },
+    "openrouter-sonnet": {
+      "protocol": "openai-chat",
+      "base_url": "https://openrouter.ai/api/v1/",
+      "model": "anthropic/claude-sonnet-5.5",
+      "key_env": "OPENROUTER_API_KEY",
+      "context_window": 200000,
+      "max_output": 16384
     }
   }
 }
