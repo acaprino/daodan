@@ -25,11 +25,12 @@ STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
-DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
+DESCRIPTIVE = ("languages", "technologies", "libraries", "surface", "ui_kind", "technology", "root")
+SOURCES = ("generators", "field_provenance")
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
-FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
+FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)
 STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "origin", "generators", "conflict", "profile_site", "condition",
+RELATION_ATTRS = ("counts", "link_type", "key", "origin", *SOURCES, "conflict", "profile_site", "condition",
                   "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
@@ -76,19 +77,21 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             identity["path"] = entity["path"]
             if entity["path"] in hashes:
                 identity["sha256"] = hashes[entity["path"]]
+        provenance = entity.get("provenance") or "analysis"
         status = entity.get("status")
+        if provenance == "proposed" and status is None:
+            status = "inferred"
         if status not in STATUS:
             raise ValueError(f"{ref}: stato sconosciuto {status!r}")
         catalog = entity.get("mark") or (ref.split(":", 1)[1] if entity["type"] in ("external", "technology") else None)
-        # a value the project declares (`codebase-modules.json`) arrives as the analysis's others do, said `declared`
-        provenance = "declared" if entity.get("provenance") == "declared" else "analysis"
         rows.append({"key": ref, "kind": "node", "provenance": provenance, "evidence": _evidence(entity.get("evidence", ())),
                      "fields": {"parent_id": parents.get(ref), "name": entity["name"], "species": entity["species"],
                                 "position": POSITION[entity.get("location")], "status": STATUS[status],
                                 "abstraction": "concreto" if entity.get("concrete", True) else "astratto",
                                 "catalog_id": catalog,
                                 "attributes": {"identity": identity,
-                                               **{key: entity[key] for key in DESCRIPTIVE if entity.get(key) not in (None, "", [])},
+                                               **{key: entity[key] for key in ("description", *DESCRIPTIVE, *SOURCES)
+                                                  if entity.get(key) not in (None, "", [])},
                                                **{key: entity[key] for key in MODULE_CLASSIFICATION
                                                   if key in entity and entity[key] is not None}}}})
     for relation in envelope["relations"]:
@@ -96,7 +99,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             continue  # the parent says it
         attributes = {"identity": _identity(relation["ref"]),
                       **{key: relation[key] for key in RELATION_ATTRS if key in relation}}
-        rows.append({"key": relation["ref"], "kind": "edge", "provenance": "analysis",
+        rows.append({"key": relation["ref"], "kind": "edge", "provenance": relation.get("provenance") or "analysis",
                      "evidence": _evidence(relation.get("evidence", ())),
                      "fields": {"source_id": relation["source"], "target_id": relation["target"], "kind": relation["kind"],
                                 "grade": relation.get("status") or "confirmed", "profile": relation.get("profile"),
@@ -109,7 +112,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     step_edges: set[str] = set()
     for flow in envelope["flows"]:
         ref = flow["ref"]
-        rows.append({"key": ref, "kind": "flow", "provenance": "analysis",
+        rows.append({"key": ref, "kind": "flow", "provenance": flow.get("provenance") or "analysis",
                      "fields": {"name": flow.get("label") or entities[flow["entry"]]["name"], "feature_id": None,
                                 "attributes": {"identity": _identity(ref),
                                                **{key: flow[key] for key in FLOW_FIELDS if key in flow}}}})
@@ -397,6 +400,8 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
         return "group", None
     if species == "store":
         return "store", attrs.get("node_type") or "store"
+    if species == "dispositivo" and ref.startswith("dispositivo:"):
+        return species, species  # UI devices live outside the project but belong in the UI view
     if location == "external":
         return "external", species
     if species == "modulo":
@@ -405,6 +410,18 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
     if species == "funzionalità" and ref.startswith("feature:"):
         return "feature", species
     return species, species
+
+
+def _sources(attrs: dict) -> dict:
+    """Read the optional sources of nodes, relations and flows from a project file."""
+    from daodan.core import project_file
+    result = {}
+    generators = attrs.get("generators")
+    if isinstance(generators, list) and generators and all(isinstance(item, str) for item in generators):
+        result["generators"] = generators
+    if sources := project_file.field_sources(attrs):
+        result["field_provenance"] = sources
+    return result
 
 
 def to_envelope(db) -> dict:
@@ -421,7 +438,7 @@ def to_envelope(db) -> dict:
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
-    base_names = project_file.analysis_names(db, head_rev)
+    edits = project_file.edit_details(db, head_rev)
 
     ref_of: dict[str, str] = {}
     used_refs: dict[str, set[str]] = {"node": set(), "flow": set()}
@@ -458,7 +475,7 @@ def to_envelope(db) -> dict:
             "location": location,
             "status": STATUS_BACK.get(f["status"], f["status"]),
             "concrete": f["abstraction"] == "concreto",
-            "provenance": row["provenance"],
+            "provenance": project_file.origin(row),
             "evidence": _evidence_back(row.get("evidence", ())),
             "gaps": [],
         }
@@ -475,10 +492,11 @@ def to_envelope(db) -> dict:
             entity["path"] = identity.get("path") or ref.removeprefix("file:")
         elif kind == "directory":
             entity["path"] = ref.removeprefix("directory:")
-        for extra in ("languages", "technologies", "libraries"):
+        for extra in DESCRIPTIVE:
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
-        if species == "modulo":
+        entity.update(_sources(attrs))
+        if species == "modulo" or any(key in attrs for key in MODULE_CLASSIFICATION):
             cat = attrs.get("module_category") if attrs.get("module_category") is not None else attrs.get("category")
             mkind = attrs.get("module_kind") if attrs.get("module_kind") is not None else attrs.get("kind")
             surfs = attrs.get("surfaces")
@@ -500,9 +518,7 @@ def to_envelope(db) -> dict:
             if isinstance(run, bool):
                 entity["runnable"] = run
         if row["provenance"] == "manual":
-            entity["manual"] = True
-        if oid in base_names and base_names[oid] != f["name"]:
-            entity["analysis_name"] = base_names[oid]
+            project_file.mark_edits(entity, edits.get(oid, {}), "name")
         if oid in opened_conflicts:
             entity["conflict"] = True
         entities.append(entity)
@@ -566,6 +582,7 @@ def to_envelope(db) -> dict:
         rel: dict = {
             "ref": edge_key,
             "kind": f["kind"],
+            "provenance": project_file.origin(row),
             "source": src,
             "target": dst,
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
@@ -574,8 +591,9 @@ def to_envelope(db) -> dict:
         if f.get("profile") is not None:
             rel["profile"] = f["profile"]
         for extra in RELATION_ATTRS:
-            if extra in attrs:
+            if extra in attrs and extra not in SOURCES:
                 rel[extra] = attrs[extra]
+        rel.update(_sources(attrs))
         relations.append(rel)
 
     variants_by_flow: dict[str, list[dict]] = {}
@@ -683,6 +701,7 @@ def to_envelope(db) -> dict:
         divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
         flow_dict: dict = {
             "ref": ref,
+            "provenance": project_file.origin(row),
             "entry": entry_ref,
             "entry_kind": attrs.get("entry_kind") or "azione",
             "complete": bool(attrs.get("complete", True)),
@@ -697,10 +716,9 @@ def to_envelope(db) -> dict:
         for extra in ("site", "column", "event", "shape"):
             if extra in attrs:
                 flow_dict[extra] = attrs[extra]
+        flow_dict.update(_sources(attrs))
         if row["provenance"] == "manual":
-            flow_dict["manual"] = True
-        if oid in base_names and base_names[oid] != f["name"]:
-            flow_dict["analysis_name"] = base_names[oid]
+            project_file.mark_edits(flow_dict, edits.get(oid, {}), "label")
         if oid in opened_conflicts:
             flow_dict["conflict"] = True
         flows.append(flow_dict)

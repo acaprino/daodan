@@ -644,7 +644,8 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
             opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
                            "parent": holder[ref],  # a module its stack, an application its UI metadata
                            **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind",
-                                                         "technology", "root", "analysis_name",
+                                                         "technology", "root", "analysis_name", "provenance",
+                                                         "generators", "field_provenance",
                                                          "module_category", "module_kind", "surfaces", "runnable")
                               if key in node}})
         for child, item in children.items():
@@ -791,7 +792,8 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],
             **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
-                                          "module_category", "module_kind", "surfaces", "runnable")
+                                          "module_category", "module_kind", "surfaces", "runnable",
+                                          "generators", "field_provenance")
                if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}

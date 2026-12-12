@@ -153,6 +153,33 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual(envelope["flows"], [])
         self.assertTrue(envelope["meta"]["snapshot_digest"])
 
+    def test_a_declared_module_keeps_the_author_of_each_model_judgement(self):
+        from contextlib import closing
+        from daodan.core import app_view, project_file, project_rows
+        from daodan.core.delegated_tasks import runnable
+
+        run = self.project / ".daodan/map/runs/r1"
+        answer = {"id": "runner", "category": "module", "kind": "library", "surfaces": [], "runnable": False}
+        with mock.patch.object(runnable, "recorded", return_value={"state": "ran", "output": {"modules": [answer]}}):
+            envelope = visual.build_envelope(run, symbols=False)
+        path = self.project / "classified.daodan"
+        rows = project_rows.assign(project_rows.from_envelope(envelope), {})
+        project_file.create(path, name="demo", source={"git_commit": "a" * 40},
+                            analysis={"daodan_version": "test", "config": {}}, rows=rows)
+        with closing(project_file.open_project(path)) as db:
+            reopened = project_rows.to_envelope(db)
+        expected = {key: {"origin": "model", "producer": "runnable"}
+                    for key in ("module_category", "module_kind", "surfaces", "runnable")}
+        for result in (envelope, reopened):
+            items = {e["ref"]: e for e in result["entities"]}
+            item = items["component:runner"]
+            self.assertEqual((item["provenance"], item["status"]), ("declared", "confirmed"))
+            self.assertEqual(item["field_provenance"], expected)
+            self.assertEqual((item["surfaces"], item["runnable"]), ([], False))
+            self.assertNotIn("field_provenance", items["component:helpers"])
+            node = next(n for n in app_view.view(result)["nodes"] if n["id"] == "component:runner")
+            self.assertEqual(node["field_provenance"], expected)
+
     def test_every_entity_has_a_species_and_says_if_it_is_concrete(self):
         refs = {entity["ref"]: entity for entity in self.envelope["entities"]}
         for entity in refs.values():
@@ -807,6 +834,7 @@ def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_pa
     entities = {item["ref"]: item for item in envelope["entities"]}
     screens = {item["name"]: item for item in entities.values() if item["type"] == "schermata"}
     assert set(screens) == {"/", "/orders", "/settings"}
+    assert all(item["provenance"] == "ui" and item["generators"] == ["run"] for item in screens.values())
     assert {item["status"] for item in screens.values()} == {"confirmed"}
     assert [item["type"] for item in entities.values() if item["type"] in ("applicazione", "dispositivo")] == ["applicazione"]
     presses = [item for item in envelope["relations"] if item["kind"] == "attiva"]

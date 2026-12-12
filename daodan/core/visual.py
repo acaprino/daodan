@@ -242,6 +242,11 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 classification["surfaces"] = list(verdict["surfaces"])
             if isinstance(verdict.get("runnable"), bool):
                 classification["runnable"] = verdict["runnable"]
+            if classification:
+                # The module can be declared or built even when the model supplied its classification.
+                classification["field_provenance"] = {
+                    key: {"origin": "model", "producer": runnable_task.NAME} for key in classification
+                }
         entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
                provenance=module.get("provenance"), status=module.get("status"),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
@@ -633,7 +638,11 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             steps = [step_row(edge) for edge in flow["edges"]]
             flow_nodes = sorted({ref(node) for node in flow["nodes"]})
         divs = profile_flows.divergences(steps) if variants else []
+        # A rule classifies the entry. Each step retains its own independent evidence and generators.
+        source = entry.get("source")
+        origin = {"modello": "model", "registro": "registry", "regola": "rule"}.get(source, source)
         out.append({"ref": f"flow:{flow_paths.entry_id(entry)}", "entry": ref(entry["symbol"]), "entry_kind": entry["kind"],
+                    **({"field_provenance": {"entry_kind": {"origin": origin, "producer": "entries"}}} if origin else {}),
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
                     **({"variants": variants} if variants else {}),
@@ -715,8 +724,12 @@ def _collect_screens(
     screens: dict[str, dict] = {}
 
     def bucket(key: str, name: str, status: str) -> dict:
-        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set(),
-                                        "moves": []})
+        screen = screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(),
+                                          "handlers": set(), "moves": [], "generators": []})
+        for generator in edge_view.generators({"status": status}):
+            if generator not in screen["generators"]:
+                screen["generators"].append(generator)
+        return screen
 
     def add_evidence(scr: dict, item: dict) -> None:
         if item.get("path") and item not in scr["evidence"]:
@@ -840,11 +853,11 @@ def _ui_nodes(
                                               f"{tech} ({surface})" if tech else
                                               entities[mod_ref]["name"] if mod_ref else "applicazione"))
         entity(app_ref, "applicazione", app_name, location="internal", node_type="applicazione",
-               provenance="ui", status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
+               provenance="ui", generators=who, status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
         if surface:
             dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
             entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
-                   provenance="ui", status="inferred")
+                   provenance="ui", generators=who, status="inferred")
             memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
             relation("contains", dev_ref, app_ref, "inferred", generators=who)
             relation("on", app_ref, dev_ref, "inferred", generators=who)
@@ -866,11 +879,11 @@ def _ui_nodes(
                 scr_n += 1
             # a page the browser opened is there: `observed` is the grade of its relations, no state of a node
             entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
-                   provenance="ui", status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
+                   provenance="ui", generators=scr["generators"],
+                   status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
                    evidence=scr["evidence"][:20], flows=sorted(scr["flows"]) if scr["flows"] else None)
             memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})
-            relation("contains", app_ref, scr_ref, scr["status"],
-                     **({"generators": scr["generators"]} if "generators" in scr else {}))
+            relation("contains", app_ref, scr_ref, scr["status"], generators=scr["generators"])
             for handler_ref in sorted(scr["handlers"]):
                 if handler_ref in entities:
                     relation("triggers", scr_ref, handler_ref, scr["status"])

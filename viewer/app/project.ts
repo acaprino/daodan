@@ -2,6 +2,7 @@
 // and the network answers someone else gave that wait for the person, in the words the screens show. It draws nothing and asks
 // nothing: the model asks the server (`/api/app/project/*`).
 import { REPLIES } from './egress.ts';
+import { PROVENANCE_LABEL } from '../src/words.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
@@ -29,7 +30,7 @@ export const FIELDS: Record<Field, { path: string; label: string }> = {
   name: { path: '/name', label: 'Nome' }, description: { path: '/attributes/description', label: 'Descrizione' },
 };
 const KIND: Record<string, string> = { analysis: 'Analisi', manual: 'Modifica a mano', resolution: 'Risoluzione', import: 'Importazione' };
-const ORIGIN: Record<string, string> = { analysis: 'dall’analisi', declared: 'dichiarato dal progetto', resolution: 'da una conferma' };
+const ORIGIN: Record<string, string> = { ...PROVENANCE_LABEL, analysis: 'dall’analisi', resolution: 'da una conferma' };
 // The three ways out of a conflict, in the order they are offered: the person's choice first.
 export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },

@@ -14,7 +14,7 @@ import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
 import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
 import { shownDetails, viewEdgeId } from './state.ts';
-import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
+import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, relationCounts, sourceFacts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
 const LINKS = 20;
 
@@ -132,8 +132,8 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
       lines ? { name: 'Righe', value: lines, code: true } : null,
       node && node.kind === 'file' && node.files[0] ? { name: 'Percorso', value: node.files[0], code: true } : null,
       node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 ? { name: 'File assegnati', value: number(node.files.length) } : null,
-      node?.provenance ? { name: 'Provenienza', value: PROVENANCE_LABEL[node.provenance] ?? node.provenance } : null,
       node?.status ? { name: 'Stato', value: STATUS_LABEL[node.status] ?? node.status } : null,
+      ...sourceFacts(thing),
       node?.freshness ? { name: 'Scheda', value: FRESHNESS_LABEL[node.freshness] ?? node.freshness } : null,
     ]} />
     {node && node.kind === 'schermata' && <ScreenFlows model={model} flows={node.flows ?? []} />}

@@ -2,6 +2,7 @@
 // only the terms Daodan says its own way (steps as «passo», the map's graph controls, and steering for the analysis);
 // below are the model's closed lists, how things are counted, and what is said of what failed.
 import type { WordsOverride } from '@acaprino/sigrid';
+import type { NodeSources } from './projection.ts';
 
 export const WORDS: WordsOverride = {
   steps: {
@@ -76,8 +77,40 @@ export const FRESHNESS_LABEL: Record<string, string> = {
 };
 export const PROVENANCE_LABEL: Record<string, string> = {
   build: 'strumento di build', declared: 'dichiarato dal progetto', proposed: 'proposto dal modello', virtual: 'nessuno strumento di build lo nomina',
-  registry: 'registro delle tecnologie', ui: 'rilevazione UI',
+  registry: 'registro delle tecnologie', ui: 'rilevazione UI', analysis: 'analisi', manual: 'modifica manuale',
+  model: 'proposta dell’IA', run: 'esecuzione', reference: 'progetto di riferimento', resolution: 'risoluzione',
 };
+const MODULE_LABEL: Record<string, string> = {
+  module: 'modulo', support: 'supporto', app: 'applicazione', service: 'servizio', worker: 'worker',
+  cli: 'riga di comando', library: 'libreria', plugin: 'plugin', workspace: 'workspace', config: 'configurazione',
+  tooling: 'strumenti', test: 'test', benchmark: 'benchmark', example: 'esempio', docs: 'documentazione',
+};
+
+// Keep the source of a node distinct from the people and tools responsible for individual fields.
+export function sourceFacts(thing: NodeSources, fallback?: string) {
+  const facts: { name: string; value: string }[] = [];
+  const origin = thing.provenance ? PROVENANCE_LABEL[thing.provenance] ?? thing.provenance : fallback;
+  if (origin) facts.push({ name: 'Provenienza', value: origin });
+  if (thing.generators?.length) facts.push({ name: 'Rilevata da', value: thing.generators.map(
+    generator => generator === 'model' ? 'IA' : PROVENANCE_LABEL[generator] ?? generator).join(', ') });
+  const fields = thing.field_provenance;
+  if (!fields) return facts;
+  for (const [key, name] of [['name', 'Nome scelto da'], ['description', 'Descrizione di']]) {
+    const author = fields[key]?.author;
+    if (author) facts.push({ name, value: author });
+  }
+  const add = (key: string, name: string, value?: string) => {
+    const source = fields[key];
+    if (!source || !value) return;
+    const who = source.author || PROVENANCE_LABEL[source.origin] || source.origin;
+    facts.push({ name, value: [value, who].filter(Boolean).join(' · ') });
+  };
+  if (thing.module_category) add('module_category', 'Categoria', MODULE_LABEL[thing.module_category] ?? thing.module_category);
+  if (thing.module_kind) add('module_kind', 'Tipo di modulo', MODULE_LABEL[thing.module_kind] ?? thing.module_kind);
+  if (thing.surfaces) add('surfaces', 'Superfici', thing.surfaces.map(s => SURFACE_LABEL[s] ?? s).join(', ') || 'nessuna');
+  if (typeof thing.runnable === 'boolean') add('runnable', 'Avviabile', thing.runnable ? 'sì' : 'no');
+  return facts;
+}
 export const ENTRY_LABEL: Record<string, string> = { azione: 'azione dell\'utente', rotta: 'rotta', 'lavoro pianificato': 'lavoro pianificato' };
 // The categories of the technology registry.
 export const CATEGORY_LABEL: Record<string, string> = { framework: 'framework', library: 'libreria', service: 'servizio', tool: 'strumento' };

@@ -688,12 +688,13 @@ def read(db: sqlite3.Connection, object_id: str, rev: int | None = None) -> dict
 
 def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
     """The last edit of each field up to `rev`, when it is a `set`: the choices that hold."""
-    query = ("SELECT edit_id, rev, object_id, field_path, base_json, value_json FROM manual_edits AS e"
+    query = ("SELECT edit_id, rev, object_id, field_path, base_json, value_json, author FROM manual_edits AS e"
+             " JOIN revisions USING (rev)"
              " WHERE action = 'set' AND rev = (SELECT max(rev) FROM manual_edits"
              " WHERE object_id = e.object_id AND field_path = e.field_path AND rev <= :rev)")
     found = [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path,
-              "base": json.loads(base), "value": json.loads(value)}
-             for edit, number, object_id, path, base, value in db.execute(query + " ORDER BY edit_id", {"rev": rev})]
+              "base": json.loads(base), "value": json.loads(value), "author": author}
+             for edit, number, object_id, path, base, value, author in db.execute(query + " ORDER BY edit_id", {"rev": rev})]
     return [item for item in found if object_ids is None or item["object_id"] in object_ids]
 
 
@@ -701,6 +702,48 @@ def _open_conflicts(db: sqlite3.Connection, rev: int) -> dict[int, dict]:
     return {edit: json.loads(incoming) for edit, incoming in db.execute(
         "SELECT edit_id, incoming_json FROM conflicts WHERE detected_rev <= ? AND (resolved_rev IS NULL OR ? < resolved_rev)",
         (rev, rev))}
+
+
+def origin(row: dict) -> str:
+    """Where the object came from, independently of manual edits to individual fields."""
+    source = row.get("provenance") or "analysis"
+    if source == "manual":
+        base = (row["fields"].get("attributes") or {}).get("base_provenance")
+        return base if isinstance(base, str) and base else source
+    return source
+
+
+def _edited_version(row: dict, fields: dict, manual: bool = True) -> dict:
+    """A manual version keeps the source it overlays, including across a new analysis or a release."""
+    source = origin(row)
+    if source == "manual":  # old files did not keep the underlying source
+        source = "analysis"
+    if "attributes" in fields:
+        attrs = dict(fields["attributes"] or {})
+        if manual:
+            attrs["base_provenance"] = source
+        else:
+            attrs.pop("base_provenance", None)
+        fields = {**fields, "attributes": attrs}
+    return {**row, "fields": fields, "provenance": "manual" if manual else source}
+
+
+def _field_key(pointer: str) -> str:
+    """The map exposes top-level attributes alongside the other fields of the object."""
+    parts = JsonPointer(pointer).parts
+    if len(parts) == 1 or (len(parts) == 2 and parts[0] == "attributes"):
+        return parts[-1]
+    return pointer
+
+
+def field_sources(attrs: dict) -> dict:
+    """Keep only well-formed attribution records from the optional JSON of a received project."""
+    sources = attrs.get("field_provenance")
+    if not isinstance(sources, dict):
+        return {}
+    return {key: info for key, info in sources.items()
+            if isinstance(info, dict) and isinstance(info.get("origin"), str)
+            and all(isinstance(info.get(field, ""), str) for field in ("author", "producer"))}
 
 
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
@@ -711,9 +754,11 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
-    return _lookup(fields, edit["field_path"]), {
-        "origin": version.get("provenance") or "analysis",
-        "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
+    attrs = fields.get("attributes") or {}
+    key = _field_key(edit["field_path"])
+    provenance = field_sources(attrs).get(key)
+    return _lookup(fields, edit["field_path"]), provenance or {
+        "origin": origin(version), "producer": (attrs.get("identity") or {}).get("producer")}
 
 
 def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict, list[dict]]:
@@ -727,7 +772,7 @@ def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict
             conflicts.append({"edit_id": item["edit_id"], "incoming": value, "evidence": row.get("evidence", ()),
                               "provenance": provenance})
         fields = _put(fields, item["field_path"], item["value"])
-    return ({**row, "fields": fields, "provenance": "manual"} if edits else row), conflicts
+    return (_edited_version(row, fields) if edits else row), conflicts
 
 
 def _merge_all(db: sqlite3.Connection, current: int, before: dict[str, dict], incoming: list[dict]) -> tuple[list, list]:
@@ -766,7 +811,7 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
     fields = _put(now["fields"], field_path, chosen)
     earlier = [item["base"] for item in _edits(db, base_rev, {object_id}) if item["field_path"] == field_path]
     return commit(db, expected_head=base_rev, kind="manual", author=author, summary=summary or f"modifica di {field_path}",
-                  opened=[{**now, "fields": fields, "provenance": "manual"}], closed=[object_id],
+                  opened=[_edited_version(now, fields)], closed=[object_id],
                   edits=[{"object_id": object_id, "field_path": field_path, "action": "set", "base_rev": base_rev,
                           "base": earlier[0] if earlier else _lookup(now["fields"], field_path), "value": chosen}])
 
@@ -790,9 +835,8 @@ def _settle(db, current, object_id, field_path, value, action, base, author, sum
     record = {"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current, "base": base,
               "value": value if action == "set" else _ABSENT}
     fields = _put(now["fields"], field_path, value)
-    provenance = "manual" if others or action == "set" else "analysis"
     return commit(db, expected_head=current, kind=kind, author=author, summary=summary,
-                  opened=[{**now, "fields": fields, "provenance": provenance}], closed=[object_id],
+                  opened=[_edited_version(now, fields, bool(others) or action == "set")], closed=[object_id],
                   edits=[record], resolved=resolved)
 
 
@@ -895,17 +939,29 @@ def find(db: sqlite3.Connection, key: str) -> str:
     return found[0]
 
 
-def analysis_names(db: sqlite3.Connection, rev: int | None = None) -> dict[str, str]:
-    """Object id -> original analysis name (`base_json`) for every object whose `/name` currently holds a manual edit."""
-    rev = head(db) if rev is None else rev
-    return {
-        item["object_id"]: item["base"]["value"]
-        for item in _edits(db, rev)
-        if item["field_path"] == "/name"
-        and item["base"].get("present")
-        and isinstance(item["base"].get("value"), str)
-        and item["base"]["value"]
-    }
+def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
+    """The author of each active choice comes from its own revision, even after reanalysis."""
+    details = {}
+    for edit in _edits(db, rev):
+        item = details.setdefault(edit["object_id"], {"field_provenance": {}})
+        key = _field_key(edit["field_path"])
+        item["field_provenance"][key] = {"origin": "manual", "author": edit["author"]}
+        if edit["field_path"] == "/name" and edit["base"].get("present"):
+            item["analysis_name"] = edit["base"]["value"]
+    return details
+
+
+def mark_edits(item: dict, details: dict, label: str) -> None:
+    """Overlay only the chosen fields on the live or reopened map."""
+    item["manual"] = True
+    base = details.get("analysis_name")
+    if isinstance(base, str) and base and base != item[label]:
+        item["analysis_name"] = base
+    if details.get("field_provenance"):
+        sources = {**field_sources(item), **details["field_provenance"]}
+        if label != "name" and "name" in sources:
+            sources[label] = sources.pop("name")
+        item["field_provenance"] = sources
 
 
 def applied(envelope: dict, db: sqlite3.Connection) -> dict:
@@ -915,7 +971,7 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
     as it is: only what the person chose is carried."""
     rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
-    base_names = analysis_names(db, rev)
+    edits = edit_details(db, rev)
     sql = (
         "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN nodes AS t USING (version_id)"
         " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
@@ -936,11 +992,11 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
             return item
         object_id, name, attrs = row
         description = attrs.get("description")
-        base_name = base_names.get(object_id)
-        return {**item, label: name, "manual": True,
-                **({"analysis_name": base_name} if base_name and base_name != name else {}),
-                **({"description": description or ""} if "description" in item or description else {}),
-                **({"conflict": True} if object_id in opened else {})}
+        result = {**item, label: name,
+                  **({"description": description or ""} if "description" in item or description else {}),
+                  **({"conflict": True} if object_id in opened else {})}
+        mark_edits(result, edits.get(object_id, {}), label)
+        return result
     return {**envelope, "entities": [marked(item, "name") for item in envelope["entities"]],
             "flows": [marked(item, "label") for item in envelope["flows"]]}
 

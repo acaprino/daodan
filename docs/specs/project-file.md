@@ -220,8 +220,12 @@ by object id: added, removed, changed.
 
 | Value | When |
 |---|---|
-| `analysis` | the version comes from the analysis |
+| `analysis` | the analysis supplies no more specific origin |
+| `build`, `virtual` | a build unit or source tree outside build units |
 | `declared` | a value the project declares (`codebase-modules.json`), arrived with the analysis |
+| `proposed` | a module proposed by the model |
+| `registry` | a service or technology from the registry |
+| `ui` | an application, device or screen. Its `generators` identify the analysis, model or execution |
 | `manual` | the version carries a manual edit |
 | `resolution` | the version comes from the confirmation that two observations are the same object |
 | `identity` | an `identity_match` proposal and its gap |
@@ -264,6 +268,14 @@ module.
 Beside `identity` the App stores, where the envelope has them, `description`, `languages`, `technologies`,
 `libraries` and the module classification `module_category`, `module_kind`, `surfaces`, `runnable` (see
 [modules](../concepts/modules.md)).
+
+The node's origin and the source of a field can differ. `attributes_json.field_provenance` records the source
+by field name. Each value actually supplied by `runnable` carries `{"origin":"model","producer":"runnable"}`,
+including `false` and empty lists. Older files without this information establish no author for the classification.
+The node's status describes the node alone.
+
+A manual version keeps the underlying origin in `attributes_json.base_provenance`. Each active field edit takes
+its author from the revision that made the choice. Releasing the last edit restores the underlying origin.
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -311,7 +323,7 @@ A flow is a path across the map, in three levels.
 |---|---|---|
 | `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
 | | `feature_id` | → `objects`, optional: the feature node it belongs to |
-| | `attributes_json` | a JSON object: `identity` and, in the App's files, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` where the envelope has them |
+| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete`, `generators` and `field_provenance` |
 | `variants` | `flow_id` | → `objects`: its flow |
 | | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
 | `variant_endpoints` | `variant_version` | → `variants(version_id)` |

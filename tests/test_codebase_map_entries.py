@@ -1234,6 +1234,8 @@ class ClassifiedBindingsTests(unittest.TestCase):
 
 
     def test_python_command_reaches_a_write_only_after_the_two_shapes_are_classified(self):
+        from unittest.mock import patch
+        from daodan.core import flow_paths, visual
         sources = {"ui.py": ("import tkinter as tk\nfrom disk import store\nclass App:\n    def wire(self):\n"
                              "        tk.Button(text='Salva', command=self.save)\n"
                              "    def save(self):\n        store.put('orders')\n"),
@@ -1251,6 +1253,13 @@ class ClassifiedBindingsTests(unittest.TestCase):
             links = flows.cached_links(manifest, rules)
             [confirmed] = links["entries"]
             self.assertEqual((confirmed["event"], confirmed["label"], confirmed["source"]), ("command", "Salva", "modello"))
+            [card] = flow_paths.page(manifest, rules)["cards"]
+            self.assertEqual(card["source"], "modello")
+            entities = {}
+            entity, _ = visual._collector(entities, {})
+            with patch.object(flows, "cached_links", return_value=links):
+                [shown], _ = visual._flows(manifest, entities, {}, {}, [], entity)
+            self.assertEqual(shown["field_provenance"], {"entry_kind": {"origin": "model", "producer": "entries"}})
             flow = flows.trace(links, confirmed["symbol"], "from")
             self.assertIn(("scrive", "store:disk/orders"), [(e["type"], e["to"]) for e in flow["edges"]])
 

@@ -4,7 +4,7 @@ import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
 import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
-import type { ScreenFlow } from '../src/projection.ts';
+import type { NodeSources, ScreenFlow } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
 import type { Project } from './project.ts';
@@ -14,9 +14,9 @@ export type { ScreenFlow };
 export type Evidence = { path: string; line?: number };
 export type EdgeEvidence = Evidence & { target?: string; kind?: string; key?: string };
 export type Technology = { mark: string; name: string; category: string; evidence: Evidence[] };
-export type GraphNode = {
+export type GraphNode = NodeSources & {
   id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string; group: string | null; level?: string;
-  node_type?: string | null; responsibility?: string; provenance?: string; lines?: number[]; members?: string[]; mark?: string | null;
+  node_type?: string | null; responsibility?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
   lit?: number; dim?: boolean;
@@ -28,7 +28,7 @@ export type GraphEdge = {
   profile?: string; condition?: string;
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
-export type OpenGroup = {
+export type OpenGroup = NodeSources & {
   id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };

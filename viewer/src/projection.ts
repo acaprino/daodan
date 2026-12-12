@@ -9,9 +9,14 @@ export type ScreenFlow = {
   ref: string; name: string; entry?: string; entry_kind: string; complete: boolean; steps: number;
   event?: string; site?: string;
 };
-export type ViewNode = {
+export type NodeSources = {
+  provenance?: string; generators?: string[];
+  field_provenance?: Record<string, { origin: string; author?: string; producer?: string }>;
+  module_category?: string; module_kind?: string; surfaces?: string[]; runnable?: boolean;
+};
+export type ViewNode = NodeSources & {
   id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string;
-  group: string | null; level?: string; node_type?: string | null; responsibility?: string; provenance?: string;
+  group: string | null; level?: string; node_type?: string | null; responsibility?: string;
   lines?: number[]; members?: string[]; mark?: string | null; freshness?: string;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
@@ -24,7 +29,7 @@ export type ViewEdge = {
   through?: string[]; steps?: ViewEdge[];
   profile?: string; condition?: string;
 };
-export type OpenGroup = {
+export type OpenGroup = NodeSources & {
   id: string; name: string; kind?: string; species?: string; parent: string | null;
   projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;

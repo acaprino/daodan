@@ -152,6 +152,36 @@ def test_the_rows_make_a_coherent_project(tmp_path):
     assert gap["fields"]["subject_id"] == web and gap["fields"]["cause"] == "external module without resolved evidence"
 
 
+def test_a_received_copy_distinguishes_proposals_ui_registry_and_static_analysis(tmp_path):
+    env = envelope()
+    web = next(item for item in env["entities"] if item["ref"] == "component:web")
+    web["provenance"] = "proposed"
+    web.pop("status")  # missing certainty must never upgrade a proposal to confirmed
+    env["entities"].append(_entity("applicazione:shop", "applicazione", "Shop", status="inferred",
+                                   provenance="ui", generators=["model"], surface="web", root="shop"))
+    env["entities"].append(_entity("dispositivo:web", "dispositivo", "Browser", location="external",
+                                   status="inferred", provenance="ui", generators=["model"]))
+    file = next(item for item in env["entities"] if item["ref"] == "file:src/a.py")
+    file.update(generators="unknown", field_provenance={"name": {"origin": "manual", "author": []}})
+    path = tmp_path / "source.daodan"
+    copy = tmp_path / "received.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(env), {}))
+    project_file.copy(path, copy, received_by="ada")
+    with closing(project_file.open_project(copy)) as db:
+        nodes = {item["ref"]: item for item in project_rows.to_envelope(db)["entities"]}
+    assert (nodes["component:web"]["provenance"], nodes["component:web"]["status"]) == ("proposed", "inferred")
+    assert nodes["applicazione:shop"]["provenance"] == "ui"
+    assert nodes["applicazione:shop"]["generators"] == ["model"]
+    assert nodes["applicazione:shop"]["surface"] == "web"
+    device = nodes["dispositivo:web"]
+    assert (device["type"], device["provenance"], device["generators"]) == ("dispositivo", "ui", ["model"])
+    assert nodes["external:stripe"]["provenance"] == "registry"
+    assert nodes["file:src/a.py"]["provenance"] == "analysis"
+    assert "field_provenance" not in nodes["file:src/a.py"] and "generators" not in nodes["file:src/a.py"]
+
+
 def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_path):
     """How a link was found (`origin`) and who generated it (`generators`) are attributes of its edge: a relation
     and a step read back from the `.daodan` file have them. The remedy of a gap of the envelope is kept too."""
@@ -160,6 +190,7 @@ def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_
     given["relations"].append({"ref": link, "kind": "calls", "source": "file:src/a.py", "target": "file:src/b.py",
                                "status": "confirmed", "origin": "dedotto", "generators": ["model"], "link_type": "rest",
                                "key": "api GET /x", "counts": {"calls": 1}, "evidence": [{"path": "src/a.py", "line": 2}]})
+    given["flows"][0]["field_provenance"] = {"entry_kind": {"origin": "model", "producer": "entries"}}
     given["flows"][0]["steps"][0]["generators"] = ["analysis", "run"]
     given["gaps"].append({"kind": "incoherent_relation", "refs": ["module:core"], "relation": link,
                           "reason": f"incoherent_relation: {link}: it names no node of the map: file:gone.py",
@@ -178,6 +209,7 @@ def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_
     assert (relation["status"], relation["origin"], relation["generators"]) == ("confirmed", "dedotto", ["model"])
     plain = next(item for item in rebuilt["relations"] if item["ref"] == "calls:file:src/a.py->file:src/b.py")
     assert "origin" not in plain and "generators" not in plain  # only what the envelope said
+    assert rebuilt["flows"][0]["field_provenance"] == given["flows"][0]["field_provenance"]
     first = rebuilt["flows"][0]["steps"][0]
     assert (first["origin"], first["generators"]) == ("statico", ["analysis", "run"])
     assert "generators" not in rebuilt["flows"][0]["steps"][1]
@@ -472,6 +504,7 @@ def test_multi_surface_and_library_with_aux_cli_round_trip(tmp_path):
         rebuilt = project_rows.to_envelope(db)
     by_ref = {item["ref"]: item for item in rebuilt["entities"]}
     assert by_ref["module:bsky"]["species"] == "modulo"
+    assert "field_provenance" not in by_ref["module:bsky"]  # an older file names no author for the classification
     assert (by_ref["module:bsky"]["module_category"], by_ref["module:bsky"]["module_kind"],
             by_ref["module:bsky"]["surfaces"], by_ref["module:bsky"]["runnable"]) == (
         "module", "app", ["android", "ios", "web"], True

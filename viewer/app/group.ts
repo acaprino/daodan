@@ -1,5 +1,5 @@
 // The details of a group of the graph, in words: what it is, its relations and what proves them, its files and its symbols.
-import { FRESHNESS_LABEL, LINK_LABEL, number, plural, proofLabel, PROVENANCE_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from '../src/words.ts';
+import { FRESHNESS_LABEL, LINK_LABEL, number, plural, proofLabel, sourceFacts, SURFACE_LABEL, UI_KIND_LABEL } from '../src/words.ts';
 import { endName, isOpenGroup, nodeState, relationWords } from './graph.ts';
 import type { Evidence, Graph, GraphEdge, ScreenFlow, Thing } from './graph.ts';
 import type { Symbols } from './snapshot.ts';
@@ -45,15 +45,16 @@ export function perimeter(graph: Graph, thing: Thing, analysisName?: string | nu
   ];
   if (isOpenGroup(thing)) {
     const held = graph.nodes.filter(n => n.group === thing.id).length + graph.open.filter(group => group.parent === thing.id).length;
-    return [...original, fact('Elementi dentro', held), ...uiMeta, relations];
+    return [...original, fact('Elementi dentro', held), ...uiMeta, relations, ...sourceFacts(thing)];
   }
+  const sources = sourceFacts(thing, ORIGIN[thing.kind] || 'Non registrata');
   if (thing.kind === 'applicazione') {
     return [
       ...original,
       fact('Schermate', thing.members?.length ?? 0),
       ...uiMeta,
       relations,
-      { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN.applicazione },
+      ...sources,
     ];
   }
   if (thing.kind === 'schermata') {
@@ -62,15 +63,15 @@ export function perimeter(graph: Graph, thing: Thing, analysisName?: string | nu
       fact('Flussi', thing.flows?.length ?? 0),
       ...uiMeta,
       relations,
-      { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN.schermata },
+      ...sources,
     ];
   }
   if (thing.kind === 'dispositivo') {
-    return [...original, relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN.dispositivo }];
+    return [...original, relations, ...sources];
   }
   const size = thing.kind !== 'symbol' ? [fact('File assegnati', thing.files.length)]
     : [{ name: 'Righe', value: span(thing.lines) || '—' }, ...(thing.members ? [fact('Simboli dentro', thing.members.length)] : [])];
-  return [...original, ...size, relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN[thing.kind] || 'Non registrata' }];
+  return [...original, ...size, relations, ...sources];
 }
 
 export const screenFlowRows = (flows: readonly ScreenFlow[] = []): Row[] => flows.map(flow => ({

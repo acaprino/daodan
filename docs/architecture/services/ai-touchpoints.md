@@ -39,9 +39,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Route union.** The contract takes [connection points](../../concepts/flows-and-links.md) from tools alone, and the
   module docstring of `daodan/core/pipeline/__init__.py` says the routes are counted "with no rule of the model";
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
-- **Lost provenance.** `project_rows.from_envelope` writes every entity as `declared` or `analysis`, so `proposed` and
-  `ui` nodes become `analysis` in `.daodan`. `flow_paths._inventory` drops `source: modello` from a classified entry.
-  System-map records, flow cards and Meta-Code cards have no author field.
+- **Lost provenance.** System-map records, flow cards and Meta-Code cards lack a general author field.
+  The flow inventory keeps the source of each entry classification when supplied.
 - **Scope of the `commands` task.** `commands.ASKED` is starts and tests only; `_module` gives no module edges; the
   file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
 - **Preselection over MCP.** An assistant may pass `run_commands='preselected'`; "ask the person first" is only in the

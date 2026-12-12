@@ -369,6 +369,36 @@ def _object(db, key):
     return found
 
 
+def test_edits_name_the_person_without_claiming_the_proposal_or_its_classification(tmp_path):
+    env = _envelope()
+    core = next(item for item in env["entities"] if item["ref"] == "module:core")
+    model = {"origin": "model", "producer": "runnable"}
+    core.update(provenance="proposed", status="inferred", runnable=False, field_provenance={"runnable": model})
+    path = tmp_path / "proposal.daodan"
+    source = {"git_commit": "a" * 40}
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS,
+                        rows=project_rows.assign(project_rows.from_envelope(env, HASHES), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        project_file.edit(db, object_id=module, field_path="/name", value="Core", author="ada", base_rev=1)
+        project_file.edit(db, object_id=module, field_path="/attributes/description", value="Note", author="bob", base_rev=2)
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES,
+                             source=source, analysis=ANALYSIS, author="daodan")
+        for result in (project_file.applied(env, db), project_rows.to_envelope(db)):
+            node = next(item for item in result["entities"] if item["ref"] == "module:core")
+            assert (node["provenance"], node["status"]) == ("proposed", "inferred")
+            assert node["field_provenance"] == {
+                "name": {"origin": "manual", "author": "ada"},
+                "description": {"origin": "manual", "author": "bob"},
+                "runnable": model,
+            }
+        project_file.release(db, object_id=module, field_path="/name", author="ada", base_rev=4)
+        project_file.release(db, object_id=module, field_path="/attributes/description", author="bob", base_rev=5)
+        node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        assert node["provenance"] == "proposed" and node["field_provenance"] == {"runnable": model}
+        assert "manual" not in node and "base_provenance" not in project_file.read(db, module)["attributes"]
+
+
 def test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution(tmp_path):
     path = _analysed(tmp_path)
     with closing(project_file.open_project(path, write=True)) as db:
@@ -386,6 +416,8 @@ def test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution(tmp_pa
         assert db.execute("SELECT analysis_id FROM revisions WHERE rev = 3").fetchone() == (2,)
         assert project_file.read(db, flow)["name"] == "Pagamento a un contatto"
         assert project_file.conflicts(db) == []
+        assert project_rows.to_envelope(db)["flows"][0]["field_provenance"] == {
+            "label": {"origin": "manual", "author": "ada"}}
         assert flow not in project_file.changes(db, 2, 3)["changed"]
         # R4: the analysis proposes a third name: a conflict tied to the edit of R2, the choice still shown
         assert _reanalyse(db, grade="inferred", label="Pagare un contatto") == 4
@@ -493,6 +525,11 @@ def test_a_declared_module_renamed_by_hand_keeps_its_name_until_the_declaration_
     edit = {"field_path": "/name"}
     assert project_file.incoming(edit, {"provenance": "declared", "fields": {"name": "kernel", "attributes": {}}}) == \
         ({"present": True, "value": "kernel"}, {"origin": "declared", "producer": None})
+    model = {"origin": "model", "producer": "runnable"}
+    row = {"provenance": "declared", "fields": {"attributes": {"runnable": False,
+                                                               "field_provenance": {"runnable": model}}}}
+    assert project_file.incoming({"field_path": "/attributes/runnable"}, row) == (
+        {"present": True, "value": False}, model)
 
 
 def test_renamed_node_exposes_analysis_name_in_history_applied_and_envelope_until_released(tmp_path):

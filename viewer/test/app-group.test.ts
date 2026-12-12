@@ -43,6 +43,22 @@ test('its perimeter is its files, or its lines, or what it holds open', () => {
   assert.equal(perimeter(graph, node('api', { name: 'api', analysis_name: 'api' })).some(f => f.name === 'Nome dell’analisi'), false);
 });
 
+test('the node, its edited name and the model classification have distinct sources even while open', () => {
+  const model = { origin: 'model', producer: 'runnable' };
+  const item = node('lib', { kind: 'component', provenance: 'declared', module_kind: 'library', surfaces: [], runnable: false,
+    field_provenance: { name: { origin: 'manual', author: 'Ada' }, module_kind: model, surfaces: model, runnable: model } });
+  for (const shown of [item, { ...item, parent: null }]) {
+    assert.deepEqual(perimeter(graph, shown).slice(-5), [
+      { name: 'Provenienza', value: 'dichiarato dal progetto' },
+      { name: 'Nome scelto da', value: 'Ada' },
+      { name: 'Tipo di modulo', value: 'libreria · proposta dell’IA' },
+      { name: 'Superfici', value: 'nessuna · proposta dell’IA' },
+      { name: 'Avviabile', value: 'no · proposta dell’IA' },
+    ]);
+  }
+  assert.equal(perimeter(graph, node('old', { runnable: false })).some(row => row.value.includes('IA')), false);
+});
+
 test('its relations are read from where it is, and those proven at run time are apart', () => {
   assert.deepEqual(relationsOf(graph, 'web').map(item => relationRow(graph, 'web', item)), [{ name: '← api', about: '2 chiamate, 1 import' }]);
   assert.deepEqual(relationsOf(graph, 'api').map(item => relationRow(graph, 'api', item)),
