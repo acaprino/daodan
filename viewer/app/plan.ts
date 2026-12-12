@@ -122,7 +122,7 @@ export function actionRow(action: PlanAction): ActionRow {
     : action.target.technologies !== undefined ? plural(action.target.technologies, 'tecnologia', 'tecnologie') : '';
   const waiting = action.state === 'awaiting_approval';
   return {
-    id: action.id, step: action.step, title: KIND[action.kind]?.(action) ?? action.id, detail: [tools && `Strumento: ${tools}`, files].filter(Boolean).join(' · '),
+    id: action.id, step: action.step, title: KIND[action.kind]?.(action) ?? action.id, detail: [tools, files].filter(Boolean).join(' · '),
     state, tone, waiting, hosts: action.hosts ?? [],
     command: action.grade ? STATED[action.grade] ?? '' : '',
     commandAt: action.kind === 'explore' ? { kind: 'starts', root: action.target.root ?? '.' } : action.kind === 'observe' ? { kind: 'tests', root: '.' } : null,
@@ -194,12 +194,17 @@ export function planPhase(s: Run): string {
 const working = (s: Run) => !isOpenedFile(s) && (!complete(s) || planSteps(s).some(row => row.status === 'running'));
 // Whether an analysis is under way (preparing the repository or running its plan).
 export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null && working(s));
-// What Windows says when an analysis ends while Daodan is not in front, or null while it is not over.
-export function finishedNotice(s: Run): { title: string; text: string } | null {
+// Coverage is shared by the status row and the desktop notice. A finished plan can still have gaps.
+function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
+  if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
+  return gapRows({ server: s.server, graph: s.graph ?? null }).length ? 'Analisi completata con lacune' : 'Analisi completata';
+}
+
+// Windows announces the result only once the work has ended.
+export function finishedNotice(s: Run & Partial<Pick<Snapshot, 'graph'>>): { title: string; text: string } | null {
   const c = ctx(s);
   if (!c || runningAnalysis(s)) return null;
-  const partial = (passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error');
-  return { title: partial ? 'Analisi incompleta.' : 'Analisi completata.', text: `${slug(c)} · ${c.branch} — Apri Daodan per vedere i risultati.` };
+  return { title: outcome(s) + '.', text: `${slug(c)} · ${c.branch} — Apri Daodan per vedere i risultati.` };
 }
 // Why the analysis cannot be made again now, or nothing: the server refuses while it, or the engine's work on it, runs.
 export function againOff(s: Run): string {
@@ -210,7 +215,7 @@ export function againOff(s: Run): string {
 
 // The status row: the state, what is under way, and how far it is where that is known. A step under way is said by its title: the
 // row stays one line at 620 px.
-export function statusOf(s: Run & Pick<Snapshot, 'serverError'>): { state: string; tone?: BadgeTone; text: string; percent: number | null } {
+export function statusOf(s: Run & Pick<Snapshot, 'serverError' | 'graph'>): { state: string; tone?: BadgeTone; text: string; percent: number | null } {
   if (s.serverError) return { state: 'Errore', tone: 'danger', text: 'Server non raggiungibile', percent: null };
   if (!s.server) return { state: 'Lettura', tone: 'info', text: 'Lettura dello stato del server…', percent: null };
   const work = preparation(s.server.job);
@@ -218,8 +223,9 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError'>): { state: strin
   if (!ctx(s)) return { state: 'Nessuna repository', text: work ? `Preparazione non riuscita (${work.step})` : '', percent: null };
   if (isOpenedFile(s)) return { state: 'File aperto', tone: 'success', text: ctx(s)!.opened_file ?? '', percent: null };
   if (working(s)) return { state: 'Analisi in corso', tone: 'info', text: planPhase(s), percent: planPercent(s) };
-  const whole = passAlert(s) === null || pass(s).state === 'off';
-  return { state: whole ? 'Contesto pronto' : 'Analisi incompleta', tone: whole ? 'success' : 'warning', text: planPhase(s), percent: null };
+  const end = outcome(s);
+  if (end === 'Analisi incompleta') return { state: end, tone: 'warning', text: passAlert(s) ? planPhase(s) : 'Un passo non è riuscito', percent: null };
+  return { state: 'Contesto pronto', tone: end === 'Analisi completata' ? 'success' : 'warning', text: end, percent: null };
 }
 
 export type Permission = { title: string; icon: IconName; hosts: string[]; text: string };

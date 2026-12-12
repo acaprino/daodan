@@ -5,7 +5,7 @@ import type { Nature } from '../src/natures.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
 import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
 import type { ScreenFlow } from '../src/projection.ts';
-import { number, plural, proofLabel, relationCounts, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
+import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
 import type { Project } from './project.ts';
 import type { Kept } from './storage.ts';
@@ -87,7 +87,7 @@ export const filtersOn = (kept: Filters & Partial<Pick<Kept, 'natures' | 'graphP
   kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all' || (kept.natures?.length ?? 0) > 0 || Boolean(kept.graphProfile);
 export function visibleGraph(graph: Graph, kept: Filters, project: Project | null = null): { nodes: GraphNode[]; edges: GraphEdge[] } {
   let nodes = graph.nodes;
-  const edges = graph.edges.filter(e => kept.graphKind === 'all' || (e.counts[kept.graphKind] || 0) > 0);
+  const edges = graph.edges.filter(e => kept.graphKind === 'all' || Object.keys(e.counts).some(kind => relationKind(kind) === kept.graphKind && e.counts[kind] > 0));
   const start = nodeById(graph, kept.graphRoot);
   if (kept.graphDepth !== 'all' && start) {
     const found = new Set([start.id]);
@@ -142,7 +142,10 @@ export function endName(graph: Graph, id: string): string {
   const n = graph.nodes.find(item => item.id === id);
   return n ? nodeName(n) : graph.open.find(group => group.id === id)?.name || id;
 }
-export const levelLabel = (graph: Graph | null) => (graph?.grouping === 'modules' ? 'Moduli' : 'Cartelle');
+export const levelLabel = (graph: Graph | null) => graph?.nodes.some(n => n.location === 'external') ? 'Nodi'
+  : graph?.grouping === 'modules' ? 'Moduli' : 'Cartelle';
+const nodeCount = (graph: Graph) => levelLabel(graph) === 'Nodi' ? plural(graph.nodes.length, 'nodo', 'nodi')
+  : graph.grouping === 'modules' ? plural(graph.nodes.length, 'modulo', 'moduli') : plural(graph.nodes.length, 'cartella', 'cartelle');
 // The levels of the system map the graph shows, by their own names.
 export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');
 
@@ -155,10 +158,10 @@ export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proof
 // What the graph holds, and what in it is not sure or is missing.
 export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
   const uncertain = graph.edges.filter(isUncertain).length;
-  const things = graph.grouping === 'modules' ? plural(graph.nodes.length, 'modulo', 'moduli') : plural(graph.nodes.length, 'cartella', 'cartelle');
+  const things = nodeCount(graph);
   const doubts = [uncertain > 0 && plural(uncertain, 'incerta', 'incerte'),
     missing > 0 && plural(missing, 'informazione mancante', 'informazioni mancanti')].filter(Boolean).join(', ');
   return { sure: doubts === '', title: `Il grafo ha ${things} e ${plural(graph.edges.length, 'relazione', 'relazioni')}${doubts && `: ${doubts}`}.` };
 }
 export const buildCounts = (graph: Graph | null) => (graph
-  ? `${graph.nodes.length} ${graph.grouping === 'modules' ? 'moduli' : 'cartelle'} · ${graph.edges.length} relazioni · ${number(graph.files)} file` : '—');
+  ? `${nodeCount(graph)} · ${graph.edges.length} relazioni · ${number(graph.files)} file` : '—');

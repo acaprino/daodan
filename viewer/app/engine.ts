@@ -121,6 +121,15 @@ export const responseAgent = (engine: string | null | undefined) => {
   return { id, name: label === 'Non scelto' ? 'Motore' : label };
 };
 
+// The saved destination of a question. Never expose a credential, query or path from a custom endpoint.
+export function engineDestination(engine: Engine) {
+  let host = '';
+  if (needsEndpoint(engine.engine) && engine.base_url) {
+    try { host = new URL(engine.base_url).host; } catch { host = 'indirizzo non valido'; }
+  }
+  return [engineLabel(engine.engine), engine.model, host].filter(Boolean).join(' · ');
+}
+
 // Why a question cannot be asked now; empty when it can.
 export const askReason = (s: Pick<Snapshot, 'server'> & Partial<Pick<Snapshot, 'question'>>) =>
   (!ctx(s) ? 'Seleziona prima una repository.'

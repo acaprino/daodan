@@ -10,6 +10,7 @@ import { CodeView } from '@acaprino/sigrid/code';
 import type { CodeViewHandle } from '@acaprino/sigrid/code';
 import type { EditorView } from '@codemirror/view';  // its type only: the view is the toolkit's, reached through the handle
 import { FLOW_ICON } from '../src/icons.ts';
+import { useTight } from './work.tsx';
 import { Fold } from '../src/listed.tsx';
 import { flowLine } from '../src/names.ts';
 import { Failed, Loading } from '../src/states.tsx';
@@ -49,11 +50,12 @@ function Source({ file, line }: { file: string; line: number }) {
 // The outline of the file: its symbols and the calls written in it, each a way to its line.
 const OUTLINE = 'code.outline';
 function Rows({ label, rows, file, none }: { label: string; rows: OutlineRow[]; file: string; none: string }) {
-  const line = useModelSlice(s => s.kept.codeLine);
+  const line = useModelSlice(s => s.kept.codeLine), tight = useTight();
+  const { close } = useFrame();
   return <Section title={`${label} · ${number(rows.length)}`} level={3} icon={<Icon name={label === 'Simboli' ? 'code' : 'link'} />} gap="xs">
     {rows.length > 0 ? <ItemList aria-label={label}>{rows.map(row =>
       <ItemRow key={row.key} title={<Text pre>{row.name}</Text>} description={row.about || undefined} current={row.line > 0 && row.line === line}
-        onClick={row.line > 0 ? () => at(file, row.line) : undefined} />)}</ItemList> : muted(none)}
+        onClick={row.line > 0 ? () => { at(file, row.line); if (tight) close(); } : undefined} />)}</ItemList> : muted(none)}
   </Section>;
 }
 function Outline() {

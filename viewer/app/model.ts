@@ -13,7 +13,7 @@ import {
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
+import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
 import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -241,6 +241,8 @@ export function createModel(host: Host) {
     try {
       const found = await whenFree(ask, sayBusy, wanted);
       if (!found || !wanted()) return;
+      // A legacy edge without an id gets its original row number before any view filters the list.
+      found.edges.forEach((edge, index) => { if (edge.id == null) edge.id = String(index); });
       graphRun = key;
       const graphRoot = rootOf(found, now.kept.graphRoot);  // a group just opened keeps the focus inside it
       const graphProfile = reconcileProfile(now.kept.graphProfile, found.profiles);
@@ -407,10 +409,10 @@ export function createModel(host: Host) {
     graphAsked += 1;
     set({ projectBusy: '', graphLoading: false });
     if (answer?.state) applyState(answer.state);
-    if (isOpenedFile(now)) navigate('graph');
+    if (isOpenedFile(now)) navigate('overview');
     if (graphRun === '' && !now.graphLoading) loadGraph();
   }
-  // A project file opened by path or chosen from the disk: always reload graph/history, and jump to the graph when opened directly.
+  // A project file opened by path or chosen from the disk: always reload graph/history, and show the overview when opened directly.
   async function openProject(path: string): Promise<boolean> {
     if (pathError(path)) { say(pathError(path), 'error'); return false; }
     if (now.projectBusy) return false;
@@ -566,7 +568,7 @@ export function createModel(host: Host) {
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it, and the narrowing said
-    keep({ graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
+    keep({ graphList: false, graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
     navigate('graph');
     set({ groupWanted: true });
     const name = now.graph?.nodes.find(node => node.id === graphRoot)?.name;
@@ -574,11 +576,12 @@ export function createModel(host: Host) {
   }
   // The whole graph: the one level a node shown from another screen set goes; what the person searched or opened stays.
   function showFullGraph() {
-    keep({ graphDepth: 'all' });
+    keep({ graphList: false, graphDepth: 'all' });
     navigate('graph');
   }
   // From another screen: the flow on the graph, with its details.
   function showFlow(ref: string) {
+    keep({ graphList: false });
     navigate('graph');
     selectFlow(ref);
     set({ flowWanted: true });
@@ -635,7 +638,7 @@ export function createModel(host: Host) {
     const resetsModels = MODEL_KEYS.some(field => field in patch);
     if (resetsModels) modelsAsked += 1;
     set({
-      engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch },
+      engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch }, engineSaid: '', engineTone: '',
       ...(resetsModels ? { models: null, engineBusy: now.engineBusy.filter(work => work !== 'models') } : {}),
     });
   };
@@ -651,7 +654,13 @@ export function createModel(host: Host) {
     set({ ...came, engineBusy: now.engineBusy.filter(other => other !== work) });
   }
   const saveEngine = () => engineWork('save', async () => {
+    const sent = now.engineDraft;
     const described = await post<Engine>('/api/app/engine', engineBody());
+    const draft = now.engineDraft;
+    if (draft && draft !== sent) {
+      return { ...withEngine(described), engineDraft: { ...draft, api_key: draft.api_key === sent?.api_key ? '' : draft.api_key },
+        engineSaid: 'Motore salvato. Le modifiche successive sono ancora da salvare.', engineTone: '' };
+    }
     return { ...withEngine(described), engineDraft: { ...described, api_key: '' }, engineSaid: 'Motore salvato.', engineTone: 'good' };
   });
   const forgetKey = () => engineWork('forget', async () => {
@@ -660,8 +669,10 @@ export function createModel(host: Host) {
       engineSaid: described.api_key === 'set' ? 'Chiave rimossa: resta quella dell’ambiente.' : 'Chiave rimossa.' };
   });
   const probeEngine = () => engineWork('probe', async () => {
+    const sent = now.engineDraft;
     set({ engineSaid: 'Prova in corso…', engineTone: '' });
     const found = await post<{ engine: string; reachable: boolean; tools: boolean | null; detail?: string }>('/api/app/probe', engineBody());
+    if (sent !== now.engineDraft) return {};
     const tools = found.tools === null ? 'strumenti tramite MCP' : found.tools ? 'chiama gli strumenti' : 'strumenti MCP non supportati';
     const extra = found.tools === false && found.detail ? ` ${found.detail}` : '';
     return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.${extra}` : `${found.engine}: non risponde. ${found.detail || ''}`,
@@ -716,9 +727,11 @@ export function createModel(host: Host) {
 
   // A question joins the conversation of the run in view; an answer that comes after the run changed is not written in another's.
   async function ask(question = now.question): Promise<void> {
-    if (isAsking(now)) return;  // a busy button's submit, from the keyboard, does nothing
+    if (isAsking(now) || now.engineBusy.includes('save')) return;  // a busy button's submit, from the keyboard, does nothing
     const run = ctx(now)?.run_id ?? '', at = now.asked.length;
-    let asked: Asked = { run, question: question.trim(), state: 'running', text: '', tools: [], cause: null };
+    const engine = now.server?.engine;
+    const agent = engine?.engine ? { id: engine.engine, name: engineDestination(engine) } : undefined;
+    let asked: Asked = { run, ...(agent && { agent }), question: question.trim(), state: 'running', text: '', tools: [], cause: null };
     const show = (patch: Partial<Asked>) => {
       asked = { ...asked, ...patch };
       if ((ctx(now)?.run_id ?? '') === run) set({ asked: now.asked.map((item, index) => (index === at ? asked : item)) });

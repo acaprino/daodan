@@ -1,5 +1,6 @@
 // What the run says beside its plan, in words: the pass that refines the graph of the calls, the map of the system, the links between
 // the modules, the graph as it is built, the foot of the window, and the events of the journal, which are its chronicle.
+import { engineLabel } from './engine.ts';
 import { STEPS } from '../pipeline/data.ts';
 import { EVENT_LABEL, plural } from '../src/words.ts';
 import { complete, isOpenedFile, pass } from './snapshot.ts';
@@ -165,6 +166,6 @@ export function buildStatus(s: Pick<Snapshot, 'server' | 'events' | 'graphLoadin
 // The foot: where the service is, and the engine.
 export function serviceLine(s: Pick<Snapshot, 'server' | 'serverError'>): string {
   const engine = s.server?.engine?.engine;
-  return [s.serverError ? 'Server non raggiungibile' : s.server ? 'App locale: il codice resta sul tuo disco' : 'Lettura dello stato del server…',
-    engine ? `Motore: ${engine}` : 'Motore non scelto'].join(' · ');
+  return [s.serverError ? 'Server non raggiungibile' : s.server ? 'App locale' : 'Lettura dello stato del server…',
+    engine ? `Motore: ${engineLabel(engine)}` : 'Motore non scelto'].join(' · ');
 }
