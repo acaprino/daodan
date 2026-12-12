@@ -1,6 +1,6 @@
 # Run the analysis as eight steps with one owner per fact
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md)
 - **Date:** 2026-11-25
 
 ## Context
@@ -58,6 +58,7 @@ other's facts, and grew case-specific code. The specs and plans that described t
 
 ## Related
 
+- [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md) (partially supersedes this decision)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)
 - [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

@@ -91,9 +91,9 @@ superseded by this decision". Omit the section if none.)
 | 2026-11-21 | [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) | Accepted, partially superseded |
 | 2026-11-25 | [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md) | Accepted |
 | 2026-11-25 | [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md) | Accepted |
-| 2026-11-25 | [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted |
+| 2026-11-25 | [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted, partially superseded |
 | 2026-11-27 | [Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md) | Accepted |
-| 2026-11-27 | [Give `assemble_graph` no record of its own](2026-11-27-give-assemble-graph-no-record-of-its-own.md) | Accepted |
+| 2026-11-27 | [Give `assemble_graph` no record of its own](2026-11-27-give-assemble-graph-no-record-of-its-own.md) | Accepted, partially superseded |
 | 2026-11-27 | [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md) | Accepted |
 | 2026-11-27 | [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md) | Accepted |
 | 2026-11-27 | [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md) | Accepted |
@@ -117,6 +117,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
 | 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 | 2026-12-12 | [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md) | Accepted |
+| 2026-12-12 | [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md) | Accepted |
 
 ### Build tools
 

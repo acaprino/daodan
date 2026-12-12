@@ -1,6 +1,6 @@
 # Give `assemble_graph` no record of its own
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md)
 - **Date:** 2026-11-27
 
 ## Context
@@ -44,5 +44,6 @@ None recorded.
 
 ## Related
 
+- [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md) (partially supersedes this decision)
 - [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
