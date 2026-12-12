@@ -157,10 +157,9 @@ a.btn .btn__icon { display: none; } /* without the script the first button is a 
 .finding-wrap.is-hot .holo { opacity: 0; }
 .finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 0; transition: fill 150ms ease, fill-opacity 0s 150ms; } /* clear once the foil is back, so nothing shows through */
 .finding-wrap.has-holo.is-hot .f-t { transition: none; } /* straight to the fluorescent face, under the foil that fades */
-/* the field of the hero as a quiet sheet of foil, in place of the ruled lines (only where WebGPU draws it) */
-.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease);
-  --fade: linear-gradient(to bottom, transparent, #000 120px, #000 45%, #0000004d 72%); -webkit-mask-image: var(--fade); mask-image: var(--fade); } /* faint under the small text at the foot */
-.hero__holo.is-live { opacity: 0.2; } /* white text stays over 5.5:1 on the lightest foil */
+/* the living field of the hero, in place of the ruled lines (only where WebGPU draws it) */
+.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease); }
+.hero__holo.is-live { opacity: 1; }
 .hero__gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .hero > .wrap { position: relative; z-index: 1; }
 .holo-field .hero, .holo-field .topbar { background-image: none; }
