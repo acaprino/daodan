@@ -403,7 +403,8 @@ def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
         ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "app"],
         ["daodan-dockerfile", "--cli", "docker", "build", "-"]]
     assert commands[1]["cwd"] == "app" and commands[1]["declared_in"] == step
-    stages = [{"name": "base", "commands": []}, {"name": "test", "commands": []}]
+    stages = [{"name": "base", "base": "alpine:3.24", "base_stage": None, "line": 1, "commands": []},
+              {"name": "test", "base": "base", "base_stage": 0, "line": 2, "commands": []}]
     answers = [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""},
                {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "target": "test",
                                                        "args": {}, "stages": stages}), "stderr": ""},
@@ -417,6 +418,7 @@ def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
                                       "image": {"dockerfile": "app/Dockerfile", "context": "app", "args": {},
                                                 "target": "test"}}]
     assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [("app/Dockerfile", "app")]
+    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "alpine", "declared_in": "app/Dockerfile#L1"}]
     [gap] = out["gaps"]
     assert gap["kind"] == "model_failed" and gap["path"] == step and "docker build -" in gap["detail"]
 

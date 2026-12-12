@@ -18,7 +18,8 @@ reads build stages, and step 7 builds images.
 ## In the pipeline
 
 Base images follow BuildKit’s expanded stages. Each external repository is a package at its first stage line.
-An intermediate stage and `scratch` supply no external package. The fast scan defers this listing to the container.
+An intermediate stage and `scratch` supply no external package. A CI target that inherits the first stage has
+`base_stage` equal to zero. An unresolved base produces a `model_partial` gap. The fast scan defers this listing to the container.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
