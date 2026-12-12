@@ -454,17 +454,17 @@ def _inputs(digest, root, sources) -> str:
     if meson in sources:
         value.append("meson-cross-files-v2")
     if make in sources:
-        value.append("make-command-files-v1")
+        value.append("make-command-files-v2")
     if npm in sources:
         value.append("npm-command-files-v1")
     if compose in sources:
-        value.append("compose-command-files-v2")
+        value.append("compose-command-files-v3")
     if dockerfile in sources:
         value.append("buildkit-stages-and-variables-v2")
     if dotnet in sources:
         value.append("dotnet-solutions-v2")
     if renovate in sources:
-        value.append("workflow-triggers-v1")
+        value.append("workflow-triggers-v2")
         value.append("package-roles-v1")
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")

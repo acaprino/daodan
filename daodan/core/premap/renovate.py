@@ -347,7 +347,7 @@ def _inside(path: str, folder: str) -> bool:
 def _composed(command: list[str]) -> tuple[str, list[str]] | None:
     """The service and the command `docker compose run|exec [options] <service> <command…>` runs in that service's
     container; None for any other command."""
-    if command[:2] != ["docker", "compose"] and command[:1] != ["docker-compose"]:
+    if not compose.is_command(command):
         return None
     _, _, verb, rest = compose._split(command)
     i = 0
@@ -512,8 +512,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
     if not isinstance(script, str):
         return None
     commands = compose.simple_commands(script)
-    composed = [command for command in commands if command[:2] == ["docker", "compose"]
-                or command[:1] == ["docker-compose"]]
+    composed = [command for command in commands if compose.is_command(command)]
     other = [command for command in composed if compose._split(command)[2] not in COMPOSE_KEPT]
     if other:
         return {**base, "cause": f"it runs `{shlex.join(other[0])}`, Docker Compose on the services it starts, which "
@@ -779,7 +778,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                 claimed.add(entry["declared_in"])
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
                 if number:
-                    started = next((text for _, text in lines[:number] if compose.MENTION.search(text)), None)
+                    started = next((text for _, text in lines[:number] if compose.mentions(text)), None)
                     facts.append({"declared_in": lines[0][0], **name, "cause": f"it runs `{started}`, on the Docker "
                                   "the job starts, which Daodan does not read: Daodan runs no line of the job"}
                                  if started else {"declared_in": lines[0][0], **name, "cwd": ".",
@@ -818,9 +817,7 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
         gaps += [{"kind": "compose_not_read", "path": f"{rel}#{job_id}",
                   "detail": f"{rel}#{job_id} runs `{line}`: Daodan reads Docker Compose where a GitHub Actions step "
                             "starts it, not in a GitLab job, whose Compose runs on the Docker the job starts"}
-                 for lines in scripts
-                 for line in ([lines] if isinstance(lines, str) else lines if isinstance(lines, list) else [])
-                 if isinstance(line, str) and compose.MENTION.search(line)]
+                 for lines in scripts for line in _flat(lines) if compose.mentions(line)]
         declared = job["services"] if "services" in job else (
             default.get("services", doc.get("services")) if _inherits(job, "default", "services") else None)
         if "script" not in job or not isinstance(declared, list):
