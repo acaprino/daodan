@@ -49,8 +49,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | `ui.json`: the packet for the standalone `daodan.ui` detector and its cached answer |
 | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) | Build-tool id of Step 3 → the pre-map source names it gates |
 
-1. **Structure.** `modules.ensure_structure` derives the module graph from the manifests on the host, without reading
-   a symbol (`build_units.py`, one reader per manifest kind).
+1. **Structure.** `modules.ensure_structure` starts with static declarations from the snapshot. The readers in
+   `build_units.py` use format parsers and syntax trees. Entries in `MODEL_MANIFESTS` identify the expected tool
+   for a manifest and let the join report missing answers. The tool supplies the unit.
 2. **Choice of sources.** `premap._chosen` passes `stack.json`'s `tools` to
    `CatalogRouter("premap.build_tools", BUILD_TOOLS, …)`. A source that `build-tools.json` names (`cargo`, `go`,
    `gradle`, `maven`, `npm`, `npm-files`, `npm-tests`, `npm-start`, `requirements`, `uv-pip`, `poetry`, `uv`, `tox`,
@@ -77,7 +78,7 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
-   `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `packages`,
+   `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
@@ -104,11 +105,25 @@ runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `no
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.
 
+A file outside every build unit can appear under a virtual source tree. The following table describes what a
+person sees when opening a map before the container pass. The full scan replaces the pending view.
+
+| Family | Available when the map opens | Supplied by the tool in the container |
+|---|---|---|
+| Go and Rust | Manifest paths in gaps, Cargo version constraints | Go modules, crates, workspace members and local dependencies |
+| Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
+| .NET and Visual C++ | XML package references, `.slnx` and Visual C++ project declarations | Solution membership for `.sln`, SDK projects and MSBuild references |
+| CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
+| Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
+| Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
+| Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
+
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
-Files sharing a directory can declare separate constraints. Source locations come from the format parser or
-an unambiguous syntax node. A missing or ambiguous location leaves the file as evidence without a line.
+Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares.
+Source locations come from the format parser or an unambiguous syntax node.
+A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
 
 ### Static manifest declarations
@@ -142,6 +157,8 @@ In both scans the manifest path establishes a unit. The folder supplies a displa
   Stack workspace membership comes from `stack.yaml` independently.
 
 - A `dune-project` file registers its project folder. Its declared name remains unknown.
+
+### Python workspace scope
 
 For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
 `uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can

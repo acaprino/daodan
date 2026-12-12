@@ -59,6 +59,20 @@ def model(manifest: Path) -> dict:
     return json.loads(text)
 
 
+def assert_pending_model(manifest, name, record):
+    graph = modules.load_graph(modules.graph_name(manifest))
+    expected = {
+        "npm_workspace": {"package.json", "packages/a/package.json", "packages/b/package.json"},
+        "uv_workspace": {"pyproject.toml", "packages/app/pyproject.toml", "packages/core/pyproject.toml"},
+    }[name]
+    assert record["units"] == []
+    assert [(m["provenance"], m["kind"]) for m in graph["modules"]] == [("virtual", "source-tree")]
+    for report in (record, graph):
+        gaps = [g for g in report["gaps"] if g["kind"] == "model_unit_missing"]
+        assert {g["path"] for g in gaps} == expected
+        assert all(g["cause"] and g["remedy"] for g in gaps)
+
+
 @pytest.mark.parametrize("name", CASES)
 def test_a_quick_caller_then_the_whole_pipeline_gives_the_model_of_the_whole_pipeline_alone(tmp_path, name):
     """(a) The quick caller (`fast_scan`, stopped after the entry points, as the hook and the run's creation call it) leaves
@@ -69,20 +83,25 @@ def test_a_quick_caller_then_the_whole_pipeline_gives_the_model_of_the_whole_pip
         pipeline.run(quick, stop="find_entry_points", fast_scan=True)
         deferred = json.loads(premap.path(quick).read_text(encoding="utf-8"))
         assert [source for source in deferred["sources"] if source.get("state") == "not_run"]  # the commands wait
+        assert_pending_model(quick, name, deferred)
         pipeline.run(quick)
         _, alone = manifest_of(tmp_path / "alone", PROJECTS[name])
         pipeline.run(alone)
     ran = json.loads(premap.path(quick).read_text(encoding="utf-8"))
     assert not [source for source in ran["sources"] if source.get("state") == "not_run"]
+    names = {"npm_workspace": {"mono", "a", "b"}, "uv_workspace": {"ws-app", "ws-core"}}[name]
+    graph = modules.load_graph(modules.graph_name(quick))
+    assert names <= {u.get("name") for u in ran["units"]}
+    assert names <= {m["name"] for m in graph["modules"] if m["provenance"] == "build"}
+    assert all(g["kind"] != "model_unit_missing" for report in (ran, graph) for g in report["gaps"])
     assert model(quick) == model(alone)
     assert model(alone)["units"] and model(alone)["modules"]
 
 
 @pytest.mark.parametrize("name", CASES)
 def test_with_no_container_every_fallback_says_where_its_data_comes_from(tmp_path, monkeypatch, name):
-    """(b) With `DAODAN_CONTAINER=off` each source with commands has `model_not_run` with cause and remedy, the modules come
-    from the manifests (`provenance` `build`) and every unit names its sources; the entry points come from no tool, and their
-    gap says so: what the flows have are the readers of the snapshot (`entries.candidates`, the queries)."""
+    """With DAODAN_CONTAINER=off every deferred tool explains its absence. The npm and frozen uv units
+    wait for their models. The entry points available to flows come from the snapshot."""
     monkeypatch.setenv("DAODAN_CONTAINER", "off")
     _, manifest = manifest_of(tmp_path, PROJECTS[name])
     pipeline.run(manifest, stop="find_entry_points")
@@ -93,9 +112,7 @@ def test_with_no_container_every_fallback_says_where_its_data_comes_from(tmp_pat
     for source in deferred:
         gap = said[source["source"]]
         assert (gap["cause"], bool(gap["remedy"])) == (container.OFF_CAUSE, True), source["source"]
-    assert record["units"] and all(unit["sources"] for unit in record["units"])
-    graph = modules.load_graph(Path(modules.graph_state(manifest)["graph"]))
-    assert graph["modules"] and {module["provenance"] for module in graph["modules"]} == {"build"}
+    assert_pending_model(manifest, name, record)
     tools, _ = entry_points.rows(json.loads(entry_points.path(manifest).read_text(encoding="utf-8")))
     assert tools == []  # neither Noir nor a framework's tool ran
     rows, gaps = flow_entries.evidence(manifest)
