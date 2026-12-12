@@ -391,12 +391,13 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     )
     assert listed_remote["ok"] is True and listed_remote["source"] == "endpoint"
 
-    # Box-style tool-free harness call + fail-closed on harnesses without --no-tools
+    # Box-style tool-free harness call: every harness gets --no-tools, and Mukade's refusal is the task's cause
     h_out = engines.MukadeHarness("claude_code", model="sonnet", effort="high", environment=env).run({"prompt": "hi"})
     assert h_out["state"] == "done" and h_out["text"] == "answered"
-    for unsafe_harness in ("hermes", "deepseek_harness", "antigravity"):
-        u_out = engines.MukadeHarness(unsafe_harness, environment=env).run({"prompt": "hi"})
-        assert u_out["state"] == "failed" and "disabling native tools" in (u_out["cause"] or "")
+    for other_harness in ("hermes", "deepseek_harness", "antigravity"):
+        assert engines.MukadeHarness(other_harness, environment=env).run({"prompt": "hi"})["state"] == "done"
+        refused = engines.MukadeHarness(other_harness, model="EARLY_EXIT", environment=env).run({"prompt": "hi"})
+        assert refused["state"] == "failed" and refused["cause"] == "early refusal"
 
     # Early exit without reading large stdin preserves Mukade's real JSON error; cancel and timeout stop cleanly
     early = engines.MukadeHarness("claude_code", model="EARLY_EXIT", environment=env).run({"prompt": "x" * 200_000})

@@ -84,8 +84,9 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
-  folder, never the project. Without tools, `claude_code`, `opencode` and `pi` get `--no-tools` and `codex` a
-  read-only sandbox with its shell tools disabled; the other three fail every task. With Daodan's MCP server,
+  folder, never the project. Without tools, every harness gets `--no-tools`: Mukade turns the
+  harness's native tools off with that harness's own switches and refuses the call for one that has none, and its
+  refusal is the task's cause. With Daodan's MCP server,
   `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools, `codex` the server and
   its enabled tools as configuration overrides; every other harness fails the task. A harness reads the answer's
   schema in its instruction (`delegated_tasks.instruction`).

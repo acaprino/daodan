@@ -525,7 +525,7 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     assert codex["argv"][codex["argv"].index("--sandbox") + 1] == "read-only"
     assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex["argv"]
     assert all(not w.startswith(f"mcp_servers.{engines.SERVER}.") for w in codex_none["argv"])
-    assert codex_none["argv"][codex_none["argv"].index("--sandbox") + 1] == "read-only"
+    assert "--no-tools" in codex_none["argv"] and "--" not in codex_none["argv"]  # Mukade turns Codex's tools off
 
 
 def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
