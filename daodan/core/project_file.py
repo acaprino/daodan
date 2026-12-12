@@ -51,6 +51,7 @@ REFERENCES = {"node": ("parent_id",), "edge": ("source_id", "target_id"), "flow"
               "variant": ("flow_id",), "step": ("variant_id",), "gap": ("subject_id",), "record": ()}
 JSON_COLUMNS = {"attributes": "attributes_json", "payload": "payload_json"}
 EVIDENCE = ("kind", "locator", "start_line", "end_line", "symbol", "blob_ref")
+PRODUCER_FIELDS = ("origin", "producer", "version", "model")  # who produced a value: the columns of `producers`
 SOURCE = ("repository_uri", "git_commit", "git_committed_at", "tree_sha256", "inventory_policy")
 REVISION_KINDS = ("analysis", "manual", "resolution", "import")
 
@@ -190,8 +191,9 @@ def _first(db: sqlite3.Connection, path: Path, name: str, source: dict, analysis
         db.execute("INSERT INTO revisions VALUES (1, ?, NULL, ?, 'analysis', ?, ?, ?)",
                    (str(uuid.uuid4()), analysis_id, author, _now(), "prima analisi"))
         db.execute("INSERT INTO project VALUES (1, ?, ?, 1)", (str(uuid.uuid4()), name))
+        producers: dict = {}
         for row in rows:
-            _open(db, 1, row, analysis_id)
+            _open(db, 1, row, analysis_id, producers)
         check(db, 1)
         db.execute("COMMIT")
     except BaseException:
@@ -255,8 +257,9 @@ def commit(db: sqlite3.Connection, *, expected_head: int, kind: str, author: str
             if db.execute("UPDATE versions SET until_rev = ? WHERE object_id = ? AND until_rev IS NULL",
                           (rev, object_id)).rowcount != 1:
                 raise ProjectError(f"nessuna versione aperta da chiudere: {object_id}")
+        producers: dict = {}
         for row in opened:
-            _open(db, rev, row, analysis_id)
+            _open(db, rev, row, analysis_id, producers)
         try:
             for item in edits:
                 db.execute("INSERT INTO manual_edits (rev, base_rev, object_id, field_path, action, base_json, value_json)"
@@ -314,9 +317,25 @@ def _evidence(db: sqlite3.Connection, analysis_id: int, item: dict) -> int:
                       [analysis_id] + [item.get(column) for column in EVIDENCE]).lastrowid
 
 
-def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int) -> int:
+def _producer(db: sqlite3.Connection, producer: dict, known: dict) -> int:
+    """The row of `producers` that says `producer` (`{origin}` with `producer`, `version` and `model` where known),
+    written once however many fields name it; `known` remembers the ids found during one write."""
+    if not isinstance(producer, dict) or set(producer) - set(PRODUCER_FIELDS):
+        raise ProjectError(f"produttore non valido: {producer!r}")
+    values = [producer.get(column) or "" for column in PRODUCER_FIELDS]
+    if not all(isinstance(value, str) for value in values):
+        raise ProjectError(f"produttore non valido: {producer!r}")
+    if (found := known.get(tuple(values))) is not None:
+        return found
+    db.execute(f"INSERT INTO producers ({', '.join(PRODUCER_FIELDS)}) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", values)
+    known[tuple(values)] = db.execute("SELECT producer_id FROM producers WHERE "
+                                      + " AND ".join(f"{column} = ?" for column in PRODUCER_FIELDS), values).fetchone()[0]
+    return known[tuple(values)]
+
+
+def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int, producers: dict) -> int:
     """Open a version of `row` at `rev`: its object (new, or of the same kind), the version, the row of its kind's
-    table, its evidence and the rows it owns. The version id."""
+    table, its evidence, the producers of its fields (`sources`) and the rows it owns. The version id."""
     kind, object_id = row["kind"], row["id"]
     if kind not in TABLES:
         raise ProjectError(f"tipo di oggetto sconosciuto: {kind}")
@@ -337,6 +356,8 @@ def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int) -> int:
         db.execute(f"INSERT INTO {TABLES[kind]} ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})", values)
         for item in row.get("evidence", ()):
             db.execute("INSERT INTO version_evidence VALUES (?, ?)", (version, _evidence(db, analysis_id, item)))
+        for field, producer in sorted((row.get("sources") or {}).items()):
+            db.execute("INSERT INTO version_fields VALUES (?, ?, ?)", (version, field, _producer(db, producer, producers)))
         roles: dict[str, int] = {}
         for item in row.get("endpoints", ()):
             ordinal = roles[item["role"]] = roles.get(item["role"], -1) + 1
@@ -430,8 +451,9 @@ def check(db: sqlite3.Connection, rev: int) -> None:
 
 
 def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str, dict]:
-    """The objects active at `rev` (the head if None), by id, as rows with their `version_id`; with `only`, just
-    those object ids."""
+    """The objects active at `rev` (the head if None), by id, as rows with their `version_id` and the producers of
+    their fields (`sources`, field -> `{origin, producer, version, model}` without what is not recorded); with
+    `only`, just those object ids."""
     rev = head(db) if rev is None else rev
     rows: dict[str, dict] = {}
     by_version: dict[int, dict] = {}
@@ -452,7 +474,7 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                 fields = {column: json.loads(value) if column in JSON_COLUMNS else value
                           for column, value in zip(COLUMNS[kind], values)}
                 row = {"id": object_id, "kind": kind, "provenance": provenance, "version_id": version, "fields": fields,
-                       "evidence": []}
+                       "evidence": [], "sources": {}}
                 if kind == "variant":
                     row["endpoints"] = []
                 if kind == "step":
@@ -465,6 +487,10 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                 f"SELECT ve.version_id, {', '.join('e.' + column for column in EVIDENCE)} FROM version_evidence AS ve"
                 f" JOIN evidence AS e USING (evidence_id) WHERE ve.version_id IN ({marks}) ORDER BY e.evidence_id", chunk):
             by_version[version]["evidence"].append(dict(zip(EVIDENCE, values)))
+        for version, field, *values in db.execute(
+                f"SELECT f.version_id, f.field, {', '.join('p.' + column for column in PRODUCER_FIELDS)} FROM version_fields AS f"
+                f" JOIN producers AS p USING (producer_id) WHERE f.version_id IN ({marks})", chunk):
+            by_version[version]["sources"][field] = {column: value for column, value in zip(PRODUCER_FIELDS, values) if value}
         for version, role, node_id, description in db.execute(
                 f"SELECT variant_version, role, node_id, description FROM variant_endpoints"
                 f" WHERE variant_version IN ({marks}) ORDER BY variant_version, role, ordinal", chunk):
@@ -484,9 +510,12 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
 
 
 def _content(row: dict) -> str:
-    """What a version says, for comparing an incoming row with the active one: provenance, fields and the rows it
-    owns, with every optional column filled."""
+    """What a version says, for comparing an incoming row with the active one: provenance, fields, the producers of
+    its fields and the rows it owns, with every optional column filled. A producer that changes under an equal value
+    is a change."""
     return json.dumps({"kind": row["kind"], "provenance": row.get("provenance") or "analysis", "fields": row["fields"],
+                       "sources": {field: [producer.get(column) or "" for column in PRODUCER_FIELDS]
+                                   for field, producer in (row.get("sources") or {}).items()},
                        "evidence": sorted(json.dumps({column: item.get(column) for column in EVIDENCE}, sort_keys=True)
                                           for item in row.get("evidence", ())),
                        "endpoints": [{"role": item["role"], "node_id": item["node_id"], "description": item.get("description")}
@@ -704,46 +733,12 @@ def _open_conflicts(db: sqlite3.Connection, rev: int) -> dict[int, dict]:
         (rev, rev))}
 
 
-def origin(row: dict) -> str:
-    """Where the object came from, independently of manual edits to individual fields."""
-    source = row.get("provenance") or "analysis"
-    if source == "manual":
-        base = (row["fields"].get("attributes") or {}).get("base_provenance")
-        return base if isinstance(base, str) and base else source
-    return source
-
-
-def _edited_version(row: dict, fields: dict, manual: bool = True) -> dict:
-    """A manual version keeps the source it overlays, including across a new analysis or a release."""
-    source = origin(row)
-    if source == "manual":  # old files did not keep the underlying source
-        source = "analysis"
-    if "attributes" in fields:
-        attrs = dict(fields["attributes"] or {})
-        if manual:
-            attrs["base_provenance"] = source
-        else:
-            attrs.pop("base_provenance", None)
-        fields = {**fields, "attributes": attrs}
-    return {**row, "fields": fields, "provenance": "manual" if manual else source}
-
-
 def _field_key(pointer: str) -> str:
     """The map exposes top-level attributes alongside the other fields of the object."""
     parts = JsonPointer(pointer).parts
     if len(parts) == 1 or (len(parts) == 2 and parts[0] == "attributes"):
         return parts[-1]
     return pointer
-
-
-def field_sources(attrs: dict) -> dict:
-    """Keep only well-formed attribution records from the optional JSON of a received project."""
-    sources = attrs.get("field_provenance")
-    if not isinstance(sources, dict):
-        return {}
-    return {key: info for key, info in sources.items()
-            if isinstance(info, dict) and isinstance(info.get("origin"), str)
-            and all(isinstance(info.get(field, ""), str) for field in ("author", "producer"))}
 
 
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
@@ -754,11 +749,10 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
-    attrs = fields.get("attributes") or {}
-    key = _field_key(edit["field_path"])
-    provenance = field_sources(attrs).get(key)
-    return _lookup(fields, edit["field_path"]), provenance or {
-        "origin": origin(version), "producer": (attrs.get("identity") or {}).get("producer")}
+    producer = (version.get("sources") or {}).get(_field_key(edit["field_path"]))
+    return _lookup(fields, edit["field_path"]), producer or {
+        "origin": version.get("provenance") or "analysis",
+        "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
 
 
 def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict, list[dict]]:
@@ -772,7 +766,7 @@ def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict
             conflicts.append({"edit_id": item["edit_id"], "incoming": value, "evidence": row.get("evidence", ()),
                               "provenance": provenance})
         fields = _put(fields, item["field_path"], item["value"])
-    return (_edited_version(row, fields) if edits else row), conflicts
+    return {**row, "fields": fields}, conflicts
 
 
 def _merge_all(db: sqlite3.Connection, current: int, before: dict[str, dict], incoming: list[dict]) -> tuple[list, list]:
@@ -801,7 +795,8 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
          summary: str | None = None) -> int:
     """A revision `manual` by `author` that sets the field at the JSON Pointer `field_path` of the object (as `read`
     gives it) to `value` (`ABSENT` removes it), on the analysis of `base_rev`, which must be the head. The old
-    version ends and one with the value and the provenance `manual` begins. The edit's base is the value the
+    version ends and one with the value begins, with the origin and the producers the old one had: who chose the
+    value is the author of this revision (`edit_details`). The edit's base is the value the
     analysis gave the field: its value at `base_rev`, or, over an earlier choice that still holds, that choice's base
     (the three-way merge compares the analysis with the analysis). The revision number."""
     now = state(db, base_rev, [object_id]).get(object_id)
@@ -811,7 +806,7 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
     fields = _put(now["fields"], field_path, chosen)
     earlier = [item["base"] for item in _edits(db, base_rev, {object_id}) if item["field_path"] == field_path]
     return commit(db, expected_head=base_rev, kind="manual", author=author, summary=summary or f"modifica di {field_path}",
-                  opened=[_edited_version(now, fields)], closed=[object_id],
+                  opened=[{**now, "fields": fields}], closed=[object_id],
                   edits=[{"object_id": object_id, "field_path": field_path, "action": "set", "base_rev": base_rev,
                           "base": earlier[0] if earlier else _lookup(now["fields"], field_path), "value": chosen}])
 
@@ -831,12 +826,11 @@ def _settle(db, current, object_id, field_path, value, action, base, author, sum
     now = state(db, current, [object_id]).get(object_id)
     if now is None:
         raise ProjectError(f"nessun oggetto attivo {object_id}")
-    others = [item for item in _edits(db, current, {object_id}) if item["field_path"] != field_path]
     record = {"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current, "base": base,
               "value": value if action == "set" else _ABSENT}
     fields = _put(now["fields"], field_path, value)
     return commit(db, expected_head=current, kind=kind, author=author, summary=summary,
-                  opened=[_edited_version(now, fields, bool(others) or action == "set")], closed=[object_id],
+                  opened=[{**now, "fields": fields}], closed=[object_id],
                   edits=[record], resolved=resolved)
 
 
@@ -958,7 +952,7 @@ def mark_edits(item: dict, details: dict, label: str) -> None:
     if isinstance(base, str) and base and base != item[label]:
         item["analysis_name"] = base
     if details.get("field_provenance"):
-        sources = {**field_sources(item), **details["field_provenance"]}
+        sources = {**(item.get("field_provenance") or {}), **details["field_provenance"]}
         if label != "name" and "name" in sources:
             sources[label] = sources.pop("name")
         item["field_provenance"] = sources
@@ -972,19 +966,18 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
     rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
     edits = edit_details(db, rev)
-    sql = (
-        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN nodes AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
-        " UNION ALL "
-        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN flows AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
-    )
     chosen: dict[str, tuple[str, str, dict]] = {}
-    for object_id, name, attrs_json in db.execute(sql, (rev, rev, rev, rev)):
-        attrs = json.loads(attrs_json)
-        key = ((attrs or {}).get("identity") or {}).get("key")
-        if key is not None:
-            chosen[key] = (object_id, name, attrs or {})
+    held = sorted(edits)  # the objects a choice holds on: read alone, never the whole state
+    for chunk in (held[start:start + 500] for start in range(0, len(held), 500)):
+        for table in ("nodes", "flows"):
+            for object_id, name, attrs_json in db.execute(
+                    f"SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN {table} AS t USING (version_id)"
+                    f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+                    f" AND v.object_id IN ({', '.join('?' * len(chunk))})", (rev, rev, *chunk)):
+                attrs = json.loads(attrs_json)
+                key = (attrs.get("identity") or {}).get("key")
+                if key is not None:
+                    chosen[key] = (object_id, name, attrs)
 
     def marked(item: dict, label: str) -> dict:
         row = chosen.get(item["ref"])

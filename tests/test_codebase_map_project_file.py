@@ -38,13 +38,13 @@ def _node(db: sqlite3.Connection, number: int, species: str) -> None:
                "VALUES (?, ?, ?, 'interno', 'confermato', 'concreto')", (number, f"n{number}", species))
 
 
-def test_a_new_file_has_the_identity_the_version_and_the_24_tables(tmp_path):
+def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
     path = tmp_path / "project.daodan"
     project_file.create(path)
     with closing(project_file.open_project(path)) as db:
         assert db.execute("PRAGMA application_id").fetchone()[0] == 0x44414F44
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 24
+        assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 26
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]
     with pytest.raises(ProjectError, match="esiste già"):
@@ -397,6 +397,65 @@ def test_edits_name_the_person_without_claiming_the_proposal_or_its_classificati
         node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
         assert node["provenance"] == "proposed" and node["field_provenance"] == {"runnable": model}
         assert "manual" not in node and "base_provenance" not in project_file.read(db, module)["attributes"]
+        # an edit never rewrites where the object came from: no version of the file says `manual`
+        assert db.execute("SELECT count(*) FROM versions WHERE provenance = 'manual'").fetchone() == (0,)
+
+
+def _classified(**producers):
+    """The envelope with `module:core` and a second module, both classified, each field by the producer given."""
+    env = _envelope()
+    core = next(item for item in env["entities"] if item["ref"] == "module:core")
+    core.update(runnable=False, module_kind="library", field_provenance=producers)
+    env["entities"].append({**core, "ref": "module:other", "name": "other"})
+    return env
+
+
+def test_a_producer_is_written_once_and_a_change_of_producer_alone_is_a_new_version(tmp_path):
+    model = {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
+    path = tmp_path / "producers.daodan"
+    source = {"git_commit": "a" * 40}
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(
+        project_rows.from_envelope(_classified(runnable=model, module_kind=model), HASHES), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        assert db.execute("SELECT origin, producer, version, model FROM producers").fetchall() == \
+            [("model", "runnable", "10", "m1")]  # four fields of two modules name one row
+        assert db.execute("SELECT count(*) FROM version_fields").fetchone() == (4,)
+        module = _object(db, "module:core")
+        assert "field_provenance" not in project_file.read(db, module)["attributes"]
+        assert project_file.state(db, only=[module])[module]["sources"] == {"runnable": model, "module_kind": model}
+        # the same values, the kind now declared by the project: only that field of the two modules changes hands
+        declared = {"origin": "declared", "producer": "codebase-modules.json"}
+        changed = project_rows.from_envelope(_classified(runnable=model, module_kind=declared), HASHES)
+        assert project_file.analyse(db, rows=changed, hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 2
+        assert sorted(project_file.changes(db, 1, 2)["changed"]) == sorted([module, _object(db, "module:other")])
+        assert project_file.state(db, 1, [module])[module]["sources"]["module_kind"] == model
+        now = project_file.state(db, 2, [module])[module]
+        assert now["sources"] == {"runnable": model, "module_kind": declared}
+        assert now["fields"]["attributes"]["module_kind"] == "library"
+        # an equal analysis writes nothing
+        assert project_file.analyse(db, rows=changed, hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 3
+        assert project_file.changes(db, 2, 3) == {"added": [], "removed": [], "changed": []}
+        assert db.execute("SELECT count(*) FROM producers").fetchone() == (2,)
+        # a hand edit of the name leaves the producers of the other fields as they were
+        project_file.edit(db, object_id=module, field_path="/name", value="Nucleo", author="ada", base_rev=3)
+        edited = project_file.state(db, only=[module])[module]
+        assert (edited["provenance"], edited["sources"]) == (now["provenance"], now["sources"])
+        node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        assert node["field_provenance"] == {"runnable": model, "module_kind": declared,
+                                            "name": {"origin": "manual", "author": "ada"}}
+
+
+def test_a_revision_with_a_producer_that_does_not_read_writes_nothing(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        now = project_file.state(db, only=[module])[module]
+        for wrong in ({"producer": "runnable"}, {"origin": "model", "author": "ada"}, {"origin": "model", "model": 3}, "model"):
+            with pytest.raises(ProjectError, match="produttore non valido|non valido"):
+                project_file.commit(db, expected_head=1, kind="analysis", author="daodan", summary="x", closed=[module],
+                                    opened=[{**now, "sources": {"runnable": wrong}}])
+        assert project_file.head(db) == 1 and db.execute("SELECT count(*) FROM producers").fetchone() == (0,)
+        assert project_file.state(db, only=[module])[module]["version_id"] == now["version_id"]
 
 
 def test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution(tmp_path):
@@ -526,8 +585,7 @@ def test_a_declared_module_renamed_by_hand_keeps_its_name_until_the_declaration_
     assert project_file.incoming(edit, {"provenance": "declared", "fields": {"name": "kernel", "attributes": {}}}) == \
         ({"present": True, "value": "kernel"}, {"origin": "declared", "producer": None})
     model = {"origin": "model", "producer": "runnable"}
-    row = {"provenance": "declared", "fields": {"attributes": {"runnable": False,
-                                                               "field_provenance": {"runnable": model}}}}
+    row = {"provenance": "declared", "sources": {"runnable": model}, "fields": {"attributes": {"runnable": False}}}
     assert project_file.incoming({"field_path": "/attributes/runnable"}, row) == (
         {"present": True, "value": False}, model)
 

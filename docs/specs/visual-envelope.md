@@ -112,7 +112,7 @@ A field with no value is absent.
 | | recognized service, technology | string | `registry` |
 | | application, device, screen | string | `ui` |
 | `generators` | application, device, screen | list of string | `analysis` for static evidence, `model` for a model target, `run` for an observed page or application |
-| `field_provenance` | classified or edited nodes | object | Per-field origin. A model judgement names `model` and producer `runnable`. A manual choice names `manual` and its revision author |
+| `field_provenance` | classified or edited nodes | object | Per field, `{origin, producer, version, model}` without what is not recorded. A model judgement names `model` and producer `runnable`. A manual choice names `manual` and its revision `author` |
 | `status` | modules | string | `confirmed`, `inferred`, `incomplete` |
 | | recognized service, technology, application, device | string | `inferred` |
 | | screen | string | `confirmed` or `inferred` |

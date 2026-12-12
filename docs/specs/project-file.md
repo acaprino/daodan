@@ -68,7 +68,7 @@ with closing(project_file.open_project("examples/linkding/linkding.daodan")) as 
 
 ## The tables in one page
 
-The schema has 24 tables.
+The schema has 26 tables.
 
 ```text
 source_snapshots ──< analyses ──< revisions >── project (one row: the head)
@@ -83,7 +83,8 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
                ├── technical_records              ← `identity_match` proposals
-               └──< version_evidence >── evidence
+               ├──< version_evidence >── evidence
+               └──< version_fields >── producers  ← who produced a field's value
 
 manual_edits ──< conflicts ──< conflict_evidence  ← manual edits
 network_answers, commands, command_choice         ← outside the revisions
@@ -92,7 +93,7 @@ network_answers, commands, command_choice         ← outside the revisions
 | Group | Tables |
 |---|---|
 | [Metadata](#metadata-tables) | `project`, `source_snapshots`, `analyses`, `revisions` |
-| [Identity and versions](#identity-and-versions) | `objects`, `versions` |
+| [Identity and versions](#identity-and-versions) | `objects`, `versions`, `producers`, `version_fields` |
 | [Content](#content-tables) | `nodes`, `edges`, `flows`, `variants`, `variant_endpoints`, `steps`, `step_edges`, `step_transitions`, `evidence`, `version_evidence`, `gaps`, `technical_records` |
 | [Manual edits](#manual-edits-and-conflicts) | `manual_edits`, `conflicts`, `conflict_evidence` |
 | [Outside the revisions](#outside-the-revisions) | `network_answers`, `commands`, `command_choice` |
@@ -226,10 +227,38 @@ by object id: added, removed, changed.
 | `proposed` | a module proposed by the model |
 | `registry` | a service or technology from the registry |
 | `ui` | an application, device or screen. Its `generators` identify the analysis, model or execution |
-| `manual` | the version carries a manual edit |
 | `resolution` | the version comes from the confirmation that two observations are the same object |
 | `identity` | an `identity_match` proposal and its gap |
 | `reference` | only in the files of the reference corpus |
+
+No version says `manual`: a manual edit keeps the origin its object had, and who chose a value is read from the
+edit ([Manual edits and conflicts](#manual-edits-and-conflicts)).
+
+### `producers`, `version_fields`
+
+The origin of a version is the object's. A field whose value has another producer names it here.
+
+| Table | Column | Meaning |
+|---|---|---|
+| `producers` | `producer_id` | INTEGER key |
+| | `origin` | TEXT, not empty: `model`, `rule`, `registry`, `declared`… |
+| | `producer` | TEXT: the tool or the task (`runnable`, `entries`); empty when not recorded |
+| | `version` | TEXT: the version of the tool or of the task; empty when not recorded |
+| | `model` | TEXT: the model that answered; empty when not recorded |
+| `version_fields` | `version_id` | → `versions` |
+| | `field` | TEXT, not empty: the field's name as the envelope gives it (`runnable`, `entry_kind`) |
+| | `producer_id` | → `producers` |
+
+- A producer is one row however many fields name it (`UNIQUE (origin, producer, version, model)`): a thousand
+  modules classified by one model share it.
+- The key of `version_fields` is (`version_id`, `field`). The rows belong to their version: a producer that changes
+  under an equal value opens a new version, so the change is in the history.
+- A row names the producer of the value the analysis gave. A choice made by hand that holds on the field is read
+  over it and never rewrites it; an edit of one field leaves the rows of the others.
+- A field with no row has the origin of its version. Nothing is deduced for it.
+
+`project_file.state` gives the rows of a version as `sources`: field → `{origin, producer, version, model}`, without
+what is not recorded.
 
 ## Content tables
 
@@ -269,13 +298,11 @@ Beside `identity` the App stores, where the envelope has them, `description`, `l
 `libraries` and the module classification `module_category`, `module_kind`, `surfaces`, `runnable` (see
 [modules](../concepts/modules.md)).
 
-The node's origin and the source of a field can differ. `attributes_json.field_provenance` records the source
-by field name. Each value actually supplied by `runnable` carries `{"origin":"model","producer":"runnable"}`,
-including `false` and empty lists. Older files without this information establish no author for the classification.
-The node's status describes the node alone.
+The node's origin and the producer of a field can differ: `version_fields` names the producer by field. Each value
+actually supplied by `runnable` has the producer `{"origin":"model","producer":"runnable"}`, including `false` and
+empty lists. The node's status describes the node alone.
 
-A manual version keeps the underlying origin in `attributes_json.base_provenance`. Each active field edit takes
-its author from the revision that made the choice. Releasing the last edit restores the underlying origin.
+Each active field edit takes its author from the revision that made the choice.
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -323,7 +350,7 @@ A flow is a path across the map, in three levels.
 |---|---|---|
 | `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
 | | `feature_id` | → `objects`, optional: the feature node it belongs to |
-| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete`, `generators` and `field_provenance` |
+| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`. The producer of `entry_kind` is a row of `version_fields` |
 | `variants` | `flow_id` | → `objects`: its flow |
 | | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
 | `variant_endpoints` | `variant_version` | → `variants(version_id)` |
@@ -472,8 +499,8 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   object or list: a pointer into a list is refused, because an index names no element after a reorder.
 - Values are envelopes that tell an absent field from JSON `null`: `{"present": true, "value": …}` or
   `{"present": false}`.
-- `base_rev` must be the head. The edit closes the object's version and opens one with the value and the provenance
-  `manual`.
+- `base_rev` must be the head. The edit closes the object's version and opens one with the value, the
+  origin and the producers the old one had.
 - For each field the last edit holds, when it is a `set`. `release` gives the field back the base of the choice.
 
 ### `conflicts`, `conflict_evidence`
@@ -502,7 +529,7 @@ analysis again). When the object was removed and the person does not keep the ch
 that depends on it close in the same revision. Read at a revision before `resolved_rev`, the conflict is still open.
 
 Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
-provenance `manual` opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
+the origin it had opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
 is a new analysis: if only an edge changed, the flow keeps the chosen name; if the analysis brings a third name,
 `conflicts` links it to the edit. Revision 4 resolves it.
 
@@ -573,7 +600,7 @@ analysis.
 | `analyses.daodan_version` | the package version | `reference` |
 | `analyses.config_json` | `run_id` and the run's digests | `reference: true`, `case`, `from`, `state`, `written`, `made` |
 | `revisions.author` of revision 1 | `daodan` | `reference` |
-| `versions.provenance` | `analysis`, `declared`, `manual`, … | `reference` |
+| `versions.provenance` | `analysis`, `declared`, `proposed`, … | `reference` |
 | `identity.producer` | `daodan/visual@1` | `reference` |
 | `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
 | `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |
@@ -673,7 +700,7 @@ write revision, versions and head in one transaction and check the state before 
 
 | Test file | What it proves |
 |---|---|
-| [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 24 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. Network answers, commands and the choice |
+| [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 26 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. A producer is written once, a change of producer under an equal value is a new version, and a producer that does not read writes nothing. Network answers, commands and the choice |
 | [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py) | The rows of a revision from the envelope: every entity a node of an admitted species, one parent and `member` edges, a flow's edges, steps and transitions, the digest rule of `tree_sha256`. Re-analysis: a rename with the same content keeps the id and its symbols follow, a copy gets a new id, two equal candidates ask for a confirmation, distinct candidates keep the new id, an unread file stays with a gap. Reading the file back into the envelope |
 | [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
 

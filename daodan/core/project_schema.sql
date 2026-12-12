@@ -61,6 +61,25 @@ CREATE UNIQUE INDEX one_open_version ON versions(object_id) WHERE until_rev IS N
 CREATE INDEX versions_ending ON versions(until_rev) WHERE until_rev IS NOT NULL;
 CREATE INDEX versions_starting ON versions(from_rev);
 
+-- Who produced a value: an origin, the tool or task, its version and the model, once for every field that names it.
+-- An empty text is «not recorded»: NULLs would defeat the uniqueness.
+CREATE TABLE producers (
+    producer_id INTEGER PRIMARY KEY,
+    origin TEXT NOT NULL CHECK (origin <> ''),
+    producer TEXT NOT NULL DEFAULT '',
+    version TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL DEFAULT '',
+    UNIQUE (origin, producer, version, model)
+) STRICT;
+-- The producer of the value the analysis gave a field of a version, where it is not the version's own origin.
+-- A choice made by hand that holds on the field (`manual_edits`) is read over it and never rewrites it.
+CREATE TABLE version_fields (
+    version_id INTEGER NOT NULL REFERENCES versions,
+    field TEXT NOT NULL CHECK (field <> ''),
+    producer_id INTEGER NOT NULL REFERENCES producers,
+    PRIMARY KEY (version_id, field)
+) STRICT, WITHOUT ROWID;
+
 CREATE TABLE nodes (
     version_id INTEGER PRIMARY KEY REFERENCES versions,
     parent_id TEXT REFERENCES objects,

@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 from daodan.core.module_taxonomy import from_legacy_type
-from daodan.core.project_file import REFERENCES
+from daodan.core.project_file import PRODUCER_FIELDS, REFERENCES
 
 __all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "to_envelope", "tree_sha256"]
 
@@ -26,7 +26,7 @@ POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
 DESCRIPTIVE = ("languages", "technologies", "libraries", "surface", "ui_kind", "technology", "root")
-SOURCES = ("generators", "field_provenance")
+SOURCES = ("generators",)  # kept with the attributes; `field_provenance` is the row's `sources` (`_field_sources`)
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)
 STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
@@ -51,6 +51,13 @@ def _evidence(items) -> list[dict]:
 
 def _identity(key: str) -> dict:
     return {"producer": PRODUCER, "key": key}
+
+
+def _field_sources(item: dict) -> dict:
+    """The producers the envelope names for the fields of `item` (`field_provenance`), as a row's `sources`. A choice
+    made by hand is not one: the project file reads it from its own edits (`project_file.edit_details`)."""
+    return {field: {key: info[key] for key in PRODUCER_FIELDS if info.get(key)}
+            for field, info in (item.get("field_provenance") or {}).items() if info.get("origin") != "manual"}
 
 
 def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[dict]:
@@ -85,6 +92,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             raise ValueError(f"{ref}: stato sconosciuto {status!r}")
         catalog = entity.get("mark") or (ref.split(":", 1)[1] if entity["type"] in ("external", "technology") else None)
         rows.append({"key": ref, "kind": "node", "provenance": provenance, "evidence": _evidence(entity.get("evidence", ())),
+                     "sources": _field_sources(entity),
                      "fields": {"parent_id": parents.get(ref), "name": entity["name"], "species": entity["species"],
                                 "position": POSITION[entity.get("location")], "status": STATUS[status],
                                 "abstraction": "concreto" if entity.get("concrete", True) else "astratto",
@@ -100,7 +108,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
         attributes = {"identity": _identity(relation["ref"]),
                       **{key: relation[key] for key in RELATION_ATTRS if key in relation}}
         rows.append({"key": relation["ref"], "kind": "edge", "provenance": relation.get("provenance") or "analysis",
-                     "evidence": _evidence(relation.get("evidence", ())),
+                     "evidence": _evidence(relation.get("evidence", ())), "sources": _field_sources(relation),
                      "fields": {"source_id": relation["source"], "target_id": relation["target"], "kind": relation["kind"],
                                 "grade": relation.get("status") or "confirmed", "profile": relation.get("profile"),
                                 "attributes": attributes}})
@@ -113,6 +121,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     for flow in envelope["flows"]:
         ref = flow["ref"]
         rows.append({"key": ref, "kind": "flow", "provenance": flow.get("provenance") or "analysis",
+                     "sources": _field_sources(flow),
                      "fields": {"name": flow.get("label") or entities[flow["entry"]]["name"], "feature_id": None,
                                 "attributes": {"identity": _identity(ref),
                                                **{key: flow[key] for key in FLOW_FIELDS if key in flow}}}})
@@ -412,15 +421,15 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
     return species, species
 
 
-def _sources(attrs: dict) -> dict:
-    """Read the optional sources of nodes, relations and flows from a project file."""
-    from daodan.core import project_file
+def _sources(row: dict) -> dict:
+    """The optional sources of a node, a relation or a flow of a project file: its `generators` and the producers of
+    its fields, as the envelope's `field_provenance`."""
     result = {}
-    generators = attrs.get("generators")
+    generators = (row["fields"].get("attributes") or {}).get("generators")
     if isinstance(generators, list) and generators and all(isinstance(item, str) for item in generators):
         result["generators"] = generators
-    if sources := project_file.field_sources(attrs):
-        result["field_provenance"] = sources
+    if row.get("sources"):
+        result["field_provenance"] = {field: dict(producer) for field, producer in row["sources"].items()}
     return result
 
 
@@ -475,7 +484,7 @@ def to_envelope(db) -> dict:
             "location": location,
             "status": STATUS_BACK.get(f["status"], f["status"]),
             "concrete": f["abstraction"] == "concreto",
-            "provenance": project_file.origin(row),
+            "provenance": row["provenance"],
             "evidence": _evidence_back(row.get("evidence", ())),
             "gaps": [],
         }
@@ -495,7 +504,7 @@ def to_envelope(db) -> dict:
         for extra in DESCRIPTIVE:
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
-        entity.update(_sources(attrs))
+        entity.update(_sources(row))
         if species == "modulo" or any(key in attrs for key in MODULE_CLASSIFICATION):
             cat = attrs.get("module_category") if attrs.get("module_category") is not None else attrs.get("category")
             mkind = attrs.get("module_kind") if attrs.get("module_kind") is not None else attrs.get("kind")
@@ -517,8 +526,8 @@ def to_envelope(db) -> dict:
                 entity["surfaces"] = list(surfs)
             if isinstance(run, bool):
                 entity["runnable"] = run
-        if row["provenance"] == "manual":
-            project_file.mark_edits(entity, edits.get(oid, {}), "name")
+        if oid in edits:
+            project_file.mark_edits(entity, edits[oid], "name")
         if oid in opened_conflicts:
             entity["conflict"] = True
         entities.append(entity)
@@ -582,7 +591,7 @@ def to_envelope(db) -> dict:
         rel: dict = {
             "ref": edge_key,
             "kind": f["kind"],
-            "provenance": project_file.origin(row),
+            "provenance": row["provenance"],
             "source": src,
             "target": dst,
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
@@ -593,7 +602,7 @@ def to_envelope(db) -> dict:
         for extra in RELATION_ATTRS:
             if extra in attrs and extra not in SOURCES:
                 rel[extra] = attrs[extra]
-        rel.update(_sources(attrs))
+        rel.update(_sources(row))
         relations.append(rel)
 
     variants_by_flow: dict[str, list[dict]] = {}
@@ -701,7 +710,7 @@ def to_envelope(db) -> dict:
         divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
         flow_dict: dict = {
             "ref": ref,
-            "provenance": project_file.origin(row),
+            "provenance": row["provenance"],
             "entry": entry_ref,
             "entry_kind": attrs.get("entry_kind") or "azione",
             "complete": bool(attrs.get("complete", True)),
@@ -716,9 +725,9 @@ def to_envelope(db) -> dict:
         for extra in ("site", "column", "event", "shape"):
             if extra in attrs:
                 flow_dict[extra] = attrs[extra]
-        flow_dict.update(_sources(attrs))
-        if row["provenance"] == "manual":
-            project_file.mark_edits(flow_dict, edits.get(oid, {}), "label")
+        flow_dict.update(_sources(row))
+        if oid in edits:
+            project_file.mark_edits(flow_dict, edits[oid], "label")
         if oid in opened_conflicts:
             flow_dict["conflict"] = True
         flows.append(flow_dict)
