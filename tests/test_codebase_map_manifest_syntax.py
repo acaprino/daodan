@@ -187,7 +187,7 @@ package.dependencies.append(.package(url: "https://example.test/two.git", from: 
     assert "outside the package declaration" in gap["detail"] and gap["remedy"]
 
 
-def test_mix_repository_dependencies_are_named_and_not_hex_packages():
+def test_mix_repository_dependencies_are_declared_and_no_unit_takes_them_by_name():
     unit, = build_units._mix(None, "mix.exs", """
 defmodule App.MixProject do
   def project, do: [app: :app, deps: [{:plug, github: "elixir-plug/plug"}, {:jason, git: "https://example.test/j.git"}]]

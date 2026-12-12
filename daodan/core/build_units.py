@@ -655,7 +655,7 @@ def _mix(inv, rel, text):
             unit["path_dependencies"].append({"name": name, "path": None})
         else:
             names.add(name)
-            if {"git", "github"} & options.keys():  # a repository, not Hex
+            if {"git", "github"} & options.keys():  # fetched from a repository: no unit of the project takes the name
                 unit["path_dependencies"].append({"name": name, "path": None, "remote": True})
         if parts[1].type not in ("keywords", "list"):
             version = _literal(parts[1], said, "string", "quoted_content")

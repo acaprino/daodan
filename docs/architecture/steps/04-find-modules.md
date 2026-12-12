@@ -133,6 +133,11 @@ stage reports the container error and its remedy.
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
 Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
+A package's `ecosystem` is the namespace its manifest's tool names it in, not the host it is fetched from.
+A dependency taken from a repository or a URL (an npm Git URL or hosted shorthand, a PEP 508 `name @ URL`, a uv git or URL source, a Cargo, Mix or Bundler git source) is a package of that ecosystem, with the version its manifest writes, if any.
+Only the uv, Bundler, Mix and Zig readers mark such a dependency as a repository, so that no unit of the project takes it by its name. The other static readers do not mark it: a unit with its name takes a PEP 508 `name @ URL` of a `pyproject.toml`, `setup.cfg` or `setup.py`, a Poetry `git` table, a pub `git` or `hosted` dependency and a SwiftPM `.package(url:)`. Cargo's model links only path dependencies.
+Zig has no package ecosystem, so its URL dependencies are no package.
+Where a package comes from is the unit's `registries`, when a source states it.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
@@ -146,7 +151,7 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
   A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
   name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
-  the dependency as a repository.
+  the dependency as a repository: no unit of the project takes it by its name, and it stays a `rubygems` package.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
@@ -156,7 +161,8 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
-  modules. A `git:` or `github:` option marks the dependency as a repository. Unrelated tuples in aliases or
+  modules. A `git:` or `github:` option marks the dependency as a repository: no unit of the project takes it
+  by its name, and it stays a `hex` package. Unrelated tuples in aliases or
   other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
