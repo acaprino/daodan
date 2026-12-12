@@ -44,9 +44,11 @@ source registered at that step names it or its manifest.
 
 ## Result
 
-The [Modal run](https://modal.com/apps/alfio-caprino/main/ap-iLCwrjUdb0Ob57FprHiBr4) generated
-[`results/catalog.json`](results/catalog.json) with schema `daodan/tool-coverage/v1` and the official types
-from Stack Analyser `1.27.6-daodan.10`. The module graph uses `unit-resolution.31`.
+The counts in [`results/catalog.json`](results/catalog.json) come from the
+[Modal run](https://modal.com/apps/alfio-caprino/main/ap-iLCwrjUdb0Ob57FprHiBr4) using schema
+`daodan/tool-coverage/v1` and the official types from Stack Analyser `1.27.6-daodan.10`.
+The module graph and Python build versions follow the source declarations directly
+(`unit-resolution.32` and `daodan/premap/v10`).
 
 | Figure | Value |
 | --- | --- |
