@@ -1,4 +1,4 @@
-/* Daodan landing, the alternative look: turn-of-the-millennium futurism. An electric blue field ruled with fine lines,
+/* Daodan landing, the alternative look: turn-of-the-millennium futurism. A cobalt blue field,
    very large uppercase type, small mono labels like an instrument readout, pixel lettering, white line drawings in
    isometric view with one fluorescent accent. Three grounds: the blue field, cool white, deep navy. Square corners. */
 
@@ -23,8 +23,7 @@ html, body { margin: 0; background: #2546a6; overflow-x: clip; }
   --ease: cubic-bezier(0.16, 1, 0.3, 1);        /* entering, landing */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving from one place to another */
   --rule: #ffffff59;       /* every hairline on the blue field and on navy */
-  --rule-faint: #ffffff14; /* the field's vertical rules */
-  --text-mute: #ffffffc7;  /* labels on blue: 4.5:1 even where a field rule runs behind them */
+  --text-mute: #ffffffc7;  /* labels on blue */
   --mute-navy: #c3cff0;    /* quieter text on navy */
   --hover: #ffffff26;
   --press: #ffffff40;
@@ -52,7 +51,7 @@ code { font-family: var(--mono); font-size: 0.8125rem; }
 
 /* ------------------------------------------------------------ type */
 
-h1 { font-size: clamp(2.75rem, 1rem + min(7vw, 9.4vh), 7.75rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; }
+h1 { font-size: clamp(2rem, 1rem + min(7vw, 9.4vh), 10.2vw); font-weight: 400; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; }
 h2 { font-size: clamp(2.4rem, 1rem + min(4.2vw, 6.5vh), 4.5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
 h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
 .lede { font-size: 1.0625rem; line-height: 1.45; max-width: 30em; text-wrap: pretty; }
@@ -60,10 +59,10 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 /* pixel lettering */
 .px { display: block; fill: currentColor; shape-rendering: crispEdges; }
 
-/* ------------------------------------------------------------ the blue field: fine vertical rules and a register mark in each corner */
+/* ------------------------------------------------------------ the blue field and corner marks */
 
-.field { position: relative; background-color: var(--blue); background-image: repeating-linear-gradient(90deg, var(--rule-faint) 0 1px, transparent 1px 12px); }
-.topbar { background-color: var(--blue); background-image: repeating-linear-gradient(90deg, var(--rule-faint) 0 1px, transparent 1px 12px); }
+.field, .topbar { background-color: var(--blue); }
+.field { position: relative; }
 .field::before, .field::after { content: "+"; position: absolute; top: 12px; font: 400 1rem/1 var(--mono); color: var(--text-mute); pointer-events: none; }
 .field::before { left: calc(var(--gutter) / 2 - 5px); }
 .field::after { right: calc(var(--gutter) / 2 - 5px); }
@@ -157,12 +156,12 @@ a.btn .btn__icon { display: none; } /* without the script the first button is a 
 .finding-wrap.is-hot .holo { opacity: 0; }
 .finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 0; transition: fill 150ms ease, fill-opacity 0s 150ms; } /* clear once the foil is back, so nothing shows through */
 .finding-wrap.has-holo.is-hot .f-t { transition: none; } /* straight to the fluorescent face, under the foil that fades */
-/* the living field of the hero, in place of the ruled lines (only where WebGPU draws it) */
-.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease); }
-.hero__holo.is-live { opacity: 1; }
-.hero__gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+/* The opening frame stays underneath the live graph while WebGPU starts. */
+.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__holo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hero__gl { position: absolute; inset: 0; z-index: 1; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 240ms var(--ease); }
+.hero__holo.is-live .hero__gl { opacity: 1; }
 .hero > .wrap { position: relative; z-index: 1; }
-.holo-field .hero, .holo-field .topbar { background-image: none; }
 /* The headline enters once, in CSS, so it plays even if the script never comes; the drawing's opening waits for it.
  *    0  the kicker types itself out (560ms, 17 steps)
  *   80  a fluorescent block covers line 1 from the left (340ms), then uncovers it to the right (280ms)
@@ -212,6 +211,7 @@ h1 .stop { display: inline-block; color: var(--fluo); }
 .sechead__note { max-width: 26em; font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; } /* the section's promise, read as a lede */
 
 /* the four modules: cells ruled with dashes, a pixel number on each */
+#modules { padding-bottom: 0; }
 .grid { display: grid; border-top: 1px dashed var(--blue); }
 .cell { display: flex; flex-direction: column; padding: 24px 0 32px; border-bottom: 1px dashed var(--blue); min-width: 0; }
 .cell__n { display: flex; align-items: flex-end; justify-content: space-between; color: var(--blue); }
@@ -223,8 +223,16 @@ h1 .stop { display: inline-block; color: var(--fluo); }
 .facts li { display: flex; align-items: baseline; gap: 12px; }
 .facts li::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--blue); translate: 0 -1px; }
 
+/* One checkout change, read from each reviewer's perspective. */
+.risk-review, .setup { display: grid; gap: 32px; }
+.risk-review p { max-width: 27em; margin-top: 20px; text-wrap: pretty; }
+.risk-review a { display: inline-block; padding-block: 12px; margin-top: 8px; color: var(--blue); text-underline-offset: 0.2em; }
+.risk-checks { border-top: 1px dashed var(--blue); }
+.risk-checks > div { display: grid; gap: 6px; padding-block: 16px; border-bottom: 1px dashed var(--blue); }
+.risk-checks dt { font: 500 0.75rem/1.5 var(--mono); color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; }
+.risk-checks dd { text-wrap: pretty; }
+
 /* set up: the steps, and the command of the chosen one */
-.setup { display: grid; gap: 32px; }
 .steps { border-top: 1px solid var(--rule); }
 .step { padding: 20px 0 20px 24px; border-bottom: 1px solid var(--rule); border-left: 2px solid transparent; transition: border-left-color 150ms ease; }
 .step h3, .step__btn { display: flex; align-items: baseline; gap: 20px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; transition: color 150ms ease; }
@@ -300,35 +308,42 @@ h1 .stop { display: inline-block; color: var(--fluo); }
 @media (max-width: 480px) {
   .nav__links a:first-child { display: none; }
   .cta__row { grid-template-columns: 1fr; }
+  .sechead h2 { font-size: clamp(2rem, 10.2vw, 2.4rem); }
 }
 @media (min-width: 800px) {
   .hero__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
   .sechead { grid-template-columns: minmax(0, 1fr) auto; }
+  .sechead__note { max-width: min(26em, 35vw); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); }
   .facts { grid-template-columns: 1fr 1fr; column-gap: 16px; }
-  /* hero, set up and questions share one split, so their second columns line up */
-  .setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  /* Hero, review, set up and questions share one split. */
+  .setup, .risk-review { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
   .faqgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
   .band__in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 }
 @media (min-width: 1100px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
   .facts { grid-template-columns: 1fr; }
+  .risk-checks > div { grid-template-columns: 9rem 1fr; gap: 24px; align-items: baseline; }
   .cell--fig .mini { margin-top: auto; padding-top: 28px; }
 }
 /* The drawing stands beside the headline only from 1200px, where the two fit without touching; below, they stack. */
 @media (min-width: 1200px) {
+  .hero { --scene-height: min(52svh, 600px, 32vw); }
+  .hero__holo img { object-position: 80% top; }
   .hero__top { padding-block: 24px 0; min-height: 28svh; }
   .hero__kicker { position: absolute; top: 24px; left: var(--gutter); margin: 0; }
   .stagecap { display: none; }
-  .stagefig { position: absolute; top: 20px; right: var(--gutter); height: min(52svh, 600px, 32vw); z-index: 0; } /* measured clear of the text from 1200x650 to 1920x1080 */
+  .stagefig { position: absolute; top: 20px; right: var(--gutter); height: var(--scene-height); z-index: 0; }
   .scene { height: 100%; }
-  .hero__bottom { position: relative; z-index: 1; }
+  .hero__bottom { position: relative; z-index: 1; container-type: inline-size; }
+  /* The longer line takes 8.32em in Plex. Reserve the drawing's full height to leave a gap beside it. */
+  h1 { font-size: clamp(2.75rem, 1rem + 9.4vh, (100cqw - var(--scene-height)) / 8.4); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
-  .slab polygon, .faq__item summary .icon, .seal__gl, .holo, .hero__holo, .finding-wrap .f-t { transition: none; }
+  .slab polygon, .faq__item summary .icon, .seal__gl, .holo, .hero__gl, .finding-wrap .f-t { transition: none; }
 }
 @media (forced-colors: active) {
   .seal, .holo-slot, .hero__holo { display: none; } /* decorative foil: nothing to keep in a system palette */

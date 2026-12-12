@@ -39,6 +39,36 @@ const RING = { ms: 700, ratio: 0.577, hop: [20, 0.5], land: [60, 1], echo: [38, 
 const PACKET = { r: 5, px: 3.5 }; // radius in drawing units, and never under this many pixels on screen
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Match the main page's wheel response. Touch, keys and fragment links stay native.
+const WHEEL = { lerp: 0.09, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: true };
+const smoothWheel = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+let lenis = null;
+async function syncWheel() {
+  if (!smoothWheel.matches) {
+    lenis?.destroy();
+    lenis = null;
+    return;
+  }
+  try {
+    const { default: Lenis } = await import('../vendor/lenis.js');
+    if (smoothWheel.matches) lenis ??= new Lenis(WHEEL);
+  } catch {
+    // The browser still scrolls normally if the optional module is unavailable.
+  }
+}
+smoothWheel.addEventListener('change', syncWheel);
+syncWheel();
+
+// Stop any remaining wheel inertia before the browser moves to another position.
+const interruptWheel = () => { if (lenis?.isScrolling === 'smooth') lenis.reset(); };
+addEventListener('keydown', (event) => {
+  if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) interruptWheel();
+});
+addEventListener('click', (event) => {
+  if (event.target.closest?.('a[href^="#"]')) interruptWheel();
+});
+
 const stage = document.querySelector('[data-scene]');
 if (stage && !motion.matches) animate(stage);
 
@@ -294,7 +324,7 @@ function animate(scene) {
     paused = 0;
     if (!frame) frame = requestAnimationFrame(tick);
   };
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; run(); }).observe(scene);
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; run(); }).observe(scene.closest('.hero') ?? scene);
   document.addEventListener('visibilitychange', run);
 
   // The pause button (WCAG 2.2.2): the drawing moves on its own for more than 5s, so the person can stop it.
@@ -400,9 +430,10 @@ for (const root of document.querySelectorAll('[data-cta]')) {
 // good. The library (about 880 KB compressed) is fetched once for all three, and they share one GPU device.
 // A graph that draws itself on the drawing's own isometric axes (edges at 30°, upright and at -30°), one step at a
 // time: at each step the nodes one hop further out light up, round, with a small ring, and the edges to them draw
-// from the nearer end. The newest part is fluorescent, what it has passed settles to a faint white; then the graph
-// fades and a new one grows. With `dissolve` each line and node fades out that many seconds after its glow, so only
-// a band just behind the front is in sight. Hops are counted on the lattice (hex distance from the source node).
+// from the nearer end. The newest part is fluorescent, settling to white until the next cycle. The pointer
+// takes over the same lattice until the last branch it lit fades.
+// Each spark stays where the pointer passed. Its z is the distance travelled in lattice steps.
+const spark = { default: { x: 0, y: 0, z: -1 }, transform: (v) => v };
 const orthoGraph = (lib) => lib.defineShader({
   name: 'IsoGraph',
   animatedTime: { speed: 'speed' },
@@ -410,16 +441,23 @@ const orthoGraph = (lib) => lib.defineShader({
     glow: { default: '#6ff6ff', transform: lib.transformColor },
     line: { default: '#ffffff', transform: lib.transformColor },
     center: { default: { x: 0.75, y: 0.35 }, transform: lib.transformPosition },
-    density: { default: 12 },  // lattice rows down the height
-    links: { default: 0.42 },  // share of lattice edges that are drawn
-    stepTime: { default: 0.5 },// seconds a hop
-    extent: { default: 12 },   // hops it grows
-    rest: { default: 0.14 },   // opacity of what the front has passed
-    nodeSize: { default: 3.2 },// node radius in pixels
-    dissolve: { default: 0 },  // seconds a line takes to fade after its glow; 0 keeps it
-    lag: { default: 0 },       // seconds this graph starts after the cycle does
-    period: { default: 10 },   // seconds from one graph to the next
-    seed: { default: 0 },
+    // The name "pointer" enables the library's own mouse tracking, even while paused.
+    spotCenter: { default: { x: 0.75, y: 0.35 }, transform: lib.transformPosition },
+    spot: { default: 0 },
+    waveOpacity: { default: 1 },
+    spark0: spark, spark1: spark, spark2: spark, spark3: spark,
+    spotRadius: { default: 0.48 }, // share of hero height
+    kicker: { default: { x: 0.15, y: 0.08 }, transform: lib.transformPosition },
+    title: { default: { x: 0.6, y: 0.4 }, transform: lib.transformPosition },
+    rowTop: { default: 0.68 },
+    density: { default: 12 },    // lattice rows down the height
+    links: { default: 0.45 },    // share of lattice edges that are drawn
+    stepTime: { default: 0.5 },  // seconds a hop
+    extent: { default: 13 },     // hops it grows before vanishing
+    rest: { default: 0.14 },     // opacity of what the front has passed
+    lineWidth: { default: 0.6 }, // edge half-width in pixels
+    nodeSize: { default: 3.2 },  // node radius in pixels
+    period: { default: 10 },     // seconds from one graph to the next
     speed: { default: 1 },
   },
   paint: lib.wgsl`
@@ -428,21 +466,27 @@ const orthoGraph = (lib) => lib.defineShader({
     let sp = vec2f(center.x * aspect, center.y) * density;
     let si = round(sp.x / 0.8660254);
     let sj = round(sp.y - 0.5 * si);
-    let cyc = floor(time / period);
-    let tc = time - cyc * period - lag;
-    let fade = 1.0 - smoothstep(period - 1.5, period, tc + lag);
+    // The opening WebP frames show the first wave at 1.65 seconds.
+    let elapsed = time + 1.65;
+    let cyc = floor(elapsed / period);
+    let tc = elapsed - cyc * period;
+    let fade = waveOpacity * (1.0 - smoothstep(period - 1.5, period, tc));
     let k = vec3f(12.9898, 78.233, 37.719);
     let fi = p.x / 0.8660254;
     let fj = p.y - 0.5 * fi;
     let ci = floor(fi);
     let cj = floor(fj);
-    let lw = 0.6 / ps;
+    let lw = lineWidth / ps;
     let nr = nodeSize / ps;
     let drawT = 0.7 * stepTime;
     let glowT = 2.0 * stepTime;
-    let cs = cyc + seed * 17.0;
+    let cs = cyc;
     var aMax = 0.0;
     var hMax = 0.0;
+    var coverage = 0.0;
+    var fromNode = vec2f(0.0);
+    var toNode = vec2f(0.0);
+    var along = 0.0;
     for (var a = 0; a < 2; a++) {
       for (var b = 0; b < 2; b++) {
         let ni = ci + f32(a);
@@ -466,36 +510,77 @@ const orthoGraph = (lib) => lib.defineShader({
           let cov = on * (1.0 - smoothstep(lw * 0.5, lw * 1.5, dist));
           let near = min(dn, dm);
           let sAlong = select(t, 1.0 - t, dm < dn);
+          let reach = 1.0 - smoothstep(extent - 2.0, extent, near);
           let t0 = near * stepTime;
           let prog = smoothstep(0.0, 1.0, clamp((tc - t0) / drawT, 0.0, 1.0));
-          let shown = step(sAlong, prog) * step(0.0, tc - t0) * (1.0 - smoothstep(extent - 2.0, extent, near));
+          let shown = step(sAlong, prog) * step(0.0, tc - t0) * reach;
           let age = tc - (t0 + sAlong * drawT);
           let head = 1.0 - smoothstep(0.0, glowT, age);
-          let gone = select(1.0, 1.0 - smoothstep(glowT, glowT + dissolve, age), dissolve > 0.0);
-          let al = cov * shown * mix(rest, 1.0, head) * gone;
-          if (al > aMax) { aMax = al; hMax = head; }
+          let alWave = cov * shown * mix(rest, 1.0, head) * fade;
+          if (alWave > aMax) { aMax = alWave; hMax = head; }
+          if (cov > coverage) {
+            coverage = cov;
+            fromNode = np;
+            toNode = mp;
+            along = t;
+          }
         }
         // incoming edges, for whether the node exists
         deg = deg + step(fract(sin(dot(vec3f((ni - 1.0) * 3.0, nj, cs), k)) * 43758.5453), links);
         deg = deg + step(fract(sin(dot(vec3f(ni * 3.0 + 1.0, nj - 1.0, cs), k)) * 43758.5453), links);
         deg = deg + step(fract(sin(dot(vec3f((ni - 1.0) * 3.0 + 2.0, nj + 1.0, cs), k)) * 43758.5453), links);
+        let hasNode = step(0.5, deg);
+        let nReach = 1.0 - smoothstep(extent - 2.0, extent, dn);
         let lit = dn * stepTime;
         let nAge = tc - lit;
-        let nOn = step(0.5, deg) * step(0.0, nAge) * (1.0 - smoothstep(extent - 2.0, extent, dn));
+        let nOn = hasNode * step(0.0, nAge) * nReach * fade;
         let r = length(p - np);
         let pop = smoothstep(0.0, 0.18, nAge);
         let disc = 1.0 - smoothstep(nr * pop - 1.0 / ps, nr * pop, r);
+        let fullDisc = 1.0 - smoothstep(nr - 1.0 / ps, nr, r);
         let nHead = 1.0 - smoothstep(0.0, glowT * 1.5, nAge);
-        let nGone = select(1.0, 1.0 - smoothstep(glowT, glowT + dissolve, nAge), dissolve > 0.0);
-        let an = nOn * disc * mix(rest * 2.0, 1.0, nHead) * nGone;
-        if (an > aMax) { aMax = an; hMax = nHead; }
-        let ringR = nr + clamp(nAge, 0.0, 0.6) * 14.0 / ps;
-        let ring = nOn * (1.0 - smoothstep(0.0, 1.2 / ps, abs(r - ringR))) * (1.0 - smoothstep(0.0, 0.6, nAge)) * 0.8;
+        let anWave = nOn * disc * mix(rest * 2.0, 1.0, nHead);
+        if (anWave > aMax) { aMax = anWave; hMax = nHead; }
+        let ringR = nr + clamp(nAge, 0.0, 0.65) * 14.0 / ps;
+        let ring = nOn * (1.0 - smoothstep(0.0, 1.4 / ps, abs(r - ringR))) * (1.0 - smoothstep(0.0, 0.65, nAge)) * 0.75;
         if (ring > aMax) { aMax = ring; hMax = 1.0; }
+        let rim = 1.0 - smoothstep(0.0, 1.3 / ps, abs(r - (nr + 3.5 / ps)));
+        let node = hasNode * max(fullDisc, rim * 0.6);
+        if (node > coverage) {
+          coverage = node;
+          fromNode = np;
+          toNode = np;
+          along = 0.0;
+        }
       }
     }
+    if (spot > 0.0 && coverage > 0.0) {
+      // Light reaches a junction first, then draws each branch from the nearer end.
+      let x = vec4f(spark0.x, spark1.x, spark2.x, spark3.x) * aspect * density;
+      let y = vec4f(spark0.y, spark1.y, spark2.y, spark3.y) * density;
+      let front = vec4f(spark0.z, spark1.z, spark2.z, spark3.z);
+      let dx = x - fromNode.x;
+      let dy = y - fromNode.y;
+      let ex = x - toNode.x;
+      let ey = y - toNode.y;
+      let path = min(sqrt(dx * dx + dy * dy) + along, sqrt(ex * ex + ey * ey) + (1.0 - along));
+      let age = front - path;
+      let reach = min(spotRadius, 0.65 * aspect) * density;
+      let strength = 1.0 - smoothstep(vec4f(0.25 * reach), vec4f(reach), path);
+      let light = strength * smoothstep(vec4f(-0.2), vec4f(0.0), age) * (1.0 - smoothstep(vec4f(0.35), vec4f(4.0), age));
+      let tip = length(p - vec2f(spotCenter.x * aspect, spotCenter.y) * density);
+      let contact = smoothstep(0.7, 1.0, spot) * (1.0 - smoothstep(0.25, 1.4, tip));
+      let lit = max(contact, max(max(light.x, light.y), max(light.z, light.w)));
+      aMax = max(aMax, coverage * lit);
+      hMax = max(hMax * waveOpacity, lit);
+    }
     let c = mix(line.rgb, glow.rgb, hMax);
-    return vec4f(c, aMax * fade);
+    // Keep the graph visible through the type, with less light behind small labels.
+    let label = (1.0 - smoothstep(kicker.x, kicker.x + 0.06, uv.x)) * (1.0 - smoothstep(kicker.y, kicker.y + 0.06, uv.y));
+    let heading = smoothstep(title.y - 0.08, title.y, uv.y) * (1.0 - smoothstep(title.x, title.x + 0.06, uv.x));
+    let details = max(label, smoothstep(rowTop - 0.06, rowTop, uv.y));
+    let quiet = max(0.78 * heading, 0.89 * details);
+    return vec4f(c, aMax * (1.0 - quiet));
   `,
 });
 
@@ -573,25 +658,19 @@ if (seal) {
   near.observe(seal);
 }
 
-// The hero. Its field is a code map drawing itself on two planes: on a still cobalt ground, an isometric graph grows
-// out of the finding one hop at a time, its round nodes and their edges lit fluorescent as they appear and gone a
-// moment later, so only a band just behind the front is in sight; a smaller, fainter graph behind it, on a finer
-// lattice, gives the depth. Both stay inside the drawing's box (a mask measured on it, so no line passes behind the
-// text) and fade before a new pair grows. It takes the place of the ruled lines. The top of the finding is holographic foil, laid in the
+// The hero. One isometric graph grows out of the finding on a still cobalt ground.
+// The pointer sends light along fixed branches. A trace of scatter softens the graph without
+// blurring the rings. The top of the finding is holographic foil, laid in the
 // drawing (a foreignObject in the finding's group, so it moves and scales with it, clipped to the face by an SVG
 // clipPath); each trace flashes it fluorescent as before, then the foil comes back with its spectrum turned a step.
-// Both mount as the first trace starts, after the opening, and run while the drawing runs: its Pause button, a hidden
-// tab and off screen stop them. Reduced motion: still frames.
-const GRAPH = { reach: 0.6 }; // how far the graphs grow, as a share of the drawing's diagonal
+// The field starts with the page. Only the foil waits for the first trace. Pause, a hidden tab or leaving the
+// screen stops both. Reduced motion: still frames.
 const FIELD = [
   { type: 'MeshGradient', id: 'mesh', props: { stops: [
     { color: '#13296e', position: 0 }, { color: '#2546a6', position: 0.35 }, { color: '#1f4fb4', position: 0.7 }, { color: '#172f86', position: 1 },
-  ], colorSpace: 'oklab', count: 4, smoothness: 3, swirl: 0.1, drift: 0, speed: 0, seed: 7 } }, // still: the graphs are the motion
-  { type: 'RoundedRect', id: 'zone', props: { center: { x: 0.75, y: 0.35 }, width: 0.3, height: 0.3, rounding: 0, softness: 0.1, visible: false } },
-  // the graphs stay in the drawing's box (zone), so no line passes behind the text
-  { type: 'Group', id: 'graphs', props: { maskSource: 'zone', blendMode: 'screen' }, children: [
-    { type: 'IsoGraph', id: 'far', props: { density: 26, links: 0.42, stepTime: 0.32, extent: 20, rest: 0.06, dissolve: 0.9, nodeSize: 2, period: 10, seed: 3, opacity: 0.5 } },
-    { type: 'IsoGraph', id: 'near', props: { density: 11, links: 0.45, stepTime: 0.55, extent: 9, rest: 0.12, dissolve: 1.2, period: 10, lag: 0.6 } },
+  ], colorSpace: 'oklab', count: 4, smoothness: 3, swirl: 0.1, drift: 0, speed: 0, seed: 7 } }, // still: the graph is the motion
+  { type: 'DiffuseBlur', id: 'frost', props: { intensity: 0.22, edges: 'transparent', blendMode: 'screen', opacity: 0.76 }, children: [
+    { type: 'IsoGraph', id: 'graph', props: {} },
   ] },
   { type: 'FilmGrain', id: 'grain', props: { strength: 0.12, bias: 2 } },
   { type: 'Vignette', id: 'shade', props: { color: '#0b1a52', center: { x: 0.6, y: 0.15 }, radius: 0.45, falloff: 0.9, intensity: 0.75 } },
@@ -603,34 +682,82 @@ const hero = document.querySelector('.hero');
 if (scene && face && hero && !matchMedia('(forced-colors: active)').matches) {
   let field = null;
   let foil = null;
-  let mounted = false;
-  let running = true; // the foils mount at the first trace, so the drawing runs then
+  let running = false;
   let hue = FOIL.hue;
   let turning = 0;
-  const runAll = () => { field?.run(running); foil?.run(running); };
+  // Four fixed origins can overlap. Each pulse fades before its slot is reused.
+  const sparks = [];
+  const hopMs = 320;
+  const trailMs = 10 * hopMs;
+  let cursor, pending = false, spotFrame = 0;
+  let wave = 1, lastTick = 0;
+  const stopSpot = () => {
+    cancelAnimationFrame(spotFrame);
+    spotFrame = 0;
+    lastTick = 0;
+    wave = 1;
+    pending = false;
+    sparks.length = 0;
+    field?.set('graph', { spot: 0, speed: 1, waveOpacity: 1 });
+  };
+  const tickSpot = (now) => {
+    spotFrame = 0;
+    if (!running || motion.matches) { stopSpot(); return; }
+    const last = sparks[0];
+    if (pending && (!last || now - last.born >= trailMs / 4)) {
+      sparks.unshift({ x: cursor.x, y: cursor.y, born: now });
+      if (sparks.length > 4) sparks.pop();
+      pending = false;
+    }
+    if (!sparks.length) { stopSpot(); return; }
+    // Freeze the wave's clock as well as fading it, so the grid cannot reroll under the pointer.
+    const active = now - sparks[0].born < trailMs;
+    const dt = lastTick ? now - lastTick : 0;
+    lastTick = now;
+    wave = clamp01(wave + (active ? -dt / 140 : dt / 460));
+    if (!active && wave === 1) { stopSpot(); return; }
+    const props = {
+      spotCenter: cursor, spot: 1 - clamp01((now - cursor.at) / trailMs),
+      speed: active ? 0 : 1, waveOpacity: easeInOut(wave),
+    };
+    for (let i = 0; i < 4; i++) {
+      const s = sparks[i];
+      props['spark' + i] = s ? { x: s.x, y: s.y, z: (now - s.born) / hopMs } : spark.default;
+    }
+    field?.set('graph', props);
+    spotFrame = requestAnimationFrame(tickSpot);
+  };
+  hero.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || !field || !running || motion.matches) return;
+    const h = hero.getBoundingClientRect();
+    if (!h.width || !h.height) return;
+    cursor = { x: clamp01((e.clientX - h.left) / h.width), y: clamp01((e.clientY - h.top) / h.height), at: performance.now() };
+    pending = true;
+    if (!spotFrame) spotFrame = requestAnimationFrame(tickSpot);
+  });
+  hero.addEventListener('pointerleave', () => { pending = false; });
+  const runAll = () => { field?.run(running); foil?.run(running); if (!running) stopSpot(); };
   scene.addEventListener('running', (e) => { running = e.detail; runAll(); });
-  // the graphs grow out of the finding, as far as the drawing reaches
+  // The graph starts at the finding. Only the brightness follows the copy's bounds.
   const place = () => {
     const h = hero.getBoundingClientRect();
-    const f = scene.querySelector('[data-finding]').getBoundingClientRect();
-    const d = scene.getBoundingClientRect();
-    const center = { x: (f.left + f.width / 2 - h.left) / h.width, y: (f.top + f.height / 2 - h.top) / h.height };
-    const reach = GRAPH.reach * Math.hypot(d.width, d.height);
-    field?.set('zone', { center: { x: (d.left + d.width / 2 - h.left) / h.width, y: (d.top + d.height / 2 - h.top) / h.height }, width: d.width / 2 / h.height, height: d.height / 2 / h.height });
-    for (const { id, props } of FIELD.find((l) => l.id === 'graphs').children) {
-      field?.set(id, { center, extent: Math.max(4, Math.ceil(reach / (h.height / props.density))) }); // a hop is the height over the density
-    }
+    // Use the final SVG position even while the layers are rising into place.
+    const f = scene.querySelector('[data-finding]').getBBox();
+    const anchor = new DOMPoint(f.x + f.width / 2, f.y + f.height / 2).matrixTransform(scene.getScreenCTM());
+    const label = hero.querySelector('.hero__kicker').getBoundingClientRect();
+    const heading = hero.querySelector('h1 .line__in').getBoundingClientRect();
+    const row = hero.querySelector('.hero__row').getBoundingClientRect();
+    const caption = hero.querySelector('.stagecap').getBoundingClientRect();
+    const center = { x: (anchor.x - h.left) / h.width, y: (anchor.y - h.top) / h.height };
+    const kicker = { x: (label.right - h.left) / h.width, y: (label.bottom - h.top) / h.height };
+    const title = { x: (heading.right - h.left) / h.width, y: ((caption.height ? caption.top : heading.top) - h.top) / h.height };
+    field?.set('graph', { center, kicker, title, rowTop: (row.top - h.top) / h.height });
   };
   const SVG = 'http://www.w3.org/2000/svg';
   const mountField = async () => {
-    const host = document.createElement('div');
-    host.className = 'hero__holo';
-    host.setAttribute('aria-hidden', 'true');
-    hero.prepend(host);
-    const ruled = () => { document.documentElement.classList.remove('holo-field'); field = null; host.remove(); };
-    field = await shade(host, FIELD, 'hero__gl', ruled);
-    if (!field) { host.remove(); return; }
-    document.documentElement.classList.add('holo-field'); // the ruled lines give way to the living field
+    const host = hero.querySelector('.hero__holo');
+    field = await shade(host, FIELD, 'hero__gl', () => { field = null; });
+    if (!field) return;
     place();
     new ResizeObserver(place).observe(hero);
     field.run(running);
@@ -677,14 +804,12 @@ if (scene && face && hero && !matchMedia('(forced-colors: active)').matches) {
     };
     turning = requestAnimationFrame(step);
   };
-  const mount = () => {
-    if (mounted) return;
-    mounted = true;
-    mountField();
+  mountField();
+  if (motion.matches) addEventListener('load', mountFace, { once: true });
+  else scene.addEventListener('trace', () => {
     mountFace();
-  };
-  if (motion.matches) addEventListener('load', mount, { once: true });
-  scene.addEventListener('trace', () => { if (!mounted) mount(); else turn(); });
+    scene.addEventListener('trace', turn);
+  }, { once: true });
 }
 
 window.__site = true; // last: tells the fallback in index.html that the script ran through
