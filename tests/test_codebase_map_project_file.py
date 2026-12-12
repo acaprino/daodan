@@ -657,7 +657,8 @@ def test_an_edit_needs_the_head_it_was_made_on(tmp_path):
             project_file.edit(db, object_id=flow, field_path="/name", value="Due", author="bob", base_rev=1)
 
 
-def test_an_edited_object_the_analysis_removes_stays_with_a_conflict(tmp_path):
+@pytest.mark.parametrize("keep", ["analysis", "incoming"])
+def test_an_edited_object_the_analysis_removes_stays_with_a_conflict_and_comes_back_as_itself(tmp_path, keep):
     path = _analysed(tmp_path)
     with closing(project_file.open_project(path, write=True)) as db:
         module = _object(db, "module:core")
@@ -670,8 +671,22 @@ def test_an_edited_object_the_analysis_removes_stays_with_a_conflict(tmp_path):
         assert project_file.read(db, module)["name"] == "Nucleo"
         (conflict,) = project_file.conflicts(db)
         assert conflict["incoming"] == {"present": False} and conflict["provenance"]["object"] == "removed"
-        project_file.resolve(db, conflict["conflict_id"], "analysis", author="ada")
+        assert project_file.resolve(db, conflict["conflict_id"], keep, author="ada") == 4
         assert project_file.read(db, module) is None
+        assert db.execute("SELECT action FROM manual_edits WHERE rev = 4").fetchone() == ("release",)  # nothing to hold
+        # the analysis brings the module again: the same object with its history, as the analysis says it
+        assert _reanalyse(db) == 5
+        assert _object(db, "module:core") == module and project_file.read(db, module)["name"] == "core"
+        assert [item["open"] for item in project_file.conflicts(db)] == [False]
+        assert [(item["rev"], item["active"], item["value"].get("value"), item.get("action"), item["producer"].get("author"))
+                for item in project_file.field_history(db, module, "/name")] == [
+            (1, True, "core", None, None), (2, True, "Nucleo", "set", "ada"), (3, True, "Nucleo", None, "ada"),
+            (4, False, None, "release", None), (5, True, "core", None, None)]
+        # taken away and brought again with no choice on it: the same id, and one more span in its history
+        project_file.analyse(db, rows=project_rows.from_envelope(gone, HASHES), hashes=HASHES, source={"git_commit": "a" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        assert project_file.read(db, module) is None and _reanalyse(db) == 7 and _object(db, "module:core") == module
+        assert db.execute("SELECT count(*) FROM versions WHERE object_id = ?", (module,)).fetchone()[0] >= 4
 
 
 # ---------------------------------------------------------------------------------------------------------------

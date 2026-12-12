@@ -172,6 +172,7 @@ reasons live here.
 | 2026-12-12 | [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md) | Accepted |
 | 2026-12-12 | [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md) | Accepted |
 | 2026-12-12 | [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md) | Accepted |
+| 2026-12-12 | [Give a node or a flow that comes again the id it had](2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) | Accepted |
 | 2026-12-12 | [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md) | Accepted |
 
 ### Review

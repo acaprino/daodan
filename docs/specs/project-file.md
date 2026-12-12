@@ -425,6 +425,7 @@ The persistent identity is `objects.object_id`. Each analysis reconciles its row
 | Case | Rule |
 |---|---|
 | Same key and kind (node or flow) | Keeps the id, also when the content changed |
+| A node or flow an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
 | File renamed or moved, same content | One old path gone and one new path come, with a digest equal and unique in both inventories: keeps the id. Git is not consulted. The symbols of the file (`symbol:<path>::…`) follow it |
 | Copy | The original keeps its id; the copy gets a new one |
 | One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |
@@ -556,7 +557,8 @@ of the incoming value.
 `keep` is `manual` (keep the choice that holds), `incoming` (take the incoming value) or `analysis` (follow the
 analysis again). Keeping a value is a `confirm` by who resolves, never a `set`: the value kept by hand stays of who
 set it, the incoming one of the analysis that brought it. When the object was removed and the person does not keep the choice, the object and every active row
-that depends on it close in the same revision. Read at a revision before `resolved_rev`, the conflict is still open.
+that depends on it close in the same revision, and the choice ends (a `release`, with either word): if the analysis
+brings the object again, it comes as the analysis says it. Read at a revision before `resolved_rev`, the conflict is still open.
 
 Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
 the origin it had opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3

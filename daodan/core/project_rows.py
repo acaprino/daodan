@@ -279,9 +279,29 @@ def _step_signatures(rows: list[dict], ids) -> dict:
     return out
 
 
+def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, str], str]:
+    """(kind, key) -> the id of the node or flow that had that key and is not active at `head`, for the keys of
+    `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
+    history goes on. Of several that had the key, the one that ended last. One read of each table, whatever the
+    number of keys."""
+    wanted = set(wanted)
+    found: dict[tuple[str, str], tuple[int, str]] = {}
+    for kind, table in (("node", "nodes"), ("flow", "flows")) if wanted else ():
+        for object_id, key, ended in db.execute(
+                f"SELECT v.object_id, json_extract(t.attributes_json, '$.identity.key'), max(v.until_rev)"
+                f" FROM versions AS v JOIN {table} AS t USING (version_id)"
+                f" WHERE v.until_rev IS NOT NULL AND v.until_rev <= ? AND NOT EXISTS (SELECT 1 FROM versions AS w"
+                f" WHERE w.object_id = v.object_id AND w.from_rev <= ? AND (w.until_rev IS NULL OR ? < w.until_rev))"
+                f" GROUP BY v.object_id, 2", (head, head, head)):
+            if (kind, key) in wanted and found.get((kind, key), (0, "")) < (ended, object_id):
+                found[kind, key] = (ended, object_id)
+    return {slot: object_id for slot, (_, object_id) in found.items()}
+
+
 def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()) -> list[dict]:
     """The rows of a new analysis (`from_envelope`, by key) with the object ids of revision `head` they continue,
-    before any diff: the same key and kind keep the id; a file gone and one come with a digest equal and unique in
+    before any diff: the same key and kind keep the id, also when the object was taken away by an earlier analysis and
+    comes again (`_returned`); a file gone and one come with a digest equal and unique in
     both inventories (the head's files and `hashes`, path -> SHA-256 of the new inventory) keep it, with or without
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
     candidates get no automatic match but a `technical_records` `identity_match` (new id, candidates, digest, keys)
@@ -326,10 +346,13 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
             elif key.startswith(f"symbol:{before}::"):
                 key = f"symbol:{after}::{key[len(f'symbol:{before}::'):]}"
         keyed[row["kind"], key] = object_id
+    returned = _returned(db, head, [(row["kind"], row["key"]) for row in rows
+                                    if row["kind"] in ("node", "flow") and (row["kind"], row["key"]) not in keyed])
     ids: dict[str, str] = {}
     for row in rows:
         if row["kind"] in ("node", "flow"):
-            ids[row["key"]] = keyed.get((row["kind"], row["key"])) or str(uuid.uuid4())
+            slot = row["kind"], row["key"]
+            ids[row["key"]] = keyed.get(slot) or returned.get(slot) or str(uuid.uuid4())
 
     def through(key):
         return ids.get(key, key)

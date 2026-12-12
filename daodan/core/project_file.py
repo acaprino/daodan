@@ -907,6 +907,8 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
         value, value_of = held["value"], held["set_id"]
     action = "release" if keep == "analysis" else "confirm"
     if removed and keep != "manual":  # the analysis took the object away and the person agrees
+        # Nothing is left to hold a value on: the choice ends (`release`) with either word, so that an object the
+        # analysis brings again later comes as the analysis says, with no choice of an absent value on it.
         is_open = db.execute(
             "SELECT 1 FROM versions WHERE object_id = ? AND until_rev IS NULL", (object_id,)
         ).fetchone() is not None
@@ -937,8 +939,8 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
             to_close = sorted(closing_set)
         return commit(db, expected_head=current, kind="resolution", author=author, summary=f"conflitto {conflict_id}: {keep}",
                       closed=to_close, resolved=[conflict_id],
-                      edits=[{"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current,
-                              "base": incoming, "value": _ABSENT if action == "release" else incoming}])
+                      edits=[{"object_id": object_id, "field_path": field_path, "action": "release", "base_rev": current,
+                              "base": incoming, "value": _ABSENT}])
     return _settle(db, current, object_id, field_path, value, action, incoming, author, f"conflitto {conflict_id}: {keep}",
                    kind="resolution", resolved=[conflict_id], value_of=value_of)
 
