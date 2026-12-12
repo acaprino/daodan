@@ -107,11 +107,18 @@ def setup_keywords(text: str) -> dict:
         except (ValueError, SyntaxError, TypeError):
             return None
 
+    def at_module_scope(node):
+        # Parent access can return distinct wrappers for the same module node.
+        parent = node.parent
+        if parent.type == "expression_statement":
+            parent = parent.parent
+        return parent.type == "module"
+
     constants = {}
     calls = []
     for node in picked(root, ["assignment", "call"]):
         if node.type == "assignment":
-            if node.parent.type != "expression_statement" or node.parent.parent != root:
+            if not at_module_scope(node):
                 continue
             left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
             if left and left.type == "identifier" and right:
@@ -128,6 +135,6 @@ def setup_keywords(text: str) -> dict:
                 continue
             value = arg.child_by_field_name("value")
             values[said(arg.child_by_field_name("name"))] = (
-                constants.get(said(value)) if value.type == "identifier" else literal(value))
+                constants.get(said(value)) if value.type == "identifier" and at_module_scope(node) else literal(value))
         calls.append(values)
     return calls[0] if len(calls) == 1 else {}

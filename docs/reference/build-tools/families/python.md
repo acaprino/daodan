@@ -47,7 +47,9 @@ Readers run on the host and only read files:
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
 | `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 
-The module reader uses TOML, INI and Python syntax. It reads a literal name from a single `setup()` call.
+The module reader uses TOML, INI and Python syntax. A single `setup()` call can supply a literal name.
+A direct call at module scope can also refer to a literal assigned there. Nested calls leave variable
+references unresolved.
 Computed names and package directories produce `not_executed` gaps with suggestions for declaring them.
 The reader accepts complete PEP 508 requirements through `packaging`, installed with `pip-requirements-parser`.
 Versions use the parser's normalized spelling and ordering. Poetry constraints keep their TOML spelling.

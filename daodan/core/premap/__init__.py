@@ -306,8 +306,9 @@ def _run_facts(record: dict, context: Context) -> list[dict]:
         setup = modules._join(unit["root"], "setup.py")
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
             gaps.append({"kind": "not_executed", "unit": name, "path": setup, "source": RULE,
-                         "detail": "setup.py is read, not run: what it computes at run time (dependencies, "
-                                   "packages) is unknown"})
+                         "cause": "setup.py requires execution for dynamic metadata",
+                         "detail": "Static parsing leaves dependencies and packages computed at runtime unknown.",
+                         "remedy": "Declare the metadata in pyproject.toml or setup.cfg."})
     return gaps
 
 
@@ -445,7 +446,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v2"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v3"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:

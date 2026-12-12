@@ -27,6 +27,8 @@ open({str(flag)!r}, 'w')
 text = "package_dir={{'': 'string'}}"
 other(package_dir={{'': 'other'}})
 PKG = 'actual'
+def local():
+    PKG = 'shadow'
 setup(
     name=PKG,
     package_dir={{
@@ -42,11 +44,19 @@ setup(
     assert unit["config"]["package_dir"] == {"vendor": "private", "": "src"}
 
 
+def test_setup_in_a_function_does_not_inherit_a_shadowed_global(tmp_path):
+    record = _scan(tmp_path, {"setup.py": 'PKG = "outer"\ndef build(PKG):\n    setup(name=PKG)\n'})
+    [unit] = record["units"]
+    assert unit.get("name") is None
+    assert any(g.get("cause") == "no static name" and g["remedy"] for g in record["gaps"])
+
+
 def test_unknown_setup_name_or_computed_package_dir_has_a_remedy(tmp_path):
     record = _scan(tmp_path, {"setup.py": 'name = "unrelated"\nsetup(name=read_name(), package_dir=compute())\n'})
     [unit] = record["units"]
     assert unit.get("name") is None and "source_roots" not in unit
     why = [g for g in record["gaps"] if g["kind"] == "not_executed" and g["path"] == "setup.py"]
+    assert any(g.get("unit") == "." for g in why)
     assert all(g["cause"] and g["remedy"] for g in why)
     assert any("literal package name" in g["detail"] for g in why)
     assert any("tool.setuptools.package-dir" in g["remedy"] for g in why)
@@ -149,7 +159,8 @@ def test_pip_compile_is_recognized_only_in_a_header_comment():
 
 def test_setup_vcs_sources_must_be_passed_to_setup():
     source = ('docs = "ignored @ git+https://docs.example/ignored"\n'
-              'setup(name="app", install_requires=["tool @ git+https://repo.example/tool"])\n')
+              'requires = ["tool @ git+https://repo.example/tool"]\n'
+              'setup(name="app", install_requires=requires)\n')
     assert premap.requirements.vcs_requirements("setup.py", source) == [("tool", "https://repo.example/tool")]
 
 
