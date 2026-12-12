@@ -485,6 +485,5 @@ def test_live_benchmark_gateway_returns_a_minimal_chat_completion(live_llm_env):
 def test_mukade_is_pinned_to_one_release_everywhere():
     tag = f"v{engines.MUKADE_VERSION}"
     repo = Path(__file__).resolve().parents[1]
-    assert llm_gateway.MUKADE_TAG == tag
-    assert f"tag: '{tag}'" in (repo / ".github/scripts/bundle-tools.mjs").read_text(encoding="utf-8")
+    assert llm_gateway.MUKADE_TAG == tag  # `.github/scripts/bundle-tools.mjs` checks its own against the binary
     assert f"tag `{tag}`" in (repo / "tests/modal_live_llm.py").read_text(encoding="utf-8")
