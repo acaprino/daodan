@@ -8,13 +8,11 @@ the file's first line. An MSBuild project (`.csproj`) or `Directory.Build.props`
 from __future__ import annotations
 
 from pathlib import PurePosixPath
-import re
 import xml.etree.ElementTree as ET
 
 from daodan.core.build_units import msbuild_version
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v2", "reader"
-TOOLS_VERSION = re.compile(r"//\s*swift-tools-version\s*:\s*([0-9]+(?:\.[0-9]+)*)")
+NAME, VERSION, RANK = "project-files", "daodan/premap/v3", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SDK_PACKAGES = {
@@ -90,6 +88,21 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
                                "line": _line(text, f"<{field}")})
 
 
+def _swift_version(text):
+    """SwiftPM's directive is plain text inside the first line comment, outside Swift's expressions."""
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("swift", text)
+    first = next((n for n in picked(root, ["comment"]) if n.start_byte == 0), None)
+    key, _, version = said(first).removeprefix("//").partition(":")
+    if key.strip() == "swift-tools-version":
+        version = version.partition(";")[0].strip()
+        parts = version.split(".")
+        if len(parts) in (2, 3) and all(part.isascii() and part.isdecimal() for part in parts):
+            return version
+    raise ValueError("Missing or invalid swift-tools-version directive on the first line")
+
+
 def run(context):
     toolchains, packages, gaps, seen = [], [], [], set()
     centrals = {PurePosixPath(rel).parent.as_posix(): _central(context.inventory.text(rel))
@@ -97,10 +110,13 @@ def run(context):
     for rel in context.inventory.files:
         name = PurePosixPath(rel).name
         if name == "Package.swift":
-            first = context.inventory.text(rel).split("\n", 1)[0]
-            declared = TOOLS_VERSION.match(first.strip())
-            if declared:
-                toolchains.append({"tool": "swift", "version": declared.group(1), "declared_in": rel, "line": 1})
+            try:
+                version = _swift_version(context.inventory.text(rel))
+            except ValueError as error:
+                gaps.append({"kind": "toolchain_undeclared", "path": rel, "detail": str(error),
+                             "remedy": "Check the Swift syntax and the first-line // swift-tools-version: directive."})
+            else:
+                toolchains.append({"tool": "swift", "version": version, "declared_in": rel, "line": 1})
         elif name.endswith((".csproj", ".fsproj", ".vbproj")) or name in ("Directory.Build.props", "Directory.Packages.props"):
             _msbuild(rel, context.inventory.text(rel), toolchains, packages, seen, gaps, _nearest(rel, centrals))
     if not toolchains and not packages and not gaps:

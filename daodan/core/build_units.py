@@ -548,26 +548,81 @@ def _melos(inv, rel, text):
                   members=packages)]
 
 
+def _swift_call(node, said):
+    """The callee and its own arguments. A leading dot may qualify the call or its callee."""
+    prefix = ""
+    if node.type == "prefix_expression" and said(node.child_by_field_name("operation")) == ".":
+        prefix, node = ".", node.child_by_field_name("target")
+    if node.type not in ("call_expression", "constructor_expression"):
+        return "", {}
+    callee = prefix + said(node.named_children[0])
+    suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+    args = next((c for c in suffix.named_children if c.type == "value_arguments"), None) if suffix else None
+    return callee, ({said(arg.child_by_field_name("name")): arg for arg in args.named_children
+                     if arg.type == "value_argument"} if args else {})
+
+
 def _package_swift(inv, rel, text):
-    name = re.search(r"""Package\s*\(\s*name\s*:\s*"([^"]+)\"""", text)
-    unit = _unit(rel, "swift-package", name.group(1) if name else None)
-    for path in re.findall(r"""\.package\s*\(\s*(?:name\s*:\s*"[^"]+"\s*,\s*)?path\s*:\s*"([^"]+)\"""", text):
-        unit["path_dependencies"].append({"name": PurePosixPath(path).name, "path": _join(unit["directory"], path)})
-    # SwiftPM's requirement is the argument after the URL (`from: "2.0.0"`, `"1.0.0"..<"2.0.0"`, `.exact("1.2.3")`);
-    # a branch or a revision names a commit, not a version.
-    found = re.findall(r"""\.package\s*\([^)]*?url\s*:\s*"[^"]*/([^/"]+?)(?:\.git)?\""""
-                       r"""(?:\s*,\s*((?:[^()]|\([^()]*\))*?)\s*\))?""", text)
-    unit["dependencies"] = sorted({name for name, _ in found})
+    from daodan.core.manifest_syntax import tree
 
-    def _is_ref(requirement: str) -> bool:
-        stripped = requirement[1:] if requirement.startswith(".") else requirement
-        for kw in ("branch", "revision"):
-            if stripped.startswith(kw) and (len(stripped) == len(kw) or not (stripped[len(kw)].isalnum() or stripped[len(kw)] == "_")):
-                return True
-        return False
+    root, said, picked = tree("swift", text)
+    unit = _unit(rel, "swift-package")
+    remedy = "Inspect the package description with SwiftPM in an isolated environment."
 
-    unit["versions"] = {name: requirement for name, requirement in found
-                        if requirement and not _is_ref(requirement)}
+    def string(value):
+        return _literal(value, said, "line_string_literal", "line_str_text")
+
+    def value(args, key):
+        return args[key].child_by_field_name("value") if key in args else None
+
+    packages = [args for call in picked(root, ["call_expression", "constructor_expression"])
+                for name, args in [_swift_call(call, said)] if name in ("Package", "PackageDescription.Package")]
+    if len(packages) != 1:
+        _manifest_gap(unit, "No unambiguous SwiftPM Package declaration.", remedy)
+        return [unit]
+    package, = packages
+    unit["name"] = string(value(package, "name"))
+    if not unit["name"]:
+        _manifest_gap(unit, "The SwiftPM package name is not a literal.", remedy)
+    dependencies = value(package, "dependencies")
+    if dependencies is None:
+        return [unit]
+    if dependencies.type != "array_literal":
+        _manifest_gap(unit, "SwiftPM dependencies are computed outside the package declaration.", remedy)
+        return [unit]
+    names = set()
+    for element in dependencies.children_by_field_name("element"):
+        callee, args = _swift_call(element, said)
+        if callee not in (".package", "Package.Dependency.package"):
+            _manifest_gap(unit, "The SwiftPM dependency is not a package declaration.", remedy)
+            continue
+        path, url = string(value(args, "path")), string(value(args, "url"))
+        if path:
+            unit["path_dependencies"].append({"name": PurePosixPath(path).name, "path": _join(unit["directory"], path)})
+            continue
+        if not url:
+            _manifest_gap(unit, "The SwiftPM dependency has no literal URL or local path.", remedy)
+            continue
+        name = PurePosixPath(url).name.removesuffix(".git")
+        names.add(name)
+        for label, argument in args.items():
+            if label in ("name", "url", "branch", "revision"):
+                continue
+            requirement = value(args, label)
+            if requirement is None:
+                continue
+            method, bounds = _swift_call(requirement, said)
+            if method in (".branch", ".revision"):
+                continue
+            if ((label in ("from", "exact") and string(requirement))
+                    or (requirement.type == "range_expression"
+                        and all(string(requirement.child_by_field_name(key)) for key in ("start", "end")))
+                    or (method in (".exact", ".upToNextMajor", ".upToNextMinor")
+                        and bounds and all(string(value(bounds, key)) for key in bounds))):
+                unit["versions"][name] = said(argument)
+            else:
+                _manifest_gap(unit, f"SwiftPM version requirement for {name} is not a literal.", remedy)
+    unit["dependencies"] = sorted(names)
     return [unit]
 
 

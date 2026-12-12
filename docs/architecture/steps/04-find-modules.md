@@ -105,6 +105,10 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 - Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
 
+- SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
+  local module. A URL identifies a package, with its version argument when present. Branches and revisions
+  identify commits. The Swift tools version comes from the directive in the first line comment.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the

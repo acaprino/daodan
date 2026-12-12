@@ -36,3 +36,37 @@ end
     assert unit["versions"] == {"wire": "~> 2"}
     gap, = unit["gaps"]
     assert "requirement for test" in gap["detail"] and gap["remedy"]
+
+
+def test_swiftpm_binds_only_the_package_dependencies_and_distinguishes_branches():
+    unit, = build_units._package_swift(None, "app/Package.swift", """
+// let fake = Package(name: "Ignore")
+let package = Package(
+    name: "Main",
+    dependencies: [
+        // .package(path: "comment"),
+        .package(path: "Modules/Library"),
+        .package(url: "https://example.test/one.git", from: "1.2.3"),
+        .package(url: "https://example.test/two.git", branch: "main"),
+        .package(url: "https://example.test/three.git", .exact("3.0.0")),
+        .package(url: location, from: "4.0.0")
+    ]
+)
+""")
+    assert unit["name"] == "Main"
+    assert unit["dependencies"] == ["one", "three", "two"]
+    assert unit["versions"] == {"one": 'from: "1.2.3"', "three": '.exact("3.0.0")'}
+    assert unit["path_dependencies"] == [{"name": "Library", "path": "app/Modules/Library"}]
+    gap, = unit["gaps"]
+    assert "URL" in gap["detail"] and gap["remedy"]
+
+
+def test_swiftpm_toolchain_rejects_a_malformed_version_with_a_valid_prefix():
+    from types import SimpleNamespace
+    from daodan.core.premap import project_files
+
+    inventory = SimpleNamespace(files=["Package.swift"], text=lambda rel: "// swift-tools-version:5.9oops\n")
+    record = project_files.run(SimpleNamespace(inventory=inventory))
+    assert "toolchains" not in record["facts"]
+    gap, = record["gaps"]
+    assert "swift-tools-version" in gap["detail"] and gap["remedy"]
