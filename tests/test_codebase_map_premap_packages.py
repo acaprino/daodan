@@ -181,7 +181,7 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("rubygems", "thor", "gem/acme.gemspec"): "~> 1.3",
         ("hex", "phoenix", "ex/mix.exs"): "~> 1.7.0",
         ("hex", "jason", "ex/mix.exs"): ">= 0.0.0",
-        ("swiftpm", "swift-nio", "swift/Package.swift"): 'from: "2.62.0"',
+        ("swiftpm", "swift-nio", "swift/Package.swift"): "from 2.62.0",
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
     }

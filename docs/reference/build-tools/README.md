@@ -158,6 +158,6 @@ container. They get no level.
 | Cabal and Stack | `*.cabal`, `stack.yaml` |
 | Dune | `dune-project` |
 | MSBuild for C++ | `*.vcxproj`, `*.vcproj` |
-| Terraform | `*.tf` |
+| Terraform | `*.tf`, `*.tf.json` |
 | Julia | `Project.toml` |
 | Buf | `buf.yaml` |
