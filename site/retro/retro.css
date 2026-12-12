@@ -1,0 +1,248 @@
+/* Daodan landing, the alternative look: turn-of-the-millennium futurism. An electric blue field ruled with fine lines,
+   very large uppercase type, small mono labels like an instrument readout, pixel lettering, white line drawings in
+   isometric view with one fluorescent accent. Three grounds: the blue field, cool white, deep navy. Square corners. */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+html, body { margin: 0; background: #2546a6; overflow-x: clip; }
+
+:root {
+  --blue: #2546a6;        /* the field: a muted cobalt, not a vivid electric blue */
+  --blue-deep: #1b3687;
+  --blue-dark: #132766;
+  --fluo: #6ff6ff;        /* the one fluorescent accent: what is lit */
+  --white: #ffffff;
+  --paper: #eef3fb;       /* cool white */
+  --navy: #040a1c;
+  --ink: #06103a;         /* text on the cool white */
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(20px, 4.4vw, 64px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 1rem/1.5 var(--sans); color: var(--white); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; }
+code { font-family: var(--mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px; }
+.light :focus-visible { outline-color: var(--blue); }
+.sprite { position: absolute; }
+.icon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 30; background: var(--white); color: var(--blue); padding: 8px 12px; font-weight: 500; text-decoration: none; }
+.skip:focus { top: 8px; }
+
+/* The small mono label: uppercase, tracked, like a readout. */
+.nav__links a, .brand, .hero__kicker, .hud, .btn, .cell__n, .step__n, .term__bar, .sechead__note, .closing__row, .cta__status { font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------ type */
+
+h1 { font-size: clamp(2.75rem, min(8.6vw, 11.5vh), 7.75rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; }
+h2 { font-size: clamp(2.1rem, 5.2vw, 4.5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
+h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+.lede { font-size: 1.0625rem; line-height: 1.45; max-width: 30em; text-wrap: pretty; }
+
+/* pixel lettering */
+.px { display: block; fill: currentColor; shape-rendering: crispEdges; }
+
+/* ------------------------------------------------------------ the blue field: fine vertical rules and a register mark in each corner */
+
+.field { position: relative; background-color: var(--blue); background-image: repeating-linear-gradient(90deg, #ffffff14 0 1px, transparent 1px 12px); }
+.field::before, .field::after { content: "+"; position: absolute; top: 76px; font: 400 1rem/1 var(--mono); color: #ffffffb3; pointer-events: none; }
+.field::before { left: calc(var(--gutter) / 2 - 5px); }
+.field::after { right: calc(var(--gutter) / 2 - 5px); }
+
+/* ------------------------------------------------------------ nav */
+
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; border-bottom: 1px solid #ffffff59; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; letter-spacing: 0.16em; text-decoration: none; }
+.brand__led { width: 10px; height: 10px; background: var(--fluo); }
+.nav__links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); }
+.nav__links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.nav__links .nav__gh { min-height: 32px; padding: 0 12px; background: var(--white); color: var(--blue); font-weight: 500; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* ------------------------------------------------------------ the action */
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--white); background: var(--white); color: var(--blue); font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color 200ms, color 200ms; }
+.btn:active { background: var(--fluo); border-color: var(--fluo); }
+.btn--line { background: none; color: var(--white); }
+.btn--line:active { background: #ffffff33; border-color: var(--white); }
+.btn__icon { display: inline-flex; }
+.cta { display: grid; gap: 10px; width: min(100%, 520px); margin-top: 24px; }
+.cta__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cta .i-check, .cta .i-alert, .cta[data-state] .i-copy { display: none; }
+.cta[data-state="copied"] .i-check, .cta[data-state="error"] .i-alert { display: block; }
+.cmd { display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 11px 14px; background: var(--blue-dark); }
+.cmd code, .term code { font-size: 0.8125rem; line-height: 1.5; user-select: all; overflow-wrap: anywhere; }
+.cmd__p { font: 400 0.8125rem/1.5 var(--mono); color: var(--fluo); user-select: none; }
+.cta__status { color: var(--fluo); }
+.cta__status:empty { display: none; }
+
+/* ------------------------------------------------------------ hero */
+
+.hero { display: flex; flex-direction: column; min-height: 100svh; }
+.hero__top { position: relative; flex: 1 1 auto; display: grid; padding-block: 20px 8px; }
+.hero__kicker { margin-bottom: 12px; }
+.stagefig { display: grid; place-items: center; min-height: 0; }
+.scene { display: block; width: min(100%, 560px); height: auto; overflow: visible; }
+.hero__bottom { padding-bottom: clamp(24px, 4vw, 40px); }
+.hero__row { display: grid; gap: 28px; margin-top: clamp(20px, 3vw, 32px); padding-top: clamp(20px, 3vw, 28px); border-top: 1px solid #ffffff59; }
+.hud { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; align-content: start; }
+.hud dt { color: #ffffffb3; }
+.hud dd { min-height: 1.5em; overflow-wrap: anywhere; }
+.hud code, .stagecap code { font-size: 1em; color: var(--fluo); text-transform: none; letter-spacing: 0; }
+/* On a phone the readout is under the fold: the caption under the drawing names the file the trace ends on. */
+.stagecap { margin-top: 10px; min-height: 1.5em; font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #ffffffb3; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ------------------------------------------------------------ the isometric drawings. White lines; the map in white; the accent on what is lit. */
+
+.scene polygon, .scene path, .scene ellipse, .mini polygon, .mini path { stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plane, .post, .cage { fill: none; stroke: var(--d-line); stroke-width: 1; stroke-dasharray: 3 5; }
+.pane { fill: var(--d-pane); stroke: var(--d-line); stroke-width: 1; }
+.edge { fill: none; stroke: var(--d-line); stroke-width: 1.25; }
+.slab polygon { stroke: var(--d-line); stroke-width: 1; transition: fill 400ms; }
+.slab .f-t { fill: var(--d-top); } .slab .f-l { fill: var(--d-left); } .slab .f-r { fill: var(--d-right); }
+.node .f-t, .finding .f-t { fill: var(--white); } .node .f-l, .finding .f-l { fill: #c9d6ff; } .node .f-r, .finding .f-r { fill: #9db3ff; }
+.node polygon, .finding polygon { stroke: var(--blue-dark); }
+.slab.is-on .f-t, .gate .f-t { fill: var(--d-lit); } .slab.is-on .f-l, .gate .f-l { fill: var(--d-lit-l); } .slab.is-on .f-r, .gate .f-r { fill: var(--d-lit-r); }
+.ink { fill: none; stroke: var(--blue); stroke-width: 2; }
+.route { fill: none; stroke: var(--d-lit); stroke-width: 2.5; opacity: 0; }
+.route--drop { stroke-width: 2; }
+.route.is-on { opacity: 1; }
+.exit { fill: none; stroke: var(--d-lit); stroke-width: 1.5; stroke-dasharray: 4 6; animation: march 1.6s linear infinite; }
+.pulse .f-t { animation: pulse 4.8s ease-in-out infinite; animation-delay: calc(var(--d) * 0.8s); }
+@keyframes march { to { stroke-dashoffset: -20; } }
+@keyframes pulse { 0%, 70%, 100% { fill: var(--d-top); } 82% { fill: var(--d-lit-l); } }
+.field { --d-line: #ffffffd9; --d-pane: #2546a640; --d-top: #3a5bbd; --d-left: #213f9a; --d-right: #183280; --d-lit: var(--fluo); --d-lit-l: #21c4e0; --d-lit-r: #1296b4; }
+.scene .slab.is-on, .scene .route { filter: drop-shadow(0 0 6px #6ff6ffcc); }
+/* What only the script draws: the pulse running a route, the rings it leaves, the finding flashing as a trace starts. */
+.packet { fill: var(--white); filter: drop-shadow(0 0 4px var(--fluo)) drop-shadow(0 0 10px var(--fluo)); }
+.trail { fill: none; stroke: var(--white); stroke-width: 3.5; filter: drop-shadow(0 0 3px var(--fluo)) drop-shadow(0 0 8px var(--fluo)); }
+.ripple { fill: none; stroke: var(--fluo); stroke-width: 1.5; opacity: 0; }
+.scene .node polygon { transition: fill 150ms ease; }
+.scene .tile polygon { transition-duration: 250ms; }
+.scene[data-ready] .edge { stroke-dasharray: 1 1; } /* the paths have pathLength 1: the script draws them in */
+.finding-wrap.is-hot .f-t { fill: var(--fluo); }
+.finding-wrap .f-t { transition: fill 150ms ease; }
+/* The script starts the drawing collapsed; until it has, the finished drawing waits unseen (the 4s fallback in
+   index.html takes the class "js" away if the script never runs). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .scene:not([data-ready]) { opacity: 0; }
+}
+.light { --d-line: var(--blue); --d-pane: none; --d-top: var(--white); --d-left: #d5e0ff; --d-right: #b4c6ff; --d-lit: var(--blue); --d-lit-l: var(--blue-deep); --d-lit-r: var(--blue-dark); }
+
+/* ------------------------------------------------------------ sections */
+
+.section { padding-block: clamp(64px, 9vw, 128px); }
+.light { background: var(--paper); color: var(--ink); }
+.dark { background: var(--navy); }
+.sechead { display: grid; gap: 16px; align-items: end; padding-bottom: clamp(24px, 3vw, 40px); }
+.light h2 { color: var(--blue); }
+.sechead__note { max-width: 26em; }
+
+/* the four modules: cells ruled with dashes, a pixel number on each */
+.grid { display: grid; border-top: 1px dashed var(--blue); }
+.cell { display: flex; flex-direction: column; padding: 24px 0 32px; border-bottom: 1px dashed var(--blue); min-width: 0; }
+.cell__n { display: flex; align-items: flex-end; justify-content: space-between; color: var(--blue); }
+.px--n { height: 28px; }
+.cell h3 { margin-top: 28px; }
+.cell__body { margin-top: 10px; font-size: 0.9375rem; line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+.mini { display: block; width: 100%; max-width: 360px; height: auto; margin: 28px auto 0; overflow: visible; }
+.facts { display: grid; gap: 8px; margin-top: 20px; font: 400 0.8125rem/1.5 var(--mono); }
+.facts li { display: flex; align-items: baseline; gap: 10px; }
+.facts li::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--blue); translate: 0 -1px; }
+
+/* set up: the steps, and the command of the chosen one */
+.setup { display: grid; gap: 32px; }
+.steps { border-top: 1px solid #ffffff40; }
+.step { padding: 20px 0 20px 24px; border-bottom: 1px solid #ffffff40; border-left: 2px solid transparent; }
+.step h3, .step__btn { display: flex; align-items: baseline; gap: 20px; font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
+.step__btn { all: unset; display: flex; align-items: baseline; gap: 20px; width: 100%; cursor: pointer; }
+.step__btn:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px; }
+.step__n { color: var(--fluo); }
+.step p { margin: 10px 0 0 40px; font-size: 0.9375rem; color: #c3cff0; max-width: 34em; }
+.term { border: 1px solid #ffffff73; align-self: start; min-width: 0; }
+.term__bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #ffffff73; color: #c3cff0; text-transform: none; }
+.term__dots { display: inline-flex; gap: 4px; }
+.term__dots i { width: 6px; height: 6px; background: var(--fluo); }
+.term__body { display: grid; gap: 8px; padding: 16px; min-height: 148px; align-content: start; }
+.term__line { display: flex; align-items: baseline; gap: 10px; }
+/* With the script one step is open at a time and the terminal shows its command. */
+.js .step p { display: none; }
+.js .step.is-on { border-left-color: var(--fluo); }
+.js .step.is-on p { display: block; }
+.js .step:not(.is-on) h3 { color: #c3cff0; }
+.js .term__line { display: none; }
+.js .term__line.is-on { display: flex; }
+.js .term__line.is-on code::after { content: ""; display: inline-block; width: 0.55em; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; background: var(--fluo); animation: blink 1.1s steps(1) infinite; }
+
+/* faq */
+.faqgrid { display: grid; gap: clamp(24px, 4vw, 48px); }
+.faq { border-top: 1px dashed var(--blue); min-width: 0; }
+.faq__item { border-bottom: 1px dashed var(--blue); }
+.faq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 14px 0; font-size: 1.0625rem; cursor: pointer; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary .icon { color: var(--blue); transition: transform 250ms var(--ease); }
+.faq__item[open] summary .icon { transform: rotate(180deg); }
+.faq__item p { padding: 0 32px 20px 0; font-size: 0.9375rem; max-width: 64ch; }
+.faq code { color: var(--blue); }
+
+/* the closing field: the action once more, over the name in pixels */
+.band { padding-top: clamp(64px, 9vw, 128px); }
+.band::before, .band::after { top: 28px; }
+.band__in { display: grid; gap: 28px; }
+.band h2 { max-width: 12em; }
+.band .cta { margin-top: 0; }
+.band__mark { margin-top: clamp(48px, 7vw, 96px); }
+.px--mark { width: 100%; height: auto; }
+.closing__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 24px 28px; }
+.closing__links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.closing__links a { display: inline-flex; align-items: center; min-height: 32px; text-underline-offset: 4px; }
+
+@media (hover: hover) {
+  .btn:hover { background: var(--fluo); border-color: var(--fluo); color: var(--blue-dark); }
+  .btn--line:hover { background: #ffffff26; border-color: var(--white); color: var(--white); }
+  .nav__links a:hover, .closing__links a:hover { color: var(--fluo); }
+  .nav__links .nav__gh:hover { background: var(--fluo); color: var(--blue-dark); }
+  .js .step:hover h3 { color: var(--white); }
+}
+@media (max-width: 480px) {
+  .nav__links a:first-child { display: none; }
+  .cta__row { grid-template-columns: 1fr; }
+}
+@media (min-width: 800px) {
+  .hero__top { padding-block: 24px 0; }
+  .hero__kicker { position: absolute; top: 24px; left: var(--gutter); margin: 0; }
+  .stagecap { display: none; }
+  /* the drawing stands at the right, from under the nav down to the rule; the headline runs in front of it */
+  .hero__top { min-height: 28svh; }
+  .stagefig { position: absolute; top: 20px; right: calc(var(--gutter) + 1%); height: min(62svh, 640px); z-index: 0; }
+  .scene { width: auto; height: 100%; }
+  .hero__bottom { position: relative; z-index: 1; }
+  .hero__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .sechead { grid-template-columns: minmax(0, 1fr) auto; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); }
+  .facts { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  .setup { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 64px; }
+  .faqgrid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+  .band__in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
+  .facts { grid-template-columns: 1fr; }
+  .cell--fig .mini { margin-top: auto; padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
+  .slab polygon, .faq__item summary .icon { transition: none; }
+}
