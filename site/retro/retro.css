@@ -63,7 +63,7 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; border-bottom: 1px solid #ffffff59; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; letter-spacing: 0.16em; text-decoration: none; }
-.brand__led { width: 10px; height: 10px; background: var(--fluo); animation: blink 2.4s steps(1) infinite; }
+.brand__led { width: 10px; height: 10px; background: var(--fluo); }
 .nav__links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); }
 .nav__links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav__links .nav__gh { min-height: 32px; padding: 0 12px; background: var(--white); color: var(--blue); font-weight: 500; }
@@ -98,11 +98,14 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 .hud { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; align-content: start; }
 .hud dt { color: #ffffffb3; }
 .hud dd { min-height: 1.5em; overflow-wrap: anywhere; }
-.hud code { font-size: 1em; color: var(--fluo); text-transform: none; letter-spacing: 0; }
+.hud code, .stagecap code { font-size: 1em; color: var(--fluo); text-transform: none; letter-spacing: 0; }
+/* On a phone the readout is under the fold: the caption under the drawing names the file the trace ends on. */
+.stagecap { margin-top: 10px; min-height: 1.5em; font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #ffffffb3; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ------------------------------------------------------------ the isometric drawings. White lines; the map in white; the accent on what is lit. */
 
-.scene polygon, .scene path, .mini polygon, .mini path { stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.scene polygon, .scene path, .scene ellipse, .mini polygon, .mini path { stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .plane, .post, .cage { fill: none; stroke: var(--d-line); stroke-width: 1; stroke-dasharray: 3 5; }
 .pane { fill: var(--d-pane); stroke: var(--d-line); stroke-width: 1; }
 .edge { fill: none; stroke: var(--d-line); stroke-width: 1.25; }
@@ -112,14 +115,29 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 .node polygon, .finding polygon { stroke: var(--blue-dark); }
 .slab.is-on .f-t, .gate .f-t { fill: var(--d-lit); } .slab.is-on .f-l, .gate .f-l { fill: var(--d-lit-l); } .slab.is-on .f-r, .gate .f-r { fill: var(--d-lit-r); }
 .ink { fill: none; stroke: var(--blue); stroke-width: 2; }
-.route { fill: none; stroke: var(--d-lit); stroke-width: 2.5; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
-.route.is-on { stroke-dashoffset: 0; opacity: 1; }
+.route { fill: none; stroke: var(--d-lit); stroke-width: 2.5; opacity: 0; }
+.route--drop { stroke-width: 2; }
+.route.is-on { opacity: 1; }
 .exit { fill: none; stroke: var(--d-lit); stroke-width: 1.5; stroke-dasharray: 4 6; animation: march 1.6s linear infinite; }
 .pulse .f-t { animation: pulse 4.8s ease-in-out infinite; animation-delay: calc(var(--d) * 0.8s); }
 @keyframes march { to { stroke-dashoffset: -20; } }
 @keyframes pulse { 0%, 70%, 100% { fill: var(--d-top); } 82% { fill: var(--d-lit-l); } }
 .field { --d-line: #ffffffd9; --d-pane: #2546a640; --d-top: #3a5bbd; --d-left: #213f9a; --d-right: #183280; --d-lit: var(--fluo); --d-lit-l: #21c4e0; --d-lit-r: #1296b4; }
 .scene .slab.is-on, .scene .route { filter: drop-shadow(0 0 6px #6ff6ffcc); }
+/* What only the script draws: the pulse running a route, the rings it leaves, the finding flashing as a trace starts. */
+.packet { fill: var(--white); filter: drop-shadow(0 0 4px var(--fluo)) drop-shadow(0 0 10px var(--fluo)); }
+.trail { fill: none; stroke: var(--white); stroke-width: 3.5; filter: drop-shadow(0 0 3px var(--fluo)) drop-shadow(0 0 8px var(--fluo)); }
+.ripple { fill: none; stroke: var(--fluo); stroke-width: 1.5; opacity: 0; }
+.scene .node polygon { transition: fill 150ms ease; }
+.scene .tile polygon { transition-duration: 250ms; }
+.scene[data-ready] .edge { stroke-dasharray: 1 1; } /* the paths have pathLength 1: the script draws them in */
+.finding-wrap.is-hot .f-t { fill: var(--fluo); }
+.finding-wrap .f-t { transition: fill 150ms ease; }
+/* The script starts the drawing collapsed; until it has, the finished drawing waits unseen (the 4s fallback in
+   index.html takes the class "js" away if the script never runs). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .scene:not([data-ready]) { opacity: 0; }
+}
 .light { --d-line: var(--blue); --d-pane: none; --d-top: var(--white); --d-left: #d5e0ff; --d-right: #b4c6ff; --d-lit: var(--blue); --d-lit-l: var(--blue-deep); --d-lit-r: var(--blue-dark); }
 
 /* ------------------------------------------------------------ sections */
@@ -204,6 +222,7 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 @media (min-width: 800px) {
   .hero__top { padding-block: 24px 0; }
   .hero__kicker { position: absolute; top: 24px; left: var(--gutter); margin: 0; }
+  .stagecap { display: none; }
   /* the drawing stands at the right, from under the nav down to the rule; the headline runs in front of it */
   .hero__top { min-height: 28svh; }
   .stagefig { position: absolute; top: 20px; right: calc(var(--gutter) + 1%); height: min(62svh, 640px); z-index: 0; }
@@ -224,6 +243,6 @@ h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .brand__led, .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
+  .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
   .slab polygon, .faq__item summary .icon { transition: none; }
 }
