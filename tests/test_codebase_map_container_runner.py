@@ -363,10 +363,12 @@ FIRST = {"dotnet": (premap.renovate,)}  # global.json pins the SDK: Renovate rea
 
 @pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run each source in a real container")
 @pytest.mark.parametrize("tool", sorted(CASES))
-def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool):
+def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool, request):
     name, source = CASES[tool]
     sources = (*FIRST.get(tool, ()), source)  # what states the toolchain the tool runs on, then the tool
-    engine = container.find_engine()
+    found = container.find_engine()
+    request.addfinalizer(found.stop)  # ended once, after the check of what the engine still holds
+    engine = found._replace(stop=lambda: None)  # a run ends the engine it is handed: here every run shares this one
     held = lambda: (container.cli(engine, "ps", "-a", "-q").stdout, container.cli(engine, "volume", "ls", "-q").stdout)  # noqa: E731
     before = held()
     project = tmp_path / "proj"
