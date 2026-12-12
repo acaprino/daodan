@@ -40,6 +40,26 @@ NEED = {
     "caps": TAR,
 }
 ENV = None
+# npm's own semver, which the npm of Daodan's Node carries: the judge of the ranges `engines` states.
+SEMVER = f"{T}/node/lib/node_modules/npm/node_modules/semver"
+UNPACK = (f"[ -x {T}/node/bin/node ] || {{ tar --no-same-owner -xzf {IN}/node.tar.gz -C {T}"
+          f" && mv {T}/node-v{VERSION}-linux-x64 {T}/node; }}")  # `NEED`'s recipe, where no line ran it yet
+# The newest of the releases on stdin (`mise ls-remote <tool>`) that satisfies every range; none is said as
+# `DAODAN-MISSING` with its cause.
+NEWEST = (
+    "const [, semver, said, ...ranges] = process.argv, s = require(semver);"
+    " const listed = require('fs').readFileSync(0, 'utf8').split('\\n').filter((v) => s.valid(v));"
+    " const fit = listed.filter((v) => ranges.every((r) => s.satisfies(v, r)));"
+    " if (fit.length) console.log(s.rsort(fit)[0]); else { console.error('DAODAN-MISSING ' + said + ' '"
+    " + (listed.length ? 'none of the releases mise lists satisfies ' + ranges.join(' and ')"
+    " : 'mise listed no release'));"
+    " process.exit(1); }"
+)
+# nvm's names mise does not take as a version request, as mise's (nvm v0.40.4 README, «Usage»: `node` is the newest
+# release, `stable` an alias of it, `lts/*` the newest LTS line). mise turns `lts/*` into `lts` only in an `.nvmrc` it
+# reads itself (mise v2026.11.8, `src/plugins/core/node.rs:737`, `_parse_idiomatic_file`) and takes `lts` and
+# `lts/<line>` as aliases (`get_aliases`, node.rs:695); it has no `node` alias.
+NVM = {"node": "latest", "stable": "latest", "lts/*": "lts"}
 
 TOOLCHAINS = ("node", "bun")
 NODE_PROGRAMS = ("node", "npm", "npx")
@@ -182,20 +202,22 @@ def family(entry: dict, _record: dict) -> str | None:
 
 
 def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
-    from daodan.core import preparation as _prep
-
     runner = entry["runner"]
     if runner not in MISE_RUNNERS:
         return None
-    if any(
-        item.get("tool") == runner and _prep.EXACT.match(str(item.get("version") or ""))
-        for item in stated_toolchains
-    ):
+    if any(item.get("tool") == runner and item.get("version") for item in stated_toolchains):
         return None
     return (
-        f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
+        f"mise installs {runner} at the version the project states, and the pre-map states no {runner} "
         "version (a version file, `packageManager` or `engines`, as Renovate reads them)"
     )
+
+
+def newest(tool: str, ranges: list[str], said: str, mise: str) -> tuple[list, str]:
+    """`(files, command)`: the command prints the newest release of `tool` mise lists that satisfies every one of the
+    npm `ranges`, judged by npm's own semver on Daodan's Node (`SEMVER`)."""
+    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} ls-remote {tool} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
+                    f" {SEMVER} {shlex.quote(said)} {shlex.join(ranges)}")
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> dict:
@@ -588,12 +610,10 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
     scopes, chains = {}, {}
     for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
         declarations = toolchains_at(stated, root)
-        versions = tuple(sorted({
-            (item["tool"], str(item.get("version") or ""))
-            for item in declarations
-            if _prep.EXACT.fullmatch(str(item.get("version") or ""))
-        }))
-        valid = [item for item in declarations if (item["tool"], str(item.get("version") or "")) in versions]
+        # what mise installs (a version, a name, a range): an image's tag that names no release installs nothing
+        # here and is only verified, as before; the chains are keyed by tool and version alone
+        valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
+        versions = tuple(sorted({(item["tool"], str(item["version"])) for item in valid}))
         if versions and versions not in chains:
             bin_dir = f"{T}/node-env/{len(chains)}/bin"
             chains[versions] = (bin_dir, _prep.toolchains(valid, bin_dir=bin_dir))
@@ -610,7 +630,8 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
             "declared": declarations,
             "failure": failure_marker(owners[owner], owner) if owner else "",
             "required": sorted({tool for tool, _ in versions}),
-            "conflict": len(versions) != len({tool for tool, _ in versions}),
+            # a second version or name of a tool, which mise does not install beside the first
+            "conflict": bool(versions and chains[versions][1]["gaps"]),
         }
     return {
         "scopes": scopes,
@@ -657,8 +678,7 @@ def verify(scope: dict) -> str:
         return "false"
     checks = [f'test ! -f {scope["failure"]}'] if scope.get("failure") else []
     checks += [f'test -x {scope["bin"]}/{tool}' for tool in scope.get("required", ())]
-    semver = f"{T}/node/lib/node_modules/npm/node_modules/semver"
-    judge = shlex.quote(f"process.exit(require('{semver}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+    judge = shlex.quote(f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
     for requirement in scope.get("declared", ()):
         version = str(requirement.get("version") or "")
         tool = requirement["tool"]
@@ -670,7 +690,7 @@ def verify(scope: dict) -> str:
                 "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
             )
             checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
-        elif version and not _prep.EXACT.fullmatch(version):
+        elif version and _prep.is_range(version):
             checks.append(
                 f"v=$({prefix(scope)}{tool} --version)"
                 f' && {T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}'

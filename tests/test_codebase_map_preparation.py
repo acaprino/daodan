@@ -1514,6 +1514,64 @@ def test_a_fuzzy_version_and_a_precise_one_of_the_same_release_are_one_request_f
     assert preparation._fuzzy("temurin-21", "21") is None and preparation._fuzzy("1.2.3-rc1", "1.2") is None
 
 
+def installed(stated):
+    found = preparation.toolchains(stated)
+    return [line.split(" install ")[1].split(" ")[0] for line in found["lines"] if " install " in line], found
+
+
+def test_a_name_is_handed_to_mise_and_nvm_s_names_become_mise_s():
+    """mise resolves `lts`, `lts/<line>` and `latest` itself (mise v2026.11.8, node.rs `get_aliases`), and rustup's
+    channels through its Rust backend. nvm's `lts/*` (which mise reads only in an `.nvmrc` of its own) and `node`
+    it does not take: as mise's (`node.NVM`). An image's tag that holds no version names a variant, never a release."""
+    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen")):
+        names, found = installed([{"tool": "node", "version": version, "declared_in": ".nvmrc"}])
+        assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    rustup = {"tool": "rust", "version": "stable", "declared_in": "rust-toolchain.toml"}
+    assert installed([rustup])[0] == ["rust@stable"]
+    names, found = installed([{"tool": "node", "version": "lts-alpine", "declared_in": "web/Dockerfile"}])
+    assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", "lts-alpine")]
+
+
+def test_an_npm_range_is_the_newest_release_mise_lists_that_npm_s_semver_admits():
+    """`engines` states a range: npm's own semver, in the npm of Daodan's pinned Node, picks the newest of mise's
+    releases that satisfies it in the container, and mise installs that one. An x-range is a range."""
+    from daodan.core.preparation import node
+    for version, tool in ((">=20", "node"), ("20.x", "node"), ("^1.1", "bun")):
+        names, found = installed([{"tool": tool, "version": version, "declared_in": "package.json#engines"}])
+        [line] = [line for line in found["lines"] if " install " in line]
+        assert names == [f'{tool}@"$v"'] and found["gaps"] == [] and preparation.NODE in found["files"]
+        assert f"{preparation.T}/bin/mise ls-remote {tool} | " in line and node.SEMVER in line
+        assert f"x {tool}@'\"$v\"' -- %s" in line and f"echo 'DAODAN-MISSING {tool}@{version}' >&2" in line
+    said = "DAODAN-MISSING node@>=99 none of the releases mise lists satisfies >=99\nDAODAN-MISSING node@>=99\n"
+    assert [gap["detail"] for gap in preparation.missing(said)] == ["node >=99: none of the releases mise lists "
+                                                                     "satisfies >=99"]
+
+
+def test_a_python_specifier_is_the_newest_cpython_the_pinned_uv_admits():
+    """`requires-python` is PEP 440: the pinned uv judges it over the download list built into it (no network), and
+    mise installs the newest final CPython it admits."""
+    names, found = installed([{"tool": "python", "version": ">=3.10,<3.13", "declared_in": "pyproject.toml"}])
+    [line] = [line for line in found["lines"] if " install " in line]
+    assert names == ['python@"$v"'] and found["gaps"] == [] and preparation.UV in found["files"]
+    assert ("uv python list --only-downloads --all-versions --output-format json --no-config --offline "
+            "'>=3.10,<3.13' | python3 -I -c ") in line
+
+
+def test_a_version_beside_a_range_is_installed_and_a_range_no_resolver_reads_is_a_gap():
+    """The most specific request of a tool is installed: a version, then a name, then a range; one beside a more
+    specific one is no second version. A range of a tool whose ranges no resolver reads is a gap that says so."""
+    engines = {"tool": "node", "version": ">=20", "declared_in": "package.json#engines"}
+    for beside, asked in (("24", "node@24"), ("lts/*", "node@lts")):
+        names, found = installed([engines, {"tool": "node", "version": beside, "declared_in": ".nvmrc"}])
+        assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    names, found = installed([{"tool": "node", "version": "lts/iron", "declared_in": ".nvmrc"},
+                              {"tool": "node", "version": "20.19.0", "declared_in": ".node-version"}])
+    assert names == ["node@20.19.0"] and found["gaps"] == []
+    names, found = installed([{"tool": "ruby", "version": "~> 3.2", "declared_in": "Gemfile"}])
+    assert names == [] and [gap["detail"] for gap in found["gaps"]] == [
+        "ruby ~> 3.2: a range, and no resolver of ruby's ranges is wired"]
+
+
 def test_a_turbo_task_keeps_the_run_s_proxy():
     """Turborepo's strict mode drops HTTP(S)_PROXY from a task: measured at 117b77a4 on heroui, react-email and
     karakeep (`EAI_AGAIN` under `turbo run`, no host asked). `loose` is its documented mode that passes them."""

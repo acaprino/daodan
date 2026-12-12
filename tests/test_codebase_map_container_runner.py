@@ -404,7 +404,7 @@ def test_the_stated_toolchains_are_installed_by_mise_at_their_version_and_the_re
     assert [line.split(" install ")[1].split(" ")[0] for line in installs] == ["go@1.22", "node@20.11.0"]
     assert all("DAODAN-MISSING" in line for line in installs)  # a failed install leaves the run going
     assert {"nodejs.org", "go.dev", "mise-versions.jdx.dev"} <= set(plan["hosts"])
-    assert sorted((g["tool"], g["version"]) for g in plan["gaps"]) == [("fortran", "2018"), ("node", ">=20")]
+    assert [(g["tool"], g["version"]) for g in plan["gaps"]] == [("fortran", "2018")]  # the range beside 20.11.0: none
     assert preparation.toolchains([]) == {"files": [], "lines": [], "hosts": (), "gaps": []}
 
 

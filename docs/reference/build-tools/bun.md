@@ -9,9 +9,9 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | model through `npm query`; command nodes `bun run <script>`; restore with `bun install` (no rebuild); step 6 index; step 7 `bun test` recorded through Bun's inspector, builds and starts on the exact Bun the project states |
+| Capabilities | model through `npm query`; command nodes `bun run <script>`; restore with `bun install` (no rebuild); step 6 index; step 7 `bun test` recorded through Bun's inspector, builds and starts on the Bun the project states |
 | Official site | [bun.sh](https://bun.sh/) |
-| Pinned version | `BUN = "1.4.4"` in `daodan/core/preparation/node.py`, installed from npm for the restore when no `bun` is on the path; an exact version the project states is installed by mise `2026.11.8` (`VERSION` in `daodan/core/preparation/mise.py`) |
+| Pinned version | `BUN = "1.4.4"` in `daodan/core/preparation/node.py`, installed from npm for the restore when no `bun` is on the path; a version, a name or an npm range the project states is installed by mise `2026.11.8` (`VERSION` in `daodan/core/preparation/mise.py`) |
 | Trigger files | `bun.lock`, `bun.lockb`, a `packageManager` field that names `bun`, a `test` script that runs `bun test` |
 | `build-tools.json` gate | `bunsh` (the stack's name for Bun) enables `npm`, `npm-files`, `npm-tests`, `npm-start` |
 
@@ -30,8 +30,8 @@ inspector over a private Unix socket and a Bun loading hook. The shim steps asid
 when the command enables parallel workers (`--parallel`), configures its own inspector, or the socket folder cannot
 be made.
 
-**Starts and builds.** A start or build whose runner is `bun` is prepared only when the pre-map states an exact Bun
-version (a version file, `packageManager` or `engines`); mise installs it. A start run by Bun is not wrapped by the
+**Starts and builds.** A start or build whose runner is `bun` is prepared only when the pre-map states a Bun version
+(a version file, `packageManager` or `engines`); mise installs it, a range as the newest release npm's semver admits. A start run by Bun is not wrapped by the
 JavaScript recorder.
 
 ## Commands Daodan runs
@@ -73,7 +73,7 @@ bun run tauri dev --no-watch
 
 - `lifecycle_scripts_not_run`: Bun has no rebuild, so the packages' lifecycle scripts are not run in a Bun folder
   that has dependencies.
-- `start_runner_not_supported`: the pre-map states no exact Bun version, so mise has nothing to install.
+- `start_runner_not_supported`: the pre-map states no Bun version, so mise has nothing to install.
 - `not_observed`: the Bun recorder was skipped (parallel workers, an inspector of the command's own, no socket
   folder).
 - `bun_inspection_incomplete`: the inspector reached its time limit, stopped with an error, or the process exited
