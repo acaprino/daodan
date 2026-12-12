@@ -91,9 +91,16 @@ runs with Daodan's unprivileged flags.
 - **`model_failed`.** A Dockerfile BuildKit does not read, a Compose file Compose does not read (with the
   variables found unset), or a CI build Buildx does not read.
 - **`model_partial`, base image unresolved.** A `FROM` whose name uses an argument with no value (an `ARG` without
-  a default, or a platform argument such as `TARGETARCH`, which depends on the machine that builds): the gap names
-  the arguments and the stage gives no package. A shell default (`${REGISTRY:-docker.io}`) that gives the name a
-  valid image reference counts as a value.
+  a default, or a platform argument such as `TARGETARCH`, which depends on the machine that builds) and is then no
+  image reference: the gap names the arguments. Where the repository depends on them, the helper leaves the stage's
+  `base` empty, so no reader takes what is left (`/app:1`, `build-`) for an image: the stage gives no package, no
+  image to the stack and no base image in the system brief. Where the tag alone lacks its value (`node:${V}`), the
+  helper finds the same repository with the arguments given two different words, by BuildKit's lexer and the
+  reference parser, and keeps the base: the repository is a package, and the gap stays. A shell default
+  (`${REGISTRY:-docker.io}`) that gives the name a valid image reference counts as a value. BuildKit's lexer does not
+  say which argument a shell default filled, so where another argument leaves the name no image reference, the probe
+  gives the defaulted one two words too: `${REGISTRY:-docker.io}/library/node:${V}` has an empty base, and the gap
+  names both arguments.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
 - **CI commands not read.** A command with a word the shell or the CI computes (`$`, a backtick, `${{ }}`) is not
@@ -103,7 +110,7 @@ runs with Daodan's unprivileged flags.
   `${NAME}` with the file in `dotenv`. Compose's `compose-go` library identifies variable names in the
   uninterpolated build settings, including nested defaults. Escaped dollars stay literal.
 - **`not_reproduced`** (step 6). The replay refuses, naming the Dockerfile's line: a build argument without a
-  value, a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
+  value (in a `FROM`, a base BuildKit left unresolved, which no registry is asked for), a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
   stage or image, of a remote source or an archive, or with `--parents`, `--exclude`, `--checksum`, `--chown` or
   `--chmod`, a `USER` other than root, `FROM scratch`, and a last `RUN` that does not run the indexer's build.
 - **`image_build_failed`, `image_port_missing`.** The image did not build (with the Dockerfile's line where

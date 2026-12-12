@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
-from daodan.core import container, container_runner, engine_tools, preparation  # noqa: E402
+from daodan.core import container, container_runner, engine_tools, preparation, service_registry  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.premap import command_nodes, compose, dockerfile  # noqa: E402
 
@@ -486,13 +486,20 @@ def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_i
 
 
 def test_only_external_buildkit_stage_bases_are_packages():
+    """A base BuildKit cannot name (an argument without a value: the helper's `base` empty, `unmatched` naming it) is
+    a gap, and no reader of the stages takes it for an image: the stack's packages are the pre-map's. A base whose tag
+    alone lacks its value keeps its repository, and the gap."""
     stages = [{"line": 2, "base": "docker.io/library/node:22", "name": "builder"},
               {"line": 4, "base": "builder", "base_stage": 0}, {"line": 6, "base": "scratch"},
-              {"line": 8, "base": ""}, {"line": 10, "base": "/app:1", "unmatched": ["REGISTRY"]},
-              {"line": 12, "base": "build-", "unmatched": ["TARGETARCH"]}]
+              {"line": 8, "base": ""}, {"line": 10, "base": "", "unmatched": ["REGISTRY"]},
+              {"line": 12, "base": "", "unmatched": ["TARGETARCH"]},
+              {"line": 14, "base": "python:-slim", "unmatched": ["PY"]}]
     out = dockerfile.read(context("Dockerfile"), [command("Dockerfile")],
                           [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
-    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"}]
-    assert [g["kind"] for g in out["gaps"]] == ["model_partial"] * 3 and all(g["remedy"] for g in out["gaps"])
+    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"},
+                                        {"ecosystem": "docker", "name": "python", "declared_in": "Dockerfile#L14"}]
+    assert [g["kind"] for g in out["gaps"]] == ["model_partial"] * 4 and all(g["remedy"] for g in out["gaps"])
     assert [g["detail"].partition(": ")[2] for g in out["gaps"]] == [
-        "", "REGISTRY without a value", "TARGETARCH without a value"]
+        "", "REGISTRY without a value", "TARGETARCH without a value", "PY without a value"]
+    assert service_registry.step1_packages(Path("unused"), out["facts"]) == [("docker", "node", "Dockerfile", 2, None),
+                                                                             ("docker", "python", "Dockerfile", 14, None)]

@@ -234,12 +234,12 @@ def read(context, commands, results):
     for build in facts:
         path = build["dockerfile"]
         for stage in external_stages(build):
-            base, unmatched = stage.get("base") or "", stage.get("unmatched") or []
-            image = None if unmatched else declared_image(base)  # a partial name is not the image
+            unmatched = stage.get("unmatched") or []
+            image = declared_image(stage.get("base") or "")  # empty where BuildKit names no image (`unmatched`)
             if image:
                 where = f"{path}#L{stage['line']}" if stage.get("line") else path
                 packages.setdefault((path, image), {"ecosystem": "docker", "name": image, "declared_in": where})
-            else:
+            if not image or unmatched:  # a tag alone without its value (`node:${V}`) keeps the repository
                 said = f": {', '.join(unmatched)} without a value" if unmatched else ""
                 gaps.append({"kind": "model_partial", "path": path,
                              "detail": f"BuildKit left the base image unresolved{said}",
