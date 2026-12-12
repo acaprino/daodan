@@ -117,6 +117,7 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `local_dependency_refused` | `daodan/core/preparation/base.py` | a local dependency lies outside the copy: the restore does not run | |
 | `lifecycle_scripts_not_run` | `daodan/core/preparation/node.py` | Bun has no rebuild: lifecycle scripts were not run | |
 | `not_reproduced` | `daodan/core/docker_build.py` | an instruction of a Dockerfile is not reproduced in the preparation | |
+| `system_package_unavailable` | `daodan/core/preparation/pkgconfig.py` | a build asked pkg-config for a module that Ubuntu ships in more than one package, or that is still missing after the runs again with its package | install the package the detail names, or state it in the CI's steps |
 
 ### Delegated tasks
 
