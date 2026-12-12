@@ -480,3 +480,11 @@ def test_live_benchmark_gateway_returns_a_minimal_chat_completion(live_llm_env):
         connection.close()
         evidence["elapsed_seconds"] = round(monotonic() - started, 3)
         print("JANURA_HTTP_CONTROL " + json.dumps(evidence), flush=True)
+
+
+def test_mukade_is_pinned_to_one_release_everywhere():
+    tag = f"v{engines.MUKADE_VERSION}"
+    repo = Path(__file__).resolve().parents[1]
+    assert llm_gateway.MUKADE_TAG == tag
+    assert f"tag: '{tag}'" in (repo / ".github/scripts/bundle-tools.mjs").read_text(encoding="utf-8")
+    assert f"tag `{tag}`" in (repo / "tests/modal_live_llm.py").read_text(encoding="utf-8")

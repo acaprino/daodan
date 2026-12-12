@@ -337,6 +337,10 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
     py_script.write_text(
         "import json, os, sys\n"
         "args = sys.argv[1:]\n"
+        "if args[:1] == ['harnesses']:  # `--no-tools` takes every tool away\n"
+        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': args[1],\n"
+        "        'no_tools': {'supported': True, 'partial': False, 'how': 'switches'}}]}))\n"
+        "    sys.exit(0)\n"
         "prompt = sys.stdin.read()\n"
         "cwd = args[args.index('--cwd') + 1]\n"
         f"open({str(cwd_log)!r}, 'w', encoding='utf-8').write(json.dumps([cwd, os.listdir(cwd)]))\n"

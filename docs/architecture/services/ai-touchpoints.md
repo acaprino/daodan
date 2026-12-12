@@ -84,11 +84,13 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
-  folder, never the project. Without tools, every harness gets `--no-tools`: Mukade turns the
-  harness's native tools off with that harness's own switches and refuses the call for one that has none, and its
-  refusal is the task's cause. With Daodan's MCP server,
-  `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools, `codex` the server and
-  its enabled tools as configuration overrides; every other harness fails the task. A harness reads the answer's
+  folder, never the project. Before a task, Daodan reads what `--no-tools` takes away from the harness
+  (`engines.no_tools`: `mukade harnesses <harness> --json`, its `no_tools`, once for each Mukade and harness). A
+  harness whose tools cannot all be removed fails every task with Mukade's words: `codex` keeps the tools of its
+  model catalog (`partial`), `antigravity` has no switch (`supported` false), and a Mukade older than
+  `MUKADE_VERSION` does not say. Without tools, the harness gets `--no-tools`. With Daodan's MCP server,
+  `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools; every other harness
+  fails the task. A harness reads the answer's
   schema in its instruction (`delegated_tasks.instruction`).
 - **Tool allowlist.** Daodan's MCP server is started with `-I` (or `-P` when the App is not isolated) and
   `--allow-tools` naming only the task's tools (`_allowed`, `_mcp_entry`); the server registers no other tool
