@@ -18,6 +18,7 @@ const scene = document.querySelector('[data-scene]');
 if (scene && !reduced) {
   const routes = [...scene.querySelectorAll('[data-route]')];
   const cite = document.querySelector('[data-cite]');
+  const count = document.querySelector('[data-route-n]');
   const lit = (route, on) => {
     scene.querySelector(`.tile[data-tile="${route.dataset.tile}"]`).classList.toggle('is-on', on);
     scene.querySelector(`.node[data-node="${route.dataset.node}"]`).classList.toggle('is-on', on);
@@ -39,6 +40,7 @@ if (scene && !reduced) {
       if (t >= DRAW) {
         lit(route, true);
         cite.textContent = route.dataset.cite;
+        count.textContent = String(index + 1).padStart(2, '0');
         phase = 'hold';
         since = now;
       }
