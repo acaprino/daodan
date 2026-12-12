@@ -54,7 +54,7 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 | --- | --- | --- | --- |
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py` | a unit's folder is not in the inventory | |
-| `manifest_partial` | `daodan/core/build_units.py` | a computed declaration needs evaluation or a manifest lacks a suitable grammar | check the named declaration and its build tool |
+| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py` | a computed declaration needs evaluation or a manifest lacks a suitable grammar | check the named declaration and its build tool |
 | `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory | |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
@@ -71,11 +71,11 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
 | `model_not_run` | `__init__.py` | a source's commands await a container run | complete the scan in the container or follow its reported remedy |
-| `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped | check the source state and diagnostics, then complete the container scan |
+| `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped; a failure the source named at that file is the gap instead | by the source's state: read its output (it ran), complete the scan in the container (not run), check the stack record (not selected) |
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
 | `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
-| `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
+| `model_partial` | `angular_workspace.py`, `autotools.py`, `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `go.py`, `gradle.py`, `lerna.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `renovate.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
 | `not_executed` | `__init__.py`, `make.py`, `npm_lock.py`, `autotools.py`, `python_build.py`, `daodan/core/build_units.py` | a build script, install script, makefile or build backend is not run or read: what it generates is unknown | |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
@@ -89,6 +89,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define | |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
+| `manifest_unreadable` | `dotnet.py`, `jvm_files.py`, `module_graph.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `nuget.config`, a pom, a `Cargo.toml`, a lockfile, a script) | check the file's syntax |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
 | `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |

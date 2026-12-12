@@ -214,11 +214,13 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |
-| | `not_executed` | A Cargo build script, or a `setup.py`, is read and not run: what it computes is unknown |
+| | `not_executed` | A Cargo build script, a `setup.py`, a build backend, a makefile or an install script is read and not run: what it computes is unknown |
+| | `manifest_partial` | A declaration the reader cannot read whole: a computed or dynamic field, a requirements file directive, a Gradle dependency that is no literal coordinate or catalog use |
+| | `deno_specifier_unread` | Deno's `npm:`, `jsr:` and URL import specifiers, whose packages and versions are not stated |
 | | `code_outside_units` | Files of a language that no unit able to index it holds, per outermost folder |
 | | `no_analyzer` | Unread files of a programming language that no analyzer lists |
 | | `attributes_unread` | The inventory's `excluded_unknown`, restated |
@@ -228,7 +230,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `member_missing`, `evidence_missing` | A member or an evidence line of a declared or proposed module does not resolve |
 | | `dependency_ambiguous`, `dependency_unresolved` | A dependency that several units match; a path dependency with no unit at its path |
 | | `modules_unreadable`, `proposal_superseded` | `codebase-modules.json` cannot be read; a proposal the project declares itself |
-| | `ownership_ambiguous`, `profiles_not_evaluated` | Files whose folder several build modules claim equally; a Maven POM whose profiles are not evaluated |
+| | `ownership_ambiguous` | Files whose folder several build modules claim equally |
 | `technologies.json` | `signs_kept` | A source of Step 3 did not run: its earlier signs stay while their file exists and the pre-map does not leave it out |
 | `ui.json` | `ui_model_unavailable`, `ui_runtime_error` | No model is configured (`stub`, no targets); the configured engine could not be built |
 | | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |

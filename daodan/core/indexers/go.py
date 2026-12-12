@@ -42,6 +42,7 @@ VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
+MODELS = ("go",)  # the pre-map source of UNIT_KINDS
 # The container's memory, not measured yet: scip-go's build, then its runs (335 MB peak on chi on the host,
 # https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November 2026).
 MIN_FREE = MEMORY = 4 * 2**30
@@ -705,7 +706,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     found = runtime.outcome("scip-go", VERSION, runs) if runs else runtime.refused(
         "scip-go", VERSION, runtime.Unavailable("no Go module of the pre-map holds a Go file: no module to index",
                                                 "none: the Go files keep their static facts"))
-    return {**found,  # `configs` is for `tasks`
+    return {**found, **({"no_unit": True} if not runs and not roots else {}),  # `configs` is for `tasks`
             "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
                                                            for run in runs if not run["index"]
                                                            and "configuration" not in run and "docker" not in run},

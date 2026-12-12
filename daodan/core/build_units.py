@@ -142,6 +142,8 @@ def jsonc(text: str) -> dict:
 
 
 def _deno(inv, rel, text):
+    # Evaluated: Deno reads its specifiers itself (`deno info --json`), running Deno and fetching them; no pre-map
+    # source does. JSON gives the aliases, and each specifier stays a gap (the register's «Manifest coverage»).
     data = jsonc(text)
     unit = _unit(rel, "deno-package", data.get("name") if isinstance(data.get("name"), str) else None)
     imports = dict(_table(data.get("imports")))
@@ -666,6 +668,8 @@ def _mix(inv, rel, text):
 
 
 def _cabal(inv, rel, text):
+    # Evaluated: the Cabal library (`cabal`) needs GHC in the container and is no pre-map source; the pinned
+    # tree-sitter-language-pack has no Cabal grammar. The register's «Manifest coverage» keeps the row.
     unit = _unit(rel, "cabal-package")
     _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
                   "Check name and build-depends in the .cabal file, including the component and conditional sections.")
@@ -814,6 +818,8 @@ def _julia(inv, rel, text):
 
 
 def _dune(inv, rel, text):
+    # Evaluated: `dune describe` needs OCaml and Dune in the container and is no pre-map source; the pinned pack has
+    # no Dune grammar, and its S-expression grammars lex other languages. The register keeps the row.
     unit = _unit(rel, "dune-project")
     _manifest_gap(unit, "No Dune model or dune-project grammar is available for the project name.",
                   "Check the top-level name stanza in dune-project.")
