@@ -7,20 +7,16 @@ environment takes precedence, including DOCKER_CONFIG, COMPOSE_PROJECT_NAME and 
 """
 from __future__ import annotations
 
+from configparser import ConfigParser
 import fnmatch
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
 import time
 
-# Policy on individual values, independent of the file syntax. Compose needs real ports and booleans.
-UNMASKED = re.compile(r"(?i:true|false|yes|no|on|off)|[0-9]{1,5}")
-# Identifiers already returned by Compose, used in Daodan's markers and saved source choices.
-KEY = re.compile(r"[\w.\[\]-]+")
 ERROR = "Docker Compose could not resolve the .env files"
 
 
@@ -91,10 +87,15 @@ def accepted(binary: Path, files: dict[str, bytes], paths: list[str], rejected: 
     return {**accepted(binary, files, paths[:half]), **accepted(binary, files, paths[half:])}
 
 
+def unmasked(value: str) -> bool:
+    """Keep boolean words and up to five ASCII digits for Compose ports."""
+    return value.lower() in ConfigParser.BOOLEAN_STATES or (len(value) <= 5 and value.isascii() and value.isdecimal())
+
+
 def placeholder(path: str, values: dict[str, str]) -> str:
     """Write only resolved names, never comments or continuations. A path keeps Compose bind mounts valid."""
     prefix = f"./daodan-dotenv-{path.encode().hex()}-"
-    return "".join(f"{key}={value if not value or UNMASKED.fullmatch(value) else prefix + key.encode().hex()}\n"
+    return "".join(f"{key}={value if not value or unmasked(value) else prefix + key.encode().hex()}\n"
                    for key, value in sorted(values.items()))
 
 

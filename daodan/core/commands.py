@@ -223,7 +223,6 @@ def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
     (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
     when given."""
-    from daodan.core import compose_env
     from daodan.core.dynamic import SOURCES
     if not isinstance(given, dict):
         raise ValueError("a choice is an object")
@@ -245,6 +244,7 @@ def _choice(project: str, given: dict) -> dict:
             raise ValueError(f"env_profile must be one of {', '.join(ENV_PROFILES)}, or null: {profile!r}")
         out["env_profile"] = profile
     if given.get("env") is not None:
+        from daodan.core.container import MARKER
         raw_env = given["env"]
         if not isinstance(raw_env, dict):
             raise ValueError("env must be an object mapping variable names to source ids or null")
@@ -253,7 +253,9 @@ def _choice(project: str, given: dict) -> dict:
             if src_id is not None and not (isinstance(src_id, str) and src_id):
                 raise ValueError(f"env source for {var_name} must be a nonempty string or null: {src_id!r}")
             from_file = src_id is None or src_id.startswith(("example:", "dotenv:"))
-            if not _env_name(var_name) and not (from_file and isinstance(var_name, str) and compose_env.KEY.fullmatch(var_name)):
+            if not isinstance(var_name, str) or not (
+                MARKER.fullmatch("${" + var_name + "}") if from_file else _env_name(var_name)
+            ):
                 raise ValueError(f"invalid environment variable name: {var_name!r}")
             clean_env[var_name] = src_id
         if clean_env:

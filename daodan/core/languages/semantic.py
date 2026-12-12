@@ -866,10 +866,12 @@ class _JavaScriptEvidence(_Evidence):
                     self.walk(child)
             return
         if t == "import_statement":
-            self.imported(node)
+            if not node.has_error:
+                self.imported(node)
             return
         if t == "export_statement":
-            self.export(node)
+            if not node.has_error or node.child_by_field_name("source") is None:
+                self.export(node)
             return
         if t in ("function_declaration", "generator_function_declaration", "function_expression", "function",
                  "generator_function", "arrow_function", "method_definition"):

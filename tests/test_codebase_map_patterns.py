@@ -39,7 +39,7 @@ ALLOWED = {
     "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
-    "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 6,
+    "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 1,
 }
 
 
@@ -62,6 +62,6 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 461
+    assert sum(ALLOWED.values()) <= 456
     assert sum(FORMATS_ALLOWED.values()) <= 5
-    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 466
+    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 461

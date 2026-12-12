@@ -1,26 +1,12 @@
+"""Find usages from the snapshot's references and imports.
+
+Only a parser supplies the kind of usage. A literal search, standalone or on a
+file without semantic data, reports text matches with lexical precision.
 """
-Usage Finder Module.
-
-Finds where symbols are used across the codebase. Multi-language:
-- Source file types: .py, .java, .js/.mjs/.cjs/.jsx, .ts/.tsx, .rs,
-  .sql/.ddl/.dml, PL/SQL extensions (.pks, .pkb, .plsql, .pls, .pck, .prc,
-  .fnc, .trg), and stylesheets (.css, .scss, .sass, .less, .pcss).
-- Import patterns are language-aware (Python `import`/`from`, Java `import`,
-  JS/TS `import`/`require`; Rust, SQL/PL-SQL and stylesheets have no import
-  pattern, so only raw usages are reported for them). Markup (.vue, .svelte,
-  .html, .htm) is searched for raw usages too, because it applies CSS classes.
-- Batch searches use source-bound Python and native JS/TS AST references and
-  conservative static bindings. Other backends retain labelled lexical
-  candidates with heuristic import, inheritance and call classifications.
-
-Standalone lexical search uses ripgrep, then grep, then a bounded Python scan.
-Batch analysis shares verified source observations and one import graph.
-"""
-
 from __future__ import annotations
 
 import functools
-import logging
+import ntpath
 import os
 import re
 import subprocess
@@ -43,9 +29,6 @@ __all__ = [
 # Constants
 MAX_FILE_SIZE_BYTES: int = 10 * 1024 * 1024
 SUBPROCESS_TIMEOUT_SECONDS: int = 30
-
-logger = logging.getLogger(__name__)
-
 
 # Single source of truth for the languages package; no longer maintained
 # separately here. Re-exported so callers that imported it from this module
@@ -71,10 +54,6 @@ DEFAULT_EXCLUDES = (
     "target", "build", "dist", "out",
     "*.pyc", "*.class",
 )
-
-# `C:\...` / `c:/...`. Used to keep a Windows drive letter attached to its path
-# when splitting `path:line:content` output from grep and ripgrep.
-_DRIVE_PREFIX_RE = re.compile(r"^[A-Za-z]:[\\/]")
 
 
 def is_excluded(path: Path, patterns: tuple[str, ...] | list[str]) -> bool:
@@ -107,7 +86,7 @@ def validate_symbol(symbol: str) -> str:
     is the symbol a stylesheet exports; a leading hyphen stays refused, since
     grep would read it as an option.
     """
-    if not re.match(r"^[A-Za-z_$][A-Za-z0-9_.$-]*$", symbol):
+    if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_.$-]*", symbol):
         raise ValueError(
             f"Invalid symbol name: {symbol!r}. Must be a valid identifier."
         )
@@ -119,7 +98,7 @@ class UsageLocation:
     file_path: str
     line_number: int
     line_content: str
-    usage_type: str  # "import", "call", "inheritance", "reference"
+    usage_type: str = "reference"
     precision: str = "lexical-candidate"
     column: int | None = None
     end_line: int | None = None
@@ -145,26 +124,6 @@ class UsageResult:
     total_count: int = 0
     truncated: bool = False
     limit: int | None = None
-
-
-def _classify_usage(line: str, symbol: str) -> str:
-    stripped = line.strip()
-    # Imports (Python, Java, JS/TS).
-    if stripped.startswith(("from ", "import ", "@import ")) or " import " in stripped[:20]:
-        return "import"
-    if re.match(r"^\s*(?:const|let|var)\s+\w[\w{}\s,]*=\s*require\(", stripped):
-        return "import"
-    # Inheritance: class X extends Y, class X(Y), interface I extends J.
-    if re.search(
-        rf"\b(?:class|interface)\s+\w+(?:\s*<[^>]*>)?\s*"
-        rf"(?:extends|implements|\()\s*[^{{(]*{re.escape(symbol)}",
-        stripped,
-    ):
-        return "inheritance"
-    # Function call: SYMBOL(.
-    if re.search(rf"\b{re.escape(symbol)}\s*\(", stripped):
-        return "call"
-    return "reference"
 
 
 def _searchable_files(search_path: Path, excludes: list[str]) -> list[Path]:
@@ -247,11 +206,17 @@ def _search_one_path(symbol: str, search_path: Path, excludes: list[str]) -> lis
     for tool in ("rg", "grep"):
         output = _search_output(tool, [symbol], files)
         if output is not None:
-            _absorb_grep_lines(output, found, symbol)
+            _absorb_grep_lines(output, found)
             return found
 
-    # 3. Pure-Python fallback.
-    return _python_based_search(symbol, search_path, excludes, files=files)
+    for path in files:
+        try:
+            if path.stat().st_size <= MAX_FILE_SIZE_BYTES:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+                found.extend(_text_matches(path, text.splitlines(), symbol))
+        except OSError:
+            continue
+    return found
 
 
 def _split_grep_line(line: str) -> tuple[str, str, str] | None:
@@ -263,16 +228,14 @@ def _split_grep_line(line: str) -> tuple[str, str, str] | None:
     search parses the drive letter as the file name and the rest as a line
     number, and silently yields zero results.
     """
-    drive = ""
-    if _DRIVE_PREFIX_RE.match(line):
-        drive, line = line[:2], line[2:]
+    drive, line = ntpath.splitdrive(line)
     parts = line.split(":", 2)
     if len(parts) < 3:
         return None
     return drive + parts[0], parts[1], parts[2]
 
 
-def _absorb_grep_lines(stdout: str, sink: list[UsageLocation], symbol: str) -> None:
+def _absorb_grep_lines(stdout: str, sink: list[UsageLocation]) -> None:
     if not stdout:
         return
     for line in stdout.strip().split("\n"):
@@ -286,107 +249,47 @@ def _absorb_grep_lines(stdout: str, sink: list[UsageLocation], symbol: str) -> N
             line_num = int(line_no)
         except ValueError:
             continue
-        content = raw_content.strip()
-        sink.append(
-            UsageLocation(
-                file_path=file_path,
-                line_number=line_num,
-                line_content=content,
-                usage_type=_classify_usage(content, symbol),
-            )
-        )
+        sink.append(UsageLocation(file_path, line_num, raw_content.strip()))
 
 
-def _python_based_search(
-    symbol: str,
-    search_path: Path,
-    exclude_patterns: list[str],
-    *, files: list[Path] | None = None,
-) -> list[UsageLocation]:
-    selected = files if files is not None else _searchable_files(search_path, exclude_patterns)
-    return _python_search_batch([symbol], selected)[symbol]
+def _text_matches(path: Path, lines: list[str], symbol: str, reason: str | None = None):
+    """Literal matches have no evidence of a particular syntactic role."""
+    for number, line in enumerate(lines, 1):
+        if symbol in line:
+            yield UsageLocation(str(path), number, line.strip(), reason=reason)
 
 
-def _python_search_batch(symbols: list[str], files: list[Path]) -> dict[str, list[UsageLocation]]:
-    """Read each allowed file once when neither external search tool answers."""
-    found: dict[str, list[UsageLocation]] = {symbol: [] for symbol in symbols}
-    for src in files:
-        try:
-            if src.stat().st_size > MAX_FILE_SIZE_BYTES:
-                continue
-            content = src.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
-        for line_num, line in enumerate(content.split("\n"), start=1):
-            for symbol in symbols:
-                if symbol in line:
-                    found[symbol].append(UsageLocation(
-                        file_path=str(src), line_number=line_num, line_content=line.strip(),
-                        usage_type=_classify_usage(line, symbol),
-                    ))
-    return found
+def find_importing_modules(symbol: str, source_module: str, search_paths: list[Path]) -> list[str]:
+    """Look up the written module, resolving local exports in the same graph as batch queries."""
+    from daodan.core.store_consumers import _module_targets, temporary_snapshot
 
-
-def _candidate_importer_files(
-    symbol: str,
-    source_module: str,
-    search_path: Path,
-    perimeter: Perimeter,
-) -> list[Path]:
-    """The same allowed inventory as the symbol search, restricted to source."""
-    return [path for path in _searchable_files(search_path, list(DEFAULT_EXCLUDES))
-            if path.suffix.lower() in SOURCE_EXTENSIONS and perimeter.covers(path)]
-
-
-def _import_patterns(symbol: str, source_module: str) -> list[re.Pattern]:
-    """The legacy lexical import patterns shared by bounded readers."""
-    py_patterns = [
-        rf"from\s+{re.escape(source_module)}\s+import\s+.*\b{re.escape(symbol)}\b",
-        rf"from\s+{re.escape(source_module)}\s+import\s+\*",
-        rf"\bimport\s+{re.escape(source_module)}\b",
-    ]
-    java_patterns = [
-        rf"\bimport\s+(?:static\s+)?{re.escape(source_module)}\.{re.escape(symbol)}\b",
-        rf"\bimport\s+(?:static\s+)?{re.escape(source_module)}\.\*",
-    ]
-    js_patterns = [
-        rf"\bimport\b[^;]*\b{re.escape(symbol)}\b[^;]*from\s+['\"]{re.escape(source_module)}['\"]",
-        rf"\brequire\(['\"]{re.escape(source_module)}['\"]\)",
-    ]
-    return [re.compile(p) for p in (py_patterns + java_patterns + js_patterns)]
-
-
-def find_importing_modules(
-    symbol: str,
-    source_module: str,
-    search_paths: list[Path],
-) -> list[str]:
-    """Find lexical Python, Java and JS import candidates in the current perimeter."""
-    importing: list[str] = []
-    seen: set[str] = set()
-    all_patterns = _import_patterns(symbol, source_module)
-
+    importing = {}
     for search_path in search_paths:
         if not search_path.exists():
             continue
-        perimeter = Perimeter(search_path)
-        for src in _candidate_importer_files(symbol, source_module, search_path, perimeter):
-            path_str = str(src)
-            try:
-                if src.stat().st_size > MAX_FILE_SIZE_BYTES:
+        with temporary_snapshot(search_path) as store:
+            root = Path(store["root"])
+            base = search_path.resolve().parent
+            exports = {}
+            for rel, entry in store.iter_file_headers_only():
+                path = root / rel
+                if source_module not in entry.get("imports", ()) or is_excluded(path, DEFAULT_EXCLUDES):
                     continue
-                content = src.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                continue
-            for pattern in all_patterns:
-                if pattern.search(content):
-                    rel = str(src.relative_to(search_path.parent)) if search_path.parent else path_str
-                    module = rel.replace("\\", "/")
-                    if module not in seen:
-                        seen.add(module)
-                        importing.append(module)
-                    break
-    return importing
+                targets = _module_targets(store.connection, rel).get(source_module, ())
+                if targets:
+                    for target in targets:
+                        if target not in exports:
+                            exports[target] = _exported_names([symbol], store.iter_records("exports", path=target))
+                    importers = [(rel, {source_module: targets})]
+                    matched = any(pair for target in targets
+                                  for pair in _importing_symbols(store, target, exports[target], importers))
+                else:
+                    # External modules have no local export table. Only use the declared source names.
+                    matched = any(_bound_symbols(b, {symbol: {symbol}}, path.suffix.lower())
+                                  for b in entry.get("import_bindings", ()) if b["module"] == source_module)
+                if matched:
+                    importing[path.relative_to(base).as_posix()] = None
+    return list(importing)
 
 
 @functools.lru_cache(maxsize=4096)
@@ -403,46 +306,10 @@ def _is_same_file(candidate: str, source_file: Path) -> bool:
     return _resolved(candidate) == _resolved(str(source_file))
 
 
-def _resolve_project_root_and_paths(
-    source_file: Path,
-    project_root: Path | None = None,
-) -> tuple[Path, list[Path]]:
-    if project_root is None:
-        current = source_file.parent
-        while current != current.parent:
-            if (
-                (current / "pyproject.toml").exists()
-                or (current / "package.json").exists()
-                or (current / "pom.xml").exists()
-                or (current / "build.gradle").exists()
-                or (current / "build.gradle.kts").exists()
-                or (current / ".git").exists()
-            ):
-                project_root = current
-                break
-            current = current.parent
-        if project_root is None:
-            project_root = source_file.parent
-
-    search_paths: list[Path] = []
-    for dir_name in ("src", "lib", "app", "packages", "modules", "core", "common"):
-        candidate = project_root / dir_name
-        if candidate.exists():
-            search_paths.append(candidate)
-    if not search_paths:
-        search_paths = [project_root]
-    return project_root, search_paths
-
-
-def _source_module_for(source_file: Path, project_root: Path) -> str:
-    try:
-        rel_path = source_file.relative_to(project_root)
-        source_module = str(rel_path).replace("\\", ".").replace("/", ".")
-        if "." in source_file.name:
-            source_module = source_module[: source_module.rfind(".")]
-        return source_module
-    except ValueError:
-        return source_file.stem
+def _project_root(source_file: Path) -> Path:
+    markers = ("pyproject.toml", "package.json", "pom.xml", "build.gradle", "build.gradle.kts", ".git")
+    return next((folder for folder in source_file.parents[:-1] if any((folder / name).exists() for name in markers)),
+                source_file.parent)
 
 
 def find_all_usages(
@@ -455,67 +322,69 @@ def find_all_usages(
     return find_all_usages_batch([symbol], source_file, project_root)[symbol]
 
 
-def _graph_importing_modules(symbols: list[str], source_file: Path, manifest: dict,
-                             *, import_graph: dict) -> dict[str, list[str]]:
-    """Match all requested bindings in one graph and one importer pass."""
-    from daodan.core.snapshot import _python_module_candidates
+def _exported_names(symbols, exports):
+    names = {symbol: set() for symbol in symbols}
+    for exported in exports:
+        if not exported.get("module") and exported.get("local") in names:
+            names[exported["local"]].add(exported["exported"])
+    return {symbol: public or {symbol} for symbol, public in names.items()}
 
+
+def _import_matches(path, imported, exported_names, lines=()):
+    start, column, end, end_column = imported["span"]
+    content = lines[start - 1].strip() if start <= len(lines) else ""
+    for symbol, names in exported_names.items():
+        if (imported["mode"] == "namespace"
+                or (imported["mode"] == "named" and imported["imported"] in names)
+                or (imported["mode"] == "default" and "default" in names)):
+            yield symbol, UsageLocation(str(path), start, content, "import", "ast-candidate",
+                                        column, end, end_column, imported["span"], reason="import-binding-not-call")
+
+
+def _bound_symbols(binding, exported_names, suffix, default_export=None):
+    """Match exported names. A default import's local alias is not an exported name."""
+    names = list(binding.get("names", ()))
+    alias = binding.get("default_import")
+    if alias in names:
+        names.remove(alias)
+    if binding.get("wildcard", "*" in names) or (not binding.get("from") and suffix != ".rs"):
+        return exported_names.keys()
+    if alias:
+        names.append("default")
+    return [symbol for symbol, exported in exported_names.items()
+            if not exported.isdisjoint(names) or (symbol == default_export and "default" in names)]
+
+
+def _importing_symbols(manifest, source_key, exported_names, importers):
+    """Match bindings against resolved module targets, one importer's header at a time."""
+    from daodan.core.snapshot import _python_module_candidates
+    from daodan.core.snapshot_store import file_headers
+
+    files = file_headers(manifest)
     root = Path(manifest["root"])
-    target = (root / (manifest.get("target") or ".")).resolve()
-    source = source_file.resolve()
-    source_key = next((rel for rel in manifest["files"] if (root / rel).resolve() == source), None)
-    importing = {symbol: [] for symbol in symbols}
-    if source_key is None:
-        return importing
-    default_export = manifest["files"][source_key].get("default_export")
-    for rel, modules in import_graph.items():
-        if rel == source_key:
-            continue
-        if not any(source_key in targets for targets in modules.values()):
-            continue
-        entry = manifest["files"][rel]
-        bindings = entry.get("import_bindings", [])
-        for binding in bindings:
-            if source_key not in modules.get(binding["module"], []):
+    source = (root / source_key).resolve()
+    target = root / (manifest.get("target") or ".")
+    default_export = files[source_key].get("default_export")
+    for rel, modules in importers:
+        suffix = Path(rel).suffix.lower()
+        for binding in files[rel].get("import_bindings", ()):
+            module = binding["module"]
+            if source_key not in modules.get(module, ()):
                 continue
-            names = list(binding.get("names", []))
-            default_import = binding.get("default_import")
-            if default_import in names:
-                # The default binding is a local alias, not an exported name.
-                # Remove only its own occurrence: a combined import may also
-                # name an unrelated export with the same spelling.
-                names.remove(default_import)
-            wildcard = any(name.startswith("*") for name in names)
-            if not binding.get("from") and Path(rel).suffix.lower() != ".rs":
-                # Python import and a CommonJS module binding expose every
-                # exported member; destructuring names only exposes its keys.
-                wildcard = not names or not names[0].lstrip().startswith("{")
-                if Path(rel).suffix.lower() == ".py":
-                    wildcard = True
-            elif Path(rel).suffix.lower() == ".py":
-                # `from package import module` binds the module itself and
-                # exposes its members, unlike `from module import Symbol`.
-                candidates = _python_module_candidates(binding["module"], (root / rel).parent, target)
-                wildcard = wildcard or any(
-                    source == Path(candidate.rstrip("/") + "/" + name + ending).resolve()
-                    for candidate in candidates for name in names if name != "*"
-                    for ending in (".py", "/__init__.py")
-                )
-            declared = {part.strip().split(" as ")[0].split(":")[0].strip()
-                        for name in names for part in name.strip("{} ").split(",")}
-            suffix = Path(rel).suffix.lower()
-            if suffix in {".java", ".rs"} and binding.get("from") and not wildcard:
-                sep = "." if suffix == ".java" else "::"
-                declared = {
-                    member for member in declared
-                    if f"{binding['module']}{sep}{member}" not in modules
-                    or source_key in modules.get(f"{binding['module']}{sep}{member}", [])
-                }
-            for symbol in symbols:
-                default_match = (default_import or "default" in declared) and symbol == default_export
-                if (wildcard or symbol in declared or default_match) and rel not in importing[symbol]:
-                    importing[symbol].append(rel)
-    return importing
+            matched = _bound_symbols(binding, exported_names, suffix, default_export)
+            if suffix == ".py" and binding.get("from"):
+                # A module imported from its package exposes its own exports.
+                candidates = _python_module_candidates(module, (root / rel).parent, target)
+                if any(source == Path(candidate.rstrip("/") + "/" + name + ending).resolve()
+                       for candidate in candidates for name in binding["names"] if name != "*"
+                       for ending in (".py", "/__init__.py")):
+                    matched = exported_names.keys()
+            for symbol in matched:
+                if suffix in (".java", ".rs") and binding.get("from") and symbol in binding["names"]:
+                    qualified = module + ("." if suffix == ".java" else "::") + symbol
+                    if qualified in modules and source_key not in modules[qualified]:
+                        continue
+                yield symbol, rel
 
 
 def find_all_usages_batch(
@@ -547,7 +416,6 @@ def find_all_usages_batch(
     if not valid_symbols:
         return {}
 
-    project_root, _ = _resolve_project_root_and_paths(source_file, project_root)
     from contextlib import ExitStack
     from daodan.core.snapshot_store import SnapshotStore
     from daodan.core.store_consumers import temporary_snapshot, consumer_reader, find_usages
@@ -555,12 +423,13 @@ def find_all_usages_batch(
         with ExitStack() as stack:
             fresh = manifest is None
             if fresh:
+                project_root = project_root or _project_root(source_file)
                 manifest = stack.enter_context(temporary_snapshot(project_root))
             db = stack.enter_context(consumer_reader(manifest, fresh=fresh, observations=source_observations))
-            return find_usages(manifest, db, valid_symbols, source_file, project_root,
+            return find_usages(manifest, db, valid_symbols, source_file, Path(manifest["root"]),
                                limit=limit, observations=source_observations)
-    graph_language = source_file.suffix.lower() in {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".java", ".rs"}
     from daodan.core.semantic_index import _index_reusable, build_semantic_index
+    from daodan.core.semantic_store import READ
 
     # A prebuilt index is reusable within the same observed-source operation.
     # Without observations, validate live bytes once rather than trusting an
@@ -582,11 +451,8 @@ def find_all_usages_batch(
                           if item["file"] == source_key and item["name"] == symbol
                           and item["kind"] in {"function", "class"}}
                   for symbol in valid_symbols}
-    exported_names = {symbol: {symbol} for symbol in valid_symbols}
-    if source_key is not None and coverage.get(source_key, {}).get("status") == "ast":
-        for exported in manifest["files"][source_key]["semantic"]["exports"]:
-            if not exported.get("module") and exported.get("local") in exported_names:
-                exported_names[exported["local"]].add(exported["exported"])
+    exports = manifest["files"][source_key]["semantic"]["exports"] if coverage.get(source_key, {}).get("status") in READ else ()
+    exported_names = _exported_names(valid_symbols, exports)
     for reference in semantic_index["references"]:
         rel = reference["file"]
         if rel not in searched:
@@ -616,48 +482,28 @@ def find_all_usages_batch(
                 end_line=end_line, end_column=end_column, span=reference["span"], caller=reference["caller"],
                 target_id=reference["target_id"], reason=reference["reason"]))
     for rel in sorted(searched):
-        if coverage[rel]["status"] == "ast":
+        if coverage[rel]["status"] in READ:
             modules = semantic_index["_import_graph"].get(rel, {})
             for imported in manifest["files"][rel]["semantic"]["imports"]:
                 if source_key not in modules.get(imported["module"], []):
                     continue
-                for symbol in valid_symbols:
-                    relevant = (imported["mode"] == "namespace"
-                                or (imported["mode"] == "named" and imported["imported"] in exported_names[symbol])
-                                or (imported["mode"] == "default" and "default" in exported_names[symbol]))
-                    if not relevant:
-                        continue
-                    start_line, column, end_line, end_column = imported["span"]
-                    content = lines[rel][start_line - 1].strip() if start_line <= len(lines[rel]) else ""
-                    by_symbol[symbol].append(UsageLocation(
-                        file_path=str(root / rel), line_number=start_line, line_content=content,
-                        usage_type="import", precision="ast-candidate", column=column,
-                        end_line=end_line, end_column=end_column, span=imported["span"],
-                        reason="import-binding-not-call"))
+                for symbol, location in _import_matches(root / rel, imported, exported_names, lines[rel]):
+                    by_symbol[symbol].append(location)
             continue
-        for number, line in enumerate(lines[rel], 1):
-            for symbol in valid_symbols:
-                if symbol in line:
-                    by_symbol[symbol].append(UsageLocation(
-                        file_path=str(root / rel), line_number=number, line_content=line.strip(),
-                        usage_type=_classify_usage(line, symbol), precision="lexical-candidate",
-                        reason=coverage[rel].get("reason")))
+        for symbol in valid_symbols:
+            by_symbol[symbol].extend(_text_matches(root / rel, lines[rel], symbol, coverage[rel].get("reason")))
 
-    if graph_language:
-        importing = _graph_importing_modules(valid_symbols, source_file, manifest,
-                                             import_graph=semantic_index["_import_graph"])
-    else:
-        # Import declarations remain a separate legacy fact. Reuse the cached
-        # permitted reads rather than opening every source once per symbol.
-        source_module = _source_module_for(source_file, project_root)
-        importing = {sym: [] for sym in valid_symbols}
-        for sym in valid_symbols:
-            patterns = _import_patterns(sym, source_module)
-            for rel in sorted(searched):
-                if Path(rel).suffix.lower() in SOURCE_EXTENSIONS and any(p.search(text[rel]) for p in patterns):
-                    importing[sym].append(rel)
+    importing = {symbol: [] for symbol in valid_symbols}
+    if source_key is not None:
+        graph = semantic_index["_import_graph"]
+        importers = ((rel, graph[rel]) for rel in sorted(searched)
+                     if coverage[rel]["verified_source"] and rel in graph
+                     and any(source_key in targets for targets in graph[rel].values()))
+        for symbol, rel in _importing_symbols(manifest, source_key, exported_names, importers):
+            if not importing[symbol] or importing[symbol][-1] != rel:
+                importing[symbol].append(rel)
 
-    ast_files = sum(coverage[rel]["status"] == "ast" for rel in searched)
+    ast_files = sum(coverage[rel]["status"] in READ for rel in searched)
     lexical_files = len(searched) - ast_files
     precision = "ast-and-lexical" if ast_files and lexical_files else "ast" if ast_files else "lexical"
 

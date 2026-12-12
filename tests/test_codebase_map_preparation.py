@@ -216,6 +216,28 @@ def test_every_restore_line_reports_its_failure_and_the_run_goes_on():
         assert "DAODAN-RESTORE-FAILED" in line and line.endswith("true"), manager
 
 
+def test_failure_blocks_keep_their_phase_and_suppress_generation_only_for_the_same_restore():
+    log = ("DAODAN-VCS-FAILED pip my app\n  fetch failed  \nDAODAN-VCS-END\n"
+           "DAODAN-GENERATE-FAILED npm my app\nskip\nDAODAN-GENERATE-END\n"
+           "DAODAN-RESTORE-FAILED npm my app\n  missing\n\n dependency\nDAODAN-RESTORE-END\n"
+           "DAODAN-GENERATE-FAILED vite my app\nbuild failed\nDAODAN-GENERATE-END\n"
+           "DAODAN-RESTORE-FAILED pip other\nincomplete\nDAODAN-VCS-END\n")
+    restore, vcs = preparation.restore_gaps(log)
+    assert restore == {"kind": "restore_failed", "manager": "npm", "path": "my app", "detail": "missing | dependency"}
+    assert vcs["kind"] == "vcs_not_installed" and vcs["detail"].endswith("fetch failed")
+    assert preparation.generation_gaps(log) == [
+        {"kind": "generation_failed", "manager": "vite", "path": "my app", "detail": "build failed"}]
+
+
+def test_nested_record_keeps_a_distinct_generation_failure():
+    log = ("DAODAN-RESTORE-FAILED npm root\nx\n"
+           "DAODAN-GENERATE-FAILED vite web\ny\nDAODAN-GENERATE-END\n"
+           "z\nDAODAN-RESTORE-END\n")
+    restore, generation = preparation.failure_gaps(log)
+    assert [(g["manager"], g["path"]) for g in restore] == [("npm", "root")]
+    assert generation == [{"kind": "generation_failed", "manager": "vite", "path": "web", "detail": "y"}]
+
+
 def test_npm_installs_without_scripts_and_a_package_no_registry_has_is_a_gap():
     gaps = preparation.restore_gaps(recorded("npm")["stderr"])
     assert [(g["kind"], g["manager"], g["path"]) for g in gaps] == [("restore_failed", "npm", "bad")]
@@ -1014,6 +1036,62 @@ def test_specialist_module_hooks_apply_only_to_matching_modules_without_named_br
         assert named == set(), (mod.__name__, named)
 
 
+@pytest.mark.parametrize("installed", [False, True])
+def test_cmake_configures_with_only_the_cache_the_install_wrote(tmp_path, monkeypatch, installed):
+    """Run the planned shell lines. The install decides whether CMake receives -C at execution time."""
+    import subprocess
+    from daodan.core.preparation import base
+    from daodan.core.premap import cmake
+
+    log = tmp_path / "restore.log"
+    monkeypatch.setattr(preparation, "LOG", str(log))
+    monkeypatch.setattr(base, "HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    (tmp_path / "my app").mkdir()
+    (tmp_path / "my app/vcpkg.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "vcpkg").symlink_to(shutil.which("true" if installed else "false"))
+    build = {"runner": "cmake", "argv": ["cmake", "--build", "out debug"], "declared_in": "my app/CMakeLists.txt"}
+    plan = preparation.cmake.plan(tmp_path, {"apps": [{"build": build, "verify": []}]})
+    lines = "\n".join(plan["lines"]).replace("/work/", "./").replace(cmake.PREP, str(tmp_path / "prep"))
+    script = 'cmake() { printf "%s\\n" "$@"; }\n' + lines
+    done = subprocess.run(["sh", "-ec", script], cwd=tmp_path, check=True, text=True, capture_output=True)
+
+    gaps = preparation.restore_gaps(done.stderr)
+    assert [(g["kind"], g["manager"]) for g in gaps] == ([] if installed else [("restore_failed", "vcpkg")])
+    assert Path(base.failure_marker("cmake", "my app")).exists() == (not installed)
+    cache = ["-C", str(tmp_path / "prep" / cmake._key("my app") / "init.cmake")] if installed else []
+    assert log.read_text(encoding="utf-8").splitlines() == [
+        *cache, "-S", ".", "-B", "out debug", "-DCMAKE_BUILD_TYPE=Debug"]
+
+
+def test_different_cmake_roots_cannot_share_a_successful_restore(tmp_path, monkeypatch):
+    import subprocess
+    from daodan.core.preparation import base
+    from daodan.core.premap import cmake
+
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(base, "HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    (tmp_path / "vcpkg").write_text("#!/bin/sh\n[ ! -f should_fail ]\n", encoding="utf-8")
+    (tmp_path / "vcpkg").chmod(0o755)
+    apps = []
+    for root in (".", "root"):
+        (tmp_path / root).mkdir(exist_ok=True)
+        (tmp_path / root / "vcpkg.json").write_text("{}", encoding="utf-8")
+        apps.append({"build": {"runner": "cmake", "argv": ["cmake", "--build", cmake.build_folder(root)],
+                               "declared_in": str(Path(root) / "CMakeLists.txt")}})
+    (tmp_path / "root/should_fail").touch()
+    plan = preparation.cmake.plan(tmp_path, {"apps": apps})
+    lines = "\n".join(plan["lines"]).replace("/work", str(tmp_path)).replace(cmake.PREP, str(tmp_path / "prep"))
+    script = 'cmake() { printf "%s\\n" "$*" >>"$TRACE"; }\n' + lines
+    monkeypatch.setenv("TRACE", str(tmp_path / "trace"))
+    done = subprocess.run(["sh", "-ec", script], cwd=tmp_path, check=True, text=True, capture_output=True)
+    assert [(g["manager"], g["path"]) for g in preparation.restore_gaps(done.stderr)] == [("vcpkg", "root")]
+    first, second = (tmp_path / "trace").read_text(encoding="utf-8").splitlines()
+    assert first.startswith("-C ")
+    assert not second.startswith("-C ")
+
+
 def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner_from_clang_indexer(tmp_path):
     import ast
     from daodan.core.dynamic import runner
@@ -1048,7 +1126,7 @@ def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner
     prepare, execute = runner.build_scripts(planned, ["RESTORE"], own)
 
     marker = base.failure_marker("cmake", ".")
-    assert any(f"touch {marker}" in line and "cmake -C" in line for line in own["lines"])
+    assert any(f"touch {marker}" in line and "DAODAN-RESTORE-FAILED cmake" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
     assert own["keep_root"] is True
     assert own["env"] == {"ELECTRON_GET_USE_PROXY": "1"}

@@ -165,6 +165,8 @@ class ImportInfo:
     # Local alias from a direct ES default clause (`import Alias from ...`).
     # Named default specifiers retain source name `default` in names instead.
     default_import: str | None = None
+    # JS also allows a literal property called "*". Its grammar distinguishes that from a namespace.
+    wildcard: bool | None = None
 
 
 @dataclass

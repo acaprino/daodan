@@ -479,18 +479,11 @@ def _props(function, source: bytes) -> tuple[dict[str, str], str | None]:
         return {}, None
     if first.type == "identifier":
         return {}, _text(source, first)
-    names = {}
-    for node in first.named_children if first.type == "object_pattern" else ():
-        if node.type == "object_assignment_pattern":
-            node = node.child_by_field_name("left")
-        if node.type == "shorthand_property_identifier_pattern":
-            names[_text(source, node)] = _text(source, node)
-        elif node.type == "pair_pattern":
-            local = node.child_by_field_name("value")
-            local = local.child_by_field_name("left") if local is not None and local.type == "assignment_pattern" else local
-            if local is not None and local.type == "identifier":
-                names[_text(source, local)] = _text(source, node.child_by_field_name("key"))
-    return names, None
+    if first.type != "object_pattern":
+        return {}, None
+    from daodan.core.languages.javascript import object_bindings
+    return {_text(source, local): _text(source, key)
+            for key, local in object_bindings(first) if local is not None}, None
 
 
 def _prop(node, source: bytes, name: str | None = None, member: tuple[str, str] | None = None):

@@ -292,7 +292,6 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                f'  [ -n "$CTEST" ] || CTEST={preparation.T}/cmake/bin/ctest; export CTEST']
     for number, run in enumerate(planned["runs"]):
         key = premap_cmake._key(run["root"])
-        build = f"{BUILDS}/{key}"
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         kind = run.get("build")
         if kind == MAKE:  # Callgrind before the command, the shell Make runs traced (`SHELL_OPTIONS`)
@@ -336,9 +335,10 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             emulator = ";".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
             words = ["env", *EMULATED, f"CMAKE_CROSSCOMPILING_EMULATOR={emulator}", *run["argv"]]
         else:
-            steps = (f'i={premap_cmake.PREP}/{key}/init.cmake; if [ -f "$i" ]; then set -- -C "$i"; else set --; fi;'
-                     f' cmake "$@" -S . -B {build} -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON'
-                     f' && cmake --build {build} -j "$(nproc)" && cd {build}'
+            build = f"{BUILDS}/{key}"
+            configure = preparation.cmake.debug_configure(build, restored.get(run["root"]))
+            steps = (f'{configure} -DBUILD_TESTING=ON'
+                     f' && cmake --build {shlex.quote(build)} -j "$(nproc)" && cd {shlex.quote(build)}'
                      f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")

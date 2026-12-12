@@ -208,10 +208,9 @@ REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
 TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
 STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed: a run's text too, never removed
 JSONS = (".json",)  # the outputs that are JSON, masked string by string so they stay JSON (`scrubbed`)
-UNMASKED = compose_env.UNMASKED
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
-MARKER = re.compile(r"\$\{(" + compose_env.KEY.pattern + r")\}")  # a fact's marker, resolved only by its provenance
+MARKER = re.compile(r"\$\{([\w.\[\]-]+)\}")  # Daodan's marker for a key already read by Compose
 RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
 # Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
 # the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.
@@ -971,7 +970,7 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     labels: dict[str, list[str]] = {}
     for path, found in values.items():
         for name, value in found.items():
-            if len(value) >= 4 and not UNMASKED.fullmatch(value):
+            if len(value) >= 4 and not compose_env.unmasked(value):
                 labels.setdefault(value, []).append(f"{path}:{name}")
     return labels
 
@@ -983,7 +982,7 @@ def _short(values: dict[str, dict[str, str]]) -> tuple[dict[str, list[str]], lis
     unmasked = []
     for path, found in values.items():
         for name, value in found.items():
-            if value and UNMASKED.fullmatch(value):
+            if compose_env.unmasked(value):
                 unmasked.append(f"{path}:{name}")
             elif 0 < len(value) < 4:
                 short.setdefault(value, []).append(f"{path}:{name}")

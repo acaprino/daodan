@@ -610,7 +610,8 @@ def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer
     prepare, _execute = app.scripts(planned, [], own)
     [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
     assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
-    assert prepare.index(restore["line"]) < prepare.index(f"cmake -C {restore['init']} -S . -B {built}")
+    after_restore = prepare.partition(restore["line"])[2]
+    assert after_restore.index(restore["init"]) < after_restore.index(f'cmake "$@" -S . -B {built}')
     assert '-s "&:build_type=Debug"' in restore["line"]
 
 

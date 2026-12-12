@@ -888,6 +888,18 @@ def placed(file: str, name: str) -> str:
 PLACED = json.loads(json.dumps(CONFIG).replace('"changethis"', f'"{placed(".env", "POSTGRES_PASSWORD")}"'))
 
 
+def test_env_placeholders_and_log_masking_agree_on_booleans_and_ascii_ports():
+    public = ("True", "FALSE", "yEs", "No", "ON", "Off", "0", "00001", "65535")
+    private = ("123456", "１２３４", "true ", "on!", "-123", "1.25")
+    for value in (*public, *private, ""):
+        values = {".env": {"VAR": value}}
+        kept = value if value in public or not value else placed(".env", "VAR")
+        assert container.compose_env.placeholder(".env", values[".env"]) == f"VAR={kept}\n"
+        short, unmasked = container._short(values)
+        assert unmasked == ([".env:VAR"] if value in public else [])
+        assert (value in short or value in container._labels(values)) == (value in private)
+
+
 def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_and_its_file():
     """Compose's `config` over the placeholders: the fact keeps `${NAME}` where the value stood and, in `dotenv`,
     the file each name comes from; the plan carries both, and the run puts the value in place where it starts the
@@ -924,8 +936,11 @@ def test_compose_env_file_keys_survive_service_markers_and_saved_choices(tmp_pat
     assert filled["env"] == keys and filled["command"] == ["connect", "host=first.example", "${OTHER[1]}"]
     choice = {"kind": "starts", "root": ".", "env": {"SERVERS[0]": "dotenv:service.env", "città": None}}
     assert commands._choice(str(tmp_path), choice)["env"] == choice["env"]
+    for name in ("BAD=KEY", "", "NAME}x", "A B", "KEY\n", 12):
+        with pytest.raises(ValueError):
+            commands._choice(str(tmp_path), {**choice, "env": {name: "dotenv:service.env"}})
     with pytest.raises(ValueError):
-        commands._choice(str(tmp_path), {**choice, "env": {"BAD=KEY": "dotenv:service.env"}})
+        commands._choice(str(tmp_path), {**choice, "env": {"SERVERS[0]": "user"}})
 
 
 def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
