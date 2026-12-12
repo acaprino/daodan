@@ -195,7 +195,7 @@ A record of `modules.json` carries these fields. How the envelope shows a module
 | `members`, `excluded`, `files`, `paths` | What the module is made of (for a physical module, its folder); nested units' folders; the inventoried files it owns; the paths to read it by. |
 | `languages` | The number of owned files per language, manifests left out. |
 | `toolchains` | `{tool, version, declared_in}` for each runtime, SDK or build tool the module needs, including those a file of an enclosing folder declares. |
-| `dependencies`, `external` | The dependencies the manifest declares and those the project does not provide. Remote PEP 508 references, Poetry `git` and `url` tables, uv `git`, `url` or `index` sources, pub `git` and `hosted` sources, Bundler git sources, Mix `git:` or `github:` options, Zig URLs and local paths with no unit there remain external even when a unit has their name. |
+| `dependencies`, `external` | The dependencies the manifest declares and those the project does not provide. Remote PEP 508 references, Poetry `git` and `url` tables, uv `git`, `url` or `index` sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`, Bundler git sources, Mix `git:` or `github:` options, Zig URLs and local paths with no unit there remain external even when a unit has their name. |
 | `description`, `responsibility` | What the manifest says of the unit; what a declared or proposed module is responsible for. |
 | `evidence`, `gaps`, `conflicts`, `coverage` | The lines that prove the module; what could not be established for it; members shared with another module; counts of members and files. |
 

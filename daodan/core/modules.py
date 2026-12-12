@@ -42,7 +42,7 @@ from daodan.core.module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PRO
                            derive, enrich_with_premap, premap_digest, complete_edges)
 
 GRAPH_FILE = "modules.json"
-UNIT_RESOLUTION = "unit-resolution.30"
+UNIT_RESOLUTION = "unit-resolution.31"
 VIEW_FILE = "modules.md"
 MAX_BRIEF_SYMBOLS = 2000
 

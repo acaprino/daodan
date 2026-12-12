@@ -570,6 +570,7 @@ def _package_swift(inv, rel, text):
             continue
         name = PurePosixPath(url).name.removesuffix(".git")
         names.add(name)
+        unit["path_dependencies"].append({"name": name, "path": None, "remote": True})
         for label in ("from", "exact", ""):  # the labels SwiftPM takes a version requirement under
             requirement = value(args, label)
             if requirement is None:
