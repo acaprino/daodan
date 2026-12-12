@@ -97,6 +97,14 @@ runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `no
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.
 
+### Static manifest declarations
+
+Both scans read the following declarations from syntax trees. A computed value outside the supported literals
+leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manifest never executes it.
+
+- Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
+  gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the

@@ -52,7 +52,6 @@ def _names(values) -> list[str]:
 
 # PEP 508: a name, its extras, the version specifier (bare or in parentheses), then the markers after `;`.
 REQUIREMENT = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*\(?\s*([<>=!~][^;()@]*?)\s*\)?\s*(?:;|$)")
-GEM_REQUIREMENTS = r"""((?:\s*,\s*['"][^'"]*['"])*)"""  # the string arguments after a gem's name
 
 
 def requirement_version(text: str) -> str | None:
@@ -433,28 +432,84 @@ def _composer(inv, rel, text):
     return [unit]
 
 
-def _gemspec(inv, rel, text):
-    match = re.search(r"""\.name\s*=\s*['"]([^'"]+)['"]""", text)
-    unit = _unit(rel, "ruby-gem", match.group(1) if match else PurePosixPath(rel).stem)
-    _gems(unit, re.findall(r"""add(?:_runtime|_development)?_dependency\s*\(?\s*['"]([^'"]+)['"]""" + GEM_REQUIREMENTS,
-                           text))
+def _manifest_gap(unit, detail, remedy):
+    gap = {"kind": "manifest_partial", "detail": detail, "remedy": remedy}
+    if gap not in unit.setdefault("gaps", []):
+        unit["gaps"].append(gap)
+
+
+def _literal(node, said, kind, content):
+    """Only direct text. Interpolation and escapes require interpretation by the language."""
+    if node is not None and node.type == kind and all(child.type == content for child in node.named_children):
+        return "".join(said(child) for child in node.named_children)
+    return None
+
+
+def _ruby(unit, text, *, specification=False):
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("ruby", text)
+    receiver = ""
+    methods = {"gem"}
+    if specification:
+        methods = {"add_dependency", "add_runtime_dependency", "add_development_dependency"}
+        blocks = [call.child_by_field_name("block") for call in picked(root, ["call"])
+                  if said(call.child_by_field_name("receiver")) in ("Gem::Specification", "::Gem::Specification")
+                  and said(call.child_by_field_name("method")) == "new"]
+        params = blocks[0].child_by_field_name("parameters") if len(blocks) == 1 and blocks[0] else None
+        if not params or not params.named_children or params.named_children[0].type != "identifier":
+            _manifest_gap(unit, "RubyGems specification block could not be identified.",
+                          "Inspect the gemspec with RubyGems in an isolated environment.")
+            return [unit]
+        root = blocks[0]
+        receiver = said(params.named_children[0])
+        for assignment in picked(root, ["assignment"]):
+            left = assignment.child_by_field_name("left")
+            if (left.type == "call" and said(left.child_by_field_name("receiver")) == receiver
+                    and said(left.child_by_field_name("method")) == "name"):
+                unit["name"] = _literal(assignment.child_by_field_name("right"), said, "string", "string_content")
+        if not unit["name"]:
+            _manifest_gap(unit, "No literal RubyGems package name.", "Check the name in the specification block.")
+
+    def literal(node, fact):
+        value = _literal(node, said, "string", "string_content")
+        if not value:
+            _manifest_gap(unit, f"Ruby dependency {fact} is not a literal string.",
+                          "Check the dependency declaration in the Gemfile or gemspec.")
+        return value
+
+    dependencies = set()
+    for call in picked(root, ["call"]):
+        if (said(call.child_by_field_name("receiver")) != receiver
+                or said(call.child_by_field_name("method")) not in methods):
+            continue
+        arguments = call.child_by_field_name("arguments")
+        args = [c for c in arguments.named_children if c.type != "comment"] if arguments else []
+        name = literal(args[0] if args else None, "name")
+        if not name:
+            continue
+        dependencies.add(name)
+        requirements = []
+        for arg in args[1:]:
+            if arg.type == "pair":
+                if said(arg.child_by_field_name("key")) in ("path", ":path"):
+                    path = literal(arg.child_by_field_name("value"), f"path for {name}")
+                    if path:
+                        unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], path)})
+            else:
+                requirements.append(literal(arg, f"requirement for {name}"))
+        if requirements and all(requirements):
+            unit["versions"].setdefault(name, ", ".join(requirements))
+    unit["dependencies"] = sorted(dependencies)
     return [unit]
 
 
-def _gems(unit: dict, found: list[tuple[str, str]]) -> None:
-    """RubyGems' `name, *requirements`: the requirements, the strings after the name, joined as RubyGems prints them."""
-    unit["dependencies"] = sorted({name for name, _ in found})
-    for name, requirements in found:
-        if requirements:
-            unit["versions"].setdefault(name, ", ".join(re.findall(r"""['"]([^'"]*)['"]""", requirements)))
+def _gemspec(inv, rel, text):
+    return _ruby(_unit(rel, "ruby-gem"), text, specification=True)
 
 
 def _gemfile(inv, rel, text):
-    unit = _unit(rel, "ruby-bundle", None)
-    for gem, path in re.findall(r"""gem\s+['"]([^'"]+)['"][^\n]*?path:\s*['"]([^'"]+)['"]""", text):
-        unit["path_dependencies"].append({"name": gem, "path": _join(unit["directory"], path)})
-    _gems(unit, re.findall(r"""^\s*gem\s+['"]([^'"]+)['"]""" + GEM_REQUIREMENTS, text, re.M))
-    return [unit]
+    return _ruby(_unit(rel, "ruby-bundle"), text)
 
 
 def _pubspec(inv, rel, text):
