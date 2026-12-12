@@ -593,19 +593,93 @@ def _package_swift(inv, rel, text):
 
 
 def _mix(inv, rel, text):
-    app = re.search(r"\bapp:\s*:(\w+)", text)
-    unit = _unit(rel, "mix-project", app.group(1) if app else None)
-    apps_path = re.search(r"""apps_path:\s*"([^"]+)\"""", text)
-    if apps_path:
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("elixir", text)
+    unit = _unit(rel, "mix-project")
+    remedy = "Check the project configuration and dependency list with Mix in an isolated environment."
+
+    def keyword_values(node):
+        return {said(pair.child_by_field_name("key")).strip().removesuffix(":"): pair.child_by_field_name("value")
+                for group in node.named_children if group.type == "keywords"
+                for pair in group.named_children if pair.type == "pair"}
+
+    def atom(node):
+        if node is not None and node.type == "atom":
+            return said(node).removeprefix(":")
+        return _literal(node, said, "quoted_atom", "quoted_content")
+
+    def function_name(node):
+        if node.type == "identifier":
+            return said(node)
+        if node.type == "call" and not any(c.named_children for c in node.named_children if c.type == "arguments"):
+            return said(node.child_by_field_name("target"))
+        return None
+
+    # A zero-argument function can return a list via a do block or a do: keyword.
+    lists = {}
+    for call in picked(root, ["call"]):
+        if said(call.child_by_field_name("target")) not in ("def", "defp"):
+            continue
+        args = next((c for c in call.named_children if c.type == "arguments"), None)
+        if not args or not args.named_children:
+            continue
+        name = function_name(args.named_children[0])
+        body = next((c for c in call.named_children if c.type == "do_block"), None)
+        result = (next((c for c in reversed(body.named_children) if c.type != "comment"), None)
+                  if body else keyword_values(args).get("do"))
+        if name:
+            lists[name] = result if name not in lists and result is not None and result.type == "list" else None
+    if not lists.get("project"):
+        _manifest_gap(unit, "Mix project/0 does not return an unambiguous literal list.", remedy)
+        return [unit]
+    project = keyword_values(lists["project"])
+    unit["name"] = atom(project.get("app"))
+    if "apps_path" in project:
         unit["kind"] = "mix-umbrella"
-        unit["members"] = [apps_path.group(1).rstrip("/") + "/*"]
-    for dep, path in re.findall(r"""\{\s*:(\w+)\s*,[^}]*?path:\s*"([^"]+)\"""", text):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], path)})
-    for dep in re.findall(r"\{\s*:(\w+)\s*,[^}]*?in_umbrella:\s*true", text):
-        unit["path_dependencies"].append({"name": dep, "path": None})
-    found = re.findall(r"""\{\s*:(\w+)\s*,\s*"([~>=<\d][^"]*)\"""", text)  # Mix's `{:name, requirement, opts}`
-    unit["dependencies"] = sorted({name for name, _ in found})
-    unit["versions"] = dict(reversed(found))
+        path = _literal(project["apps_path"], said, "string", "quoted_content")
+        if path:
+            unit["members"] = [path.rstrip("/") + "/*"]
+        else:
+            _manifest_gap(unit, "The Mix apps_path is not a literal.", remedy)
+    if not unit["name"] and ("app" in project or "apps_path" not in project):
+        _manifest_gap(unit, "No literal Mix application name.", remedy)
+
+    deps = project.get("deps")
+    if deps is None:
+        return [unit]
+    if deps.type != "list":
+        deps = lists.get(function_name(deps))
+    if deps is None:
+        _manifest_gap(unit, "Mix dependencies are not a literal list.", remedy)
+        return [unit]
+    names = set()
+    for entry in deps.named_children:
+        if entry.type == "comment":
+            continue
+        parts = [c for c in entry.named_children if c.type != "comment"] if entry.type == "tuple" else []
+        name = atom(parts[0]) if len(parts) in (2, 3) else None
+        if not name:
+            _manifest_gap(unit, "Mix dependency is not a tuple with a literal name.", remedy)
+            continue
+        options = keyword_values(parts[-1] if parts[-1].type == "list" else entry)
+        if "path" in options:
+            path = _literal(options["path"], said, "string", "quoted_content")
+            if path:
+                unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], path)})
+            else:
+                _manifest_gap(unit, f"The path for Mix dependency {name} is not a literal.", remedy)
+        elif said(options.get("in_umbrella")) == "true":
+            unit["path_dependencies"].append({"name": name, "path": None})
+        elif not ({"git", "github"} & options.keys()):
+            names.add(name)
+        if parts[1].type not in ("keywords", "list"):
+            version = _literal(parts[1], said, "string", "quoted_content")
+            if version:
+                unit["versions"].setdefault(name, version)
+            else:
+                _manifest_gap(unit, f"The requirement for Mix dependency {name} is not a literal.", remedy)
+    unit["dependencies"] = sorted(names)
     return [unit]
 
 

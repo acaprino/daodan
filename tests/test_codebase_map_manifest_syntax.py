@@ -70,3 +70,26 @@ def test_swiftpm_toolchain_rejects_a_malformed_version_with_a_valid_prefix():
     assert "toolchains" not in record["facts"]
     gap, = record["gaps"]
     assert "swift-tools-version" in gap["detail"] and gap["remedy"]
+
+
+def test_mix_limits_tuples_and_keyword_options_to_project_dependencies():
+    unit, = build_units._mix(None, "apps/shop/mix.exs", """
+defmodule Shop.MixProject do
+  # app: :comment, apps_path: "comment"
+  def project do
+    [app: :shop, deps: packages(), aliases: [{:unrelated, "~> 8"}]]
+  end
+  defp packages, do: [
+    {:http, "~> 1.0", only: :test},
+    {:core, in_umbrella: true},
+    {:local, path: "../local"},
+    {:other, path: System.get_env("OTHER")}
+  ]
+end
+""")
+    assert unit["name"] == "shop" and unit["kind"] == "mix-project"
+    assert unit["dependencies"] == ["http"]
+    assert unit["versions"] == {"http": "~> 1.0"}
+    assert unit["path_dependencies"] == [{"name": "core", "path": None}, {"name": "local", "path": "apps/local"}]
+    gap, = unit["gaps"]
+    assert "path" in gap["detail"] and "other" in gap["detail"] and gap["remedy"]

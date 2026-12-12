@@ -109,6 +109,10 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
   local module. A URL identifies a package, with its version argument when present. Branches and revisions
   identify commits. The Swift tools version comes from the directive in the first line comment.
 
+- Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
+  `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
+  modules. Unrelated tuples in aliases or other functions do not contribute packages.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the
