@@ -2,8 +2,9 @@
 
 ## Status
 
-Not measured yet. The scorer and its test are here; the launcher that runs a review without a person is not written,
-because the harness that hosts it is not chosen (`## Limits`). No case is bound yet.
+Not measured yet, and the launcher has never run: nothing is run on the machine that wrote it. Its first run is a
+trial on a small public project, to see that the two sessions load the plugins and leave a report, before any case
+is measured. No case is bound yet.
 
 ## Question
 
@@ -39,7 +40,23 @@ these configurations. Model, harness, review mode, perimeter and byte budget are
 | C | B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
 | D | C, with the map's read-only queries among the worker's tools |
 
-C and D are measured when the product can run them. Each configuration is run three times on each case. A judge
+C and D are measured when the product can run them. Each configuration is run three times on each case, each run
+started by hand, because a run costs the VM and the model's tokens:
+
+```bash
+modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration B --model MODEL --out RUN_DIR
+```
+
+`modal_review.py` sends only the case's `source` to a Modal VM. There, as root, it checks the commit out, creates
+the run and runs Daodan's static pipeline in Kiri (`run_commands="none"`, every public host answered «once» for that
+analysis). Then, as an unprivileged user in the project's folder, Claude Code (the version pinned in the script, the
+web tools denied) runs two sessions without a person, with the two plugins of this repository loaded from their
+folders: the map skill, to complete the map, and `/senior-review:review-method .` on the `full` basis. RUN_DIR
+receives `run.json` (configuration, model, findings of `final-report.json`, tokens, cost, seconds, the two sessions),
+`final-report.json` and `report.md`. The Modal secret `anthropic` gives `ANTHROPIC_API_KEY`; `--git-secret` names
+the one that gives `CASE_GIT_TOKEN` for a private repository.
+
+A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
 real defect the case does not list (`new`), or not a defect (`false`). Then:
 
@@ -71,8 +88,11 @@ None yet.
 
 ## Limits
 
-- A review is run by a host agent that loads the plugin, its skills, its worker and the map's MCP server. Which
-  harness does that without a person, and with which model, is not decided; the launcher waits for it.
+- The model is Claude through Claude Code, not the internal gateway: the owner's choice for this benchmark
+  (12 December 2026), because the plugin's worker, hook and tools are declared in Claude Code's format.
+- Whether a `claude -p` session loads a plugin's worker, hook and MCP server from `--plugin-dir`, and whether the
+  map skill completes a map as an unprivileged user on a run root prepared, is what the first trial run shows.
+- The tokens of `run.json` are those the session's result reports; cost in dollars is the figure to compare.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
