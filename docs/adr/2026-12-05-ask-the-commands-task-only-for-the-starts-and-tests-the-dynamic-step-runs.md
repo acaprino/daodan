@@ -47,7 +47,7 @@ The owner's rule: the task serves the dynamic step.
 
 ## Related
 
-- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Run project commands for observation only when the person asks](2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)
 - [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md)

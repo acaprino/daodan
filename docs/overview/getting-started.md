@@ -103,7 +103,7 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
 5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
    starts it could run. To run them in the container, pick them and start the analysis again: it reuses the fresh
    steps and runs what you picked
-   ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+   ([ADR](../adr/2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
 commands in that file apply only after you confirm them.

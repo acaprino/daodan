@@ -55,7 +55,6 @@ reasons live here.
 | 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
 | 2026-11-28 | [Reuse an observation run that reached its end, and retry the ones the environment failed](2026-11-28-reuse-an-observation-run-that-reached-its-end.md) | Accepted |
-| 2026-11-28 | [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
 | 2026-11-28 | [Run ZAP as a passive proxy of the exploration, and leave active scanning out](2026-11-28-run-zap-as-a-passive-proxy-of-the-exploration.md) | Proposed |
 | 2026-11-28 | [Start Compose services from the resolved model in Daodan's pod](2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) | Accepted |
 | 2026-11-29 | [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) | Proposed |
@@ -77,6 +76,7 @@ reasons live here.
 | 2026-12-12 | [Keep each stated command as a log, with its source and author, and trust only what the person approved](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md) | Accepted |
 | 2026-12-12 | [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) | Accepted |
 | 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
+| 2026-12-12 | [Run project commands for observation only when the person asks](2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
 
 ### Pipeline and tools
 

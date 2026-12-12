@@ -117,7 +117,7 @@ An analysis itself runs the project's build tools, restores and indexers, always
 
 - **Tests and apps.** The project's tests and app run only when the caller asks. The default, `run_commands="none"`,
   plans those commands and runs none of them
-  ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
+  ([ADR](../adr/2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
   an assistant proposed keeps the grade `proposto` (proposed) and is never preselected. It runs only after a person
   ticks or confirms it in the App
   ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).

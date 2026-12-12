@@ -26,8 +26,8 @@ stated, confirmed and removed each command.
   and are not saved.
 - **A command the person did not approve here is a proposal.** A command is the person's own only where they approved
   that very row on their computer ([Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)). Any other is listed with its author and graded `proposto`
-  (`commands._graded`): never preselected (`dynamic.preselected`), never run from MCP or the command line, until the
-  person confirms it (`commands.confirm`), which adds a row by them and keeps `proposed_by`.
+  (`commands._graded`). Until the person confirms it, `dynamic.preselected` excludes it, so MCP and
+  `snapshot.py write` cannot run it. Confirmation (`commands.confirm`) adds a row by them and keeps `proposed_by`.
 - **A choice holds where it was approved.** What the person chose to run (`command_choice`) is kept with its author;
   a choice the person did not approve on their computer counts as none (`commands.chosen`). A choice names a `proposto` command by its words too
   (`dynamic._same`): if another command arrives in its place, the person chooses again.
@@ -45,7 +45,8 @@ None recorded.
   recipient's own. The person can confirm each one in the opened copy without a checkout. Confirmation leaves the
   choice of what runs unapproved. It starts no analysis and grants no network access. Importing a saved copy asks again.
 - Running commands requires a checkout. Opening a document does not connect it to the sources named in it.
-- MCP and the command line can run only `dichiarato` commands and the person's own.
+- MCP and `snapshot.py write` can run only `dichiarato` commands and the person's own. The detached pass
+  (`resolve_edges --pass`) can also reuse a locally approved selection of a proposal with `chosen`.
 - Commands held without a project file are gone after the run.
 
 ## Evidence
@@ -59,6 +60,6 @@ None recorded.
 
 - [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)
 - [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)
-- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Run project commands for observation only when the person asks](2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)

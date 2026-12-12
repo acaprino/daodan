@@ -102,7 +102,7 @@ A step raises `StepFailed(cause, remedy)` to stop the run whatever its `WITHOUT`
 - `link_calls` and `run_and_observe` skip per analyzer or observer; `assemble_graph` always runs.
 - `run_and_observe` is opt-in: with `run_commands` `none`, the default, it plans, runs nothing and ends with
   `step.skipped` and its cause
-  ([Run project commands for observation only when the person asks](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+  ([Run project commands for observation only when the person asks](../adr/2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)).
   The other values are `preselected` and `chosen`.
 
 ### Events
