@@ -46,12 +46,13 @@ without `--gguf` (and the reverse) exits 2 with the cause on standard error.
 
 ## Models
 
-- `LlamaServerModel` (`llama.py`) asks an OpenAI-compatible server (`llama-server`, Ollama) through the Mukade command
+- `RemoteModel` (`remote_model.py`) asks an OpenAI-compatible server (`llama-server`, Ollama) through the Mukade command
   (`mukade ask remote --json --schema`, protocol `openai-chat`, in an empty working folder); only `/health` is plain
   HTTP. The endpoint must be loopback (`127.0.0.1`, `localhost`, `::1`) unless `allow_remote=True`, and carries no
-  credentials, query or fragment. `LlamaServerModel.from_env()` reads `DAODAN_UI_MODEL_URL` (unset: no model),
+  credentials, query or fragment. `RemoteModel.from_env()` reads `DAODAN_UI_MODEL_URL` (unset: no model),
   `DAODAN_UI_MODEL_NAME` (default `daodan-ui`) and `DAODAN_UI_MODEL_API_KEY`. `detect --model-url` takes the URL from
-  the command line.
+  the command line. A call that times out ends Mukade's process tree; on Windows with `taskkill`, started by its
+  absolute path from an absolute `PATH` entry, never by its bare name (without one, the process is killed directly).
 - `ManagedLlamaServer` (`server.py`) starts a prebuilt `llama-server` on `127.0.0.1` and an ephemeral port for the
   length of a `with` block, without a shell and outside the project (`detect --llama-bin --gguf`). The module names
   `DAODAN_UI_LLAMA_BIN`, `DAODAN_UI_LLAMA_URL`, `DAODAN_UI_LLAMA_SHA256`, `DAODAN_UI_GGUF_PATH`, `DAODAN_UI_GGUF_URL`

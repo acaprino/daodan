@@ -1,6 +1,6 @@
 # Add edges only from analysis or observation, never from a model
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 - **Date:** 2026-12-11 (recorded; the sources state no decision date)
 
 ## Context
@@ -31,9 +31,9 @@ absence from a trace says nothing: even an extended test base covers 12% to 81% 
 ## Consequences
 
 - Code no test executed keeps its static status; missing observation is never read as absence of a call.
-- Open departures in the code: a link from a model's rule has the origin `dedotto`, like a rule-free join, and is
-  emitted `confirmed` (`visual._link_relations`); the project file drops the origin (`project_rows.RELATION_ATTRS`);
-  the UI model's targets give `uses` relations as `confirmed` (`visual._ui_nodes`). The AI touchpoints list them.
+- How a link from a model's rule is told from a rule-free join, what the project file keeps of an edge, and the
+  status of the relations of the UI model's targets are decided in
+  [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
 ## Evidence
 
@@ -46,6 +46,7 @@ absence from a trace says nothing: even an extended test base covers 12% to 81% 
 
 ## Related
 
+- [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) (partially supersedes this decision)
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)
 - [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)
 - [Give `assemble_graph` no record of its own](2026-11-27-give-assemble-graph-no-record-of-its-own.md)

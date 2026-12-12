@@ -45,6 +45,23 @@ EDGE_FAMILY = {
     **dict.fromkeys(("attiva", "calls", "reads", "writes", "chiama", "invia", "riceve", "ascolta", "legge", "scrive",
                      "trasferisce", "trasforma", "usa"), "Flusso"),
 }
+# The statuses of a relation, weakest first: the one order of certainty of the map (`app_view.GRADES` is this tuple).
+# `declared` and `observed` sit under `inferred`: each says less than a proof (a file states the use; a run saw the call
+# once), so neither is ever more certain than a node. A node's status outside the list (`incomplete`: the node is there,
+# its reading is partial) or absent is as certain as `confirmed`.
+STATUSES = ("uncertain", "declared", "observed", "inferred", "confirmed")
+
+
+def certainty(status: str | None) -> int:
+    """The place of a status in `STATUSES`; one the list does not hold, or none, is the most certain."""
+    return STATUSES.index(status) if status in STATUSES else len(STATUSES) - 1
+
+
+def relation_status(status: str | None, *ends: str | None) -> str:
+    """The status a relation asked as `status` has between two nodes of statuses `ends`: its own, or the weaker end's
+    where that is weaker. A relation is never more certain than the weaker of its two nodes."""
+    limit = min((certainty(end) for end in ends), default=certainty(None))
+    return status or "confirmed" if certainty(status) <= limit else STATUSES[limit]
 
 
 def species_of(node: dict) -> str:

@@ -387,6 +387,39 @@ class PassLifecycleTests(unittest.TestCase):
             self.assertEqual(resolve_edges.main([str(self.manifest), "--pass", "--run-commands", "preselected"]), 1)
         self.assertEqual(run.call_args.kwargs["run_commands"], "preselected")
 
+    def test_the_flag_that_allows_every_host_reaches_the_pass_its_stages_and_nothing_else(self):
+        """`--dangerously-allow-all-hosts`: off unless written; with `--pass` it reaches the pipeline, the detached
+        pass gets it in its command, and a stage takes it only from the pass that started it."""
+        import contextlib
+        import io
+        from daodan.core import egress, node_preparation, pipeline
+        flag, report = engine_pass.ALLOW_ALL_HOSTS, self.manifest.with_name(resolve_edges.REPORT_NAME)
+        self.assertEqual(flag, "--dangerously-allow-all-hosts")
+        self.assertFalse(resolve_edges._arguments([str(self.manifest), "--pass"]).allow_all_hosts)
+        with mock.patch.object(pipeline, "run", return_value={}) as run, contextlib.redirect_stderr(io.StringIO()):
+            resolve_edges.main([str(self.manifest), "--pass"])
+            resolve_edges.main([str(self.manifest), "--pass", flag])
+        self.assertEqual([call.kwargs["allow_all_hosts"] for call in run.call_args_list], [False, True])
+        self.assertNotIn(flag, resolve_edges.engine_command(self.manifest, report, "preselected"))
+        self.assertEqual(resolve_edges.engine_command(self.manifest, report, "none", True)[-1], flag)
+        spec = engine_pass.ENGINES[0]
+        with mock.patch.dict(os.environ), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            os.environ.pop(node_preparation.CHILD_ENV, None)  # a stage alone is no analysis
+            resolve_edges._arguments([str(self.manifest), "--engine", spec.name, flag])
+        with mock.patch.dict(os.environ, {node_preparation.CHILD_ENV: str(self.manifest.parent)}), \
+                self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            resolve_edges._arguments([str(self.manifest), "--engine", spec.name, flag])  # the variable alone
+        (self.manifest.parent / "owner").write_text(str(os.getpid()), encoding="ascii")  # a pass still running
+        seen = []
+        with mock.patch.dict(os.environ, {node_preparation.CHILD_ENV: str(self.manifest.parent)}), \
+                mock.patch.object(resolve_edges, "index_stage",
+                                  side_effect=lambda *_, **__: seen.append(set(egress.ALLOWS_ALL)) or {}):
+            for words in ([flag], []):
+                resolve_edges._stage(resolve_edges._arguments([str(self.manifest), "--engine", spec.name, *words]),
+                                     self.manifest)
+        self.assertEqual(seen, [{egress.project_of(self.manifest)}, set()])
+        self.assertFalse(egress.ALLOWS_ALL)
+
     def test_the_pass_cli_reports_failed_assembly_even_with_available_languages(self):
         import contextlib
         import io

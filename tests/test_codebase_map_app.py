@@ -853,7 +853,7 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     web, server = group_of(top, "web/api.ts"), group_of(top, "server/app.py")
     edges = {(edge["source"], edge["target"], edge["status"]): edge for edge in top["edges"]}
     assert edges[(web, server, "uncertain")]["counts"] == {"calls": 1}  # the deduced link, uncertain apart
-    assert "uses" in edges[(web, "external:stripe", "confirmed")]["counts"]
+    assert "uses" in edges[(web, "external:stripe", "inferred")]["counts"]  # no more certain than the registry's node
 
 
 def test_the_source_of_a_file_is_read_whole_and_only_inside_the_snapshot(levels, tmp_path):
@@ -903,7 +903,7 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
     two = arrows(opened(app, web, server))
     assert two[("file:web/api.ts", "file:server/app.py", "confirmed")]["counts"] == {"calls": 2}
     assert two[("file:web/api.ts", "file:server/app.py", "uncertain")]["counts"] == {"calls": 1}
-    assert two[("file:web/package.json", "external:stripe", "confirmed")]["counts"] == {"uses": 1}
+    assert two[("file:web/package.json", "external:stripe", "inferred")]["counts"] == {"uses": 1}
     assert two[(f"{web}#web/lib", "external:lemonsqueezy", "uncertain")]["counts"] == {"uses": 1}
     # An inner directory open inside the open module, whatever the order asked.
     inner = opened(app, store, server)
@@ -983,8 +983,9 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     assert (shown[group]["name"], shown[group]["group"], sorted(shown[group]["members"])) == ("Tecnologie", None, sorted(built))
     assert not any(node["id"].startswith("technology:") for node in top["nodes"])
     closed = arrows(top)
-    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 2  # express, jest at least
-    assert closed[(admin, group, "confirmed")]["counts"]["uses"] >= 2  # express, nextjs
+    # a technology is a node the registry proposes (`inferred`): a use of it is no more certain than it
+    assert closed[(web, group, "inferred")]["counts"]["uses"] >= 2  # express, jest at least
+    assert closed[(admin, group, "inferred")]["counts"]["uses"] >= 2  # express, nextjs
     # Open, each module uses each framework or tool it declares, at the declaring site.
     techs = opened(app, group)
     assert {node["id"] for node in techs["nodes"] if node["group"] == group} == built
@@ -992,13 +993,13 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     express_node = next(node for node in techs["nodes"] if node["id"] == "technology:express")
     assert (express_node["location"], express_node["mark"]) == ("external", "express")
     uses = arrows(techs)
-    assert uses[(web, "technology:express", "confirmed")]["evidence"] == [
+    assert uses[(web, "technology:express", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 6}]
-    assert uses[(admin, "technology:express", "confirmed")]["evidence"] == [
+    assert uses[(admin, "technology:express", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "admin/package.json", "line": 5}]
-    assert uses[(web, "technology:jest", "confirmed")]["evidence"] == [
+    assert uses[(web, "technology:jest", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 9}]
-    assert (web, "technology:zod", "confirmed") not in uses and (admin, "technology:nextjs", "confirmed") in uses
+    assert (web, "technology:zod", "inferred") not in uses and (admin, "technology:nextjs", "inferred") in uses
     assert not any(target == group for _source, target, _status in uses)
     for found in (top, one, two, techs):
         ends = {node["id"] for node in found["nodes"]} | {

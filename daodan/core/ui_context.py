@@ -357,7 +357,7 @@ class _EngineUIModel:
         root: Path | None = None,
     ) -> tuple[tuple[ui.UITarget, ...], tuple[ui.Gap, ...]]:
         from daodan.core import delegated_tasks, llm_orchestrator
-        from daodan.ui import llama as ui_llama
+        from daodan.ui import remote_model as ui_remote_model
 
         active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
         prompt = ui.compact_prompt(active_packet)
@@ -370,7 +370,7 @@ class _EngineUIModel:
                 remedy="ensure Secretlint is available before sending project context to the UI model",
             ),)
         decodes = bool(getattr(self.engine, "DECODES", False))
-        system = ui_llama.SYSTEM_PROMPT
+        system = ui_remote_model.SYSTEM_PROMPT
         if not decodes:
             system = f"{system}\n\n{delegated_tasks.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
         task: dict[str, object] = {
@@ -392,7 +392,7 @@ class _EngineUIModel:
                 text = json.dumps(delegated_tasks.answer_of(text), ensure_ascii=False)
             except ValueError:
                 pass
-        return ui_llama.parse_content(
+        return ui_remote_model.parse_content(
             text,
             target_cls=ui.UITarget,
             command_cls=ui.StartCommand,
@@ -411,7 +411,7 @@ def _runtime_engine() -> object | None:
             raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
         return delegated_tasks.engine_of(chosen)
 
-    env_model = ui.LlamaServerModel.from_env()
+    env_model = ui.RemoteModel.from_env()
     if env_model is not None:
         return engines.MukadeRemote(
             f"{env_model.endpoint}/v1",

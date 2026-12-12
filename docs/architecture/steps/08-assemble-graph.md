@@ -79,6 +79,9 @@ included.
      `several handlers`). Where several are best and the pre-map declares deployment profiles that choose among
      them, the call gets one edge per profile instead (`profile_flows.resolve_route_by_profiles`).
    - The same pass joins Tauri `invoke` calls to their commands through `link_strategies.default_link_router()`.
+   - An edge that exists through a rule of `flow-rules.json`, or through a classification a model supplied, carries
+     `rule: true`: the map reads its generators from it
+     ([Candidate and proven links](../../concepts/flows-and-links.md#candidate-and-proven-links)).
    - The step keeps the four counts and one gap for the calls linked to no route (`called - linked`). `linked`
      counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in
      `flow-links.json`.

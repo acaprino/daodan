@@ -120,13 +120,14 @@ profiles. See [Variants and divergences](../specs/visual-envelope.md#variants-an
 **Edge (link, relation).** A connection between two nodes of the map: a containment, an import, a dependency, a call,
 an HTTP call that reaches a route, a write or a read of a store. The edge's kind gives its family (`Struttura`,
 `Dipendenza`, `Comunicazione`, `Flusso`). A model writes no edge directly; the two cases where its output decides
-one are in the [safety model](../overview/safety-model.md). See
+one, marked by the edge's *Generator*, are in the [safety model](../overview/safety-model.md). See
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
 [ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
 
 **Egress proxy.** Daodan's own HTTP CONNECT proxy, the container's only way out to the network
 (`daodan/core/egress_proxy.py`). It opens the package registries and toolchain hosts without asking. Any other host
-needs a person's answer (`always`, `once`, `no`, `block`), given in the App. See
+needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
+`--dangerously-allow-all-hosts` answers `once` for every public host of one analysis. See
 [Container and egress](../architecture/services/container-and-egress.md).
 
 **Engine pass.** The detached process that runs one call-resolution stage per analyzer on a snapshot, skips the
@@ -196,6 +197,12 @@ gaps. A hole is the narrower record of step 6. See [Gaps](gaps.md); every identi
 
 **Gated query.** A query that answers only while the snapshot matches the source, and otherwise answers
 `needs_refresh`. See [Data model](data-model.md).
+
+**Generator.** Who produced an edge: `analysis` (the static analysis of the code), `model` (a rule or an answer a
+model wrote, applied by Daodan's code) or `run` (a recorded execution in the container). An edge lists every one that
+applies in `generators`; the list is derived from the edge's own facts (`edge_view.generators`). It differs from
+*Origin* (how) and *Status* (how far to trust). See
+[Candidate and proven links](flows-and-links.md#candidate-and-proven-links).
 
 **Grade.** How well a fact is established. An edge's grade is its status (`edges.grade` in the `.daodan` file); a
 stated command's grade is `confermato` or `proposto`. See *Provenance* and
@@ -290,7 +297,8 @@ See [Identity and versions](../specs/project-file.md#identity-and-versions).
 **Observer.** The adapter of step 7 that runs the tests of one language family in the container under a call
 recorder. See [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md#observers).
 
-**Origin.** How a link was found: `diretto`, `dedotto`, `osservato` or `dichiarato`. See *Provenance* and
+**Origin.** How a link was found: `diretto`, `dedotto`, `osservato` or `dichiarato`. Who produced it is its
+*Generator*. See *Provenance* and
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links).
 
 **Perimeter.** The part of a project folder an analysis reads: it leaves out what Git ignores, dependency and build
@@ -429,7 +437,8 @@ its own Node, outside the analyzed project. See
 [06 · Call resolution](../architecture/steps/06-link-calls.md).
 
 **Status.** How far Daodan vouches for a fact. A module or node is `confirmed`, `inferred` or `incomplete`; an edge
-is `uncertain`, `declared`, `observed`, `inferred` or `confirmed`. See
+is `uncertain`, `declared`, `observed`, `inferred` or `confirmed`, weakest first, and never more certain than the
+weaker of its two nodes. See
 [Provenance and status](modules.md#provenance-and-status) and
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links).
 

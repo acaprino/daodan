@@ -33,6 +33,7 @@ __all__ = [
     "EDGE_VIEW_SCHEMA",
     "EDGE_VIEW_VERSION",
     "classify_target_kind",
+    "generators",
     "load_edge_view",
 ]
 
@@ -49,6 +50,23 @@ def call_ends(ref: dict):
         yield {"target_id": target, "confidence": ref.get("confidence") or "confirmed", "resolver": ref.get("resolver"), **flag}
     for end in observed:
         yield {**end, **flag}
+
+
+GENERATORS = ("analysis", "model", "run")  # who generated a link, in the order a link lists them
+
+
+def generators(fact: dict) -> list[str]:
+    """Who generated a link, from the facts it carries, whether an edge of the flow links, a step of a flow or a
+    relation of the map: `model` when it exists through a rule a model wrote (`rule`, `flows.link_facts`), `run` when
+    a recorded execution saw it (`observed` among its grades, or as its confidence, its handler's or its status; or
+    the origin `osservato`), `analysis` when the static analysis alone gives it (an analyzer's answer, a declaration,
+    a join on a key with no rule). It says who, never how (`origin`) nor how far to trust it (`status`)."""
+    grades = [grade for grade in fact.get("grades")
+              or (fact.get("handler_confidence") or fact.get("confidence") or fact.get("status"),) if grade]
+    run = OBSERVED in grades or fact.get("origin") == "osservato"
+    static = not run or any(grade != OBSERVED for grade in grades)
+    found = {"analysis": static and not fact.get("rule"), "model": bool(fact.get("rule")), "run": run}
+    return [name for name in GENERATORS if found[name]]
 
 
 # The package of the page's `invoke` of Tauri, as an engine names a call it resolved into a package (`external`).

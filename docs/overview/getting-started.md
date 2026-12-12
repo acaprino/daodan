@@ -118,7 +118,8 @@ commands in that file apply only after you confirm them.
    plugin runs it.
 
 Under MCP and the command line, no one answers network requests. A host outside the open list is refused, and the step
-records the gap `approval_required` with the host. Tests and apps run only when the agent asks for them
+records the gap `approval_required` with the host. The command line alone has
+[`--dangerously-allow-all-hosts`](../reference/cli.md#--dangerously-allow-all-hosts), for corpora and benchmarks. Tests and apps run only when the agent asks for them
 (`run_commands="preselected"`), and the tool tells the agent to ask you first.
 
 ### From the command line

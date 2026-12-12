@@ -60,7 +60,9 @@ code contradicts. The limits of what the views build are under [Gaps](#gaps).
 
 Four functions derive what is never stored: `species_of(node)` from the node's `type` (an unknown type raises
 `ValueError`), `natures(species, position, contained)`, `concrete(species, realization)` and `edge_family(kind)`.
-The lists they read are explained in [the map model](../../concepts/map-model.md#species).
+The lists they read are explained in [the map model](../../concepts/map-model.md#species). `STATUSES` is the one
+order of a relation's statuses, weakest first, and `relation_status(status, *ends)` gives a relation the status it
+has between two nodes: its own, or the weaker node's.
 
 ### Envelope (`visual.py`)
 
@@ -69,8 +71,10 @@ modules with the `runnable` classification and their edges; the stack of each bu
 the snapshot's file headers; symbols from the outlines with card freshness and purpose (`_symbols`, skipped with
 `symbols=False`); file relations and resolved calls; external services and technology nodes from the stack record;
 memberships; flows and link relations (`_flows`); devices, applications and screens from `ui.json` (`_ui_nodes`).
-Last, every address is stripped of credentials, query and fragment (`sanitize_address`) and every entity receives
-`species` and `concrete`. A relation keeps at most 20 evidence sites. The fields, the validation and the publishing
+Then every relation receives its `generators` and its status, never more certain than the weaker of its two nodes
+(`_finish_relations`). Last, every address is stripped of credentials, query and fragment (`sanitize_address`),
+every entity receives `species` and `concrete`, and the finished relations are checked (`incoherent_relations`): one
+that breaks the rule is a gap `incoherent_relation`, not a correction. A relation keeps at most 20 evidence sites. The fields, the validation and the publishing
 by `export` are in the [envelope specification](../../specs/visual-envelope.md#producing-and-versioning); the
 command-line forms in the [CLI reference](../../reference/cli.md#daodan-visual).
 

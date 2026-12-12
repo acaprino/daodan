@@ -46,7 +46,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | --- | --- | --- |
 | Projects | `only` | Comma-separated cases; empty for the whole catalogue. |
 | Revision | `corpus_revision` | A full commit SHA in the history of the dispatched revision; empty for the dispatched one. |
-| Network | `approve_network` | `true`: when Kiri opens a request for a public host the benchmark answers «allow once», for the analysis of that project only, and records it in `network_decisions`; Kiri's proxy checks again that the destination is public. `false`: Daodan's normal handling of requests. |
+| Network | `approve_network` | `true`: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `false`: Daodan's normal handling of requests. |
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |

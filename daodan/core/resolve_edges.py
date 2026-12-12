@@ -11,7 +11,8 @@ resolver (`<entry>@<version>`), arrives at a declaration of this snapshot, and a
 answer is a hole with its class: coverage is declared, never implied.
 
 `--pass` runs every analyzer the snapshot's languages need, as the detached pass does, and `--run-commands` says
-what its dynamic step runs; `--engine <entry>` runs one stage.
+what its dynamic step runs; `--engine <entry>` runs one stage. `--dangerously-allow-all-hosts` allows every public
+host for that one analysis, with no approval (`egress.analysis`).
 """
 from __future__ import annotations
 
@@ -78,12 +79,36 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default="none",
                         help="with --pass, what the dynamic step runs: nothing (the default), each slot's "
                              "preselection, or the person's choice")
+    parser.add_argument(engine_pass.ALLOW_ALL_HOSTS, dest="allow_all_hosts", action="store_true",
+                        help="DANGEROUS: with --pass, answer every request for a public host \"allow once\" for this "
+                             "one analysis, with no approval: the project's code reaches any public host. For corpora "
+                             "and benchmarks, never for a repository that is not trusted. Private, loopback, "
+                             "link-local and cloud-metadata addresses stay refused, and nothing is kept after the "
+                             "analysis")
     args = parser.parse_args(argv)
     if args.manifest is None:
         parser.error("a manifest is required")
     if not args.whole_pass and args.engine is None:
         parser.error("--engine or --pass is required")
+    from daodan.core import node_preparation
+    if args.allow_all_hosts and not args.whole_pass and not _stage_of_a_running_pass():
+        # A stage alone is no analysis: nothing would end the answers the flag gives (`egress.end`).
+        parser.error(f"{engine_pass.ALLOW_ALL_HOSTS} goes with --pass")
     return args
+
+
+def _stage_of_a_running_pass() -> bool:
+    """Whether this process is a stage of an analysis still running: the folder its pass handed it
+    (`node_preparation.CHILD_ENV`) names an owner process that is alive. The variable alone is not enough."""
+    from daodan.core import node_preparation
+    folder = os.environ.get(node_preparation.CHILD_ENV)
+    if not folder:
+        return False
+    try:
+        owner = int((Path(folder) / "owner").read_text(encoding="ascii"))
+    except (OSError, ValueError):
+        return False
+    return engine_pass._process_alive(owner)
 
 
 def _stage(args: argparse.Namespace, manifest: Path) -> dict:
@@ -93,7 +118,11 @@ def _stage(args: argparse.Namespace, manifest: Path) -> dict:
     if project_root.is_file():
         project_root = project_root.parent
     spec = next(spec for spec in engine_pass.ENGINES if spec.name == args.engine)
-    return index_stage(spec, manifest, project_root, out=args.out)
+    if not args.allow_all_hosts:
+        return index_stage(spec, manifest, project_root, out=args.out)
+    from daodan.core import egress
+    with egress.allowing_all(egress.project_of(manifest)):  # a stage of an analysis started with the flag
+        return index_stage(spec, manifest, project_root, out=args.out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         # while they are fresh, and run the model commands still unrun.
         from daodan.core import pipeline
         results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
-                               run_commands=args.run_commands)
+                               run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
 
         report = results.get(pipeline.LinkCalls.NAME) or {}
         if pipeline.AssembleGraph.NAME not in results:

@@ -17,6 +17,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import container  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
 from daodan.core.dynamic import app, execution_cache  # noqa: E402
 from daodan.core.snapshot_store import logical_digest, open_snapshot  # noqa: E402
@@ -310,6 +311,7 @@ def test_an_observed_request_joins_a_declared_route_with_control_request_and_ser
     [edge] = [e for e in links["edges"] if e.get("route")]
     assert (edge["from"], edge["to"], edge["origin"], edge["confidence"], edge["grades"]) == (
         "web/client.ts::buy", "api/orders.ts::createOrder", "osservato", "observed", ["observed"])
+    assert "rule" not in edge and edge_view.generators(edge) == ["run"]  # only the run gives it
     assert edge["route"] == ["*", "POST", "/api/orders/{}"]
     assert edge["offered"] == "api/orders.ts:1"
     assert edge["observed"]["control"] == {"name": "Buy now", "role": "button", "page": "/shop"}
@@ -351,6 +353,8 @@ def test_a_statically_proven_and_observed_route_stays_one_edge_with_both_grades(
     [edge] = route_edges
     assert (edge["from"], edge["to"], edge["origin"], edge["confidence"], edge["grades"]) == (
         "web/client.ts::buy", "api/orders.ts::createOrder", "dedotto", "observed", ["confirmed", "observed"])
+    # the static join is there through a rule of the file, and a run saw the same link
+    assert edge["rule"] is True and edge_view.generators(edge) == ["model", "run"]
     assert edge["observed"]["control"]["name"] == "Buy now"
     assert edge["observed"]["request"]["path"] == "/api/orders/42"
 

@@ -56,8 +56,8 @@ local harness or an HTTP API, with tool isolation and a JSON Schema.
   outside Vago and Mukade.
 - Until Mukade verifies `--mcp` for local harnesses, `MukadeHarness` passes Claude Code's and Codex's own MCP and
   sandbox flags after `--`; the other harnesses refuse a task with Daodan's MCP tools.
-- The standalone `daodan.ui` imports nothing from `daodan.core`, so `daodan/ui/llama.py` keeps its own copy of the
-  binary resolution (`_mukade_executable`) and checks a `llama-server`'s `/health` over HTTP; its inference goes
+- The standalone `daodan.ui` imports nothing from `daodan.core`, so `daodan/ui/remote_model.py` keeps its own copy of
+  the binary resolution (`_mukade_executable`) and checks a `llama-server`'s `/health` over HTTP; its inference goes
   through Mukade.
 
 ## Evidence

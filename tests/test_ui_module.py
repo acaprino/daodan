@@ -408,16 +408,16 @@ def test_validate_command_anti_hallucination_checks_and_detect_strips_bad_comman
         "http://127.0.0.1:8080#frag",
     ],
 )
-def test_llama_server_model_enforces_loopback_and_clean_url(bad_url):
+def test_remote_model_enforces_loopback_and_clean_url(bad_url):
     with pytest.raises(ValueError):
-        ui.LlamaServerModel(endpoint=bad_url)
+        ui.RemoteModel(endpoint=bad_url)
     with pytest.raises(ValueError):
-        ui.LlamaServerModel(endpoint="http://127.0.0.1:8080", model_name="-flag")
+        ui.RemoteModel(endpoint="http://127.0.0.1:8080", model_name="-flag")
     with pytest.raises(ValueError):
-        ui.LlamaServerModel(endpoint="http://127.0.0.1:8080", api_key="bad\x00key")
+        ui.RemoteModel(endpoint="http://127.0.0.1:8080", api_key="bad\x00key")
 
 
-def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path, monkeypatch):
+def test_remote_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path, monkeypatch):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import threading
 
@@ -486,7 +486,7 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         mukade_bin = _make_fake_mukade_proxy(tmp_path / "mukade-bin")
         monkeypatch.setenv("DAODAN_MUKADE", str(mukade_bin))
         base_url = f"http://127.0.0.1:{server.server_port}"
-        model = ui.LlamaServerModel(endpoint=f"{base_url}/v1", model_name="minicpm-ui", api_key="local-key")
+        model = ui.RemoteModel(endpoint=f"{base_url}/v1", model_name="minicpm-ui", api_key="local-key")
         assert model.endpoint == base_url
         assert model.health() is True
 
@@ -508,7 +508,7 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         assert seen_requests[0]["body"]["max_tokens"] == 1024
         assert seen_requests[0]["body"]["response_format"]["type"] == "json_schema"
 
-        # CLI --model-url invokes LlamaServerModel through Mukade end-to-end.
+        # CLI --model-url invokes RemoteModel through Mukade end-to-end.
         pkt_file = tmp_path / "pkt.json"
         pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
         cli_out = io.StringIO()
@@ -530,7 +530,7 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         assert no_ui.targets == ()
         assert no_ui.gaps == ()
 
-        # Without mukade installed, LlamaServerModel never calls HTTP directly and degrades to state='stub'.
+        # Without mukade installed, RemoteModel never calls HTTP directly and degrades to state='stub'.
         before_calls = len(seen_requests)
         monkeypatch.delenv("DAODAN_MUKADE", raising=False)
         monkeypatch.delenv("DAODAN_TOOLS_DIR", raising=False)
@@ -542,13 +542,71 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
 
         # Env factory honors DAODAN_UI_MODEL_URL.
         monkeypatch.delenv(ui.ENV_URL, raising=False)
-        assert ui.LlamaServerModel.from_env() is None
+        assert ui.RemoteModel.from_env() is None
         monkeypatch.setenv(ui.ENV_URL, base_url)
-        env_model = ui.LlamaServerModel.from_env()
+        env_model = ui.RemoteModel.from_env()
         assert env_model is not None and env_model.endpoint == base_url
     finally:
         server.shutdown()
         server.server_close()
+
+
+class _RunningProcess:
+    """A process that is still running, for `_terminate_process`: it records whether `kill()` was the way it ended."""
+
+    pid = 4242
+
+    def __init__(self) -> None:
+        self.killed = False
+
+    def poll(self) -> None:
+        return None
+
+    def kill(self) -> None:
+        self.killed = True
+
+    def wait(self, timeout: float | None = None) -> int:
+        return 0
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the stand-in programs are shell scripts")
+def test_a_timed_out_mukade_is_ended_by_the_taskkill_of_the_path_never_by_the_working_directory_s(
+    tmp_path, monkeypatch
+):
+    """Windows looks for a name written without a folder in the working directory first, and a `taskkill` planted
+    in an analyzed project would run on the host. `_terminate_process` starts only the one found on an absolute
+    PATH entry, by its absolute path; with none there it starts nothing and falls back to `process.kill()`."""
+    from daodan.ui import remote_model
+
+    def marked(folder: Path, name: str, mark: Path) -> Path:
+        path = folder / name
+        path.write_text(f'#!/bin/sh\necho "$0 $*" >> "{mark}"\n', encoding="utf-8")
+        path.chmod(0o755)
+        return path
+
+    project, tools = tmp_path / "project", tmp_path / "tools"
+    project.mkdir()
+    tools.mkdir()
+    ran, own = tmp_path / "the-project-s-ran", tmp_path / "the-path-s-ran"
+    for name in ("taskkill", "taskkill.exe", "taskkill.cmd", "taskkill.bat"):
+        marked(project, name, ran)
+    real = marked(tools, "taskkill.exe", own)
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PATH", os.pathsep.join([".", "", str(tools)]))  # relative and empty entries are the project
+    with monkeypatch.context() as windows:
+        windows.setattr(os, "name", "nt")  # the branch of Windows, on the programs above
+        resolved = remote_model._path_program("taskkill")
+        assert resolved == str(real) and os.path.isabs(resolved)
+        process = _RunningProcess()
+        remote_model._terminate_process(process)
+        assert not process.killed
+        real.unlink()
+        assert remote_model._path_program("taskkill") is None  # no name without a folder is tried instead
+        process = _RunningProcess()
+        remote_model._terminate_process(process)
+        assert process.killed
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+    assert own.read_text(encoding="utf-8").split() == [str(real), "/T", "/F", "/PID", "4242"]
 
 
 def _make_fake_mukade_proxy(directory: Path) -> Path:
@@ -813,7 +871,7 @@ HTTPServer((host, port), Handler).serve_forever()
     assert not server.is_running()
 
 
-def test_compact_prompt_and_llama_schema_alignment():
+def test_compact_prompt_and_remote_model_schema_alignment():
     big_content = "x" * 3_500
     many_files = tuple(
         ui.FileSnippet(path=f"pkg{i}/README.md", content=f"cmd_{i} " + ("y" * 2_300))
@@ -842,7 +900,7 @@ def test_compact_prompt_and_llama_schema_alignment():
     assert ui.prompt_command_grounded(["pnpm", "run", "dev"], "FILES:\n=== pkg ===\npnpm dev") is True
     assert ui.prompt_command_grounded(["mvn", "spring-boot:run"], "FILES:\n=== pom.xml ===\nspring-boot") is False
 
-    model = ui.LlamaServerModel(endpoint="http://127.0.0.1:8080")
+    model = ui.RemoteModel(endpoint="http://127.0.0.1:8080")
     payload = model.build_payload(packet.stack, context=packet, ui_kinds=ui.UI_KINDS, surfaces=ui.SURFACES)
     assert payload["messages"][1]["content"] == rendered
     schema = payload["response_format"]["json_schema"]["schema"]

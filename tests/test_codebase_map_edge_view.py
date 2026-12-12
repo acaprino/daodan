@@ -583,5 +583,31 @@ class ChangedIndexStoreTests(IndexStoreTests):
                       .read_text(encoding="utf-8"))
 
 
+class GeneratorsTests(unittest.TestCase):
+    """Who generated a link is read from the facts it carries, in one place, for an edge, a step and a relation."""
+
+    def test_the_generators_follow_the_rule_the_grades_and_the_origin(self):
+        from daodan.core import edge_view
+        for fact, expected in (
+            ({"origin": "diretto"}, ["analysis"]),                                   # an analyzer's answer
+            ({"origin": "dedotto", "resolver": "tauri-event"}, ["analysis"]),        # a join with no rule
+            ({"origin": "dichiarato", "confidence": "declared"}, ["analysis"]),
+            ({"status": "uncertain"}, ["analysis"]),
+            ({"origin": "dedotto", "rule": True}, ["model"]),                        # a join a model's rule gives
+            ({"status": "uncertain", "rule": True}, ["model"]),
+            ({"origin": "dedotto", "rule": True, "confidence": "observed", "grades": ["confirmed", "observed"]},
+             ["model", "run"]),
+            ({"origin": "dedotto", "confidence": "observed", "grades": ["confirmed", "observed"]}, ["analysis", "run"]),
+            ({"origin": "osservato", "confidence": "observed", "grades": ["observed"]}, ["run"]),
+            ({"origin": "osservato", "confidence": "observed"}, ["run"]),
+            ({"origin": "osservato"}, ["run"]),                                      # seen by a run, with no grade
+            ({"origin": "osservato", "confidence": "observed", "rule": True}, ["model", "run"]),  # seen at a rule's route
+            ({"status": "observed"}, ["run"]),                                       # a relation of the map
+            ({"origin": "dedotto", "handler_confidence": "observed"}, ["run"]),      # a handler the browser isolated
+        ):
+            self.assertEqual(edge_view.generators(fact), expected, fact)
+            self.assertLessEqual(set(expected), set(edge_view.GENERATORS))
+
+
 if __name__ == "__main__":
     unittest.main()

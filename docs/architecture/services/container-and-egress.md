@@ -155,9 +155,23 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
 - **Four answers** (`egress.REPLIES`). `always` and `block` hold for the project, in the table `network_answers` of
   its `.daodan` file, never in the analysed project. `once` and `no` hold for the analysis (`egress-session.json`):
   `egress.analysis` empties the pending requests when it starts and the session answers when it ends.
-- **Only the App answers** (`egress.reply`). MCP and the command line list the pending requests (`egress.groups`) and
-  take no answer. `egress.answerable` is true only in processes the App starts (`DAODAN_ANSWERS=app`)
+- **Only the App takes a person's answer** (`egress.reply`). MCP and the command line list the pending requests
+  (`egress.groups`) and take no answer. `egress.answerable` is true in processes the App starts
+  (`DAODAN_ANSWERS=app`) and in an analysis started with the flag below
   ([ADR](../../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+- **Every public host for one analysis** (`--dangerously-allow-all-hosts`, on `daodan snapshot write` and
+  `daodan resolve_edges MANIFEST --pass`). The flag sets `allow_all_hosts` on `pipeline.run`, which enters
+  `egress.analysis(project, allow_all_hosts=True)`; the detached pass and each analyzer stage receive the flag in
+  their command line (`engine_pass.engine_command`, `_launch`). Within that analysis `egress.collect` answers each
+  request at once through `egress.respond`: `once` for a public host, `no` for a literal private, loopback, link-local
+  or cloud-metadata address and for a `localhost` name (`host_denied`). The proxy still connects an allowed name only
+  to a publicly routable address (`egress_proxy.connect_public`), and a blocked host stays blocked. Each answer is kept
+  beside the session answers with `"by": "flag"` (`egress.answered`) and ends with the analysis; nothing is written
+  to the project file or to the canonical hosts. The command prints one warning line on stderr, and the journal
+  carries a `warning` event when the analysis starts and one when it ends, with the answers (`pipeline._flagged`). No
+  App setting, MCP tool argument or environment variable sets it. `benchmarks/module-runtime/modal_corpus.py`, which
+  calls Python and no command, enters the same `egress.analysis`
+  ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
 - **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
   reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
   container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
@@ -264,6 +278,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
+| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) |
 | Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
 | `project_file_of` accepts any `repositories/<a>/<b>/<c>/source` layout, and the author label is not a signature | medium | `egress.person`, `project_file_of` | Accept project files only under the App's work folder | No |
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
@@ -287,7 +302,8 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
   [07](../steps/07-run-and-observe.md).
 - **The plan** reads `container.unavailable`, `egress.load` and `egress.pending` for its policy and for
   `awaiting_approval` ([Pipeline orchestration](pipeline-orchestration.md#the-shared-plan-plancurrent)).
-- **The App** answers requests (`egress.reply`); MCP lists them in `codebase_map_status`
+- **The App** answers requests (`egress.reply`); MCP lists them in `codebase_map_status`; the command line's
+  `--dangerously-allow-all-hosts` answers them by itself for one analysis
   ([Surfaces](../../overview/surfaces.md)).
 - **Secrets.** The `.env` reader, placeholders and masks: [Secrets and masking](secrets-and-masking.md).
 

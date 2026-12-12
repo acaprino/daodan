@@ -28,8 +28,8 @@ GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "unce
 DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
-STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition",
+STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
+RELATION_ATTRS = ("counts", "link_type", "key", "origin", "generators", "conflict", "profile_site", "condition",
                   "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
@@ -163,7 +163,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             description = gap["reason"] if known or subject is None else f"{gap['reason']} ({subject})"
             rows.append({"key": f"gap:{number}", "kind": "gap", "provenance": "analysis",
                          "fields": {"subject_id": subject if known else None, "description": description,
-                                    "cause": gap["reason"], "remedy": None}})
+                                    "cause": gap["reason"], "remedy": gap.get("remedy")}})
             number += 1
     return rows
 
@@ -620,7 +620,7 @@ def to_envelope(db) -> dict:
                 **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
                 **({"profile": ef["profile"]} if ef.get("profile") is not None else {}),
             }
-            for extra in ("route", "resolver", "conflict", "profile_site", "condition"):
+            for extra in ("route", "generators", "resolver", "conflict", "profile_site", "condition"):
                 if extra in eattrs:
                     item[extra] = eattrs[extra]
             out_steps.append(item)

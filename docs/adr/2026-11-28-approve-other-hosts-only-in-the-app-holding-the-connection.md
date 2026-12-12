@@ -1,6 +1,6 @@
 # Approve every other host only in the App, holding the connection like a PC firewall
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Allow every public host for one analysis only by an explicit command-line flag](2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)
 - **Date:** 2026-11-28
 
 ## Context
@@ -64,6 +64,7 @@ network, behind Daodan's firewall, and that the App behave like a PC's firewall:
 
 ## Related
 
+- [Allow every public host for one analysis only by an explicit command-line flag](2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md) (partially supersedes this decision)
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
 - [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)

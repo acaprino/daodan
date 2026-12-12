@@ -138,11 +138,11 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | --- | --- | --- | --- |
 | `ui_model_unavailable` | `daodan/ui/__init__.py` | no UI model is configured: detection is a stub | set start commands in the project's commands list |
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
-| `ui_model_error` | `daodan/ui/llama.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
-| `ui_model_malformed` | `daodan/ui/llama.py` | the answer, a target or a gap of the answer is not valid | |
+| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
+| `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
 | `ui_command_rejected` | `daodan/ui/__init__.py` | a start command the model proposed fails the checks | verify or enter the start command in the App |
 
-A gap the UI model itself returns keeps the `kind` the model wrote (`daodan/ui/llama.py`): those are not fixed by
+A gap the UI model itself returns keeps the `kind` the model wrote (`daodan/ui/remote_model.py`): those are not fixed by
 code. A gap in the answer of the `commands` task is `{kind, why}`, where `kind` is `starts` or `tests`: what the task
 could not find, not an identifier of this list (`daodan/core/delegated_tasks/commands.py`).
 
@@ -323,6 +323,14 @@ See [Container and egress](../architecture/services/container-and-egress.md),
 [Secrets and masking](../architecture/services/secrets-and-masking.md) and
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
+## The map
+
+Written by `visual.build_envelope` among the gaps of the envelope, when the finished map is checked.
+
+| Kind | Emitted by | Cause | Remedy |
+| --- | --- | --- | --- |
+| `incoherent_relation` | `daodan/core/visual.py` | a relation names a node the map does not have, or is more certain than the weaker of its two nodes; `relation` is its ref, `refs` its nodes, `reason` the cause. The relation is left as it is | run the analysis again; if the gap stays, what produced the relation is wrong |
+
 ## Queries on a finished analysis
 
 These are returned by a query, not written by a step.
@@ -347,5 +355,6 @@ A search on an index that is not fresh returns one gap as text, `retrieval_<stat
   `daodan/core/stack_analyser.py`. A run that meets one ends with the state `gap` and the pair `cause`, `remedy`.
   `container.unavailable` gives three before anything starts: the engine switched off (`DAODAN_CONTAINER=off`, remedy
   "unset DAODAN_CONTAINER to run in a container"), Linux without root, and a system where Daodan's engine does not run.
-- **The map and the project file.** A gap of the envelope is `{refs, reason}`, and a row of the `gaps` table has
-  `description`, `cause` and `remedy` ([Gaps](../concepts/gaps.md#the-record-of-a-gap)).
+- **The map and the project file.** A gap of the envelope is `{refs, reason}`, with a `kind` only for
+  [`incoherent_relation`](#the-map), and a row of the `gaps` table has `description`, `cause` and `remedy`
+  ([Gaps](../concepts/gaps.md#the-record-of-a-gap)).

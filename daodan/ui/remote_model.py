@@ -35,6 +35,26 @@ MODEL_MALFORMED_GAP_KIND = "ui_model_malformed"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
+def _path_program(name: str, environment: Mapping[str, str] | None = None) -> str | None:
+    """The absolute path of `name` from absolute PATH entries only, or None: never the bare name.
+
+    Windows process creation searches the working directory before PATH, so a bare `taskkill` or `mukade`
+    could run a file of that name planted there. The same rule as `daodan.core.tree_scope.program`, kept
+    here because `daodan.ui` imports nothing from `daodan.core`.
+    """
+    env = os.environ if environment is None else environment
+    names = [name + suffix for suffix in (".exe", ".cmd", ".bat")] if os.name == "nt" and "." not in name else [name]
+    for entry in (env.get("PATH") or "").split(os.pathsep):
+        entry = entry.strip('"')
+        if not entry or not os.path.isabs(entry):
+            continue
+        for candidate_name in names:
+            candidate = os.path.join(entry, candidate_name)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
 def _mukade_executable(environment: Mapping[str, str] | None = None) -> str | None:
     """Resolve `mukade` safely from DAODAN_MUKADE, DAODAN_TOOLS_DIR, isolated bundle tools, or absolute PATH entries."""
     env = os.environ if environment is None else environment
@@ -60,16 +80,7 @@ def _mukade_executable(environment: Mapping[str, str] | None = None) -> str | No
             candidate = root / f"mukade{suffix}"
             if candidate.is_file() and os.access(candidate, os.X_OK):
                 return str(candidate)
-    names = [f"mukade{suffix}" for suffix in suffixes]
-    for entry in (env.get("PATH") or "").split(os.pathsep):
-        entry = entry.strip('"')
-        if not entry or not Path(entry).is_absolute():
-            continue
-        for name in names:
-            candidate = os.path.join(entry, name)
-            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-                return candidate
-    return None
+    return _path_program("mukade", env)
 
 
 def parse_content(
@@ -148,7 +159,7 @@ SYSTEM_PROMPT = (
 
 
 def response_schema(ui_kinds: Sequence[str], surfaces: Sequence[str]) -> dict[str, object]:
-    """Build the strict JSON Schema passed in `llama-server`'s `response_format`."""
+    """Build the strict JSON Schema passed in the server's `response_format`."""
     command_schema: dict[str, object] = {
         "anyOf": [
             {"type": "null"},
@@ -229,9 +240,12 @@ def _terminate_process(process: subprocess.Popen[str]) -> None:
     if process.poll() is not None:
         return
     if os.name == "nt":
+        taskkill = _path_program("taskkill")  # never the name alone: Windows looks in the working directory first
         try:
+            if taskkill is None:
+                raise OSError("taskkill is in no folder of the PATH")
             subprocess.run(
-                ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                [taskkill, "/T", "/F", "/PID", str(process.pid)],
                 capture_output=True,
                 timeout=5,
                 check=False,
@@ -259,8 +273,8 @@ def _terminate_process(process: subprocess.Popen[str]) -> None:
 
 
 @dataclass(frozen=True, slots=True)
-class LlamaServerModel:
-    """`daodan.ui.Model` implementation backed by a local OpenAI-compatible `llama-server`."""
+class RemoteModel:
+    """`daodan.ui.Model` implementation backed by a local OpenAI-compatible server, asked through Mukade."""
 
     endpoint: str
     model_name: str = DEFAULT_MODEL_NAME
@@ -286,8 +300,8 @@ class LlamaServerModel:
             raise ValueError("max_tokens must be an integer >= 64")
 
     @classmethod
-    def from_env(cls) -> LlamaServerModel | None:
-        """Build a `LlamaServerModel` from `DAODAN_UI_MODEL_URL`, or return None when unset."""
+    def from_env(cls) -> RemoteModel | None:
+        """Build a `RemoteModel` from `DAODAN_UI_MODEL_URL`, or return None when unset."""
         raw_url = os.environ.get(ENV_URL, "").strip()
         if not raw_url:
             return None
@@ -343,11 +357,11 @@ class LlamaServerModel:
         """Parse an OpenAI-compatible chat completion JSON object into `(targets, gaps)`."""
         choices = body.get("choices")
         if not isinstance(choices, Sequence) or not choices or not isinstance(choices[0], Mapping):
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="llama-server response missing choices[0]"),)
+            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="remote model response missing choices[0]"),)
         message = choices[0].get("message")
         content = message.get("content") if isinstance(message, Mapping) else None
         if not isinstance(content, str) or not content.strip():
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="llama-server response missing message.content"),)
+            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="remote model response missing message.content"),)
         return parse_content(content, target_cls=target_cls, command_cls=command_cls, gap_cls=gap_cls)
 
     def __call__(

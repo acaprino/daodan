@@ -207,6 +207,39 @@ def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp
     assert seen[-1]["kind"] == "step.failed" and seen[-1]["data"]["remedy"] == "write it"
 
 
+def test_an_analysis_with_every_host_allowed_warns_when_it_starts_and_records_the_answers_when_it_ends(tmp_path):
+    """`--dangerously-allow-all-hosts`: a warning with its cause and remedy before the first step, and after the last
+    the answers the flag gave, each with its author; without the flag neither event."""
+    from daodan.core import egress
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    snapshot.read_project(tmp_path / "p", manifest)
+    project = egress.project_of(manifest)
+
+    def step(context):  # a step whose run asks for a host
+        assert egress.collect(project, [{"host": "files.example.org", "port": "443"}]) == ([], [])
+        raise pipeline.StepFailed("stop here", "nothing")
+
+    seen = []
+    with mock.patch.dict("os.environ", {"DAODAN_SHARED_DIR": str(tmp_path / "shared")}), \
+            mock.patch.object(pipeline.RecognizeStack, "run", side_effect=step):
+        pipeline.run(manifest, listeners=[seen.append], allow_all_hosts=True)
+        flagged = [e for e in seen if e["data"].get("allow_all_hosts")]
+        assert [e["level"] for e in flagged] == ["warning", "warning"] and seen[0] is flagged[0] and seen[-1] is flagged[1]
+        assert all(e["data"]["cause"] and e["data"]["remedy"] for e in flagged)
+        assert flagged[1]["data"]["answers"] == [
+            {"host": "files.example.org", "port": "443", "tool": "", "answer": "once", "by": egress.FLAG}]
+        assert "files.example.org" in flagged[1]["message"]
+        kept = [e for e in events.read(manifest.with_name(events.JOURNAL))[0] if e["data"].get("allow_all_hosts")]
+        assert len(kept) == 2 and all(isinstance(e["step"], str) for e in kept)  # the journal's readers see both
+        assert egress.answered(project) == [] and not egress.ALLOWS_ALL  # ended with the analysis
+        seen.clear()
+        with mock.patch.object(egress, "collect", return_value=([], [])):
+            pipeline.run(manifest, listeners=[seen.append])
+        assert not [e for e in seen if e["data"].get("allow_all_hosts")]
+
+
 def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_that_wrote_them(tmp_path):
     """`docs/specs/pipeline-contract.md`, «Freshness and skipping»: on the same snapshot the second run skips the three steps whose records are fresh
     (`step.skipped`, with their outputs), with the result the first run gave (the module graph untouched, `action` "none"),

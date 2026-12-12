@@ -119,9 +119,12 @@ kind, `triggers`, from a screen to a handler its page runs. The family table is 
 views of the map draw an edge by its kind and its status and do not read the family.
 
 An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
-(`app_view.GRADES`, weakest first). What each status means, and how it differs from a link's `origin`, is in
+(`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`
+edge to or from an `inferred` node is `inferred`. It carries its **generators** too, who produced it: `analysis`,
+`model`, `run`. What each status means, and how status, generators and a link's `origin` differ, is in
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Edges come only from analysis or
-observation: [ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+observation ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)); an edge
+that exists through a rule a model wrote says so ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 ### The `attiva` edge
 

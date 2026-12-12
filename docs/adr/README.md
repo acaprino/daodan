@@ -54,7 +54,7 @@ superseded by this decision". Omit the section if none.)
 | --- | --- | --- |
 | 2026-11-27 | [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md) | Accepted |
 | 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
-| 2026-11-28 | [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md) | Accepted |
+| 2026-11-28 | [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md) | Accepted, partially superseded |
 | 2026-11-28 | [Keep each stated command with its source and author, and trust only the person's own](2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md) | Accepted |
 | 2026-11-28 | [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
@@ -79,6 +79,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-11 | [Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) | Accepted |
 | 2026-12-11 | [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md) | Accepted |
 | 2026-12-11 | [Stage long command scripts as files verified by SHA-256](2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md) | Accepted |
+| 2026-12-12 | [Allow every public host for one analysis only by an explicit command-line flag](2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md) | Accepted |
 
 ### Pipeline and tools
 
@@ -106,13 +107,14 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-09 | [Take Express, Hono, Django, FastAPI and Flask routes from Noir only](2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md) | Accepted |
 | 2026-12-09 | [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md) | Accepted |
 | 2026-12-10 | [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md) | Accepted |
-| 2026-12-11 | [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) | Accepted |
+| 2026-12-11 | [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) | Accepted, partially superseded |
 | 2026-12-11 | [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md) | Accepted |
 | 2026-12-11 | [Keep the file-format register independent of `daodan.core`](2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md) | Accepted |
 | 2026-12-11 | [Publish the snapshot once, after two staged writes](2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md) | Accepted |
 | 2026-12-11 | [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md) | Accepted |
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
+| 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 
 ### Build tools
 

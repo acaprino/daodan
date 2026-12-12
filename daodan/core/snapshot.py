@@ -1788,7 +1788,8 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME)
+        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME,
+                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             print(f"modules: {scanned['failed']}", file=sys.stderr)
@@ -1797,7 +1798,8 @@ def cmd_write(args: argparse.Namespace) -> int:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
     if not getattr(args, "no_engine", False):
-        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"))
+        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
+                                            allow_all_hosts=getattr(args, "allow_all_hosts", False))
         if engine["state"] in ("running", "fresh"):
             print(f"engine: {engine['state']} -> {engine['edges_store']}")
         else:
@@ -2044,6 +2046,12 @@ def _add_tree_commands(sub) -> None:
     write_parser.add_argument("--run-commands", choices=("none", "preselected"), default="none",
                               help="what the pass's dynamic step runs in Daodan's container: nothing (the default) "
                                    "or each folder's preselected test and start command, which costs time and memory")
+    write_parser.add_argument("--dangerously-allow-all-hosts", dest="allow_all_hosts", action="store_true",
+                              help="DANGEROUS: answer every request for a public host \"allow once\" for this one "
+                                   "analysis (the steps write runs and the pass it starts), with no approval: the "
+                                   "project's code reaches any public host. For corpora and benchmarks, never for a "
+                                   "repository that is not trusted. Private, loopback, link-local and cloud-metadata "
+                                   "addresses stay refused, and nothing is kept after the analysis")
     write_parser.set_defaults(func=cmd_write)
 
     index_parser = sub.add_parser("index", help="build or repair the lexical index beside a manifest")

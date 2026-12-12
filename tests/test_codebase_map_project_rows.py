@@ -152,6 +152,37 @@ def test_the_rows_make_a_coherent_project(tmp_path):
     assert gap["fields"]["subject_id"] == web and gap["fields"]["cause"] == "external module without resolved evidence"
 
 
+def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_path):
+    """How a link was found (`origin`) and who generated it (`generators`) are attributes of its edge: a relation
+    and a step read back from the `.daodan` file have them. The remedy of a gap of the envelope is kept too."""
+    given = envelope()
+    link = "calls:file:src/a.py->file:src/b.py rest api GET /x"
+    given["relations"].append({"ref": link, "kind": "calls", "source": "file:src/a.py", "target": "file:src/b.py",
+                               "status": "confirmed", "origin": "dedotto", "generators": ["model"], "link_type": "rest",
+                               "key": "api GET /x", "counts": {"calls": 1}, "evidence": [{"path": "src/a.py", "line": 2}]})
+    given["flows"][0]["steps"][0]["generators"] = ["analysis", "run"]
+    given["gaps"].append({"kind": "incoherent_relation", "refs": ["module:core"], "relation": link,
+                          "reason": f"incoherent_relation: {link}: it names no node of the map: file:gone.py",
+                          "remedy": "run the analysis again"})
+    rows = project_rows.assign(project_rows.from_envelope(given), {})
+    edge = next(row for row in rows if row["key"] == link)
+    assert {key: edge["fields"]["attributes"][key] for key in ("origin", "generators")} == {
+        "origin": "dedotto", "generators": ["model"]}
+    assert [row["fields"]["remedy"] for row in rows if row["kind"] == "gap"] == [None, "run the analysis again"]
+    path = tmp_path / "generators.daodan"
+    project_file.create(path, name="demo", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}}, rows=rows)
+    with closing(project_file.open_project(path)) as db:
+        rebuilt = project_rows.to_envelope(db)
+    relation = next(item for item in rebuilt["relations"] if item["ref"] == link)
+    assert (relation["status"], relation["origin"], relation["generators"]) == ("confirmed", "dedotto", ["model"])
+    plain = next(item for item in rebuilt["relations"] if item["ref"] == "calls:file:src/a.py->file:src/b.py")
+    assert "origin" not in plain and "generators" not in plain  # only what the envelope said
+    first = rebuilt["flows"][0]["steps"][0]
+    assert (first["origin"], first["generators"]) == ("statico", ["analysis", "run"])
+    assert "generators" not in rebuilt["flows"][0]["steps"][1]
+
+
 def test_the_tree_digest_is_the_rule_of_the_spec_and_ignores_the_order_of_the_inventory():
     hashes = {"src/b.py": B, "src/a.py": A}
     by_hand = hashlib.sha256()

@@ -212,9 +212,9 @@ def ensure_model(*, fetch: bool = True) -> Path | None:
     return ui_server.download_verified(url, dest, sha256=digest)
 
 
-def model(*, start_timeout: float = 60.0) -> ui.LlamaServerModel | None:
-    """Return a ready `LlamaServerModel` from env URL or the managed local `llama-server`, or None if unconfigured."""
-    direct = ui.LlamaServerModel.from_env()
+def model(*, start_timeout: float = 60.0) -> ui.RemoteModel | None:
+    """Return a ready `RemoteModel` from env URL or the managed local `llama-server`, or None if unconfigured."""
+    direct = ui.RemoteModel.from_env()
     if direct is not None:
         return direct
     if not configured():
