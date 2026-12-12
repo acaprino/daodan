@@ -158,6 +158,7 @@ function animate(scene) {
     passed = 0;
     arrived = out = bumped = false;
     finding.classList.add('is-hot');
+    scene.dispatchEvent(new Event('trace')); // the foil on the finding turns with each trace
     const scale = scene.getBoundingClientRect().width / scene.viewBox.baseVal.width;
     packetR = Math.max(PACKET.r, PACKET.px / (scale || 1));
   };
@@ -388,81 +389,160 @@ for (const root of document.querySelectorAll('[data-cta]')) {
   });
 }
 
-// The foil seal on the name. Its CSS foil is the page; where WebGPU runs, the Shaders library (vendor/shaders.js, MIT)
-// draws a real holographic foil over it. The library (about 880 KB compressed) is fetched only when the seal comes near
-// the screen, on a browser with a WebGPU adapter and without data saving. On entering view the spectrum turns once (SEAL.turnMs,
-// under 5 s) and settles; then the loop stops and the last frame stays. Reduced motion: one still frame. Any GPU failure
-// takes the canvas away, so the CSS foil is what remains.
-const SEAL = { turnMs: 3600, hueFrom: 200, hueTo: 320 };
-const seal = document.querySelector('[data-seal]');
-if (seal && navigator.gpu && !navigator.connection?.saveData) {
-  let started = false;
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting || started) return;
-    started = true;
-    near.disconnect();
-    mountSeal(seal);
-  }, { rootMargin: '400px 0px' });
-  near.observe(seal);
-}
-async function mountSeal(host) {
+// Two holographic foils, drawn with the Shaders library (vendor/shaders.js, MIT) where WebGPU runs: the seal beside the
+// name at the foot, and the top of the finding in the hero drawing. Each has a CSS look under it that stays where the
+// browser has no WebGPU adapter, saves data, has scripts off or the GPU fails. The library (about 880 KB compressed) is
+// fetched once, for both, and they share one GPU device. A foil only moves when something happens: it turns its
+// spectrum once and stops its loop, keeping the last frame. Reduced motion: still frames.
+let shaders = null;
+const loadShaders = () => (shaders ??= (async () => {
+  if (!navigator.gpu || navigator.connection?.saveData) return null;
+  if (!(await navigator.gpu.requestAdapter())) return null; // a GPU on the blocklist, a headless browser: no download
+  const lib = await import('../vendor/shaders.js');
+  const gpu = await lib.createSharedDevice();
+  return gpu ? { createShader: lib.createShader, gpu } : null;
+})().catch(() => null));
+
+// Draws a Holographic foil in a canvas (class cls) inside host and returns its turn() and rest(), or null where it
+// cannot draw. onDrop runs if the GPU later fails for good, so the caller can put its CSS look back.
+async function holo(host, props, cls, onDrop) {
+  const lib = await loadShaders();
+  if (!lib) return null;
   const canvas = document.createElement('canvas');
-  canvas.className = 'seal__gl';
+  canvas.className = cls;
   host.prepend(canvas);
   let shader = null;
-  let settled = false; // the turn is over and the loop is stopped
-  const drop = () => { shader?.destroy(); shader = null; canvas.remove(); host.classList.remove('is-live'); };
-  const foil = (hue) => ({
-    shape: JSON.stringify({ type: 'circleSDF', radius: 0.48 }),
-    edgeSoftness: 0.01, saturation: 0.55, foilScale: 1.2, roughness: 0.2, crinkle: 0.35, sparkle: 0.3,
-    speed: 0, // the library's own drift would run for ever; the turn below is ours, finite
-    hueShift: hue,
-  });
-  const turn = () => {
-    if (!shader) return;
-    if (motion.matches) { settled = true; shader.pause(); return; }
-    const t0 = performance.now();
-    const step = (now) => {
-      if (!shader) return;
-      if (motion.matches) { settled = true; shader.update('foil', { hueShift: SEAL.hueTo }); shader.pause(); return; }
-      const k = easeOut(clamp01((now - t0) / SEAL.turnMs));
-      shader.update('foil', { hueShift: SEAL.hueFrom + (SEAL.hueTo - SEAL.hueFrom) * k });
-      if (k < 1) requestAnimationFrame(step);
-      else { settled = true; shader.pause(); } // the last frame stays on the canvas
-    };
-    requestAnimationFrame(step);
-  };
+  let ready;
+  const isReady = new Promise((r) => { ready = r; });
+  let live = false;
+  const drop = () => { shader?.destroy(); shader = null; canvas.remove(); host.classList.remove('is-live'); ready(); if (live) onDrop?.(); };
+  // the library also reports a device loss it recovers from on its own: only a failure for good takes the foil away
+  const failed = () => { if (!shader || shader.getFailureReason()) drop(); };
   try {
-    // no adapter (a GPU on the blocklist, a headless browser): keep the CSS foil and skip the download
-    if (!(await navigator.gpu.requestAdapter())) { drop(); return; }
-    const { createShader } = await import('../vendor/shaders.js');
-    let ready;
-    const isReady = new Promise((r) => { ready = r; });
-    shader = await createShader(canvas, { components: [{ type: 'Holographic', id: 'foil', props: foil(motion.matches ? SEAL.hueTo : SEAL.hueFrom) }] }, {
-      disableTelemetry: true, // the library samples 5% of sessions to shaders.com otherwise
-      onReady: () => ready(),
-      onError: () => { drop(); ready(); }, // a terminal failure: the CSS foil stays
-    });
-    await isReady;
-    if (!canvas.isConnected) { shader = null; return; }
-    host.classList.add('is-live');
-    // a paused canvas is not redrawn when the seal changes size: draw a few frames, then stop again
-    let redraw = 0;
-    new ResizeObserver(() => {
-      if (!settled || !shader) return;
-      shader.resume();
-      cancelAnimationFrame(redraw);
-      redraw = requestAnimationFrame(() => { redraw = requestAnimationFrame(() => shader?.pause()); });
-    }).observe(host);
-    const seen = new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio < 0.6) return;
-      seen.disconnect();
-      turn();
-    }, { threshold: 0.6 });
-    seen.observe(host);
+    shader = await lib.createShader(canvas, { components: [{ type: 'Holographic', id: 'foil', props: {
+      edgeSoftness: 0.01, roughness: 0.2, crinkle: 0.35, sparkle: 0.3,
+      speed: 0, // the library's own drift would run for ever; the turns below are ours, and finite
+      ...props,
+    } }] }, { gpu: lib.gpu, disableTelemetry: true /* else 5% of visits report to shaders.com */, onReady: () => ready(), onError: failed });
   } catch {
     drop();
   }
+  await isReady;
+  if (!shader || !canvas.isConnected) { shader?.destroy(); shader = null; return null; }
+  live = true;
+  host.classList.add('is-live');
+  let hue = props.hueShift;
+  let run = 0;
+  let still = false; // the loop is stopped on the last frame
+  const rest = () => { still = true; shader?.pause(); };
+  // a stopped canvas is not redrawn when the foil changes size: draw two frames, then stop again
+  let redraw = 0;
+  new ResizeObserver(() => {
+    if (!still || !shader) return;
+    shader.resume();
+    cancelAnimationFrame(redraw);
+    redraw = requestAnimationFrame(() => { redraw = requestAnimationFrame(() => shader?.pause()); });
+  }).observe(host);
+  const turn = (by, ms) => {
+    cancelAnimationFrame(run);
+    if (!shader) return;
+    const from = hue;
+    hue = (hue + by) % 360;
+    if (motion.matches) { shader.update('foil', { hueShift: hue }); still = false; shader.resume(); requestAnimationFrame(() => requestAnimationFrame(rest)); return; }
+    still = false;
+    shader.resume();
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!shader) return;
+      const k = motion.matches ? 1 : easeOut(clamp01((now - t0) / ms));
+      shader.update('foil', { hueShift: (from + by * k) % 360 });
+      if (k < 1) run = requestAnimationFrame(step);
+      else run = requestAnimationFrame(rest); // one more frame, so the last value is drawn
+    };
+    run = requestAnimationFrame(step);
+  };
+  return { turn, rest };
+}
+
+// The seal: fetched when it comes near the screen; on entering view it turns once (under 4 s).
+const SEAL = { turnMs: 3600, hue: 200, by: 120 };
+const seal = document.querySelector('[data-seal]');
+if (seal) {
+  const near = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    const c = await holo(seal, { shape: JSON.stringify({ type: 'circleSDF', radius: 0.48 }), saturation: 0.55, foilScale: 1.2, hueShift: motion.matches ? SEAL.hue + SEAL.by : SEAL.hue }, 'seal__gl');
+    if (!c) return;
+    if (motion.matches) { c.rest(); return; }
+    const seen = new IntersectionObserver(([f]) => {
+      if (f.intersectionRatio < 0.6) return;
+      seen.disconnect();
+      c.turn(SEAL.by, SEAL.turnMs);
+    }, { threshold: 0.6 });
+    seen.observe(seal);
+  }, { rootMargin: '400px 0px' });
+  near.observe(seal);
+}
+
+// The hero: its field becomes a quiet sheet of foil in place of the ruled lines, and the top face of the finding a
+// bright one, laid in the drawing (a foreignObject inside the finding's group, so it moves and scales with it, clipped
+// to the face by an SVG clipPath). Both mount as the first trace starts, after the opening; with reduced motion, at
+// once and still. The field turns once as it appears, then stands. Each trace flashes the finding as before (the foil
+// gives way to the fluorescent face for that moment), then the foil comes back with its spectrum turned a step: the
+// review signs the finding again. The Pause button and a hidden tab stop the traces, so they stop the foil too.
+const FOIL = { turnMs: 1100, by: 50, hue: 180, fieldMs: 2400, fieldBy: 90 };
+const scene = document.querySelector('[data-scene]');
+const face = scene?.querySelector('.finding .f-t');
+const hero = document.querySelector('.hero');
+if (scene && face && hero && !matchMedia('(forced-colors: active)').matches) {
+  let foil = null;
+  let mounted = false;
+  const SVG = 'http://www.w3.org/2000/svg';
+  const mountField = async () => {
+    const host = document.createElement('div');
+    host.className = 'hero__holo';
+    host.setAttribute('aria-hidden', 'true');
+    hero.prepend(host);
+    const unruled = () => document.documentElement.classList.remove('holo-field');
+    const field = await holo(host, { shape: JSON.stringify({ type: 'roundedRectSDF', radius: 4, height: 4 }), saturation: 0.45, foilScale: 0.8, crinkle: 0.5, sparkle: 0.15, hueShift: FOIL.hue }, 'hero__gl', () => { unruled(); host.remove(); });
+    if (!field) { host.remove(); return; }
+    document.documentElement.classList.add('holo-field'); // the ruled lines give way to the foil
+    if (motion.matches) field.rest();
+    else field.turn(FOIL.fieldBy, FOIL.fieldMs);
+  };
+  const mountFace = async () => {
+    const box = face.getBBox();
+    const pts = Array.from({ length: face.points.length }, (_, i) => face.points.getItem(i)).map((p) => `${p.x},${p.y}`).join(' ');
+    const clip = document.createElementNS(SVG, 'clipPath');
+    clip.id = 'finding-face';
+    const poly = document.createElementNS(SVG, 'polygon');
+    poly.setAttribute('points', pts);
+    clip.append(poly);
+    const fo = document.createElementNS(SVG, 'foreignObject');
+    fo.setAttribute('x', box.x); fo.setAttribute('y', box.y); fo.setAttribute('width', box.width); fo.setAttribute('height', box.height);
+    fo.setAttribute('class', 'holo-slot');
+    fo.setAttribute('clip-path', 'url(#finding-face)'); // an attribute: the reset of the drawing clears style, not this
+    const host = document.createElement('div');
+    host.className = 'holo';
+    fo.append(host);
+    const wrap = face.closest('[data-finding]');
+    wrap.insertBefore(clip, wrap.firstChild);
+    wrap.insertBefore(fo, face.closest('.slab')); // under the face's outline and its lines of text
+    const unmount = () => { wrap.classList.remove('has-holo'); fo.remove(); clip.remove(); foil = null; };
+    // a rectangle wider than the canvas: one even sheet of foil, no edge of its own
+    foil = await holo(host, { shape: JSON.stringify({ type: 'roundedRectSDF', radius: 1.6, height: 1.6 }), saturation: 0.5, foilScale: 2, hueShift: FOIL.hue }, 'holo__gl', unmount);
+    if (!foil) { unmount(); return; }
+    wrap.classList.add('has-holo');
+    foil.rest();
+  };
+  const mount = () => {
+    if (mounted) return;
+    mounted = true;
+    mountField();
+    mountFace();
+  };
+  if (motion.matches) addEventListener('load', mount, { once: true });
+  scene.addEventListener('trace', () => { if (!mounted) mount(); else foil?.turn(FOIL.by, FOIL.turnMs); });
 }
 
 window.__site = true; // last: tells the fallback in index.html that the script ran through

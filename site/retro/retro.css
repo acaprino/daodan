@@ -149,6 +149,21 @@ a.btn .btn__icon { display: none; } /* without the script the first button is a 
 .scene[data-ready] .edge { stroke-dasharray: 1 1; } /* the paths have pathLength 1: the script draws them in */
 .finding-wrap.is-hot .f-t { fill: var(--fluo); }
 .finding-wrap .f-t { transition: fill 150ms ease; }
+/* the foil on the finding (only where WebGPU draws it): under the face's outline, which turns clear; the flash shows the face again */
+.holo-slot { overflow: visible; pointer-events: none; }
+.holo { width: 100%; height: 100%; opacity: 0; transition: opacity 150ms ease; }
+.holo__gl { display: block; width: 100% !important; height: 100% !important; } /* over the pixel size the library writes */
+.holo.is-live { opacity: 1; }
+.finding-wrap.is-hot .holo { opacity: 0; }
+.finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 0; transition: fill 150ms ease, fill-opacity 0s 150ms; } /* clear once the foil is back, so nothing shows through */
+.finding-wrap.has-holo.is-hot .f-t { transition: none; } /* straight to the fluorescent face, under the foil that fades */
+/* the field of the hero as a quiet sheet of foil, in place of the ruled lines (only where WebGPU draws it) */
+.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ease);
+  --fade: linear-gradient(to bottom, transparent, #000 120px, #000 45%, #0000004d 72%); -webkit-mask-image: var(--fade); mask-image: var(--fade); } /* faint under the small text at the foot */
+.hero__holo.is-live { opacity: 0.2; } /* white text stays over 5.5:1 on the lightest foil */
+.hero__gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.hero > .wrap { position: relative; z-index: 1; }
+.holo-field .hero, .holo-field .topbar { background-image: none; }
 /* The headline enters once, in CSS, so it plays even if the script never comes; the drawing's opening waits for it.
  *    0  the kicker types itself out (560ms, 17 steps)
  *   80  a fluorescent block covers line 1 from the left (340ms), then uncovers it to the right (280ms)
@@ -314,10 +329,11 @@ h1 .stop { display: inline-block; color: var(--fluo); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
-  .slab polygon, .faq__item summary .icon, .seal__gl { transition: none; }
+  .slab polygon, .faq__item summary .icon, .seal__gl, .holo, .hero__holo, .finding-wrap .f-t { transition: none; }
 }
 @media (forced-colors: active) {
-  .seal { display: none; } /* decorative foil: nothing to keep in a system palette */
+  .seal, .holo-slot, .hero__holo { display: none; } /* decorative foil: nothing to keep in a system palette */
+  .finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 1; }
   h1 { line-height: 1.1; }
   .step { border-left-color: Canvas; }
   .js .step.is-on { border-left-color: Highlight; }
