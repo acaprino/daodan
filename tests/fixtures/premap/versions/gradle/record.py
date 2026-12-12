@@ -3,8 +3,11 @@
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/versions/gradle/record.py <case>" \
         --fetch tests/fixtures/premap/versions/gradle/<case>.json
 
+Use `--all` in place of the case to refresh all recorded cases with one tool installation. Fetch
+`tests/fixtures/premap/versions/gradle-answers.json`, a map of filenames to the exact text of the new files.
+
 The case is `tests/fixtures/premap/versions/<case>/`, else the corpus fixture `tests/fixtures/benchmarks/project-model/fixtures/<case>/`
-or `examples/<case>/` (a real one, `source.json` alone, cloned at its commit); it is copied to `/work/<case>` and each command of
+or a real project cloned at the commit in `examples/<case>/source.json`. It is copied to `/work/<case>` and each command of
 `gradle.commands` runs in its folder there, with the Gradle `premap.gradle` names (`DOWNLOAD`) on Temurin's JDK 17
 (`preparation.TEMURIN`), each checked by its sha256.
 """
@@ -24,10 +27,10 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
-sys.path.insert(0, str(REPO / "daodan/core"))
+sys.path.insert(0, str(REPO))
 
-import preparation  # noqa: E402
-from premap import gradle  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.premap import gradle  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
 CORPUS = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
@@ -42,11 +45,11 @@ def fetch(url: str, sha256: str) -> bytes:
 
 def project(case: str, work: Path) -> None:
     own = HERE.parent / case
-    corpus = CORPUS / case if (CORPUS / case).is_dir() else EXAMPLES / case
-    source = corpus / "source.json"
-    if own.is_dir() or not source.is_file() or {p.name for p in corpus.iterdir()} - {"source.json", "expected.json"}:
-        shutil.copytree(own if own.is_dir() else corpus, work, ignore=shutil.ignore_patterns("expected.json"))
+    fixture = own if own.is_dir() else CORPUS / case
+    if fixture.is_dir() and not (fixture / "source.json").is_file():
+        shutil.copytree(fixture, work, ignore=shutil.ignore_patterns("expected.json"))
         return
+    source = (fixture if fixture.is_dir() else EXAMPLES / case) / "source.json"
     origin = json.loads(source.read_text(encoding="utf-8"))
     subprocess.run(["git", "init", "-q", str(work)], check=True)
     subprocess.run(["git", "-C", str(work), "fetch", "-q", "--depth", "1", origin["repo"], origin["commit"]], check=True)
@@ -54,7 +57,7 @@ def project(case: str, work: Path) -> None:
     shutil.rmtree(work / ".git")
 
 
-def main(case: str) -> None:
+def tools() -> tuple[Path, Path]:
     shutil.rmtree(OPT, ignore_errors=True)
     tarfile.open(fileobj=io.BytesIO(fetch(*preparation.TEMURIN))).extractall(OPT / "jdk", filter="tar")
     zipfile.ZipFile(io.BytesIO(fetch(*gradle.DOWNLOAD[0]))).extractall(OPT / "gradle")
@@ -62,6 +65,12 @@ def main(case: str) -> None:
     [bin_dir] = (OPT / "gradle").glob("*/bin")
     for tool in [*bin_dir.iterdir(), *jdk.iterdir()]:
         tool.chmod(0o755)
+    return jdk, bin_dir
+
+
+def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
+    if not case or case == ".." or Path(case).name != case:
+        raise SystemExit("Pass a fixture name without a path.")
     work = Path("/work") / case
     shutil.rmtree(work, ignore_errors=True)
     project(case, work)
@@ -77,6 +86,7 @@ def main(case: str) -> None:
         env = {**os.environ, **command["env"], "JAVA_HOME": str(jdk.parent),
                "PATH": f"{bin_dir}:{jdk}:{os.environ['PATH']}"}
         done = subprocess.run(command["argv"], cwd=work / command["cwd"], env=env, capture_output=True, text=True)
+        print(case, command["cwd"], done.returncode, flush=True)
         runs.append({"command": command, "result": {"returncode": done.returncode, "stdout": done.stdout,
                                                     "stderr": done.stderr, "root": str(work)}})
     record = {"source": f"{case}: gradle {gradle.VERSION} on Temurin 17.0.21, Modal's image (tests/modal_pytest.py),"
@@ -85,4 +95,14 @@ def main(case: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if not os.environ.get("MODAL_TASK_ID"):
+        raise SystemExit("Record Gradle builds in the Modal test container only.")
+    if sys.argv[1] == "--all":
+        paths = sorted(HERE.glob("*.json"))
+        installed = tools()
+        for path in paths:
+            record_case(path.stem, *installed)
+        answers = {path.name: path.read_text(encoding="utf-8") for path in paths}
+        (HERE.parent / "gradle-answers.json").write_text(json.dumps(answers), encoding="utf-8")
+    else:
+        record_case(sys.argv[1], *tools())

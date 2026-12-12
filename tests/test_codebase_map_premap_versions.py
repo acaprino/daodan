@@ -25,13 +25,8 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "versions"
 
 def recorded(name: str) -> dict:
     own = ANSWERS / f"{name}.json"
-    stored = json.loads(own.read_text(encoding="utf-8") if own.is_file() else
-                        gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
-    for run in stored["runs"]:  # recorded before Gradle ran with configure on demand off: no recorded build turns it on
-        argv = run["command"]["argv"]
-        if run["command"]["tool"] == "gradle" and argv[2] == gradle.SCRIPT.replace(" --no-configure-on-demand", ""):
-            argv[2] = gradle.SCRIPT
-    return stored
+    return json.loads(own.read_text(encoding="utf-8") if own.is_file() else
+                      gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
 
 
 def replay(*names: str):
@@ -141,6 +136,16 @@ def gradle_build(tmp_path, name: str, sources=(gradle,)) -> dict:
 
 def projects(record: dict) -> dict:
     return {u["name"]: u for u in record["units"] if u["kind"] == "gradle-project"}
+
+
+def test_each_gradle_answer_records_the_current_script_and_init_file():
+    for path in (ANSWERS / "gradle").glob("*.json"):
+        runs = recorded(f"gradle/{path.stem}")["runs"]
+        assert runs, path
+        for run in runs:
+            assert run["command"]["argv"] == ["sh", "-c", gradle.SCRIPT, "gradle", gradle.INIT], path
+            # Klaxon exercises the failed configuration path. The other fixtures require a complete model.
+            assert run["result"]["returncode"] == (1 if path.stem == "klaxon" else 0), path
 
 
 def test_gradle_runs_once_per_top_build_with_the_registries_open():
