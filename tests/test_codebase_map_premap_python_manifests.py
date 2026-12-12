@@ -172,6 +172,22 @@ def test_setup_multiline_requirements_keep_local_edges_remote_urls_and_versions(
         ("my-lib", "https://repo.example/lib.git#subdirectory=pkg")]
 
 
+def test_setup_requirements_join_continuations_in_every_requirement_keyword():
+    source = r'''setup(name="app", install_requires=r"""
+        click>=8, \
+            <9
+        rich
+    """, setup_requires="""
+        wheel
+        tool @ git+https://repo.example/tool.git
+    """)
+    '''
+    (_, lines), = python_manifests.setup_groups(python_manifests.setup_keywords(source))
+    click, rich = map(python_manifests.requirement, lines)
+    assert click.name == "click" and {str(part) for part in click.specifier} == {">=8", "<9"} and rich.name == "rich"
+    assert premap.requirements.vcs_requirements("setup.py", source) == [("tool", "https://repo.example/tool.git")]
+
+
 def test_setup_literal_requirements_link_normally_and_computed_extras_have_a_remedy(tmp_path):
     record = _scan(tmp_path, {
         "setup.py": 'setup(name="app", install_requires=["my-lib", "click>=8"], extras_require=read_extras())',

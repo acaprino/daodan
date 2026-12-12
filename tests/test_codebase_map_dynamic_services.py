@@ -1033,6 +1033,28 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
     assert "my_plain_secret" not in str(pub_err.value) and pub_err.value.__context__ is None
 
 
+def test_one_rejected_example_is_isolated_by_bisection_and_a_broken_compose_is_no_syntax_error():
+    env, calls, broken = container.compose_env, [], []
+
+    def read(binary, files):
+        calls.append(sorted(files))
+        if broken or "p5" in files or "example" in files:
+            raise env.Rejected(env.ERROR)
+        return {path: {"KEY": path} for path in files}
+
+    paths = [f"p{number}" for number in range(16)]
+    with mock.patch.object(env, "read", read), mock.patch.object(container, "dotenv_program", return_value=Path("compose")):
+        found = env.accepted(Path("compose"), dict.fromkeys(paths, b""), paths, rejected=True)
+        assert sorted(found) == sorted(set(paths) - {"p5"}) and len(calls) == 8  # two groups a level, four levels
+        with pytest.raises(env.Rejected):  # the control passes: the example itself is rejected
+            container.parse_dotenv("REJECTED=${ABSENT:?}")
+        broken.append(True)
+        assert not env.working(Path("compose"))
+        with pytest.raises(container.Gap) as gap:  # the control fails too: the environment, not the syntax
+            container.parse_dotenv("BROKEN=1")
+        assert "could not run" in gap.value.cause and gap.value.remedy
+
+
 def test_dotenv_timeout_discards_partial_output_and_exception_context():
     timeout = subprocess.TimeoutExpired("docker-compose", 60, output=b"partial-secret")
     with mock.patch.object(subprocess, "run", side_effect=timeout), pytest.raises(TimeoutError) as error:

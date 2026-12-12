@@ -476,6 +476,7 @@ func emptyDefault(lex *shell.Lex, word, kept string, probe *baseProbe) bool {
 // text instead, and a lookup in an unused branch inserts nothing. The marker cannot occur in an image reference.
 func missingBaseArgs(lex *shell.Lex, word, expanded string, meta *variables) (map[int]bool, map[string]struct{}) {
 	missing, names := map[int]bool{}, map[string]struct{}{}
+	emptied, emptiedNames := map[int]bool{}, map[string]struct{}{}
 	lex.SkipUnsetEnv = true
 	kept, _, _ := lex.ProcessWord(word, meta)
 	lex.SkipUnsetEnv = false
@@ -483,12 +484,19 @@ func missingBaseArgs(lex *shell.Lex, word, expanded string, meta *variables) (ma
 		probe := &baseProbe{variables: meta, fill: map[int]bool{i: true}, value: "\x00"}
 		result, err := lex.ProcessWordWithMatches(word, probe)
 		before, after, inserted := strings.Cut(result.Result, probe.value)
-		if err == nil && probe.name != "" && inserted && before+after == expanded && !emptyDefault(lex, word, kept, probe) {
-			missing[i], names[probe.name] = true, struct{}{}
+		if err == nil && probe.name != "" && inserted && before+after == expanded {
+			if emptyDefault(lex, word, kept, probe) {
+				emptied[i], emptiedNames[probe.name] = true, struct{}{}
+			} else {
+				missing[i], names[probe.name] = true, struct{}{}
+			}
 		}
 		if i+1 >= probe.count {
 			break
 		}
+	}
+	if len(missing) == 0 { // only empty defaults are left to complete the reference: `node:${TAG:-}` names TAG
+		return emptied, emptiedNames
 	}
 	return missing, names
 }
