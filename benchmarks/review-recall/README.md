@@ -47,14 +47,22 @@ started by hand, because a run costs the VM and the model's tokens:
 modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration B --model MODEL --out RUN_DIR
 ```
 
-`modal_review.py` sends only the case's `source` to a Modal VM. There, as root, it checks the commit out, creates
-the run and runs Daodan's static pipeline in Kiri (`run_commands="none"`, every public host answered «once» for that
-analysis). Then, as an unprivileged user in the project's folder, Claude Code (the version pinned in the script, the
-web tools denied) runs two sessions without a person, with the two plugins of this repository loaded from their
-folders: the map skill, to complete the map, and `/senior-review:review-method .` on the `full` basis. RUN_DIR
-receives `run.json` (configuration, model, findings of `final-report.json`, tokens, cost, seconds, the two sessions),
-`final-report.json` and `report.md`. The Modal secret `--llm-secret` names (`anthropic` unless given) gives `ANTHROPIC_API_KEY`; `--git-secret` names
-the one that gives `CASE_GIT_TOKEN` for a private repository.
+`modal_review.py` refuses a tree with changes under `daodan/`, `plugins/` or this folder, so `run.json` names the
+code that ran, and sends only the case's `source` to a Modal VM. There, as root, it fetches the commit by URL and
+leaves no remote, so no later commit (a fix of a known defect) can be fetched; then it creates the run, runs
+Daodan's static pipeline in Kiri (`run_commands="none"`, every public host answered «once» for that analysis, the
+answers kept in `run.json`) and fetches Secretlint. Then, as an unprivileged user in the project's folder, Claude
+Code (the version pinned in the script) runs two sessions without a person: the map skill on that run
+(`--resume-from --run-name review`), then `/senior-review:review-method .` on the `full` basis. Each session loads
+the two plugins of this repository from their folders and the user's settings alone (`--setting-sources user`, so
+the case's own hooks never run outside Kiri; a case with a root `.mcp.json` is refused), has the web tools denied,
+the fork subagent off as in an interactive session, and a spending cap (`--max-usd`, 30 dollars unless given).
+RUN_DIR receives `run.json` (configuration, model, findings of `final-report.json`, tokens and cost of every model
+call, subagents included, seconds, and for each session the plugins and servers it loaded and the tools it called),
+the two sessions' event streams, `final-report.json` and `report.md`. A run whose sessions did not load both plugins
+and the map's server is `invalid` and is not scored. The Modal secret `--llm-secret` names (`claude-code` unless
+given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
+`CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
 
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
@@ -92,7 +100,13 @@ None yet.
   (12 December 2026), because the plugin's worker, hook and tools are declared in Claude Code's format.
 - Whether a `claude -p` session loads a plugin's worker, hook and MCP server from `--plugin-dir`, and whether the
   map skill completes a map as an unprivileged user on a run that root prepared, is what the first trial run shows.
-- The tokens of `run.json` are those the session's result reports; cost in dollars is the figure to compare.
+- The tokens of `run.json` are those of every model call (`modelUsage`), subagents included; cost in dollars is
+  the figure to compare.
+- The sessions' network stays open (the dependency reviewers check registries): a reviewer with a shell can still
+  read the case's issue tracker. Before a case whose defects are written in its tracker is measured, the sessions'
+  network is cut down to the model's API.
+- As the unprivileged user, the sessions cannot start Kiri: the checks that need Daodan's container are gaps of
+  the review measured.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
