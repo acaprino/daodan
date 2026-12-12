@@ -251,13 +251,14 @@ def _key(row: dict) -> str | None:
 
 def _signature(row: dict) -> tuple:
     """What identifies an object that is no node or flow once the objects it points at are reconciled: an edge by
-    its ends, kind, profile, grade and the attributes its key carries (a press's control name and event, which set
-    apart two controls between the same two screens); a variant by flow and profile; a step by variant, first edge and
+    its ends, kind, profile and the attributes its key carries (a press's control name and event, which set apart
+    two controls between the same two screens), never by its grade: an edge that goes from deduced to confirmed is
+    the same edge, with a new version; a variant by flow and profile; a step by variant, first edge and
     order among the steps of that variant on that edge; a gap by subject and text."""
     fields = row["fields"]
     if row["kind"] == "edge":
         attributes = fields.get("attributes") or {}
-        return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"), fields["grade"],
+        return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"),
                 *(json.dumps(attributes.get(key), sort_keys=True)
                   for key in ("link_type", "key", "conflict", "site",
                               *(("control_name", "event") if fields["kind"] == "attiva" else ()))))
@@ -306,7 +307,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
     candidates get no automatic match but a `technical_records` `identity_match` (new id, candidates, digest, keys)
     and a gap that names it. An edge, a variant, a step or a gap keeps its id only when its reconciled ends and the
-    rest of its signature are the same (Git's similarity has no part). The nodes of the files of `unread` (paths a
+    rest of its signature are the same (Git's similarity has no part); an edge's grade is no part of it. The nodes of the files of `unread` (paths a
     partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
     proposals. A new observation gets a new UUID."""
     from daodan.core import project_file
@@ -358,15 +359,18 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
         return ids.get(key, key)
 
     def match(kind, signature_of):
-        """Ids for the rows of `kind` whose signature, read through `ids`, an old object of that kind has."""
+        """Ids for the rows of `kind` whose signature, read through `ids`, an old object of that kind has. Of several
+        old edges with one signature, which differ by grade alone, a row takes the one of its own grade first."""
         olds = {}
         for row in old.values():
             if row["kind"] == kind:
-                olds.setdefault(signature_of(row, lambda value: value), []).append(row["id"])
+                olds.setdefault(signature_of(row, lambda value: value), []).append(row)
         for row in rows:
             if row["kind"] == kind:
                 found = olds.get(signature_of(row, through)) or []
-                ids[row["key"]] = found.pop(0) if found else str(uuid.uuid4())
+                same = next((index for index, one in enumerate(found)
+                             if one["fields"].get("grade") == row["fields"].get("grade")), 0)
+                ids[row["key"]] = found.pop(same)["id"] if found else str(uuid.uuid4())
 
     def mapped(row, read):
         fields = {**row["fields"], **{name: read(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}

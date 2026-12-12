@@ -438,7 +438,7 @@ ids:
 
 | Kind | Signature |
 |---|---|
-| edge | ends, `kind`, `profile`, `grade`, and the attributes `link_type`, `key`, `conflict`, `site`; for an `attiva` edge also `control_name` and `event` |
+| edge | ends, `kind`, `profile`, and the attributes `link_type`, `key`, `conflict`, `site`; for an `attiva` edge also `control_name` and `event`. The `grade` is no part of it: an edge that goes from deduced to confirmed is the same edge with a new version. Of several edges that differ by grade alone, each is matched with the one of its own grade first |
 | variant | flow and profile |
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |

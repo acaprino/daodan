@@ -488,7 +488,14 @@ def test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution(tmp_pa
         assert project_file.read(db, flow)["name"] == "Pagamento a un contatto"
         assert project_file.read(db, flow, 1)["name"] == "Pagamento"
         # R3: a new analysis that changes only an edge keeps the name chosen by hand
+        edges = sorted(row["id"] for row in project_file.state(db).values() if row["kind"] == "edge")
         assert _reanalyse(db, grade="inferred") == 3
+        # the grade is no part of an edge's identity: the same edges, one with a new version that says the new grade
+        now = {row["id"]: row["fields"]["grade"] for row in project_file.state(db).values() if row["kind"] == "edge"}
+        (edge,) = [object_id for object_id, grade in now.items() if grade == "inferred"]
+        assert sorted(now) == edges and edge in project_file.changes(db, 2, 3)["changed"]
+        assert project_file.changes(db, 2, 3)["added"] == [] and project_file.changes(db, 2, 3)["removed"] == []
+        assert [project_file.read(db, edge, rev)["grade"] for rev in (2, 3)] == ["confirmed", "inferred"]
         assert db.execute("SELECT analysis_id FROM revisions WHERE rev = 3").fetchone() == (2,)
         assert project_file.read(db, flow)["name"] == "Pagamento a un contatto"
         assert project_file.conflicts(db) == []

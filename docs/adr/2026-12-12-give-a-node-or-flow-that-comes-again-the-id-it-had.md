@@ -17,7 +17,8 @@ stopped at the removal.
   was not there (`project_file.field_history`, `active`).
 - A removal the person accepted ends the choice on the field (`release`), whichever word they used: the object comes
   again as the analysis says it, never with a choice of an absent value.
-- Edges, variants, steps and gaps keep their identity by signature, as before, and get a new id when they come again.
+- Edges, variants, steps and gaps keep their identity by signature, and get a new id when they come again. An edge's
+  grade is no part of its signature: a change of grade is a new version of the same edge (the owner's word).
 
 ## Alternatives considered
 
