@@ -272,7 +272,8 @@ def current(manifest, *, recorded=None) -> dict:
             state = asked((), held=True) or state
         actions.append(_action(step["id"], step["id"], kind, {}, KINDS[kind][1] and container, container, state))
     actions.extend(found.get("explore") or ())
-    return {"steps": steps, "policy": _policy(project), "actions": actions, "gaps": [*planned["gaps"], DOWNLOADS]}
+    return {"steps": steps, "policy": _policy(project), "actions": actions,
+            "gaps": [*planned["gaps"], *(env_ctx or {}).get("gaps", ()), DOWNLOADS]}
 
 
 def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict] | None]:
@@ -328,7 +329,7 @@ def _env_context(manifest, project: str | None, record: dict | None = None) -> d
         except (container.Gap, OSError):
             tracked = {}
     user_vals = commands.env_values(project) if project else {}
-    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals}
+    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals, "gaps": []}
 
 
 def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None = None) -> dict:
@@ -358,6 +359,9 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
             bundle = dynamic.variables_of(env_ctx["record"], env_ctx["project"], kind, root, runner, choice=c,
                                           user_values=uvals, tracked=env_ctx["tracked"],
                                           declared_in=active_alt.get("declared_in") if active_alt else None)
+            for gap in bundle.get("gaps", ()):
+                if gap not in env_ctx["gaps"]:
+                    env_ctx["gaps"].append(gap)
             if bundle["items"] or bundle["ci_steps"]:
                 variables.append(bundle)
     return {"alternatives": shown,

@@ -156,9 +156,9 @@ def beside(
         root = posixpath.normpath(one["root"] or ".")
         c = dynamic._slot_choice(choices, "starts", root)
         uvals = all_user.get(commands.env_slot_key("starts", root)) or {}
-        ex_files = dynamic._example_files(project, root, tracked=tracked)
         bundle = dynamic.variables_of(record, project, "starts", root, choice=c, user_values=uvals, tracked=tracked)
-        resolved = dynamic.resolve_env(bundle, record, uvals, ex_files)
+        stepped["gaps"].extend(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])
+        resolved = dynamic.resolve_env(bundle, record, uvals)
         env.update(resolved["env"])
         for pair in resolved["dotenv_env"]:
             if pair not in dotenv_env:

@@ -1809,8 +1809,10 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
         "web/.env.development": "SECRET=real\n", "web/.env.local.sample": "SAMPLE=1\n", "api/.env.example": "API=1\n"})
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     planned = {"apps": [start("web", "dev")], "gaps": [], "roots": [""], "toolchains": []}
+    compose = container.dotenv_program(container._platform())  # only the application's tool downloads are mocked
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(container, "dotenv_program", return_value=compose), \
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, planned, tmp_path / "runs")
     assert played.given["dotenv_env"] == [("*", "web/.env.example"), ("*", "web/.env.local.sample")]  # never `.env.development`

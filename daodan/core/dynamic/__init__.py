@@ -754,7 +754,7 @@ def _job_prefix(declared_in: str) -> str:
     return declared_in
 
 
-def _example_files(project: Path | str | None, root: str, tracked: dict | None = None) -> list[tuple[str, dict[str, str]]]:
+def _example_files(project: Path | str | None, root: str, tracked: dict | None, gaps: list) -> list[tuple[str, dict[str, str]]]:
     """Git-tracked example environment files (`secrets.is_env_example`) in exact folder `root`, parsed into `{name: value}`."""
     if project is None:
         return []
@@ -772,10 +772,17 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
         if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
                 read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
-            except (OSError, ValueError):
+                if read is None:
+                    raise ValueError
+                out.append((rel, container.parse_dotenv(read[1].decode("utf-8-sig"))))
                 continue
-            if read is not None:
-                out.append((rel, container.parse_dotenv(read[1].decode("utf-8", errors="replace"))))
+            except container.Gap as gap:
+                cause, remedy = gap.cause, gap.remedy
+            except (OSError, ValueError, RuntimeError):
+                cause = "the example could not be read as a Compose environment file"
+                remedy = "check its size, UTF-8 encoding, syntax and required variables"
+            gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": cause, "remedy": remedy,
+                         "detail": f"{rel}: {cause}. {remedy}."})
     return out
 
 
@@ -797,7 +804,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     values, sources, profiles (`ci`, `example`), preselection and active choice (`T3.B.35`).
 
     - Exact-folder CI variables (`services[*].job_env` and `ci_steps` test steps of `root`) and tracked example `.env`
-      files in `root` carry their literal values; tracked non-example `.env` files (`container.named` provenance in
+      files in `root` carry their resolved values; tracked non-example `.env` files (`compose_env.placeholder` provenance in
       `record`) and user-written values carry `value: None` and `hidden: True` (never exposing secrets in the plan).
     - CI variables and pre-steps belonging to tests of another folder appear with `other_folder: True` and `folder`,
       and are NEVER preselected.
@@ -874,13 +881,14 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
             })
 
     # 3. Tracked example `.env` files in exact folder
-    examples = _example_files(project, norm, tracked=tracked)
+    gaps = []
+    examples = _example_files(project, norm, tracked, gaps)
     for rel, parsed in examples:
         for key, val in parsed.items():
             add(key, {"id": f"example:{rel}", "kind": "example", "source": rel, "value": val,
                       "hidden": False, "other_folder": False})
 
-    # 4. Tracked non-example `.env` files (`container.named` provenance in `record`, never read on host)
+    # 4. Tracked non-example `.env` files (provenance in `record`, never parsed on host)
     for facet in ("services", "docker_builds"):
         for item in record.get(facet) or ():
             for key, rel in sorted((item.get("dotenv") or {}).items()):
@@ -936,17 +944,20 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
             "default_profile": default_profile, "profile": active_profile,
-            "items": items, "ci_steps": pre_steps}
+            "items": items, "ci_steps": pre_steps, **({"gaps": gaps} if gaps else {})}
 
 
-def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None,
-                example_files: list[tuple[str, dict[str, str]]] | None = None) -> dict:
+def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None) -> dict:
     """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     secret_env: dict[str, str] = {}
     selected_example: dict[str, set[str]] = collections.defaultdict(set)
+    example_map: dict[str, set[str]] = collections.defaultdict(set)
     for item in bundle.get("items") or ():
+        for option in item["options"]:
+            if option["kind"] == "example":
+                example_map[option["source"]].add(item["name"])
         sel = item.get("chosen")
         if not sel:
             continue
@@ -967,7 +978,6 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
 
     # Collapse a whole example file to `("*", rel)` when every variable in it is selected from it;
     # otherwise pass only the explicitly selected `(name, rel)` pairs so unselected placeholders never leak in.
-    example_map = {rel: set(parsed) for rel, parsed in (example_files or ())}
     for rel in sorted(selected_example):
         chosen_names = selected_example[rel]
         file_names = example_map.get(rel)
@@ -992,7 +1002,7 @@ def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
                      secret_env: dict[str, str], steps: list[dict]) -> str:
     """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
     secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
-    payload = [env, dotenv_env, secret_hashes, steps]
+    payload = ["compose-dotenv-v1", env, dotenv_env, secret_hashes, steps]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
@@ -1005,11 +1015,11 @@ def _test_context(record, project, run, choices, all_user_values, tracked):
     user_values = all_user_values.get(commands.env_slot_key("tests", root, runner)) or {}
     bundle = variables_of(record, project, "tests", root, runner, choice=choice,
                           user_values=user_values, tracked=tracked, declared_in=run.get("declared_in"))
-    resolved = resolve_env(bundle, record, user_values, _example_files(project, root, tracked=tracked))
+    resolved = resolve_env(bundle, record, user_values)
     ci = ci_steps(record, [run])
     if choice is None or "ci_steps" not in choice:
         resolved["steps"] = ci["steps"]
-    return resolved, ci["gaps"]
+    return resolved, [*ci["gaps"], *bundle.get("gaps", ())]
 
 
 def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:

@@ -14,7 +14,6 @@ import contextlib
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -847,39 +846,41 @@ def test_the_copy_carries_every_file_of_the_project_and_names_its_env_files(tmp_
     assert digest["gaps"] == []
 
 
+def read_env(work: Path, *files: str, **env):
+    return subprocess.run([sys.executable, "-I", "-c", container.RESOLVE, str(container.dotenv_program()), *files],
+                          cwd=work, env={**os.environ, **env}, capture_output=True, text=True, timeout=90)
+
+
 def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name(tmp_path):
-    """The pre-map keeps no value of a tracked `.env` file: before its commands, its container writes in each such
-    file of the copy, in place of each value, a placeholder naming the file and the variable (`container.named`),
-    which Compose interpolates as it would the value; comments stay, the further lines of a value over several go.
-    A value the masks never hide (`container.UNMASKED`: a port, a boolean word; an empty one) stays, without its
-    quotes or comment, so that Compose reads a port where one must be and `${NAME:?}` fails on an empty value; a
-    longer number does not."""
-    work = tmp_path / "work"
-    (work / "deploy").mkdir(parents=True)
-    (work / ".env").write_text("# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n"
-                               "GRPC='4317'\nDEBUG=true # on\nPIN=123456\nEMPTY=\n", encoding="utf-8", newline="\n")
-    (work / "deploy" / ".env.ci").write_text("TOKEN=abc\n", encoding="utf-8", newline="\n")
-    kept = tmp_path / "state" / "dotenv-values.json"
-    subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)
-    assert json.loads(kept.read_text(encoding="utf-8")) == {  # in the container only, before the names
+    """The reader resolves the whole file before replacing values. Only the helper gets a private copy."""
+    work = git_project(tmp_path / "work", {
+        ".env": "# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n"
+                "GRPC='4317'\nDEBUG=true # on\nPIN=123456\nEMPTY=\n",
+        "deploy/.env.ci": "TOKEN=abc\n",
+    }, [".env", "deploy/.env.ci"])
+    source = tmp_path / "copy.tar"
+    files = container.copy_perimeter(work, source)["dotenv"]
+    said = read_env(work, *files)
+    values = container.dotenv_answer(said.stdout, said.returncode)
+    assert values == {
         ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000", "GRPC": "4317", "DEBUG": "true",
                  "PIN": "123456", "EMPTY": ""}, "deploy/.env.ci": {"TOKEN": "abc"}}
-    subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)  # again: the values stay
-    assert json.loads(kept.read_text(encoding="utf-8"))[".env"]["SECRET_KEY"] == "s3cr3t value"
-    assert (work / ".env").read_text(encoding="utf-8") == (
-        f"# the stack\nexport SECRET_KEY={placed('.env', 'SECRET_KEY')}\nMULTI={placed('.env', 'MULTI')}\n"
-        f"\nPORT =8000\nGRPC=4317\nDEBUG=true\nPIN={placed('.env', 'PIN')}\nEMPTY=\n")
-    assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
-    with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
-        container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
-                                                {"tool": "t", "argv": ["true"]}], image="i", out_dir=tmp_path / "out",
-                               values=True)  # the values beside the copy: Daodan's helper alone (D-311)
-    assert ran.call_args.args[1][2].startswith(container.named(values=container.DOTENV_VALUES)) and ran.call_args.kwargs["prepare"][2].startswith(
-        container.named(values=container.DOTENV_VALUES))
+    masked = container.dotenv_copy(source, files, container._named_answer(said.stdout), helper_values=values)
+    with tarfile.open(masked) as bundle:
+        kept = bundle.getmember(container.DOTENV_VALUES.lstrip("/"))
+        assert kept.mode == 0o400 and json.load(bundle.extractfile(kept)) == values
+        assert bundle.extractfile("work/.env").read().decode() == (
+            f"DEBUG=true\nEMPTY=\nGRPC=4317\nMULTI={placed('.env', 'MULTI')}\n"
+            f"PIN={placed('.env', 'PIN')}\nPORT=8000\nSECRET_KEY={placed('.env', 'SECRET_KEY')}\n")
+        assert bundle.extractfile("work/deploy/.env.ci").read().decode() == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
+    blind = read_env(work, *files, DAODAN_BLIND="1")
+    assert container.dotenv_answer(blind.stdout, blind.returncode) == {}
+    assert container._named_answer(blind.stdout) == container._named_answer(said.stdout)
+    assert "s3cr3t value" not in blind.stdout + blind.stderr
 
 
 def placed(file: str, name: str) -> str:
-    """What the pre-map's container writes in place of a value (`container.named`): no colon Compose splits on."""
+    """The pre-map's placeholder has no colon Compose splits on."""
     return f"./daodan-dotenv-{file.encode().hex()}-{name.encode().hex()}"
 
 
@@ -975,22 +976,21 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
     (tmp_path / ".env").write_text(
         DOTENV + 'PROJECT_NAME="Full Stack FastAPI Project" # its name\nexport KEY=\'a ${B}\'\nMULTI="one\\ntwo\n'
         'three"\nPLAIN=x y # a comment\nDEFAULT=${MISSING:-fallback}\n', encoding="utf-8", newline="\n")
-    said = subprocess.run([sys.executable, "-c", container.RESOLVE, ".env"], cwd=tmp_path, capture_output=True,
-                          text=True, timeout=60)
+    said = read_env(tmp_path, ".env")
     assert container.dotenv_answer(said.stdout, said.returncode) == {".env": {
         "POSTGRES_PASSWORD": "changethis", "DATABASE_URL": "postgresql://postgres:changethis@localhost:5432/app",
         "PROJECT_NAME": "Full Stack FastAPI Project", "KEY": "a ${B}", "MULTI": "one\ntwo\nthree", "PLAIN": "x y",
         "DEFAULT": "fallback"}}
     with pytest.raises(RuntimeError, match=r"\.env"):
         container.dotenv_answer("Traceback (most recent call last):\n", 1)
-    # Escaped double-quote backslashes and literal single-quote backslashes must not swallow subsequent secrets.
-    escaped = 'WIN_DIR="C:\\\\app\\\\"\nAPI_KEY=sk_live_secret_987654321\nSINGLE=\'C:\\app\\\'\nNEXT_KEY=tok_abc123\n'
+    # Compose supports escaped single quotes, nested defaults, literal dollars and colon assignments.
+    escaped = ('WIN_DIR="C:\\\\app\\\\"\nAPI_KEY=sk_live_secret_987654321\n'
+               "SINGLE='can\\'t cost $$'\nNEXT_KEY=tok_abc123\nNESTED: ${MISSING:-${WIN_DIR}}\n")
     (tmp_path / ".env.esc").write_text(escaped, encoding="utf-8", newline="\n")
-    esc_out = subprocess.run([sys.executable, "-c", container.RESOLVE, ".env.esc"], cwd=tmp_path,
-                             capture_output=True, text=True, timeout=60)
+    esc_out = read_env(tmp_path, ".env.esc")
     esc_vals = container.dotenv_answer(esc_out.stdout, esc_out.returncode)[".env.esc"]
     assert esc_vals == {"WIN_DIR": "C:\\app\\", "API_KEY": "sk_live_secret_987654321",
-                        "SINGLE": "C:\\app\\", "NEXT_KEY": "tok_abc123"}
+                        "SINGLE": "can't cost $$", "NEXT_KEY": "tok_abc123", "NESTED": "C:\\app\\"}
     assert container.parse_dotenv(escaped) == esc_vals
     esc_named = container._named_answer(esc_out.stdout)[".env.esc"]
     assert f"API_KEY={placed('.env.esc', 'API_KEY')}" in esc_named
@@ -1010,6 +1010,66 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
     assert "my_plain_secret" not in str(pub_err.value) and pub_err.value.__context__ is None
 
 
+def test_dotenv_timeout_discards_partial_output_and_exception_context():
+    timeout = subprocess.TimeoutExpired("docker-compose", 60, output=b"partial-secret")
+    with mock.patch.object(subprocess, "run", side_effect=timeout), pytest.raises(TimeoutError) as error:
+        container.compose_env.read(Path("/docker-compose"), {".env": b"TOKEN=partial-secret"})
+    assert error.value.__context__ is None and "partial-secret" not in str(error.value)
+
+
+def test_dotenv_files_cannot_interpolate_another_files_private_values(tmp_path):
+    (tmp_path / ".env").write_text("ONLY_HERE=private\n", encoding="utf-8")
+    (tmp_path / ".env.example").write_text("PUBLIC=${ONLY_HERE:-fallback}\n", encoding="utf-8")
+    (tmp_path / ".env.empty").write_text("# no values\n", encoding="utf-8")
+    said = read_env(tmp_path, ".env", ".env.example", ".env.empty")
+    assert container.dotenv_answer(said.stdout, said.returncode) == {
+        ".env": {"ONLY_HERE": "private"}, ".env.example": {"PUBLIC": "fallback"}, ".env.empty": {}}
+
+
+def test_dotenv_examples_are_data_even_beside_a_hostile_compose_project(tmp_path, monkeypatch):
+    marker = tmp_path / "ran"
+    trap = f"$(touch {marker})"
+    project = git_project(tmp_path / "project", {
+        ".env.example": f"KEY='{trap}'\nPORT=9000\nURL=${{HOST_FROM_CALLER:-localhost}}:$PORT\n",
+        ".env": "HOST_FROM_CALLER=private\n",
+        "compose.yaml": "not: a valid Compose model\n",
+        "docker-compose": f"#!/bin/sh\ntouch {marker}\n",
+    }, [".env.example", ".env", "compose.yaml", "docker-compose"])
+    (project / "docker-compose").chmod(0o755)
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PATH", str(project), prepend=os.pathsep)
+    monkeypatch.setenv("HOST_FROM_CALLER", "host-secret")
+    monkeypatch.setenv("COMPOSE_FILE", str(project / "compose.yaml"))
+    bundle = dynamic.variables_of({}, project, "starts", ".", tracked={".env": None, ".env.example": None})
+    assert {item["name"]: item["options"][0]["value"] for item in bundle["items"]} == {
+        "KEY": trap, "PORT": "9000", "URL": "localhost:9000"}
+    assert not marker.exists()
+
+
+def test_dotenv_examples_keep_valid_files_and_explain_a_missing_required_value(tmp_path):
+    (tmp_path / ".env.sample").write_text("GOOD=42\n", encoding="utf-8")
+    (tmp_path / ".env.example").write_text("BAD=${ABSENT:?private-detail}\n", encoding="utf-8")
+    bundle = dynamic.variables_of({}, tmp_path, "tests", ".", tracked={".env.example": None, ".env.sample": None})
+    assert [item["name"] for item in bundle["items"]] == ["GOOD"]
+    [gap] = bundle["gaps"]
+    assert gap["path"] == ".env.example" and gap["cause"] and gap["remedy"]
+    assert "private-detail" not in json.dumps(bundle)
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1", reason="requires Daodan's engine")
+def test_dotenv_is_masked_before_preparation_and_execution_on_the_real_engine(tmp_path):
+    project = git_project(tmp_path / "project", {".env": "TOKEN='real-value'\nPORT=8000\n",
+                                                ".env.example": "TOKEN=published-value\n"}, [".env", ".env.example"])
+    commands = [{"tool": "probe", "phase": phase,
+                 "argv": ["sh", "-ec", f"test ! -e {container.DOTENV_VALUES} && cat .env .env.example"]}
+                for phase in ("prepare", "execute")]
+    result = container.run_commands(project, commands, image=container.PROXY_IMAGE, out_dir=tmp_path / "out")
+    assert result["state"] == "done", result
+    expected = f"PORT=8000\nTOKEN={placed('.env', 'TOKEN')}\nTOKEN={placed('.env.example', 'TOKEN')}\n"
+    assert [(row["returncode"], row["stdout"]) for row in result["results"]] == [(0, expected)] * 2
+    assert "real-value" not in json.dumps(result)
+
+
 def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_values_are_secret():
     """`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, with a name between (`.env.local.example`),
     in any case, and a `*.env` name with one of those words before the suffix are examples the project publishes;
@@ -1027,7 +1087,7 @@ def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_value
 
 def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
     """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
-    are read in the container alone, and the shell that writes their placeholders finds it too."""
+    are read in the container alone, and the matching shell expression finds it too."""
     import subprocess
     assert secrets.ENV_PATTERNS == (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
     write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", ".env-prod": "P=q\n",
@@ -1125,8 +1185,7 @@ def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_nev
     dotenv = [".env.dev", ".env.prod", ".env.example"]
 
     def read(seconds: str | None):
-        said = subprocess.run([sys.executable, "-c", container.RESOLVE, *dotenv], cwd=tmp_path, capture_output=True,
-                              text=True, timeout=60, env={**os.environ, **({"DAODAN_PUBLIC": seconds} if seconds else {})})
+        said = read_env(tmp_path, *dotenv, **({"DAODAN_PUBLIC": seconds} if seconds else {}))
         return container.dotenv_answer(said.stdout, said.returncode), container.published(said.stdout)
 
     values, public = read(str(container.PUBLIC_SECONDS))
@@ -1159,19 +1218,14 @@ def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_nev
 
 
 def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them(tmp_path):
-    """D-311: the pre-map's commands run over placeholders (`named`), so no value is read for them and what they
-    wrote is kept as written (`blind`); the true values are written beside the copy (`DOTENV_VALUES`) only in the
-    container of Daodan's helper that reads them (`daodan-dockerfile`, which runs no code of the project), whose
-    run keeps the check. Gradle, Maven, npm or CMake, which run the project's code, never find them."""
+    """D-311: the reader withholds values from pre-map commands. Only the Dockerfile helper gets them."""
     commands = [{"tool": "t", "argv": ["true"], "phase": "prepare"}, {"tool": "t", "argv": ["true"]}]
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out")
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out", values=True)
     plain, helper = ran.call_args_list
-    for script in (plain.args[1][2], plain.kwargs["prepare"][2]):
-        assert script.startswith(container.named()) and container.DOTENV_VALUES not in script
-    assert plain.kwargs["blind"] is True and helper.kwargs["blind"] is False
-    assert helper.args[1][2].startswith(container.named(values=container.DOTENV_VALUES))
+    assert plain.kwargs["blind"] is True and not plain.kwargs["helper_values"]
+    assert helper.kwargs["blind"] is False and helper.kwargs["helper_values"]
     assert [tool for tool, spec in container_runner.TOOLS.items() if spec.get("values")] == ["daodan-dockerfile"]
     assert not {"runs_on", "restores"} & set(container_runner.TOOLS["daodan-dockerfile"])  # no project toolchain
     project = tmp_path / "project"
@@ -1249,10 +1303,11 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
     assert seen["compose"] == [{**UP, "sources": ["steps@1"]}]
 
 
-@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real proof on Modal (tests/modal_pytest.py)")
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID") and os.environ.get("DAODAN_PREMAP_SMOKE") != "1",
+                    reason="a real proof on Modal")
 def test_on_modal_compose_s_own_config_gives_the_services_the_fastapi_template_s_step_starts(tmp_path):
     """Compose 5.6.1 itself (`compose.DOWNLOAD`, checked by its sha256), with no engine, on the template's files,
-    its tracked `.env` with the names the pre-map's container writes in place of the values (`container.named`):
+    its tracked `.env` with the names the pre-map writes in place of the values (`dotenv_copy`):
     the facts name each variable a value comes from, as interpolated and as an `env_file` gives it, and hold no
     value of the file."""
     binary = tmp_path / "bin" / "docker-compose"
@@ -1266,7 +1321,8 @@ def test_on_modal_compose_s_own_config_gives_the_services_the_fastapi_template_s
                       "    volumes:\n      - ${HOST_FILESYSTEM}:/hostfs:ro\n"}.items():  # as otel-demo's short syntax
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8")
-    subprocess.run(["sh", "-c", container.named(str(project))], check=True)
+    said = read_env(project, ".env", DAODAN_BLIND="1")
+    (project / ".env").write_text(container._named_answer(said.stdout)[".env"], encoding="utf-8")
     files = {**UP, "declared_in": "files", "argv": ["docker", "compose", "-f", "files.yml", "up", "-d", "app"]}
     context = SimpleNamespace(stated={"compose": [UP, files]})
     commands = compose.commands(context)
@@ -1803,7 +1859,8 @@ class PodTest(unittest.TestCase):
         reader = [call for call in self.created("daodan-dotenv-")]
         with tarfile.open(self.state / "containers" / reader[0][2] / "copy.tar") as given:
             assert {m.mode & 0o444 for m in given.getmembers() if m.isfile()} == {0o444}
-        assert len(reader) == 1 and container.PROXY_IMAGE in reader[0] and reader[0][-2:] == [container.RESOLVE, ".env"]
+        assert len(reader) == 1 and container.PROXY_IMAGE in reader[0]
+        assert reader[0][-5:] == ["-I", "-c", container.RESOLVE, "../docker-compose", ".env"]
         assert "none" == reader[0][reader[0].index("--network") + 1]
         assert reader[0][3:9] == list(container.UNPRIVILEGED)  # no capability, not root (T3.A.6a)
         [service] = self.created("daodan-svc-")
@@ -1939,16 +1996,16 @@ class PodTest(unittest.TestCase):
         assert not any(b"sk-live-9f31" in path.read_bytes() for path in self.out.rglob("*") if path.is_file())
 
     def test_a_command_that_never_saw_a_value_keeps_what_it_wrote_untouched(self):
-        """Over the placeholders (`named`), as a pre-map command runs (`run_commands`, `blind`): no reader starts,
-        and what it wrote, text or not, is kept as written, with no mask and no gap."""
-        script = (container.named(".") + "mkdir -p ../daodan/out && cat .env > ../daodan/out/stdout"
+        """Blind commands get placeholders only. Their outputs stay intact, including binary ones."""
+        script = ("mkdir -p ../daodan/out && cat .env > ../daodan/out/stdout"
                   " && printf 'scip\\000%s\\001' \"$(cat .env)\" > ../daodan/out/index.scip && cat .env")
         result = container.run_in_container(self.dotenv_project(), ["sh", "-c", script], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, outputs=["/daodan/out"], blind=True)
         assert result["state"] == "done", result
-        assert self.created("daodan-dotenv-") == []
-        printed = (f"SECRET_KEY={placed('.env', 'SECRET_KEY')}\n"
-                   f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n")
+        [reader] = self.created("daodan-dotenv-")
+        assert "DAODAN_BLIND=1" in reader
+        printed = (f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
+                   f"SECRET_KEY={placed('.env', 'SECRET_KEY')}\n")
         assert (self.out / "out" / "stdout").read_text(encoding="utf-8") == printed
         assert (self.out / "out" / "index.scip").read_bytes() == b"scip\x00" + printed.rstrip("\n").encode() + b"\x01"
         assert sorted(Path(path).name for path in result["outputs"]) == ["index.scip", "stdout"]
@@ -1989,10 +2046,8 @@ class PodTest(unittest.TestCase):
                                                 out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         assert result["state"] == "done" and result["exit_code"] == 0, result
         seen_env = (self.out / "out" / "seen-env.txt").read_text(encoding="utf-8")
-        assert seen_env == (
-            f"# cfg\nSECRET_KEY={placed('.env', 'SECRET_KEY')}\n"
-            f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\nPORT=5432\nDEBUG=true\n"
-        )
+        assert seen_env == (f"DEBUG=true\nPORT=5432\nPOSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
+                            f"SECRET_KEY={placed('.env', 'SECRET_KEY')}\n")
         assert (self.out / "out" / "seen-prod.txt").read_text(encoding="utf-8") == (
             f"PROD_TOKEN={placed('.env-prod', 'PROD_TOKEN')}\n"
         )
@@ -2008,26 +2063,24 @@ class PodTest(unittest.TestCase):
         for secret_val in ("changethis", "prodsecret99", "flasksecret88", "direnvsecret77", "tfvarssecret66"):
             assert secret_val not in kept and secret_val not in json.dumps(result) and secret_val not in json.dumps(said)
 
-    def test_named_shell_fails_closed_when_placeholder_rewrite_fails(self):
-        """If `awk` or `mv` fails inside `container.named()`, the shell exits non-zero before running commands."""
-        work = self.scratch / "named-fail"
-        work.mkdir()
-        (work / ".env").write_text("SECRET=mustnotleak\n", encoding="utf-8")
-        fake_bin = self.scratch / "fake-bin"
-        fake_bin.mkdir()
-        bad_awk = fake_bin / "awk"
-        bad_awk.write_text("#!/bin/sh\nexit 7\n", encoding="utf-8")
-        bad_awk.chmod(0o755)
-        marker = self.scratch / "ran-after"
-        script = container.named(str(work)) + f"touch {shlex.quote(str(marker))}\n"
-        env = {**os.environ, "PATH": f"{fake_bin}{os.pathsep}{os.environ.get('PATH', '')}"}
-        done = subprocess.run(["sh", "-c", script], env=env, capture_output=True, text=True)
-        assert done.returncode != 0
-        assert not marker.exists()
+    def test_missing_placeholders_stop_a_blind_run_before_the_project_starts(self):
+        with mock.patch.object(container, "_named_answer", return_value={}):
+            result = container.run_in_container(self.dotenv_project(), ["exit", "0"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, blind=True)
+        assert result["state"] == "failed" and ".env" in result["cause"]
+        assert not [call for call in self.calls() if call[0] == "create" and "fake/runtime:1" in call]
 
-    def test_named_shell_handles_multiline_crlf_glob_root_and_find_or_python_errors(self):
-        """`container.named()` drops multiline secret body lines, strips CR on CRLF files, quotes glob roots,
-        and fails closed when `find` or `python3` fails."""
+    def test_invalid_dotenv_stops_a_blind_run_without_leaking_compose_diagnostics(self):
+        project = self.dotenv_project()
+        (project / ".env").write_text("KEY='secret-without-closing-quote\n", encoding="utf-8")
+        result = container.run_in_container(project, ["exit", "0"], image="fake/runtime:1",
+                                            out_dir=self.out, engine=self.engine, blind=True)
+        assert result["state"] == "gap" and "Compose" in result["cause"] and "syntax" in result["remedy"]
+        assert not [call for call in self.calls() if call[0] == "create" and "fake/runtime:1" in call]
+        assert "secret-without" not in json.dumps(result)
+        assert not any(b"secret-without" in path.read_bytes() for path in self.out.rglob("*") if path.is_file())
+
+    def test_dotenv_handles_multiline_crlf_and_glob_root(self):
         work = self.scratch / "work[1]"
         work.mkdir()
         (work / ".env").write_bytes(
@@ -2043,42 +2096,13 @@ class PodTest(unittest.TestCase):
             b'EMPTY=\r\n'
             b'AFTER=keep_masked_val\r\n'
         )
-        subprocess.run(["sh", "-c", container.named(str(work))], check=True)
-        rewritten = (work / ".env").read_text(encoding="utf-8")
-        assert rewritten == (
-            f"PRIVATE_KEY={placed('.env', 'PRIVATE_KEY')}\n"
-            f"FOO={placed('.env', 'FOO')}\n"
-            "PORT=8000\nGRPC=4317\nDEBUG=true\nEMPTY=\n"
-            f"AFTER={placed('.env', 'AFTER')}\n"
-        )
+        said = read_env(work, ".env", DAODAN_BLIND="1")
+        rewritten = container._named_answer(said.stdout)[".env"]
+        assert rewritten == (f"AFTER={placed('.env', 'AFTER')}\nDEBUG=true\nEMPTY=\n"
+                             f"FOO={placed('.env', 'FOO')}\nGRPC=4317\nPORT=8000\n"
+                             f"PRIVATE_KEY={placed('.env', 'PRIVATE_KEY')}\n")
         for leaked in ("kX9mP2vQ8rT4wZ7yB1nC", "mN4pQ8rS2tU6vW0xY3zA", "internal-secret-comment", "keep_masked_val"):
             assert leaked not in rewritten
-        # Failing `find` must abort before subsequent commands run.
-        fake_find_dir = self.scratch / "fake-find"
-        fake_find_dir.mkdir()
-        bad_find = fake_find_dir / "find"
-        bad_find.write_text("#!/bin/sh\nexit 127\n", encoding="utf-8")
-        bad_find.chmod(0o755)
-        marker = self.scratch / "after-find"
-        res_find = subprocess.run(
-            ["sh", "-c", container.named(str(work)) + f"touch {shlex.quote(str(marker))}\n"],
-            env={**os.environ, "PATH": f"{fake_find_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
-            capture_output=True, text=True,
-        )
-        assert res_find.returncode != 0 and not marker.exists()
-        # Failing `python3` in `container.named(work, kept)` must abort instead of writing `{}`.
-        fake_py_dir = self.scratch / "fake-py"
-        fake_py_dir.mkdir()
-        bad_py = fake_py_dir / "python3"
-        bad_py.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
-        bad_py.chmod(0o755)
-        kept = self.scratch / "state-fail" / "dotenv-values.json"
-        res_py = subprocess.run(
-            ["sh", "-c", container.named(str(work), str(kept))],
-            env={**os.environ, "PATH": f"{fake_py_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
-            capture_output=True, text=True,
-        )
-        assert res_py.returncode != 0 and not kept.exists()
 
     def test_without_services_nothing_of_a_pod(self):
         self.run_operation(())

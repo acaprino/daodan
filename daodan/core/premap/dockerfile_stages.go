@@ -134,7 +134,7 @@ func fail(err error) {
 }
 
 // The values of the tracked .env files, which the pre-map's container keeps beside the copy (Daodan's
-// container.named, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
+// container.dotenv_copy, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
 const dotenvValues = "/daodan/state/dotenv-values.json"
 
 // Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the

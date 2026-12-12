@@ -124,8 +124,8 @@ def test_what_a_build_s_dockerignore_leaves_out_is_read_by_buildkit_s_own_matche
 
 
 def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_it_found_unset():
-    """OpenTelemetry Demo's compose.yaml without the `.env` Daodan never reads (Compose 5.6.1 on Modal, 16 November
-    2026): Compose stops on a volume its blank HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
+    """OpenTelemetry Demo's compose.yaml without its `.env` file. Compose stops on a volume its blank
+    HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
     variable it interpolates blank; the warnings come after the error."""
     files = ("compose.yaml", "src/currency/Dockerfile")
     commands = dockerfile.commands(context(*files))
@@ -141,21 +141,21 @@ def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_i
     [gap] = [g for g in out["gaps"] if g["path"] == "compose.yaml"]
     assert gap == {"kind": "model_failed", "path": "compose.yaml", "detail": (
         "buildkit: docker compose config: invalid spec: :/hostfs:ro: empty section between colons; not set, so "
-        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION (Daodan reads no .env: it may "
-        "hold secrets)")}
+        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION. Check the tracked .env file "
+        "or set defaults in Compose.")}
     # The Dockerfile is then read as `docker build` of its folder reads it.
     assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [
         ("src/currency/Dockerfile", "src/currency")]
 
 
 def placeholder(file, name):
-    """`container.named`'s placeholder of a tracked .env file's variable, as Compose interpolates it."""
+    """`compose_env.placeholder` for a tracked .env file's variable, as Compose interpolates it."""
     return f"./daodan-dotenv-{file.encode().hex()}-{name.encode().hex()}"
 
 
 def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
     """OpenTelemetry Demo's currency: the helper runs Compose with the tracked .env's values the pre-map's container
-    keeps (`container.named`), and once without interpolating, which says what names a variable. It reads the
+    keeps (`container.DOTENV_VALUES`), and once without interpolating, which says what names a variable. It reads the
     Dockerfile CURRENCY_DOCKERFILE gives, a tracked path, and says the variable; an argument, and the words BuildKit
     expanded with it, keep `${NAME}`: no value reaches the fact. A value that names no file of the checkout is a gap
     naming the variable, as is a placeholder in Compose's own error (`compose._named`)."""
@@ -272,10 +272,12 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
                         ("otel-demo-currency.Dockerfile", "src/currency/Dockerfile")):
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
+    (project / ".env").write_text("ENV_TEST_KEY=helper-only\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
-    script = (f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
+    script = (f"test -s {container_runner.STATE}/dotenv-values.json && "
+              f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
               f" && cd {container_runner.STATE}/dockerfile && export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOPROXY=off"
               " GOTOOLCHAIN=local && go vet . && go test .")
     cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),

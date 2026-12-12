@@ -24,7 +24,7 @@ before the context's) with what it leaves out of the context (`excluded`, relati
 by BuildKit's own matcher); a Dockerfile BuildKit does not read, or a Compose file Compose does not, is
 a `model_failed` gap naming it, with Compose's error and the variables it found unset. A value of a tracked
 `.env` file never reaches a fact: Compose reads the values the pre-map's container keeps beside the copy
-(`container.named`), and the helper writes, for an argument that names a variable of it, `${NAME}`, and for a
+(`container.DOTENV_VALUES`), and the helper writes, for an argument that names a variable of it, `${NAME}`, and for a
 context or Dockerfile one names, the tracked path it gives (else a gap naming the variable); `dotenv` names the
 file of each such variable. What a
 stage's steps need and leave is the analyzers' (`docker_build.py`): the pre-map runs none of them. A resolved
@@ -148,8 +148,8 @@ def read(context, commands, results):
                 unset = sorted(set(UNSET.findall(said)))
                 gaps.append({"kind": "model_failed", "path": rel,
                              "detail": f"{NAME}: docker compose config: {errors[-400:]}" + (
-                                 f"; not set, so blank: {', '.join(unset)} (Daodan reads no .env: it may hold "
-                                 f"secrets)" if unset else "")})
+                                 f"; not set, so blank: {', '.join(unset)}. Check the tracked .env file or set "
+                                 "defaults in Compose." if unset else "")})
                 continue
             answer = json.loads(result["stdout"])
             for build in answer["builds"]:

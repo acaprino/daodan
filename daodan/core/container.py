@@ -59,6 +59,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -82,7 +83,7 @@ from typing import Callable, NamedTuple
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan import secrets  # noqa: E402
-from daodan.core import confinement  # noqa: E402
+from daodan.core import compose_env, confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
@@ -207,231 +208,52 @@ REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
 TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
 STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed: a run's text too, never removed
 JSONS = (".json",)  # the outputs that are JSON, masked string by string so they stay JSON (`scrubbed`)
-UNMASKED = re.compile(r"(?i)true|false|yes|no|on|off|\d{1,5}")  # values the text's own words and ports would be
-DOTENV_VALUES = STATE + "/dotenv-values.json"  # in the container of Daodan's helper only (`named`), never an output
-PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project (`RESOLVE`)
+UNMASKED = compose_env.UNMASKED
+DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
+PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
 MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.-]*)\}")  # where a fact names a variable of a tracked .env file
-# Runs in a container of Daodan's (`dotenv_values`), in the folder of the copy, over the tracked .env files its
-# arguments name: each variable's value as Compose's reader gives it (quotes, comments, references to those
-# before it and their defaults), on one line after its mark. With DAODAN_PUBLIC, its seconds, a second line names the
-# values the other files under the folder hold, in their path or their content (`.env*` files aside), read by
-# pieces of 1 MiB: one pass, bounded in memory by the piece and in time by the seconds.
-RESOLVE = r'''import fnmatch, json, os, re, sys, time
-PATTERNS = @@PATTERNS@@  # secrets.ENV_PATTERNS: the environment files, whose values the project does not publish
-LINE = re.compile(r"[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=[ \t]*(.*)")
-ASSIGN = re.compile(r"([ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=)(.*)")
-BLANK = re.compile(r"[ \t]*(?:#.*)?")
-UNMASKED = re.compile(r"(?i:true|false|yes|no|on|off)|[0-9]{1,5}")
-REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?[-+?])([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))")
-ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
+# Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
+# the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.
+COMPOSE_HOSTS = {
+    "linux-arm64": ("linux-aarch64", "42cfa75f51ad0ccf290bad37899e0038a8c10a0069e85233ecc1d53e3ff1347d"),
+    "osx-x64": ("darwin-x86_64", "245c191b11a6345dd3b32b8f6eadeed1e1dcd5147aa46dfa423462e95f587e93"),
+    "osx-arm64": ("darwin-aarch64", "fcce41226abd2b7b2936094e688bbd61284673dddafea542e08cb9a3b4423a8b"),
+    "win-x64": ("windows-x86_64.exe", "91b1492f0a923427651e2b955739d732ac36b8191193bf4799e62f3e3525c4cd"),
+    "win-arm64": ("windows-aarch64.exe", "2a8ab89b27a7ba79c3ec5b3eb59e099b39990d2c7ea47fc38433fc24812ad266"),
+}
 
 
-def expand(text, known):
-    def one(found):
-        name, how, other = found.group(1) or found.group(4), found.group(2) or "", found.group(3) or ""
-        value = known.get(name)
-        unset = value is None or (how.startswith(":") and value == "")
-        return (other if unset else value) if how.endswith("-") else ("" if unset else other) if how.endswith(
-            "+") else value or ""
-    return REF.sub(one, text)
+def dotenv_program(platform: str | None = None) -> Path:
+    """Get Daodan's own executable, never one from the project or PATH."""
+    from daodan.core import engine_tools, preparation
+    from daodan.core.premap import compose
+    platform = platform or "linux-" + architecture()
+    if platform == "linux-x64":
+        url, digest = compose.DOWNLOAD
+    elif platform in COMPOSE_HOSTS:
+        asset, digest = COMPOSE_HOSTS[platform]
+        url = f"https://github.com/docker/compose/releases/download/v{compose.VERSION}/docker-compose-{asset}"
+    else:
+        raise Gap(f"Docker Compose is unavailable for {platform}", "use a supported host to read .env examples")
+    path = preparation.fetched(url, digest, "docker-compose")
+    if engine_tools._sha256(path) != digest:
+        raise Gap("Docker Compose failed its SHA-256 check", "remove the cached executable and retry")
+    if os.name != "nt":
+        path.chmod(0o755)
+    return path
 
 
-def _find_closing(body, quote):
-    if quote == "'":
-        return body.find("'")
-    bs = 0
-    for idx, ch in enumerate(body):
-        if ch == "\\":
-            bs += 1
-        elif ch == '"' and bs % 2 == 0:
-            return idx
-        else:
-            bs = 0
-    return -1
-
-
-def values(text):
-    known, lines, i = {}, text.splitlines(), 0
-    while i < len(lines):
-        found, i = LINE.fullmatch(lines[i]), i + 1
-        if not found:
-            continue
-        name, rest = found.groups()
-        if rest[:1] in ("'", '"'):
-            quote, body = rest[0], rest[1:]
-            end = _find_closing(body, quote)
-            while end == -1 and i < len(lines):  # a value over the next lines
-                body, i = body + "\n" + lines[i], i + 1
-                end = _find_closing(body, quote)
-            body = body[:end] if end != -1 else body
-            known[name] = body if quote == "'" else expand(
-                re.sub(r"\\(.)", lambda m: ESCAPES.get(m.group(1), m.group(1)), body), known)
-        else:
-            known[name] = expand(re.sub(r"[ \t]+#.*$", "", rest).strip(), known)
-    return known
-
-
-def public(found, seconds):
-    wanted = {value.encode("utf-8", "replace") for held in found.values() for value in held.values() if value}
-    held, until = set(), time.monotonic() + seconds
-    for top, _, names in os.walk("."):
-        for name in names:
-            if not wanted or time.monotonic() >= until:  # what is not read in time stays secret
-                return held
-            if any(fnmatch.fnmatch(name.lower(), pattern) for pattern in PATTERNS):
-                continue
-            rel = os.path.relpath(os.path.join(top, name), ".").replace(os.sep, "/")
-            seen = {value for value in wanted if value in rel.encode("utf-8", "replace")}
-            tail = b""
-            try:
-                with open(rel, "rb") as handle:
-                    while wanted - seen and time.monotonic() < until and (piece := handle.read(1 << 20)):
-                        data = tail + piece
-                        seen |= {value for value in wanted - seen if value in data}
-                        keep = max(map(len, wanted - seen), default=1) - 1
-                        tail = data[len(data) - keep:] if keep else b""
-            except OSError:  # a file it cannot read publishes nothing
-                pass
-            held, wanted = held | seen, wanted - seen
-    return held
-
-
-def placeholder(path, text):
-    rel = os.path.normpath(path).replace("\\", "/")
-    file_hex = rel.encode("utf-8").hex()
-    out, lines, i = [], text.splitlines(), 0
-    while i < len(lines):
-        line, i = lines[i], i + 1
-        if BLANK.fullmatch(line):
-            out.append(line)
-            continue
-        matched = ASSIGN.fullmatch(line)
-        if not matched:
-            continue
-        head, name, rest = matched.groups()
-        stripped = rest.lstrip(" \t")
-        multiline = False
-        if stripped[:1] in ("'", '"'):
-            quote, body = stripped[0], stripped[1:]
-            end = _find_closing(body, quote)
-            while end == -1 and i < len(lines):
-                body, i, multiline = body + "\n" + lines[i], i + 1, True
-                end = _find_closing(body, quote)
-            v = body[:end] if (not multiline and end != -1 and BLANK.fullmatch(body[end + 1:])) else None
-        else:
-            v = re.sub(r"[ \t]+#.*$", "", stripped).rstrip(" \t")
-        if v is not None and (v == "" or UNMASKED.fullmatch(v)):
-            out.append(head + v)
-        else:
-            out.append(head + "./daodan-dotenv-" + file_hex + "-" + name.encode("utf-8").hex())
-    return ("\n".join(out) + "\n") if out else ""
-
-
-raw = {os.path.normpath(path).replace("\\", "/"): open(path, encoding="utf-8", errors="replace").read()
-       for path in sys.argv[1:]}
-found = {path: values(text) for path, text in raw.items()}
-print("@@daodan-dotenv " + json.dumps(found))
-print("@@daodan-named " + json.dumps({path: placeholder(path, text) for path, text in raw.items()}))
-if os.environ.get("DAODAN_PUBLIC"):
-    print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in public(
-        found, float(os.environ["DAODAN_PUBLIC"])))))
-'''.replace("@@PATTERNS@@", json.dumps(secrets.ENV_PATTERNS))
-_DOTENV_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
-
-
-def _dotenv_ident(text: str, extra: str = "") -> bool:
-    return (bool(text) and text[0].isascii() and (text[0].isalpha() or text[0] == "_")
-            and all(ch.isascii() and (ch.isalnum() or ch == "_" or ch in extra) for ch in text[1:]))
-
-
-def _dotenv_expand(raw: str, known: dict[str, str]) -> str:
-    out, pos, n = [], 0, len(raw)
-    while pos < n:
-        if raw[pos] != "$":
-            out.append(raw[pos])
-            pos += 1
-            continue
-        if pos + 1 < n and raw[pos + 1] == "{":
-            close = raw.find("}", pos + 2)
-            if close != -1:
-                inner = raw[pos + 2:close]
-                end = 0
-                while end < len(inner) and inner[end].isascii() and (inner[end].isalnum() or inner[end] == "_"):
-                    end += 1
-                name, tail = inner[:end], inner[end:]
-                if _dotenv_ident(name) and (not tail or tail[:2] in (":-", ":+", ":?") or tail[:1] in ("-", "+", "?")):
-                    how = tail[:2] if tail[:2] in (":-", ":+", ":?") else tail[:1]
-                    other = tail[len(how):]
-                    value = known.get(name)
-                    unset = value is None or (how.startswith(":") and value == "")
-                    repl = (other if unset else value) if how.endswith("-") else (
-                        "" if unset else other) if how.endswith("+") else value or ""
-                    out.append(repl)
-                    pos = close + 1
-                    continue
-        elif pos + 1 < n and raw[pos + 1].isascii() and (raw[pos + 1].isalpha() or raw[pos + 1] == "_"):
-            end = pos + 2
-            while end < n and raw[end].isascii() and (raw[end].isalnum() or raw[end] == "_"):
-                end += 1
-            out.append(known.get(raw[pos + 1:end]) or "")
-            pos = end
-            continue
-        out.append("$")
-        pos += 1
-    return "".join(out)
+@lru_cache(maxsize=32)
+def _published_example(text: str) -> dict[str, str]:
+    return compose_env.read(dotenv_program(_platform()), {"example": text.encode()})["example"]
 
 
 def parse_dotenv(text: str) -> dict[str, str]:
-    """Parse a published example `.env` file (`example`) on the host with the same rules `RESOLVE` uses in the
-    container (quotes, comments, references to earlier keys and defaults). Never call on a non-example `.env` file."""
-    def find_quote(body: str, quote: str) -> int:
-        if quote == "'":
-            return body.find("'")
-        bs = 0
-        for idx, ch in enumerate(body):
-            if ch == "\\":
-                bs += 1
-            elif ch == '"' and bs % 2 == 0:
-                return idx
-            else:
-                bs = 0
-        return -1
+    """Public examples alone. The tracked private files go only to the isolated reader."""
+    return dict(_published_example(text))
 
-    def unescape(body: str) -> str:
-        out, idx, n = [], 0, len(body)
-        while idx < n:
-            if body[idx] == "\\" and idx + 1 < n:
-                out.append(_DOTENV_ESCAPES.get(body[idx + 1], body[idx + 1]))
-                idx += 2
-            else:
-                out.append(body[idx])
-                idx += 1
-        return "".join(out)
 
-    known: dict[str, str] = {}
-    lines, i = text.splitlines(), 0
-    while i < len(lines):
-        line, i = lines[i].lstrip(" \t"), i + 1
-        if line.startswith("export") and len(line) > 6 and line[6] in " \t":
-            line = line[6:].lstrip(" \t")
-        eq = line.find("=")
-        if eq <= 0:
-            continue
-        name = line[:eq].rstrip(" \t")
-        if not _dotenv_ident(name, ".-"):
-            continue
-        rest = line[eq + 1:].lstrip(" \t")
-        if rest[:1] in ("'", '"'):
-            quote, body = rest[0], rest[1:]
-            while find_quote(body, quote) == -1 and i < len(lines):
-                body, i = body + "\n" + lines[i], i + 1
-            end = find_quote(body, quote)
-            body = body[:end] if end != -1 else body
-            known[name] = body if quote == "'" else _dotenv_expand(unescape(body), known)
-        else:
-            cut = next((idx for idx in range(1, len(rest)) if rest[idx] == "#" and rest[idx - 1] in " \t"), len(rest))
-            known[name] = _dotenv_expand(rest[:cut].strip(), known)
-    return known
 # Standalone egress proxy implementation (`daodan/core/egress_proxy.py`: zero Daodan imports, zero default whitelist).
 PROXY_SCRIPT = egress_proxy.PROXY_SCRIPT
 PROXY_PIDS = egress_proxy.MAX_CONNECTIONS
@@ -985,61 +807,8 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
                 **({"dotenv": dotenv_files, "published": published} if dotenv_files else {})}
 
 
-def named(root: str = WORKDIR, values: str | None = None) -> str:
-    """POSIX sh that writes in each environment file under `root` (`secrets.find_env_shell`), the copy in a container, a placeholder in place of
-    each value naming the file and the variable, `./daodan-dotenv-<file>-<name>` both in hexadecimal (no colon or
-    brace a short syntax of Compose splits on; a path, so a volume's source stays a bind mount), which a tool
-    interpolates as it would the value; comments
-    and blank lines stay, any other line goes (the rest of a value over several). A value the masks never hide
-    (`UNMASKED`: a boolean word, a number of five digits at most, a port; or none at all), plain or in quotes, stays
-    as Compose reads it, without its quotes or comment: a port or a flag must be one for Compose to read the file
-    (`ports:`), an empty value must stay empty for `${NAME:?}` to fail as it does on the project's own file, and it
-    says nothing the run's masks would keep from a log. The pre-map's commands run after
-    it (`run_commands`): what they print holds no other value of those files. With `values`, a path outside the copy,
-    the files' values are written there first (`RESOLVE`, by file), once: the container's own, never an output,
-    for Daodan's helper that resolves a placeholder to a path of the checkout (`docker_build`), in its container
-    alone (`run_commands`' `values`), where no code of the project runs."""
-    awk = (r'function hex(s, out, i) { out = ""; for (i = 1; i <= length(s); i++) '
-           r'out = out sprintf("%02x", ord[substr(s, i, 1)]); return out } '
-           r'function close_pos(s, qc, i, ch, bs) { if (qc == q) return index(s, q); bs = 0; '
-           r'for (i = 1; i <= length(s); i++) { ch = substr(s, i, 1); '
-           r'if (ch == "\\") { bs++; continue } '
-           r'if (ch == qc && (bs % 2) == 0) return i; bs = 0 } return 0 } '
-           r'BEGIN { for (i = 1; i < 256; i++) ord[sprintf("%c", i)] = i; file = hex(ENVIRON["REL"]); '
-           r'q = sprintf("%c", 39); q_open = "" } '
-           r'{ sub(/\r$/, "") } '
-           r'q_open != "" { if (close_pos($0, q_open) > 0) q_open = ""; next } '
-           r'/^[ \t]*(#.*)?$/ { print; next } '
-           r'match($0, /^[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_.-]*[ \t]*=/) { head = substr($0, 1, RLENGTH); '
-           r'name = head; sub(/^[ \t]*(export[ \t]+)?/, "", name); sub(/[ \t]*=$/, "", name); '
-           # the value as `RESOLVE` reads a plain one (its comment off) or a quoted one: `UNMASKED`'s kept as it is
-           r'rest = substr($0, RLENGTH + 1); sub(/^[ \t]+/, "", rest); fc = substr(rest, 1, 1); '
-           r'if (fc == "\"" || fc == q) { cp = close_pos(substr(rest, 2), fc); '
-           r'if (cp == 0) { q_open = fc; print head "./daodan-dotenv-" file "-" hex(name); next } '
-           r'tail = substr(rest, cp + 2); '
-           r'if (tail ~ /^[ \t]*(#.*)?$/) v = substr(rest, 2, cp - 1); '
-           r'else { print head "./daodan-dotenv-" file "-" hex(name); next } } '
-           r'else { v = rest; sub(/[ \t]+#.*$/, "", v); sub(/[ \t]+$/, "", v) } '
-           r'if (v == "" || tolower(v) ~ /^(true|false|yes|no|on|off)$/ || (v ~ /^[0-9]+$/ && length(v) <= 5)) '
-           r'{ print head v; next } '
-           r'print head "./daodan-dotenv-" file "-" hex(name) }')
-    found = secrets.find_env_shell(".")
-    into = shlex.quote(values or "")
-    raw = shlex.quote(f"{values}.raw") if values is not None else ""
-    kept = "" if values is None else (
-        f"[ -e {into} ] || {{ mkdir -p {shlex.quote(posixpath.dirname(values))} && (cd {shlex.quote(root)} && "
-        f"DAODAN_RESOLVE={shlex.quote(RESOLVE)} {found} -exec sh -c 'exec python3 -c \"$DAODAN_RESOLVE\" \"$@\"' sh "
-        f"{{}} +) > {raw} || {{ rm -f {raw}; exit 1; }}; "
-        f"sed -n 's/^@@daodan-dotenv //p' {raw} > {into} && rm -f {raw} || {{ rm -f {raw} {into}; exit 1; }}; "
-        f"[ -s {into} ] || echo '{{}}' > {into} || exit 1; }}\n")
-    return kept + (
-        f"DAODAN_AWK={shlex.quote(awk)} {secrets.find_env_shell(root)} -exec sh -c "
-        f"'r=$1; shift; for f do REL=${{f#\"$r\"/}} awk \"$DAODAN_AWK\" \"$f\" > \"$f.daodan\" "
-        f"&& mv -f \"$f.daodan\" \"$f\" || exit 1; done' sh {shlex.quote(root)} {{}} + || exit 1\n")
-
-
 def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
-                  tracked: list[str] = (), *, placeholders: dict[str, str] | None = None
+                  tracked: list[str] = (), *, placeholders: dict[str, str] | None = None, blind: bool = False
                   ) -> tuple[dict[str, dict[str, str]], set[str]]:
     """The variables of the tracked `.env` files of the copy (`files`, relative to the project), by file, and the
     values the project's other tracked files (`tracked`) hold, which it publishes (`secret`): read in a container
@@ -1047,14 +816,17 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
     within `PUBLIC_SECONDS`; `run` is the engine's command line. The values live in the run, for the services that
     name them (`filled`) and the masks (`masker`), never on record. When `placeholders` is given, it receives the
     placeholder text (`./daodan-dotenv-<file>-<name>`) for each tracked `.env` file (`_named_answer`). RuntimeError
-    when the container does not answer."""
+    when the container does not answer. In blind mode the reader returns only the placeholders."""
+    binary = dotenv_program()
     box = f"daodan-dotenv-{token}"
     hold("containers", box)
     try:
-        checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(64 * 2**20),
-                    "--pids-limit", "16", "-e", f"DAODAN_PUBLIC={PUBLIC_SECONDS}", "-w", WORKDIR,
-                    PROXY_IMAGE, "python3", "-c", RESOLVE, *files), "create of the reader of the .env files")
-        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in (*files, *tracked)], readable=True) as handle:
+        checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(256 * 2**20),
+                    "--pids-limit", "64", "-e", "DAODAN_BLIND=1" if blind else f"DAODAN_PUBLIC={PUBLIC_SECONDS}",
+                    "-w", WORKDIR, PROXY_IMAGE, "python3", "-I", "-c", RESOLVE, "../docker-compose", *files),
+                "create of the reader of the .env files")
+        paths = files if blind else (*files, *tracked)
+        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in paths], readable=True, binary=binary) as handle:
             checked(run("cp", "-", f"{box}:/", stdin=handle), "cp of the .env files")
         said = run("start", "-a", box, timeout=PUBLIC_SECONDS + 120)
     finally:
@@ -1071,7 +843,12 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
 
 
 def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
-    """`RESOLVE`'s answer, the line its mark begins; RuntimeError, saying nothing of what it printed, without one."""
+    """Decode only the reader's marked answer. Never repeat a diagnostic that may hold a value."""
+    if code == 2:
+        raise Gap(compose_env.ERROR, "check the tracked .env files for invalid syntax or missing required variables")
+    if code == 3:
+        raise Gap("the isolated .env reader could not run Docker Compose",
+                  "check the Compose binary, memory and temporary storage, then retry")
     if code == 0:
         for line in stdout.splitlines():
             if line.startswith("@@daodan-dotenv "):
@@ -1105,10 +882,20 @@ def _named_answer(stdout: str) -> dict[str, str]:
     return {}
 
 
-def _named_copy(source: Path, target: Path, files: list[str], replacements: dict[str, str]) -> Path:
-    """A copy of tar `source` at `target` whose tracked non-example `.env` files (`files`) carry `RESOLVE`'s
-    placeholder texts (`replacements`) instead of secret values. Raises RuntimeError if any file has no
-    replacement or is missing from `source`."""
+def dotenv_copy(copy: Path, files: list[str], replacements: dict[str, str], *, blind: bool = False,
+                real_env: bool = False, helper_values: dict | None = None) -> Path:
+    """Pre-map tools see placeholders even for examples. Normal runs keep the examples as published."""
+    masked = [rel for rel in files if blind or helper_values is not None
+              or (not real_env and not secrets.is_env_example(rel))]
+    if not masked:
+        return copy
+    return _named_copy(copy, copy.with_name("copy-named.tar"), masked, replacements, helper_values)
+
+
+def _named_copy(source: Path, target: Path, files: list[str], replacements: dict[str, str],
+                helper_values: dict | None = None) -> Path:
+    """Replace env files in the private run archive before any project command can run. Only the
+    Dockerfile helper gets the resolved values beside the checkout. Its run executes no project code."""
     missing = [rel for rel in files if rel not in replacements]
     if missing:
         raise RuntimeError(f"cannot replace tracked .env files with placeholders before start: {', '.join(missing)}")
@@ -1116,6 +903,8 @@ def _named_copy(source: Path, target: Path, files: list[str], replacements: dict
     seen: set[str] = set()
     with tarfile.open(source, "r") as reader, tarfile.open(target, "w", format=tarfile.PAX_FORMAT) as writer:
         for member in reader:
+            if helper_values is not None and member.name == DOTENV_VALUES.lstrip("/"):
+                raise RuntimeError("the Dockerfile helper's .env input path is reserved")
             if member.isfile() and member.name in by_member:
                 data = by_member[member.name]
                 entry = tarfile.TarInfo(member.name)
@@ -1124,6 +913,11 @@ def _named_copy(source: Path, target: Path, files: list[str], replacements: dict
                 seen.add(member.name)
             else:
                 writer.addfile(member, reader.extractfile(member) if member.isfile() else None)
+        if helper_values is not None:
+            data = json.dumps(helper_values).encode()
+            entry = tarfile.TarInfo(DOTENV_VALUES.lstrip("/"))
+            entry.size, entry.mode = len(data), 0o400
+            writer.addfile(entry, io.BytesIO(data))
     if len(seen) != len(by_member):
         absent = sorted(name.removeprefix("work/") for name in by_member if name not in seen)
         raise RuntimeError(f"tracked .env files missing from copy archive: {', '.join(absent)}")
@@ -1965,13 +1759,18 @@ def reached(run: Callable, network: str, ports: list[str]) -> bool:
         return False
 
 
-def bound(copy: Path, files: list[list[str]], readable: bool = False):
+def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary: Path | None = None):
     """A tar of the project's files a service's bind mounts name (`files`, each `[source in the project, target]`),
     from the copy's `work/` (`copy_perimeter`), each at its target: an empty folder for a source the copy does not
     hold, as the engine makes one for a bind mount's missing source. `readable`: each readable by any user, for a
     container of Daodan's (`NOBODY`), where the engine's `cp` makes them root's."""
     out = tempfile.TemporaryFile()
     with tarfile.open(copy) as source, tarfile.open(fileobj=out, mode="w") as target:
+        if binary is not None:
+            entry = tarfile.TarInfo("docker-compose")
+            entry.mode, entry.size = 0o555, binary.stat().st_size
+            with binary.open("rb") as program:
+                target.addfile(entry, program)
         members = source.getmembers()
         by_name = {member.name: member for member in members}  # a file at once, a folder by its members
         for origin, destination in files:
@@ -2269,7 +2068,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
-             real_env: bool = False, node_restore: dict | None = None, tools: dict | None = None,
+             real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
@@ -2297,11 +2096,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     (a Dockerfile's build stage installs into the image's own folders: `docker_build.py`): its container committed
     as `daodan-prepared-<token>`, on record before it exists and removed by name as the volumes are; an engine that
     does not commit it is a gap with its answer. Tracked non-example `.env` files carry `./daodan-dotenv-<file>-<name>`
-    placeholders in the container's `/work` copy by default (`_named_copy`); pass `real_env=True` only when Daodan's
-    own helper or a masking test must read the tracked files' real values inside the container (still masked on exit).
-    `blind`: the command never sees a value of the tracked .env files (`run_commands`, over their placeholders):
-    without services or `dotenv_env`, which take the values, none is read, and what the run keeps is neither masked
-    nor withheld.
+    placeholders in the container's `/work` copy by default (`_named_copy`). Masking tests use `real_env=True`.
+    `blind` replaces even examples before the first command. Without services or `dotenv_env`, the isolated
+    reader sends back only placeholders. `helper_values` gives Daodan's Dockerfile helper a private copy
+    of the resolved values outside the checkout.
     With `node_restore`, the analysis prepares the checkout in separate volumes and clones them read-only into
     this run's private work and state volumes before its own preparation. Each run still installs its adapter.
     With `tools` (`preparation.setup`'s `{lines, caps}`: the recipes of `preparation.NEEDS`) the preparation is a
@@ -2368,12 +2166,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if digest["gaps"]:  # what the copy left out of the project (`copy_perimeter`)
                 result["gaps"] = digest["gaps"]
             named_texts: dict[str, str] = {}
-            read_dotenv = bool(digest.get("dotenv")) and not (blind and not services and not dotenv_env)
-            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
-                                           placeholders=named_texts) if read_dotenv else ({}, set())
-            secret_envs = [rel for rel in digest.get("dotenv") or () if not secrets.is_env_example(rel)]
-            if secret_envs and not real_env and read_dotenv:
-                copy = _named_copy(copy, Path(scratch) / "copy-named.tar", secret_envs, named_texts)
+            files = digest.get("dotenv") or []
+            values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
+                                           blind=blind and not services and not dotenv_env) if files else ({}, set())
+            copy = dotenv_copy(copy, files, named_texts, blind=blind, real_env=real_env,
+                               helper_values=values if helper_values else None)
             hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
@@ -2609,7 +2406,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
     copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
-    hold each value's name before they run (`named`), so what they print is kept as printed (`blind`). With
+    hold each value's name before they run (`dotenv_copy`), so what they print is kept as printed (`blind`). With
     `values`, for Daodan's helper alone, which runs no code of the project (`daodan-dockerfile`), the true values
     lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
     for item in commands:
@@ -2621,11 +2418,10 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
     late = [(n, item) for n, item in enumerate(commands) if item.get("phase", "execute") == "execute"]
     kept_results = f"{STATE}/results"
-    placed = named(values=DOTENV_VALUES if values else None)
-    carry = placed + f"mkdir -p {RESULTS}\n" + (f"cp -R {kept_results}/. {RESULTS}/ 2>/dev/null\n" if early else "")
+    carry = f"mkdir -p {RESULTS}\n" + (f"cp -R {kept_results}/. {RESULTS}/ 2>/dev/null\n" if early else "")
     scripts = {"execute": carry + command_lines(late, RESULTS)}
     if early:
-        scripts["prepare"] = placed + command_lines(early, kept_results)
+        scripts["prepare"] = command_lines(early, kept_results)
     argv = {name: ["sh", "-c", script] for name, script in scripts.items()}
     large = {name: script for name, script in scripts.items() if len(script.encode("utf-8")) > SCRIPT_ARG_CAP}
     out_dir = Path(out_dir)
@@ -2650,7 +2446,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
 
             options["inputs"] = inputs
         result = run_in_container(project, argv["execute"], image=image, out_dir=out_dir, outputs=[RESULTS],
-                                  blind=not values, real_env=values, prepare=argv.get("prepare"), **options)
+                                  blind=not values, helper_values=values, prepare=argv.get("prepare"), **options)
     if "execute" in large and result.get("exit_code") == SCRIPT_REFUSED:
         result.update(state="failed", cause="could not verify the staged execution script; see execute.log")
     folder, results = out_dir / Path(RESULTS).name, []
@@ -2839,9 +2635,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             named_texts: dict[str, str] = {}
             values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
                                            placeholders=named_texts) if digest.get("dotenv") else ({}, set())
-            secret_envs = [rel for rel in digest.get("dotenv") or () if not secrets.is_env_example(rel)]
-            if secret_envs:
-                copy = _named_copy(copy, Path(scratch) / "copy-named.tar", secret_envs, named_texts)
+            copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts)
             hidden_values = secret(values, public)
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):
