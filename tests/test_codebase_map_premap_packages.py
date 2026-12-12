@@ -196,6 +196,22 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         assert absent in got and got[absent] is None, absent
 
 
+def test_a_repository_dependency_is_a_package_of_its_ecosystem_and_never_a_unit_of_the_same_name(tmp_path):
+    """A Mix `github:` dependency and a Bundler `git:` gem are named as their manifests name them, like a uv git
+    source: packages of their tools' ecosystems, never a unit of the project that has their name."""
+    files = {
+        "ex/mix.exs": 'defmodule Ex.MixProject do\n  def project, do: [app: :ex, deps: [{:plug, github: "elixir-plug/plug"}]]\nend\n',
+        "plug/mix.exs": 'defmodule Plug.MixProject do\n  def project, do: [app: :plug]\nend\n',
+        "rb/Gemfile": 'gem "tool", git: "https://example.test/tool.git"\n',
+        "tool/tool.gemspec": 'Gem::Specification.new do |s|\n  s.name = "tool"\nend\n',
+    }
+    assert _versions(tmp_path, files, module_graph) == {("hex", "plug", "ex/mix.exs"): None,
+                                                         ("rubygems", "tool", "rb/Gemfile"): None}
+    with open_snapshot(tmp_path / "out" / "manifest.sqlite") as store:
+        units = module_graph.run(premap.Context(tmp_path / "out" / "manifest.sqlite", store))["facts"]["units"]
+    assert {(u["kind"], u["name"]) for u in units} >= {("mix-project", "plug"), ("gem", "tool")}
+    assert all(unit["depends_on"] == [] for unit in units)  # the repository gives them, not the folder
+
 def test_requirements_files_carry_each_line_s_specifier(tmp_path):
     files = {"requirements.txt": "fastapi>=0.115,<1\nuvicorn[standard] == 0.30.1 ; python_version >= '3.9'\n"
                                  "httpx==0.27.0 --hash=sha256:abc\nanyio==4.4.0 \\\n    --hash=sha256:def\n"
@@ -242,7 +258,7 @@ def test_gradle_dependencies_of_any_configuration_are_read_and_other_forms_are_o
         gaps = [g for g in jvm_files.run(premap.Context(manifest, store))["gaps"] if g["kind"] == "manifest_partial"]
     assert {g["path"]: g["detail"].split(" are ")[0] for g in gaps} == {
         "build.gradle.kts": "Dependencies at lines 6, 7, 8", "groovy/build.gradle": "Dependencies at lines 3"}
-    assert all(g["remedy"] for g in gaps)
+    assert {g["remedy"] for g in gaps} == {"Declare the dependency as a literal coordinate or a libs catalog entry."}
 
 
 def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):

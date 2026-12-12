@@ -195,7 +195,7 @@ A record of `modules.json` carries these fields. How the envelope shows a module
 | `members`, `excluded`, `files`, `paths` | What the module is made of (for a physical module, its folder); nested units' folders; the inventoried files it owns; the paths to read it by. |
 | `languages` | The number of owned files per language, manifests left out. |
 | `toolchains` | `{tool, version, declared_in}` for each runtime, SDK or build tool the module needs, including those a file of an enclosing folder declares. |
-| `dependencies`, `external` | The dependencies the manifest declares; those that match no build unit of the project. |
+| `dependencies`, `external` | The dependencies the manifest declares; those no build unit of the project provides. A dependency its reader marks as fetched from a repository or a URL (a uv `git`, `url` or `index` source, a Bundler git source, a Mix `git:` or `github:` option, a Zig URL), or a local path with no unit there, is external even when a unit has its name. |
 | `description`, `responsibility` | What the manifest says of the unit; what a declared or proposed module is responsible for. |
 | `evidence`, `gaps`, `conflicts`, `coverage` | The lines that prove the module; what could not be established for it; members shared with another module; counts of members and files. |
 

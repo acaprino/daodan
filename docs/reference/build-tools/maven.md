@@ -32,8 +32,10 @@ A module is a start when its effective POM holds `spring-boot-maven-plugin`, or 
 ## Fast scan
 
 The XML parser reads the POM's direct toolchain declarations, package versions, parent and plugin coordinates
-and their source lines. Invalid XML leaves a `manifest_unreadable` gap for that POM. Correct the XML and repeat
-the scan. Values that depend on an undeclared compiler property leave a `toolchain_undeclared` gap.
+and their source lines. A dependency or plugin without a version takes the one the same POM's
+`dependencyManagement` or `pluginManagement` section writes. Invalid XML leaves a `manifest_unreadable` gap for that
+POM. Correct the XML and repeat the scan. Values that depend on an undeclared compiler property leave a
+`toolchain_undeclared` gap.
 
 The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
 artifact name, description, source folders, workspace membership and edges to the other modules.
@@ -97,7 +99,10 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 - A build that gives no index is built once more with the root pom's compiler plugin reduced to the plain javac and
   each level under 8 raised to 8: `build_edited`. A build that states a Java under 17 is indexed on the image's JDK:
   `jdk_unsupported`.
-- The effective POM gives packages without a version; the version a pom writes is read by `jvm-files`.
+- The effective POM gives packages without a version. One whose version another pom of the reactor manages is a
+  package at the line of that version, `used_in` each module's pom. The version is the text a pom writes, read by
+  `jvm-files` at the dependency or in the same pom's `dependencyManagement` or `pluginManagement`; one an imported
+  BOM or a parent outside the reactor manages stays unknown.
 - `starts` carry no port.
 - A build that clears its test JVMs' environment (Surefire's `excludedEnvironmentVariables`) is `not_observed`.
 

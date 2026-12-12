@@ -14,8 +14,9 @@ those before it state (`Context.stated`). The join keeps one entry per fact with
 Where two sources give a field different values, the value of the source with precedence stays (`RANKS`: a
 model command, a file reader, a scanner; between equals, the earlier in `SOURCES`) and the other goes to the
 entry's `conflicts` with its source; a unit's `registries`, where some of its dependencies come from as each
-source reads it, add up. What no source establishes is a gap with its class. Deterministic for the
-same snapshot, source versions and command outputs.
+source reads it, add up. A source that answers for every unit or gap of a kind at a path (`covers`) closes what the
+others state there of that kind: their units are `superseded`, their gaps go. What no source establishes is a gap
+with its class. Deterministic for the same snapshot, source versions and command outputs.
 """
 from __future__ import annotations
 
@@ -48,6 +49,7 @@ FILE = "premap.json"
 RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run` and the coverage gaps
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
+DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
@@ -251,10 +253,19 @@ def _add(facet: str, entries: list[dict], item: dict, source: str, identity: dic
             _set(match, facet, field, None, value, source)
 
 
+def _covered(parts: list[dict]) -> dict[tuple, str]:
+    """(kind, path) -> the source whose part answers there for every unit or gap of that kind (`covers`). A cover is by
+    kind and exact path: every other source's unit or gap of that kind there is closed by that answer."""
+    return {(kind, path): part["source"] for part in parts for kind, paths in (part.get("covers") or {}).items()
+            for path in paths}
+
+
 def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
     """The facts of `parts` (`{"source", "rank", "facts", "covers"}`) as one entry per fact, each facet one of `identity`
-    (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring. `covers` (`{kind: [folders]}`) is where a source answers for every unit of a kind: a unit of that kind
-    and folder no such source states goes to `superseded`, a gap each."""
+    (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring.
+    `covers` (`{kind: [paths]}`, `_covered`) is where a source answers for every unit or gap of a kind: a unit of that
+    kind and folder no such source states goes to `superseded`, a gap each; `derive` drops the other sources' gaps of
+    that kind and path."""
     order = sorted(range(len(parts)), key=lambda i: (RANKS.index(parts[i]["rank"]), i))
     out: dict[str, list[dict]] = {}
     for i in order:
@@ -269,8 +280,7 @@ def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
             entry.pop("_from")
     if out.get("packages"):
         out["packages"] = _used(out["packages"])
-    covers = {(kind, root): part["source"] for part in parts for kind, roots in (part.get("covers") or {}).items()
-              for root in roots}
+    covers = _covered(parts)
     kept, superseded = [], []
     for unit in out.get("units", []):
         by = covers.get((unit["kind"], unit["root"]))
@@ -447,7 +457,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v4"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -473,7 +483,7 @@ def _inputs(digest, root, sources) -> str:
     if compose in sources:
         value.append("compose-command-files-v5")
     if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v3")
+        value.append("buildkit-stages-and-variables-v4")
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:
@@ -490,6 +500,9 @@ def _inputs(digest, root, sources) -> str:
     if gradle in sources:
         value.append("gradle-platforms-v1")
         value.append("gradle-starts-v1")
+        value.append("gradle-covers-v1")
+        value.append("gradle-android-remedy-v1")
+        value.append("gradle-build-owners-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -524,9 +537,10 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
             elif runner is None:
                 status.update(state="not_run", commands=len(commands), seconds=round(time.monotonic() - started, 3))
                 return status, None, [{"kind": "model_not_run", "source": status["source"],
-                                       "cause": "deferred",
+                                       "cause": DEFERRED_CAUSE,
                                        "detail": f"{len(commands)} model commands not run yet: they run in "
-                                                 "Daodan's container. Complete the scan there to obtain their facts."}]
+                                                 "Daodan's container",
+                                       "remedy": module_graph.REMEDIES["not_run"]}]
             else:
                 try:
                     given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))
@@ -581,13 +595,22 @@ def _tools(manifest: Path, digest: str):
     return stack_recognition.named(manifest, digest)
 
 
-# A deferred model_not_run keeps its pending state until a runner has attempted the commands.
+# The remedy of a source's gap by its kind, where the source states none (`_explain`): only kinds whose remedy does not
+# depend on the site. Not model_not_run: `_run` gives it the remedy of its cause, and a deferred one stays pending by
+# `DEFERRED_CAUSE`.
 _REMEDIES = {
     "source_failed": "Check the source error and retry the scan.",
     "source_unavailable": "Restore the missing tool or parser and retry the scan.",
     "model_failed": "Check the build tool diagnostics and rerun the model in the container.",
     "model_partial": "Check the missing model inputs and rerun the tool in the container.",
     "manifest_unreadable": "Check the manifest syntax and parser availability, then scan again.",
+    "command_origin_missing": "Keep the file that declares the command inside the project and in the snapshot; a "
+                              "command the tool generates has no line to cite.",
+    "config_outside_units": "Declare the package that holds this tsconfig with a package.json, deno.json or "
+                            "project.json in its folder or above it.",
+    "no_start_command": "Declare a dev or start script that starts the app, or state the folder's start command in "
+                        "the App.",
+    "build_command_missing": "Declare a build script in this package.json that writes what the start reads.",
 }
 
 
@@ -624,6 +647,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         if part:
             parts.append(part)
         gaps.extend(_explain(gap) for gap in found)
+    covers = _covered(parts)  # a gap of a kind at a path another source answers for there is closed by that answer
+    gaps = [gap for gap in gaps if covers.get((gap["kind"], gap.get("path")), gap.get("source")) == gap.get("source")]
     listed = store.get("excluded") or []
     if listed:  # the files the snapshot leaves out are the pre-map's, joined with the submodules (`gitmodules`)
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
@@ -797,9 +822,9 @@ def freshness(record: dict, runner) -> dict:
         if (getattr(runner, "uses_default_container", False) is not True or os.environ.get("DAODAN_CONTAINER") != "off"
                 or not all(disabled(s) for s in unrun)):
             return {"state": "stale", "reason": "model commands not run yet"}
-    # A reader-only scan defers commands. When an actual attempt finds no container,
-    # its gap records the cause and remedy, and the resulting scan is current with gaps.
-    pending = sum(g.get("kind") == "model_not_run" and "remedy" not in g for g in record.get("gaps", ()))
+    # A reader-only scan defers commands (cause `DEFERRED_CAUSE`): those sources are pending. When an actual attempt
+    # finds no container, its gap records the engine's cause and remedy, and the scan is current with gaps.
+    pending = sum(g.get("kind") == "model_not_run" and g.get("cause") == DEFERRED_CAUSE for g in record.get("gaps", ()))
     return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 

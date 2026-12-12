@@ -7,9 +7,12 @@ for (`maven.compiler.release`, `source` and `target` properties, `java.version`,
 property of the same pom or a literal, its field the path in the pom with the plugin by its artifactId (`properties.java.version`,
 `maven-compiler-plugin.configuration.source`). A value naming a property the pom does not define, and a Gradle
 build's Java version, which lives in build scripts only Gradle runs, are `toolchain_undeclared` gaps, unless the
-build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` and `toolchainVendor`. A `libs.*`
-accessor in a build script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the
-script's line uses it (`used_in`). The Gradle and Maven models attach wrapper configuration to their own units.
+build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` and `toolchainVendor`; Gradle's model
+closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
+script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
+it (`used_in`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
+dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
+`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The Gradle and Maven models attach wrapper configuration to their own units.
 """
 from __future__ import annotations
 
@@ -24,7 +27,7 @@ from daodan.core.manifest_syntax import tree, xml
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties as _properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v9", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -230,8 +233,7 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
         gaps.append({"kind": "manifest_partial", "path": rel, "cause": "dependency form not read",
                      "detail": f"Dependencies at lines {', '.join(map(str, sorted(set(unread))))} are not a literal "
                                "coordinate or a use of the libs catalog: Gradle alone resolves them.",
-                     "remedy": "Run the Gradle model in the container, or declare the dependency as a literal "
-                               "coordinate or a catalog entry."})
+                     "remedy": "Declare the dependency as a literal coordinate or a libs catalog entry."})
     return {}
 
 

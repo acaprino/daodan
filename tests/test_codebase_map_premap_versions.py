@@ -25,9 +25,13 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "versions"
 
 def recorded(name: str) -> dict:
     own = ANSWERS / f"{name}.json"
-    if own.is_file():
-        return json.loads(own.read_text(encoding="utf-8"))
-    return json.loads(gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
+    stored = json.loads(own.read_text(encoding="utf-8") if own.is_file() else
+                        gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
+    for run in stored["runs"]:  # recorded before Gradle ran with configure on demand off: no recorded build turns it on
+        argv = run["command"]["argv"]
+        if run["command"]["tool"] == "gradle" and argv[2] == gradle.SCRIPT.replace(" --no-configure-on-demand", ""):
+            argv[2] = gradle.SCRIPT
+    return stored
 
 
 def replay(*names: str):
@@ -126,6 +130,7 @@ def test_a_csproj_gives_each_target_framework_and_the_language_version(tmp_path)
     assert lang["line"] == 4
     [gap] = [g for g in record["gaps"] if g["kind"] == "toolchain_undeclared"]
     assert gap["path"] == "app/App.csproj" and "$(NetCurrent)" in gap["detail"]
+    assert "literal" in gap["remedy"] and "cause" not in gap  # the source's own: its kind has none in `_REMEDIES`
 
 
 # -------------------------------------------------------------------- Gradle
@@ -194,6 +199,35 @@ def test_two_gradle_builds_of_one_repository_keep_their_projects_of_the_same_pat
         "backend/lib": (":lib", [], None)}
 
 
+def test_two_nested_builds_of_one_name_keep_their_own_edges_and_repositories():
+    """The root build's `buildSrc` and the included build `lib`'s are both named `buildSrc`, and Gradle prints both in
+    one command: each project's record reaches its own unit by its build file, so the edges and the repositories stay
+    with the build that states them."""
+    def folder(root, path):  # `:core` of the build at `/lib/buildSrc` is in `/w/lib/buildSrc/core`
+        return f"/w{root}{path.replace(':', '/').rstrip('/')}"
+
+    def build(root, name, nested, *paths):
+        return {"kind": "build", "root": f"/w{root}", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": path, "dir": folder(root, path), "buildFile": f"{folder(root, path)}/build.gradle.kts",
+             "buildFileExists": True} for path in paths]}
+
+    def project(root, name, path, uses, repository):
+        return {"kind": "project", "build": name, "path": path, "buildFile": f"{folder(root, path)}/build.gradle.kts",
+                "uses": uses, "facts": {}, "repositories": [repository]}
+    records = [build("", "app", False, ":"), build("/buildSrc", "buildSrc", True, ":", ":core"),
+               build("/lib", "lib", True, ":"), build("/lib/buildSrc", "buildSrc", True, ":", ":core")]
+    records += [project("/buildSrc", "buildSrc", ":", [":core"], "https://plugins.gradle.org/m2/"),
+                project("/buildSrc", "buildSrc", ":core", [], "https://plugins.gradle.org/m2/"),
+                project("/lib/buildSrc", "buildSrc", ":", [":core"], "https://jitpack.io/"),
+                project("/lib/buildSrc", "buildSrc", ":core", [], "https://jitpack.io/")]
+    stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+    result = {"root": "/w", "returncode": 0, "stdout": stdout, "stderr": ""}
+    facts = gradle.read(None, [{"cwd": "."}], [result])["facts"]
+    assert {u["root"]: (u.get("depends_on"), u.get("registries")) for u in facts["units"]
+            if u["root"].endswith("buildSrc")} == {"buildSrc": (["buildSrc/core"], ["https://plugins.gradle.org"]),
+                                                   "lib/buildSrc": (["lib/buildSrc/core"], ["https://jitpack.io"])}
+
+
 def test_the_projects_the_settings_make_by_code_are_the_units(tmp_path):
     """The settings include `modules/*` by a loop that leaves `legacy` out, move `:api` to another folder and
     include a build: the parent `:modules` exists without a build file, `modules/legacy` is no project; `:api`
@@ -260,6 +294,53 @@ def test_a_failed_configure_keeps_the_projects_and_states_no_target(tmp_path):
     assert [(g["kind"], g["path"]) for g in gaps] == [("model_partial", ".")] and "jcenter" in gaps[0]["detail"]
 
 
+def test_gradle_s_model_closes_the_reader_s_java_gap_where_the_build_configured_and_not_the_dependency_gap(tmp_path):
+    """jvm-files cannot read a Gradle build's Java version: a `toolchain_undeclared` gap at the build's folder. Gradle's
+    model answers for it where the build configured (`covers`): the gap goes and the target the build sets stays. Where
+    the configure failed (Klaxon's `jcenter()`) the gap stays beside `model_partial`. `kotlin("test")` stays a
+    `manifest_partial` gap: the model states only platforms, and the remedy says what closes it."""
+    record = gradle_build(tmp_path / "orders", "jvm-kotlin-source-sets", sources=(jvm_files, gradle))
+    assert toolchains(record, "java") == [("java", "21", "build.gradle.kts#java.toolchain.languageVersion")]
+    assert not [g for g in record["gaps"] if g["kind"] == "toolchain_undeclared"]
+    [partial] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert (partial["path"], partial["detail"].split(" are ")[0]) == ("build.gradle.kts", "Dependencies at lines 28")
+    assert partial["remedy"] == "Declare the dependency as a literal coordinate or a libs catalog entry."
+    failed = build(tmp_path / "klaxon", "klaxon", (jvm_files, gradle), answers="gradle/klaxon", files={
+        "settings.gradle.kts": 'rootProject.name = "klaxon"\n', "buildSrc/build.gradle.kts": "repositories {\n    jcenter()\n}\n"})
+    assert sorted((g["kind"], g["path"]) for g in failed["gaps"]
+                  if g["kind"] in ("model_partial", "toolchain_undeclared")) == [("model_partial", "."),
+                                                                                  ("toolchain_undeclared", ".")]
+
+
+def test_gradle_answers_for_each_build_it_configured_by_its_build_files_in_every_command():
+    """Every buildSrc is named `buildSrc`: the root build's and an included build's each answer for their Java version
+    once the command configured them, and only then (the root build does not need `lib`, which prints no record). A
+    build the first command failed to configure answers in its own command."""
+    def build(root, name, nested):
+        return {"kind": "build", "root": f"/w{root}", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": ":", "dir": f"/w{root}", "buildFile": f"/w{root}/build.gradle.kts", "buildFileExists": True}]}
+
+    def project(root, name):
+        return {"kind": "project", "build": name, "path": ":", "buildFile": f"/w{root}/build.gradle.kts", "uses": [],
+                "facts": {}}
+
+    def result(returncode, *records):
+        stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+        return {"root": "/w", "returncode": returncode, "stdout": stdout, "stderr": "x"}
+    builds = (("", "app", False, None), ("/buildSrc", "buildSrc", True, "buildSrc"), ("/lib", "lib", True, "lib"),
+              ("/lib/buildSrc", "buildSrc", True, "buildSrc"))
+    records = [build(root, name, nested) for root, name, nested, _ in builds]
+    records += [project(root, name) for root, _, _, name in builds]
+    read = gradle.read(None, [{"cwd": "."}], [result(0, *records)])
+    assert read["covers"] == {"toolchain_undeclared": [".", "buildSrc", "lib", "lib/buildSrc"]}
+    read = gradle.read(None, [{"cwd": "."}], [result(0, *records[:6])])
+    assert read["covers"] == {"toolchain_undeclared": [".", "buildSrc"]}
+    read = gradle.read(None, [{"cwd": "app"}, {"cwd": "lib"}], [
+        result(1, build("/app", "app", False), build("/lib", "lib", True)),
+        result(0, build("/lib", "lib", False), project("/lib", None))])
+    assert read["covers"] == {"toolchain_undeclared": ["lib"]}
+
+
 def test_the_android_platform_and_build_tools_an_android_project_compiles_with(tmp_path):
     """The Android plugin's `compileSdk`, as the corpus names it (`android-sdk`), and the build tools it runs (its
     own default when the build sets none): the SDK packages the preparation installs (`preparation.android`)."""
@@ -284,6 +365,7 @@ def test_an_android_value_the_model_does_not_give_is_a_gap_naming_the_package():
     [gap] = read["gaps"]
     assert (gap["kind"], gap["path"]) == ("toolchain_undeclared", "build.gradle.kts")
     assert "android.compileSdk" in gap["detail"] and "platforms;android-" in gap["detail"]
+    assert "SDK manager" in gap["remedy"]
 
 
 def test_a_platform_a_gradle_project_imports_is_a_package_with_the_bom_role():

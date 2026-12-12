@@ -83,6 +83,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
+   A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
+   there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
+   version of each build it configured).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`
@@ -101,8 +104,10 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
 readers run, each model source with commands for the project records `not_run`, and the map opens.
-A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
+action `pending`, and `premap.state` counts these sources in `pending_sources`.
 When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
+A manifest a reader cannot read, while its build tool has not run, has its `manifest_unreadable` instead.
 A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
@@ -121,9 +126,9 @@ person sees when opening a map before the container pass. The full scan replaces
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
-A failed source, unreadable declaration or partial model result carries a cause and a remedy in both records.
-The adapter's advice takes precedence over general recovery instructions. A deferred command keeps the
-completion instruction in its detail until a runner attempts it.
+A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit
+holds, and a script that starts nothing or a start without its build carry a cause and a remedy in both records
+(`_REMEDIES`, by kind). The adapter's advice takes precedence over general recovery instructions.
 
 Indexers take their build roots from the recorded units and workspaces. A model can finish before the
 container becomes unavailable for indexing. In that case the roots remain in the pre-map and the index
@@ -133,6 +138,11 @@ stage reports the container error and its remedy.
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
 Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
+A package's `ecosystem` is the namespace its manifest's tool names it in, not the host it is fetched from.
+A dependency taken from a repository or a URL (an npm Git URL or hosted shorthand, a PEP 508 `name @ URL`, a uv git or URL source, a Cargo, Mix or Bundler git source) is a package of that ecosystem, with the version its manifest writes, if any.
+Only the uv, Bundler, Mix and Zig readers mark such a dependency as a repository, so that no unit of the project takes it by its name. The other static readers do not mark it: a unit with its name takes a PEP 508 `name @ URL` of a `pyproject.toml`, `setup.cfg` or `setup.py`, a Poetry `git` table, a pub `git` or `hosted` dependency and a SwiftPM `.package(url:)`. Cargo's model links only path dependencies.
+Zig has no package ecosystem, so its URL dependencies are no package.
+Where a package comes from is the unit's `registries`, when a source states it.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
@@ -146,7 +156,7 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
   A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
   name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
-  the dependency as a repository.
+  the dependency as a repository: no unit of the project takes it by its name, and it stays a `rubygems` package.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
@@ -156,7 +166,8 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
-  modules. A `git:` or `github:` option marks the dependency as a repository. Unrelated tuples in aliases or
+  modules. A `git:` or `github:` option marks the dependency as a repository: no unit of the project takes it
+  by its name, and it stays a `hex` package. Unrelated tuples in aliases or
   other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
@@ -214,7 +225,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file; the remedy follows the source's state |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder; while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

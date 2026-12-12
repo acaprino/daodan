@@ -284,7 +284,10 @@ REMEDIES = {  # what the person does about a manifest no unit holds, by the stat
 
 
 def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
-    """Account for each expected model even when stack selection omitted its source."""
+    """Account for each expected model even when stack selection omitted its source. A manifest has no gap here where
+    its source named a failure at it or its folder, or where its source did not run and any source could not read that
+    very file (`manifest_unreadable`): that gap stands for the file, and the source's `model_not_run` gives the tool's
+    remedy. When the tool ran, its own answer decides."""
     locked = python_manifests.uv_manifests(inventory)
     labels = {s["source"].partition("@")[0]: s for s in record["sources"]}
     covered = set()
@@ -299,6 +302,7 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
                 covered.add((tool, fact["root"]))
     named = {(gap["source"].partition("@")[0], gap["path"]) for gap in gaps  # a failure the source named at a file
              if gap.get("kind") in FAILED and gap.get("source") and gap.get("path")}
+    unreadable = {gap.get("path") for gap in gaps if gap.get("kind") == "manifest_unreadable"}  # by any source
     missing = []
     for path in inventory.files:
         file = PurePosixPath(path)
@@ -319,6 +323,8 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
         state = source.get("state", "not selected")
         if tool == "cmake" and state == "ran":
             continue  # included scripts can configure without defining a project or target
+        if state != "ran" and path in unreadable:
+            continue  # no build tool answered for the file and a source could not read it: that gap stands for it
         missing.append({"kind": "model_unit_missing", "path": path, "source": source.get("source", tool),
                         "cause": source.get("reason") or f"{tool}: {state}",
                         "detail": f"{path}: {tool} supplied no unit or workspace ({state})",

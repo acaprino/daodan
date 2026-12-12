@@ -81,8 +81,9 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
   once uv's pin moves. A Poetry constraint (`^3.10`) is not PEP 440: uv admits nothing for it, and it is a
   `toolchain_unavailable` gap.
 - A Gradle build's Java version lives in build scripts only Gradle runs: without
-  `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`). A pom's Java
-  release is read from the pom.
+  `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`) until Gradle's
+  model configures the build in the container and states the targets it sets. A pom's Java release is read from the
+  pom.
 
 ## Evidence
 
