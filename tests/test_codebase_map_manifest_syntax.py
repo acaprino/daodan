@@ -133,3 +133,10 @@ def test_zon_does_not_take_a_nested_name_for_the_package():
     assert unit["name"] is None
     gap, = unit["gaps"]
     assert "package name" in gap["detail"] and gap["remedy"]
+
+
+def test_cabal_registration_does_not_infer_package_names_or_dependencies():
+    unit, = build_units._cabal(None, "lib/different.cabal", "name: example\nlibrary\n  build-depends: base\n")
+    assert unit["directory"] == "lib" and unit["name"] is None and not unit["dependencies"]
+    gap, = unit["gaps"]
+    assert gap["kind"] == "manifest_partial" and "Cabal" in gap["detail"] and "build-depends" in gap["remedy"]

@@ -33,6 +33,14 @@ remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the ad
 one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
 measurement on Modal named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix.
 
+## Manifest coverage
+
+These gaps concern the models and grammars available to the pre-map. They require no tool fork.
+
+| Manifest | Missing fact | How to check it | Coverage needed |
+| --- | --- | --- | --- |
+| `*.cabal` | Package name and build dependencies | Read `name` and the component-specific `build-depends` fields, including conditionals | A Cabal model or Cabal package-description grammar |
+
 ## Version rules: how they are maintained
 
 A specialist (a module of `daodan/core/preparation/`) or a launcher runs a tool inside a container. When one is created,

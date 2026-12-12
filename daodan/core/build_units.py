@@ -691,10 +691,9 @@ def _cmake(inv, rel, text):
 
 
 def _cabal(inv, rel, text):
-    name = re.search(r"^name:\s*(\S+)", text, re.M | re.I)
-    unit = _unit(rel, "cabal-package", name.group(1) if name else PurePosixPath(rel).stem)
-    depends = " ".join(re.findall(r"^\s*build-depends:\s*([^\n]+)", text, re.M | re.I))
-    unit["dependencies"] = sorted(set(re.findall(r"(?:^|,)\s*([A-Za-z][\w-]*)", depends)))
+    unit = _unit(rel, "cabal-package")
+    _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
+                  "Check name and build-depends in the .cabal file, including the component and conditional sections.")
     return [unit]
 
 

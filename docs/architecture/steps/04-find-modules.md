@@ -119,6 +119,14 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 - Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
   `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
 
+### Manifest registration without a parser
+
+In both scans the manifest path establishes a unit. The folder supplies a display label. A
+[`manifest_partial` gap](../../upstream-gaps.md#manifest-coverage) identifies the unsupported declaration.
+
+- A `.cabal` file registers a package folder. Its declared name and build dependencies remain unknown.
+  Stack workspace membership comes from `stack.yaml` independently.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the
