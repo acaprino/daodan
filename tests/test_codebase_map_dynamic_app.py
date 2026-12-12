@@ -284,6 +284,20 @@ def test_source_starts_use_native_node_requirements_before_docker_image_tags():
     assert node_runtime.toolchains_at([image], ".") == [image]
 
 
+def test_an_image_tag_installs_nothing_in_its_node_scope_and_the_same_name_in_a_version_file_below_does():
+    """A Dockerfile's `node:lts` names no release mise is given (`preparation._imaged`): its folder runs on Daodan's
+    Node, which `verify` checks is an LTS; the same `lts` in an `.nvmrc` below is mise's, installed for that folder."""
+    from daodan.core.preparation import node_runtime
+
+    image = {"tool": "node", "version": "lts", "declared_in": "Dockerfile"}
+    nvmrc = {"tool": "node", "version": "lts", "declared_in": "web/.nvmrc"}
+    runtime = node_runtime.plan([".", "web"], {}, {}, None, [image, nvmrc])
+    top, web = runtime["scopes"]["."], runtime["scopes"]["web"]
+    assert (top["bin"], top["required"], top["conflict"]) == ("", [], False)
+    assert "process.release.lts" in node_runtime.verify(top) and web["required"] == ["node"]
+    assert any(" install node@lts " in line for line in runtime["lines"])
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
@@ -403,17 +417,18 @@ def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_
     assert "no preparation" in planned["gaps"][0]["detail"]
 
 
-def test_bun_runs_at_the_exact_version_the_pre_map_states_and_without_one_is_a_gap():
-    """mise installs Bun at the version the project states (`preparation.toolchains`), never one it would pick."""
+def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
+    """mise installs Bun at the version the project states (`preparation.toolchains`; a range as its newest
+    release), never one it would pick."""
     record = {"starts": [start(".", "start", runner="bun")]}
-    stated = app.plan({**record, "toolchains": [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]})
-    assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
-    assert stated["toolchains"] == [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]
-    for toolchains in ([], [{"tool": "bun", "version": ">=1.1", "declared_in": "package.json#engines"}]):
-        planned = app.plan({**record, "toolchains": toolchains})
-        assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
-            ("start_runner_not_supported", "bun")]
-        assert "no exact bun version" in planned["gaps"][0]["detail"]
+    for version, at in (("1.2.2", ".bun-version"), (">=1.1", "package.json#engines")):
+        stated = app.plan({**record, "toolchains": [{"tool": "bun", "version": version, "declared_in": at}]})
+        assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
+        assert stated["toolchains"] == [{"tool": "bun", "version": version, "declared_in": at}]
+    planned = app.plan({**record, "toolchains": []})
+    assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
+        ("start_runner_not_supported", "bun")]
+    assert "no bun version" in planned["gaps"][0]["detail"]
 
 
 def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():

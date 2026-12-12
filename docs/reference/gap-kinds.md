@@ -107,7 +107,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `toolchain_unavailable` | `daodan/core/preparation/__init__.py`, `daodan/core/preparation/jvm.py` | a stated tool version has no installer, is a range, or conflicts with another | |
+| `toolchain_unavailable` | `daodan/core/preparation/__init__.py`, `daodan/core/preparation/jvm.py` | a stated tool version has no installer, is a range no resolver reads or no release satisfies, is an image's tag that names no release, or conflicts with another | |
 | `generation_failed` | `daodan/core/preparation/__init__.py` | a generation step of the preparation failed | |
 | `vcs_not_installed` | `daodan/core/preparation/__init__.py` | installed without the VCS requirements the project declares | |
 | `host_unreachable` | `daodan/core/preparation/__init__.py` | an allowed host could not be reached during a restore | |

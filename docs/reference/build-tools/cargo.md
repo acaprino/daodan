@@ -30,7 +30,8 @@ The restore is `cargo fetch`, in the preparation of each run
 The execution runs with `CARGO_NET_OFFLINE=true`. For a Tauri desktop app the restored crate is its `src-tauri` folder
 (`crates_root`).
 
-The toolchain is the pin. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version is installed by mise
+The toolchain is the pin. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
+`nightly`, `nightly-2026-08-13`) is installed by mise
 (the nearest file covering the root, `toolchain_at`)
 ([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 A `rust-version` in `Cargo.toml` is a minimum and is never installed.
