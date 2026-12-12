@@ -183,6 +183,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-09 | [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md) | Accepted |
 | 2026-12-09 | [Take a flow step's verb from the kind of the edge it crosses](2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
 | 2026-12-12 | [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md) | Accepted |
+| 2026-12-12 | [Serve the map through the MCP server for a harness and through the App for the rest](2026-12-12-serve-the-map-through-mcp-for-a-harness-and-through-the-app-for-the-rest.md) | Accepted |
 
 ### Review
 

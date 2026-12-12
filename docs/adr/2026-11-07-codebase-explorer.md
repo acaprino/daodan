@@ -1,7 +1,8 @@
 # Build the codebase explorer as an original read-only viewer on React Flow and ELK
 
-- **Status:** Accepted, partially superseded by [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) and by [Compute every map view on the service, in one
-  place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)
+- **Status:** Accepted, partially superseded by [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md), by [Compute every map view on the service, in one
+  place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) and by [Serve the map through the MCP server for a harness and
+  through the App for the rest](2026-12-12-serve-the-map-through-mcp-for-a-harness-and-through-the-app-for-the-rest.md)
 - **Date:** 2026-11-07 (approved 2026-11-08; renderer confirmed by measurement 2026-11-12)
 
 ## Context
@@ -66,8 +67,9 @@ sources, relations or cards from the viewer.
   map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)).
 - The occurrence rule is not in force in the service's view: `app_view._top` puts a file under the smallest module
   that holds it, so a shared file is drawn once. The envelope still keeps every membership.
-- `visual.make_server` also serves the App: it is read-only unless given `actions` or `uploads`, which accept only
-  same-origin POSTs; with a token, every route and action also needs the `X-Daodan-Token` header.
+- The read-only server is `daodan visual serve` alone: the MCP server and the App serve the live run on the same
+  `visual.make_server`, with a token and actions ([Serve the map through the MCP server for a harness and through the
+  App for the rest](2026-12-12-serve-the-map-through-mcp-for-a-harness-and-through-the-app-for-the-rest.md)).
 
 ## Evidence
 
@@ -81,3 +83,4 @@ sources, relations or cards from the viewer.
 
 - [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) (partially supersedes this decision)
 - [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) (partially supersedes this decision)
+- [Serve the map through the MCP server for a harness and through the App for the rest](2026-12-12-serve-the-map-through-mcp-for-a-harness-and-through-the-app-for-the-rest.md) (partially supersedes this decision)
