@@ -49,6 +49,7 @@ FILE = "premap.json"
 RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run` and the coverage gaps
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
+DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
@@ -456,7 +457,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v5"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v6"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -534,9 +535,10 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
             elif runner is None:
                 status.update(state="not_run", commands=len(commands), seconds=round(time.monotonic() - started, 3))
                 return status, None, [{"kind": "model_not_run", "source": status["source"],
-                                       "cause": "deferred",
+                                       "cause": DEFERRED_CAUSE,
                                        "detail": f"{len(commands)} model commands not run yet: they run in "
-                                                 "Daodan's container. Complete the scan there to obtain their facts."}]
+                                                 "Daodan's container",
+                                       "remedy": module_graph.REMEDIES["not_run"]}]
             else:
                 try:
                     given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))
@@ -591,7 +593,7 @@ def _tools(manifest: Path, digest: str):
     return stack_recognition.named(manifest, digest)
 
 
-# A deferred model_not_run keeps its pending state until a runner has attempted the commands.
+# Not model_not_run: `_run` gives it the remedy of its cause, and a deferred one stays pending by `DEFERRED_CAUSE`.
 _REMEDIES = {
     "source_failed": "Check the source error and retry the scan.",
     "source_unavailable": "Restore the missing tool or parser and retry the scan.",
@@ -809,9 +811,9 @@ def freshness(record: dict, runner) -> dict:
         if (getattr(runner, "uses_default_container", False) is not True or os.environ.get("DAODAN_CONTAINER") != "off"
                 or not all(disabled(s) for s in unrun)):
             return {"state": "stale", "reason": "model commands not run yet"}
-    # A reader-only scan defers commands. When an actual attempt finds no container,
-    # its gap records the cause and remedy, and the resulting scan is current with gaps.
-    pending = sum(g.get("kind") == "model_not_run" and "remedy" not in g for g in record.get("gaps", ()))
+    # A reader-only scan defers commands (cause `DEFERRED_CAUSE`): those sources are pending. When an actual attempt
+    # finds no container, its gap records the engine's cause and remedy, and the scan is current with gaps.
+    pending = sum(g.get("kind") == "model_not_run" and g.get("cause") == DEFERRED_CAUSE for g in record.get("gaps", ()))
     return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 

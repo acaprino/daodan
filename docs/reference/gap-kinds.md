@@ -70,7 +70,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `model_not_run` | `__init__.py` | a source's commands await a container run | complete the scan in the container or follow its reported remedy |
+| `model_not_run` | `__init__.py` | a source's commands await a container run: a scan without a runner deferred them (cause `deferred`; also for the sources of `daodan/core/entry_points/`), or no container engine answered (the engine's cause) | complete the scan with the container enabled (deferred), or the engine's remedy |
 | `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped; a failure the source named at that file or its folder is the gap instead, and so, while the source has not run, is a `manifest_unreadable` of any source at that very file | by the source's state: read its output (it ran), complete the scan in the container (not run), check the stack record (not selected) |
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |

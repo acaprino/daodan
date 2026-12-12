@@ -324,10 +324,12 @@ def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     states = {s["source"].split("@")[0]: s for s in record["sources"]}
     assert states["go"]["state"] == "not_run" and states["go"]["commands"] > 0
     [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(go)]
-    assert "container" in gap["detail"]
+    assert "container" in gap["detail"] and gap["cause"] == premap.DEFERRED_CAUSE
+    assert gap["remedy"] == module_graph.REMEDIES["not_run"] and gap["remedy"] not in gap["detail"]
     assert not by_root(record, "go-module")
     assert any(g.get("remedy") and g["path"] == "go.mod" for g in gaps(record, "model_unit_missing"))
-    assert premap.state(manifest)["state"] == "fresh"
+    fresh = premap.state(manifest)
+    assert fresh["state"] == "fresh" and fresh["pending_sources"] == len(gaps(record, "model_not_run"))
     assert premap.state(manifest, runner=replay("go_nested"))["state"] == "stale"
 
 

@@ -485,6 +485,7 @@ def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:
     """A source of a record as an action: `done` when it ran, `failed`, `not_possible` where it could not run (with the
     `model_not_run` gap where a cause is known), `pending` where its commands wait for a runner; or waiting for, or refused,
     the hosts it asked for."""
+    from daodan.core.premap import DEFERRED_CAUSE
     name, tools = status["source"], status.get("tools") or ()
     mine = [gap for gap in gaps if gap.get("source") == name]
     unrun = next((gap for gap in mine if gap.get("kind") == "model_not_run"), None)
@@ -493,7 +494,7 @@ def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:
              {"state": "not_possible", "cause": status.get("reason"), "remedy": status.get("install")}
              if status["state"] == "unavailable" else
              {"state": "not_possible", "gap": "model_not_run", "cause": unrun.get("cause") or unrun["detail"],
-              "remedy": unrun["remedy"]} if unrun and unrun.get("remedy") else
+              "remedy": unrun["remedy"]} if unrun and unrun.get("remedy") and unrun.get("cause") != DEFERRED_CAUSE else
              {"state": "pending", **({"gap": "model_not_run"} if unrun else {})})
     hosts = {host for gap in mine for host in (gap.get("hosts") or [gap.get("host")] if gap.get("kind") in
                                                   ("approval_required", "host_denied") else ()) if host}

@@ -104,7 +104,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
 readers run, each model source with commands for the project records `not_run`, and the map opens.
-A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
+action `pending`, and `premap.state` counts these sources in `pending_sources`.
 When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
 A manifest a reader cannot read, while its build tool has not run, has its `manifest_unreadable` instead.
 A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
@@ -126,8 +127,8 @@ person sees when opening a map before the container pass. The full scan replaces
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, unreadable declaration or partial model result carries a cause and a remedy in both records.
-The adapter's advice takes precedence over general recovery instructions. A deferred command keeps the
-completion instruction in its detail until a runner attempts it.
+The adapter's advice takes precedence over general recovery instructions. A deferred command's gap has the cause
+`deferred` and the remedy to complete the scan with the container; the plan keeps its source `pending`.
 
 Indexers take their build roots from the recorded units and workspaces. A model can finish before the
 container becomes unavailable for indexing. In that case the roots remain in the pre-map and the index

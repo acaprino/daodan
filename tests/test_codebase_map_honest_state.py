@@ -320,10 +320,11 @@ def test_without_a_container_an_analyzer_with_nothing_to_build_says_that(tmp_pat
     spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-java")
     report = engine_pass.index_stage(spec, manifest, project)
     assert report["available"] is False and "no Gradle or Maven build" in report["reason"]
-    assert "container" not in report["reason"]
+    assert "container" not in report["reason"] and "declare the build" in report["install"]
     with_build = _project(tmp_path / "built", {"src/A.java": "class A {}\n", "pom.xml": "<project/>\n"}, fixture=None)
     report = engine_pass.index_stage(spec, with_build[1], with_build[0])
     assert "Daodan's container" in report["reason"]  # Maven's model, which names the units, runs only there
+    assert report["install"] == premap.module_graph.REMEDIES["not_run"] and report["install"] not in report["reason"]
 
 
 def test_an_analyzer_with_no_unit_takes_the_cause_of_its_build_model_s_gap():
