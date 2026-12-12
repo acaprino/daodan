@@ -42,7 +42,7 @@ How step 7 starts them (`container.start_pod`, `container.start_services`):
   `daodan-app-<n>` after its siblings
   (`runner.image_service`), waited for on its port for `READY` (90 seconds).
 - A value a tracked environment file gives is put in place only in the run (`container.filled`); the record keeps
-  the name ([ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+  the name ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 ## Commands Daodan runs
 

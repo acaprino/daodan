@@ -6,7 +6,7 @@
 ## Context
 
 Technologies are recognized by stack-analyser, Specfy's tool, through the owner's fork `acaprino/stack-analyzer-daodan`
-at the release pinned in `stack_analyser.VERSION` (`daodan/core/stack_analyser.py`, [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)). In the design approved on
+at the release pinned in `stack_analyser.VERSION` (`daodan/core/stack_analyser.py`, [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)). In the design approved on
 2026-11-21 languages belonged to go-enry, so Daodan dropped from the fork's result every technology recognized only by
 a file extension ([spec of 2026-11-21, line 81](https://github.com/acaprino/daodan/blob/96d4dc12c/docs/specs/2026-11-21-stack-dal-fork.md#L81)).
 
@@ -55,6 +55,5 @@ lost a declared start.
 
 ## Related
 
-- [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)
-- [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)
+- [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
 - [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

@@ -90,7 +90,7 @@ What a link, a connection point and a rule are, and how a flow is traced over th
 [Flows and links](../../concepts/flows-and-links.md); the decisions are
 [Join flow links only on a shared literal key, with one link type](../../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 and
-[Add edges only from analysis or observation, never from a model](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 The flow traces are breadth-first searches (`flows._bfs_trace`, `flow_paths._bfs_steps`), listed in
 [Graph algorithms](../README.md#graph-algorithms). The envelope (`visual.build_envelope`) reads the same links from
 their cache; its fields are in [`visual-envelope.md`](../../specs/visual-envelope.md).

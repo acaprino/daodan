@@ -6,7 +6,7 @@
 ## Context
 
 The egress proxy ([Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)) lets a few hosts through without a question so that dependency restores work; every
-other host asks ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). That list must be small, explainable and not chosen case by case. Wikipedia's list
+other host asks ([Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)). That list must be small, explainable and not chosen case by case. Wikipedia's list
 names package managers but gives no hosts. Daodan's tools also fetched toolchains from hosts outside the registries,
 and some hosts take arbitrary uploads (GitHub and its download hosts, container registries), which would make an
 allowed host an exfiltration channel. The owner decided host by host which of the hosts Daodan's tools used become
@@ -60,5 +60,5 @@ project only by entering this file.
 
 - [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
 - [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)
-- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
 - [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)

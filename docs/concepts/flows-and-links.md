@@ -191,8 +191,8 @@ A route link both proven statically and seen in a run stays one edge and carries
 (`grades: ["confirmed", "observed"]`). A link only seen in a run is a new edge with origin `osservato`.
 How a view sums several relations into one arrow is in [Summarised arrows](map-model.md#summarised-arrows). Why a
 model's answer is never an origin is in the
-[ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md); why a link names its
-generators and follows its nodes is in the [ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
+[ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); why a link names its
+generators and follows its nodes is in the [ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
 ## Tracing a flow
 

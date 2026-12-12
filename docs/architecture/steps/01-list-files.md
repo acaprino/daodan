@@ -54,10 +54,11 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    count of ignored paths.
 3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, and an environment file by its name (`.env`, `.env.*`, `*.env`). No file is left out because its name
+   folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
+   `.flaskenv.*`, and Linguist's `*.env`). No file is left out because its name
    speaks of secrets
-   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md),
-   [ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md),
+   [ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a

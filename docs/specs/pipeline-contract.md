@@ -54,7 +54,7 @@ What each step may not do:
 - `list_files` and `read_code` execute nothing of the project. `read_code` is the only reader of file contents: a
   later step that finds a store holding only its inventory does not read the files itself.
 - `recognize_stack` states no module and takes no fact of the pre-map
-  ([Recognize the stack first, from the inventory alone](../adr/2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)).
+  ([Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
 - `find_modules` does not recognize a build tool the stack owns: a pre-map source that `daodan/data/build-tools.json`
   names runs only for a tool `recognize_stack` found. It states no route, page or event.
 - `find_entry_points` resolves no call. A row with no unique target carries a gap, never a guessed function.
@@ -152,7 +152,8 @@ Rules:
   does not show is dropped with a gap. With no engine configured the record is a stub and the declared commands stay
   available. See [`daodan.core.delegated_tasks`](../../daodan/core/delegated_tasks/README.md) and
   [AI touchpoints](../architecture/services/ai-touchpoints.md#command-discovery-task).
-- **Where it runs.** Every command runs only in the container, and the hosts it reaches are approved only in the App
+- **Where it runs.** Every command runs only in the container, and the hosts it reaches are approved only in the App, or all
+  at once for one analysis by the command line's `--dangerously-allow-all-hosts`
   ([Network egress with approval](../architecture/services/container-and-egress.md#network-egress-with-approval)).
 
 ## The plan

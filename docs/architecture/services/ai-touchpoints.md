@@ -3,7 +3,7 @@
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
 > [code gathers, the model judges, a person confirms](../../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),
-> [no edge from a model](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) ·
+> [no edge from a model](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) ·
 > **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
 > [`daodan.ui`](../../../daodan/ui/README.md) · [Glossary](../../concepts/glossary.md)
 
@@ -219,7 +219,7 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    model's answer: the three relations are `inferred` with `generators: ["model"]`.
 
 Both follow the
-[decision](../../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
+[decision](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 that every edge names its generators and is no more certain than the weaker of its two nodes.
 
 ### Embedding ranking

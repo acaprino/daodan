@@ -36,7 +36,7 @@ It also derives the module graph and the stack record when they are not fresh (`
 **Guarantees.**
 
 - A view is computed in one place, `app_view`, for every server
-  ([ADR](../../adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)).
+  ([ADR](../../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md)).
   The pages draw what they receive.
 - A node's species comes from a closed list and its natures are derived, never stored
   ([ADR](../../adr/2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)).

@@ -111,7 +111,7 @@ root.
 
 A name counts as taken also when an unnamed unit sits in a folder of that name. `tool` is the tool as written, not
 its family. In `modules.json` every module has a name, so the tasks use only the first three forms. See the
-[ADR](../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
 
 ## File membership
 
@@ -247,9 +247,10 @@ A command of the person has the grade `confermato` (confirmed); one of the assis
 the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
-`runnable` can name the units left for `commands` (every unit it did not mark `runnable: false`), as the
-[ADR](../adr/2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) decides; the
-pipeline does not apply that selection.
+`commands` is asked for every module. `runnable` judges each module, and selecting among the commands gathered
+by that judgement is what the
+[ADR](../adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) decides; the
+pipeline does not apply that selection yet.
 
 ## Edges between modules
 

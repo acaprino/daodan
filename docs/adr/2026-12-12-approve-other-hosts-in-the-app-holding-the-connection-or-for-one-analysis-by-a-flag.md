@@ -1,0 +1,127 @@
+# Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag
+
+- **Status:** Accepted
+- **Date:** 2026-12-12
+
+## Context
+
+The proxy once opened, besides the package registries, the hosts a project declared (as a CI would), fixed hosts of
+Daodan's tools and a retry for Gradle: the analysed project chose where its code connected. Every other host then
+became a request refused at once and re-run after a yes, while execution ran without network. The owner asked that
+every run go with the network, behind Daodan's firewall, and that the App behave like a PC's firewall: the connection
+waits for the person.
+
+A corpus or a benchmark run has no person to answer, and the test rule asks that each request for a public host be
+answered «allow once» for that analysis and recorded, without adding a host to a pre-approved list. An in-process
+callable (`on_request` of `egress.analysis`) answered in the person's place: no surface named it, no record said who
+had answered, and nothing bound what it could answer.
+
+## Decision
+
+- **Boundary:** no direct way out of a container that runs project code. Every phase (preparation, lifecycle scripts,
+  execution, the CI service pod) is on the run's internal network (`container.internal_network`, `INTERNAL_NETWORK`,
+  `NO_HOST_ON_BRIDGE`), whose only exit is the run's proxy (`container.start_proxy`, `egress_proxy.EgressProxy`),
+  redirects, DNS and literal IPs included.
+- **Without asking** (`egress.decide` says `allow`): the canonical hosts (`egress.REGISTRIES`), the hosts answered
+  `always` for the project and those answered `once` in this analysis.
+- **Blocked hosts** (`block` for the project, `no` in this analysis): refused at once, with no question
+  (`host_denied`).
+- **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
+- **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the `CONNECT` before
+  TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer
+  (`viewer/app/requests-drawer.tsx`) opens without taking focus. The connection waits with no time limit, and the wait
+  does not count against the command's limit (`container.attached`). `always` and `once` let it pass, `no` and `block`
+  refuse it (`egress.REPLIES`, `egress.reply`, `/api/app/egress`). If the tool gave up on its own timeout, the run goes
+  again once after a yes (`Asked.settle`, `container.run_in_container`).
+- **Declared hosts** are asked before the step starts (`egress.preflight`): in the App the step waits for the answers
+  (`egress.wait`).
+- **Where nobody answers** (MCP, the command line without the flag) the proxy refuses at once and the request stays
+  (`approval_required`). MCP and the command line list pending requests (`egress.groups`, through
+  `codebase_map_status` and `daodan egress`) and never answer: the model reads the analysed project, and an MCP client
+  that is an agent can answer an elicitation by itself.
+- A step that succeeds despite a refused host keeps its result, and the request stays visible. A request names its
+  tool, the files that declare its host, its address and whether that address is in the user's network.
+- **One flag answers for the person:** `--dangerously-allow-all-hosts` (`engine_pass.ALLOW_ALL_HOSTS`), on the two
+  commands that start an analysis (`daodan snapshot write`, `snapshot.cmd_write`; `daodan resolve_edges MANIFEST
+  --pass`). Without it only the person in the App approves.
+  - It sets `allow_all_hosts` on `pipeline.run`, which enters `egress.analysis(project, allow_all_hosts=True)`, the one
+    internal entry (`egress.allowing_all`, `ALLOWS_ALL`). The detached pass and each analyzer stage receive the flag in
+    their own command line (`engine_pass.engine_command`, `engine_pass._launch`); a stage takes it only from a pass
+    still running (`resolve_edges._arguments`, `_stage_of_a_running_pass`, `_stage`).
+  - Each request of that analysis is answered at once through the path of the person's answer (`egress.collect`,
+    `egress.respond`): `once` for a public host, `no` for a literal private, loopback, link-local or cloud-metadata
+    address and for a `localhost` name (`host_denied`). The proxy holds the connection for the answer as in the App
+    (`egress.answerable`). A name the flag allowed is connected only to a publicly routable address
+    (`egress_proxy.connect_public`, `is_public_ip`), at port 443 only (an apt archive at 80); a host the project
+    blocked stays blocked.
+  - The answers are the analysis's (`SESSION_FILE`) and end with it (`egress.end`). Nothing is written to the
+    project's lists in `.daodan`, to the canonical hosts or to a benchmark's list; the next analysis asks again.
+  - Each answer the flag gives is kept beside the analysis's answers with `"by": "flag"` (`egress.FLAG`,
+    `egress.answered`). The command prints one warning line on stderr when the analysis starts (`egress.analysis`);
+    the journal carries a `warning` event at the start and one at the end with the answers (`pipeline._flagged`,
+    `allow_all_hosts` and `answers` in its data).
+  - Daodan reads it from no App setting, MCP tool argument or environment variable, so an assistant that drives Daodan
+    through MCP cannot turn it on. A benchmark that calls Python and no command
+    (`benchmarks/module-runtime/modal_corpus.py`) enters the same `egress.analysis`.
+
+## Alternatives considered
+
+- Opening the hosts the project declares, as a CI does: withdrawn; the analysed project would choose where its code
+  connects.
+- Refusing at once and re-running the step after a yes: kept only where nobody can answer (MCP, the command line
+  without the flag), where the request waits for the App and a new analysis.
+- Execution without network: replaced; every phase runs behind the same proxy.
+- A time limit after which the run goes on without the answer: rejected; the run stops for the person.
+- Approving from MCP, by an answer or a tool argument: rejected, since an agent can approve its own request.
+- Keeping the in-process callable: rejected; a capability that answers for the person must be declared, bounded and
+  recorded.
+- Adding the hosts a corpus needs to the canonical list or to a benchmark's list: rejected; a list approves a host for
+  every project and every later analysis.
+- An environment variable or an App setting for the flag: rejected; an agent can set either without the person seeing
+  a command.
+- Allowing non-public addresses with the flag too: rejected; the user's network and a cloud's metadata service hold
+  what no corpus needs.
+
+## Consequences
+
+- Gaps: `approval_required`, `host_denied`, `proxy_connections_full`. The plan shows the waiting action as
+  `awaiting_approval`; the pre-map turns stale only when an answer changes (`premap.egress_state`).
+- The channel between proxy and host is the engine's command line: requests from the proxy's log, answers copied into
+  the proxy container (`egress_proxy.write_answer_tar`).
+- From MCP or the command line without the flag, a project with undecided hosts stays incomplete until a person
+  answers in the App.
+- The code does not look host names up on the host, so as not to open a DNS channel (`egress.requests`, `resolve_dns`
+  off and set by no caller): only a literal address shows an address, and only it or a `localhost` name can carry the
+  user's-network flag. A name that resolves to a non-public address is refused by the proxy.
+- The flag's risk is plain: the proxy is what stops analysed code from sending data out. With the flag a malicious
+  install script, build script or test reaches any public host and can send it whatever the container holds. The flag
+  is for corpora and benchmarks of known projects, not for a repository that is not trusted. The container's other
+  limits hold: the code still runs only in Daodan's container, behind the proxy, without the host's files or secrets
+  beyond what the run is given.
+- Open gaps: the wait has no upper bound; image pulls leave outside the proxy; DNS isolation inside a run has no test
+  (no `--dns` is set). Pending requests and session answers are plain files of the user, and `egress.begin` clears
+  only the requests, so the answers of an analysis killed before its end, the flag's as a person's `once`, last until
+  the next analysis of the project ends. After a flagged analysis only the journal's event and a benchmark's own result
+  (`network_decisions`) keep the flag's answers; the App shows the journal's warning as any other event and has no
+  view of its own for them.
+
+## Evidence
+
+- `benchmarks/egress/` probe rows for approval and execution (removed from the tree on 30 November 2026; in git
+  history, `git log -- benchmarks/egress`)
+- [Container isolation and egress firewall](../architecture/services/container-and-egress.md)
+- [`daodan/core/egress.py`](../../daodan/core/egress.py), [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py),
+  [`daodan/core/resolve_edges.py`](../../daodan/core/resolve_edges.py),
+  [`daodan/core/engine_pass.py`](../../daodan/core/engine_pass.py), [`daodan/core/snapshot.py`](../../daodan/core/snapshot.py)
+- [`tests/test_codebase_map_egress.py`](../../tests/test_codebase_map_egress.py),
+  [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py),
+  [`tests/test_codebase_map_resolve_edges.py`](../../tests/test_codebase_map_resolve_edges.py),
+  [`tests/test_codebase_map_pipeline.py`](../../tests/test_codebase_map_pipeline.py)
+
+## Related
+
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)
+- [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
+- [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)

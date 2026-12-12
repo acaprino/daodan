@@ -34,20 +34,20 @@ and the measures are in `benchmarks/`.
 | Choice of the reviewer model and effort per job in senior-review (no code; same jobs) | [`review-model-routing.md`](review-model-routing.md) | How to choose model and effort for a job without another LLM; follows the note on tiering | Not implemented: no code selects a model or an effort; the ADR is proposed |
 | None: positioning of Codebase Map and senior-review; the explorer's exploration ideas | [`context-code-intelligence-tools.md`](context-code-intelligence-tools.md) | Daodan against seven alternatives: search, code maps and review of changes, with pros and cons per scenario | Founds no algorithm. Floorplan's exploration ideas, none of its code, are in the explorer |
 
-The ADRs behind each row: [service registry](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md),
+The ADRs behind each row: [service registry](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md),
 [pre-map](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) and
 [declared toolchains](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md),
 [call evidence](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md) and
 [PageRank as a reading order](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md),
-[edges only from analysis or observation](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md),
+[edges only from analysis or observation](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md),
 [flow links](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md) and
-[flows as references](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md),
+[flows as references](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md),
 [lexical search](../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md),
 [index round of the commands task](../adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md),
 [security roles](../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md),
 [review findings](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [reviewer model routing](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md)
-(proposed), [codebase explorer](../adr/2026-11-07-codebase-explorer.md).
+(proposed), [codebase explorer](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 Measures of Daodan's own are benchmarks, not notes. The measures behind `codebase_map_search` (static packet,
 embedder, rewrites, end-to-end gate) are in the

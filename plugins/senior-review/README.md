@@ -190,7 +190,7 @@ the next.
 `Read|Write|Edit|Glob|Grep|NotebookEdit` that runs `daodan review_guard --hook`. At the start of a review,
 `daodan review_guard write` walks the project and scans its text files with Secretlint: the files where it finds a
 secret, and the paths given with `--forbid`, are forbidden. No file is forbidden for its name
-([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). While
+([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). While
 the guard is active, and for every call of `isolated-worker`, the hook blocks before the tool opens the file:
 
 - `Read`, `Write`, `Edit` and `NotebookEdit` on a forbidden file, and `Grep` and `Glob` whose search path is one;

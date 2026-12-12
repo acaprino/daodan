@@ -16,7 +16,7 @@ facts whose owners already store them.
 
 ## Decision
 
-- The analysis has eight steps with stable semantic ids, used by code, events, journal and folders: `list_files`,
+- The analysis has eight steps with stable semantic ids, used by code, events, the journal and the App: `list_files`,
   `read_code`, `recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`,
   `assemble_graph` (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`). The numbers 1 to 8 are presentation order
   only. `list_files` and `read_code` write the snapshot in `snapshot.read_project`; the other six are `pipeline.STEPS`.
@@ -29,21 +29,24 @@ facts whose owners already store them.
   (`pipeline._run`). One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
   records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer, and step 8 always runs.
 - Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
-  raises without them. Everything a step could not do is a gap with its cause and remedy.
+  raises without them. Everything a step could not do is a gap with its cause, and its remedy where the code knows
+  one.
 - Catalog gating fails open. `router.CatalogRouter.select` passes every candidate source when the upstream
   recognizer did not run (`detected is None`). A source the catalog does not name always passes. This holds for the
   build-tool sources of `find_modules` (`premap._chosen`, `daodan/data/build-tools.json`) and for the framework
   sources of `find_entry_points` (`registry_build.READERS`).
 - The module graph (`modules.json`) has two writes, both by `daodan/core/modules.py`:
-  - `find_modules` writes its structure (`modules.ensure_structure`): the modules and their members, with no symbol
-    read and no `imports` or `calls` edge, marked `structure_only`;
+  - `find_modules` writes its structure (`modules.ensure_structure`, then `modules.sync_with_premap` with the
+    pre-map's units): the modules and their members, with no symbol read and no `imports` or `calls` edge, marked
+    `structure_only`;
   - `modules.ensure_graph`, which every reader of the whole graph calls, adds the `imports` and `calls` edges
-    (`modules._complete`). The first caller after the reading or the edge store changes writes them
-    (`modules.graph_state`: `logical_digest`, `_edges_stamp`); every later caller finds them fresh and writes
-    nothing. A write checks that the snapshot and the ledger did not change during the derivation, and replaces the
-    file whole. In a full run the first caller is `run_and_observe` (`script_discovery.assist`); outside the pipeline
-    it is whichever reader asks first: the MCP service, the envelope (`visual`), the flows, the system map or the
-    brief.
+    (`modules._complete`); on a missing or stale graph it derives the whole graph first (`modules.write_graph`). The
+    first caller after the reading or the edge store changes writes them (`modules.graph_state`: `logical_digest`,
+    `_edges_stamp`); every later caller finds them fresh and writes nothing. A write checks that the snapshot and the
+    ledger did not change during the derivation, and replaces the file whole. In a full run the first caller is
+    `run_and_observe` (`script_discovery.assist`), and `assemble_graph`'s call (`AssembleGraph.run`) may write them
+    again after the edges a run observed; outside the pipeline it is whichever reader asks first: the MCP service,
+    the envelope (`visual`), the flows, the system map or the brief.
 - `assemble_graph` joins what the other steps wrote and writes no record of its own. The graph is the envelope
   (`visual.build_envelope`), built on request from the owners' records; persistence is the project's `.daodan` file.
   The step reports, as `gap` events of the journal, what the graph does not hold, and ends with `graph.ready` or
@@ -52,8 +55,9 @@ facts whose owners already store them.
   `graph.ready`/`graph.failed` events.
 - The static links are computed once per input and shared: `flows.cached_links` writes `flow-links.json`, keyed by
   `LINKS_SCHEMA`, the digest of the link readers (`_links_reader_digest`), the recorded link rules, the inputs' stamp
-  and the analyzers' versions (`flows._links_key`). Whichever reader needs them first (`AssembleGraph.routes` or
-  `visual._flows`) writes it; the others read it.
+  and the fingerprints of the analyzers' adapters (`flows._links_key`, `engine_pass.adapter_fingerprint`). Whichever
+  caller needs them first (`AssembleGraph.routes` in a run; outside it `visual._flows`, the system map, the brief,
+  `flow_paths` or the MCP service) writes it; the others read it.
 
 ## Alternatives considered
 
@@ -76,8 +80,9 @@ facts whose owners already store them.
 - Steps left open by a killed process are closed as failed, with cause and remedy, by `events.close_open`.
 - Build-tool recognition has two owners, a declared departure from this contract
   ([pre-map ADR](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
-- `modules.json` is the one record a reader may write. A reader that needs the edges calls `ensure_graph`; one that
-  needs only the modules reads the structure (`ensure_structure`, `load_graph`).
+- One owner per fact holds as one owner per write: `find_modules` owns the structure of `modules.json`,
+  `modules.ensure_graph` its edges, whichever reader triggers it. A reader that needs the edges calls `ensure_graph`;
+  one that needs only the modules reads the structure (`ensure_structure`, `load_graph`).
 - No stale assembly can survive a change in a step it reads; the cost is a re-read of the owners' records at every
   analysis.
 - The cache of links is only as fresh as its key: a link reader left out of `_links_reader_digest` does not
@@ -100,7 +105,7 @@ facts whose owners already store them.
 ## Related
 
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
-- [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)
+- [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
 - [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
 - [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
