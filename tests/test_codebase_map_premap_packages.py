@@ -163,7 +163,6 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("pypi", "attrs", "cfg/setup.cfg"): ">=23",
         ("crates", "serde", "rs/Cargo.toml"): "1.0",
         ("crates", "tokio", "rs/Cargo.toml"): "1",
-        ("go", "github.com/gin-gonic/gin", "go/go.mod"): "v1.9.1",
         ("composer", "symfony/console", "php/composer.json"): "^7.0",
         ("pub", "dio", "dart/pubspec.yaml"): "^5.0.0",
         ("pub", "http", "dart/pubspec.yaml"): "^1.2.0",

@@ -334,37 +334,6 @@ def _cargo(inv, rel, text):
     return [unit]
 
 
-def _go_mod(inv, rel, text):
-    match = re.search(r"^module\s+(\S+)", text, re.M)
-    unit = _unit(rel, "go-module", match.group(1).strip('"') if match else None)
-    deps = set()
-    requiring = False
-    for raw in text.splitlines():
-        line, _, comment = raw.partition("//")
-        line = line.strip()
-        require = re.match(r"require\s+(.+)", line)
-        if require and require.group(1) == "(":
-            requiring = True
-            continue
-        if line == ")":
-            requiring = False
-            continue
-        declaration = require.group(1) if require else line if requiring else ""
-        match = re.fullmatch(r'("[^"]+"|[^\s"]+)\s+(v[^\s]+)', declaration)
-        if match and comment.strip() != "indirect":
-            deps.add(match.group(1).strip('"'))
-            unit["versions"][match.group(1).strip('"')] = match.group(2)
-    unit["dependencies"] = sorted(deps)
-    for dep, target in re.findall(r"^\s*(?:replace\s+)?(\S+)(?:\s+\S+)?\s+=>\s+(\.{1,2}/\S+|/\S+)", text, re.M):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], target)})
-    return [unit]
-
-
-def _go_work(inv, rel, text):
-    members = re.findall(r"^\s*(?:use\s+)?(\.{1,2}/[^\s)]+|\./?)\s*$", text, re.M)
-    return [_unit(rel, "go-workspace", None, members=members)]
-
-
 def _pom(inv, rel, text):
     root = ET.fromstring(text)
     ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
@@ -685,7 +654,7 @@ READERS: dict[str, tuple[str, object]] = {
     "lerna.json": ("lerna", _lerna), "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
     "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py), "Cargo.toml": ("cargo", _cargo),
-    "go.mod": ("go", _go_mod), "go.work": ("go", _go_work), "pom.xml": ("maven", _pom),
+    "pom.xml": ("maven", _pom),
     "settings.gradle": ("gradle", _gradle_settings), "settings.gradle.kts": ("gradle", _gradle_settings),
     "build.gradle": ("gradle", _gradle_build), "build.gradle.kts": ("gradle", _gradle_build),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
@@ -704,7 +673,8 @@ SUFFIX_READERS = {".sln": ("dotnet", _sln), ".slnx": ("dotnet", _slnx), ".csproj
 
 
 # A filename only schedules the model or explains a missing fact. It never names a unit.
-MODEL_MANIFESTS = {"deps.edn": "clojure"}
+MODEL_MANIFESTS = {"deps.edn": "clojure",
+                   "go.work": "go", "go.mod": "go"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

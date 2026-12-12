@@ -447,7 +447,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("cargo-package-graph-v1")
         value.append("cargo-starts-v1")
     if go in sources:
-        value.append("go-starts-v1")
+        value.append("go-starts-and-requirements-v2")
     if make in sources:
         value.append("make-command-files-v1")
     if npm in sources:

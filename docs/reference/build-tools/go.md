@@ -8,7 +8,7 @@ card is complete by itself ([index of the cards](README.md)).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`). Restore: yes. Index: yes (Go, and the C files of cgo through scip-clang). Run and test: yes |
+| Capabilities | Module discovery in the container. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`). Restore: yes. Index: yes (Go, and the C files of cgo through scip-clang). Run and test: yes |
 | Official site | [go.dev](https://go.dev/) |
 | Pinned version | Go `1.27.3` (`VERSION` in `daodan/core/preparation/go.py`; the same in `daodan/core/premap/go.py`), scip-go `v0.2.9` (`VERSION` in `daodan/core/indexers/go.py`), recorder `dynamic-record-go` version `1` (`daodan/core/dynamic/go.py`) |
 | Trigger files | `go.mod` (model, restore, nested modules too), `go.work` (workspace) |
@@ -21,9 +21,12 @@ Every `go` command runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._go_mod`, `_go_work`), then container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
 | [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
+
+Go reports direct dependency versions through `go mod edit -json`. A local replacement or membership in the same
+active workspace establishes an internal edge. A missing replacement directory leaves a gap.
 
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -98,7 +101,7 @@ go run .                                       # the start; `go run ./<dir>` for
 
 ## Code
 
-- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_go_mod`, `_go_work`): the static readers.
+- Fast scans defer module names, workspace membership, local replacements and direct requirements to Go.
 - [`daodan/core/premap/go.py`](../../../daodan/core/premap/go.py): the model source.
 - [`daodan/core/preparation/go.py`](../../../daodan/core/preparation/go.py): the pin with its SHA-256, the files whose
   version is a minimum (`MINIMUMS`), the restore line;

@@ -269,7 +269,8 @@ def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     assert states["go"]["state"] == "not_run" and states["go"]["commands"] > 0
     [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(go)]
     assert "container" in gap["detail"]
-    assert set(by_root(record, "go-module")) == {".", "_examples/demo"}  # from modules.py alone
+    assert not by_root(record, "go-module")
+    assert any(g.get("remedy") and g["path"] == "go.mod" for g in gaps(record, "model_unit_missing"))
     assert premap.state(manifest)["state"] == "fresh"
     assert premap.state(manifest, runner=replay("go_nested"))["state"] == "stale"
 
@@ -569,6 +570,8 @@ def test_a_nested_go_module_without_a_replace_depends_on_the_published_module(tm
     _, _, record = build(tmp_path, "go_published", runner=replay("go_published"))
     units = by_root(record, "go-module")
     assert set(units) == {".", "_examples/use"} and units["_examples/use"]["depends_on"] == []
+    assert any(p["name"] == "example.com/app" and p.get("version") and premap.label(go) in p["sources"]
+               for p in record["packages"])
 
 
 def test_cargo_reader_gives_crates_and_the_build_script_as_a_fact(tmp_path):
@@ -817,7 +820,9 @@ def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_projec
         if expected:
             assert premap.state(manifest)["state"] == "fresh"
             assert "premap:" in done.stdout
-            assert premap.roots(premap.ensure(manifest), {"go-module"}, {"go"}) == {"", "_examples/demo"}
+            record = premap.ensure(manifest)
+            assert not premap.roots(record, {"go-module"}, {"go"})
+            assert gaps(record, "model_unit_missing")
 
 
 def test_the_folders_an_indexer_runs_in_come_from_the_units_and_the_workspaces(tmp_path):
@@ -1195,7 +1200,8 @@ def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path
         _, manifest, record = build(tmp_path / name, name, sources=(module_graph,), extra=extra)
         with open_snapshot(manifest) as store:
             graph = module_graph.facts(module_derive.derive(store, ledger=[]))
-        assert record["units"] and sorted(map(shape, record["units"])) == sorted(map(shape, graph["units"])), name
+        assert record["units"] or gaps(record, "model_unit_missing"), name
+        assert sorted(map(shape, record["units"])) == sorted(map(shape, graph["units"])), name
         assert sorted(map(members, record.get("workspace", []))) == sorted(map(members, graph["workspace"])), name
         assert not modules.graph_name(manifest).exists(), name
         assert name != "mixed" or not gaps(record, "modules_unreadable")
