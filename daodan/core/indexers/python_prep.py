@@ -54,7 +54,11 @@ def _valid_requirement(line: str) -> bool:
 
 
 def _poetry_locked(lock_path: Path) -> list[str] | None:
-    """`name==version` lines from a Poetry lockfile (`tomllib`), or None if unreadable."""
+    """Registry pins and their markers across all groups, or None for an unreadable lock.
+
+    Shared with `engine_tools` on the host, where Poetry cannot run. Poetry 2.5.0's export plugin
+    is absent from the container, so both wheel-only environments read the lock with `tomllib`.
+    """
     try:
         data = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -63,9 +67,21 @@ def _poetry_locked(lock_path: Path) -> list[str] | None:
     if not isinstance(packages, list):
         return None
     out: list[str] = []
-    for item in packages:
-        if isinstance(item, dict) and isinstance(item.get("name"), str) and isinstance(item.get("version"), str):
-            out.append(f"{item['name']}=={item['version']}")
+    for package in packages:
+        if not isinstance(package, dict):
+            continue
+        name, version = package.get("name"), package.get("version")
+        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            continue
+        source = package.get("source", {})
+        if not isinstance(source, dict) or source.get("type") in ("directory", "file", "url", "git"):
+            continue
+        markers = package.get("markers")
+        if isinstance(markers, dict):  # A group without a marker installs the package unconditionally.
+            groups = package.get("groups") or list(markers)
+            markers = None if any(group not in markers for group in groups) else " or ".join(
+                f"({markers[group]})" for group in groups)
+        out.append(f"{name}=={version}" + (f" ; {markers}" if isinstance(markers, str) and markers else ""))
     return out
 
 

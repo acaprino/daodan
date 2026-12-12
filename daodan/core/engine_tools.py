@@ -17,6 +17,7 @@ import time
 from pathlib import Path, PurePosixPath
 
 from daodan.core.embedding_worker import shared_cache_dir
+from daodan.core.indexers.python_prep import _poetry_locked
 
 
 def shared_engine_dir(name: str) -> Path:
@@ -248,29 +249,6 @@ def python_manifests(project_root: Path, names) -> list[str]:
             if (project_root / name).is_file():
                 found.append(name)
     return sorted(found)
-
-
-def _poetry_locked(lock: Path) -> list[str] | None:
-    """The packages a `poetry.lock` pins, every group, read with `tomllib` (Poetry's lock is TOML; Poetry itself is
-    not run on the host): `name==version`, with the markers under which the lock installs it. A package from a
-    directory, a file, a URL or git is left out: project code or a source the wheel-only environment cannot take."""
-    import tomllib
-    try:
-        data = tomllib.loads(lock.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    out = []
-    for package in data.get("package") or ():
-        if not isinstance(package, dict) or not package.get("name") or not package.get("version") \
-                or (package.get("source") or {}).get("type") in ("directory", "file", "url", "git"):
-            continue
-        markers = package.get("markers")
-        if isinstance(markers, dict):  # by group: a group of the package without one installs it always
-            groups = package.get("groups") or list(markers)
-            markers = None if any(group not in markers for group in groups) else " or ".join(
-                f"({markers[group]})" for group in groups)
-        out.append(f"{package['name']}=={package['version']}" + (f" ; {markers}" if isinstance(markers, str) else ""))
-    return out
 
 
 def _declared_requirements(project_root: Path, manifests: list[str], uv: str) -> list[str]:

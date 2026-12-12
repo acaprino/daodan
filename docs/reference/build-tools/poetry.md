@@ -22,7 +22,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `poetry` source is enabled |
 | 4 `find_modules` | Host | The family's readers read `[tool.poetry]`: `packages[].from`, `source`, `scripts`, the dependency tables | `source_roots`, `registries`, `starts`, `tests`; command nodes for `[tool.poetry.scripts]` |
 | 4 `find_modules` | Container | In each folder with a `poetry.lock`, Poetry prints its own resolution of the lock, creating no environment | One `package_graphs` entry (`pypi`) per folder |
-| 6 `link_calls` | Container | Poetry is not run. The lock is read with `tomllib` for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
+| 6 `link_calls` | Container | The wheel-only environment uses the lock's registry pins and markers, skipping Git, directory, file and URL sources. The rest follows the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `poetry install` restores the folder; Poetry names the interpreter | Poetry's own virtual environment |
 
 ## Commands Daodan runs
@@ -60,7 +60,8 @@ interpreter, as in the [family](families/python.md#restore-restores).
   [`command_nodes.py`](../../../daodan/core/premap/command_nodes.py): the readers of `[tool.poetry]`.
 - [`daodan/core/preparation/python.py`](../../../daodan/core/preparation/python.py): `POETRY_VERSION`, `POETRY_NEED`,
   `RESTORES["poetry"]`, `python_interpreter`, `local_entries`.
-- [`daodan/core/indexers/python_prep.py`](../../../daodan/core/indexers/python_prep.py): `_poetry_locked`.
+- [`python_prep.py`](../../../daodan/core/indexers/python_prep.py) and [`engine_tools.py`](../../../daodan/core/engine_tools.py)
+  share the `tomllib` reader `_poetry_locked`.
 - [`daodan/core/dynamic/python.py`](../../../daodan/core/dynamic/python.py): `admits`, which reads Poetry's `^` and
   `~` clauses of a stated Python.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["poetry"]`.
@@ -71,8 +72,7 @@ interpreter, as in the [family](families/python.md#restore-restores).
   Poetry's words. Daodan does not write the lock again.
 - `RESTORES["poetry"]` has no second attempt without the VCS requirements: one that cannot be installed is a
   `restore_failed` gap.
-- Step 6 takes every package of `poetry.lock` as `name==version`: without the lock's markers, and whatever its
-  source. A package uv cannot install so from wheels is a `restore_failed` gap with manager `uv`.
+- A registry package uv cannot install from wheels at step 6 produces a `restore_failed` gap with manager `uv`.
 - Without a lock, step 6 has only the names of Poetry's dependency tables (`dependencies`, `dev-dependencies`,
   `group.*.dependencies`), with no version.
 - A `directory` or `file` source of `poetry.lock` whose path is absolute or leaves the copy:

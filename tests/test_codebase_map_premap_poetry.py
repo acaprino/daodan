@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from daodan.core import engine_tools, premap, snapshot
+from daodan.core.indexers import python_prep
 from daodan.core.premap import command_nodes, poetry
 
 PYPROJECT = ('[tool.poetry]\nname = "svc"\nversion = "1.2.0"\n\n[tool.poetry.dependencies]\npython = "^3.11"\n'
@@ -89,10 +90,43 @@ def test_poetry_s_scripts_are_starts_and_command_nodes_beside_pep_621_s(tmp_path
 
 def test_the_lock_pins_every_group_with_its_markers_and_leaves_out_what_is_no_registry_package(tmp_path):
     (tmp_path / "poetry.lock").write_text(LOCK, encoding="utf-8")
-    assert engine_tools._poetry_locked(tmp_path / "poetry.lock") == [
-        "requests==2.32.3", "urllib3==2.2.2", 'colorama==0.4.6 ; (sys_platform == "win32")', "pytest==8.3.2"]
+    pins = ["requests==2.32.3", "urllib3==2.2.2", 'colorama==0.4.6 ; (sys_platform == "win32")', "pytest==8.3.2"]
+    assert engine_tools._poetry_locked(tmp_path / "poetry.lock") == pins
+    expected = sorted(pins)
+    assert python_prep._declared_requirements(tmp_path, ["poetry.lock"], "uv", {}) == expected
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == [
-        'colorama==0.4.6 ; (sys_platform == "win32")', "pytest==8.3.2", "requests==2.32.3", "urllib3==2.2.2"]
+    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == expected
+    assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == expected
     (tmp_path / "poetry.lock").unlink()  # no lock: the names of every group, Poetry's constraints are no PEP 440
     assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == ["pytest", "requests"]
+
+
+def test_poetry_keeps_plain_markers_and_accepts_a_package_when_any_group_allows_it(tmp_path):
+    (tmp_path / "poetry.lock").write_text("""
+[[package]]
+name = "a"
+version = "1"
+markers = 'sys_platform == "win32"'
+source = {type = "legacy", url = "https://example.org/simple/"}
+[[package]]
+name = "b"
+version = "2"
+groups = ["main", "dev"]
+markers = {main = 'sys_platform == "linux"', dev = 'python_version >= "3.12"'}
+[[package]]
+name = "c"
+version = "3"
+groups = ["main", "dev"]
+markers = {dev = 'sys_platform == "win32"'}
+""", encoding="utf-8")
+    assert python_prep._declared_requirements(tmp_path, ["poetry.lock"], "uv", {}) == [
+        'a==1 ; sys_platform == "win32"', 'b==2 ; (sys_platform == "linux") or (python_version >= "3.12")', "c==3"]
+
+
+def test_a_lock_with_only_non_registry_packages_does_not_fall_back_to_project_dependencies(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+    lock = "".join(f'[[package]]\nname = "pkg-{kind}"\nversion = "1"\n[package.source]\ntype = "{kind}"\n'
+                   for kind in ("git", "directory", "file", "url"))
+    (tmp_path / "poetry.lock").write_text(lock, encoding="utf-8")
+    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == []
+    assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == []
