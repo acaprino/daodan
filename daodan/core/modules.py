@@ -64,7 +64,7 @@ def load_graph(path: Path) -> dict:
 
 
 def _inputs_digest(manifest: Path, store) -> str:
-    return _digest(["unit-resolution.24", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
+    return _digest(["unit-resolution.25", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
 
 
 def _edges_stamp(manifest: Path) -> list:
@@ -137,7 +137,8 @@ def _publish(graph: dict, manifest: Path) -> None:
 
 def write_graph(manifest: Path, *, edges: bool = True) -> dict:
     """Derive and publish `modules.json` and `modules.md` beside the manifest; with `edges=False` the structure only
-    (no symbol read, no `imports` and `calls`), marked `structure_only`."""
+    (no symbol read, no `imports` and `calls`), marked `structure_only`. The pre-map beside the manifest, when it is
+    this snapshot's, adds its model units as `sync_with_premap` does."""
     manifest = Path(manifest).resolve()
     graph_path, view_path = graph_name(manifest), Path(manifest).with_name(VIEW_FILE)
     _plain(graph_path)
@@ -148,19 +149,39 @@ def write_graph(manifest: Path, *, edges: bool = True) -> dict:
             previous = load_graph(graph_path)
         except ValueError:
             previous = None
+    record = _premap_record(manifest)
     with open_snapshot(manifest) as store:
         before, stamp = _inputs_digest(manifest, store), _edges_stamp(manifest)  # the store's, before its edges are read
-        graph = derive(store, ledger=load_ledger(manifest), edges=edges)
+        graph = derive(store, ledger=load_ledger(manifest), edges=edges and record is None)
         graph["inputs_digest"] = before
-        if edges:
+        if edges and record is None:
             graph["edges_stamp"] = stamp
         else:
             graph["structure_only"] = True
+        if record is not None:  # the units only a build tool's model states are modules `derive` alone does not give
+            graph = enrich_with_premap(store, graph, record)
         if _inputs_digest(manifest, store) != before:
             raise ValueError("snapshot or ledger changed during derivation; retry")
     graph["changes"] = _changes(graph, previous)
     _publish(graph, manifest)
+    if edges and record is not None:  # the edges among the pre-map's modules too: `_complete`'s second write
+        completed = _complete(manifest, graph_state(manifest))
+        if completed["state"] != "fresh":
+            raise ValueError(completed.get("reason") or "the module graph's edges could not be completed")
+        graph = load_graph(graph_path)
+        graph["changes"] = _changes(graph, previous)  # the members' digests are the completion's
+        _publish(graph, manifest)
     return graph
+
+
+def _premap_record(manifest: Path) -> dict | None:
+    """The pre-map beside the manifest when it is this snapshot's; None without one, so the graph is `derive`'s alone."""
+    from daodan.core import premap  # imports this module
+    try:
+        record = premap.load_record(manifest)
+        return record if premap.binding_matches(manifest, record["binding"]) else None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def _ensured(manifest: Path, before: dict, edges: bool) -> dict:

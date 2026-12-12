@@ -88,6 +88,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
    model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
    The second write resolves imports and calls against these same physical scopes.
+   Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
+   pre-map beside the manifest in the same way when it is bound to the same snapshot.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
