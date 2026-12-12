@@ -55,8 +55,9 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 - The newest release of a partial version is the one the network offers on the day of the analysis: two analyses
   on different days can install different patch or minor releases.
 - A Gradle build's Java version lives in build scripts only Gradle runs: without
-  `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`). A pom's Java
-  release is read from the pom.
+  `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`) until Gradle's
+  model configures the build in the container and states the targets it sets. A pom's Java release is read from the
+  pom.
 
 ## Evidence
 

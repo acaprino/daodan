@@ -83,6 +83,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
+   A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
+   there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
+   version of each build it configured).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`

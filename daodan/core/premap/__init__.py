@@ -14,8 +14,9 @@ those before it state (`Context.stated`). The join keeps one entry per fact with
 Where two sources give a field different values, the value of the source with precedence stays (`RANKS`: a
 model command, a file reader, a scanner; between equals, the earlier in `SOURCES`) and the other goes to the
 entry's `conflicts` with its source; a unit's `registries`, where some of its dependencies come from as each
-source reads it, add up. What no source establishes is a gap with its class. Deterministic for the
-same snapshot, source versions and command outputs.
+source reads it, add up. A source that answers for every unit or gap of a kind at a path (`covers`) closes what the
+others state there of that kind: their units are `superseded`, their gaps go. What no source establishes is a gap
+with its class. Deterministic for the same snapshot, source versions and command outputs.
 """
 from __future__ import annotations
 
@@ -251,10 +252,19 @@ def _add(facet: str, entries: list[dict], item: dict, source: str, identity: dic
             _set(match, facet, field, None, value, source)
 
 
+def _covered(parts: list[dict]) -> dict[tuple, str]:
+    """(kind, path) -> the source whose part answers there for every unit or gap of that kind (`covers`). A cover is by
+    kind and exact path: every other source's unit or gap of that kind there is closed by that answer."""
+    return {(kind, path): part["source"] for part in parts for kind, paths in (part.get("covers") or {}).items()
+            for path in paths}
+
+
 def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
     """The facts of `parts` (`{"source", "rank", "facts", "covers"}`) as one entry per fact, each facet one of `identity`
-    (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring. `covers` (`{kind: [folders]}`) is where a source answers for every unit of a kind: a unit of that kind
-    and folder no such source states goes to `superseded`, a gap each."""
+    (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring.
+    `covers` (`{kind: [paths]}`, `_covered`) is where a source answers for every unit or gap of a kind: a unit of that
+    kind and folder no such source states goes to `superseded`, a gap each; `derive` drops the other sources' gaps of
+    that kind and path."""
     order = sorted(range(len(parts)), key=lambda i: (RANKS.index(parts[i]["rank"]), i))
     out: dict[str, list[dict]] = {}
     for i in order:
@@ -269,8 +279,7 @@ def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
             entry.pop("_from")
     if out.get("packages"):
         out["packages"] = _used(out["packages"])
-    covers = {(kind, root): part["source"] for part in parts for kind, roots in (part.get("covers") or {}).items()
-              for root in roots}
+    covers = _covered(parts)
     kept, superseded = [], []
     for unit in out.get("units", []):
         by = covers.get((unit["kind"], unit["root"]))
@@ -490,6 +499,7 @@ def _inputs(digest, root, sources) -> str:
     if gradle in sources:
         value.append("gradle-platforms-v1")
         value.append("gradle-starts-v1")
+        value.append("gradle-covers-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -624,6 +634,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         if part:
             parts.append(part)
         gaps.extend(_explain(gap) for gap in found)
+    covers = _covered(parts)  # a gap of a kind at a path another source answers for there is closed by that answer
+    gaps = [gap for gap in gaps if covers.get((gap["kind"], gap.get("path")), gap.get("source")) == gap.get("source")]
     listed = store.get("excluded") or []
     if listed:  # the files the snapshot leaves out are the pre-map's, joined with the submodules (`gitmodules`)
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})

@@ -25,9 +25,13 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "versions"
 
 def recorded(name: str) -> dict:
     own = ANSWERS / f"{name}.json"
-    if own.is_file():
-        return json.loads(own.read_text(encoding="utf-8"))
-    return json.loads(gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
+    stored = json.loads(own.read_text(encoding="utf-8") if own.is_file() else
+                        gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
+    for run in stored["runs"]:  # recorded before Gradle ran with configure on demand off: no recorded build turns it on
+        argv = run["command"]["argv"]
+        if run["command"]["tool"] == "gradle" and argv[2] == gradle.SCRIPT.replace(" --no-configure-on-demand", ""):
+            argv[2] = gradle.SCRIPT
+    return stored
 
 
 def replay(*names: str):
@@ -258,6 +262,53 @@ def test_a_failed_configure_keeps_the_projects_and_states_no_target(tmp_path):
     assert "toolchains" not in record
     gaps = [g for g in record["gaps"] if g["kind"].startswith("model_")]
     assert [(g["kind"], g["path"]) for g in gaps] == [("model_partial", ".")] and "jcenter" in gaps[0]["detail"]
+
+
+def test_gradle_s_model_closes_the_reader_s_java_gap_where_the_build_configured_and_not_the_dependency_gap(tmp_path):
+    """jvm-files cannot read a Gradle build's Java version: a `toolchain_undeclared` gap at the build's folder. Gradle's
+    model answers for it where the build configured (`covers`): the gap goes and the target the build sets stays. Where
+    the configure failed (Klaxon's `jcenter()`) the gap stays beside `model_partial`. `kotlin("test")` stays a
+    `manifest_partial` gap: the model states only platforms, and the remedy says what closes it."""
+    record = gradle_build(tmp_path / "orders", "jvm-kotlin-source-sets", sources=(jvm_files, gradle))
+    assert toolchains(record, "java") == [("java", "21", "build.gradle.kts#java.toolchain.languageVersion")]
+    assert not [g for g in record["gaps"] if g["kind"] == "toolchain_undeclared"]
+    [partial] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert (partial["path"], partial["detail"].split(" are ")[0]) == ("build.gradle.kts", "Dependencies at lines 28")
+    assert partial["remedy"] == "Declare the dependency as a literal coordinate or a libs catalog entry."
+    failed = build(tmp_path / "klaxon", "klaxon", (jvm_files, gradle), answers="gradle/klaxon", files={
+        "settings.gradle.kts": 'rootProject.name = "klaxon"\n', "buildSrc/build.gradle.kts": "repositories {\n    jcenter()\n}\n"})
+    assert sorted((g["kind"], g["path"]) for g in failed["gaps"]
+                  if g["kind"] in ("model_partial", "toolchain_undeclared")) == [("model_partial", "."),
+                                                                                  ("toolchain_undeclared", ".")]
+
+
+def test_gradle_answers_for_each_build_it_configured_by_its_build_files_in_every_command():
+    """Every buildSrc is named `buildSrc`: the root build's and an included build's each answer for their Java version
+    once the command configured them, and only then (the root build does not need `lib`, which prints no record). A
+    build the first command failed to configure answers in its own command."""
+    def build(root, name, nested):
+        return {"kind": "build", "root": f"/w{root}", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": ":", "dir": f"/w{root}", "buildFile": f"/w{root}/build.gradle.kts", "buildFileExists": True}]}
+
+    def project(root, name):
+        return {"kind": "project", "build": name, "path": ":", "buildFile": f"/w{root}/build.gradle.kts", "uses": [],
+                "facts": {}}
+
+    def result(returncode, *records):
+        stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+        return {"root": "/w", "returncode": returncode, "stdout": stdout, "stderr": "x"}
+    builds = (("", "app", False, None), ("/buildSrc", "buildSrc", True, "buildSrc"), ("/lib", "lib", True, "lib"),
+              ("/lib/buildSrc", "buildSrc", True, "buildSrc"))
+    records = [build(root, name, nested) for root, name, nested, _ in builds]
+    records += [project(root, name) for root, _, _, name in builds]
+    read = gradle.read(None, [{"cwd": "."}], [result(0, *records)])
+    assert read["covers"] == {"toolchain_undeclared": [".", "buildSrc", "lib", "lib/buildSrc"]}
+    read = gradle.read(None, [{"cwd": "."}], [result(0, *records[:6])])
+    assert read["covers"] == {"toolchain_undeclared": [".", "buildSrc"]}
+    read = gradle.read(None, [{"cwd": "app"}, {"cwd": "lib"}], [
+        result(1, build("/app", "app", False), build("/lib", "lib", True)),
+        result(0, build("/lib", "lib", False), project("/lib", None))])
+    assert read["covers"] == {"toolchain_undeclared": ["lib"]}
 
 
 def test_the_android_platform_and_build_tools_an_android_project_compiles_with(tmp_path):

@@ -258,7 +258,7 @@ def test_gradle_dependencies_of_any_configuration_are_read_and_other_forms_are_o
         gaps = [g for g in jvm_files.run(premap.Context(manifest, store))["gaps"] if g["kind"] == "manifest_partial"]
     assert {g["path"]: g["detail"].split(" are ")[0] for g in gaps} == {
         "build.gradle.kts": "Dependencies at lines 6, 7, 8", "groovy/build.gradle": "Dependencies at lines 3"}
-    assert all(g["remedy"] for g in gaps)
+    assert {g["remedy"] for g in gaps} == {"Declare the dependency as a literal coordinate or a libs catalog entry."}
 
 
 def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
