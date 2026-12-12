@@ -535,7 +535,8 @@ def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comment
     blocks = lang_markup.style_blocks(vue, language="vue")
     assert len(blocks) == 1 and blocks[0][0] == "scss" and ".real" in blocks[0][2]
 
-    calls = lang_cfamily._scan_external_calls("std::fopen(_);\nobj->socket(_);\nCreateProcessW(_);\n")
+    source = "void run() {\nstd::fopen(path, mode);\nobj->socket();\nCreateProcessW(args);\n}\n"
+    calls = lang_cfamily.cpp_adapter.parse(source, "run.cpp").external_calls
     assert [c.call_type for c in calls] == ["filesystem", "network", "ipc"]
 
 

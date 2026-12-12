@@ -17,13 +17,13 @@ Comment doc-block detection (`///`, `//!`, `/*!`) is handled by
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 import threading
 from typing import Any
 
 from daodan.core import graph_algorithms
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
@@ -33,7 +33,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -41,7 +40,7 @@ from .base import (
 )
 from .comments import CommentToken, extract_rust_comments, extract_tree_comments
 from .reading import code_lines, unread
-from .semantic import rust_semantics
+from .semantic import rust_attributes, rust_bindings, rust_command, rust_path, rust_semantics, rust_uses
 
 __all__ = ["adapter"]
 
@@ -56,38 +55,74 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
     def text(node):
         return node_text(node, src) if node is not None else ""
 
-    imports = {text(node) for node in query_captures("rust", "(source_file (use_declaration argument: (_) @use))",
-                                                      root).get("use", ())}
-
-    def tauri(path, name):
-        return path == f"tauri::{name}" or (path == name and f"tauri::{name}" in imports)
-
     def attributes(item):
-        attr = item.prev_named_sibling
-        while attr is not None and attr.type in ("attribute_item", "line_comment", "block_comment"):
-            if attr.type == "attribute_item" and attr.named_children:
-                attribute = attr.named_children[0]
-                if attribute.named_children:
-                    yield text(attribute.named_children[0]), attribute.child_by_field_name("arguments")
-            attr = attr.prev_named_sibling
+        for head, attr in rust_attributes(item, text):
+            yield head, attr.child_by_field_name("arguments")
 
-    def conditional(item):
+    def gate(item):
         # Attributes belong to the next item in the Rust grammar, including outer modules.
         while item is not None:
             for head, args in attributes(item):
-                if head == "cfg" and args and len(args.named_children) == 2:
-                    condition, flags = args.named_children
-                    if text(condition) == "not" and [text(n) for n in flags.named_children] == ["test"]:
+                if head == "test":
+                    return "test"
+                if head == "cfg" and args:
+                    tokens = [n for n in args.named_children if not n.is_extra]
+                    if len(tokens) == 1 and text(tokens[0]) == "test":
+                        return "test"
+                    if len(tokens) == 2 and text(tokens[0]) == "not" and [
+                            text(n) for n in tokens[1].named_children if not n.is_extra] == ["test"]:
                         continue
-                if (head in ("test", "cfg") or (head == "cfg_attr" and args
+                if (head == "cfg" or (head == "cfg_attr" and args
                         and any(text(n) in ("test", "cfg", "cfg_attr") for n in args.named_children[1:]))):
-                    return True
+                    return "conditional"
             item = item.parent
-        return False
+        return None
+
+    scopes = {}
+
+    def bindings(scope):
+        # A Rust use belongs to the whole block. A conditional or conflicting binding
+        # prevents proving a target through a binding of the same name further out.
+        if scope not in scopes:
+            names = {}
+            for item in scope.named_children:
+                if item.type == "use_declaration":
+                    condition = gate(item)
+                    if condition == "test":
+                        continue
+                    for local, full, _, _ in rust_bindings(item, text):
+                        if local and local != "_":
+                            names[local] = None if condition or local in names else full
+                elif item.type in ("struct_item", "enum_item", "type_item", "macro_definition", "mod_item",
+                                   "function_item"):
+                    condition = gate(item)
+                    if condition == "test":
+                        continue
+                    name = text(item.child_by_field_name("name"))
+                    local = scope == root and name not in names and not condition
+                    names[name] = f"self::{name}" if local and item.type == "mod_item" else name if local else None
+            scopes[scope] = names
+        return scopes[scope]
+
+    def resolve(path, at):
+        """Expand the first segment in its lexical scope, including a renamed import."""
+        if path.startswith("::"):
+            return path[2:]
+        first, sep, rest = path.partition("::")
+        while at is not None:
+            if at.type in ("block", "source_file"):
+                names = bindings(at)
+                if first in names:
+                    base = names[first]
+                    return base.lstrip(":") + sep + rest if base else None
+                if "*" in names and first not in ("crate", "self", "super"):
+                    return None
+            at = at.parent
+        return path
 
     def mobile_entry(item):
         for head, args in attributes(item):
-            if tauri(head, "mobile_entry_point"):
+            if resolve(head, item) == "tauri::mobile_entry_point":
                 return True
             if head == "cfg_attr" and args is not None:
                 tokens = [text(n) for n in args.children[1:-1] if not n.is_extra]
@@ -110,7 +145,7 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
         reachable = set()
         filename = Path(file_path).name
         for fn in root.named_children:
-            if fn.type != "function_item" or conditional(fn):
+            if fn.type != "function_item" or gate(fn):
                 continue
             if ((filename == "main.rs" and text(fn.child_by_field_name("name")) == "main")
                     or (filename == "lib.rs" and mobile_entry(fn))):
@@ -125,7 +160,7 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
                     # A deferred closure or a conditional block is not evidence that startup calls the helper.
                     line, col, end, col_end = ref["span"]
                     node = root.descendant_for_point_range((line - 1, col), (end - 1, col_end))
-                    if runs_in(node) is not None and not conditional(node):
+                    if runs_in(node) is not None and not gate(node):
                         called.setdefault(ref["caller"], set()).add(target)
         reachable = graph_algorithms.reachable(reachable, lambda identity: called.get(identity, ()))
         return {at for at, identity in declarations.items() if identity in reachable}
@@ -148,8 +183,9 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
             if fn is None:
                 return False
             if fn.type == "scoped_identifier":
+                path = fn.child_by_field_name("path")
                 return (text(fn.child_by_field_name("name")) in ("default", "new")
-                        and tauri(text(fn.child_by_field_name("path")), "Builder"))
+                        and path is not None and resolve(rust_path(path, text), fn) == "tauri::Builder")
             if fn.type != "field_expression" or text(fn.child_by_field_name("field")) not in builder_methods:
                 return False
             receiver = fn.child_by_field_name("value")
@@ -172,18 +208,15 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
         return False
 
     commands, handlers = [], []
-    for attr in query_captures("rust", "(attribute_item (attribute) @attr)", root).get("attr", ()):
-        if not attr.named_children or not tauri(text(attr.named_children[0]), "command"):
-            continue
-        item = attr.parent.next_named_sibling
-        while item is not None and item.type in ("attribute_item", "line_comment", "block_comment"):
-            item = item.next_named_sibling
+    for item in root.named_children:
         # A root command has the identity the import resolver can prove for this Rust module.
-        if item is not None and item.type == "function_item" and item.parent.type == "source_file" and not conditional(item):
+        if (item.type == "function_item" and any(resolve(head, item) == "tauri::command" for head, _ in attributes(item))
+                and not gate(item)):
             commands.append(text(item.child_by_field_name("name")))
     starts = startup_functions() if b"generate_handler" in src else set()
     for macro in query_captures("rust", "(macro_invocation) @macro", root).get("macro", ()):
-        if not tauri(text(macro.child_by_field_name("macro")), "generate_handler"):
+        path = macro.child_by_field_name("macro")
+        if path is None or resolve(rust_path(path, text), macro) != "tauri::generate_handler":
             continue
         args = macro.parent
         if (args.type != "arguments" or args.parent.type != "call_expression"
@@ -191,7 +224,7 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
             continue
         method = args.parent.child_by_field_name("function")
         if (method.type != "field_expression" or text(method.child_by_field_name("field")) != "invoke_handler"
-                or not builder(method.child_by_field_name("value")) or conditional(macro) or not launched(args.parent)):
+                or not builder(method.child_by_field_name("value")) or gate(macro) or not launched(args.parent)):
             continue
         fn = runs_in(macro)
         if fn is None or (fn.start_point[0] + 1, fn.start_point[1]) not in starts:
@@ -210,7 +243,9 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
             names = nodes[::2]
             if (len(nodes) % 2 and all(n.type in ("identifier", "crate", "self", "super") for n in names)
                     and all(n.type == "::" for n in nodes[1::2])):
-                handlers.append("::".join(text(n) for n in names))
+                handler = resolve("::".join(text(n) for n in names), macro)
+                if handler:
+                    handlers.append(handler)
             nodes.clear()
     return {"commands": sorted(set(commands)), "handlers": sorted(set(handlers))} if commands or handlers else None
 
@@ -219,53 +254,23 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
 # `use crate::*`, `use super::*`, `use self::*` are internal to the current
 # crate. Everything else (`std`, `core`, `alloc`, crates.io packages) is
 # external from the project's perspective.
-_INTERNAL_USE_PREFIXES = ("crate::", "super::", "self::", "crate", "super", "self")
-
-
 def _is_internal_use(path: str) -> bool:
-    if not path:
-        return False
-    stripped = path.lstrip()
-    return stripped.startswith(_INTERNAL_USE_PREFIXES)
+    return path.partition("::")[0] in ("crate", "super", "self")
 
 
-# External call categories. Receivers are matched as path prefixes on the
-# full `path::expr` text.
-_DB_RE = re.compile(
-    r"\b(?:sqlx|diesel|tokio_postgres|tokio_mysql|redis|mongodb|rusqlite|sea_orm|sqlite)\b|"
-    r"\.(?:execute|query|query_as|query_one|query_all|fetch|fetch_one|fetch_all|insert|update|delete)\("
-)
-_NET_RE = re.compile(
-    r"\b(?:reqwest|hyper|isahc|surf|ureq|actix_web|axum|warp|rocket|tonic)\b|"
-    r"std::net::\w+|tokio::net::\w+"
-)
-_FS_RE = re.compile(
-    r"std::fs::\w+|tokio::fs::\w+|std::path::Path|std::fs::File|tokio::fs::File"
-)
-_MSG_RE = re.compile(
-    r"tokio::sync::(?:mpsc|broadcast|watch|oneshot)|crossbeam(?:::channel|_channel)|"
-    r"\blapin\b|\brdkafka\b|\bnats\b|async_channel::"
-)
-_IPC_RE = re.compile(
-    r"std::process::\w+|tokio::process::\w+|std::sync::mpsc|std::thread::\w+"
-)
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_RE.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_RE.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_RE.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_RE.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_RE.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
+_APIS = {
+    "database": CallNames(receivers=("sqlx", "diesel", "tokio_postgres", "tokio_mysql", "redis", "mongodb", "rusqlite",
+                                     "sea_orm", "sqlite"),
+                          methods=("execute", "query", "query_as", "query_one", "query_all", "fetch", "fetch_one",
+                                   "fetch_all", "insert", "update", "delete")),
+    "network": CallNames(receivers=("reqwest", "hyper", "isahc", "surf", "ureq", "actix_web", "axum", "warp",
+                                    "rocket", "tonic", "std::net", "tokio::net")),
+    "filesystem": CallNames(receivers=("std::fs", "tokio::fs", "std::path::Path", "std::path::PathBuf")),
+    "messaging": CallNames(receivers=("crossbeam_channel", "lapin", "rdkafka", "nats", "async_channel",
+                                      "tokio::sync::mpsc", "tokio::sync::broadcast", "tokio::sync::watch",
+                                      "tokio::sync::oneshot", "crossbeam::channel")),
+    "ipc": CallNames(receivers=("std::process", "tokio::process", "std::sync::mpsc", "std::thread")),
+}
 
 
 def _vis_from_modifier(raw: str | None) -> str | None:
@@ -365,11 +370,8 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
         params_node = node.child_by_field_name("parameters")
         ret_node = node.child_by_field_name("return_type")
         body = node.child_by_field_name("body")
-        decos: list[str] = []
-        prev = getattr(node, "prev_named_sibling", None)
-        while prev is not None and prev.type == "attribute_item":
-            decos.insert(0, text(prev).strip())
-            prev = getattr(prev, "prev_named_sibling", None)
+        decos = [text(attr.parent).strip() for _, attr in rust_attributes(node, text)]
+        decos.reverse()
         return FunctionInfo(
             name=text(name_node) if name_node else "?",
             parameters=parse_params(params_node),
@@ -473,36 +475,16 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
         )
 
     def parse_use(node: Any) -> None:
-        # use foo::bar::baz; use foo::{a, b}; use foo::*;
-        # We capture the full path text as `module` and best-effort split the
-        # final segment into `names`.
-        argument = node.child_by_field_name("argument") or (node.children[1] if len(node.children) > 1 else None)
-        raw = text(argument).strip().rstrip(";").strip() if argument is not None else ""
-        is_internal = _is_internal_use(raw)
-        # Split out names from `use foo::{a, b}` form.
-        names: list[str] = []
-        m = re.match(r"^(?P<base>[\w:]+)::\{(?P<list>[^}]+)\}$", raw)
-        if m:
-            base = m.group("base")
-            for n in m.group("list").split(","):
-                names.append(n.strip())
-            imports.append(
-                ImportInfo(
-                    module=base,
-                    names=names,
-                    is_from_import=True,
-                    is_internal=_is_internal_use(base),
-                )
-            )
-        else:
-            imports.append(
-                ImportInfo(
-                    module=raw,
-                    names=[raw.rsplit("::", 1)[-1]] if "::" in raw else [raw],
-                    is_from_import=False,
-                    is_internal=is_internal,
-                )
-            )
+        groups: dict[str, list[str]] = {}
+        for prefix, path, _, site in rust_uses(node, text):
+            if prefix:
+                groups.setdefault(prefix, []).append(path)
+            else:
+                name = "*" if site.type == "use_wildcard" else text(site)
+                imports.append(ImportInfo(module=path, names=[name], is_internal=_is_internal_use(path)))
+        for module, names in groups.items():
+            imports.append(ImportInfo(module=module, names=names, is_from_import=True,
+                                      is_internal=_is_internal_use(module)))
 
     def walk_items(container: Any, prefix: str = "") -> None:
         for child in container.children:
@@ -512,9 +494,7 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
                 if prefix:
                     fn.name = f"{prefix}.{fn.name}"
                 functions.append(fn)
-                if fn.visibility == "public" or any(
-                    re.search(r"#\[\s*(?:tauri::)?command\b", d) for d in fn.decorators
-                ):
+                if fn.visibility == "public" or rust_command(child, text):
                     exported.append(fn.name)
             elif t == "struct_item":
                 ci = parse_struct_like(child, "struct")
@@ -586,7 +566,7 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
                 if name_node is not None:
                     name = text(name_node)
                     qual_name = f"{prefix}.{name}" if prefix else name
-                    if re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
+                    if name.isascii() and name == name.upper():
                         constants.append(qual_name)
                     if parse_vis(child) == "public":
                         exported.append(qual_name)
@@ -611,7 +591,7 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
         functions=functions,
         imports=imports,
         constants=constants,
-        external_calls=scan_ast_external_calls(root, src, content, _LANGUAGE_NAME, _scan_external_calls),
+        external_calls=scan_ast_external_calls(root, src, content, _LANGUAGE_NAME, _APIS),
         exported_symbols=list(dict.fromkeys(exported)),
         notes=notes,
         semantic=semantic,

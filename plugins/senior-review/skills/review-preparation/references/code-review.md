@@ -161,43 +161,7 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments --jq '.[].path' | sort -u
 
 5. **Read CLAUDE.md** if it exists -- note project conventions, naming rules, patterns
 
-6. **Check for Codebase Map context** (optional -- requires `codebase-map` plugin) -- if `.daodan/map/` exists and contains completed analysis files:
-   - Read `.daodan/map/01-structure.md` for structural context
-   - Read `.daodan/map/03-flows.md` for execution flow context
-   - Read `.daodan/map/04-semantics.md` for design decision context
-   - Read `.daodan/map/05-risks.md` for known risk context
-   - Include an "Codebase Map Context" section in each agent's prompt (see template below)
-   - Note in the review output that Codebase Map context was used
-   - If `.daodan/map/` does not exist or is incomplete, proceed normally without it -- this is expected behavior when the Codebase Map has not been run for this project yet
-   - This is a deliberate classification, not an oversight: `code-review` consumes a pre-existing analysis rather than starting a run, so per the Codebase Map Concurrent Runs Model the mirror is the correct contract for it. If this command is ever changed to invoke the Codebase Map skill itself, it moves to the immutable run directory (`$XRAY_RUN_DIR`) at that point
-
-### Codebase Map Context Template
-
-When Codebase Map output is available, append this section to each agent prompt after existing context sections:
-
-```
-## Codebase Map Context
-
-The following context was gathered from a prior Codebase Map analysis. It is an index
-of hypotheses produced by one upstream observer, not ground truth.
-
-Use it to know WHERE to look. Do not use it to know WHAT IS TRUE: re-derive any
-claim you intend to stand a finding on. Actively look for code paths that
-contradict it; finding one is a result, not a failure. Silence in this context is
-not evidence of absence.
-
-Do not restate findings already reported here as if they were your own; add the
-issues your specialized perspective reveals.
-
-### Structure & Flows
-[Insert relevant excerpts from 01-structure.md and 03-flows.md]
-
-### Design Decisions & Assumptions
-[Insert relevant excerpts from 04-semantics.md]
-
-### Known Risks
-[Insert relevant excerpts from 05-risks.md]
-```
+6. **Codebase Map** -- with `coverage` (`references/composition.md`), bind `map` to the `changes.json` of the map-freshness gate (`references/candidate-grounding.md`): `composition bind` lists the run's code-review documents on each discovery job, and `account` keeps open every file of a job that lists them in neither `read` nor `partial`. Copy no map excerpt into a prompt and never narrow a worker's reads below its job record. Under `--no-context`, or without a usable run, bind `"map": null` and state why. Without `coverage`, no job carries map documents.
 
 ## Step 2b: Large Change Set Handling
 

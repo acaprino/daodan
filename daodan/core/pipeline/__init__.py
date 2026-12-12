@@ -539,6 +539,13 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     chosen = STEPS[names.index(start) if start else 0:names.index(stop) + 1 if stop else len(STEPS)]
     results = context.results
     for step in chosen:
+        if step is FindModules and not fast_scan:
+            from daodan.core import dynamic, egress
+            try:
+                dynamic.prepare_examples(egress.project_of(manifest))
+            except Exception as error:  # an unavailable display cache cannot block module discovery
+                bus.emit("log", "environment examples unavailable", step=step.NAME, level="warning",
+                         cause=str(error), remedy="check Git and Docker Compose availability and analyze again")
         if (done := _fresh(step, context)) is not None:
             bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME, outputs=list(step.OUTPUTS),
                      reason="inputs unchanged")

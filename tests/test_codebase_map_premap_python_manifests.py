@@ -148,6 +148,30 @@ def test_conditional_poetry_sources_keep_both_the_local_edge_and_the_remote_pack
     assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "lib")]
 
 
+def test_setup_multiline_requirements_keep_local_edges_remote_urls_and_versions(tmp_path):
+    source = '''setup(name="app", install_requires="""
+        # Dependencies for the CLI
+        local
+        click>=8  # required at runtime
+        my-lib @ git+https://repo.example/lib.git#subdirectory=pkg
+    """, extras_require={"dev": ["""pytest>=8
+        coverage==7.6
+    """], "docs": "sphinx\\nfuro"})
+    '''
+    record = _scan(tmp_path, {
+        "setup.py": source,
+        "lib/pyproject.toml": '[project]\nname="my_lib"\n',
+        "local/pyproject.toml": '[project]\nname="local"\n'})
+    app = next(u for u in record["units"] if u["name"] == "app")
+    assert app["depends_on"] == ["local"] and app["registries"] == ["https://repo.example"]
+    packages = {p["name"]: p.get("version") for p in record["packages"] if p["ecosystem"] == "pypi"}
+    assert packages == {"click": ">=8", "my-lib": None, "pytest": ">=8", "coverage": "==7.6",
+                        "sphinx": None, "furo": None}
+    assert not any(g["kind"] == "manifest_unreadable" for g in record["gaps"])
+    assert premap.requirements.vcs_requirements("setup.py", source) == [
+        ("my-lib", "https://repo.example/lib.git#subdirectory=pkg")]
+
+
 def test_setup_literal_requirements_link_normally_and_computed_extras_have_a_remedy(tmp_path):
     record = _scan(tmp_path, {
         "setup.py": 'setup(name="app", install_requires=["my-lib", "click>=8"], extras_require=read_extras())',

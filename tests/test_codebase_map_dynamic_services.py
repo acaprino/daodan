@@ -847,7 +847,8 @@ def test_the_copy_carries_every_file_of_the_project_and_names_its_env_files(tmp_
 
 
 def read_env(work: Path, *files: str, **env):
-    return subprocess.run([sys.executable, "-I", "-c", container.RESOLVE, str(container.dotenv_program()), *files],
+    return subprocess.run([sys.executable, "-I", "-c", container.RESOLVE, str(container.dotenv_program()),
+                           *container.dotenv_args(files)],
                           cwd=work, env={**os.environ, **env}, capture_output=True, text=True, timeout=90)
 
 
@@ -865,7 +866,7 @@ def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name
     assert values == {
         ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000", "GRPC": "4317", "DEBUG": "true",
                  "PIN": "123456", "EMPTY": ""}, "deploy/.env.ci": {"TOKEN": "abc"}}
-    masked = container.dotenv_copy(source, files, container._named_answer(said.stdout), helper_values=values)
+    masked = container.dotenv_copy(source, files, container._named_answer(said.stdout), gaps=[], helper_values=values)
     with tarfile.open(masked) as bundle:
         kept = bundle.getmember(container.DOTENV_VALUES.lstrip("/"))
         assert kept.mode == 0o400 and json.load(bundle.extractfile(kept)) == values
@@ -903,6 +904,28 @@ def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_a
                               {".env": {"POSTGRES_PASSWORD": "changethis"}})
     assert filled["env"]["POSTGRES_PASSWORD"] == "changethis" and filled["args"][1] == "pg_isready -U changethis ${OTHER}"
     assert container.filled(SPEC, {".env": {"POSTGRES_PASSWORD": "x"}}) == SPEC
+
+
+def test_compose_env_file_keys_survive_service_markers_and_saved_choices(tmp_path):
+    from daodan.core import commands
+    keys = {"SERVERS[0]": "first.example", "città": "Torino"}
+    (tmp_path / "service.env").write_text("SERVERS[0]=first.example\ncittà=Torino\n", encoding="utf-8")
+    said = read_env(tmp_path, "service.env")
+    values = container.dotenv_answer(said.stdout, said.returncode)
+    assert values == {"service.env": keys}
+    masked = container._named_answer(said.stdout)["service.env"]
+    row = compose._service("compose.yml", "db", {"image": "postgres:16",
+                           "environment": container.parse_dotenv(masked)}, "/work", {})
+    assert row["dotenv"] == dict.fromkeys(keys, "service.env")
+    assert "first.example" not in json.dumps(row)
+    spec, = dynamic.services({"services": [row]})["services"]
+    spec["command"] = ["connect", "host=${SERVERS[0]}", "${OTHER[1]}"]
+    filled = container.filled(spec, values)
+    assert filled["env"] == keys and filled["command"] == ["connect", "host=first.example", "${OTHER[1]}"]
+    choice = {"kind": "starts", "root": ".", "env": {"SERVERS[0]": "dotenv:service.env", "città": None}}
+    assert commands._choice(str(tmp_path), choice)["env"] == choice["env"]
+    with pytest.raises(ValueError):
+        commands._choice(str(tmp_path), {**choice, "env": {"BAD=KEY": "dotenv:service.env"}})
 
 
 def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
@@ -1860,7 +1883,7 @@ class PodTest(unittest.TestCase):
         with tarfile.open(self.state / "containers" / reader[0][2] / "copy.tar") as given:
             assert {m.mode & 0o444 for m in given.getmembers() if m.isfile()} == {0o444}
         assert len(reader) == 1 and container.PROXY_IMAGE in reader[0]
-        assert reader[0][-5:] == ["-I", "-c", container.RESOLVE, "../docker-compose", ".env"]
+        assert reader[0][-6:] == ["-I", "-c", container.RESOLVE, "../docker-compose", "1", ".env"]
         assert "none" == reader[0][reader[0].index("--network") + 1]
         assert reader[0][3:9] == list(container.UNPRIVILEGED)  # no capability, not root (T3.A.6a)
         [service] = self.created("daodan-svc-")
@@ -2070,12 +2093,40 @@ class PodTest(unittest.TestCase):
         assert result["state"] == "failed" and ".env" in result["cause"]
         assert not [call for call in self.calls() if call[0] == "create" and "fake/runtime:1" in call]
 
+    def test_rejected_example_does_not_block_other_files_or_expose_values(self):
+        files = {".env": "SECRET=private-value\n", ".env.sample": "GOOD=published-value\n",
+                 "other/.env.example": "BAD=${ABSENT:?private-detail}\n"}
+        project = git_project(self.scratch / "mixed", files, list(files))
+        blind_read = read_env(project, *files, DAODAN_BLIND="1")
+        assert container.dotenv_answer(blind_read.stdout, blind_read.returncode) == {}
+        assert container._named_answer(blind_read.stdout) == {
+            ".env": f"SECRET={placed('.env', 'SECRET')}\n", ".env.sample": f"GOOD={placed('.env.sample', 'GOOD')}\n",
+            "other/.env.example": None}
+        assert "private-detail" not in blind_read.stdout + blind_read.stderr
+        for blind in (False, True):
+            with self.subTest(blind=blind):
+                result = container.run_in_container(
+                    project, ["sh", "-ec", 'test "$GOOD" = published-value && cat .env other/.env.example'],
+                    image="fake/runtime:1", out_dir=self.out, engine=self.engine, blind=blind,
+                    dotenv_env=[("*", ".env.sample")])
+                assert result["state"] == "done" and result["exit_code"] == 0, result
+                gap, = result["gaps"]
+                assert gap["kind"] == "manifest_unreadable" and gap["path"] == "other/.env.example"
+                assert gap["cause"] and gap["remedy"] and "private-detail" not in json.dumps(result)
+                log = (self.out / "execute.log").read_text(encoding="utf-8")
+                assert placed(".env", "SECRET") in log and "private-value" not in log
+                assert ("private-detail" in log) == (not blind)
+
     def test_invalid_dotenv_stops_a_blind_run_without_leaking_compose_diagnostics(self):
         project = self.dotenv_project()
         (project / ".env").write_text("KEY='secret-without-closing-quote\n", encoding="utf-8")
+        (project / ".env.example").write_text("PORT=8080\n", encoding="utf-8")
+        (project / "outside").symlink_to("../elsewhere")
+        subprocess.run(["git", "-C", str(project), "add", ".env.example", "outside"], check=True)
         result = container.run_in_container(project, ["exit", "0"], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, blind=True)
         assert result["state"] == "gap" and "Compose" in result["cause"] and "syntax" in result["remedy"]
+        assert any(gap["kind"] == "link_outside" for gap in result["gaps"])
         assert not [call for call in self.calls() if call[0] == "create" and "fake/runtime:1" in call]
         assert "secret-without" not in json.dumps(result)
         assert not any(b"secret-without" in path.read_bytes() for path in self.out.rglob("*") if path.is_file())

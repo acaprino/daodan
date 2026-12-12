@@ -92,11 +92,22 @@ def sources(data: dict):
 
 
 def setup_groups(values: dict):
-    """Distribution requirements declared in setup(). Keep a computed argument visible to the reader."""
+    """Split literal setup() requirements into logical lines, keeping computed or invalid items for gaps."""
+    from pip_requirements_parser import TextLine, preprocess
+
     def group(value):
         if isinstance(value, str):
-            return [value]
-        return list(value) if isinstance(value, tuple) else value
+            value = [value]
+        if not isinstance(value, (tuple, list)):
+            return value
+        lines = []
+        for item in value:
+            if isinstance(item, str):
+                # Only pip's line handling here. The consumers validate each requirement with packaging.
+                lines.extend(row.line for row in preprocess(item) if isinstance(row, TextLine))
+            else:
+                lines.append(item)
+        return lines
 
     if "install_requires" in values:
         yield "setup.install_requires", group(values["install_requires"])

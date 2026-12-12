@@ -211,7 +211,7 @@ JSONS = (".json",)  # the outputs that are JSON, masked string by string so they
 UNMASKED = compose_env.UNMASKED
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
-MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.-]*)\}")  # where a fact names a variable of a tracked .env file
+MARKER = re.compile(r"\$\{(" + compose_env.KEY.pattern + r")\}")  # a fact's marker, resolved only by its provenance
 RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
 # Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
 # the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.
@@ -807,8 +807,16 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
                 **({"dotenv": dotenv_files, "published": published} if dotenv_files else {})}
 
 
+def dotenv_args(files) -> list[str]:
+    """The isolated reader gets the private files first, followed by published examples."""
+    private, examples = [], []
+    for path in files:
+        (examples if secrets.is_env_example(path) else private).append(path)
+    return [str(len(private)), *private, *examples]
+
+
 def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
-                  tracked: list[str] = (), *, placeholders: dict[str, str] | None = None, blind: bool = False
+                  tracked: list[str] = (), *, placeholders: dict[str, str | None] | None = None, blind: bool = False
                   ) -> tuple[dict[str, dict[str, str]], set[str]]:
     """The variables of the tracked `.env` files of the copy (`files`, relative to the project), by file, and the
     values the project's other tracked files (`tracked`) hold, which it publishes (`secret`): read in a container
@@ -823,7 +831,7 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
     try:
         checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(256 * 2**20),
                     "--pids-limit", "64", "-e", "DAODAN_BLIND=1" if blind else f"DAODAN_PUBLIC={PUBLIC_SECONDS}",
-                    "-w", WORKDIR, PROXY_IMAGE, "python3", "-I", "-c", RESOLVE, "../docker-compose", *files),
+                    "-w", WORKDIR, PROXY_IMAGE, "python3", "-I", "-c", RESOLVE, "../docker-compose", *dotenv_args(files)),
                 "create of the reader of the .env files")
         paths = files if blind else (*files, *tracked)
         with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in paths], readable=True, binary=binary) as handle:
@@ -863,7 +871,7 @@ def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
                        "could not mask them in what it keeps, does not start")
 
 
-def _named_answer(stdout: str) -> dict[str, str]:
+def _named_answer(stdout: str) -> dict[str, str | None]:
     """`RESOLVE`'s placeholder texts for the tracked `.env` files, by relative path; empty without its line."""
     malformed = False
     for line in stdout.splitlines():
@@ -882,14 +890,22 @@ def _named_answer(stdout: str) -> dict[str, str]:
     return {}
 
 
-def dotenv_copy(copy: Path, files: list[str], replacements: dict[str, str], *, blind: bool = False,
+def dotenv_copy(copy: Path, files: list[str], replacements: dict[str, str | None], *, gaps: list, blind: bool = False,
                 real_env: bool = False, helper_values: dict | None = None) -> Path:
     """Pre-map tools see placeholders even for examples. Normal runs keep the examples as published."""
+    for rel, text in replacements.items():
+        if text is None:
+            if not secrets.is_env_example(rel):
+                raise Gap(compose_env.ERROR, "check the tracked .env files for invalid syntax or missing required variables")
+            gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": compose_env.ERROR,
+                         "detail": f"{rel}: Compose rejected the example. Its variables are unavailable.",
+                         "remedy": "Check the example's syntax and required variables."})
     masked = [rel for rel in files if blind or helper_values is not None
               or (not real_env and not secrets.is_env_example(rel))]
     if not masked:
         return copy
-    return _named_copy(copy, copy.with_name("copy-named.tar"), masked, replacements, helper_values)
+    return _named_copy(copy, copy.with_name("copy-named.tar"), masked,
+                       {rel: text or "" for rel, text in replacements.items()}, helper_values)
 
 
 def _named_copy(source: Path, target: Path, files: list[str], replacements: dict[str, str],
@@ -2163,13 +2179,13 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if prepare and not all(kept(path) for path in given or {}):
                 raise ValueError(f"with a preparation, inputs lie under {WORKDIR} or {STATE}, which execution sees")
             digest = copy_perimeter(project, copy, given)
-            if digest["gaps"]:  # what the copy left out of the project (`copy_perimeter`)
+            if digest["gaps"] or digest.get("dotenv"):  # the reader can add gaps to the copy
                 result["gaps"] = digest["gaps"]
-            named_texts: dict[str, str] = {}
+            named_texts: dict[str, str | None] = {}
             files = digest.get("dotenv") or []
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
                                            blind=blind and not services and not dotenv_env) if files else ({}, set())
-            copy = dotenv_copy(copy, files, named_texts, blind=blind, real_env=real_env,
+            copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
             hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
@@ -2632,10 +2648,10 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             digest = copy_perimeter(project, copy, readable=True)
             if digest["gaps"]:
                 result["gaps"] = [*result["gaps"], *digest["gaps"]]
-            named_texts: dict[str, str] = {}
+            named_texts: dict[str, str | None] = {}
             values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
                                            placeholders=named_texts) if digest.get("dotenv") else ({}, set())
-            copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts)
+            copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
             hidden_values = secret(values, public)
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):

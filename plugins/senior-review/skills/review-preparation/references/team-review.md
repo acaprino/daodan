@@ -25,7 +25,8 @@ verification never share discovery contexts or peer results.
 | 4 | Consolidation weighted by provenance, verification panel (4b), completeness critic (4c) | `99-consolidated.md` |
 | 5 | Report and cleanup | final report |
 
-**Raw inputs**: `--no-context` withholds shared analytical context. It does not
+**Raw inputs**: `--no-context` withholds shared analytical context and binds
+`map` to `null`. It does not
 remove a selected role or verification gate. Supply
 source-derived scoped semantic context when a selected logic reviewer needs it;
 if a required input cannot be supplied under the requested restriction, record

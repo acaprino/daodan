@@ -54,7 +54,7 @@ Run the single adversarial verifier at the bound roster's verification level. `-
 
 ### Verifier
 
-For each selected finding, dispatch **one** fresh `senior-review:isolated-worker` (check `lens: 1`, inheriting the session model) using the Adversarial Verifier prompt in `references/panel-and-critic-prompts.md` Section 2, substituting the finding, hypothesis fields, diff, full file content, and `.daodan/map/` mirror. If the host supplies no isolated binding, declare verification unavailable rather than sharing one context. Dispatch in priority waves (`Critical`/`High` first, then `Medium` batches while budget remains).
+For each selected finding, dispatch **one** fresh `senior-review:isolated-worker` (check `lens: 1`, inheriting the session model) using the Adversarial Verifier prompt in `references/panel-and-critic-prompts.md` Section 2, substituting the finding, hypothesis fields, diff, full file content, and the complete map run the jobs' `map` documents come from. If the host supplies no isolated binding, declare verification unavailable rather than sharing one context. Dispatch in priority waves (`Critical`/`High` first, then `Medium` batches while budget remains).
 
 ### Survival rule
 

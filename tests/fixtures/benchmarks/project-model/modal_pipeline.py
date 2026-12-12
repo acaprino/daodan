@@ -280,7 +280,7 @@ def _dotenv(files: list, options: dict, blind: bool) -> tuple[dict, set, dict]:
                            f"tar -xf {IN}/copy.tar -C / --verbatim-files-from --null -T "
                            f"{IN}/reader.list && cd {container.WORKDIR} && {flag} "
                            f"exec python3 -I -c {shlex.quote(container.RESOLVE)} /docker-compose "
-                           + " ".join(map(shlex.quote, files)), timeout=container.PUBLIC_SECONDS + 300)
+                           + shlex.join(container.dotenv_args(files)), timeout=container.PUBLIC_SECONDS + 300)
         said = process.stdout.read()
         return container.dotenv_answer(said, process.wait()), container.published(said), container._named_answer(said)
     finally:
@@ -368,7 +368,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
         reader.mkdir()
         copy = reader / "copy.tar"
         digest = container.copy_perimeter(Path(project), copy, given)
-        if digest["gaps"]:  # what the copy left out of the project, as `run_in_container` says it
+        if digest["gaps"] or digest.get("dotenv"):
             result["gaps"] = digest["gaps"]
         values, public = {}, set()
         if files := digest.get("dotenv"):
@@ -378,7 +378,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             shutil.copyfile(container.dotenv_program(), reader / "docker-compose")
             volume.commit()
             values, public, named = _dotenv(files, {**options, "volumes": mounts(reader.name)}, only_names)
-            copy = container.dotenv_copy(copy, files, named, blind=blind, real_env=real_env,
+            copy = container.dotenv_copy(copy, files, named, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                          helper_values=values if helper_values else None)
         copy.replace(scratch / "copy.tar")
         volume.commit()
@@ -496,7 +496,8 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             result["cause"] = row["cause"]
         return result
     except container.Gap as gap:
-        return {**container.declared(record, image, command, gap), "engine": "modal"}
+        gaps = [*(result.get("gaps") or ()), *gap.gaps]
+        return {**container.declared(record, image, command, gap), "engine": "modal", **({"gaps": gaps} if gaps else {})}
     except Exception as error:  # noqa: BLE001 - as `run_in_container`: a run that cannot happen says why
         result["cause"] = f"{type(error).__name__}: {error}"
         return result

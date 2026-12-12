@@ -23,13 +23,14 @@ from typing import Any, Union
 
 from daodan.core import graph_algorithms
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
     node_text,
     scan_ast_external_calls,
 )
-from .base import ClassInfo, ExternalCallInfo, FunctionInfo, ImportInfo, NestedDefinition, ParameterInfo, ParseResult
+from .base import ClassInfo, FunctionInfo, ImportInfo, NestedDefinition, ParameterInfo, ParseResult
 from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import c_callable_name, c_declarator, c_is_static, c_semantics, cpp_semantics
@@ -49,19 +50,17 @@ _RECORD_KINDS = {"struct_specifier": "struct", "union_specifier": "union", "clas
 _INCLUDE_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.MULTILINE)
 _WORD_RE = re.compile(r"[A-Za-z_]\w*")
 
-_FS_CALLS = frozenset({
-    "fopen", "freopen", "fread", "fwrite", "fclose", "open", "openat", "creat",
-    "unlink", "remove", "rename", "mkdir", "rmdir", "opendir", "readdir",
-    "stat", "lstat", "fstat",
-})
-_NET_CALLS = frozenset({
-    "socket", "connect", "bind", "listen", "accept", "send", "sendto",
-    "recv", "recvfrom", "getaddrinfo", "gethostbyname",
-})
-_IPC_CALLS = frozenset({
-    "fork", "vfork", "execl", "execlp", "execle", "execv", "execvp", "execve",
-    "system", "popen", "pipe", "kill", "signal", "sigaction",
-})
+_APIS = {
+    "filesystem": CallNames(("fopen", "freopen", "fread", "fwrite", "fclose", "open", "openat", "creat",
+                             "unlink", "remove", "rename", "mkdir", "rmdir", "opendir", "readdir",
+                             "stat", "lstat", "fstat")),
+    "network": CallNames(("socket", "connect", "bind", "listen", "accept", "send", "sendto",
+                          "recv", "recvfrom", "getaddrinfo", "gethostbyname")),
+    "ipc": CallNames(("fork", "vfork", "execl", "execlp", "execle", "execv", "execvp", "execve",
+                      "system", "popen", "pipe", "kill", "signal", "sigaction", "CreateProcess", "CreateProcessA",
+                      "CreateProcessW", "CreateProcessAsUser", "CreateProcessAsUserA", "CreateProcessAsUserW",
+                      "CreateProcessWithLogonW", "CreateProcessWithTokenW")),
+}
 
 
 def blank_annotations(src: bytes) -> bytes:
@@ -351,34 +350,6 @@ def _matching(src: bytes, opening: int) -> int | None:
     return None
 
 
-def _callee_ident(line: str) -> str:
-    head, sep, _ = line.partition("(")
-    if not sep:
-        return ""
-    head = head.strip()
-    if head.startswith("new "):
-        head = head[4:].strip()
-    for delim in ("::", "->", "."):
-        if delim in head:
-            head = head.rsplit(delim, 1)[-1]
-    return head.strip()
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ident = _callee_ident(line)
-        if not ident:
-            continue
-        if ident in _FS_CALLS:
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, line.strip()[:100]))
-        if ident in _NET_CALLS:
-            out.append(ExternalCallInfo("network", "net-api", i, line.strip()[:100]))
-        if ident in _IPC_CALLS or (ident.startswith("CreateProcess") and ident.replace("_", "").isalnum()):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, line.strip()[:100]))
-    return out
-
-
 def _include(module: str, quoted: bool) -> ImportInfo:
     return ImportInfo(module=module, names=["*"], is_internal=quoted)
 
@@ -559,7 +530,7 @@ def _ts_parse(content: str, language: str, macros: dict | None) -> tuple[ParseRe
         functions=functions,
         nested=nested,
         imports=imports,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _APIS),
         exported_symbols=list(dict.fromkeys(exported)),
         notes=notes,
         semantic=semantic,

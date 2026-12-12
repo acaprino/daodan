@@ -520,15 +520,10 @@ class _ImportResolver:
                 if file not in (crate / "main.rs", crate / "lib.rs"):
                     continue
                 for handler in header["tauri"]["handlers"]:
+                    # The Rust reader resolves imports at the registration site, where aliases and
+                    # block scopes are still available. A bare handler belongs to this file.
                     parts = handler.split("::")
                     command = parts.pop()
-                    if not parts:
-                        imports = {entry["module"] if not entry.get("from") else f"{entry['module']}::{command}"
-                                   for entry in header.get("import_bindings", ()) if command in entry["names"]}
-                        if len(imports) == 1:
-                            parts = imports.pop().split("::")[:-1]
-                        elif imports:
-                            continue
                     paths = [file]
                     if parts:
                         base = file.parent if file.name in ("main.rs", "lib.rs", "mod.rs") else file.with_suffix("")

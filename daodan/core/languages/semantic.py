@@ -1028,6 +1028,61 @@ def rust_semantics(root, src):
     return treesitter_semantics(root, src, "rust")
 
 
+def rust_path(node, text):
+    """The grammar's path tokens, including an absolute path's leading :: and excluding comments."""
+    return "".join(text(n) for n in descendants(node)
+                   if n.type in ("identifier", "crate", "self", "super", "::", "*"))
+
+
+def rust_attributes(item, text):
+    """Outer attributes attached to an item, nearest first. Arguments are separate from the path."""
+    prev = item.prev_named_sibling
+    while prev is not None and prev.type in ("attribute_item", "line_comment", "block_comment"):
+        if prev.type == "attribute_item":
+            attr = next((c for c in prev.named_children if c.type == "attribute"), None)
+            if attr is not None:
+                head = next((c for c in attr.named_children if not c.is_extra), None)
+                if head is not None:
+                    yield rust_path(head, text), attr
+        prev = prev.prev_named_sibling
+
+
+def rust_command(item, text):
+    return any(path in ("command", "tauri::command") for path, _ in rust_attributes(item, text))
+
+
+def rust_uses(declaration, text):
+    """Share the grammar's use list prefixes, paths, aliases and binding sites with the file outline."""
+    argument = declaration.child_by_field_name("argument")
+    if argument is None:
+        return
+    prefixes = {}
+    for item in descendants(argument, named=True, descend=lambda n: n.type in ("scoped_use_list", "use_list")):
+        if item.is_extra or (item != argument and item.parent.type != "use_list"):
+            continue
+        prefix = prefixes.get(item.parent, "")
+        if item.type == "scoped_use_list":
+            path = item.child_by_field_name("path")
+            base = rust_path(path, text) if path is not None else ""
+            prefixes[item.child_by_field_name("list")] = "::".join(filter(None, (prefix, base)))
+        elif item.type == "use_list":
+            prefixes[item] = prefix
+        elif item.type in ("identifier", "scoped_identifier", "use_as_clause", "use_wildcard", "self", "super", "crate"):
+            path = item.child_by_field_name("path") if item.type == "use_as_clause" else item
+            alias = item.child_by_field_name("alias")
+            if path is not None:
+                yield prefix, rust_path(path, text), alias, path.child_by_field_name("name") or path
+
+
+def rust_bindings(declaration, text):
+    """Local name, full path, imported name and site, shared with the Tauri registration lookup."""
+    for prefix, path, alias, site in rust_uses(declaration, text):
+        namespace = bool(prefix) and site.type == "self"
+        full = prefix if namespace else "::".join(filter(None, (prefix, path)))
+        local = text(alias) if alias is not None else full.rpartition("::")[-1]
+        yield local, full, "*" if namespace else text(site), alias or site
+
+
 def go_semantics(root, src):
     return treesitter_semantics(root, src, "go")
 
@@ -1259,13 +1314,7 @@ class _TreeSitterEvidence(_Evidence):
                 for c in node.children
             ):
                 return True
-            prev = getattr(node, "prev_named_sibling", None)
-            while prev is not None and prev.type == "attribute_item":
-                attr_text = self.text(prev)
-                if "tauri::command" in attr_text or "#[command" in attr_text:
-                    return True
-                prev = getattr(prev, "prev_named_sibling", None)
-            return False
+            return rust_command(node, self.text)
         if self.language == "go":
             return name.split(".")[-1][:1].isupper()
         return False
@@ -1359,64 +1408,17 @@ class _TreeSitterEvidence(_Evidence):
         if full in TAURI_RUST_EVENTS:
             self.tauri_traits.add(full)
 
-    def _use_tree(self, node, prefix=""):
-        if node is None:
-            return
-        t = node.type
-        if t == "use_wildcard":
-            self.block("wildcard use declaration introduces unknown bindings")
-        elif t == "identifier":
-            name = self.text(node)
-            full = f"{prefix}::{name}" if prefix else name
+    def _use_tree(self, declaration):
+        for local, full, imported, site in rust_bindings(declaration, self.text):
+            if site.type == "use_wildcard":
+                self.block("wildcard use declaration introduces unknown bindings")
+                continue
             self.note_use(full)
-            self.data["imports"].append({
-                "scope": self.scope, "local": name, "module": full,
-                "imported": name, "mode": "named", "span": self.span(node),
-            })
-        elif t == "scoped_identifier":
-            raw = self.text(node)
-            full = f"{prefix}::{raw}" if prefix else raw
-            self.note_use(full)
-            name_node = node.child_by_field_name("name")
-            imported = self.text(name_node) if name_node is not None else full.rsplit("::", 1)[-1]
-            self.data["imports"].append({
-                "scope": self.scope, "local": imported, "module": full,
-                "imported": imported, "mode": "named", "span": self.span(name_node or node),
-            })
-        elif t == "use_as_clause":
-            raw_path = self.text(node.child_by_field_name("path"))
-            alias_node = node.child_by_field_name("alias")
-            full = f"{prefix}::{raw_path}" if prefix else raw_path
-            self.note_use(full)
-            if alias_node is not None and self.text(alias_node) != "_":
-                if raw_path == "self" and prefix:
-                    self.data["imports"].append({
-                        "scope": self.scope, "local": self.text(alias_node),
-                        "module": prefix, "imported": "*",
-                        "mode": "namespace", "span": self.span(alias_node),
-                    })
-                else:
-                    self.data["imports"].append({
-                        "scope": self.scope, "local": self.text(alias_node),
-                        "module": full, "imported": raw_path.rsplit("::", 1)[-1],
-                        "mode": "named", "span": self.span(alias_node),
-                    })
-        elif t == "scoped_use_list":
-            path_node = node.child_by_field_name("path")
-            list_node = node.child_by_field_name("list")
-            sub = self.text(path_node) if path_node is not None else ""
-            full_prefix = f"{prefix}::{sub}" if prefix and sub else (sub or prefix)
-            for item in (list_node.named_children if list_node is not None else ()):
-                if item.type == "self":
-                    self.data["imports"].append({
-                        "scope": self.scope, "local": full_prefix.rsplit("::", 1)[-1],
-                        "module": full_prefix, "imported": "*", "mode": "namespace", "span": self.span(item),
-                    })
-                else:
-                    self._use_tree(item, full_prefix)
-        elif t == "use_list":
-            for item in node.named_children:
-                self._use_tree(item, prefix)
+            if local and local != "_":
+                self.data["imports"].append({
+                    "scope": self.scope, "local": local, "module": full, "imported": imported,
+                    "mode": "namespace" if imported == "*" else "named", "span": self.span(site),
+                })
 
     def _go_import_spec(self, spec):
         path_node = spec.child_by_field_name("path")
@@ -1512,7 +1514,7 @@ class _TreeSitterEvidence(_Evidence):
                     self.walk(child, create_block=False)
             return
         if t == "use_declaration":
-            self._use_tree(node.child_by_field_name("argument"))
+            self._use_tree(node)
             return
         if t == "type_declaration":
             for spec in node.named_children:

@@ -4,12 +4,12 @@ Kotlin language adapter, read from the Tree-sitter tree; a file whose grammar do
 
 from __future__ import annotations
 
-import re
 import threading
 from typing import Any
 
 from . import _treesitter
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     node_text,
@@ -17,7 +17,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -35,43 +34,21 @@ _KOTLIN_STDLIB_PREFIXES = (
     "kotlin.", "kotlinx.", "java.", "javax.", "jakarta.", "android.", "androidx.", "org.jetbrains.",
 )
 
-_DB_HINTS = re.compile(
-    r"\b(?:Connection|PreparedStatement|ResultSet|EntityManager|JdbcTemplate|RoomDatabase|"
-    r"SqlDriver|Exposed|TransactionManager|executeQuery|executeUpdate|transaction)\b"
-)
-_NET_HINTS = re.compile(
-    r"\b(?:HttpClient|OkHttpClient|Retrofit|WebClient|HttpURLConnection|Socket|URL|URI)\b"
-)
-_FS_HINTS = re.compile(
-    r"\b(?:File|FileInputStream|FileOutputStream|Files\.|Paths\.|Path\(|readText|writeText)\b"
-)
-_MSG_HINTS = re.compile(
-    r"\b(?:KafkaProducer|KafkaConsumer|RabbitTemplate|Channel|BroadcastChannel|SharedFlow)\b"
-)
-_IPC_HINTS = re.compile(
-    r"\b(?:ProcessBuilder|Runtime\.getRuntime|CoroutineScope|Dispatchers\.IO)\b"
-)
+_APIS = {
+    "database": CallNames(("Connection", "PreparedStatement", "ResultSet", "EntityManager", "JdbcTemplate",
+                           "RoomDatabase", "SqlDriver", "Exposed", "TransactionManager", "executeQuery", "executeUpdate",
+                           "transaction"), receivers=("Exposed", "TransactionManager")),
+    "network": CallNames(("HttpClient", "OkHttpClient", "Retrofit", "WebClient", "HttpURLConnection", "Socket", "URL", "URI"),
+                         receivers=("OkHttpClient", "Retrofit", "WebClient", "URI", "URL")),
+    "filesystem": CallNames(("File", "FileInputStream", "FileOutputStream", "Path", "readText", "writeText"),
+                            receivers=("File", "Files", "Paths")),
+    "messaging": CallNames(("KafkaProducer", "KafkaConsumer", "RabbitTemplate", "Channel", "BroadcastChannel", "SharedFlow")),
+    "ipc": CallNames(("ProcessBuilder", "Runtime.getRuntime", "CoroutineScope", "Dispatchers.IO")),
+}
 
 
 def _is_internal_import(module: str) -> bool:
     return not module.startswith(_KOTLIN_STDLIB_PREFIXES)
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_HINTS.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_HINTS.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_HINTS.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_HINTS.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_HINTS.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
 
 
 class _ThreadLocalErrorHolder:
@@ -180,13 +157,10 @@ def _ts_parse(content: str) -> ParseResult | None:
 
     def extract_class(cls_node: Any) -> ClassInfo:
         vis, _, decos = modifiers_info(cls_node)
-        header_head = src[cls_node.start_byte: min(cls_node.end_byte, cls_node.start_byte + 160)].decode("utf-8", errors="ignore")
-        kind = "class"
-        if re.search(r"\binterface\b", header_head):
-            kind = "interface"
-        elif re.search(r"\benum\s+class\b", header_head):
-            kind = "enum"
-        elif re.search(r"\bannotation\s+class\b", header_head):
+        # The grammar puts enum/interface on the declaration and annotation under class_modifier.
+        kind = next((c.type for c in cls_node.children if c.type in ("enum", "interface")), "class")
+        if any(token.type == "annotation" for mods in cls_node.named_children if mods.type == "modifiers"
+               for mod in mods.named_children if mod.type == "class_modifier" for token in mod.children):
             kind = "annotation"
         name_node = next((c for c in cls_node.named_children if c.type in ("type_identifier", "simple_identifier")), None)
         name = text(name_node).strip() if name_node is not None else "<anonymous>"
@@ -311,7 +285,7 @@ def _ts_parse(content: str) -> ParseResult | None:
         imports=imports,
         constants=constants,
         exported_symbols=exported,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _APIS),
         notes=notes,
         semantic=kotlin_semantics(tree.root_node, src),
     )
