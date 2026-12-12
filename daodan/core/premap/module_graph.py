@@ -24,7 +24,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.28.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "deno": "npm",
@@ -167,10 +167,13 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
              for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
     edges |= {(u["manifest"], d.casefold()) for u in units if u.get("manifest")
               for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
+    python = {m["id"]: m for m in graph["modules"] if "python" in m.get("ecosystems", ())}
     if edges:
+        # Conditional sources can declare both a directory and a remote distribution under the same name.
+        edges.difference_update((path, normalize_pypi_name(dep["name"])) for m in python.values()
+                                for dep in m["path_dependencies"] if dep.get("remote") for path in m["manifests"])
         packages = [p for p in packages if p["ecosystem"] == "docker" or not isinstance(p.get("name"), str)
                     or ((p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in edges]
-    python = {m["id"]: m for m in graph["modules"] if "python" in m.get("ecosystems", ())}
 
     local = set()
     for edge in graph["edges"]:

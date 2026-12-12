@@ -119,6 +119,44 @@ lib = {version = "^2.1", extras = ["cli"]}
     assert next(u for u in record["units"] if u["root"] == ".")["registries"] == ["https://repo.example:8443"]
 
 
+@pytest.mark.parametrize(("manifest", "text"), [
+    ("pyproject.toml", '[project]\nname="app"\ndependencies=["my-lib @ https://repo.example/lib.whl"]'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\n'
+                       'my-lib = {git="https://repo.example/lib.git"}'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.group.dev.dependencies]\n'
+                       'my-lib = [{url="https://repo.example/lib.whl", python=">=3.10"}]'),
+    ("setup.cfg", "[metadata]\nname=app\n[options.extras_require]\n"
+                  "dev = my-lib @ git+https://repo.example/lib.git#subdirectory=pkg"),
+    ("setup.py", 'req = ["my-lib @ git+https://repo.example/lib.git"]\n'
+                 'setup(name="app", install_requires=req, package_dir=compute())'),
+    ("setup.py", 'setup(name="app", extras_require={"dev": ("my-lib @ https://repo.example/lib.whl",)})'),
+])
+def test_direct_reference_is_external_even_with_a_local_distribution_of_that_name(tmp_path, manifest, text):
+    record = _scan(tmp_path, {manifest: text, "lib/pyproject.toml": '[project]\nname="my_lib"\n'})
+    units = {u["name"]: u for u in record["units"]}
+    assert "my_lib" in units and units["app"]["depends_on"] == []
+    assert units["app"]["registries"] == ["https://repo.example"]
+    assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "my-lib")]
+
+
+def test_conditional_poetry_sources_keep_both_the_local_edge_and_the_remote_package(tmp_path):
+    record = _scan(tmp_path, {
+        "pyproject.toml": '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\n'
+                          'lib = [{path="lib", python="<3.12"}, {git="https://repo.example/lib", python=">=3.12"}]',
+        "lib/pyproject.toml": '[project]\nname="lib"\n'})
+    assert next(u for u in record["units"] if u["name"] == "app")["depends_on"] == ["lib"]
+    assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "lib")]
+
+
+def test_setup_literal_requirements_link_normally_and_computed_extras_have_a_remedy(tmp_path):
+    record = _scan(tmp_path, {
+        "setup.py": 'setup(name="app", install_requires=["my-lib", "click>=8"], extras_require=read_extras())',
+        "lib/pyproject.toml": '[project]\nname="my_lib"\n'})
+    assert next(u for u in record["units"] if u["name"] == "app")["depends_on"] == ["my_lib"]
+    assert any(p["name"] == "click" and p["version"] == ">=8" for p in record["packages"])
+    assert any(g.get("cause") == "computed requirements" and g["remedy"] for g in record["gaps"])
+
+
 def test_a_marker_does_not_declare_a_host_and_other_manifests_keep_names_intact():
     assert origins.requirement('tool; platform_version == "https://not-a-source.example/path"') is None
     assert origins.origin("git+ssh://git@host.example/tool.git") == "ssh://host.example"
