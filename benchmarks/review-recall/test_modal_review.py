@@ -47,7 +47,7 @@ def stream(path: Path, calls: list[tuple[str, str, str]]) -> Path:
     return path
 
 
-def test_b_holds_when_every_discovery_worker_read_every_document_and_names_the_one_that_did_not(tmp_path):
+def test_b_counts_the_workers_that_read_every_document_and_a_skipped_read_leaves_it_valid(tmp_path):
     root = tmp_path / "project"
     both = [("w1", "Read", str(root / path)) for path in DOCUMENTS] + [("w2", "Read", DOCUMENTS[0])]
     calls = both + [("w1", "Write", str(root / ".team-review/jobs/job-01.json")),
@@ -55,19 +55,20 @@ def test_b_holds_when_every_discovery_worker_read_every_document_and_names_the_o
                     ("v1", "Read", DOCUMENTS[1]), ("v1", "Write", str(root / ".team-review/jobs/job-03.md"))]
     use = launcher.map_use(stream(tmp_path / "review.jsonl", calls), prepared(root, bound=True))
     assert (use["discovery_workers"], use["map_reads"]) == (2, 3)
-    # The verifier's read of 05-risks.md stands for no discovery worker.
-    assert launcher.as_claimed("B", use) == [f"job-02: worker w2 did not read {DOCUMENTS[1]}"]
+    # The verifier's read of 05-risks.md stands for no discovery worker; a skipped read is an outcome, not a mismatch.
+    assert [job["unread"] for job in use["jobs"]] == [{}, {"w2": [DOCUMENTS[1]]}]
+    assert (use["map_read_rate"], launcher.as_claimed("B", use)) == (0.5, [])
     calls.insert(0, ("w2", "Read", str(root / DOCUMENTS[1])))
-    assert launcher.as_claimed("B", launcher.map_use(stream(tmp_path / "review.jsonl", calls),
-                                                     prepared(root, bound=True))) == []
+    assert launcher.map_use(stream(tmp_path / "review.jsonl", calls), prepared(root, bound=True))["map_read_rate"] == 1
 
 
-def test_b_refuses_a_job_without_the_map_or_without_a_worker_and_a_review_without_a_prepared_record(tmp_path):
+def test_b_refuses_a_job_without_the_map_and_a_review_without_a_prepared_record(tmp_path):
     root = tmp_path / "project"
     record = prepared(root, bound=True)
     del record["jobs"][1]["map"]
     use = launcher.map_use(stream(tmp_path / "review.jsonl", []), record)
-    assert launcher.as_claimed("B", use) == ["job-01: no worker wrote its result", "job-02 carries no map"]
+    # No worker wrote job-01's result: the review's outcome, left to the coverage, with no rate to give.
+    assert (launcher.as_claimed("B", use), use["map_read_rate"]) == (["job-02 carries no map"], None)
     assert launcher.as_claimed("B", launcher.map_use(stream(tmp_path / "review.jsonl", []), None)) == [
         "no prepared review was written after the review started"]
 

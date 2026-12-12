@@ -26,9 +26,11 @@ these conventions in the brief. Reuse existing contracts and native report forma
   producer to consumer and search each name plus the literal value.
   Do not consume peer findings before independent delivery. Cite used map anchors
   and preserve causal provenance. A job with `map` reads each listed Codebase Map
-  document whole before its `paths`; lines in its `stale` cite changed code and
-  are not used. A premise confirmed from one is `shared-context` or `mixed`, with
-  `<document>:<line>` in `evidence`; silence there proves nothing.
+  document whole before its `paths` and follows up only what bears on them; lines
+  in its `stale` cite changed code and are not used. A premise confirmed from one
+  is `shared-context` or `mixed`, with `<document>:<line>` in `evidence`; silence
+  there proves nothing. The map is a start, not the scope: report what it does not
+  name.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the
   project configures a linter or formatter, style and formatting are its job,

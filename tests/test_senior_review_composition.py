@@ -12,7 +12,8 @@ A branch bind on content basis with `coverage` gives every perimeter file one ce
 per planned reviewer and splits each default-scope job into groups under a byte budget.
 It states its `map`: null withholds the map as a gap; a fresh change set of the run its
 files came from lists that run's code-review documents on every discovery group job, and
-a job that lists them in neither `read` nor `partial` closes none of its files.
+a job that lists them in neither `read` nor `partial`, or whose documents changed since the
+bind, closes none of its files.
 """
 
 import hashlib
@@ -734,7 +735,7 @@ class MapBindTest(MapCase):
         coverage = {"files": str(self.files), "root": str(self.root)}
         with self.assertRaisesRegex(ValueError, "bindings.map is required with coverage"):
             composition.bind(self.review([CODE]), {**BINDINGS, "coverage": coverage}, PLUGIN_ROOT)
-        with self.assertRaisesRegex(ValueError, "bindings.map needs coverage"):
+        with self.assertRaisesRegex(ValueError, "bindings.map needs coverage.*without coverage bind map null"):
             composition.bind(roster([CODE]), {**BINDINGS, "map": self.bound_map}, PLUGIN_ROOT)
 
     def test_every_discovery_group_job_lists_the_documents_and_none_of_their_text(self):
@@ -774,24 +775,25 @@ class MapBindTest(MapCase):
         self.assertEqual([job["body_sha256"] for job in withheld["jobs"]], [job["body_sha256"] for job in bound["jobs"]])
         self.assertEqual(withheld["coverage"]["reviewers"], bound["coverage"]["reviewers"])
 
-    def test_a_map_that_cannot_stand_for_the_reviewed_tree_refuses_to_bind(self):
+    def test_a_map_that_cannot_stand_for_the_reviewed_tree_refuses_to_bind_and_names_the_remedy(self):
+        remedy = "bind map null and state why"
         self.change_set("full", reasons=["parser identity changed or is missing"])
-        with self.assertRaisesRegex(ValueError, r"not fresh \(full: parser identity changed"):
+        with self.assertRaisesRegex(ValueError, rf"not fresh \(full: parser identity changed.*refresh the map.*{remedy}"):
             self.bind([CODE])
         self.change_set("none", parent="r0")
-        with self.assertRaisesRegex(ValueError, "not the change set of map run r1"):
+        with self.assertRaisesRegex(ValueError, rf"not the change set of map run r1.*\.daodan/map/runs/r1.*{remedy}"):
             self.bind([CODE])
         self.change_set("none")
         self.state("running")
-        with self.assertRaisesRegex(ValueError, "map run r1 is not complete"):
+        with self.assertRaisesRegex(ValueError, f"map run r1 is not complete.*{remedy}"):
             self.bind([CODE])
         self.state("complete")
         for name in composition.REVIEW_DOCUMENTS:
             (self.run / name).unlink()
-        with self.assertRaisesRegex(ValueError, "has none of 02-interfaces.md, 05-risks.md"):
+        with self.assertRaisesRegex(ValueError, f"has none of 02-interfaces.md, 05-risks.md.*{remedy}"):
             self.bind([CODE])
         self.inventory(FIXTURE)  # listed from a manifest outside any run, as the mirror's
-        with self.assertRaisesRegex(ValueError, "listed from a map run's snapshot"):
+        with self.assertRaisesRegex(ValueError, f"listed from a map run's snapshot.*{remedy}"):
             self.bind([CODE])
 
     def test_an_incremental_map_marks_the_lines_that_cite_changed_code(self):
@@ -846,6 +848,17 @@ class MapAccountTest(MapCase):
                                              self.root)
                 states = {(cell["status"], cell["note"]) for cell in report["cells"] if cell["job_id"] == job["job_id"]}
                 self.assertEqual(states, {("open", note)} if note else {("covered", "")})
+
+    def test_a_document_changed_or_removed_since_the_bind_closes_none_of_the_files(self):
+        prepared = self.bind([CODE], budget=10**6)
+        job = prepared["jobs"][0]
+        first, second = self.documents
+        delivered = {job["job_id"]: result(job, read=[*self.paths, *self.documents])}
+        (self.root / first).write_text("# rewritten after the bind\n", encoding="utf-8")
+        (self.root / second).unlink()
+        report = composition.account(prepared, delivered, self.root)
+        states = {(cell["status"], cell["note"]) for cell in report["cells"] if cell["job_id"] == job["job_id"]}
+        self.assertEqual(states, {("open", f"map changed: {first}, {second}")})
 
 
 if __name__ == "__main__":

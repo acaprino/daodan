@@ -38,7 +38,7 @@ are the same in all of them.
 | Configuration | What differs |
 | --- | --- |
 | A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
-| B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job reads its documents |
+| B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
 | C | B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
 | D | C, with the map's read-only queries among the worker's tools |
 
@@ -68,11 +68,13 @@ cause; none of these is scored. A run that is not what its configuration claims 
 reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
 stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). A is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
-mirror). B, and C and D when they run, are invalid when no prepared review was written, its `map` is `null`, a
-discovery job carries no map, no worker wrote a job's result, or a worker that wrote it did not Read each of the job's
-map documents. Verifiers and the critic may read the map in every configuration and are not counted. `run.json` keeps
-the bound map, each discovery job's documents and the ones its workers did not read (`map_use`), and the reasons
-(`not_as_claimed`); `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
+mirror). B, and C and D when they run, are invalid when no prepared review was written, its `map` is `null`, or a
+discovery job carries no map. Whether the workers then read the map is the review's outcome, not its configuration,
+and is scored: `map_read_rate` is the share of the workers of the jobs that carry the map that Read each of their
+documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
+read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
+documents, the ones its workers did not read and `map_read_rate` (`map_use`), and the reasons (`not_as_claimed`);
+`test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
 
@@ -91,9 +93,9 @@ The judge also lists, in `named.json`, the case's defects that the run's map doc
 It refuses a run whose `state` is not `reported`. It prints, for each run, the defects found and missed, recall on
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
-defect, the findings for each `premise_provenance` (all `independent` in A) and how many cite a line of a map
-document in their evidence (`05-risks.md:42`); and for each configuration, in how many runs each defect was found, the
-medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
+defect, the findings for each `premise_provenance` (all `independent` in A), how many cite a line of a map
+document in their evidence (`05-risks.md:42`) and `map_read_rate`; and for each configuration, in how many runs each
+defect was found, the medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
 workers.
 
 ## Decision rule
@@ -108,8 +110,13 @@ least two cases from different projects, all three hold on each of them:
 3. median cost in dollars grows to no more than 1.5 times.
 
 A step that passes on one case only is not adopted: it stays a gap with its cause. A is the reference for what the
-shared context is worth and decides nothing. A defect found in no run of any configuration is a gap of the
-reviewers or of the map, named with the defect, and never a reason for a rule about that defect.
+shared context is worth and decides no step from B onward. A defect found in no run of any configuration is a gap of
+the reviewers or of the map, named with the defect, and never a reason for a rule about that defect.
+
+The rule for the bound map (B against A) is written in the same way, on 12 December 2026, before any measure of B. The bound map
+stays the default when, on at least two cases from different projects, B against A meets the three conditions above
+and B's median `unnamed_recall` is not below A's. Otherwise the coordinator binds `map: null` by default and the
+map's binding becomes a gap with its cause.
 
 ## Result
 
@@ -144,8 +151,8 @@ own `05-risks.md` already named 11 of its 33 findings, the first five Medium amo
 upholds the 14 findings trial 3 did not have (13 Low, one latent) and refutes a new claim on one it had; 7 of trial
 3's findings were not found again, so two runs of one configuration differ by about a third of their findings. Since this trial `run.json` keeps
 the guard's refusals, the report's status and both reports. Under the validity rule of `## Method`, written after it,
-trial 4 would have been invalid as B: its prepared review has no `map`, and its 8 workers made 182 Read calls, none of
-a map document.
+trial 4 would have been invalid as B because its prepared review has no `map`; its 8 workers also made 182 Read
+calls, none of a map document.
 
 ## Limits
 

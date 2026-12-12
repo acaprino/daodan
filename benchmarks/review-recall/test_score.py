@@ -86,3 +86,11 @@ def test_recall_splits_by_the_defects_the_map_named_and_a_run_not_reported_is_re
         score.score(CASE, run("A"), {}, named=["D9"])
     with pytest.raises(ValueError, match="'invalid', not reported: B carries no map"):
         score.score(CASE, {**run("B"), "state": "invalid", "cause": "B carries no map"}, {})
+
+
+def test_the_share_of_workers_that_read_the_map_is_carried_and_its_median_needs_every_run():
+    rows = [score.score(CASE, {**run("B"), "map_use": {"map_read_rate": rate}}, {}) for rate in (0.5, 1.0)]
+    assert [row["map_read_rate"] for row in rows] == [0.5, 1.0]
+    assert score.matrix(CASE, rows)["B"]["map_read_rate"] == 0.75
+    rows.append(score.score(CASE, run("B"), {}))
+    assert rows[-1]["map_read_rate"] is None and score.matrix(CASE, rows)["B"]["map_read_rate"] is None

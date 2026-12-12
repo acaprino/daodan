@@ -33,9 +33,10 @@ Commands:
 - ``account``: after the delivery barrier, each group job's result at
   ``output_path`` closes its cells. A cell is ``covered`` only when the result is
   bound to its job, delivered, complete for every member, lists the job's ``map``
-  documents in ``read`` or ``partial``, and lists the file in ``read`` and not in
-  ``partial``; every other assigned cell stays ``open`` with the reason. Exit 0 means
-  the account succeeded, not that the review is complete.
+  documents in ``read`` or ``partial`` while they still match their digests, and
+  lists the file in ``read`` and not in ``partial``; every other assigned cell stays
+  ``open`` with the reason. Exit 0 means the account succeeded, not that the review
+  is complete.
 
 Usage:
 
@@ -262,7 +263,9 @@ def map_scope(value, cover: dict) -> dict:
     if state.get("status") != "complete":
         raise ValueError(f"map run {run_id} is not complete; refresh the map, or bind map null and state why")
     if not isinstance(changes, dict) or changes.get("parent_run") != run_id:
-        raise ValueError(f"bindings.map is not the change set of map run {run_id}, the run of coverage.files")
+        raise ValueError(f"bindings.map is not the change set of map run {run_id}, the run of coverage.files; "
+                         f"run the freshness gate on {relative(run_dir.as_posix(), cover['root'].as_posix())}, "
+                         "or bind map null and state why")
     recommendation = changes.get("recommendation")
     if recommendation not in ("none", "incremental"):
         reasons = "; ".join(str(reason) for reason in changes.get("reasons") or ()) or "no reason given"
@@ -280,7 +283,8 @@ def map_scope(value, cover: dict) -> dict:
         documents.append({"path": relative(path.as_posix(), cover["root"].as_posix()), "sha256": sha256(path),
                           "bytes": path.stat().st_size, **({"stale": stale} if stale else {})})
     if not documents:
-        raise ValueError(f"map run {run_id} has none of {', '.join(REVIEW_DOCUMENTS)}")
+        raise ValueError(f"map run {run_id} has none of {', '.join(REVIEW_DOCUMENTS)}; "
+                         "refresh the map, or bind map null and state why")
     return {"run_id": run_id, "changes": Path(value).resolve().as_posix(), "changes_sha256": sha256(Path(value)),
             "recommendation": recommendation, "documents": documents}
 
@@ -441,7 +445,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         raise ValueError("bindings.map is required with coverage: the changes.json of the map's freshness gate, "
                          "or null to withhold the map")
     if cover is None and bindings.get("map") is not None:
-        raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs")
+        raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs; "
+                         "without coverage bind map null")
     review_map = map_scope(bindings["map"], cover) if cover is not None and bindings["map"] is not None else None
     common_path = plugin_root / COMMON
     common = {"path": COMMON.as_posix(), "sha256": sha256(common_path)}
@@ -722,6 +727,11 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
     if not isinstance(coverage, dict) or not isinstance(coverage.get("cells"), list):
         raise ValueError("the prepared review has no coverage; bind it with coverage")
     base = Path(root).as_posix()
+    # A bound document that changed since the bind is not the one the workers were given.
+    bound = {document["path"]: document["sha256"]
+             for job in prepared.get("jobs", []) for document in job.get("map", ())}
+    changed = {path for path, digest in bound.items()
+               if not (Path(root) / path).is_file() or sha256(Path(root) / path) != digest}
     verdicts = {}
     for job in prepared.get("jobs", []):
         if "paths" not in job:
@@ -730,8 +740,11 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
         problem = delivery_problem(job, result)
         read = set() if problem else {relative(path, base) for path in result["read"]}
         partial = {} if problem else {relative(path, base): reason for path, reason in result["partial"].items()}
+        moved = [document["path"] for document in job.get("map", ()) if document["path"] in changed]
         unread = [document["path"] for document in job.get("map", ())
                   if document["path"] not in read and document["path"] not in partial]
+        if moved and problem is None:
+            problem = "map changed: " + ", ".join(moved)
         if unread and problem is None:
             problem = "map not read: " + ", ".join(unread)
         verdicts[job["job_id"]] = problem, read, partial

@@ -15,8 +15,9 @@ two sessions' event streams, and `final-report.json` with its HTML and Markdown 
 map covers the whole repository; the review covers the case's `target` (`.` unless the case names a folder).
 
 A run that is not the configuration it claims is `invalid` (README, `## Method`). The prepared review the bind wrote
-and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents and the
-ones its workers did not Read (`map_use`), and the reasons a run is not what it claims (`not_as_claimed`).
+and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents, the ones
+its workers did not Read and the share of workers that read them all (`map_use`), and the reasons a run is not what it
+claims (`not_as_claimed`).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -142,8 +143,9 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     """How the review's discovery workers used the map. A worker is a subagent, its events carrying the id of the
     call that started it (`parent_tool_use_id`); a discovery worker is one that wrote the result of a discovery job
     of the prepared review (`output_path`). For each such job: its map documents, the workers that wrote its result
-    and the documents each of them did not Read. `map_reads` counts the discovery workers' Reads under
-    `.daodan/map/`, a run's folder or the published mirror."""
+    and the documents each of them did not Read. `map_read_rate` is the share of the workers of the jobs that carry
+    the map that read each of their documents, None where no such worker wrote; `map_reads` counts the discovery
+    workers' Reads under `.daodan/map/`, a run's folder or the published mirror."""
     root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
 
     def where(path: str) -> str:
@@ -171,25 +173,29 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     discovery = {worker for ids in writers.values() for worker in ids}
     bound = (prepared or {}).get("map")
     rows = []
+    given = whole = 0
     for job in jobs:
         documents = [document["path"] for document in job.get("map") or () if isinstance(document, dict)]
         unread = {worker: [document for document in documents if where(document) not in reads.get(worker, ())]
                   for worker in sorted(writers.get(job["job_id"], ()))}
+        if documents:
+            given += len(unread)
+            whole += sum(not missed for missed in unread.values())
         rows.append({"job_id": job["job_id"], "documents": documents, "workers": len(unread),
                      "unread": {worker: missed for worker, missed in unread.items() if missed}})
     return {"prepared": prepared is not None,
             "map": {"run_id": bound.get("run_id"), "recommendation": bound.get("recommendation"),
                     "documents": [document.get("path") for document in bound.get("documents") or ()]}
             if isinstance(bound, dict) else None,
-            "jobs": rows, "discovery_workers": len(discovery),
+            "jobs": rows, "discovery_workers": len(discovery), "map_read_rate": whole / given if given else None,
             "worker_reads": sum(len(reads.get(worker, ())) for worker in discovery),
             "map_reads": sum(path.startswith(tree) for worker in discovery for path in reads.get(worker, ()))}
 
 
 def as_claimed(configuration: str, use: dict) -> list[str]:
     """Why the review is not the configuration it claims; none when it is. A binds no map and no discovery worker
-    reads one. B, and C and D after it, give the map to every discovery job, and every worker that wrote a job's
-    result read each of its documents."""
+    reads one. B, and C and D after it, give the map to every discovery job. Whether the workers read it, and whether
+    a worker delivered at all, is the review's outcome (`map_read_rate`, the coverage), not its configuration."""
     if not use["prepared"]:
         return ["no prepared review was written after the review started"]
     if configuration == "A":
@@ -199,15 +205,7 @@ def as_claimed(configuration: str, use: dict) -> list[str]:
         return ["the bind bound no map"]
     if not use["jobs"]:
         return ["the prepared review has no discovery job"]
-    problems = []
-    for job in use["jobs"]:
-        if not job["documents"]:
-            problems.append(f"{job['job_id']} carries no map")
-        elif not job["workers"]:
-            problems.append(f"{job['job_id']}: no worker wrote its result")
-        problems += [f"{job['job_id']}: worker {worker} did not read {', '.join(missed)}"
-                     for worker, missed in job["unread"].items()]
-    return problems
+    return [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
 
 
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:

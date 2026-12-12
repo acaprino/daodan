@@ -78,10 +78,12 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
 - `05-risks.md` alone: rejected. It loses the interfaces and their contracts.
 - The four documents of the coordinator's former step (`01`, `03`, `04`, `05`): rejected. A lite map has no `03` and
   no `04`.
-- Each job's part of the documents, chosen by path: not taken now. It replaces the whole documents if configuration B
-  of `review-recall` costs more than 1.5 times A.
+- Each job's part of the documents: not designed. The choice is reopened if configuration B of `review-recall` costs
+  more than 1.5 times A.
 - Refusing an `incremental` map: rejected. Its unchanged lines still hold, and the changed ones are `stale`.
-- A map digest in the reviewer result as proof of reading: rejected. The documents in `read` or `partial` prove it.
+- A map digest in the reviewer result as proof of reading: rejected. A worker without a shell can only copy the
+  digest its job carries. `account` checks what the result declares in `read` or `partial`; the reads themselves are
+  counted by `review-recall`.
 - Verifying every finding the map suggested, at every severity and with more verifiers: rejected. It follows the
   verification rules of any `shared-context` or `mixed` finding.
 
@@ -94,18 +96,19 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
 - The `PreToolUse` guard (`daodan/core/review_guard.py`, `evaluate`) applies to every call this worker makes, even
   outside an active review. Without an active guard that names writable roots, its writes are confined to
   `.team-review/` and `.daodan/` under the working directory.
-- `composition.account` keeps every cell of a job open, noted `map not read: <path>`, while one of its map documents
-  is in neither `read` nor `partial` of the result.
+- `composition.account` keeps every cell of a job open, noted `map changed: <path>`, while one of its map documents no
+  longer matches the digest `bind` recorded, and noted `map not read: <path>` while one is in neither `read` nor
+  `partial` of the result. Nothing reruns the job: its files stay open and the coverage is incomplete.
 - Leaving the map out is an explicit `null`: the prepared review records it with the gap
   `map withheld: no job carries the Codebase Map`, and the output of `bind` says it.
 - Every discovery job reads the same documents, so two roles that confirm the same line of the map are an echo, not a
   corroboration. At `standard` rigor a `Medium` or `Low` finding the map suggested stays unverified, like any other.
 - The workers may follow `05-risks.md` and find less elsewhere. Only A against B of `review-recall`, on cases from two
-  projects, measures it.
+  projects, measures it, and its decision rule says whether the map stays bound by default.
 - In a deep review `premise-auditor` is a discovery role of the roster, so its coverage jobs carry the map like the
   others. A blind `input_mode` would keep the map from it; it is not part of this decision.
 - The gate's `changes.json` records neither whether `--verify` ran nor an expiry, so an old check passes `bind`.
-  Strengthening it is a change of `codebase-map`.
+  Strengthening it is a change of `daodan/core/snapshot.py` (`_change_record`), or `bind` computing freshness itself.
 - A review without coverage (a changeset, a pull request, a light review) binds no map: `bind` refuses a non-null
   `map` there, and nothing mechanical gives its jobs the documents.
 - The measurement of the worker predates the single verifier. The benchmark that holds it is no longer in the

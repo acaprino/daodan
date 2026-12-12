@@ -69,8 +69,10 @@ Build one `BINDINGS.json` from verified values:
   job with `over_budget_bytes`. Files outside the units are packed by path.
   Each reviewer owns a shared file once. Related jobs receive its path in
   `context_paths` for on-demand consultation. Job `bytes` counts the full reads of assigned `paths`.
-  Without a usable map
-  run, bind without `coverage` and declare the gap. `FILES.json` is
+  Without a map run
+  to list `FILES.json` from, bind without `coverage` and declare the gap; with a
+  run the freshness gate does not accept, refresh the map, or bind `map` null
+  and state why (below). `FILES.json` is
   `snapshot.py files` on the bound run after the map-freshness gate of
   `references/candidate-grounding.md`; give `compute` only the perimeter's
   inventory, so `conclusion_paths` stays the resolved perimeter. Each perimeter
@@ -80,10 +82,12 @@ Build one `BINDINGS.json` from verified values:
   file that clearly lacks its stack; a requested file missing from the inventory
   stays open without a job until the map lists it; a reviewer with no open file
   has no job.
-- `map`, required with `coverage` and refused without it: the `changes.json` the
+- `map`, required with `coverage`, absent or `null` without it: the `changes.json` the
   map-freshness gate wrote for the run `FILES.json` came from, or `null` to
   withhold the map (`--no-context`, or no usable run; state why). A run that is
-  not complete, another run's change set and a `full` change set fail binding.
+  not complete and a `full` change set fail binding: refresh the map, or bind
+  `null` and state why. Another run's change set fails too: run the gate on the
+  run `FILES.json` came from, or bind `null` and state why.
   Each discovery job with `paths` then lists the run's code-review documents
   (`02-interfaces.md`, `05-risks.md`) in `map`, each with `path`, `sha256`,
   `bytes` and the `stale` lines that cite changed code; `null` is the gap
@@ -167,7 +171,8 @@ With `coverage`, after the delivery barrier and before consolidation, run once
 `composition.py account --prepared PREPARED-REVIEW.json --out .team-review/coverage.json`.
 A cell is `covered` only when its job's result is bound to the job, delivered,
 complete for every member, lists the job's `map` documents in `read` or
-`partial`, and lists the file in `read` and not in `partial`;
+`partial` while they still match their `sha256` (else `map changed: <path>`),
+and lists the file in `read` and not in `partial`;
 the other assigned cells stay `open` with the reason. Exit 0 means the count
 succeeded, not that the review is complete. No job closes another job's cells.
 

@@ -209,7 +209,8 @@ size, with the lines the gate's `claims` cite as `stale`. No other job gets them
 other scopes. `premise-auditor` gets them as a discovery role of a deep roster, and never in Mode 1, which has no job.
 No document text enters the prepared review. `estimate_tokens` adds each job's document bytes divided by four to its
 initial context, which every turn reads again. `account` keeps every cell of a job open, noted
-`map not read: <path>`, while a listed document is in neither `read` nor `partial` of its result. The worker reads
+`map changed: <path>` while a listed document no longer matches its SHA-256, and `map not read: <path>` while it is in
+neither `read` nor `partial` of the job's result. The worker reads
 the documents with `Read`, as hypotheses
 ([ADR](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)).
 

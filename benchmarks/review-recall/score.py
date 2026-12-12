@@ -5,7 +5,8 @@
 CASE.json    {"name", "source": {"repo", "commit"}, "target": "<folder the review covers, . by default>",
               "defects": [{"id", "title", "confirmed": true|false}]}
 RUN_DIR      run.json      {"configuration", "state", "findings": [{"id", "premise_provenance", "evidence", ...}],
-                           "cost_usd", "tokens", "seconds"}; a run whose `state` is not `reported` is refused.
+                           "cost_usd", "tokens", "seconds", "map_use": {"map_read_rate"}}; a run whose `state` is
+                           not `reported` is refused.
              matches.json  {"<finding id>": "<defect id>" | "new" | "false"}, the judge's verdict on each finding:
                            a known defect, a real defect the case does not list, or not a defect.
              named.json    ["<defect id>", ...], optional: the case's defects the run's map documents name, as the
@@ -33,7 +34,8 @@ MAP_LINE = re.compile(r"\b(?:" + "|".join(map(re.escape, PHASE_FILES)) + r"):\d+
 def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | None = None) -> dict:
     """One run's figures. Recall counts confirmed defects only; an unjudged finding withholds precision. `named`, the
     defects the run's map names, splits recall in two. `provenance` counts the findings by `premise_provenance`;
-    `map_cited` those whose evidence cites a line of a map document."""
+    `map_cited` those whose evidence cites a line of a map document; `map_read_rate` is the launcher's share of
+    discovery workers that read each map document of their job."""
     if run.get("state") != "reported":
         raise ValueError(f"run is {run.get('state')!r}, not reported: {run.get('cause')}")
     known = {defect["id"]: bool(defect.get("confirmed")) for defect in case["defects"]}
@@ -75,6 +77,7 @@ def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | Non
         "cost_per_real_defect": run["cost_usd"] / real if real and run.get("cost_usd") else None,
         "provenance": dict(Counter(str(finding.get("premise_provenance") or "none") for finding in run["findings"])),
         "map_cited": sum(bool(MAP_LINE.search(str(finding.get("evidence") or ""))) for finding in run["findings"]),
+        "map_read_rate": (run.get("map_use") or {}).get("map_read_rate"),
     }
 
 
@@ -92,7 +95,7 @@ def matrix(case: dict, scored: list[dict]) -> dict:
         "runs": len(rows),
         "defects": {defect["id"]: sum(defect["id"] in row["found"] for row in rows) for defect in case["defects"]},
         **{key: middle(rows, key) for key in ("recall", "named_recall", "unnamed_recall", "precision", "cost_usd",
-                                              "tokens", "seconds", "map_cited")},
+                                              "tokens", "seconds", "map_cited", "map_read_rate")},
         "provenance": {kind: median(row["provenance"].get(kind, 0) for row in rows)
                        for kind in sorted({kind for row in rows for kind in row["provenance"]})},
         "recall_range": [min(row["recall"] for row in rows), max(row["recall"] for row in rows)]
