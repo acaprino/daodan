@@ -724,7 +724,9 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
         try:
             found = read(inventory, rel, text)
         except (ValueError, TypeError, KeyError, configparser.Error, tomllib.TOMLDecodeError, ET.ParseError) as error:
-            gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": f"{type(error).__name__}: {error}"})
+            gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                         "detail": f"{type(error).__name__}: {error}",
+                         "remedy": "Check the manifest syntax and parser availability, then scan again."})
             continue
         for unit in found:
             gaps.extend({"path": rel, **gap} for gap in unit.pop("gaps", []))

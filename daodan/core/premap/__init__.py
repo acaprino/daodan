@@ -442,7 +442,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v1"]
     if cargo in sources:
         value.append("cargo-package-graph-v1")
         value.append("cargo-starts-v1")
@@ -504,8 +504,9 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
             elif runner is None:
                 status.update(state="not_run", commands=len(commands), seconds=round(time.monotonic() - started, 3))
                 return status, None, [{"kind": "model_not_run", "source": status["source"],
+                                       "cause": "deferred",
                                        "detail": f"{len(commands)} model commands not run yet: they run in "
-                                                 "Daodan's container, and their facts are missing until then"}]
+                                                 "Daodan's container. Complete the scan there to obtain their facts."}]
             else:
                 try:
                     given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))

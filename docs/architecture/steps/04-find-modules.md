@@ -77,7 +77,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`
-   (`module_derive.enrich_with_premap`) and stores `premap_digest`.
+   (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
+   model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
+   The second write resolves imports and calls against these same physical scopes.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
@@ -87,7 +89,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 ### Fast scan
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
-readers run, each model source with commands for the project records `not_run`, and the map opens. A pass with a
+readers run, each model source with commands for the project records `not_run`, and the map opens.
+A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.

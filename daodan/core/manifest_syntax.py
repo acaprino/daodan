@@ -1,0 +1,19 @@
+"""Source locations and literal declarations from the pinned grammars, without evaluating a project."""
+from __future__ import annotations
+
+from functools import partial
+
+from daodan.core.languages import _treesitter
+
+
+def tree(language: str, text: str, *, strict: bool = True):
+    """Return a root, its node text reader and its query function. Command readers check their own subtrees."""
+    loaded = _treesitter.get_parser(language)
+    if loaded is None:
+        error = ValueError if strict else LookupError
+        raise error(f"the {language} grammar is not available")
+    source = text.encode("utf-8")
+    root = loaded[0].parse(source).root_node
+    if strict and (error_detail := _treesitter.check_syntax_errors(root)):
+        raise ValueError(f"{language}: {error_detail}")
+    return root, partial(_treesitter.node_text, source_bytes=source), partial(_treesitter.nodes_of_types, language)

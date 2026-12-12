@@ -45,6 +45,7 @@ import posixpath
 import tomllib
 
 from daodan.core.languages import _treesitter
+from daodan.core.manifest_syntax import tree
 from daodan.core.premap import compose, make
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
@@ -64,14 +65,7 @@ TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "
 TURBOFILES = ("turbo.json", "turbo.jsonc")
 
 
-def _tree(language: str, text: str):
-    """A text's syntax tree: its root, the text of a node, the nodes of some types under one (`nodes_of_types`)."""
-    loaded = _treesitter.get_parser(language)
-    if loaded is None:
-        raise LookupError(f"the {language} grammar is not available")
-    source = text.encode("utf-8")
-    return (loaded[0].parse(source).root_node, partial(_treesitter.node_text, source_bytes=source),
-            partial(_treesitter.nodes_of_types, language))
+_tree = partial(tree, strict=False)
 
 
 def _line(node) -> int:

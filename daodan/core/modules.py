@@ -41,7 +41,7 @@ from daodan.core.module_records import (DECLARED_FILE, DECLARED_SCHEMA, LEDGER_F
                             MAX_MEMBERS, MAX_MODULES, MODULE_KINDS, ledger_name, load_ledger, resolve_evidence,
                             resolve_members, validate_module, validate_modules, write_ledger)
 from daodan.core.module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PROVENANCES, SCHEMA, STATUSES, status_counts,  # noqa: E402,F401
-                           derive, enrich_with_premap, premap_digest)
+                           derive, enrich_with_premap, premap_digest, complete_edges)
 
 GRAPH_FILE = "modules.json"
 VIEW_FILE = "modules.md"
@@ -66,7 +66,7 @@ def load_graph(path: Path) -> dict:
 
 
 def _inputs_digest(manifest: Path, store) -> str:
-    return _digest(["unit-resolution.3", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
+    return _digest(["unit-resolution.4", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
 
 
 def _edges_stamp(manifest: Path) -> list:
@@ -192,7 +192,7 @@ def _complete(manifest: Path, before: dict) -> dict:
         graph = load_graph(graph_path)
         with open_snapshot(manifest) as store:
             digest, reading, stamp = _inputs_digest(manifest, store), logical_digest(store), _edges_stamp(manifest)
-            whole = derive(store, ledger=load_ledger(manifest))
+            whole = complete_edges(store, graph, load_ledger(manifest))
             if _inputs_digest(manifest, store) != digest or graph.get("inputs_digest") != digest:
                 raise ValueError("snapshot or ledger changed during derivation; retry")
         ids = {m["id"] for m in graph["modules"]}
