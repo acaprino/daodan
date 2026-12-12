@@ -24,7 +24,7 @@ decision rule, result, limits. The per-tool reference is in
 
 | Question | Page | Component | Decision rule | Current result |
 | --- | --- | --- | --- | --- |
-| Which registry technologies have an adapter, and at which step? | [tool-inventory.md](tool-inventory.md) | `daodan/data/build-tools.json`, the registered sources of each step | A count: an id is covered at a step when a registered source names it | 2,653 ids, 181 tools, 179 registered sources, 11 pre-map sources with command nodes (export behind the checkout) |
+| Which registry technologies have an adapter, and at which step? | [tool-inventory.md](tool-inventory.md) | `daodan/data/build-tools.json`, the registered sources of each step | An id counts as covered at a step when a registered source names it or its manifest | 2,677 ids, 177 tools, 197 registered sources, 21 pre-map sources with command nodes |
 | Does the build tool itself give the commands of a module? | [native-command-sources.md](native-command-sources.md) | `daodan/core/premap/` sources with `command_files` | Evidence from the tool or the owning manifest; verified only by a run | Holds for Clojure CLI, Nx, Turborepo (dry run), npm with Webpack, Ant, Compose, Zig |
 | Does the recorder place Vitest calls in the sources? | [vitest-source-maps.md](vitest-source-maps.md) | `daodan/core/dynamic/javascript_record.js` | Declared commands exit with 0 and the expected call is placed | Ionic: 1,817 sites in 36 files; NestJS Config: 2,861 sites in 52 files |
 | Can `bun test` be recorded without changing its outcome? | [bun-inspector.md](bun-inspector.md) | `daodan/core/dynamic/javascript_record_bun.sh`, `javascript_record_bun.cjs` | Same exit code, expected call placed | Elysia 39 sites, IDR Exchange Rates 47 sites, exit 0 |

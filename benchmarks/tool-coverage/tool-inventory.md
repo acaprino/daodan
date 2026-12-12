@@ -44,23 +44,21 @@ source registered at that step names it or its manifest.
 
 ## Result
 
-[`results/catalog.json`](results/catalog.json), schema `daodan/tool-coverage/v1`, built with the official types of
-Stack Analyser `1.27.6-daodan.9` (the file records no date and no Modal run).
+The [Modal run](https://modal.com/apps/alfio-caprino/main/ap-iLCwrjUdb0Ob57FprHiBr4) generated
+[`results/catalog.json`](results/catalog.json) with schema `daodan/tool-coverage/v1` and the official types
+from Stack Analyser `1.27.6-daodan.10`. The module graph uses `unit-resolution.31`.
 
 | Figure | Value |
 | --- | --- |
-| Registry ids | 2,653 |
-| Ids with a Stack Analyser rule (`stack_rule`) | 1,304 |
-| Ids by category | 1,425 frameworks, 830 services, 217 libraries, 181 tools |
-| Ids routed to a pre-map source | 12 |
+| Registry ids | 2,677 |
+| Ids with a Stack Analyser rule (`stack_rule`) | 1,329 |
+| Ids by category | 1,410 frameworks, 873 services, 217 libraries, 177 tools |
+| Ids routed to a pre-map source | 14 |
 | Ids with a dedicated reader | 10 |
-| Registered sources | 179: 42 manifest readers, 37 pre-map sources, 33 native runner tools, 13 restores, 13 toolchain preparations, 9 analyzers, 9 start families, 8 static command readers, 7 entry-point sources, 7 observers, 1 inventory |
-| Pre-map sources that emit command nodes | 11: `ant`, `buildkit`, `clojure`, `compose`, `just`, `make`, `mise`, `npm`, `nx`, `task`, `zig` |
+| Registered sources | 197 in total, including 24 manifest readers, 44 pre-map sources, 38 native runner tools, 22 toolchain preparations, 21 start families, 14 restores, 10 static command readers, 9 analyzers, 7 entry-point sources, 7 observers and 1 inventory |
+| Pre-map sources that emit command nodes | 21 in total, including `angular-workspace`, `ant`, `autotools-model`, `bazel`, `buildkit`, `clojure`, `cmake`, `compose`, `just`, `lerna`, `make`, `meson`, `mise`, `npm`, `nx`, `sbt`, `task`, `tox`, `tsc`, `turbo` and `zig` |
 
 ## Limits
 
-- The committed export is behind the checkout: the code pins Stack Analyser `1.27.6-daodan.10`, and more pre-map
-  modules declare `COMMAND_NODES` than the 11 sources the export lists; `daodan/data/service-registry.json` and
-  `daodan/data/build-tools.json` hold more ids than the 2,653 and 12 the export counts. Rerun the generator before using the counts.
-- An id with an adapter is not a tool that was run: what was run on real projects is in the other pages of this
-  folder.
+The inventory counts registrations. A manifest handled by a build tool's model can appear under pre-map
+sources without a separate manifest reader. The other pages in this folder report which tools ran on real projects.
