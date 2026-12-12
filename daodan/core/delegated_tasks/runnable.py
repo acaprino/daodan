@@ -1,7 +1,7 @@
 """The delegated task `runnable`: which modules of the project start and can be watched, of what type, and what each does.
 
-The first of the two steps that give the dynamic step its commands (`benchmarks/box-context/starts-and-tests.md`, «Component»):
-which modules, then their commands (`commands`). Daodan knows the
+The judgement by which the commands `commands` gathers for every module are to be selected
+(`benchmarks/box-context/starts-and-tests.md`, «Component»); no step of the pipeline applies it yet. Daodan knows the
 modules (the static graph); the model judges each on the facts Daodan already has and the names of the commands its
 files declare (`commands`: the command nodes of `premap.command_nodes`, read and never run; the owner's rule,
 5 December 2026: a library with a declared command line is not judged from its stack alone). Input (`INPUT`,
@@ -249,7 +249,7 @@ def _said(record: dict | None) -> dict:
 
 
 def units(given: dict, record: dict | None) -> list[str]:
-    """The units the steps after this one work on: every module but the ones the model said do not run. What is not
+    """The units to keep when the selection is applied: every module but the ones the model said do not run. What is not
     known stays in: a record that did not run, a module with no answer. The module at the project's root may be
     out: the commands written in the folders above a module are for the step after this one to read."""
     said = _said(record)

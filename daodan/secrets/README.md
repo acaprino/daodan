@@ -3,7 +3,7 @@
 The one place in Daodan that says, from a file's name alone, whether it is an environment file and whether it is a
 published example of one. The container uses the answer to put placeholders in place of the values of the copy's
 environment files before any project code runs
-([ADR](../../docs/adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 ## Contract
 
@@ -39,7 +39,7 @@ code is 2.
 It reads names only: it opens no file and walks no tree. It imports nothing from `daodan.core`. It leaves no file out
 and marks none as forbidden: `secrets.rs`, `server.pem`, `.npmrc` and `credentials.json` are `none`. Secrets inside a
 text are masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), see the
-[ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md) and
+[ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) and
 [Secrets and masking](../../docs/architecture/services/secrets-and-masking.md).
 
 ## Data file

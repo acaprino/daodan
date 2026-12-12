@@ -246,7 +246,7 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
     manifest = Path(manifest)
     registry = registry or service_registry.load()
     checkers, gaps, payload, mentions, ran = [], [], {}, [], set()
-    with open_snapshot(manifest) as store:  # the files the inventory lists: `stack` runs before `scan` and `parse`
+    with open_snapshot(manifest) as store:  # the files the inventory lists: the stack is read from the inventory alone
         root, left_out = Path(store["root"]), _left_out(store)
         expected, languages = {}, {}
         for rel, header in store.iter_listed():

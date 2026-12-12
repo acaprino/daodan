@@ -50,10 +50,10 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   link-local or cloud-metadata address is answered `no`. Nothing is kept after the analysis, a warning goes to stderr
   and each answer is recorded in the journal with the author `flag`. The project's code can then send data to any
   public host: the flag is for corpora and benchmarks, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 
 Only the App takes a person's answer
-([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). The flag is not available
+([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)). The flag is not available
 from the App, from MCP or through an environment variable.
 
 ## Desktop window
@@ -180,7 +180,7 @@ Each of these runs one module alone, without an analysis.
   static data ([ADR](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)).
 - **`daodan secrets check | classify PATH…`** says whether a name is an environment file or a published example of
   one. It reads the names only, never the files. The rule it applies:
-  [ADR](../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md).
+  [ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md).
 - **`daodan ui check | detect STACK.json`** runs UI detection on a stack list or a context packet. With no model it
   returns a stub with the gap `ui_model_unavailable`
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)); `--model-url`, or

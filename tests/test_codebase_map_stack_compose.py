@@ -41,15 +41,18 @@ x-example: {image: bitnami/kafka}
         file.write_text(content, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    facts = premap.write(manifest)
-    # Bind these workflow declarations to their own sites independently of the Compose files.
-    facts["excluded"] = [{"path": "docs/", "why": "documentation"}]
-    facts["services"] = [
-        {"name": "ci_mail", "image": "company/mail:v2", "env": {"X": "private_for_test"},
-         "declared_in": ".github/workflows/test.yml#jobs.ci.services.ci_mail"},
-        {"name": "testing", "image": "company/testing:v3", "declared_in": "web/package.json#scripts.test.services.testing"},
-    ]
-    record = technologies.ensure(manifest, facts=facts)
+    from model_answers import answered, npm_package
+    with answered(premap.npm, [npm_package("web", "web")]):  # npm names the package of web/
+        facts = premap.write(manifest)
+        # Bind these workflow declarations to their own sites independently of the Compose files.
+        facts["excluded"] = [{"path": "docs/", "why": "documentation"}]
+        facts["services"] = [
+            {"name": "ci_mail", "image": "company/mail:v2", "env": {"X": "private_for_test"},
+             "declared_in": ".github/workflows/test.yml#jobs.ci.services.ci_mail"},
+            {"name": "testing", "image": "company/testing:v3",
+             "declared_in": "web/package.json#scripts.test.services.testing"},
+        ]
+        record = technologies.ensure(manifest, facts=facts)
     by_name = {m["name"]: m for m in record["units"]}
     api = {s["name"]: s for s in by_name["api"]["configured_services"]}
     assert set(api) == {"db", "mailpit", "worker", "custom", "cache", "pending"}

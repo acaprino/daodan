@@ -8,7 +8,7 @@
 Name every framework, library, build tool and external service that the project's files show, each with the file and
 line that shows it, from the inventory alone and without executing project code. Later steps use the answer to choose
 which build-tool sources and framework readers to run
-([Recognize the stack first, from the inventory alone](../../adr/2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)).
+([Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](../../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
 
 ## Contract
 
@@ -35,13 +35,13 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | The pinned scanner release (`VERSION`, `URL`, `SHA256`): install on first use, isolated run (`run`), its rule catalogue (`catalogue`) |
 | [`daodan/core/registry_hosts.py`](../../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON and YAML values against the registry's `hosts` (`check_hosts`); the files named in `LOCKFILES` are skipped |
 | [`daodan/core/service_registry.py`](../../../daodan/core/service_registry.py) | Lookup over `daodan/data/service-registry.json` (`load`, `entry_category`); it holds no detection rule |
-| [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates the registry from the scanner's catalogue, the CNCF Landscape, Simple Icons, Rune Brands and `registry-additions.json`; computes each entry's `support` (`full`, `partial`, `none`); holds `READERS` and `SURFACES`. `check` refuses a sign in an entry or an addition ([ADR](../../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md)) |
+| [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates the registry from the scanner's catalogue, the CNCF Landscape, Simple Icons, Rune Brands and `registry-additions.json`; computes each entry's `support` (`full`, `partial`, `none`); holds `READERS` and `SURFACES`. `check` refuses a sign in an entry or an addition ([ADR](../../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)) |
 
 ### The scanner
 
 Only [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 `stack-analyser` with Daodan's additional rules, recognizes technologies
-([ADR](../../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)). What the fork adds to the
+([ADR](../../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)). What the fork adds to the
 upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md). `registry_hosts` adds only
 `mentioned` signs. The registry names technologies; it detects none.
 

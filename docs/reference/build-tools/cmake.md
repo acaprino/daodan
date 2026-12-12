@@ -17,7 +17,7 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 Why two versions:
 [Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](../../adr/2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md).
 A `cmake_minimum_required` above `3.28.3` is installed at that version with mise in steps 6 and 7
-([Install the declared toolchains exactly, with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md));
+([Install the declared toolchains exactly, with mise](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md));
 where mise cannot install it, that is a gap and the configure runs with the pin.
 
 ## In the pipeline

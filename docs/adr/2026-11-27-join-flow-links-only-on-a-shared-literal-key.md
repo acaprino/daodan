@@ -49,6 +49,6 @@ Adapters per framework would be the shape rules the golden rule forbids.
 ## Related
 
 - [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)
-- [Give `assemble_graph` no record of its own](2026-11-27-give-assemble-graph-no-record-of-its-own.md)
+- [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
 - [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md)
 - [Reject OpenTelemetry auto-instrumentation for runtime frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)

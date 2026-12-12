@@ -30,7 +30,7 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 ### 2. Preparation
 
 - The script installs the tools, then the declared toolchains
-  ([ADR](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)), then restores the dependencies
+  ([ADR](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)), then restores the dependencies
   ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints
   `DAODAN-PREPARE toolchains`, `DAODAN-PREPARE dependencies` and `DAODAN-PREPARE jvm` as each phase opens. The
   preparation has 3600 s.

@@ -137,6 +137,17 @@ def test_a_warning_or_an_error_carries_its_cause_and_remedy():
     assert event["data"] == {"cause": "no container engine answers", "remedy": "start Kiri"}
 
 
+def test_a_failed_command_discovery_is_a_warning_with_its_remedy_and_stops_nothing(tmp_path):
+    bus, seen = events.Bus(), []
+    bus.subscribe(seen.append)
+    context = pipeline.Context(tmp_path / "manifest.sqlite", bus)
+    with mock.patch("daodan.core.script_discovery.assist", side_effect=RuntimeError("tool down")):
+        pipeline.RunAndObserve.discover_commands(context)
+    warning, = [event for event in seen if event["kind"] == "log"]
+    assert warning["level"] == "warning" and warning["data"]["cause"] == "RuntimeError: tool down"
+    assert warning["data"]["remedy"]
+
+
 def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_path):
     """Scan, analysis, the dynamic step, then the union: each step starts and finishes, the dynamic step, off by
     default, is skipped with its cause, each analyzer of a technology the pre-map found says it started and finished

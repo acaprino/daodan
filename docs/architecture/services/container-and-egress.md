@@ -91,7 +91,7 @@ Symbols are in `container.py` unless another module is named.
    removes what the entries of ended processes name on this engine; a removal that fails stays on record.
 4. **Copy** (`copy_perimeter`, `carried`). A tar of the files the snapshot perimeter walks and the files Git tracks,
    with Git's executable bit. No file is left out for its name or content
-   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). What Git
+   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). What Git
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
    `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
    answer is a `Gap`.
@@ -118,7 +118,7 @@ Symbols are in `container.py` unless another module is named.
     when `tools` is given and there are no CI steps and no `keep_root`; otherwise as the image's default user with
     `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in
     `generate` ([ADR](../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)); toolchains
-    come from `mise` ([ADR](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)). A CI job's steps
+    come from `mise` ([ADR](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)). A CI job's steps
     run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
     ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -158,7 +158,7 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
 - **Only the App takes a person's answer** (`egress.reply`). MCP and the command line list the pending requests
   (`egress.groups`) and take no answer. `egress.answerable` is true in processes the App starts
   (`DAODAN_ANSWERS=app`) and in an analysis started with the flag below
-  ([ADR](../../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - **Every public host for one analysis** (`--dangerously-allow-all-hosts`, on `daodan snapshot write` and
   `daodan resolve_edges MANIFEST --pass`). The flag sets `allow_all_hosts` on `pipeline.run`, which enters
   `egress.analysis(project, allow_all_hosts=True)`; the detached pass and each analyzer stage receive the flag in
@@ -171,7 +171,7 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
   carries a `warning` event when the analysis starts and one when it ends, with the answers (`pipeline._flagged`). No
   App setting, MCP tool argument or environment variable sets it. `benchmarks/module-runtime/modal_corpus.py`, which
   calls Python and no command, enters the same `egress.analysis`
-  ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
   reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
   container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
@@ -278,7 +278,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
-| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) |
+| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) |
 | Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
 | `project_file_of` accepts any `repositories/<a>/<b>/<c>/source` layout, and the author label is not a signature | medium | `egress.person`, `project_file_of` | Accept project files only under the App's work folder | No |
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |

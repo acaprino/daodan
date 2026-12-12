@@ -131,8 +131,8 @@ card is complete by itself.
 
 The pins are constants of `daodan/core/preparation/` (one module per technology), `daodan/core/premap/` (the model
 sources) and `daodan/core/container_runner.py` (`TOOLS`); each card names its own. A toolchain version the project
-declares exactly is installed by mise in place of the pin
-([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+declares, whole or partial, is installed by mise in place of the pin
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 
 ## Tools without a card
 

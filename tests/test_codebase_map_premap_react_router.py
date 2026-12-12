@@ -684,11 +684,11 @@ def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_reco
 
 def library_gaps(tmp_path, packages_by_file):
     """The gaps the source tells for a project whose `package.json` files declare these dependencies, from the pre-map's
-    own `packages` (what `modules.py` read of each manifest) and through the evidence the flows read."""
+    own `packages` (what `npm_lock` reads of each manifest) and through the evidence the flows read."""
     from daodan.core.entry_points.flow_entries import evidence
     files = {rel: json.dumps({"dependencies": {name: "1.0.0" for name in names}}) for rel, names in packages_by_file.items()}
     _, manifest = manifest_of(tmp_path, files)
-    record = premap.write(manifest, sources=(premap.module_graph,))
+    record = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: [
         {"root": "/work", "returncode": 1, "stdout": "", "stderr": "no tool here"} for _ in commands])
     library = lambda found: [g for g in found if g.get("source") == SOURCE and "routes written in code" in g["detail"]]  # noqa: E731
@@ -718,7 +718,7 @@ def test_the_library_gap_needs_no_container_and_no_command(tmp_path):
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react-router-dom": "6.30.4"}}\n'})
     with open_snapshot(manifest) as store:
         assert entry_points.react_router.commands(premap.Context(manifest, store)) is None
-    stated = premap.write(manifest, sources=(premap.module_graph,))
+    stated = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
     assert [s["state"] for s in record["sources"] if s["source"].startswith("react-router@")] == ["not_needed"]
     assert len(entry_points.react_router.stated_gaps(stated)) == 1

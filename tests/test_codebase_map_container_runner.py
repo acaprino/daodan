@@ -363,10 +363,12 @@ FIRST = {"dotnet": (premap.renovate,)}  # global.json pins the SDK: Renovate rea
 
 @pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run each source in a real container")
 @pytest.mark.parametrize("tool", sorted(CASES))
-def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool):
+def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool, request):
     name, source = CASES[tool]
     sources = (*FIRST.get(tool, ()), source)  # what states the toolchain the tool runs on, then the tool
-    engine = container.find_engine()
+    found = container.find_engine()
+    request.addfinalizer(found.stop)  # ended once, after the check of what the engine still holds
+    engine = found._replace(stop=lambda: None)  # a run ends the engine it is handed: here every run shares this one
     held = lambda: (container.cli(engine, "ps", "-a", "-q").stdout, container.cli(engine, "volume", "ls", "-q").stdout)  # noqa: E731
     before = held()
     project = tmp_path / "proj"
@@ -375,7 +377,7 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     snapshot.read_project(project, manifest)
     writer = entry_points if source in entry_points.SOURCES else premap  # Noir and the frameworks write their own record
     record = writer.write(manifest, sources=sources, runner=container_runner.runner(manifest, engine=engine))
-    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record["units"]),
+    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record.get("units", ())),
                       "gaps": record["gaps"][:5]}, indent=1)[:3000])
     assert [s["state"] for s in record["sources"]] == ["ran"] * len(sources), record["sources"]
     assert not [g for g in record["gaps"] if g["kind"] in ("source_failed", "model_failed")]
@@ -384,8 +386,9 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     if tool == "next":
         assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
             ("/api/pay", "app/api/pay/route.ts"), ("/checkout", "app/checkout/page.tsx")}
-    if tool == "react-router":
-        assert {(r["path"], r.get("handler")) for r in record["framework_entries"]} >= {("/api/pay", "action"), ("/checkout", "default")}
+    if tool == "react-router":  # a row is the route's module; the links bind its exports (`binder`)
+        assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
+            ("/api/pay", "app/routes/api/pay.ts"), ("/checkout", "app/routes/shop/checkout.tsx")}
     if tool == "nuxt":
         assert {(r["path"], r.get("method"), r["site"].split(":")[0]) for r in record["framework_entries"]} >= {
             ("/api/hello", "GET", "server/api/hello.get.ts"), ("/api/users", "POST", "server/api/users/index.post.ts")}

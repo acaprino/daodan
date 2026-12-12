@@ -4,7 +4,7 @@ This survey founds the pre-map, the build model that step 4 (`find_modules`) wri
 `daodan/core/premap/` (one thin adapter per tool, joined by `premap.join`), and the installation of the declared
 toolchains in `daodan/core/preparation/`. The decisions are
 [Build the pre-map from the build tools' own models](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
-and [Install the declared toolchains exactly, with mise, in the container](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md);
+and [Install the most specific version of each declared toolchain, with mise, in the container](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md);
 the mechanics are in [04 · Module discovery](../architecture/steps/04-find-modules.md).
 
 **Sources:** every external datum comes from the primary source (repository, release page or API, licence file,
@@ -52,7 +52,7 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 | Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
 | Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
 | Dependencies | The packages a file declares, with the version as written, never resolved by the pre-map; each analyzer's build tool resolves them in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/` |
-| Frameworks and services | The pinned stack-analyser fork, in step 3 ([ADR](../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)) | `daodan/core/stack_analyser.py` |
+| Frameworks and services | The pinned stack-analyser fork, in step 3 ([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)) | `daodan/core/stack_analyser.py` |
 | Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
 
 Of the tools surveyed in section 2, Daodan uses Renovate, mise, the native model commands, `tsc --showConfig`,

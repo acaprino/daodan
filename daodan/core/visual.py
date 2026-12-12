@@ -1083,7 +1083,8 @@ def live_stream(service):
 
 
 def live_actions(service) -> dict:
-    """What the page may ask: a request for the host session, and a run, which starts no model."""
+    """What the page may ask: a request for the host session, and a run, which runs no project command (`run_commands`
+    `none`)."""
     return {"/api/requests": lambda body: service.ui_request(body.get("kind"), body.get("scope"), body.get("text", "")),
             "/api/runs": lambda body: service.create_run(body["target"], body["run_id"])}
 

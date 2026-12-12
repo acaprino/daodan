@@ -68,8 +68,8 @@ Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24
 `nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
 this Node ships.
 
-The project's Node or Bun is installed by mise when the pre-map states an exact version
-([ADR](../../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)):
+The project's Node or Bun is installed by mise when the pre-map states a whole or partial version
+([ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)):
 
 - `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
   wins over a Dockerfile.

@@ -43,7 +43,7 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 | [`daodan/core/premap/__init__.py`](../../../daodan/core/premap/__init__.py) | Chooses the sources (`_chosen`), runs them (`_run`), joins their facts (`join`), derives the coverage gaps, writes and checks `premap.json` |
 | `daodan/core/premap/*.py` | One thin adapter per build or command file (`NAME`, `VERSION`, `RANK`): a reader (`run`) or a model source (`commands`, `read`) |
 | [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | Runs a source's commands in one container run over a copy of the project, with the tool files of `TOOLS` |
-| `daodan/core/preparation/` | One specialist per build tool: prepares the declared toolchains and restores what a model command needs ([ADR](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)) |
+| `daodan/core/preparation/` | One specialist per build tool: prepares the declared toolchains and restores what a model command needs ([ADR](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)) |
 | [`daodan/core/modules.py`](../../../daodan/core/modules.py), `module_derive.py`, `module_inventory.py`, `build_units.py` | `modules.json`: the manifest readers (`build_units`), the derivation (`module_derive.derive`, `enrich_with_premap`), the snapshot as the derivation reads it (`_Inventory`), the lifecycle (`ensure_structure`, `sync_with_premap`, `ensure_graph`) |
 | [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | `technologies.json`: merges the signs of Step 3 (`merge`) and attributes them to modules (`derive`, `ensure`) |
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | `ui.json`: the packet for the standalone `daodan.ui` detector and its cached answer |
@@ -194,7 +194,7 @@ imported from `registry_build`), of `validate_module_classification`, `unit_key`
 
 Step 4 does not classify: `modules.json` holds no `category`, `kind` of that taxonomy, `surfaces` or `runnable`. The
 meanings, the table of `unit_key` forms and the edge kinds are in [Modules](../../concepts/modules.md); the decisions
-are [Classify build units on four orthogonal axes](../../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)
+are [Classify build units on four orthogonal axes](../../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md)
 and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md).
 
 ### The `ui.json` record

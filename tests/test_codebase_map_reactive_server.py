@@ -20,8 +20,10 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import container  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import visual  # noqa: E402
+from model_answers import answered  # noqa: E402
 
 
 def _load_mcp_server():
@@ -93,6 +95,11 @@ def _modelled(plan: dict) -> bool:
     return {step["id"]: step["state"] for step in plan["steps"]}["find_modules"] in ("done", "skipped")
 
 
+# The unit Maven's model states for api/pom.xml, which a test without a container answers (`answered`).
+API = {"name": "com.acme:api", "display_name": "api", "kind": "maven-module", "root": "api", "manifest": "api/pom.xml",
+       "source_roots": ["api/src/main/java"]}
+
+
 def _make_project(root: Path) -> Path:
     files = {
         "api/pom.xml": (
@@ -159,11 +166,8 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
 
 def test_create_run_and_hook_refresh_never_probe_containers_under_lock_and_expose_stack(real_stack, tmp_path):
     project = _make_project(tmp_path / "proj")
-    from daodan.core import premap
-    from model_answers import answered
-    api = {"name": "com.acme:api", "display_name": "api", "kind": "maven-module", "root": "api", "manifest": "api/pom.xml"}
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
-                                      "LOCALAPPDATA": str(tmp_path / ".shared")}), answered(premap.maven, [api]):
+                                      "LOCALAPPDATA": str(tmp_path / ".shared")}), answered(premap.maven, [API]):
         service = mcp_service.MapService(project)
         with mock.patch.object(container, "find_engine", side_effect=AssertionError("must not probe container under lock")):
             created = service.create_run(".", "r1", engine=False)
@@ -214,7 +218,7 @@ def test_mcp_server_exposes_stack_tool_and_live_resource(tmp_path, monkeypatch):
     project = _make_project(tmp_path / "proj")
     mcp_srv_mod = _load_mcp_server()
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
-                                      "LOCALAPPDATA": str(tmp_path / ".shared")}):
+                                      "LOCALAPPDATA": str(tmp_path / ".shared")}), answered(premap.maven, [API]):
         srv = mcp_srv_mod.create_server(project)
         service = mcp_service.MapService(project)
         service.create_run(".", "r1", engine=False)
@@ -262,7 +266,7 @@ def test_mcp_redacts_errors_and_nested_results(monkeypatch):
 def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean_shutdown(real_stack, tmp_path):
     project = _make_project(tmp_path / "proj")
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
-                                      "LOCALAPPDATA": str(tmp_path / ".shared")}):
+                                      "LOCALAPPDATA": str(tmp_path / ".shared")}), answered(premap.maven, [API]):
         service = mcp_service.MapService(project)
         service.create_run(".", "r1", engine=False)
         manifest = project / ".daodan/map/runs/r1/snapshot/manifest.sqlite"

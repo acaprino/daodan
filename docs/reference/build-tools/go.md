@@ -34,7 +34,7 @@ The execution runs with `GOPROXY=off`.
 
 The toolchain is the pin. A version in `go.mod` or `go.work` is a minimum: where the pin satisfies it, Daodan's Go
 runs; otherwise mise installs the version asked
-([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by itself, and `GOTELEMETRY=off`.
 
 ## Commands Daodan runs

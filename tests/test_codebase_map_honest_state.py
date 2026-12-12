@@ -17,10 +17,12 @@ from unittest import mock
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import pipeline  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
+from model_answers import answered, go_module  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/code-graph"
 POM = ("<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId>"
@@ -206,7 +208,8 @@ def test_a_unit_or_a_run_that_gave_no_index_is_a_gap_of_the_stage(tmp_path):
                                                            "tools/tool.go": "package tools\n"}, fixture=None)
     probe = [{"prefix": "", "returncode": 1, "index": None, "stderr_tail": "no go.mod"},
              {"prefix": "tools", "returncode": 0, "index": "x.scip"}]
-    _result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(runs=probe))
+    with answered(premap.go, [go_module("tools", "example.com/tools")]):  # the go command names the module's folder
+        _result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(runs=probe))
     assert not _gaps(seen, "link_calls", "build_not_indexed")
 
 
@@ -254,7 +257,8 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
         built.append(options)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            answered(premap.go, [go_module(".", "example.com/fx")]):  # a module to build: the request comes first
         result, seen = _run(manifest, index, fields={"needs_container": True})
         assert built == [] and result["link_calls"]["languages"]["go"]["state"] in ("failed", "unavailable")
         [gap] = _gaps(seen, "link_calls", "approval_required")
@@ -289,7 +293,8 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
         built.append(project_dir)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            answered(premap.go, [go_module("sub", "example.com/fx")]):  # the store's paths start at the root
         _run(manifest, index, fields={"needs_container": True})
         assert built == [] and egress.pending(below) == []
         assert [(row["host"], row["declared_in"]) for row in egress.pending(key)] == [
@@ -318,7 +323,7 @@ def test_without_a_container_an_analyzer_with_nothing_to_build_says_that(tmp_pat
     assert "container" not in report["reason"]
     with_build = _project(tmp_path / "built", {"src/A.java": "class A {}\n", "pom.xml": "<project/>\n"}, fixture=None)
     report = engine_pass.index_stage(spec, with_build[1], with_build[0])
-    assert "the build runs only in a container" in report["reason"]
+    assert "Daodan's container" in report["reason"]  # Maven's model, which names the units, runs only there
 
 
 def test_an_analyzer_with_no_unit_takes_the_cause_of_its_build_model_s_gap():
