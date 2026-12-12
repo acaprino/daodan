@@ -428,13 +428,14 @@ def hops(index) -> dict:
 def _manifests(project: Path) -> list[str]:
     """The project's files that may declare packages, for `python_environment` to choose from: for a run whose
     unit states none (no pre-map)."""
+    from daodan.core.premap.requirements import is_requirements
     names = []
     for current, directories, found in os.walk(project):
         directories[:] = [name for name in directories if not name.startswith(".")
                           and name not in ("node_modules", "__pycache__")]
         here = Path(current).relative_to(project)
         names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock")
-                  or (name.startswith("requirements") and name.endswith(".txt"))]
+                  or (name.endswith(".txt") and is_requirements((here / name).as_posix()))]
     return sorted(names)
 
 
@@ -510,16 +511,18 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
     return config
 
 
-def _unit_manifests(project_dir: Path, unit: dict) -> tuple[list[str], list[dict]]:
-    """Project-root-relative manifest paths read by `python_prep.py`, plus `manifest_unread` gaps (pure text, no host subprocess)."""
-    from daodan.core import resolve_edges as rx
+def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
+    """The manifests and pip requirements for `python_prep.py`, plus `manifest_unread` gaps."""
+    from daodan.core import engine_tools
     prefix = unit["root"]
     here = project_dir / prefix
     if "manifests" in unit:
         root, names = project_dir, list(unit["manifests"])
     else:
         root, names = here, _manifests(here)
-    read = rx.python_manifests(root, names)
+    parsed = unit.get("wheel_requirements", {})
+    # A file included by -r can have any name, even one the standalone scan would not recognise.
+    read = sorted(set(engine_tools.python_manifests(root, names)) | (parsed.keys() & names))
     gaps = [
         {
             "kind": "manifest_unread",
@@ -533,7 +536,7 @@ def _unit_manifests(project_dir: Path, unit: dict) -> tuple[list[str], list[dict
         rel_read = list(read)
     else:
         rel_read = [(Path(prefix) / name).as_posix() for name in read]
-    return rel_read, gaps
+    return engine_tools.python_inputs(project_dir, rel_read, parsed), gaps
 
 
 def _facts(
@@ -653,7 +656,7 @@ def _boxed(
     name, version = _identity(here, unit.get("name"))
     stated = unit.get("python")
     stated_version = str(stated["version"]) if stated and stated.get("version") else ""
-    read_manifests, unread_gaps = ([], []) if environment is not None else _unit_manifests(project_dir, unit)
+    read_manifests, unread_gaps = ({}, []) if environment is not None else _unit_manifests(project_dir, unit)
     held: dict = {"packages": {}, "requirements": [], "config": None}
 
     needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
@@ -690,6 +693,11 @@ def _boxed(
         if held["config"]:
             carried[f"{IN}/pyrightconfig.json"] = configured
         if environment is None:
+            # The standalone script validates PEP 508 declarations with Daodan's own pure Python package.
+            import packaging
+            package = Path(packaging.__file__).parent
+            for source in package.rglob("*.py"):
+                carried[f"{IN}/packaging/{source.relative_to(package).as_posix()}"] = source
             manifests_file = work_dir / f"manifests-{number}.json"
             manifests_file.write_text(json.dumps(read_manifests), encoding="utf-8")
             carried[f"{IN}/python_prep.py"] = PREP

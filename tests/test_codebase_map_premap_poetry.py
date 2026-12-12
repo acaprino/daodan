@@ -91,7 +91,7 @@ def test_poetry_s_scripts_are_starts_and_command_nodes_beside_pep_621_s(tmp_path
 def test_the_lock_pins_every_group_with_its_markers_and_leaves_out_what_is_no_registry_package(tmp_path):
     (tmp_path / "poetry.lock").write_text(LOCK, encoding="utf-8")
     pins = ["requests==2.32.3", "urllib3==2.2.2", 'colorama==0.4.6 ; (sys_platform == "win32")', "pytest==8.3.2"]
-    assert engine_tools._poetry_locked(tmp_path / "poetry.lock") == pins
+    assert python_prep._poetry_locked(tmp_path / "poetry.lock") == pins
     expected = sorted(pins)
     assert python_prep._declared_requirements(tmp_path, ["poetry.lock"], "uv", {}) == expected
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")

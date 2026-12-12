@@ -24,7 +24,7 @@ from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v5", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v6", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -41,6 +41,15 @@ def read(text: str):
         path = Path(folder) / "requirements.txt"
         path.write_text(text, encoding="utf-8-sig")
         return RequirementsFile.from_file(str(path))
+
+
+def wheel_requirements(parsed) -> list[str]:
+    """Registry requirements for the indexer. Pip keeps markers separately from the PEP 508 requirement.
+
+    A wheel URL can have a name and a version too. Exclude every link and leave pip options in the file.
+    """
+    return sorted({str(req.req) + req.dumps_marker() for req in parsed
+                   if req.req is not None and req.link is None and not req.is_editable and not req.is_constraint})
 
 
 def local_path(link) -> str | None:
@@ -265,8 +274,9 @@ def run(context):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
         owner = next((root for root in python if _inside(folder, root)), None)
+        wheels = {rel: wheel_requirements(parsed[rel]["requirements"]) for rel in members if rel.endswith(".txt")}
         unit = {"root": owner or folder, "kind": "python-project",
-                "config": {"requirements": sorted(members)}}
+                "config": {"requirements": sorted(members), "wheel_requirements": wheels}}
         if owner is None:
             names = [m for m in members if m not in compiled]
             unit["manifest"] = next((_join(folder, p) for p in PREFERRED if _join(folder, p) in names), sorted(names)[0]

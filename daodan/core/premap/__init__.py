@@ -398,7 +398,8 @@ def python_runs(record: dict) -> list[dict]:
     workspace that no other one holds, the units inside folded into it (one run reads its whole folder). Each
     run: `root` ('' for the project's root), `name` (the outer unit's, None for a virtual workspace),
     `manifests` (the files declaring the packages of every folded unit: manifests, requirements files, `uv.lock`
-    where uv read one), `source_roots` (declared ones, relative to the run's root)."""
+    where uv read one), `wheel_requirements` (pip's registry requirements by file), `source_roots` (declared
+    ones, relative to the run's root)."""
     units = [u for u in record.get("units", []) if u["kind"] == "python-project"]
     workspaces = [w for w in record.get("workspace", []) if w.get("tool") == "uv"]
     roots = {u["root"] for u in units} | {w["root"] for w in workspaces}
@@ -414,6 +415,7 @@ def python_runs(record: dict) -> list[dict]:
         held = [u for u in units if _inside(u["root"], root)]
         manifests = {u["manifest"] for u in held if u.get("manifest")}
         manifests |= {rel for u in held for rel in (u.get("config") or {}).get("requirements", [])}
+        wheels = {rel: lines for u in held for rel, lines in (u.get("config") or {}).get("wheel_requirements", {}).items()}
         locked = [w["root"] for w in workspaces if _inside(w["root"], root)]
         locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u["sources"])
                    and not any(_inside(u["root"], w) for w in locked)]
@@ -422,6 +424,7 @@ def python_runs(record: dict) -> list[dict]:
         top = next((u for u in held if u["root"] == root), None)
         runs.append({"root": "" if root == "." else root, "name": top.get("name") if top else None,
                      "manifests": sorted(manifests),
+                     **({"wheel_requirements": wheels} if wheels else {}),
                      "source_roots": sorted({_relative(s, root) for u in held for s in u.get("source_roots", [])}),
                      **({"unit_roots": folded} if loose else {})})
     return runs

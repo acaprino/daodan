@@ -3,7 +3,7 @@
 Runs inside Daodan's container during `prepare` behind the egress proxy: reads the declared manifests,
 builds an inert wheel-only virtualenv with Daodan's pinned `uv` (`--only-binary :all:`, never building sdists
 or running project code), and writes `environment.json` (for scip-python) plus `env-meta.json` (version,
-packages, requirements, and any wheel/version gaps). Standard library only; zero regular expressions.
+packages, requirements, and any wheel/version gaps). The indexer supplies Daodan's copy of `packaging`.
 
     python3 python_prep.py <work> <root_rel> <manifests_json> <uv_bin> <venv_dir> <out_env> <out_meta> [python_ver]
 """
@@ -21,36 +21,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-_VERSION_OPS = ("===", "==", "!=", "<=", ">=", "~=", "<", ">")
-
-
-def _valid_requirement(line: str) -> bool:
-    """True when `line` is a plain PEP 508 requirement without URLs, paths, or pip flags."""
-    if not line or line.startswith(("#", "-", ".", "/")) or "://" in line or " @ " in line:
-        return False
-    head = line.split(";", 1)[0].strip()
-    if not head or not (head[0].isascii() and head[0].isalnum()):
-        return False
-    idx = 0
-    while idx < len(head) and head[idx].isascii() and (head[idx].isalnum() or head[idx] in "._-"):
-        idx += 1
-    rest = head[idx:].lstrip()
-    if rest.startswith("["):
-        close = rest.find("]")
-        if close < 0:
-            return False
-        rest = rest[close + 1:].lstrip()
-    if not rest:
-        return True
-    for clause in rest.split(","):
-        part = clause.strip()
-        op = next((symbol for symbol in _VERSION_OPS if part.startswith(symbol)), None)
-        if op is None:
-            return False
-        version = part[len(op):].strip()
-        if not version or any(ch.isspace() for ch in version):
-            return False
-    return True
+from packaging.requirements import InvalidRequirement, Requirement
 
 
 def _poetry_locked(lock_path: Path) -> list[str] | None:
@@ -115,9 +86,10 @@ def _uv_env() -> dict[str, str]:
     }
 
 
-def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str]) -> list[str]:
-    """Extract sorted, deduplicated PEP 508 requirements from `manifests` under `work_dir`."""
-    lines: list[str] = []
+def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str],
+                           requirements=(), uv_options=("--no-config",)) -> list[str]:
+    """Combine pip's parsed requirements with registry dependencies from pyproject and the locks."""
+    lines = list(requirements)
     pyproject_dirs = {Path(rel).parent for rel in manifests if Path(rel).name == "pyproject.toml"}
     for rel in manifests:
         path = work_dir / rel
@@ -133,7 +105,7 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
                         [
                             uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
                             "--all-groups", "--all-extras", "--no-hashes", "--no-header",
-                            "--format", "requirements-txt", "--no-config",
+                            "--format", "requirements-txt", *uv_options,
                         ],
                         cwd=copy_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                         timeout=600, env=env,
@@ -171,17 +143,17 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
         elif path.name == "uv.lock":
             if Path(rel).parent not in pyproject_dirs:
                 lines.extend(_uv_locked(path) or ())
-        else:
-            try:
-                lines.extend(path.read_text(encoding="utf-8", errors="replace").splitlines())
-            except OSError:
-                pass
-    kept = []
-    for raw in lines:
-        cleaned = raw.split(" #", 1)[0].strip()
-        if _valid_requirement(cleaned):
-            kept.append(cleaned)
-    return sorted(set(kept))
+    kept = set()
+    for line in lines:
+        if "\n" in line or "\r" in line:
+            continue
+        try:
+            requirement = Requirement(line)
+        except InvalidRequirement:
+            continue
+        if requirement.url is None:
+            kept.add(line.strip())
+    return sorted(kept)
 
 
 def _inert(venv: Path) -> None:
@@ -250,10 +222,11 @@ def prepare(
     out_env: Path,
     out_meta: Path,
     python_version: str = "",
+    requirements=(),
 ) -> dict:
     """Create the container wheel-only venv and write `out_env` and `out_meta`."""
     env = _uv_env()
-    requirements = _declared_requirements(work_dir, manifests, uv, env) if manifests else []
+    requirements = _declared_requirements(work_dir, manifests, uv, env, requirements)
     failed: list[dict[str, str]] = []
     python_unavailable: str | None = None
 
@@ -329,13 +302,14 @@ def prepare(
 def main(argv: list[str]) -> int:
     work_dir = Path(argv[1])
     _root_rel = argv[2]
-    manifests = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
+    inputs = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
     uv_bin = argv[4]
     venv_dir = Path(argv[5])
     out_env = Path(argv[6])
     out_meta = Path(argv[7])
     python_version = argv[8] if len(argv) > 8 else ""
-    prepare(work_dir, manifests, uv_bin, venv_dir, out_env, out_meta, python_version)
+    prepare(work_dir, uv=uv_bin, venv=venv_dir, out_env=out_env, out_meta=out_meta, python_version=python_version,
+            **inputs)
     return 0
 
 

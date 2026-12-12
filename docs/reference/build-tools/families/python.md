@@ -131,9 +131,10 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    the project's files read. It parses the files with `ast` and runs no project code. Its lines
    (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
 
-What the environment reads: `pyproject.toml` (through `uv export --frozen` where a `uv.lock` lies beside it, else the
-pins of a `poetry.lock`, else its dependency tables), a `uv.lock` alone, and requirements `.txt` files. Only plain
-requirements are kept: an editable install, a local path, a URL and an option line stay out.
+The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
+(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables)
+and standalone `uv.lock` files. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
+in the container. Editable installs, local paths, URLs and options stay out.
 
 | Gap | When |
 | --- | --- |

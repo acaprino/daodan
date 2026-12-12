@@ -8,7 +8,10 @@ so each test reads the two scripts it was sent and plays their logs. Programs an
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -784,7 +787,8 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     assert sandbox["fake"].calls == []
     # Manifests are passed to python_prep.py inside the container; setup.py is an unread manifest gap.
     inputs = box.asked[0]["inputs"]
-    assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == ["svc/pyproject.toml"]
+    assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == {
+        "manifests": ["svc/pyproject.toml"], "requirements": []}
     assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert f"{IN}/uv.tar.gz" in inputs and f"{IN}/node.tar.gz" in inputs
     [run] = result["runs"]
@@ -861,18 +865,17 @@ def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which
 
 def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(tmp_path):
     from daodan.core.indexers import python_prep
-    assert python_prep._valid_requirement("fastapi>=0.115.0,<1")
-    assert python_prep._valid_requirement("uvicorn[standard]==0.32.0; python_version >= '3.12'")
-    assert not python_prep._valid_requirement("-r other.txt")
-    assert not python_prep._valid_requirement("pkg @ https://evil.example/pkg.whl")
-    assert not python_prep._valid_requirement("git+https://github.com/org/repo.git")
-
     work = _written(tmp_path / "work", {
-        "pyproject.toml": '[project]\nname="app"\ndependencies=["httpx>=0.27", "bad @ https://x/y.whl"]\n',
-        "requirements.txt": "attrs==24.2.0 # inline note\n--extra-index-url https://evil.example\n",
+        "pyproject.toml": '[project]\nname="app"\ndependencies=["fastapi>=0.115.0,<1", "bad @ https://x/y.whl", '
+                          '"other@file:vendor", "bad==not a version", "-r other.txt"]\n',
+        "requirements/base.txt": "attrs==24.2.0 # inline note\n--extra-index-url https://evil.example\n"
+                                 "uvicorn[standard]==0.32.0; python_version >= '3.12'\n"
+                                 "git+https://github.com/org/repo.git\n",
     })
-    reqs = python_prep._declared_requirements(work, ["pyproject.toml", "requirements.txt"], "uv", {})
-    assert reqs == ["attrs==24.2.0", "httpx>=0.27"]
+    inputs, gaps = python._unit_manifests(work, {"root": ""})
+    assert not gaps and inputs["manifests"] == ["pyproject.toml"]
+    reqs = python_prep._declared_requirements(work, uv="uv", env={}, **inputs)
+    assert reqs == ["attrs==24.2.0", "fastapi>=0.115.0,<1", 'uvicorn[standard]==0.32.0; python_version >= "3.12"']
 
     site = tmp_path / "venv/lib/python3.12/site-packages"
     site.mkdir(parents=True)
@@ -883,9 +886,31 @@ def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(
     assert (site / "trap.pth").read_text(encoding="utf-8") == "/opt/good\n"
 
 
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="real uv on Modal")
+def test_python_prep_uses_only_the_staged_inputs_and_uv_honours_the_marker_offline(sandbox):
+    root = sandbox["root"]
+    project = _written(root / "project", {"requirements.txt": 'winonly==1; sys_platform == "win32"\n'})
+    box = base._container_python(sandbox, Box(FIXTURES / "python/index.scip"))
+    python.index(project, root / "work")
+    staged = root / "inputs"
+    for dest, source in box.asked[0]["inputs"].items():
+        target = staged / Path(dest).relative_to(IN)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    # No Daodan or site-packages on sys.path and no requirements file in the project copy.
+    empty = root / "empty"
+    empty.mkdir()
+    meta = root / "env-meta.json"
+    subprocess.check_call([sys.executable, "-B", "-E", "-S", staged / "python_prep.py", empty, "",
+                           staged / "manifests.json", "uv", root / "venv", root / "environment.json", meta],
+                          cwd=root, env={**os.environ, "UV_OFFLINE": "1"}, timeout=60)
+    record = json.loads(meta.read_text(encoding="utf-8"))
+    assert record["requirements"] == ['winonly==1; sys_platform == "win32"']
+    assert record["packages"] == {} and record["failed"] == []
+
+
 def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): full prepare + scip-python + pyright."""
-    import os
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
         pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
     project = tmp_path / "py"

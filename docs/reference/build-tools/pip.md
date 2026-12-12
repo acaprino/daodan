@@ -20,9 +20,9 @@ with pip's own parser and lets uv resolve and install them.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `requirements` and `uv-pip` sources are enabled |
-| 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`) |
+| 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `config.wheel_requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`) |
 | 4 `find_modules` | Container | `uv-pip` resolves each root `.txt` file as pip would install it, for every platform, writing nothing in the project | One `package_graphs` entry (`pypi`) per file |
-| 6 `link_calls` | Container | The requirements `.txt` files give lines to the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
+| 6 `link_calls` | Container | The indexer passes the pre-map's parsed registry requirements to the [wheel-only environment](families/python.md#the-index-step-6) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<folder>` |
 
 How a file belongs to a unit: a folder whose only Python manifest is a requirements file is a unit of its own; a file
@@ -30,6 +30,10 @@ beside a `pyproject.toml` or below a Python unit adds to that unit. A `-r` inclu
 that includes it, a `-c` constraint to none. A file `pip-compile` wrote goes with the `.in` its header names.
 
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
+
+For step 6, the pre-map keeps the name, extras, version constraints and environment marker from each registry
+requirement in a unit's `.txt` files. Pip joins continued lines. File options, including `--hash`, stay out of the
+generated requirements. An indexer run without a pre-map uses the same parser on the host.
 
 ## Commands Daodan runs
 

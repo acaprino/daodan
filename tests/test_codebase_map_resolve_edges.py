@@ -611,6 +611,14 @@ class PreparedEnvironmentTests(unittest.TestCase):
         self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
                          ["fastapi==0.115.0", "httpx>=0.27", "pytest", "ruff==0.6.0"])
 
+    def test_requirements_use_pips_continuations_and_ignore_file_options_and_invalid_lines(self):
+        (self.root / "requirements.txt").write_text(
+            "httpx[http2]==0.27 ; python_version >= '3.10' \\\n    --hash=sha256:abc\n"
+            "attrs==24.2.0 --hash=sha256:def\n-r other.txt\nthing==not a version\n"
+            "url@file:vendor/pkg.whl\n-e ./src\n", encoding="utf-8")
+        self.assertEqual(resolve_edges._declared_requirements(self.root, ["requirements.txt"], "uv"),
+                         ["attrs==24.2.0", 'httpx[http2]==0.27; python_version >= "3.10"'])
+
     def test_uv_is_daodan_s_pin_checked_against_its_release_and_never_the_path_s(self):
         """The uv on the PATH comes from a release Daodan cannot vouch for: uv is the pin the pre-map and the
         containers use, downloaded once into the shared directory and checked against the release's sha256; a

@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from daodan.core import engine_tools, premap, preparation, snapshot
+from daodan.core.indexers import python
 from daodan.core.premap import requirements, uv_pip
 
 # `-e ./lib`: an unnamed line, whose `via` is its own; `-c constraints.txt` constrains and requires nothing
@@ -78,3 +81,25 @@ def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path
     line = preparation.restore("pip", ["."])
     # the root file, the project's own dependencies, always; every other requirements file beside it
     assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line
+
+
+def test_python_index_uses_pips_parsed_requirements_without_reading_the_files_again(tmp_path, monkeypatch):
+    manifest = project(tmp_path, {
+        "requirements.txt": (
+            "httpx[socks]==0.27 ; python_version >= '3.10' \\\n    --hash=sha256:abc\n"
+            "attrs==24.2.0 --hash=sha256:def  # pinned\n"
+            "-r dev.txt\n-r local.txt\n-c constraints.txt\n--extra-index-url https://example.org/simple\n"
+            "-e ./local\n./local\nlocal @ file:../local\n"
+            "direct @ https://example.org/direct.whl\ngit+https://example.org/tool.git#egg=tool\n"
+            "invalid requirement!\n"),
+        "dev.txt": "pytest~=8.0\nattrs==24.2.0\n",
+        "local.txt": "-e ./local\nhttps://example.org/other-1.0-py3-none-any.whl\n",
+        "constraints.txt": "idna==3.10\n",
+    })
+    record = premap.write(manifest, sources=(requirements,))
+    [unit] = premap.python_runs(record)
+    monkeypatch.setattr(requirements, "read", lambda text: pytest.fail("requirements parsed twice"))
+    inputs, gaps = python._unit_manifests(tmp_path / "proj", unit)
+    assert not gaps
+    assert inputs == {"manifests": [], "requirements": [
+        "attrs==24.2.0", 'httpx[socks]==0.27; python_version >= "3.10"', "pytest~=8.0"]}
