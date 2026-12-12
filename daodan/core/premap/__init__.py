@@ -35,6 +35,7 @@ from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import module_derive  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
+from daodan.core import python_manifests  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
@@ -453,6 +454,8 @@ def _inputs(digest, root, sources) -> str:
         value.append("maven-model-description-v2")
     if cmake in sources:
         value.append("cmake-file-api-projects-v2")
+    if uv in sources or tox in sources:
+        value.append("locked-uv-and-tox-models-v2")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")
@@ -610,6 +613,13 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
               "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
+    # The build configuration and requirements files augment locked units. They can supply model inputs
+    # without creating a project when uv has supplied none. A requirements-only unit has its own manifest.
+    locked = python_manifests.uv_manifests(context.inventory)
+    if locked:
+        record["units"] = [unit for unit in record.get("units", ())
+                           if unit["kind"] != "python-project" or unit.get("manifest")
+                           or modules._join(unit["root"], "pyproject.toml") not in locked]
     npm_lock.attach(record)
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])

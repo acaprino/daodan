@@ -43,11 +43,24 @@ Readers run on the host and only read files:
 
 | Source | Module | What it states |
 | --- | --- | --- |
-| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` in `setup.py`), the unit's `registries`, and a start for each script of `[project.scripts]`, `[project.gui-scripts]` and `[tool.poetry.scripts]` |
+| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]` and `[tool.poetry.scripts]` |
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
-| `python-tests` | `premap/python_tests.py` | `tests` entries: pytest where the project declares or configures it, unittest only where a `tox.ini` or a makefile writes the command; `deps` where the tests' dependencies are declared apart |
+| `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 
-Model sources ask the tool itself, in Daodan's container: `uv` (`uv export`, `uv tree`), `uv-pip` (`uv pip compile`),
+The module reader uses TOML, INI and Python syntax. It reads a literal name from a single `setup()` call.
+Computed names and package directories produce `not_executed` gaps with suggestions for declaring them.
+The reader accepts complete PEP 508 requirements through `packaging`, installed with `pip-requirements-parser`.
+Versions use the parser's normalized spelling and ordering. Poetry constraints keep their TOML spelling.
+A malformed requirement gets a `manifest_unreadable` gap and leaves the other declarations available.
+
+Outside the scope of a frozen uv model the module reader maps project declarations from `pyproject.toml`, including uv
+workspace patterns and local dependencies. With a sibling `uv.lock`, the root and matching non-excluded
+project manifests wait for uv to supply units, membership and local edges. The fast scan can still show
+declared packages and scripts. Build settings and requirements files augment units supplied by uv.
+The tox model alone supplies the dependencies, extras and groups of evaluated test environments,
+including those for a matching direct runner.
+
+The model sources run in Daodan's container and include `uv` (`uv export`, `uv tree`), `uv-pip` (`uv pip compile`),
 `poetry` (`poetry show`) and `tox` (`tox list`, `tox config`). A command that fails is a `model_failed` gap carrying
 the tool's own words. The cards give the commands. See [Step 4](../../../architecture/steps/04-find-modules.md).
 

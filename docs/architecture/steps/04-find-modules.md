@@ -136,6 +136,12 @@ In both scans the manifest path establishes a unit. The folder supplies a displa
 
 - A `dune-project` file registers its project folder. Its declared name remains unknown.
 
+For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
+`uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can
+still report declared requirements and scripts. Build settings augment the units uv reports. Projects
+outside the scope of a frozen uv model keep their declared units. Test dependencies that require tox
+evaluation wait for `tox config`.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the

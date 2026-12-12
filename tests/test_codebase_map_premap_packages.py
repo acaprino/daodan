@@ -166,7 +166,7 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
     assert {key: version for key, version in got.items() if version} == {
         ("npm", "react", "web/package.json"): "^18.2.0",
         ("npm", "vitest", "web/package.json"): "1.6.0",
-        ("pypi", "requests", "py/pyproject.toml"): ">=2.31,<3",
+        ("pypi", "requests", "py/pyproject.toml"): "<3,>=2.31",
         ("pypi", "httpx", "py/pyproject.toml"): ">=0.27",
         ("pypi", "click", "py/pyproject.toml"): "^8.1",
         ("pypi", "pydantic", "py/pyproject.toml"): "^2.0",
@@ -200,8 +200,8 @@ def test_requirements_files_carry_each_line_s_specifier(tmp_path):
                                  "rich\npkg @ https://x.org/pkg.whl\n-r dev.txt\n",
              "dev.txt": "pytest~=8.0  # tests\n"}
     got = _versions(tmp_path, files, requirements)
-    assert got == {("pypi", "fastapi", "requirements.txt"): ">=0.115,<1",
-                   ("pypi", "uvicorn", "requirements.txt"): "== 0.30.1",
+    assert got == {("pypi", "fastapi", "requirements.txt"): "<1,>=0.115",
+                   ("pypi", "uvicorn", "requirements.txt"): "==0.30.1",
                    ("pypi", "httpx", "requirements.txt"): "==0.27.0",
                    ("pypi", "anyio", "requirements.txt"): "==4.4.0",
                    ("pypi", "rich", "requirements.txt"): None,

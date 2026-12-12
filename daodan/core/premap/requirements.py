@@ -9,12 +9,10 @@ other. `-r` includes belong to the including file's unit, `-c` constraints to no
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
 registries. A file pip-compile wrote (its header names the `.in` it compiled) goes with
-that `.in`. Every requirements file of a unit is in its `config.requirements`; the packages they name are not
-the pre-map's.
+that `.in`. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
 """
 from __future__ import annotations
 
-import ast
 import configparser
 import posixpath
 from pathlib import Path, PurePosixPath
@@ -22,14 +20,13 @@ import re
 import tempfile
 import tomllib
 
-from daodan.core.build_units import normalize_pypi_name, requirement_version
-from daodan.core import graph_algorithms
-from daodan.core import preparation
+from daodan.core.build_units import normalize_pypi_name
+from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v3", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
-COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$", re.M)
+COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -84,24 +81,16 @@ def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
 
 
 def _lists(data: dict) -> list[str]:
-    """The PEP 508 strings of a `pyproject.toml`: `[project]` dependencies and extras, `[dependency-groups]`,
-    `[build-system]`, uv's `dev-dependencies`."""
-    project, uv = _table(data.get("project")), _table(_table(data.get("tool")).get("uv"))
-    lists = [project.get("dependencies"), _table(data.get("build-system")).get("requires"), uv.get("dev-dependencies"),
-             *_table(project.get("optional-dependencies")).values(), *_table(data.get("dependency-groups")).values()]
-    return [item for value in lists for item in _strings(value)]
+    """PEP 508 declaration strings shared with unit, registry and test discovery."""
+    return [item for _where, items in python_manifests.lists(data) for item in _strings(items)]
 
 
 def _sources(data: dict) -> list[tuple[str, str, dict]]:
     """`(table, name, entry)` of each source table of a `pyproject.toml`: `[tool.uv.sources]` (an entry or a list
     of them) and Poetry's dependency tables."""
     tool = _table(data.get("tool"))
-    poetry = _table(tool.get("poetry"))
     tables = [("tool.uv.sources", _table(_table(tool.get("uv")).get("sources"))),
-              ("tool.poetry.dependencies", _table(poetry.get("dependencies"))),
-              ("tool.poetry.dev-dependencies", _table(poetry.get("dev-dependencies"))),
-              *((f"tool.poetry.group.{name}.dependencies", _table(_table(group).get("dependencies")))
-                for name, group in _table(poetry.get("group")).items())]
+              *python_manifests.poetry_tables(data)]
     return [(where, key, entry) for where, table in tables for key, value in table.items()
             for entry in (value if isinstance(value, list) else [value]) if isinstance(entry, dict)]
 
@@ -134,7 +123,7 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     in `pyproject.toml` (`tomllib`) the PEP 508 lists (`[project]` dependencies and extras, `[dependency-groups]`,
     `[build-system]`, uv's `dev-dependencies`) and the `git` sources of `[tool.uv.sources]` and of Poetry's
     dependency tables; in `setup.cfg` (`configparser`) the requirement options of `[options]` and
-    `[options.extras_require]`; in `setup.py` (`ast`, never run) every string literal pip reads as one; any other
+    `[options.extras_require]`; in `setup.py` the literal requirements passed to `setup()`; any other
     file is a requirements file."""
     name = PurePosixPath(rel).name
     found: list = []
@@ -146,24 +135,21 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
         found += [vcs(item) for item in _lists(data)]
         found += [(key, entry["git"]) for _where, key, entry in _sources(data) if isinstance(entry.get("git"), str)]
     elif name == "setup.cfg":
-        parser = configparser.ConfigParser(interpolation=None, strict=False)
         try:
-            parser.read_string(text)
+            parser, groups = python_manifests.setup_cfg(text)
         except configparser.Error:
             return []
-        values = [parser.get("options", key, fallback="") for key in
-                  ("install_requires", "setup_requires", "tests_require", "dependency_links")]
-        if parser.has_section("options.extras_require"):
-            values += [value for _key, value in parser.items("options.extras_require")]
-        found += [vcs(line) for value in values for line in value.splitlines()
-                  if line.strip() and not line.strip().startswith("#")]
+        found += [vcs(item) for _where, items in groups for item in items]
+        found += [vcs(line) for key in ("setup_requires", "tests_require", "dependency_links")
+                  for line in parser.get("options", key, fallback="").splitlines() if line.strip()]
     elif name == "setup.py":
         try:
-            tree = ast.parse(text)
-        except (SyntaxError, ValueError):
+            values = python_manifests.setup_keywords(text)
+        except ValueError:
             return []
-        found += [vcs(node.value) for node in ast.walk(tree)
-                  if isinstance(node, ast.Constant) and isinstance(node.value, str)]
+        groups = [values.get(key) for key in ("install_requires", "setup_requires", "tests_require", "dependency_links")]
+        groups.extend(_table(values.get("extras_require")).values())
+        found += [vcs(item) for group in groups for item in _strings(group)]
     else:  # a requirements file
         found += [(req.name or "", req.link.url.split("+", 1)[1]) for req in read(text).requirements
                   if req.link is not None and req.link.is_vcs]
@@ -194,14 +180,15 @@ def _home(rel: str) -> str:
     return _parent(folder) if PurePosixPath(folder).name == "requirements" else folder
 
 
-def _lines(text: str) -> list[str]:
-    """The requirement lines of a requirements file, joined and without comments as pip reads them (`read`)."""
-    return [req.line for req in read(text).requirements if req.line]
-
-
 def _parse(text: str) -> dict:
     found = read(text)
-    out = {"includes": [], "constraints": [], "origins": set(), "paths": [], "requirements": found.requirements}
+    out = {"includes": [], "constraints": [], "origins": set(), "paths": [], "requirements": found.requirements,
+           "invalid": [item.line_number for item in found.invalid_lines]}
+    first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
+                default=None)
+    out["compiled"] = next((match[1] for comment in found.comments
+                            if (first is None or comment.line_number < first)
+                            and (match := COMPILED.fullmatch(comment.line))), None)
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
@@ -244,12 +231,13 @@ def run(context):
     text = lambda rel: disk[rel] if rel in disk else inventory.text(rel)  # noqa: E731
     from daodan.core.premap.module_graph import references
     ref = references(context.graph)
-    python = sorted((m["members"][0]["path"] for m in context.graph["modules"]
-                     if m["provenance"] == "build" and "python" in m["ecosystems"]), key=lambda r: -len(r))
+    known = {m["members"][0]["path"] for m in context.graph["modules"]
+             if m["provenance"] == "build" and "python" in m["ecosystems"]}
+    python = sorted(known | {_parent(rel) for rel in python_manifests.uv_manifests(inventory)},
+                    key=lambda r: (-len(r), r == ".", r))
     roots = {m["members"][0]["path"]: ref[m["id"]] for m in context.graph["modules"] if m["provenance"] == "build"}
     parsed = {rel: _parse(text(rel)) for rel in files}
-    compiled = {rel: _join(_parent(rel), match.group(1)) for rel in files
-                for match in [COMPILED.search(text(rel))] if match}
+    compiled = {rel: _join(_parent(rel), parsed[rel]["compiled"]) for rel in files if parsed[rel]["compiled"]}
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     for target in sorted(included & set(inventory.files) - set(files)):
         files.append(target)
@@ -269,7 +257,10 @@ def run(context):
     for rel, source in compiled.items():  # a lock goes with the `.in` it compiles, even when used as a constraint
         if source in home:
             home[rel] = home[source]
-    units, gaps, by_folder = [], [], {}
+    units, by_folder = [], {}
+    gaps = [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
+             "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
+            for rel in files for number in parsed[rel]["invalid"]]
     for rel, folder in sorted(home.items()):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
@@ -293,7 +284,9 @@ def run(context):
                     depends.add(roots[target])
                 else:  # one outside the copy or absolute is the preparation's refusal (`preparation.refusal`)
                     gaps.append(preparation.refusal(rel, path, folder, path) or {
-                        "kind": "dependency_unresolved", "path": rel, "detail": f"{path}: no build unit at {target}"})
+                        "kind": "dependency_unresolved", "path": rel, "cause": "missing local project",
+                        "detail": f"{path}: no build unit at {target}",
+                        "remedy": "Check the local requirement's path and its package manifest."})
         if origins:
             unit["registries"] = sorted(origins)
         if depends:
@@ -301,7 +294,6 @@ def run(context):
         units.append(unit)
     packages: list[dict] = []
     seen_pkgs: set[tuple[str, str]] = set()
-    from pip_requirements_parser import break_args_options
     for rel in files:
         if rel in constraints:
             continue
@@ -310,8 +302,7 @@ def run(context):
             if not req.name or req.is_editable or (req.link is not None and not req.req.url):
                 continue
             norm = normalize_pypi_name(req.name)
-            # the PEP 508 requirement before pip's own options (` --hash=...`), split as pip splits them
-            version = requirement_version(break_args_options(req.line)[0])
+            version = str(req.specifier) if req.specifier else None
             if (norm, rel) not in seen_pkgs:
                 seen_pkgs.add((norm, rel))
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",

@@ -2,14 +2,15 @@
 read programmatically, no heuristics."""
 from __future__ import annotations
 
-import ast
 import configparser
 import json
-import re
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
 
+from packaging.utils import canonicalize_name
+
+from daodan.core import python_manifests
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
 
 
@@ -40,40 +41,17 @@ def _names(values) -> list[str]:
     if isinstance(values, dict):
         return sorted(k for k in values if isinstance(k, str))
     if isinstance(values, list):
-        found = []
-        for item in values:
-            if isinstance(item, str):
-                match = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9._@/-]*)", item)
-                if match:
-                    found.append(match.group(1))
-        return sorted(set(found))
+        return sorted({item for item in values if isinstance(item, str) and item})
     return []
 
 
-# PEP 508: a name, its extras, the version specifier (bare or in parentheses), then the markers after `;`.
-REQUIREMENT = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*\(?\s*([<>=!~][^;()@]*?)\s*\)?\s*(?:;|$)")
-
-
-def requirement_version(text: str) -> str | None:
-    """The version specifier of a PEP 508 requirement as written, None when it has none (a bare name, a URL)."""
-    match = REQUIREMENT.match(text)
-    return match.group(2) if match else None
-
-
 def _versions(values) -> dict[str, str]:
-    """Each dependency's version requirement as the manifest writes it: a list's PEP 508 specifier; a table's string
-    value or its `version` (Poetry, Cargo, pubspec, Composer). One with none (a path, a URL, a workspace) is absent."""
+    """The version strings in a table, directly or under each entry's version key."""
     found: dict[str, str] = {}
-    if isinstance(values, dict):
-        for name, spec in values.items():
-            spec = spec.get("version") if isinstance(spec, dict) else spec
-            if isinstance(name, str) and isinstance(spec, str) and spec.strip():
-                found[name] = spec.strip()
-    elif isinstance(values, list):
-        for item in values:
-            match = REQUIREMENT.match(item) if isinstance(item, str) else None
-            if match:
-                found.setdefault(match.group(1), match.group(2))
+    for name, spec in _table(values).items():
+        spec = spec.get("version") if isinstance(spec, dict) else spec
+        if isinstance(name, str) and isinstance(spec, str) and spec.strip():
+            found[name] = spec.strip()
     return found
 
 
@@ -106,8 +84,8 @@ def _family(ecosystem: str) -> str:
 
 
 def normalize_pypi_name(name: str) -> str:
-    """PEP 503 normalizes distribution identifiers. The standalone readers require only the stdlib."""
-    return re.sub(r"[-_.]+", "-", str(name)).casefold()
+    """Use the same distribution identifiers as pip."""
+    return canonicalize_name(str(name))
 
 
 def _dependency_name(name: str, family: str) -> str:
@@ -116,7 +94,7 @@ def _dependency_name(name: str, family: str) -> str:
 
 def _unit(rel: str, kind: str, name: str | None = None, **fields) -> dict:
     """One build unit as a manifest declares it; `directory` is the unit root; `versions`, a dependency's version
-    requirement as the manifest writes it, for those that have one."""
+    requirement (canonical for PEP 508), for those that have one."""
     record = {"path": rel, "directory": _dirname(rel), "kind": kind, "name": name, "aliases": [],
               "description": None, "dependencies": [], "versions": {}, "path_dependencies": [], "members": [],
               "line": None}
@@ -210,30 +188,58 @@ def _nx_project(inv, rel, text):
                   dependencies=sorted({d for d in deps if isinstance(d, str)}) if isinstance(deps, list) else [])]
 
 
+def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
+    names, versions, gaps = set(), {}, []
+    for where, items in groups:
+        if items is None:
+            continue
+        if not isinstance(items, list):
+            gaps.append({"kind": "manifest_unreadable", "cause": "invalid dependency list",
+                         "detail": f"{where} must be a list of PEP 508 requirements",
+                         "remedy": "Declare each dependency as a string in an array."})
+            continue
+        for index, value in enumerate(items):
+            if (where.startswith("dependency-groups.") and isinstance(value, dict)
+                    and set(value) == {"include-group"} and isinstance(value["include-group"], str)):
+                continue
+            req = python_manifests.requirement(value)
+            if req is None:
+                gaps.append({"kind": "manifest_unreadable", "cause": "invalid requirement",
+                             "detail": f"{where}[{index}] is not a valid PEP 508 requirement.",
+                             "remedy": "Supply a complete requirement with a package name."})
+                continue
+            names.add(req.name)
+            if req.specifier:
+                versions.setdefault(req.name, str(req.specifier))
+    return names, versions, gaps
+
+
+def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict]]:
+    """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
+    names, versions, gaps = _python_requirements(python_manifests.lists(data))
+    for where, group in python_manifests.poetry_tables(data):
+        for name in _names(group):
+            if name != "python" or where != "tool.poetry.dependencies":
+                names.add(name)
+        for name, spec in _versions(group).items():
+            if name in names:
+                versions.setdefault(name, spec)
+    return names, versions, gaps
+
+
 def _pyproject(inv, rel, text):
+    if rel in python_manifests.uv_manifests(inv):
+        return []  # python_build reports the declarations. uv owns units, members and local edges.
     data = tomllib.loads(text)
-    project = data.get("project") if isinstance(data.get("project"), dict) else {}
-    tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
-    poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    uv = tool.get("uv") if isinstance(tool.get("uv"), dict) else {}
+    project, tool = _table(data.get("project")), _table(data.get("tool"))
+    poetry, uv = _table(tool.get("poetry")), _table(tool.get("uv"))
     name = project.get("name") or poetry.get("name")
-    unit = _unit(rel, "python-package", name if isinstance(name, str) else None)
+    deps, versions, gaps = python_dependencies(data)
+    unit = _unit(rel, "python-package", name if isinstance(name, str) else None,
+                 dependencies=sorted(deps), versions=versions, gaps=gaps)
     _described(unit, project)
     if unit["description"] is None:
         _described(unit, poetry)
-    deps = set()
-    for group in [project.get("dependencies"), _table(data.get("build-system")).get("requires"),
-                  *_table(project.get("optional-dependencies")).values(), poetry.get("dependencies"),
-                  *_table(data.get("dependency-groups")).values(),
-                  *_table(_table(tool.get("pdm")).get("dev-dependencies")).values(),
-                  *(_table(g).get("dependencies") for g in _table(poetry.get("group")).values()),
-                  *(_table(e).get("dependencies") for e in _table(_table(tool.get("hatch")).get("envs")).values())]:
-        deps.update(_names(group))
-        for dep, version in _versions(group).items():
-            unit["versions"].setdefault(dep, version)
-    if "python" in _table(poetry.get("dependencies")):
-        deps.discard("python")  # Poetry's interpreter, not a package
-    unit["dependencies"] = sorted(deps)
     workspace = uv.get("workspace") if isinstance(uv.get("workspace"), dict) else {}
     if isinstance(workspace.get("members"), list):
         unit["kind"] = "uv-workspace"
@@ -259,51 +265,26 @@ def _pyproject(inv, rel, text):
 
 
 def _setup_cfg(inv, rel, text):
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read_string(text)
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    parser, groups = python_manifests.setup_cfg(text)
     name = parser.get("metadata", "name", fallback=None)
-    requirements = [parser.get("options", "install_requires", fallback="")]
-    if parser.has_section("options.extras_require"):
-        requirements += [value for _, value in parser.items("options.extras_require")]
-    lines = [line for value in requirements for line in value.splitlines()]
-    return [_unit(rel, "python-package", name.strip() if name else None, dependencies=_names(lines),
-                  versions=_versions(lines))]
+    deps, versions, gaps = _python_requirements(groups)
+    return [_unit(rel, "python-package", name.strip() if name else None,
+                  dependencies=sorted(deps), versions=versions, gaps=gaps)]
 
 
 def _setup_py(inv, rel, text):
-    """Extract the package name from `setup.py` via Python's AST (never executing project code or matching comments)."""
-    name = None
-    try:
-        tree = ast.parse(text, filename=rel)
-    except SyntaxError:
-        tree = None
-    if tree is not None:
-        constants: dict[str, str] = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        constants[target.id] = node.value.value
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            callee = node.func.id if isinstance(node.func, ast.Name) else (
-                node.func.attr if isinstance(node.func, ast.Attribute) else None)
-            if callee != "setup":
-                continue
-            for kw in node.keywords:
-                if kw.arg == "name":
-                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str) and kw.value.value:
-                        name = kw.value.value
-                        break
-                    if isinstance(kw.value, ast.Name) and kw.value.id in constants:
-                        name = constants[kw.value.id]
-                        break
-            if name is not None:
-                break
-        if name is None and "name" in constants:
-            name = constants["name"]
-    return [_unit(rel, "python-package", name)]
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    values = python_manifests.setup_keywords(text)
+    name = values.get("name")
+    if isinstance(name, str) and name:
+        return [_unit(rel, "python-package", name)]
+    gaps = [{"kind": "not_executed", "cause": "no static name",
+             "detail": "No single setup() call supplies a literal package name.",
+             "remedy": "Declare a name in pyproject.toml or setup.cfg, or supply a literal setup(name=...)."}]
+    return [_unit(rel, "python-package", gaps=gaps)]
 
 
 def _slnx(inv, rel, text):

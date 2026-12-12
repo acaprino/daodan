@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 import re
 import tomllib
 
-from daodan.core import modules
+from daodan.core import modules, python_manifests
 from daodan.core.build_units import MODEL_MANIFESTS, normalize_pypi_name
 from daodan.core.premap import compose
 
@@ -25,7 +25,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.21.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.22.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "deno": "npm",
@@ -277,7 +277,8 @@ def package_facts(manifest: Path) -> list[dict]:
     parts = []
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
-        for source in (premap.module_graph, premap.npm_lock, premap.requirements, premap.jvm_files, premap.project_files):
+        for source in (premap.module_graph, premap.npm_lock, premap.python_build, premap.requirements,
+                       premap.jvm_files, premap.project_files):
             result = source.run(context)
             if result and (result.get("facts") or {}).get("packages"):
                 parts.append({"source": premap.label(source), "rank": source.RANK,
@@ -287,6 +288,7 @@ def package_facts(manifest: Path) -> list[dict]:
 
 def missing_units(record: dict, inventory) -> list[dict]:
     """Account for each expected model even when stack selection omitted its source."""
+    locked = python_manifests.uv_manifests(inventory)
     labels = {s["source"].partition("@")[0]: s for s in record["sources"]}
     covered = set()
     for fact in [*record["units"], *record.get("workspace", ())]:
@@ -302,6 +304,8 @@ def missing_units(record: dict, inventory) -> list[dict]:
     for path in inventory.files:
         file = PurePosixPath(path)
         family = MODEL_MANIFESTS.get(file.name) or MODEL_MANIFESTS.get(file.suffix.lower())
+        if path in locked:
+            family = "uv"
         if file.name == "project.json" and any((p / "nx.json").as_posix() in inventory.headers for p in file.parents):
             family = "nx"
         if not family:

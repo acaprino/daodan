@@ -17,12 +17,14 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
+from daodan.core import python_manifests
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
+# Human-readable terminal output from uv tree. This release has no machine-readable tree output.
 LINE = re.compile(r"^(?P<prefix>[\s│├└─]*)(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])? v(?P<version>\S+)"
                   r"(?P<rest>.*)$")
 
@@ -49,9 +51,7 @@ def _tree(text: str) -> dict[str, list[str]]:
 
 
 def commands(context):
-    folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
-                      if PurePosixPath(rel).name == "pyproject.toml"}, key=lambda f: (f.count("/"), f))
-    folders = [f for f in folders if (context.root / f / "uv.lock").is_file()]
+    folders = sorted(python_manifests.uv_roots(context.inventory), key=lambda f: (f.count("/"), f))
     return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "phase": "execute"}
             for folder in folders for argv in (EXPORT, TREE)] or None
 
@@ -65,7 +65,8 @@ def read(context, commands, results):
         failed = [f"uv {verb}: {(answers[(folder, verb)]['stderr'] or '').strip()[-300:]}" for verb in ("export", "tree")
                   if answers[(folder, verb)]["returncode"] != 0]
         if failed:
-            gaps.append({"kind": "model_failed", "path": folder, "detail": "; ".join(failed)})
+            gaps.append({"kind": "model_failed", "path": folder, "cause": "uv command failed",
+                         "detail": "; ".join(failed), "remedy": "Check the uv lockfile and diagnostics."})
         export = answers[(folder, "export")]
         if export["returncode"] != 0:
             continue
@@ -97,4 +98,11 @@ def read(context, commands, results):
         members = sorted(v for v in local.values() if v != folder)
         if members:
             workspaces.append({"tool": "uv", "root": folder, "members": members})
+    if context is not None:
+        answered = {unit["manifest"] for unit in units}
+        workspace_roots = {str(PurePosixPath(item["root"]) / "pyproject.toml") for item in workspaces}
+        for rel in sorted(python_manifests.uv_manifests(context.inventory) - answered - workspace_roots):
+            gaps.append({"kind": "model_failed", "path": rel,
+                         "cause": "missing uv project", "detail": "uv did not report this project.",
+                         "remedy": "Check workspace membership and refresh uv.lock."})
     return {"facts": {"units": units, "workspace": workspaces}, "gaps": gaps}

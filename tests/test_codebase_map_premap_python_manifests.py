@@ -1,0 +1,179 @@
+"""Declared Python packages and the boundary between the host and uv's frozen model."""
+from __future__ import annotations
+
+from daodan.core import build_units, premap, snapshot
+from daodan.core.premap import origins
+
+
+def _scan(tmp_path, files, runner=None):
+    project = tmp_path / "project"
+    for relative, content in files.items():
+        path = project / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.python_build, premap.requirements, premap.python_tests, premap.uv)
+    result = premap.write(manifest, sources=sources, runner=runner)
+    assert not [gap for gap in result["gaps"] if gap["kind"] == "source_failed"]
+    return result
+
+
+def test_setup_uses_only_keywords_of_a_real_call_and_never_runs_the_file(tmp_path):
+    flag = tmp_path / "executed"
+    source = f"""from setuptools import setup
+open({str(flag)!r}, 'w')
+# setup(name='wrong', package_dir={{'': 'comments'}})
+text = "package_dir={{'': 'string'}}"
+other(package_dir={{'': 'other'}})
+PKG = 'actual'
+setup(
+    name=PKG,
+    package_dir={{
+        'vendor': 'private',
+        '': 's' 'rc',
+    }},
+)
+"""
+    record = _scan(tmp_path, {"setup.py": source, "src/actual/__init__.py": ""})
+    [unit] = record["units"]
+    assert not flag.exists()
+    assert unit["name"] == "actual" and unit["source_roots"] == ["src"]
+    assert unit["config"]["package_dir"] == {"vendor": "private", "": "src"}
+
+
+def test_unknown_setup_name_or_computed_package_dir_has_a_remedy(tmp_path):
+    record = _scan(tmp_path, {"setup.py": 'name = "unrelated"\nsetup(name=read_name(), package_dir=compute())\n'})
+    [unit] = record["units"]
+    assert unit.get("name") is None and "source_roots" not in unit
+    why = [g for g in record["gaps"] if g["kind"] == "not_executed" and g["path"] == "setup.py"]
+    assert all(g["cause"] and g["remedy"] for g in why)
+    assert any("literal package name" in g["detail"] for g in why)
+    assert any("tool.setuptools.package-dir" in g["remedy"] for g in why)
+
+
+def test_pep508_validates_the_whole_item_and_keeps_good_siblings_and_poetry_tables(tmp_path):
+    record = _scan(tmp_path, {
+        "pyproject.toml": """[project]
+name = "app"
+dependencies = [
+  "thing[extra] (>=1, <2) ; python_version >= '3.10'",
+  "broken trailing words",
+  "archive @ git+https://user:token@repo.example:8443/lib#tag",
+]
+[dependency-groups]
+dev = [{include-group = "test"}]
+test = ["other==1"]
+[tool.poetry.dependencies]
+python = "^3.10"
+lib = {version = "^2.1", extras = ["cli"]}
+""",
+        "legacy/setup.cfg": "[metadata]\nname = legacy\n[options]\ninstall_requires =\n"
+                            "    malformed @\n    valid == 1  # comment\n[options.extras_require]\n"
+                            "dev = tool[extra]~=2.0\n",
+    })
+    packages = {p["name"]: p.get("version") for p in record["packages"] if p["ecosystem"] == "pypi"}
+    assert packages == {"thing": "<2,>=1", "archive": None, "other": "==1", "lib": "^2.1",
+                        "valid": "==1", "tool": "~=2.0"}
+    assert {g["path"] for g in record["gaps"] if "PEP 508" in g["detail"]} == {"pyproject.toml", "legacy/setup.cfg"}
+    assert next(u for u in record["units"] if u["root"] == ".")["registries"] == ["https://repo.example:8443"]
+
+
+def test_a_marker_does_not_declare_a_host_and_other_manifests_keep_names_intact():
+    assert origins.requirement('tool; platform_version == "https://not-a-source.example/path"') is None
+    assert origins.origin("git+ssh://git@host.example/tool.git") == "ssh://host.example"
+    assert origins.origin("https://user:password@[::1]:8443/path") == "https://[::1]:8443"
+    assert build_units._names(["@org/api", "prefix:name", "suffix!", "prefix:name"]) == [
+        "@org/api", "prefix:name", "suffix!"]
+
+
+def test_an_invalid_pip_requirement_has_a_line_and_action(tmp_path):
+    record = _scan(tmp_path, {"requirements.txt": "requests>=2\ninvalid >>> 2\n"})
+    assert [(p["name"], p["version"]) for p in record["packages"]] == [("requests", ">=2")]
+    assert any(g["kind"] == "manifest_unreadable" and "line 2" in g["detail"] and g["cause"] and "Correct" in g["remedy"]
+               for g in record["gaps"])
+
+
+def test_a_computed_make_test_argument_is_a_gap(tmp_path):
+    record = _scan(tmp_path, {"Makefile": "check:\n\tpython -m unittest discover -s $(TESTS)\n"})
+    assert not record.get("tests")
+    assert any("Supply literal arguments" in g["detail"] for g in record["gaps"])
+
+
+def test_a_locked_workspace_waits_for_uv_and_preserves_declarations(tmp_path):
+    files = {
+        "pyproject.toml": '[tool.uv.workspace]\nmembers = ["libs/*"]\nexclude = ["libs/independent"]\n',
+        "uv.lock": "version = 1\n",
+        "libs/app/pyproject.toml": '[project]\nname = "app"\ndependencies = ["core", "requests>=2"]\n'
+                                  '[tool.uv.sources]\ncore = {workspace=true}\n',
+        "libs/core/pyproject.toml": '[project]\nname = "core"\n',
+        "libs/independent/pyproject.toml": '[project]\nname = "independent"\n',
+    }
+    fast = _scan(tmp_path / "fast", files)
+    assert [u["name"] for u in fast["units"]] == ["independent"]
+    assert not fast.get("workspace")
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("uv@") for g in fast["gaps"])
+    assert {g["path"] for g in fast["gaps"] if g["kind"] == "model_unit_missing"} == {
+        "pyproject.toml", "libs/app/pyproject.toml", "libs/core/pyproject.toml"}
+    assert any(p["name"] == "requests" and p["version"] == ">=2" for p in fast["packages"])
+
+    def uv(commands):
+        export = ('[[packages]]\nname = "app"\ndirectory = {path = "libs/app"}\n'
+                  '[[packages]]\nname = "core"\ndirectory = {path = "libs/core"}\n')
+        tree = "app v1\n└── core v1\ncore v1\n"
+        return [{"returncode": 0, "stdout": export if command["argv"][1] == "export" else tree, "stderr": ""}
+                for command in commands]
+
+    full = _scan(tmp_path / "full", files, uv)
+    units = {u["name"]: u for u in full["units"]}
+    assert units["app"]["depends_on"] == ["core"]
+    assert units["app"]["sources"] == [premap.label(premap.uv)]
+    assert full["workspace"][0]["members"] == ["libs/app", "libs/core"]
+    assert [p["name"] for p in full["packages"]] == ["requests"]
+
+
+def test_uv_missing_unit_names_the_manifest_and_recovery(tmp_path):
+    def missing(commands):
+        return [{"returncode": 0, "stdout": "", "stderr": ""} for _ in commands]
+
+    record = _scan(tmp_path, {"uv.lock": "version = 1\n", "pyproject.toml": '[project]\nname = "app"\n'}, missing)
+    assert not record["units"]
+    assert any(g["kind"] == "model_failed" and g["path"] == "pyproject.toml" and g["cause"] and "refresh uv.lock" in g["remedy"]
+               for g in record["gaps"])
+
+
+def test_pip_compile_is_recognized_only_in_a_header_comment():
+    assert premap.requirements._parse("#    pip-compile requirements.in\nrequests==2\n")["compiled"] == "requirements.in"
+    assert premap.requirements._parse("requests==2  # pip-compile unrelated.in\n")["compiled"] is None
+
+
+def test_setup_vcs_sources_must_be_passed_to_setup():
+    source = ('docs = "ignored @ git+https://docs.example/ignored"\n'
+              'setup(name="app", install_requires=["tool @ git+https://repo.example/tool"])\n')
+    assert premap.requirements.vcs_requirements("setup.py", source) == [("tool", "https://repo.example/tool")]
+
+
+def test_configuration_and_requirements_augment_only_a_unit_uv_reported(tmp_path):
+    files = {"uv.lock": "version = 1\n",
+             "pyproject.toml": '[project]\nname = "app"\n[project.scripts]\nentry = "app:start"\n'
+                               '[tool.setuptools.package-dir]\n"" = "src"\n',
+             "setup.cfg": "[metadata]\nname = legacy\n[options]\ninstall_requires = more==3\n",
+             "setup.py": "setup(name='legacy')\n",
+             "requirements.txt": "requests>=2\n"}
+    fast = _scan(tmp_path / "fast", files)
+    assert not fast["units"] and fast["starts"][0]["runner"] == "entry"
+    assert {package["name"] for package in fast["packages"]} == {"requests", "more"}
+
+    def uv(commands):
+        export = '[[packages]]\nname = "app"\ndirectory = {path = "."}\n'
+        return [{"returncode": 0, "stdout": export if command["argv"][1] == "export" else "app v1\n", "stderr": ""}
+                for command in commands]
+
+    [unit] = _scan(tmp_path / "full", files, uv)["units"]
+    assert unit["name"] == "app" and unit["source_roots"] == ["src"]
+    assert unit["config"]["requirements"] == ["requirements.txt"]
+
+
+def test_a_make_expression_is_not_a_nested_shell_invocation(tmp_path):
+    record = _scan(tmp_path, {"Makefile": "show:\n\techo $(python -m unittest)\n"})
+    assert not record.get("tests")
