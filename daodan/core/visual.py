@@ -59,6 +59,7 @@ from daodan.core import confinement  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import node_model  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import source_reader  # noqa: E402
@@ -68,19 +69,16 @@ SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
 TECHNOLOGY_CATEGORIES = ("framework", "tool")  # the registry's categories that are nodes under TECHNOLOGIES; libraries stay in module stacks
 TECHNOLOGIES = "group:technologies"
-_SECRET_WORDS = ("password=", "passwd=", "secret=", "token=", "apikey=", "api_key=")
 
 
 def sanitize_address(text: str) -> str:
-    """An address without credentials, query or fragment; text carrying a secret outside a URL is dropped."""
+    """Keep the endpoint of a URL and let Secretlint check the displayed text."""
     parts = urlsplit(text) if isinstance(text, str) else None
     if parts and parts.scheme and parts.netloc:
         host = parts.hostname or ""
         netloc = f"{host}:{parts.port}" if parts.port else host
-        return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
-    if isinstance(text, str) and any(word in text.casefold() for word in _SECRET_WORDS):
-        return ""
-    return text
+        text = urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+    return secret_mask.tool_result({"address": text}).get("address", "")
 
 
 def _chunks(items: list, size: int = LIMIT):
@@ -359,7 +357,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
 
     envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
-    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest)
+    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest, gaps)
     _finish_relations(entities, relations)
     for found in entities.values():
         if "address" in found:
@@ -662,9 +660,24 @@ def _under_root(rel: str, root: str) -> bool:
     return root in ("", ".") or clean == root or clean.startswith(f"{root}/")
 
 
-def _page_key(url: str) -> str:
-    """The screen of a page the browser reached: its path, as a static route names it; no query (it may carry a token)."""
-    return f"route:{urlsplit(sanitize_address(url)).path or '/'}"
+def _page_keys(apps: list[dict]) -> dict[str, str] | None:
+    """Check all observed paths once, before they become screen names and references."""
+    from daodan.core import observed_entries
+    paths = {}
+    for app in apps:
+        for page in app.get("pages") or ():
+            url = str(page.get("url") or "/")
+            paths[url] = urlsplit(url).path or "/"
+            for control in observed_entries._walk(page.get("controls") or []):
+                landed = control.get("navigated")
+                if isinstance(landed, str) and landed:
+                    paths[landed] = urlsplit(landed).path or "/"
+    if not paths:
+        return {}
+    checked = secret_mask.tool_result({"paths": list(paths.values())})
+    if "paths" not in checked:
+        return None
+    return {url: f"route:{path}" for url, path in zip(paths, checked["paths"], strict=True)}
 
 
 def _module_for_root(graph: dict, by_id: dict, root: str) -> str | None:
@@ -694,6 +707,7 @@ def _collect_screens(
     envelope_flows: list[dict],
     framework_pages: list[dict],
     observed_apps: list[dict],
+    page_keys: dict[str, str],
 ) -> dict[str, dict]:
     """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
     A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
@@ -725,7 +739,7 @@ def _collect_screens(
         if posixpath.normpath(str(obs.get("root") or ".")) != root:
             continue
         for page in obs.get("pages") or ():
-            key = _page_key(str(page.get("url") or "/"))
+            key = page_keys[str(page.get("url") or "/")]
             page_path = key.removeprefix("route:")
             scr = bucket(key, str(page.get("title") or page_path), "observed")
             for control in observed_entries._walk(page.get("controls") or []):
@@ -736,7 +750,7 @@ def _collect_screens(
                         scr["handlers"].add(sym_ref)
                 # `navigated` is a page of the app's origin (`explore.cjs`); `left_the_app` has none: no screen
                 landed = control.get("navigated")
-                if isinstance(landed, str) and landed and (there := _page_key(landed)) != key:
+                if isinstance(landed, str) and landed and (there := page_keys[landed]) != key:
                     moves.append((scr, there, control))
     for scr, there, control in moves:  # after the pages, so a page the browser opened keeps its own title
         bucket(there, there.removeprefix("route:"), "observed")
@@ -779,6 +793,7 @@ def _ui_nodes(
     entity,
     relation,
     digest: str,
+    gaps: list | None = None,
 ) -> None:
     """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
     observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Without a `ui.json` that ran,
@@ -790,6 +805,11 @@ def _ui_nodes(
     from daodan.core import entry_points, observed_entries, ui_context
     ui_record = ui_context.recorded(manifest)
     observed_apps = observed_entries.apps(manifest, digest)
+    page_keys = _page_keys(observed_apps)
+    if page_keys is None:
+        if gaps is not None:
+            gaps.append({"refs": [], "reason": secret_mask.UNAVAILABLE})
+        observed_apps, page_keys = [], {}
     if ui_record.get("state") == "ran":
         targets = [t for t in ui_record.get("targets") or ()
                    if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")]
@@ -831,7 +851,7 @@ def _ui_nodes(
         if mod_ref:
             relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
-        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps)
+        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys)
         if not screens:
             screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred", "generators": who,
                                "evidence": [], "flows": set(), "handlers": set(), "moves": []}

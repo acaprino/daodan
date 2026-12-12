@@ -98,9 +98,11 @@ range with `*` and keeps line breaks. `tool_result` and `scan_texts` first neutr
 | MCP tool results, errors, `daodan://project/live` | masked, else `{status: withheld}` | `mcp_server._invoke` |
 | Persisted context packets | masked, else `ValueError` | `context_packet.persist_packet` |
 | `source_reader` command line | masked, else exit `1` with `{status: withheld}` | `source_reader.main` |
+| Rendered and multi-directory Kubernetes ConfigMaps | compared before masking, then checked together per reader. A failed check withholds the maps and their line references and records a gap | `premap.profiles._result` |
+| Explorer entity addresses and observed screen paths | masked before display or use as screen references. A failed check withholds the affected addresses or observations | `visual.sanitize_address`, `visual._page_keys` |
 | Reads during a `senior-review` session | flagged files are blocked, not masked | `review_guard.evaluate`, `scan_target` |
 | Source lines cited in the review page | masked, directives not neutralised | `review_html.source_lines` |
-| Standalone `daodan ui detect`; explorer HTTP routes | unmasked | `daodan/ui/remote_model.py`; `visual.live_routes` |
+| Standalone `daodan ui detect` and other text served by explorer HTTP routes | no response-wide scan | `daodan/ui/remote_model.py`, `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
 | `pipeline-events.jsonl`, `container-runs.jsonl`, `.daodan` and its export | at most the container masks | on disk |

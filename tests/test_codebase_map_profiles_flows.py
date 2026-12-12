@@ -178,6 +178,7 @@ def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, d
     return project, run_dir, manifest, lines
 
 
+@pytest.mark.usefixtures("secretlint_token")
 def test_payment_to_contact_diverges_between_standard_and_monolith_profiles(tmp_path):
     """Acceptance test (`map-model.md`, «Following a flow across groups»): same commit, Kubernetes standard vs
     monolith profiles diverge cleanly."""
@@ -281,6 +282,7 @@ def test_payment_to_contact_diverges_between_standard_and_monolith_profiles(tmp_
     assert api_flow["steps"][0]["relation"]["target"] == "symbol:src/ledgermonolith/ledgermonolith.py::add_transaction"
 
 
+@pytest.mark.usefixtures("secretlint_token")
 def test_profile_variants_and_edges_round_trip_through_project_file(tmp_path):
     """`.daodan` SQLite persists `edges.profile` and `variants.profile`, enforces integrity, and round-trips cleanly."""
     _project, run_dir, manifest, lines = _build_bank_of_anthos_style_run(tmp_path)
@@ -419,6 +421,7 @@ def test_compose_exclusive_unit_scopes_edges_to_active_profile(tmp_path):
 
 
 @pytest.mark.parametrize("mode", ["highlight", "hide"])
+@pytest.mark.usefixtures("secretlint_token")
 def test_profile_view_is_order_invariant_under_open_and_nature_filter(tmp_path, mode):
     """Acceptance criteria (`map-model.md`, «Depth: opening and closing»): reversing groups/natures
     yields identical view, grades, and evidence."""

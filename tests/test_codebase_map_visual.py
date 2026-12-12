@@ -17,6 +17,7 @@ SCRIPTS = ROOT / "daodan/core"
 from daodan.core import card_store  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import node_model  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
@@ -271,10 +272,25 @@ class EnvelopeTests(unittest.TestCase):
             visual.export(run, store_root)
         self.assertFalse((store_root / "views/r1").exists())
 
-    def test_addresses_lose_credentials_query_and_fragment(self):
-        self.assertEqual(visual.sanitize_address("https://u:p@host:8443/x?token=1#f"), "https://host:8443/x")
-        self.assertEqual(visual.sanitize_address("not a url"), "not a url")
-        self.assertEqual(visual.sanitize_address("db password=hunter2"), "")
+
+def test_secretlint_checks_endpoint_paths_and_free_text_without_keyword_filters(secretlint_token):
+    assert visual.sanitize_address("https://u:p@host:8443/x?token=1#f") == "https://host:8443/x"
+    assert visual.sanitize_address("not a url") == "not a url"
+    assert visual.sanitize_address("db password=hunter2") == "db password=hunter2"
+    mask = "*" * len(secretlint_token)
+    assert visual.sanitize_address(f"db {secretlint_token}") == f"db {mask}"
+    assert visual.sanitize_address(f"https://host/{secretlint_token}") == f"https://host/{mask}"
+
+
+def test_unchecked_addresses_are_withheld_without_creating_a_false_root_page(tmp_path, monkeypatch):
+    def failed(text, name):
+        raise ValueError(text)
+
+    monkeypatch.setattr(secret_mask, "masked", failed)
+    assert visual.sanitize_address("db example") == ""
+    envelope = _explored(tmp_path)
+    assert any(gap["reason"] == secret_mask.UNAVAILABLE for gap in envelope["gaps"])
+    assert not any(item["type"] == "schermata" for item in envelope["entities"])
 
 
 class FlowEnvelopeTests(unittest.TestCase):
@@ -678,6 +694,7 @@ def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_m
     assert (modules["orders-client"], modules["orders-server"]) in arcs
 
 
+@pytest.mark.usefixtures("secretlint_token")
 def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_arrow(tmp_path):
     """An observed route link (`T3.B.20`) reaches `visual.build_envelope` (`relations` and `flows[*].steps`) with
     status `observed`, grades and observed payload, and draws an `observed` module-to-module arrow in `app_view`."""
@@ -737,7 +754,7 @@ def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_ar
     assert any(site.get("key") == "* POST /api/orders/{}" for site in arc["evidence"])
 
 
-def _explored(tmp_path, digest=None):
+def _explored(tmp_path, digest=None, settings="/settings"):
     """The envelope of a project without `ui.json` whose root page the browser explored on the snapshot of `digest`
     (the snapshot's own when None): two controls lead to `/orders`, a menu reveals one that leads to `/settings`
     (a page the exploration did not open), a toggle does nothing and a link leaves the app."""
@@ -758,7 +775,7 @@ def _explored(tmp_path, digest=None):
                                        "pages": [{"url": f"{origin}/", "errors": [], "controls": [
         pressed("Orders", "link", navigated=f"{origin}/orders"),
         pressed("Open orders", navigated=f"{origin}/orders"),
-        pressed("Menu", revealed=[pressed("Settings", "menuitem", opened_by=["Menu"], navigated=f"{origin}/settings")]),
+        pressed("Menu", revealed=[pressed("Settings", "menuitem", opened_by=["Menu"], navigated=origin + settings)]),
         pressed("Theme"),
         pressed("Docs", "link", left_the_app="https://docs.example.com/"),
     ]}, {"url": f"{origin}/orders", "errors": [], "controls": []}]}])
@@ -769,6 +786,17 @@ def _explored(tmp_path, digest=None):
     return envelope
 
 
+def test_observed_paths_are_checked_together_before_creating_screen_names_and_references(tmp_path, secretlint_token):
+    with mock.patch.object(secret_mask, "masked", wraps=secret_mask.masked) as scan:
+        envelope = _explored(tmp_path, settings=f"/settings/{secretlint_token}?view=local#menu")
+    scan.assert_called_once()
+    assert secretlint_token not in json.dumps(envelope)
+    [target] = [row["target"] for row in envelope["relations"] if row.get("control_name") == "Settings"]
+    screen = next(item for item in envelope["entities"] if item["ref"] == target)
+    assert screen["name"] == "/settings/" + "*" * len(secretlint_token)
+
+
+@pytest.mark.usefixtures("secretlint_token")
 def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_path):
     """`docs/concepts/map-model.md`, «The `attiva` edge» (measured in `benchmarks/ui-flows-auth`): without `ui.json` the explored folder is an
     application with its screens; each press with `navigated`, a revealed one too, is one `attiva` `observed`

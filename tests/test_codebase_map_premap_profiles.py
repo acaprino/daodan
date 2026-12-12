@@ -6,6 +6,7 @@ from pathlib import Path
 
 from daodan.core import container_runner
 from daodan.core import premap
+from daodan.core import secret_mask
 from daodan.core import snapshot
 from daodan.core.premap import compose, dockerfile, profiles
 from daodan.core.snapshot_store import open_snapshot
@@ -157,7 +158,7 @@ def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(t
         ("prod", "compose.prod.yaml"), ("debug", "compose.yaml"), ("lone", "tools/docker-compose.override.yml")]
 
 
-def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile_names(tmp_path):
+def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile_names(tmp_path, secretlint_token):
     manifest = _manifest_of(tmp_path, {
         "skaffold.yaml": (
             "apiVersion: skaffold/v4beta11\n"
@@ -196,6 +197,8 @@ def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile
         rendered_helm = (
             "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n"
             "spec:\n  template:\n    spec:\n      containers:\n        - name: app\n          image: app:native\n"
+            "---\nkind: ConfigMap\nmetadata: {name: settings}\ndata:\n"
+            f"  LABEL: '{secretlint_token}'\n"
         )
         results = [
             {"returncode": 0, "stdout": "", "stderr": "", "root": "/work"},  # the base renders nothing
@@ -213,10 +216,12 @@ def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile
     dev = got[("skaffold", "development")]
     assert dev["units"] == ["frontend"]
     assert dev["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgerwriter:8080"
-    assert dev["config"]["configmaps"]["service-api-config"]["DEMO_PASSWORD"] == "<masked>"
+    assert dev["config"]["configmaps"]["service-api-config"]["DEMO_PASSWORD"] == "secret"
     assert ("kustomize", "prod") in got
     assert ("helm", "app:native") in got
     assert got[("helm", "app:native")]["config"]["images"] == {"app": ["app:native"]}
+    assert got[("helm", "app:native")]["config"]["configmaps"]["settings"]["LABEL"] == "*" * len(secretlint_token)
+    assert secretlint_token not in json.dumps(out)
     assert len([g for g in out["gaps"] if g["kind"] == "model_failed"]) == 2
 
 
@@ -238,7 +243,7 @@ def test_manifests_are_read_from_nodes_with_no_value_written_out_that_is_no_scal
     assert within["data"]["KEY"][0][0] == ["lol"] * 9 and within["metadata"] == {"name": "app"}
 
 
-def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_unsupported_gaps(tmp_path):
+def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_unsupported_gaps(tmp_path, secretlint_token):
     manifest = _manifest_of(tmp_path, {
         "kubernetes-manifests/config.yaml": (
             "apiVersion: v1\n"
@@ -248,6 +253,8 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
             "data:\n"
             "  TRANSACTIONS_API_ADDR: \"ledgerwriter:8080\"\n"
             "  BALANCES_API_ADDR: \"balancereader:8080\"\n"
+            "  DEMO_PASSWORD: example\n"
+            f"  LABEL: '{secretlint_token}'\n"
         ),
         "kubernetes-manifests/frontend.yaml": (
             "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frontend\n"
@@ -275,6 +282,10 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
     assert std["units"] == ["frontend"]
     assert std["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgerwriter:8080"
     assert std["config"]["config_lines"]["service-api-config.TRANSACTIONS_API_ADDR"] == "kubernetes-manifests/config.yaml:6"
+    assert std["config"]["configmaps"]["service-api-config"]["DEMO_PASSWORD"] == "example"
+    assert std["config"]["configmaps"]["service-api-config"]["LABEL"] == "*" * len(secretlint_token)
+    assert std["config"]["config_lines"]["service-api-config.LABEL"] == "kubernetes-manifests/config.yaml:9"
+    assert secretlint_token not in premap.path(manifest).read_text(encoding="utf-8")
     assert mono["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgermonolith-service:8080"
     assert mono["config"]["config_lines"]["service-api-config.TRANSACTIONS_API_ADDR"] == "src/ledgermonolith/config.yaml:6"
 
@@ -282,6 +293,27 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
     assert len(unsupported) == 2
     assert any("terraform_tfvars" in g["detail"] for g in unsupported)
     assert any("spring_profiles" in g["detail"] for g in unsupported)
+
+
+def test_unchecked_overlays_are_withheld_together_without_losing_workloads(tmp_path, monkeypatch):
+    head = "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: settings}\ndata:\n"
+    manifest = _manifest_of(tmp_path, {
+        "dev/settings.yaml": head + "  PASSWORD: private-dev\n---\nkind: Deployment\nmetadata: {name: web}\n",
+        "prod/settings.yaml": head + "  PASSWORD: private-prod\n",
+    })
+    scans = []
+
+    def failed(text, name):
+        scans.append(text)
+        raise ValueError(text)
+
+    monkeypatch.setattr(secret_mask, "masked", failed)
+    record = premap.write(manifest, sources=(profiles.FILES_READER,))
+    assert len(scans) == 1 and "private-dev" in scans[0] and "private-prod" in scans[0]
+    assert "private-" not in json.dumps(record)
+    assert [item["units"] for item in record["profiles"]] == [["web"], []]
+    assert all("configmaps" not in p["config"] and "config_lines" not in p["config"] for p in record["profiles"])
+    assert any(gap["detail"] == secret_mask.UNAVAILABLE for gap in record["gaps"])
 
 
 def test_tfvars_and_the_environment_files_of_any_folder_are_read_as_files_of_the_project(tmp_path):
