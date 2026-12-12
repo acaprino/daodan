@@ -20,7 +20,7 @@ Family: [C and C++](families/c-cpp.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`premap/autotools.py`, source `autotools`, rank `reader`) | checks whether each `Makefile.am` has an enclosing `configure.ac` or `configure.in` | `not_executed` for orphan templates |
-| 4 `find_modules` | container (source `autotools-model`, rank `model`) | traces `AC_INIT` and `AC_CONFIG_SUBDIRS`, generates and runs `configure` in a build folder of its own, reads Make's database and expanded Automake variables | `autotools-project` units (name, `subdirs`, `sources`), `command_files` (the goals `all`, `check`, `install`, `clean` the Makefile declares, as `make <goal>`), `builds`, `starts` (each `bin_PROGRAMS` entry), `tests` (`make check`) |
+| 4 `find_modules` | container (source `autotools-model`, rank `model`) | traces `AC_INIT` and `AC_CONFIG_SUBDIRS`, generates and runs `configure` in a build folder of its own, reads Make's database and expanded Automake variables | `autotools-project` units (name, `subdirs`, `sources`), `command_files` (the goals `all`, `check`, `install`, `clean` the Makefile declares, as `make <goal>`), `builds`, `starts` (each `bin_PROGRAMS` entry, in its folder of the build tree), `tests` (`make check`) |
 | 6 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `autoreconf`, out-of-tree `configure`, `make` under Bear | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | configures with `-g -O0`, builds `all`, then runs `make check` under Callgrind, the shell of each recipe line traced | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/autotools.py`) | starts a `bin_PROGRAMS` program: `autoreconf` and `configure` in the preparation, `make` and the program in the execution | the outcome of the start |
@@ -38,11 +38,12 @@ Step 4, in each top folder (`PROBE_SCRIPT`):
 autoconf --trace='AC_INIT:$1|$2'
 autoconf --trace='AC_CONFIG_SUBDIRS:$1'
 autoreconf -fi && b=$(mktemp -d) && src="$PWD" && (cd "$b" && "$src/configure") \
-  && make -C "$b" -pnk | grep -E "^(all|check|install|clean|bin_PROGRAMS)[[:space:]]*[:=]"
+  && make -C "$b" -pnk | grep -E "^(all|check|install|clean)[[:space:]]*:"
 ```
 
-For each folder with a `Makefile.am`, GNU Make expands `SOURCES` and `DIST_SOURCES` from its configured
-Makefile with a dry-run goal. The model keeps the paths present in the snapshot.
+For each folder with a `Makefile.am`, GNU Make expands `SOURCES` and `DIST_SOURCES`, then `bin_PROGRAMS`, from
+its configured Makefile with a dry-run goal each. The model keeps the source paths present in the snapshot. A
+program starts from the same folder of the build tree.
 
 Step 6 (`clang_run.py`, `autotools`; the last line runs once more with `bear --append` when it ends with an error):
 

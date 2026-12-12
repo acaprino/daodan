@@ -24,7 +24,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.27.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.28.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "deno": "npm",
@@ -296,7 +296,7 @@ def missing_units(record: dict, inventory) -> list[dict]:
         if not family:
             continue
         tool = {"angular": "angular-workspace"}.get(family, family)
-        if (tool, path) in covered or (file.suffix.lower() not in (".csproj", ".fsproj", ".vbproj", ".sln")
+        if (tool, path) in covered or (file.suffix.lower() not in (".csproj", ".fsproj", ".vbproj", ".sln", ".slnx")
                                       and (tool, file.parent.as_posix()) in covered):
             continue
         source = labels.get(tool, {})

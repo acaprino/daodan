@@ -305,12 +305,6 @@ def _setup_py(inv, rel, text):
     return [_unit(rel, "python-package", gaps=gaps)]
 
 
-def _slnx(inv, rel, text):
-    projects = [_posix(node.get("Path", "")) for node in ET.fromstring(text).iter("Project")]
-    return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem,
-                  members=[_dirname(p) for p in projects if p.lower().endswith((".csproj", ".fsproj", ".vbproj"))])]
-
-
 def _vcxproj(inv, rel, text):
     """One unit per project file: several share a folder, so the file is the unit's `slot`."""
     unit = _unit(rel, "msbuild-project", PurePosixPath(rel).stem, slot=rel)
@@ -859,8 +853,7 @@ READERS: dict[str, tuple[str, object]] = {
 }
 
 
-SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
-                  ".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
+SUFFIX_READERS = {".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
                   ".gemspec": ("rubygems", _gemspec), ".cabal": ("cabal", _cabal), ".tf": ("terraform", _terraform)}
 
 
@@ -868,7 +861,7 @@ SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
 MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "go.work": "go", "go.mod": "go",
                    "Cargo.toml": "cargo",
-                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
+                   ".sln": "dotnet", ".slnx": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
                    "build.sbt": "sbt",
                    "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
                    "pom.xml": "maven",

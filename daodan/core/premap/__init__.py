@@ -97,6 +97,7 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "swift-package": "SwiftPM compiles and runs Package.swift",
     "mix-project": "Mix evaluates mix.exs and expands the project's macros",
     "xcode-target": "the build settings come from xcodebuild",
+    "ant-project": "Ant configures build.xml, which runs its top-level tasks and imports",
 }
 ALSO = {"typescript": ("TSX",)}  # Linguist's other programming languages inside one of the snapshot's
 
@@ -466,7 +467,7 @@ def _inputs(digest, root, sources) -> str:
     if meson in sources:
         value.append("meson-cross-files-v3")
     if make in sources:
-        value.append("make-command-files-v3")
+        value.append("make-command-files-v4")
     if npm in sources:
         value.append("npm-command-files-v2")
     if compose in sources:
@@ -474,7 +475,7 @@ def _inputs(digest, root, sources) -> str:
     if dockerfile in sources:
         value.append("buildkit-stages-and-variables-v2")
     if dotnet in sources:
-        value.append("dotnet-solutions-v2")
+        value.append("dotnet-solutions-v3")
     if renovate in sources:
         value.append("workflow-triggers-v4")
         value.append("yarn-origins-v1")

@@ -114,7 +114,7 @@ person sees when opening a map before the container pass. The full scan replaces
 |---|---|---|
 | Go and Rust | Manifest paths in gaps, Cargo version constraints | Go modules, crates, workspace members and local dependencies |
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
-| .NET and Visual C++ | XML package references, `.slnx` and Visual C++ project declarations | Solution membership for `.sln`, SDK projects and MSBuild references |
+| .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |

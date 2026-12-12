@@ -164,7 +164,7 @@ def test_contract_unknown_member_is_an_explicit_gap(tmp_path):
     assert record["gaps"] == [{"kind": "member_missing", "detail": "missing.py: absent from the tree"}]
 
 
-@pytest.mark.parametrize("name,text", [("composer.json", "{"), ("pyproject.toml", "[project"), ("App.slnx", "<Solution>")])
+@pytest.mark.parametrize("name,text", [("composer.json", "{"), ("pyproject.toml", "[project")])
 def test_contract_unreadable_manifest_is_a_gap(tmp_path, name, text):
     _, _, graph = build(tmp_path, {name: text})
     assert graph["modules"] == []

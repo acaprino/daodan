@@ -190,12 +190,14 @@ def _writes(name: str, entry: dict) -> bool:
         target.update(dict.fromkeys(("$(@F)", "${@F}"), "$@"))
     script = "\n".join(command_nodes._recipe_text(line, said, picked, target)
                        for line in picked(root, ["recipe_line"]))
-    root, _, picked = manifest_syntax.tree("bash", script)
+    root, said, picked = manifest_syntax.tree("bash", script)
     source = script.encode("utf-8")
     for node in picked(root, ["command", "file_redirect"]):
         for field in ("argument", "destination"):
             for arg in node.children_by_field_name(field):
-                if shell._word(arg, source) in (name, "$@"):
+                # the target variable in a word too: `-o$@`, `--output=$@`, `"$@"`
+                if shell._word(arg, source) == name or any(
+                        said(part) == "$@" for part in picked(arg, ["simple_expansion"])):
                     return True
     return False
 
