@@ -120,6 +120,7 @@ export function StepTools({ stage, name, advice = [] }: { stage: Stage; name: st
   const hasPlan = useModelSlice(s => planOf(s) !== null), planGraph = useModelSlice(s => s.planGraph);
   const narrow = useNarrow(), menu = useRef<HTMLButtonElement>(null);
   useFocusKept(off, !hasPlan);  // a button that goes off loses the focus
+  if (none) return null;
   if (narrow) {
     return <DropdownMenu>
       <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" aria-label={warnings ? `Altre azioni, ${plural(warnings, 'avviso', 'avvisi')}` : 'Altre azioni'}>{warnings > 0 && <Icon name="alert" />}<Icon name="more" /></Button></DropdownMenuTrigger>
@@ -131,10 +132,10 @@ export function StepTools({ stage, name, advice = [] }: { stage: Stage; name: st
     </DropdownMenu>;
   }
   return <>
-    <Button variant="ghost" size="sm" disabled={!hasPlan} aria-pressed={planGraph} onClick={model.togglePlanGraph}>
-      <Icon name="graph" />Grafo del piano</Button>
+    <Button variant="ghost" size="sm" disabled={!hasPlan} onClick={model.togglePlanGraph}>
+      <Icon name={planGraph ? 'back' : 'graph'} />{planGraph ? 'Torna al passo' : 'Grafo del piano'}</Button>
     <Button variant="ghost" size="sm" disabled={none} aria-pressed={shown} onClick={() => toggle()}>
       <Icon name={warnings ? 'alert' : 'tasks'} />Attività{warnings > 0 && <Text tone="warning">{plural(warnings, 'avviso', 'avvisi')}</Text>}</Button>
-    <Button variant="ghost" size="sm" loading={retrying} disabled={off} title={whyOff || undefined} onClick={again}><Icon name="refresh" />{AGAIN}</Button>
+    <Button variant="ghost" size="sm" loading={retrying} disabled={off} title={whyOff || "Riusa i risultati validi e ripete i comandi scelti per l’analisi."} onClick={again}><Icon name="refresh" />{AGAIN}</Button>
   </>;
 }

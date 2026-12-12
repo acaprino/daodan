@@ -3,9 +3,9 @@
 Every identifier the code writes in the `kind` field of a gap, by the step or service that emits it. What a gap is,
 its record and its classes are in [Gaps](../concepts/gaps.md); this page is the list.
 
-## How the list was made
+## How the list is derived
 
-The list is the result of four searches over `daodan/` (Python, and the scripts Daodan runs in a container: `.cjs`,
+The list holds what four searches find over `daodan/` (Python, and the scripts Daodan runs in a container: `.cjs`,
 `.js`, `.mjs`, `.go`, `.cs`, `.kt`):
 
 1. every literal after a `kind` key (`"kind": "..."`, and `kind: '...'` in the scripts), kept when the record is
@@ -52,9 +52,9 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | |
+| `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py` | a unit's folder is not in the inventory | |
-| `profiles_not_evaluated` | `daodan/core/build_units.py` | Maven profiles are not evaluated: only unconditional modules and dependencies are read | |
+| `manifest_partial` | `daodan/core/build_units.py` | a computed declaration needs evaluation or a manifest lacks a suitable grammar | check the named declaration and its build tool |
 | `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory | |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
@@ -70,12 +70,13 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `model_not_run` | `__init__.py` | a source's model commands wait for a run in the container | the remedy of the container gap, where there is one |
+| `model_not_run` | `__init__.py` | a source's commands await a container run | complete the scan in the container or follow its reported remedy |
+| `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped | check the source state and diagnostics, then complete the container scan |
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
-| `source_failed` | `__init__.py` | a source raised an error | |
-| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | |
-| `image_build_unstated` | `daodan/core/premap/dockerfile.py` | no Compose service or CI step builds a Dockerfile, and its folder as the context lacks a source of its COPY or ADD: no start | state the build in a Compose file or a CI step |
-| `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | |
+| `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
+| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
+| `image_build_unstated` | `dockerfile.py` | no Compose service or CI step builds a Dockerfile, and its folder as the context lacks a source of its COPY or ADD: no start | state the build (context and arguments) in a Compose file or a CI step |
+| `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
 | `not_executed` | `__init__.py`, `make.py`, `npm_lock.py` | a build script, install script or makefile is not run or read: what it generates is unknown | |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
@@ -88,11 +89,13 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | |
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define | |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
-| `submodule_absent` | `gitmodules.py` | a Git submodule is not checked out | |
-| `submodule_outside_project` | `gitmodules.py` | a submodule points outside the project or through a link | |
+| `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
+| `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
+| `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |
 | `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | |
-| `shell_grammar_unavailable` | `npm_start.py` | the bash grammar did not load: a script is not read | |
+| `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
+| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:` and `jsr:` versions | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |
@@ -139,11 +142,11 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | --- | --- | --- | --- |
 | `ui_model_unavailable` | `daodan/ui/__init__.py` | no UI model is configured: detection is a stub | set start commands in the project's commands list |
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
-| `ui_model_error` | `daodan/ui/llama.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
-| `ui_model_malformed` | `daodan/ui/llama.py` | the answer, a target or a gap of the answer is not valid | |
+| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
+| `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
 | `ui_command_rejected` | `daodan/ui/__init__.py` | a start command the model proposed fails the checks | verify or enter the start command in the App |
 
-A gap the UI model itself returns keeps the `kind` the model wrote (`daodan/ui/llama.py`): those are not fixed by
+A gap the UI model itself returns keeps the `kind` the model wrote (`daodan/ui/remote_model.py`): those are not fixed by
 code. A gap in the answer of the `commands` task is `{kind, why}`, where `kind` is `starts` or `tests`: what the task
 could not find, not an identifier of this list (`daodan/core/delegated_tasks/commands.py`).
 
@@ -324,6 +327,14 @@ See [Container and egress](../architecture/services/container-and-egress.md),
 [Secrets and masking](../architecture/services/secrets-and-masking.md) and
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
+## The map
+
+Written by `visual.build_envelope` among the gaps of the envelope, when the finished map is checked.
+
+| Kind | Emitted by | Cause | Remedy |
+| --- | --- | --- | --- |
+| `incoherent_relation` | `daodan/core/visual.py` | a relation names a node the map does not have, or is more certain than the weaker of its two nodes; `relation` is its ref, `refs` its nodes, `reason` the cause. The relation is left as it is | run the analysis again; if the gap stays, what produced the relation is wrong |
+
 ## Queries on a finished analysis
 
 These are returned by a query, not written by a step.
@@ -348,5 +359,6 @@ A search on an index that is not fresh returns one gap as text, `retrieval_<stat
   `daodan/core/stack_analyser.py`. A run that meets one ends with the state `gap` and the pair `cause`, `remedy`.
   `container.unavailable` gives three before anything starts: the engine switched off (`DAODAN_CONTAINER=off`, remedy
   "unset DAODAN_CONTAINER to run in a container"), Linux without root, and a system where Daodan's engine does not run.
-- **The map and the project file.** A gap of the envelope is `{refs, reason}`, and a row of the `gaps` table has
-  `description`, `cause` and `remedy` ([Gaps](../concepts/gaps.md#the-record-of-a-gap)).
+- **The map and the project file.** A gap of the envelope is `{refs, reason}`, with a `kind` only for
+  [`incoherent_relation`](#the-map), and a row of the `gaps` table has `description`, `cause` and `remedy`
+  ([Gaps](../concepts/gaps.md#the-record-of-a-gap)).

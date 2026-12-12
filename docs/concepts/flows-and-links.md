@@ -16,7 +16,8 @@ An entry point is a place where something outside the code starts it: a person p
 arrives, a command is typed, a timer fires. Daodan ties each one to an exact function, so a flow has a first node.
 
 Every entry point has one of ten kinds. The list is closed and is data, `entry_kinds` in
-`daodan/data/entry-queries.json`; the values are stored in Italian:
+`daodan/data/entry-queries.json`; the values are stored in Italian. A link rule may also carry two older spellings,
+`azione` and `lavoro pianificato`, which `flows.validate_rules` accepts beside the ten:
 
 | Kind | Meaning |
 | --- | --- |
@@ -144,9 +145,10 @@ uses of services.
 
 ## Candidate and proven links
 
-Two different fields describe a link. Its `origin`, on the edges of `flow-links.json` and on the steps of a flow,
-says how it was found; its values are Italian. Its `status`, on the relations of the envelope, says how far to
-trust it; its values are English. One does not translate the other.
+Three different fields describe a link. Its `origin`, on the edges of `flow-links.json`, on the steps of a flow and
+on the link relations of the envelope, says how it was found; its values are Italian. Its `status`, on the relations
+of the envelope, says how far to trust it; its values are English. Its `generators`, on the steps and on every
+relation, say who produced it. None translates another.
 
 | `origin` | Meaning | Example |
 | --- | --- | --- |
@@ -155,22 +157,42 @@ trust it; its values are English. One does not translate the other.
 | `osservato` (observed) | seen in a run of the project | a request the browser really sent that meets a route |
 | `dichiarato` (declared) | a file of the project states it | a symbol in a file that is evidence of an external service |
 
-The statuses, weakest first, are the list `GRADES` in `daodan/core/app_view.py`:
+`generators` is a list of the values below, in this order (`edge_view.GENERATORS`). It is derived in one place
+(`edge_view.generators`) from what the link carries: its grades, its origin and `rule`, which `flows.link_facts`
+sets on a link that exists through a rule of `flow-rules.json` or a classification a model supplied. The file names
+no author for a rule, so each of its rules counts as a model's.
+
+| `generators` | Who | Example |
+| --- | --- | --- |
+| `analysis` | the static analysis of the code: an analyzer's answer, a declaration, a join that needs no rule | `["analysis"]`: a resolved call; a client call joined to a declared route |
+| `model` | a rule or an answer a model wrote, applied by Daodan's code | `["model"]`: a store access or a route a link rule names |
+| `run` | a recorded execution in the container: the tests or a started app | `["run"]`: a link only a run saw; `["model", "run"]` or `["analysis", "run"]`: a static link a run saw too |
+
+The statuses, weakest first, are the list `STATUSES` in `daodan/core/node_model.py`:
 
 | `status` | When |
 | --- | --- |
 | `uncertain` | several offering points meet the asking one equally, or the engine gave conflicting destinations at one call site |
 | `declared` | the link's origin is `dichiarato` |
 | `observed` | the link was seen in a run |
-| `inferred` | the entity or relation comes from a registry or from UI detection, not from the code's own links |
+| `inferred` | the entity or relation comes from a registry or from UI detection, not from the code's own links; or one of the relation's two nodes is `inferred` |
 | `confirmed` | exactly one offering point meets, or the engine resolved the call with no conflict |
 
+A relation is never more certain than the weaker of its two nodes (`node_model.relation_status`): between a
+`confirmed` node and an `inferred` one, a relation asked as `confirmed` is `inferred`. A node with no status, or an
+`incomplete` one, is as certain as a `confirmed` one. `declared` and `observed` are under `inferred` in the order, so
+such a relation keeps its status beside an `inferred` node. The finished map is checked for it; a relation that
+breaks the rule, or names a node the map does not have, is the gap `incoherent_relation`
+([Gap kinds](../reference/gap-kinds.md#the-map)).
+
 A *candidate* link is an `uncertain` one: the map draws it, with its candidates as evidence, and no flow passes through
-it. A *proven* link is `confirmed`. A route link both proven statically and seen in a run stays one edge and carries
-both grades (`grades: ["confirmed", "observed"]`). A link only seen in a run is a new edge with origin `osservato`.
+it. A *proven* link is `confirmed`. A link that a model's rule gives is `confirmed` too, with `generators: ["model"]`.
+A route link both proven statically and seen in a run stays one edge and carries both grades
+(`grades: ["confirmed", "observed"]`). A link only seen in a run is a new edge with origin `osservato`.
 How a view sums several relations into one arrow is in [Summarised arrows](map-model.md#summarised-arrows). Why a
 model's answer is never an origin is in the
-[ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md); why a link names its
+generators and follows its nodes is in the [ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
 ## Tracing a flow
 

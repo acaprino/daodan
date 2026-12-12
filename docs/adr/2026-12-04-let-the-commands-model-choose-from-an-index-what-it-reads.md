@@ -49,7 +49,8 @@ characters.
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), measures 1, 2 and 4
+- [`benchmarks/box-context/context-reach.md`](../../benchmarks/box-context/context-reach.md) and
+  [`benchmarks/box-context/model-answers.md`](../../benchmarks/box-context/model-answers.md)
 
 ## Related
 

@@ -41,7 +41,7 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), measures 3 and 4
+- [`benchmarks/box-context/graph-split.md`](../../benchmarks/box-context/graph-split.md)
 - [Architecture](../architecture/README.md), «Graph algorithms»
 
 ## Related

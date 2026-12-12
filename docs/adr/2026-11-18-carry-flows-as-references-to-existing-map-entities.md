@@ -1,6 +1,6 @@
 # Carry flows as references to existing map entities, with variants inside one flow
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md)
 - **Date:** 2026-11-18 (flows reopened as references on 2026-11-09; the rule on same-outcome variants confirmed
   2026-11-26)
 
@@ -53,6 +53,7 @@ None recorded.
 
 ## Related
 
+- [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md)
 - [Read deployment profiles offline with their official tools](2026-11-28-read-deployment-profiles-offline-with-their-official-tools.md)
 - [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)
 - [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)

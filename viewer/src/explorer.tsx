@@ -1,7 +1,7 @@
 // The content: one panel, with its controls, filters, and the canvas as its body. Controls never move: disabled when inactive (R14).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Badge, Button, Cell, Column, Icon, Popover, PopoverContent, PopoverTrigger, Progress, Switch, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Column, Icon, Popover, PopoverContent, PopoverTrigger, Progress, Switch, Text } from '@acaprino/sigrid/primitives';
 import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
 import { Panel, useAppShell } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
@@ -39,6 +39,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   const { open } = state;
   const tight = useMedia('(width < 1200px)');
   // Where the sidebar is not full the content is a column, and the ranks go down it.
+  // The graph scales the touch controls along with their nodes.
+  const touch = useMedia('(pointer: coarse)');
   const direction = useAppShell().sidebar === 'full' ? 'right' : 'down';
   const drawing = useMemo<Drawing>(
     () => ({ nodes: visible.nodes, open: visible.open, edges: visible.edges, direction, flow: activeFlow, natures: view?.natures ?? state.natures, compact: state.compact }),
@@ -93,12 +95,12 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   const info = ready && shownDetails(state) === 'project';
   // One row: the search takes the room left, then what filters, then how the graph is drawn in one popover. On a phone the mode of the
   // natures goes in the popover too, so the canvas starts under two rows and not five.
-  const narrow = useMedia('(width < 620px)');
+  const narrow = useMedia('(width < 860px)');
   const [minimap, setMinimap] = useState(true);
   const mode = <NatureModeToggle mode={state.natureMode} disabled={!ready} onMode={mode => dispatch({ type: 'natureMode', mode })} />;
-  // On a phone the search comes last, on a row of its own as wide as the screen.
-  const find = <Cell grow><SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
-    onValueChange={text => dispatch({ type: 'filter', text })} /></Cell>;
+  // Panel sizes its direct SearchField child and wraps it before other controls can cover it.
+  const find = <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
+    onValueChange={text => dispatch({ type: 'filter', text })} />;
   const filters = <>
     {!narrow && find}
     <NatureMenu natures={state.natures} disabled={!ready} onToggle={nature => dispatch({ type: 'toggleNature', nature })} />
@@ -149,7 +151,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />
           : <>
               <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
-                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} minimap={minimap && !tight} minFitZoom={narrow ? 0.4 : undefined} movable animated
+                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} minimap={minimap && !tight} minFitZoom={touch ? 0.92 : undefined} movable animated
                 onSelect={id => dispatch({ type: 'select', id })}
                 onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
                 onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />

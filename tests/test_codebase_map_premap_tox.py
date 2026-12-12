@@ -174,3 +174,38 @@ def test_tox_needed_only_by_the_tests_is_prepared_per_module(tmp_path):
         assert f"export TOX_WORK_DIR={tox.workdir(root)}" in execute
         marker = base.failure_marker("tox", root)
         assert any(f"touch {marker}" in line for line in own["lines"]) and f"test ! -f {marker}" in execute
+
+
+def test_resolved_tox_deps_augment_the_direct_runner_only_when_the_command_runs_it(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\ndeps = {env:LIB}\n",
+                              "pytest.ini": "[pytest]\n"})
+    ctx.stated = premap.python_tests.run(ctx)["facts"]
+    resolved = ("[testenv:py313]\ncommands = echo 'python -m pytest'\ndeps = wrong\n"
+                "[testenv:py312]\ncommands = coverage run -m pytest tests\n"
+                "deps = pytest-cov\nextras = cli,test\ndependency_groups = dev\n")
+    answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in ("py313\npy312\n", resolved)]
+    out = premap.tox.read(ctx, premap.tox.commands(ctx), answers)
+    tests = {entry["runner"]: entry for entry in out["facts"]["tests"]}
+    assert tests["tox"]["argv"] == ["tox", "run", "-e", "py312"]
+    assert tests["pytest"]["deps"] == tests["tox"]["deps"] == {
+        "declared_in": "tox.ini#testenv:py312", "requirements": ["pytest-cov"],
+        "extras": ["cli", "test"], "groups": ["dev"]}
+
+
+def test_malformed_tox_commands_explain_why_the_runner_is_unknown(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+    answers = [{"returncode": 0, "stdout": text, "stderr": ""}
+               for text in ("py313\n", "[testenv:py313]\ncommands = pytest 'missing\n")]
+    out = premap.tox.read(ctx, premap.tox.commands(ctx), answers)
+    assert "tests" not in out["facts"]
+    assert any(gap["kind"] == "model_failed" and gap["cause"] and "command quoting" in gap["remedy"] for gap in out["gaps"])
+
+
+def test_a_nested_command_is_not_the_tox_runner(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = echo $(pytest)\n"})
+    answers = [{"returncode": 0, "stdout": text, "stderr": ""}
+               for text in ("py313\n", "[testenv:py313]\ncommands = echo $(pytest)\n")]
+    out = premap.tox.read(ctx, premap.tox.commands(ctx), answers)
+    assert "tests" not in out["facts"]
+    assert any(gap["cause"] == "invalid tox command" and gap["remedy"]
+               for gap in out["gaps"] if gap["kind"] == "model_failed")

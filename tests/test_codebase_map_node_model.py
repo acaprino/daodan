@@ -56,6 +56,19 @@ class NodeModelTests(unittest.TestCase):
         self.assertTrue(node_model.concrete("modulo", "virtual"))
         self.assertTrue(node_model.concrete("servizio o API"))
 
+    def test_a_relation_is_never_more_certain_than_the_weaker_of_its_nodes(self):
+        from daodan.core import app_view
+        self.assertIs(app_view.GRADES, node_model.STATUSES)  # one order of certainty
+        self.assertEqual(node_model.relation_status("confirmed", "confirmed", "inferred"), "inferred")
+        self.assertEqual(node_model.relation_status(None, "inferred", None), "inferred")
+        self.assertEqual(node_model.relation_status("confirmed", "uncertain", "inferred"), "uncertain")
+        # a node with no status, or one the order does not hold, is certain
+        self.assertEqual(node_model.relation_status("confirmed", None, "incomplete"), "confirmed")
+        self.assertEqual(node_model.relation_status(None), "confirmed")
+        # a status already weaker than both nodes stays: an observed or declared relation claims less than an inferred node
+        for status in ("uncertain", "declared", "observed", "inferred"):
+            self.assertEqual(node_model.relation_status(status, "inferred", "confirmed"), status)
+
 
 if __name__ == "__main__":
     unittest.main()

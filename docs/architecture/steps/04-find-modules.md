@@ -1,12 +1,13 @@
 # Step 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
 ## Responsibility
 
-Build the project's build model by asking each ecosystem's own build tool: build units, workspaces, toolchains,
-package graphs, the test, start and build commands, CI services and steps, Dockerfile stages
+Build the project's build model, the [pre-map](../../concepts/glossary.md), by asking each ecosystem's own build
+tool: build units, workspaces, toolchains, package graphs, the test, start and build commands, CI services and
+steps, Dockerfile stages
 ([Build the pre-map from the build tools' own models](../../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
 Derive the modules from that model
 ([Take modules from the build](../../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md))
@@ -48,8 +49,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | `ui.json`: the packet for the standalone `daodan.ui` detector and its cached answer |
 | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) | Build-tool id of Step 3 → the pre-map source names it gates |
 
-1. **Structure.** `modules.ensure_structure` derives the module graph from the manifests on the host, without reading
-   a symbol (`build_units.py`, one reader per manifest kind).
+1. **Structure.** `modules.ensure_structure` starts with static declarations from the snapshot. The readers in
+   `build_units.py` use format parsers and syntax trees. Entries in `MODEL_MANIFESTS` identify the expected tool
+   for a manifest and let the join report missing answers. The tool supplies the unit.
 2. **Choice of sources.** `premap._chosen` passes `stack.json`'s `tools` to
    `CatalogRouter("premap.build_tools", BUILD_TOOLS, …)`. A source that `build-tools.json` names (`cargo`, `go`,
    `gradle`, `maven`, `npm`, `npm-files`, `npm-tests`, `npm-start`, `requirements`, `uv-pip`, `poetry`, `uv`, `tox`,
@@ -66,17 +68,26 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
-   Each tool's card is in [Build tool cards](../../build-tools/README.md).
+   Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
+   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
+   expression records a reason to skip replay. GitLab variable substitution supports a single pass over
+   `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed.
+   For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
+   toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
+   format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
-   `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `packages`,
+   `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`
-   (`module_derive.enrich_with_premap`) and stores `premap_digest`.
+   (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
+   model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
+   The second write resolves imports and calls against these same physical scopes.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
@@ -86,10 +97,82 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 ### Fast scan
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
-readers run, each model source with commands for the project records `not_run`, and the map opens. A pass with a
+readers run, each model source with commands for the project records `not_run`, and the map opens.
+A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
+A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
 recorded cause.
+
+A file outside every build unit can appear under a virtual source tree. The following table describes what a
+person sees when opening a map before the container pass. The full scan replaces the pending view.
+
+| Family | Available when the map opens | Supplied by the tool in the container |
+|---|---|---|
+| Go and Rust | Manifest paths in gaps, Cargo version constraints | Go modules, crates, workspace members and local dependencies |
+| Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
+| .NET and Visual C++ | XML package references, `.slnx` and Visual C++ project declarations | Solution membership for `.sln`, SDK projects and MSBuild references |
+| CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
+| Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
+| Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
+| Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
+
+A failed source, unreadable declaration or partial model result carries a cause and a remedy in both records.
+The adapter's advice takes precedence over general recovery instructions. A deferred command keeps the
+completion instruction in its detail until a runner attempts it.
+
+Indexers take their build roots from the recorded units and workspaces. A model can finish before the
+container becomes unavailable for indexing. In that case the roots remain in the pre-map and the index
+stage reports the container error and its remedy.
+
+### Evidence for declarations
+
+The module graph retains each manifest’s dependency names until the package facts have been emitted.
+Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares.
+Source locations come from the format parser or an unambiguous syntax node.
+A missing or ambiguous location leaves the file as evidence without a line.
+The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
+
+### Static manifest declarations
+
+Both scans read the following declarations from syntax trees. A computed value outside the supported literals
+leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manifest never executes it.
+
+- Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
+  gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
+
+- SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
+  local module. A URL identifies a package, with its version argument when present. Branches and revisions
+  identify commits. The Swift tools version comes from the directive in the first line comment.
+
+- Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
+  `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
+  modules. Unrelated tuples in aliases or other functions do not contribute packages.
+
+- Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
+  A `source` key inside an object belongs to that object.
+
+- Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
+  `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
+
+### Manifest registration without a parser
+
+In both scans the manifest path establishes a unit. The folder supplies a display label. A
+[`manifest_partial` gap](../../upstream-gaps.md#manifest-coverage) identifies the unsupported declaration.
+
+- A `.cabal` file registers a package folder. Its declared name and build dependencies remain unknown.
+  Stack workspace membership comes from `stack.yaml` independently.
+
+- A `dune-project` file registers its project folder. Its declared name remains unknown.
+
+### Python workspace scope
+
+For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
+`uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can
+still report declared requirements and scripts. Build settings augment the units uv reports. Projects
+outside the scope of a frozen uv model keep their declared units. Test dependencies that require tox
+evaluation wait for `tox config`.
 
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
@@ -109,9 +192,8 @@ and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules
 
 `ui.json` holds what [`daodan.ui`](../../../daodan/ui/README.md) detects of the project's user interfaces: `state`
 (`ran` or `stub`), `stack`, `targets`, `gaps` and `inputs_digest`. The detector reads a packet of the records of
-Steps 1 to 4 and hash-verified file snippets; nothing executes. A model is configured with `DAODAN_UI_ENGINE`,
-`DAODAN_UI_MODEL_URL`, or a managed `llama-server` (`DAODAN_UI_GGUF_PATH`, or `DAODAN_UI_GGUF_URL` with its SHA-256);
-none is pinned by default (`ui_runtime.GGUF_ASSET` is `None`). Guards and provenance are in
+Steps 1 to 4 and hash-verified file snippets; nothing executes. No model is pinned by default
+(`ui_runtime.GGUF_ASSET` is `None`); how a person configures one, the guards and the provenance are in
 [AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `pipeline.plan`, the dynamic step and `visual`
 read the record; `script_discovery` turns its targets into start proposals (`ui_context.merge_proposed_starts`).
 
@@ -123,6 +205,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

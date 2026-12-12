@@ -9,6 +9,8 @@ and are replayed by payload. A payload nothing recorded fails the test. To recor
 
     PYTHONUTF8=1 uv run --no-project --with modal python -m modal run benchmarks/css-parser/modal_css_parser.py::record_fixtures
 
+(the script is not in the tree: https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/css-parser/modal_css_parser.py)
+
 (`lang_css.py fixtures` records them as well, but its `record()` call gives no CDN sheet: `REMOTE` below is what the `css`
 fixture is given, and the run of the engine on that sheet would be missing.)
 """

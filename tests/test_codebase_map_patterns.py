@@ -19,7 +19,7 @@ FORMATS_ALLOWED = {
     "catalog.py": 1, "register.py": 1, "rules/header.py": 2, "rules/sql_rowtype.py": 1,
 }
 ALLOWED = {
-    "build_units.py": 41, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
+    "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
     "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
@@ -33,14 +33,12 @@ ALLOWED = {
      "languages/rust.py": 8, "languages/sql.py": 19,
     "mark_svg.py": 11, "mcp_service.py": 1,
     "module_inventory.py": 1, "module_records.py": 2, "modules.py": 1,
-    "premap/autotools.py": 3, "premap/cmake.py": 6, "premap/compose.py": 10,
-    "premap/dockerfile.py": 2, "premap/gitmodules.py": 3, "premap/gradle.py": 1, "premap/jvm_files.py": 5,
-    "premap/make.py": 3, "premap/meson.py": 1, "premap/module_graph.py": 3, "premap/npm_lock.py": 2,
-    "premap/npm_tests.py": 9, "premap/origins.py": 3, "premap/project_files.py": 1, "premap/python_build.py": 1,
-    "premap/python_tests.py": 10, "premap/renovate.py": 14, "premap/requirements.py": 1, "premap/sbt.py": 2,
-    "premap/tsc.py": 1, "premap/uv.py": 1, "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
+    "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
+    "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/renovate.py": 6,
+    "premap/requirements.py": 1, "premap/sbt.py": 2, "premap/uv.py": 1,
+    "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
-    "semantic_store.py": 1, "service_registry.py": 4, "snapshot.py": 2, "source_files.py": 2,
+    "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 6,
 }
 
@@ -64,6 +62,6 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 567
+    assert sum(ALLOWED.values()) <= 461
     assert sum(FORMATS_ALLOWED.values()) <= 5
-    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 572
+    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 466

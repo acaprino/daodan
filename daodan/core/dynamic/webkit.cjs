@@ -3,7 +3,7 @@
 // (`WEBKIT_INSPECTOR_HTTP_SERVER`, WebKitGTK's since 2.38): `windowOf(port, seconds)` connects to the first window the app
 // lists on that port and gives `{page, context, close}`, with the calls of Playwright's page and of a CDP session the
 // exploration makes, said in WebKit's protocol. Runs INSIDE the container.
-// Evaluated (`benchmarks/webview/README.md`, «Il pilota di Tauri»): `tauri-driver` (WebKitWebDriver) gives no handler and no
+// Evaluated (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/webview/README.md`, «Il pilota di Tauri»): `tauri-driver` (WebKitWebDriver) gives no handler and no
 // function that ran, and its session does not open beside this inspector; Playwright drives a WebKit of its own, not an app's.
 // Declared limits: the press is a `click()` with the events a pointer sends before it, under the protocol's emulated user
 // gesture, not the pointer's own (`isTrusted` is false); the first window alone; no control inside a shadow root or a frame;

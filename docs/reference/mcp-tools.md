@@ -3,7 +3,9 @@
 The tools and the resource of Daodan's MCP server (`daodan/core/mcp_server.py`; the operations are the methods of
 `MapService` in `daodan/core/mcp_service.py`). The server's role among the surfaces is in
 [Surfaces](../overview/surfaces.md#mcp-server); terms are in the [glossary](../concepts/glossary.md). The code
-registers the tools as one flat list: the sections below follow the six groups of that page.
+registers the tools as one flat list: the sections below follow the six groups of that page. Runs, the analysis
+store, the working run and the published run are in the [data model](../concepts/data-model.md); the delivery, the
+phases and the cards are in the [Codebase Map plugin](plugins/codebase-map.md).
 
 ## Server
 

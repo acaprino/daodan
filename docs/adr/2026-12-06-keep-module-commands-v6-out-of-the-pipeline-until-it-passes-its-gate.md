@@ -37,8 +37,7 @@ promotion passes with both models. `module_commands` is not a registered task (`
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «Risultati della v6 con i modelli»,
-  «Fase A», «C con le correzioni» and «Workspace Cargo e alternative approvate»
+- [`benchmarks/box-context/starts-and-tests.md`](../../benchmarks/box-context/starts-and-tests.md), «Result»
 
 ## Related
 

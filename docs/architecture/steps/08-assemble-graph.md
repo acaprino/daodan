@@ -79,6 +79,9 @@ included.
      `several handlers`). Where several are best and the pre-map declares deployment profiles that choose among
      them, the call gets one edge per profile instead (`profile_flows.resolve_route_by_profiles`).
    - The same pass joins Tauri `invoke` calls to their commands through `link_strategies.default_link_router()`.
+   - An edge that exists through a rule of `flow-rules.json`, or through a classification a model supplied, carries
+     `rule: true`: the map reads its generators from it
+     ([Candidate and proven links](../../concepts/flows-and-links.md#candidate-and-proven-links)).
    - The step keeps the four counts and one gap for the calls linked to no route (`called - linked`). `linked`
      counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in
      `flow-links.json`.
@@ -98,11 +101,9 @@ their cache; its fields are in [`visual-envelope.md`](../../specs/visual-envelop
 
 ### Reference corpus `.daodan` generation and L1–L4 verification
 
-The step takes no part in the reference corpus. A case under `examples/<case>/` states what a correct analysis
-gives for a public repository at one commit, down to the modules, edges, routes and gaps this step delivers. Its
-`<case>.daodan` is written from the case's JSON files by `tests/references/project_files.py` with the writer of the
-format (`daodan/core/project_file.py`), never by a run of the pipeline, and `tests/references/verify_corpus.py`
-checks it in four layers (L1 to L4). The layout of a case, the tools, the rules and the layers are in
+The step takes no part in the reference corpus: a case's `<case>.daodan` is written from the case's JSON files by
+`tests/references/project_files.py`, never by a run of the pipeline, and checked in four layers (L1 to L4) by
+`tests/references/verify_corpus.py`. The cases, the tools, the rules and the layers are in
 [Reference corpus](../../reference/reference-corpus.md#the-four-layers-verify_corpuspy); the file format is in
 [`project-file.md`](../../specs/project-file.md).
 

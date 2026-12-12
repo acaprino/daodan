@@ -16,7 +16,7 @@ scanner and the `forbidden` mark that stood here are gone with that rule.
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
 `Dotenv` catalogue (`daodan.formats`) and `data/secret-files.json` -> `ENV_PATTERNS` (`.env`, `.env.*`, `*.env`).
-Measured on 46 fetched projects (`benchmarks/box-context/README.md` «File d'ambiente»): names find every tracked file
+Measured on 46 fetched projects (`benchmarks/box-context/environment-files.md`, «Result»): names find every tracked file
 Compose declares, whereas parsing arbitrary files as `KEY=VALUE` produced 10 false positives out of 13.
 
 Evaluated ready-made libraries/tools:

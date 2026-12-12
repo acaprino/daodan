@@ -48,7 +48,7 @@ lost a declared start.
 
 ## Evidence
 
-- [benchmarks/box-context](../../benchmarks/box-context/README.md), section «Perché un bisogno manca»: the six cases
+- [benchmarks/box-context](../../benchmarks/box-context/python-starts.md): the six cases
   before the fix and the rerun after it (Python evidenced by a file in 6 of 6, `python-build` selected in all, the
   starts `pysemver` and `elia` reach the classifier with their `pyproject.toml#project.scripts.*` provenance).
 - [docs/upstream-gaps.md](../upstream-gaps.md): the row of the stack-analyser fork.

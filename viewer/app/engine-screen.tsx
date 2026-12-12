@@ -8,7 +8,7 @@ import { SplitPane } from '@acaprino/sigrid/layout';
 import { Conversation, PromptInput } from '@acaprino/sigrid/assemblies';
 import { Loading } from '../src/states.tsx';
 import { EngineForm } from './engine-form.tsx';
-import { askedWord, askNote, askReason, isAsking, lastQuestion, mcpFacts, responseAgent, responseStreamStatus, toolUse } from './engine.ts';
+import { askedWord, askNote, askReason, engineDestination, engineDirty, isAsking, lastQuestion, mcpFacts, responseAgent, responseStreamStatus, toolUse } from './engine.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
@@ -32,7 +32,7 @@ const READY: readonly Suggestion[] = [
 // Why the question waits, said once, under its field.
 const WHY = 'ask-why';
 // One question and what answered it: the tools the engine took, then Sigrid's ResponseStream across streaming, stopped, failed and done states.
-function Exchange({ asked, engine, canAsk }: { asked: Asked; engine: string | null | undefined; canAsk: boolean }) {
+function Exchange({ asked, canAsk }: { asked: Asked; canAsk: boolean }) {
   const status = responseStreamStatus(asked.state);
   const error = status === 'failed' ? (asked.cause || `Domanda ${askedWord(asked.state)}.`) : undefined;
   const repeat = () => { void model.ask(asked.question); };
@@ -43,7 +43,7 @@ function Exchange({ asked, engine, canAsk }: { asked: Asked; engine: string | nu
       text={asked.text}
       status={status}
       error={error}
-      agent={responseAgent(engine)}
+      agent={asked.agent ?? responseAgent(null)}
       meta={asked.ms !== undefined ? { ms: asked.ms } : undefined}
       onStop={status === 'streaming' ? () => { void model.stopAsk(); } : undefined}
       onContinue={canAsk && status === 'stopped' ? repeat : undefined}
@@ -59,18 +59,20 @@ function Thread() {
   const { asked } = s, c = ctx(s), opened = isOpenedFile(s);
   const last = lastQuestion(s.server?.asked);
   const asking = isAsking(s), blocked = askReason({ server: s.server }), note = askNote({ server: s.server, asked: s.asked });
-  const canAsk = !asking && blocked === '';
-  const engine = s.server?.engine?.engine;
+  const saving = s.engineBusy.includes('save'), canAsk = !saving && !asking && blocked === '';
+  const engine = s.server?.engine, dirty = engineDirty(engine, s.engineDraft);
   return <Column fill gap="xs">
     <Conversation label="Domande al motore" busy={asking}
       empty={<Empty title="Chiedi al codice" description="Il motore legge la mappa solo con le operazioni di Daodan: cerca, poi legge quello che serve."
         action={!c && <Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>} />}>
-      {asked.length > 0 ? asked.map((item, at) => <Exchange key={at} asked={item} engine={engine} canAsk={canAsk} />) : last ? <Text as="p" variant="muted" pre>{last}</Text> : null}
+      {asked.length > 0 ? asked.map((item, at) => <Exchange key={at} asked={item} canAsk={canAsk} />) : last ? <Text as="p" variant="muted" pre>{last}</Text> : null}
     </Conversation>
     <Column pad="md" gap="xs">
       {!asked.length && blocked === '' && <Suggestions label="Domande pronte" items={READY} disabled={asking} onSelect={item => model.setQuestion(item.label)} />}
+      {engine?.engine && !blocked && <Text variant="strong">Motore attivo · {engineDestination(engine)}</Text>}
+      {dirty && !blocked && <Text tone="warning">La prova usa le modifiche. Le domande usano il motore salvato.</Text>}
       <PromptInput label="Domanda" placeholder="Dove viene firmato un token, e chi lo verifica?" describedBy={WHY} value={s.question} onValueChange={model.setQuestion}
-        onSubmit={text => { model.ask(text); }} onStop={() => { void model.stopAsk(); }} busy={asking} disabled={blocked !== ''} sendLabel="Chiedi" />
+        onSubmit={text => { model.ask(text); }} onStop={() => { void model.stopAsk(); }} busy={asking} disabled={blocked !== '' || saving} sendLabel="Chiedi" />
       <Text id={WHY} variant="note">{note || (c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.` : '')}</Text>
     </Column>
   </Column>;

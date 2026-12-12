@@ -28,8 +28,8 @@ GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "unce
 DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
-STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition",
+STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
+RELATION_ATTRS = ("counts", "link_type", "key", "origin", "generators", "conflict", "profile_site", "condition",
                   "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
@@ -163,7 +163,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             description = gap["reason"] if known or subject is None else f"{gap['reason']} ({subject})"
             rows.append({"key": f"gap:{number}", "kind": "gap", "provenance": "analysis",
                          "fields": {"subject_id": subject if known else None, "description": description,
-                                    "cause": gap["reason"], "remedy": None}})
+                                    "cause": gap["reason"], "remedy": gap.get("remedy")}})
             number += 1
     return rows
 
@@ -197,7 +197,7 @@ def assign(rows: list[dict], ids: dict[str, str]) -> list[dict]:
 
 
 def tree_sha256(hashes: dict[str, str]) -> str:
-    """The perimeter's digest of «Identità e storia»: in binary order of the UTF-8 relative paths, for each file the
+    """The perimeter's digest of `docs/specs/project-file.md`, «`source_snapshots`»: in binary order of the UTF-8 relative paths, for each file the
     path's length in bytes (unsigned 64-bit big endian), the path and the binary SHA-256 of its bytes; the lowercase
     hexadecimal SHA-256 of the whole."""
     digest = hashlib.sha256()
@@ -230,7 +230,7 @@ def source(manifest: Path, commit: str | None = None, committed_at: str | None =
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The same node at the next analysis («Riconoscere lo stesso nodo alla rianalisi»)
+# The same node at the next analysis (`docs/specs/project-file.md`, «Recognising the same node at re-analysis»)
 
 
 def _key(row: dict) -> str | None:
@@ -620,7 +620,7 @@ def to_envelope(db) -> dict:
                 **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
                 **({"profile": ef["profile"]} if ef.get("profile") is not None else {}),
             }
-            for extra in ("route", "resolver", "conflict", "profile_site", "condition"):
+            for extra in ("route", "generators", "resolver", "conflict", "profile_site", "condition"):
                 if extra in eattrs:
                     item[extra] = eattrs[extra]
             out_steps.append(item)

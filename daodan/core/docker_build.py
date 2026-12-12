@@ -228,7 +228,7 @@ def absent_sources(stages: list[dict], files: set[str], folders: set[str]) -> li
     """Each COPY or ADD from the build context (`files`, `folders`: the context's, relative to it) with a source that
     names nothing in it or leaves it, `(instruction, source)`: BuildKit's build stops there. A copy from another
     stage or image, a heredoc and a remote source read no context."""
-    return [(item, source) for stage in stages for item in stage["commands"]
+    return [(item, source) for stage in stages for item in stage.get("commands") or ()
             if item["kind"] in ("COPY", "ADD") and not item.get("from") and not item.get("files")
             for source in item.get("sources") or () if not URL.search(source) and not _sources(source, files, folders)]
 

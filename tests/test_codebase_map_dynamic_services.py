@@ -6,7 +6,7 @@ by the container in the network namespace the tests run in.
 The engine is the fake Docker-compatible command line of the container's tests (`FAKE_CLI`), with the verbs a
 service needs before it (`SERVICES`); the observers are fakes. The last test runs only on Modal (`MODAL_TASK_ID`):
 a PostgreSQL service declared as chrisvel/tududi's CI declares it starts beside a network-blocked execution of the
-benchmark driver (`benchmarks/project-model/modal_pipeline.py`) and answers the tests at localhost.
+benchmark driver (`tests/fixtures/benchmarks/project-model/modal_pipeline.py`) and answers the tests at localhost.
 """
 from __future__ import annotations
 
@@ -194,14 +194,31 @@ GITLAB_MAILER = {"name": "registry.example.com__team__mailer", "image": "registr
                  "wait": "ports"}
 
 
-def test_renovate_reads_gitlab_s_pipeline_where_it_names_services_includes_files_or_runs_scripts(tmp_path):
-    """A job's script may run the tests, and the lines before them are the job's steps (`ci_steps`)."""
-    for case, text, read in (("a", "test:\n  services: [postgres]\n", True), ("b", "include: ci/x.yml\n", True),
-                             ("c", "test:\n  script: [make]\n", True), ("d", "stages: [test]\n", False)):
-        with context_of(tmp_path / case, {"package.json": "{}\n", ".gitlab-ci.yml": text}) as context:
+def test_renovate_selects_the_gitlab_pipeline_by_filename(tmp_path):
+    """The container's YAML library decides which keys exist, including keys in flow mappings."""
+    for case, text in (("a", "test:\n  services: [postgres]\n"), ("b", "include: ci/x.yml\n"),
+                       ("c", "test: {script: [make]}\n"), ("d", "stages: [test]\n")):
+        with context_of(tmp_path / case, {"package.json": "{}\n", ".gitlab-ci.yml": text}) as context, \
+                mock.patch.object(Path, "read_text", side_effect=AssertionError("pipeline bytes read on host")):
             commands = renovate.commands(context)
-        assert [command["argv"][0] for command in commands] == ["renovate", *(["sh"] if read else [])], case
-        assert not read or renovate.GITLAB in commands[1]["argv"][-1]
+        assert [command["argv"][0] for command in commands] == ["renovate", "sh"], case
+        assert renovate.GITLAB in commands[1]["argv"][-1]
+
+
+def test_unresolved_gitlab_runner_syntax_and_multiline_actions_expressions_stay_opaque():
+    variables, computed, _ = renovate._variables({"A": "${VALUE:-fallback}", "B": "$1", "C": "$$price"}, {})
+    assert variables == {"A": "${VALUE:-fallback}", "B": "$1", "C": "$price"}
+    assert computed == ["A", "B"]
+    step = renovate._step_fact("ci", {"run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
+    assert "CI expression" in step["cause"] and "KEY" not in step["cause"] and "run" not in step
+
+
+def test_a_malformed_service_registry_is_a_gap():
+    doc = {"test": {"script": ["true"], "services": ["[registry/team/cache:1"]}}
+    services, gaps = renovate._gitlab(renovate.GITLAB, doc)
+    assert not services
+    [gap] = gaps
+    assert gap["kind"] == "model_partial" and "registry" in gap["detail"] and gap["remedy"]
 
 
 def test_each_service_a_gitlab_job_runs_with_is_a_fact_with_the_names_and_variables_its_runner_gives_it(tmp_path):
@@ -627,7 +644,7 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
     assert facts["7"] == {"declared_in": path + "7", "tests": "package.json#scripts.test", "name": "Build", "cwd": ".",
                           "run": "npm run build", "env": {"TOKEN": "x", "MODE": "ci"}, "shell": "bash"}
     for number, said in (("2", "actions/cache@v4"), ("3", "github.event_name == 'push'"),
-                         ("4", "${{ secrets.NPM_TOKEN }}"), ("5", "pwsh"), ("6", "docker compose exec")):
+                         ("4", "CI expression"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
 

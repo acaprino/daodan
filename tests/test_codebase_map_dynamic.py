@@ -1225,7 +1225,7 @@ SCRIPTING = ("python", "javascript", "go", "rust", "clang", "maven", "gradle")
 
 @pytest.mark.parametrize("name", SCRIPTING)
 def test_an_arbitrary_command_goes_to_the_observer_of_its_unit_with_its_source_and_its_grade(name):
-    """`benchmarks/any-command`: the languages whose recorder gives a script's rows as the direct command's. The run
+    """`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`: the languages whose recorder gives a script's rows as the direct command's. The run
     keeps the entry's slot, so its alternative keeps who stated it and its grade: one that is `proposto`, the
     assistant's or another author's, is offered and never preselected. A folder no unit holds has none."""
     module, record, files = scripting(name)
@@ -1264,7 +1264,7 @@ def test_a_command_of_a_folder_of_two_languages_is_one_choice_that_runs_once_per
 
 
 def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environment():
-    """What the measure ran (`benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
+    """What the measure ran (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
     rewritten sources, Cargo's runner variable, CMake's emulator on the script's own configure, the JVM's agent; the
     words are the command's own, with none of the options the convention adds."""
     from daodan.core.dynamic import callgrind, clang, go, javascript, jvm, rust

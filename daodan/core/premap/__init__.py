@@ -35,6 +35,7 @@ from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import module_derive  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
+from daodan.core import python_manifests  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
@@ -57,8 +58,9 @@ SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm
 BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
+    "node_declarations": (("root",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
-    "workspace": (("root", "tool"),),  # two build systems in one folder are two workspaces
+    "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
     # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`, `cargo`, `go`,
@@ -84,6 +86,7 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "sbt-project": "sbt compiles and runs the build definition",
     "dotnet-project": "MSBuild evaluates the project files and runs their targets",
     "msbuild-project": "MSBuild evaluates the project files and runs their targets",
+    "cmake-project": "configuration evaluates the project’s CMake scripts",
     "cmake-target": "the compile commands come from cmake configure, which runs the project's CMake scripts",
     "meson-target": "the compile commands come from meson setup, which runs meson.build",
     "make-target": "the compile commands come from running make",
@@ -151,7 +154,7 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     if name not in holder:
         holder[name] = value
         entry["_from"][where] = source
-    elif (facet, where) == ("units", "registries"):  # each source states where some dependencies come from
+    elif facet in ("units", "node_declarations") and where == "registries":  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
     elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
         held = {node["id"] for node in holder[name]}
@@ -303,8 +306,9 @@ def _run_facts(record: dict, context: Context) -> list[dict]:
         setup = modules._join(unit["root"], "setup.py")
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
             gaps.append({"kind": "not_executed", "unit": name, "path": setup, "source": RULE,
-                         "detail": "setup.py is read, not run: what it computes at run time (dependencies, "
-                                   "packages) is unknown"})
+                         "cause": "setup.py requires execution for dynamic metadata",
+                         "detail": "Static parsing leaves dependencies and packages computed at runtime unknown.",
+                         "remedy": "Declare the metadata in pyproject.toml or setup.cfg."})
     return gaps
 
 
@@ -442,24 +446,38 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v3"]
+    if sbt in sources:
+        value.append("sbt-project-names-v2")
+    if gradle in sources or maven in sources:
+        value.append("jvm-model-display-and-wrapper-v2")
+    if maven in sources:
+        value.append("maven-model-description-v2")
+    if cmake in sources:
+        value.append("cmake-file-api-projects-v2")
+    if uv in sources or tox in sources:
+        value.append("locked-uv-and-tox-models-v3")
     if cargo in sources:
+        value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")
         value.append("cargo-starts-v1")
     if go in sources:
-        value.append("go-starts-v1")
+        value.append("go-starts-and-requirements-v2")
+    if meson in sources:
+        value.append("meson-cross-files-v3")
     if make in sources:
-        value.append("make-command-files-v1")
+        value.append("make-command-files-v3")
     if npm in sources:
-        value.append("npm-command-files-v1")
+        value.append("npm-command-files-v2")
     if compose in sources:
-        value.append("compose-command-files-v2")
+        value.append("compose-command-files-v4")
     if dockerfile in sources:
-        value.append("buildkit-command-files-v1")
+        value.append("buildkit-stages-and-variables-v2")
     if dotnet in sources:
-        value.append("dotnet-starts-v1")
+        value.append("dotnet-solutions-v2")
     if renovate in sources:
-        value.append("workflow-triggers-v1")
+        value.append("workflow-triggers-v4")
+        value.append("yarn-origins-v1")
         value.append("package-roles-v1")
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")
@@ -504,8 +522,9 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
             elif runner is None:
                 status.update(state="not_run", commands=len(commands), seconds=round(time.monotonic() - started, 3))
                 return status, None, [{"kind": "model_not_run", "source": status["source"],
+                                       "cause": "deferred",
                                        "detail": f"{len(commands)} model commands not run yet: they run in "
-                                                 "Daodan's container, and their facts are missing until then"}]
+                                                 "Daodan's container. Complete the scan there to obtain their facts."}]
             else:
                 try:
                     given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))
@@ -560,6 +579,24 @@ def _tools(manifest: Path, digest: str):
     return stack_recognition.named(manifest, digest)
 
 
+# A deferred model_not_run keeps its pending state until a runner has attempted the commands.
+_REMEDIES = {
+    "source_failed": "Check the source error and retry the scan.",
+    "source_unavailable": "Restore the missing tool or parser and retry the scan.",
+    "model_failed": "Check the build tool diagnostics and rerun the model in the container.",
+    "model_partial": "Check the missing model inputs and rerun the tool in the container.",
+    "manifest_unreadable": "Check the manifest syntax and parser availability, then scan again.",
+}
+
+
+def _explain(gap: dict) -> dict:
+    """Preserve the adapter's own advice when it can be more specific."""
+    remedy = _REMEDIES.get(gap.get("kind"))
+    if not remedy:
+        return gap
+    return {"cause": gap.get("detail") or gap["kind"], "remedy": remedy, **gap}
+
+
 def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
@@ -584,7 +621,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         statuses.append(status)
         if part:
             parts.append(part)
-        gaps.extend(found)
+        gaps.extend(_explain(gap) for gap in found)
     listed = store.get("excluded") or []
     if listed:  # the files the snapshot leaves out are the pre-map's, joined with the submodules (`gitmodules`)
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
@@ -595,6 +632,14 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
               "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
+    # The build configuration and requirements files augment locked units. They can supply model inputs
+    # without creating a project when uv has supplied none. A requirements-only unit has its own manifest.
+    locked = python_manifests.uv_manifests(context.inventory)
+    if locked:
+        record["units"] = [unit for unit in record.get("units", ())
+                           if unit["kind"] != "python-project" or unit.get("manifest")
+                           or modules._join(unit["root"], "pyproject.toml") not in locked]
+    npm_lock.attach(record)
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
@@ -604,6 +649,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     record.setdefault("units", [])
     for unit in record["units"]:
         unit.setdefault("depends_on", [])
+    if module_graph in sources:
+        gaps.extend(module_graph.missing_units(record, context.inventory))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
     record["gaps"] = (gaps + _run_facts(record, context) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))

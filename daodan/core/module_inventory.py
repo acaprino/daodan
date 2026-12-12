@@ -47,13 +47,6 @@ def _join(base: str, relative: str) -> str:
     return "." if joined in ("", ".") else joined.strip("/")
 
 
-def _line_of(text: str, needle: str) -> int | None:
-    for number, line in enumerate(text.split("\n"), 1):
-        if needle and needle in line:
-            return number
-    return None
-
-
 class StaleSource(ValueError):
     """A file on disk no longer matches the snapshot; nothing derived from it is evidence."""
 
@@ -73,6 +66,7 @@ class _Inventory:
             for depth in range(1, len(parts)):
                 self.directories.add("/".join(parts[:depth]))
         self._text: dict[str, str] = {}
+        self._lines: dict[str, dict[str, int]] = {}
         self._perimeter = None
 
     def exists(self, path: str) -> bool:
@@ -99,6 +93,14 @@ class _Inventory:
                 raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
             self._text[rel] = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
         return self._text[rel]
+
+    def line_of(self, path: str, value: str) -> int | None:
+        from daodan.core.manifest_syntax import literal_lines
+        if not value or path not in self.headers:
+            return None
+        if path not in self._lines:
+            self._lines[path] = literal_lines(path, self.text(path))
+        return self._lines[path].get(value)
 
     def files_under(self, paths: list[str], excluded: list[str] = ()) -> list[str]:
         return [rel for rel in self.files if any(_inside(rel, p) for p in paths)

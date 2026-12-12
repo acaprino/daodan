@@ -44,8 +44,8 @@ and the scripts ran as one step.
 
 ## Evidence
 
-- [npm](../build-tools/npm.md), [pnpm](../build-tools/pnpm.md), [Yarn](../build-tools/yarn.md),
-  [Bun](../build-tools/bun.md)
+- [npm](../reference/build-tools/npm.md), [pnpm](../reference/build-tools/pnpm.md), [Yarn](../reference/build-tools/yarn.md),
+  [Bun](../reference/build-tools/bun.md)
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py),
   [`tests/test_codebase_map_indexers_ts_py.py`](../../tests/test_codebase_map_indexers_ts_py.py)
 

@@ -2,7 +2,7 @@
 
 scip-java reads what the build compiles: it runs Maven or Gradle with its compiler plugins, and a build runs
 the project's build scripts and plugins. So the build happens only in a container (`container.run_in_container`,
-`docs/architecture/services/container-and-egress.md`, "Core guarantees"), never on the host: without a container
+`docs/architecture/services/container-and-egress.md`, «Contract»), never on the host: without a container
 the language is `unavailable`, with the gap's cause and remedy.
 
 - Image: `IMAGE`, the base every language shares (`preparation.IMAGE`), pinned by digest; the engine pulls it on

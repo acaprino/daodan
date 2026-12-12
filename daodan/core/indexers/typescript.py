@@ -1,7 +1,7 @@
 """scip-typescript, for JavaScript and TypeScript: how it runs, and the aliases its index states its own way.
 
 `index` is one container run over a copy of the project (`container.run_in_container`,
-`docs/architecture/services/container-and-egress.md`, "Core guarantees"), never on the host: without a container
+`docs/architecture/services/container-and-egress.md`, «Contract»), never on the host: without a container
 the languages are `unavailable`, with the gap's cause and remedy.
 
 - Preparation, on a network that reaches only npm's registry (`preparation.NODE_REGISTRIES`), the hosts a
@@ -14,8 +14,8 @@ the languages are `unavailable`, with the gap's cause and remedy.
   says so). The install runs without
   its lifecycle scripts; the manager's own `rebuild` runs them after (`preparation.rebuild`), as a
   CI's install does: there a framework generates what the compiler reads (SvelteKit's
-  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (spec,
-  section 4); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
+  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (`docs/specs/pipeline-contract.md`,
+  «Principles», 6); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
   packages the project lacks (`typescript_types.py`): `@types/node` at the major of the Node the project runs on,
   and `@types/<package>` for a declared package that ships no types, each installed apart and linked where
   TypeScript looks last, Node's named in a file the generated tsconfig includes (`REFERENCES`); the indexer's
@@ -78,7 +78,7 @@ VERSION = "0.6.2"
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
                                                  frozenset({"npm-package", "nx-project"}), True)
-# The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
+# The container's memory: on the host the run peaked at 2,264 MB on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
 IMAGE = preparation.IMAGE

@@ -49,7 +49,7 @@ day.
   question, rule, rows and the owner's approval
 - [`benchmarks/tool-coverage/results/buildkit-ci-stages.json`](../../benchmarks/tool-coverage/results/buildkit-ci-stages.json):
   `mrc-ide/covid-sim` and `BretFisher/docker-ci-automation`, stages built and passed
-- [BuildKit (Dockerfile)](../build-tools/buildkit.md), «Limiti, sicurezza e gap noti», item 4
+- [BuildKit (Dockerfile)](../reference/build-tools/buildkit.md), «Limits and known gaps» (`tests_failed`, `tests_not_started`)
 - [`tests/test_codebase_map_premap_dockerfile.py`](../../tests/test_codebase_map_premap_dockerfile.py),
   [`tests/test_codebase_map_dynamic.py`](../../tests/test_codebase_map_dynamic.py)
 

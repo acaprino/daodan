@@ -140,7 +140,7 @@ def test_compiled_build_tools_on_upstream_projects(tmp_path, tool, repository, c
             egress.respond(host, egress.name(project), "once")
 
     run = container_runner.runner(manifest)
-    source = getattr(premap, tool)
+    source = premap.autotools.MODEL if tool == "autotools" else getattr(premap, tool)
     facts = _model(manifest, source, run, repository, commit)
     named = [unit for unit in facts["units"] if unit["kind"] == kind and unit["name"] == name]
     evidence = ", ".join(sorted({unit["manifest"] for unit in named})) or json.dumps(facts.get("gaps") or [])
@@ -324,7 +324,7 @@ def test_real_meson_model_and_callgrind_observe(tmp_path):
 
 
 def test_real_autotools_model_and_callgrind_observe(tmp_path):
-    """xiph/ogg: `premap.autotools` + `autotools.MODEL` discover `libogg` via `autoconf --trace` + VPATH
+    """xiph/ogg: `autotools.MODEL` discovers `libogg` via `autoconf --trace` + VPATH
     `configure`/`make -pnk`, and Step 7 observes `make check` under Callgrind with `-g -O0` recording real C sites."""
     project = tmp_path / "checkout"
     checkout(project, *OGG)
@@ -334,7 +334,8 @@ def test_real_autotools_model_and_callgrind_observe(tmp_path):
                           runner=container_runner.runner(manifest))
     units = [u for u in record.get("units") or () if u["kind"] == "autotools-project"]
     nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
-    modeled = bool(units and units[0].get("name") == "libogg" and {"all", "check", "install"} <= set(nodes))
+    modeled = bool(units and units[0].get("name") == "libogg" and {"all", "check", "install"} <= set(nodes)
+                   and "src/bitwise.c" in units[0]["config"]["sources"])
     report("autotools", *OGG, "model-container", ["autoreconf", "-fi", "&&", "configure", "&&", "make", "-pnk"],
            returncode=0 if modeled else None, verified=modeled,
            evidence=f"unit={units[0]['name']}, goals={sorted(nodes)}" if modeled else "",

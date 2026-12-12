@@ -2,7 +2,7 @@
 container, read into units.
 
 The answers are in `tests/fixtures/premap/bazel/<fixture>.json`, captured from the benchmark fixture of the same
-name (`benchmarks/project-model/fixtures/`) with Bazel 9.3.1 in `buildpack-deps:noble`.
+name (`tests/fixtures/benchmarks/project-model/fixtures/`) with Bazel 9.3.1 in `buildpack-deps:noble`.
 """
 from __future__ import annotations
 

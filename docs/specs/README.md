@@ -5,8 +5,8 @@ terms is in the [concepts](../concepts/glossary.md); the reason behind a rule is
 
 ## Normative
 
-The code follows these pages. Where it does not, the difference is listed under «Where the code departs from the contract» in the
-[architecture index](../architecture/README.md).
+The code follows these pages. Where it does not, the difference is listed under «Where the code departs from the
+contract» in the [architecture index](../architecture/README.md#where-the-code-departs-from-the-contract).
 
 | Specification | States |
 |---|---|

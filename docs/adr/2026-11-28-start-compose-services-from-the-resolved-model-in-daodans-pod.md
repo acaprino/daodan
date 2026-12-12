@@ -42,9 +42,9 @@ the project's image.
 
 ## Evidence
 
-- [`docs/build-tools/docker-compose.md`](../build-tools/docker-compose.md)
+- [`docs/reference/build-tools/docker-compose.md`](../reference/build-tools/docker-compose.md)
 - [`daodan/core/container.py`](../../daodan/core/container.py) (`beside`, `start_pod`, `start_services`, `filled`)
-- [`benchmarks/tool-coverage/REPORT.md`](../../benchmarks/tool-coverage/REPORT.md) and
+- [`benchmarks/tool-coverage/task-runners-and-containers.md`](../../benchmarks/tool-coverage/task-runners-and-containers.md) and
   `results/compose-runtime.json`
 - [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py) (`start_pod`, `start_services`)
 

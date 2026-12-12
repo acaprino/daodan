@@ -59,6 +59,15 @@ def test_a_call_of_the_client_meets_the_declared_route_of_its_method_and_path(li
     assert gaps(links, "src/static.ts::createDirect") == []
 
 
+def test_with_no_rule_no_link_is_a_models(links):
+    """The client table and a proved wrapper are Daodan's own reading: their links name the analysis, never a model."""
+    from daodan.core import edge_view
+    routes = [edge for edge in links["edges"] if edge.get("route")]
+    assert routes and not [edge for edge in links["edges"] if edge.get("rule")]
+    assert {tuple(edge_view.generators(edge)) for edge in routes} == {("analysis",)}
+    assert not [gap for gap in links["gaps"] if gap.get("rule")]
+
+
 def test_a_computed_url_is_a_gap(links):
     assert arcs(links, "src/static.ts::computedDirect") == []
     assert [(gap["site"], gap["reason"]) for gap in gaps(links, "src/static.ts::computedDirect")] == [

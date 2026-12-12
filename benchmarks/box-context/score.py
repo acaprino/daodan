@@ -1,4 +1,4 @@
-"""The commands Daodan gives, scored against the ground truth of `needed/` with the rules of the README («Il punteggio»).
+"""The commands Daodan gives, scored against the ground truth of `needed/` with the rules of the README («Scoring»).
 
     python benchmarks/box-context/score.py <work> [--check | --answers DIR] [--out results/score-premap.json] [case ...]
     python benchmarks/box-context/score.py --self-check

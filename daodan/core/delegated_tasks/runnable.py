@@ -1,6 +1,6 @@
 """The delegated task `runnable`: which modules of the project start and can be watched, of what type, and what each does.
 
-The first of the two steps that give the dynamic step its commands (`benchmarks/box-context/README.md`, section 5):
+The first of the two steps that give the dynamic step its commands (`benchmarks/box-context/starts-and-tests.md`, «Component»):
 which modules, then their commands (`commands`). Daodan knows the
 modules (the static graph); the model judges each on the facts Daodan already has and the names of the commands its
 files declare (`commands`: the command nodes of `premap.command_nodes`, read and never run; the owner's rule,

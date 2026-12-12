@@ -14,7 +14,7 @@ the [glossary](../concepts/glossary.md).
 | MCP server (`daodan mcp`) | A local folder | Up to 28 `codebase_map_*` tools and the explorer page | In the container; tests and apps only with `run_commands="preselected"` | No one: an unanswered host is refused | The client's own agent; the two analysis settings below |
 | Plugin `codebase-map` | The folder Claude Code is open in | The skill `/codebase-map:map`, the MCP server, a refresh after each edit | The same as the MCP server | No one | Claude Code's agents |
 | Plugin `senior-review` | Files, a diff, a pull request, a document or a request in words, on a finished map | A report of findings anchored to file and line | Only to reproduce a defect, in the container | No one | Claude Code's agents |
-| CLI (`daodan snapshot …`) | A local folder, or the records of a run | The records of an analysis beside `--out`, and queries over them | In the container; tests and apps only with `--run-commands preselected` | No one: an unanswered host is refused | The two analysis settings below |
+| CLI (`daodan snapshot …`) | A local folder, or the records of a run | The records of an analysis beside `--out`, and queries over them | In the container; tests and apps only with `--run-commands preselected` | No one: an unanswered host is refused. With `--dangerously-allow-all-hosts`, the flag: every public host, for that analysis | The two analysis settings below |
 | `daodan formats`, `daodan secrets` | Nothing, or file names | A check of Daodan's own data; a classification | No | Does not apply | None |
 | `daodan ui` | A `stack.json` or a context packet | A UI detection record | No | Does not apply | A `llama-server`, if one is named |
 | `daodan delegate` | A snapshot or a JSON input | The record of one delegated task | No | Does not apply | The engine of `DAODAN_TASK_<NAME>`, `DAODAN_TASK` or `--engine` |
@@ -45,7 +45,16 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
   `codebase_map_status` and `daodan egress PROJECT…` list the waiting requests; neither can answer one.
 
-Only the App answers ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+- **The CLI with `--dangerously-allow-all-hosts`** (`daodan snapshot write`, `daodan resolve_edges MANIFEST --pass`).
+  Every request for a public host is answered `once` for that one analysis, with no person; a private, loopback,
+  link-local or cloud-metadata address is answered `no`. Nothing is kept after the analysis, a warning goes to stderr
+  and each answer is recorded in the journal with the author `flag`. The project's code can then send data to any
+  public host: the flag is for corpora and benchmarks, not for a repository that is not trusted
+  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+
+Only the App takes a person's answer
+([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). The flag is not available
+from the App, from MCP or through an environment variable.
 
 ## Desktop window
 
@@ -83,8 +92,9 @@ the system map; Daodan checks them against the snapshot before it stores them.
 
 `daodan mcp --project DIR` serves the map of one local folder to a coding agent over stdio
 (`daodan/core/mcp_server.py` is the transport, `mcp_service.py` the operations). Without `--project` the folder is
-the client's `CLAUDE_PROJECT_DIR`, never the folder the server starts in. It is fixed for the life of the server. `--store` names another analysis store inside the project, and `--allow-tools a,b,…` exposes only the
-named tools, which is why the count is "up to" 28.
+the client's `CLAUDE_PROJECT_DIR`, never the folder the server starts in. It is fixed for the life of the server.
+`--store` names another analysis store inside the project, and `--allow-tools a,b,…` exposes only the named tools,
+which is why the count is "up to" 28.
 
 | Group | Tools (`codebase_map_` + name) |
 |---|---|
@@ -95,8 +105,8 @@ named tools, which is why the count is "up to" 28.
 | Commands | `set_command` |
 | Explorer | `ui`, `ui_requests`, `ui_done` |
 
-Fifteen tools are marked read-only and thirteen as writing. The server
-also publishes one resource, `daodan://project/live`, with the latest events of the store.
+Fifteen tools are marked read-only and thirteen as writing. The server also publishes one resource,
+`daodan://project/live`, with the latest events of the store.
 
 - The server starts no model and no agent. The client dispatches its own workers, and writes link rules, module
   proposals and the system map through `codebase_map_modules` and `codebase_map_flows`; Daodan checks each against
@@ -117,7 +127,8 @@ The plugins hold skills, roles and hooks, and no Daodan code: they call the inst
   started in the folder Claude Code is open in, and the skill `/codebase-map:map`. Its PostToolUse hook,
   `daodan mcp --hook`, runs after Edit, Write, NotebookEdit and Bash. It brings the working run to the current
   source, except after an edit of a file outside the published run's perimeter. It does nothing when the project has
-  no published run, and never fails the tool that triggered it. The map's writes stay confined by the skill's prompts and role contracts
+  no published run, and never fails the tool that triggered it. The map's writes stay confined by the skill's
+  prompts and role contracts
   ([ADR](../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)).
 - **`senior-review`** ([README](../../plugins/senior-review/README.md)) requires `codebase-map` and a
   finished map of the whole project. Its PreToolUse hook, `daodan review_guard --hook`, runs before Read, Write, Edit,

@@ -165,9 +165,9 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
                 out.append(("docker", img, path, None, None))
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
-        for stage in build.get("stages") or ():
+        for stage in premap.dockerfile.external_stages(build):
             base = stage.get("base")
-            if dockerfile and base and base != "scratch":
+            if dockerfile and base:
                 img = declared_image(base)
                 if img and ("docker", img, dockerfile) not in seen:
                     seen.add(("docker", img, dockerfile))

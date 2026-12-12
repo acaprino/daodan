@@ -35,8 +35,8 @@ subfolder. `find_modules` must know which files declare tasks and in which folde
 
 ## Evidence
 
-- [Mise](../build-tools/mise.md), «Limiti, sicurezza e gap noti»
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), mise rows
+- [Mise](../reference/build-tools/mise.md), «Limits and known gaps»
+- [Task runners and containers on real projects](../../benchmarks/tool-coverage/task-runners-and-containers.md), Mise rows
 - [`tests/test_command_nodes.py`](../../tests/test_command_nodes.py)
 
 ## Related

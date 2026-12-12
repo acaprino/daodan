@@ -81,11 +81,11 @@ test('an action says what it does, where it runs, and an action waiting names it
     ['Modello di build: gradle', 'Attende la tua risposta', 'warning', true, ['repo.example.com'], 'Host da approvare: repo.example.com']);
   assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete dietro il firewall di Daodan']);
   const [go, python] = actionsOf(of(PLAN), 'link_calls');
-  assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'Strumento: scip-go · 3 file', 'In corso']);
+  assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'scip-go · 3 file', 'In corso']);
   assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: run the analysis on Windows with WSL 2']);
   const [read] = actionsOf(of(PLAN), 'read_code');
   assert.deepEqual(read.facts, ['Non esegue il codice del progetto', 'Sull’host, senza eseguire nulla', 'Nessuna rete']);
-  assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['Strumento: stack-analyser · 4 tecnologie']);
+  assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['stack-analyser · 4 tecnologie']);
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 1, total: 3 } }))?.action.id, 'link_calls:scip-go');
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 1, total: 3 } }))?.total, 0);
 });
@@ -129,7 +129,7 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
 test('the status row follows the plan, and the policy is said before anything runs', () => {
   assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / 8) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
-  assert.deepEqual(statusOf(over), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
+  assert.deepEqual(statusOf(over), { state: 'Analisi incompleta', tone: 'warning', text: 'Un passo non è riuscito', percent: null });
   const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));
   assert.deepEqual(ended({ state: 'failed', reason: 'caduto' }),
     { state: 'Analisi incompleta', tone: 'warning', text: 'Grafo delle chiamate non rifinito', percent: null });
@@ -152,7 +152,8 @@ test('the end of an analysis says its outcome for Windows notices, and nothing w
   assert.deepEqual([runningAnalysis(preparing), finishedNotice(preparing)], [true, null]);
   const idle = of(null, {}, { context: null, job: { state: 'idle' } });
   assert.deepEqual([runningAnalysis(idle), finishedNotice(idle)], [false, null]);
-  const ok = of(donePlan, { pass: { state: 'fresh' } });
+  const ok = of({ ...donePlan, gaps: [] }, { pass: { state: 'fresh' } });
+  assert.equal(finishedNotice(of(donePlan, { pass: { state: 'fresh' } }))?.title, 'Analisi completata con lacune.');
   assert.deepEqual([runningAnalysis(ok), finishedNotice(ok)], [false, { title: 'Analisi completata.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' }]);
   const failedPass = of(donePlan, { pass: { state: 'failed', reason: 'memoria' } });
   assert.equal(finishedNotice(failedPass)?.title, 'Analisi incompleta.');

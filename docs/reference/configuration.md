@@ -37,7 +37,8 @@ The reasoning effort and the harness's executable, root and target have no varia
 
 ### Delegated tasks
 
-A delegated task is a question Daodan asks a model during `find_modules`; the tasks are `commands` and `runnable`
+A delegated task is a question Daodan asks a model: `commands` at the start of `run_and_observe`, and `runnable` only
+on request (`daodan delegate runnable`)
 (`TASKS` in `daodan/core/delegated_tasks/__init__.py`). See [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 | Variable | Meaning | Values and default |
@@ -59,9 +60,9 @@ the gap `ui_model_unavailable`.
 | Variable | Read by | Meaning | Values and default |
 | --- | --- | --- | --- |
 | `DAODAN_UI_ENGINE` | `daodan/core/ui_context.py` | An engine for UI detection | The JSON object of a delegated task, with `api_key_env` |
-| `DAODAN_UI_MODEL_URL` | `daodan/ui/llama.py` | The address of a running `llama-server` | A URL. Default: unset |
-| `DAODAN_UI_MODEL_NAME` | `daodan/ui/llama.py` | The model's name at that address | Default: `daodan-ui` |
-| `DAODAN_UI_MODEL_API_KEY` | `daodan/ui/llama.py` | The key for that address | Default: none |
+| `DAODAN_UI_MODEL_URL` | `daodan/ui/remote_model.py` | The address of a running local OpenAI-compatible server (`llama-server`, Ollama) | A URL. Default: unset |
+| `DAODAN_UI_MODEL_NAME` | `daodan/ui/remote_model.py` | The model's name at that address | Default: `daodan-ui` |
+| `DAODAN_UI_MODEL_API_KEY` | `daodan/ui/remote_model.py` | The key for that address | Default: none |
 | `DAODAN_UI_GGUF_PATH` | `daodan/core/ui_runtime.py` | A GGUF model file for a `llama-server` Daodan starts itself | A path to an existing file |
 | `DAODAN_UI_GGUF_URL` | `daodan/core/ui_runtime.py` | Where to download the GGUF model | A URL; refused without `DAODAN_UI_GGUF_SHA256` |
 | `DAODAN_UI_GGUF_SHA256` | `daodan/core/ui_runtime.py` | The SHA-256 of the GGUF model | 64 hexadecimal characters. Required with the URL, optional check with the path |
@@ -75,11 +76,11 @@ the gap `ui_model_unavailable`.
 
 | Variable | Read by | Meaning | Values and default |
 | --- | --- | --- | --- |
-| `DAODAN_MUKADE` | `daodan/core/engines.py`, `daodan/ui/llama.py` | The `mukade` executable | An absolute path; a relative one is not used. Default: see below |
+| `DAODAN_MUKADE` | `daodan/core/engines.py`, `daodan/ui/remote_model.py` | The `mukade` executable | An absolute path; a relative one is not used. Default: see below |
 | `DAODAN_VAGO` | `daodan/core/engines.py` | The `vago` executable, which lists the installed harnesses | An absolute path. Default: see below |
-| `DAODAN_TOOLS_DIR` | `daodan/core/engines.py`, `daodan/ui/llama.py` | A folder that holds `mukade` and `vago` | An absolute path. The window sets it to the `tools` folder beside its executable |
-| `MUKADE_DATA_DIR` | `daodan/core/engines.py`, `daodan/ui/llama.py` | Mukade's data folder, passed on to `mukade` | An absolute path. Unset or relative: a temporary folder for each call. The window sets it to `mukade` in its data folder |
-| `MUKADE_INTENT_DIR` | `daodan/core/engines.py`, `daodan/ui/llama.py` | Mukade's folder of intent prompts, passed on to `mukade` | As above. The window sets it to `mukade/intent-prompts` in its data folder |
+| `DAODAN_TOOLS_DIR` | `daodan/core/engines.py`, `daodan/ui/remote_model.py` | A folder that holds `mukade` and `vago` | An absolute path. The window sets it to the `tools` folder beside its executable |
+| `MUKADE_DATA_DIR` | `daodan/core/engines.py`, `daodan/ui/remote_model.py` | Mukade's data folder, passed on to `mukade` | An absolute path. Unset or relative: a temporary folder for each call. The window sets it to `mukade` in its data folder |
+| `MUKADE_INTENT_DIR` | `daodan/core/engines.py`, `daodan/ui/remote_model.py` | Mukade's folder of intent prompts, passed on to `mukade` | As above. The window sets it to `mukade/intent-prompts` in its data folder |
 | `DAODAN_SHARED_DIR` | `daodan/core/embedding_worker.py` (`shared_cache_dir`) | The per-user folder shared across projects | An absolute path; a relative one is an error. Default: `%LOCALAPPDATA%\Daodan` on Windows, `$XDG_CACHE_HOME/daodan` or `~/.cache/daodan` elsewhere |
 | `DAODAN_CONTAINER` | `daodan/core/container.py` (`unavailable`), `daodan/core/premap/__init__.py` | Switches the container engine off | `off`: every run that needs a container is a gap with the remedy "unset DAODAN_CONTAINER to run in a container". Any other value, or unset: the engine is used |
 | `DAODAN_REVIEW_GUARD` | `daodan/core/review_guard.py` | The guard file of a review | A path. Default: the nearest `.team-review/guard.json` at or above the current folder, then at or above `CLAUDE_PROJECT_DIR` |
@@ -105,7 +106,7 @@ These are not configuration: Daodan sets them when it starts a process and reads
 
 | Variable | Set by | Read by | Meaning |
 | --- | --- | --- | --- |
-| `DAODAN_ANSWERS` | `daodan/core/app.py` (`main`), value `app` | `daodan/core/egress.py` (`answerable`) | A person answers network requests in this process, so a run waits instead of ending with `approval_required` |
+| `DAODAN_ANSWERS` | `daodan/core/app.py` (`main`), value `app` | `daodan/core/egress.py` (`answerable`) | A person answers network requests in this process, so a run waits instead of ending with `approval_required`. It answers nothing by itself; no variable sets `--dangerously-allow-all-hosts` ([CLI](cli.md#--dangerously-allow-all-hosts)) |
 | `DAODAN_NODE_PREPARATION` | `daodan/core/node_preparation.py` (`child_environment`) | the same module, in a child process | The folder through which a child process reuses the parent's container engine |
 | `DAODAN_MUKADE_API_KEY` | `daodan/core/engines.py` | `mukade`, through `--key-env` | Carries the API key to Mukade; a value inherited from the environment is removed first |
 | `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy writes its questions |

@@ -45,8 +45,8 @@ on those projects with its threshold written before the measurement.
 
 ## Evidence
 
-- [benchmarks/module-runtime](../../benchmarks/module-runtime/README.md): «Le CPU dei moduli», «La memoria dei moduli
-  dalla macchina», «Che cosa vede ogni strumento», «La regola per versione di Next.js»
+- [benchmarks/module-runtime](../../benchmarks/module-runtime/README.md), «Decision rule» and «Result»: CPUs of the
+  modules, Memory from the machine, What each tool sees, Next.js version rule
 - [`docs/upstream-gaps.md`](../upstream-gaps.md), the Next.js row
 
 ## Related

@@ -1,5 +1,5 @@
 """A `.h` header is read as Objective-C, C++ or C from its syntax tree (`daodan/formats/rules/header.py`, route R3dx of
-`benchmarks/header-language`): the Objective-C rule first, then a declaration only C++ has, then the grammar that errs less."""
+`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/header-language`): the Objective-C rule first, then a declaration only C++ has, then the grammar that errs less."""
 import time
 from pathlib import Path
 

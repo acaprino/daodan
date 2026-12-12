@@ -47,7 +47,7 @@ The tools listed in Context: each was rejected for the reason given there.
 
 - [`daodan/core/dynamic/dotnet.py`](../../daodan/core/dynamic/dotnet.py) module docstring and `CECIL`
 - [`daodan/core/dynamic/dotnet_record/`](../../daodan/core/dynamic/dotnet_record/)
-- [`docs/build-tools/dotnet.md`](../build-tools/dotnet.md)
+- [`docs/reference/build-tools/dotnet.md`](../reference/build-tools/dotnet.md)
 
 ## Related
 

@@ -5,10 +5,11 @@
 
 ## Responsibility
 
-Walk the target once on the host, inside the project perimeter, and write the inventory: one row per file with its
-size, hash and language, and a header that says what the walk left out and which files are not the project's own
-code. Every later step reads this inventory instead of walking the tree or detecting a language again. What the
-inventory is and who reads it is in the [data model](../../concepts/data-model.md).
+Walk the target once on the host, inside the project [perimeter](../../concepts/glossary.md), and write the
+inventory: one row per file with its size, hash and language, and a header that says what the walk left out and
+which files are not the project's own code. Every later step reads this inventory instead of walking the tree or
+detecting a language again. What the inventory is and who reads it is in the
+[data model](../../concepts/data-model.md).
 
 ## Contract
 

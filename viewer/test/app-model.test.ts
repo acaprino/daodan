@@ -1103,3 +1103,23 @@ test('the graph screen loads flows, fetches step detail with open groups and tra
   model.selectFlow(null);
   assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
 });
+
+test('edits made during save survive and a later setting never changes the author of an answer', async () => {
+  const saved = { engine: 'remote', engines: ['remote'], model: 'B', base_url: 'https://api.test/v1?key=private' };
+  const { model, sources, now } = setup({
+    '/api/app/engine': () => saved, '/api/app/ask': () => ({}),
+    '/api/app/answer': () => ({ events: [], next: 1, state: 'done', text: 'Risposta', cause: null }),
+  });
+  model.start();
+  sources[0].send('app', none);
+  model.editEngine({ ...saved, api_key: 'secret' });
+  const saving = model.saveEngine();
+  model.editEngine({ model: 'C' });
+  await saving;
+  assert.equal(now().engineDraft?.model, 'C');
+  assert.equal(now().engineDraft?.api_key, '');
+  assert.equal(now().server?.engine?.model, 'B');
+  await model.ask('Domanda');
+  sources[0].send('app', { ...none, engine: { engine: 'claude_code', engines: ['claude_code'] } });
+  assert.deepEqual(now().asked[0].agent, { id: 'remote', name: 'Servizio API · B · api.test' });
+});

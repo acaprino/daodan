@@ -16,9 +16,10 @@ cross files that define them, and a cross configure that fails is a `model_faile
 """
 from __future__ import annotations
 
+import ast
+import configparser
 import json
 import posixpath
-import re
 from pathlib import PurePosixPath
 
 from daodan.core import preparation
@@ -52,22 +53,45 @@ def build_folder(top: str) -> str:
 CROSS = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))  # $1: the cross file, from the top folder
 CROSS_SUFFIXES = (".txt", ".ini", ".cross", ".cfg")
-BINARY = re.compile(r"(?m)^\s*(?:c|cpp)\s*=\s*\[?\s*'([^']+)'")
 
 
-def _cross_files(context, top: str) -> list[tuple[str, list[str]]]:
-    """The cross files under `top`, each relative to it, with the needs of the compilers its `[binaries]` name."""
-    out = []
+def _cross_files(context, top: str):
+    """Meson reads each machine file as INI before evaluating its expressions. Preparation precedes
+    `meson setup`, so only literal compiler names and argument arrays can select a toolchain here."""
     for rel in sorted(context.inventory.files):
         if not rel.endswith(CROSS_SUFFIXES) or not _inside(rel, top):
             continue
-        text = context.inventory.text(rel)
-        if "[host_machine]" not in text:
-            continue
-        compilers = {posixpath.basename(c) for c in BINARY.findall(text.split("[host_machine]")[0])}
-        needs = sorted({preparation.COMPILERS[c] for c in compilers if c in preparation.COMPILERS})
-        out.append((posixpath.relpath(rel, top) if top != "." else rel, needs))
-    return out
+        data = configparser.ConfigParser(delimiters=("=",), interpolation=None, inline_comment_prefixes=("#",))
+        data.optionxform = str
+        needs, gaps = set(), []
+        try:
+            data.read_string(context.inventory.text(rel))
+            if not data.has_section("host_machine"):
+                continue
+            binaries = data["binaries"] if data.has_section("binaries") else {}
+            for key in ("c", "cpp"):
+                if key not in binaries:
+                    continue
+                try:
+                    value = ast.literal_eval(binaries[key])
+                    executable = value[0] if isinstance(value, list) and value else value
+                    if not isinstance(executable, str):
+                        raise ValueError
+                except (ValueError, SyntaxError, RecursionError):
+                    gaps.append({"kind": "model_partial", "path": rel,
+                                 "detail": f"Meson must evaluate [binaries] {key} before its compiler is known",
+                                 "remedy": "Use a literal compiler or provide it in the container before setup."})
+                    continue
+                need = preparation.COMPILERS.get(posixpath.basename(executable))
+                if need:
+                    needs.add(need)
+        except configparser.Error:
+            if not data.has_section("host_machine"):
+                continue  # An unrelated .txt, .cfg or .ini file.
+            gaps.append({"kind": "model_partial", "path": rel,
+                         "detail": "The Meson cross file could not be read as INI during preparation",
+                         "remedy": "Check the machine file syntax and rerun setup in the container."})
+        yield posixpath.relpath(rel, top), sorted(needs), gaps
 
 
 def _folder(rel: str) -> str:
@@ -87,7 +111,8 @@ def commands(context):
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
          "phase": "execute"},
         *({"tool": "meson", "argv": ["sh", "-c", CROSS, "meson", cross], "cwd": top, "env": {}, "phase": "execute",
-           **({"needs": needs} if needs else {})} for cross, needs in _cross_files(context, top)))] or None
+           **({"needs": needs} if needs else {}), **({"gaps": gaps} if gaps else {})}
+          for cross, needs, gaps in _cross_files(context, top)))] or None
 
 
 def _units(targets: list[dict], top: str, rel) -> list[dict]:
@@ -172,7 +197,8 @@ def read(context, commands, results):
             group["cross"].append((command["argv"][4], result))
         else:
             group["configured"] = result
-    units, starts, builds, tests, listings, gaps = {}, [], [], [], [], []
+    units, starts, builds, tests, listings = {}, [], [], [], []
+    gaps = [gap for command in commands for gap in command.get("gaps", ())]
 
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
@@ -181,19 +207,20 @@ def read(context, commands, results):
 
     for top, group in by_folder.items():
         configured, plain = group["configured"], group["plain"]
-        chosen = configured if configured["returncode"] == 0 else plain if plain["returncode"] == 0 else None
-        if chosen is None:
+        setup_ok = configured["returncode"] == 0
+        chosen = configured if setup_ok else plain
+        if chosen["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
                 f"{name}: {(r['stderr'] or '').strip()[-300:]}" for name, r in (("meson setup", configured),
                                                                                  ("meson introspect", plain)))})
         else:
-            if chosen is plain:
+            if not setup_ok:
                 gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {(configured['stderr'] or '').strip()[-300:]}"})
             data = json.loads(chosen["stdout"])
             for unit in _units(data["targets"], top, rel):
                 units[(unit["manifest"], unit["name"])] = unit
-            declared, declared_gaps = _declared(top, data, rel, chosen is configured)
+            declared, declared_gaps = _declared(top, data, rel, setup_ok)
             starts += declared["starts"]
             builds += declared["builds"]
             tests += declared["tests"]

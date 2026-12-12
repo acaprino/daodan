@@ -32,8 +32,8 @@ None recorded.
 
 ## Evidence
 
-- [CMake](../build-tools/cmake.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 2
+- [CMake](../reference/build-tools/cmake.md)
+- [Compiled languages on real projects](../../benchmarks/tool-coverage/compiled-languages.md)
 - [`tests/test_codebase_map_premap_cmake.py`](../../tests/test_codebase_map_premap_cmake.py),
   [`tests/test_codebase_map_dynamic_clang.py`](../../tests/test_codebase_map_dynamic_clang.py)
 

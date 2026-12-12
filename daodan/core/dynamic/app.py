@@ -86,7 +86,7 @@ STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
 WINDOW_GAP = "window_not_explored"  # a native window that opened: no reader of its interface exists yet
-FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`T3.B.18`–`T3.B.19`)
+FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
     "runs instead"

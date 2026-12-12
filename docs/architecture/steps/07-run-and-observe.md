@@ -78,8 +78,9 @@ no call site
 
 ### The run
 
-1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands` task reads
-   the static graph and confirms, corrects or proposes starts and tests
+1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands`
+   [delegated task](../../concepts/glossary.md) reads the static graph and confirms, corrects or proposes starts
+   and tests
    ([AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)). A failure here is a warning, never the
    step's.
 2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
@@ -184,8 +185,9 @@ says none of them.
 Observers and `explore.cjs` add gaps of their own tool (`recorder_failed`, `explore_cap`, `page_without_controls`
 among them). The gaps of one module's preparation, build, tests and start (`not_ready`, `port_not_declared`,
 `display_failed` among them) are in
-[`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md#4-start-and-readiness). The states `not-run` and `not-observed` of a language are outcomes, not gaps: Step 8 says the
-`not-observed` gap, with the outcome's `reason`, for every language left with no observed edge.
+[`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md#4-start-and-readiness). The states
+`not-run` and `not-observed` of a language are outcomes, not gaps: Step 8 says the `not-observed` gap, with the
+outcome's `reason`, for every language left with no observed edge.
 
 ## Handoffs
 

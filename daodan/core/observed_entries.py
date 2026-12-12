@@ -1,4 +1,4 @@
-"""Entries the browser found (plan task 11.4; spec of the project's interfaces, 7.4): the controls the exploration
+"""Entries the browser found (`docs/architecture/steps/07-run-and-observe.md`, «Active surfaces»): the controls the exploration
 pressed (`dynamic/app.py`, `explore.cjs`), kept as candidates of the source `observed`.
 
 A control is an entry when the press did something (a function of the project ran, or the page sent a request) and no

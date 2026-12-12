@@ -30,7 +30,7 @@ None recorded.
 
 ## Evidence
 
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 5, item 2
+- [Replay and scope of the real-project measure](../../benchmarks/tool-coverage/replay-and-scope.md), result
 - [Container isolation and egress firewall](../architecture/services/container-and-egress.md)
 - [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py)
 

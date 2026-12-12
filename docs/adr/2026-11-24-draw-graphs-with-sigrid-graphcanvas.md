@@ -42,8 +42,7 @@ is added to Sigrid or Imago (`AGENTS.md`, «Un solo aspetto per tutta la suite»
 
 ## Evidence
 
-- [benchmarks/codebase-explorer](../../benchmarks/codebase-explorer/README.md), section «Pagina con 80.000 nodi in
-  archivio» (2026-12-02).
+- [benchmarks/codebase-explorer](../../benchmarks/codebase-explorer/README.md), «Result», «Page» (2026-12-02).
 
 ## Related
 

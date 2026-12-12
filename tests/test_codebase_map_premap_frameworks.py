@@ -1,4 +1,4 @@
-"""The helpers the framework sources share live in one module (spec of the pipeline, 8.13, point 4).
+"""The helpers the framework sources share live in one module (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»).
 
 Before, `_folders` was copied in six sources, and React Router's `_excerpt` and `_starts` and Angular's `_folder` and `_bytes` were
 borrowed by the others. The module gives what they shared, as they did it: the folders whose `package.json` declares a package
@@ -99,7 +99,7 @@ def test_no_module_of_the_pre_map_takes_a_private_helper_of_a_framework_source()
 
 
 def test_the_reading_of_a_tools_output_is_in_its_adapter():
-    """Spec 8.13 point 4: Noir's report, Nitro's routes file and Next.js's validator are read by the adapter of the
+    """`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»: Noir's report, Nitro's routes file and Next.js's validator are read by the adapter of the
     tool that writes them, not by the tree reader of the entries."""
     from daodan.core import entries
     from daodan.core.entry_points import nextjs, noir, nuxt

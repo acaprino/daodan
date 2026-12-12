@@ -49,7 +49,6 @@ MUKADE_EXE_FLAGS = {
     "antigravity": "--agy-exe",
 }
 MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
-MUKADE_NO_TOOLS = frozenset({"claude_code", "opencode", "pi"})
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -633,12 +632,10 @@ class MukadeHarness:
                         ]
                     else:
                         return _outcome("failed", cause=f"{self.mukade_harness} does not support isolated Daodan MCP tools yet")
-                elif self.mukade_harness in MUKADE_NO_TOOLS:
-                    argv.append("--no-tools")
-                elif self.mukade_harness == "codex":
-                    argv += ["--", "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "unified_exec"]
                 else:
-                    return _outcome("failed", cause=f"{self.mukade_harness} does not support disabling native tools yet")
+                    # Mukade turns each harness's native tools off with that harness's own switches, and refuses
+                    # the call for one that has none (`mukade harnesses --json`, `no_tools`): its refusal is the cause.
+                    argv.append("--no-tools")
                 prompt = (f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"]
                 child_env = dict(os.environ if self.environment is None else self.environment)
                 try:

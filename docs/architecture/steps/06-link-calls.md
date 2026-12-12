@@ -6,9 +6,9 @@
 ## Responsibility
 
 Resolve every call and read the Step 2 snapshot lists, and every stylesheet reference, to the declaration it reaches.
-Each language is answered by its official compiler or type checker through a SCIP index, or by the compilers of the
-stylesheet dialects. The step writes proven edges, uncertain candidates and typed holes under one evidence model
-that knows no language
+Each language is answered by its official compiler or type checker through a [SCIP](../../concepts/glossary.md)
+index, or by the compilers of the stylesheet dialects. The step writes proven edges, uncertain candidates and
+typed holes under one evidence model that knows no language
 ([Resolve calls through one evidence model over SCIP indexes from the official compilers](../../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)).
 The difference between a gap and a hole is in [Gaps](../../concepts/gaps.md#gap-and-hole).
 

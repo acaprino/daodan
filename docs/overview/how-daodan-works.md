@@ -7,7 +7,7 @@ through Daodan's MCP server, and the `senior-review` plugin reviews a change aga
 
 This page follows one analysis of a small example project, from its folder to the finished graph. Each step links to
 its architecture page in [`docs/architecture/`](../architecture/README.md), and each design choice links to its
-decision record in [`docs/adr/`](../adr/README.md).
+decision record in [`docs/adr/`](../adr/README.md). Terms are defined in the [glossary](../concepts/glossary.md).
 
 ---
 
@@ -291,7 +291,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 | **4.1 · Module skeleton** | Host | Finds the module roots and boundaries from the manifests in the inventory. |
 | **4.2 · Choose the sources** | Host | Keeps the sources the router selects (`premap._chosen`). |
 | **4.3 · Read the manifests** | Host | Runs the readers: lockfiles, test and start configuration, toolchains. |
-| **4.4 · Ask the build tools** | Container | Runs each selected build tool's own command in a disposable container (Cargo, Go, uv, Poetry, npm, tsc, Gradle, Maven, CMake, .NET, Compose, …; see the [build tool cards](../build-tools/README.md)). |
+| **4.4 · Ask the build tools** | Container | Runs each selected build tool's own command in a disposable container (Cargo, Go, uv, Poetry, npm, tsc, Gradle, Maven, CMake, .NET, Compose, …; see the [build tool cards](../reference/build-tools/README.md)). |
 | **4.5 · Merge the facts** | Host | Joins the sources by rank (`model` > `reader` > `scanner`: a build tool's own command over a file reader over a scanner), keeps each disagreement in `conflicts`, and writes `premap.json`. |
 | **4.6 · Modules, technologies, interfaces** | Host | Updates `modules.json`, attaches step 3's technologies to each module (`technologies.json`) and caches the detected interfaces (`ui.json`). |
 
@@ -427,25 +427,12 @@ In `shop/`:
 
 ## The container and the network
 
-Steps 4–7 copy the project's files, those Git tracks and those the perimeter walks, into a disposable container
-([Container & Egress](../architecture/services/container-and-egress.md)). The engine is always Daodan's own pinned
-Kiri, never the user's Docker or Podman
-([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)): on Windows in a WSL 2 distribution of
-its own, on Linux as root in namespaces of its own (`kiri_linux`,
-[ADR](../adr/2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)).
-
-Every phase that runs the project's code sits on an `--internal` network whose only way out is the egress proxy. The
-proxy reaches the package registries and toolchain hosts of `daodan/data/package-managers.json`
-([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)) and the hosts a person
-approved in the App, which holds each new connection until the person answers
-([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). Under MCP and the command
-line nobody answers, so an unapproved host is refused. The proxy relays TLS without looking inside
-([ADR](../adr/2026-12-09-relay-tls-tunnels-without-interception.md)). Images are pulled by the engine with its own
-network, outside the proxy.
-
-Environment files are named by `daodan.secrets`, and the container replaces or masks their values
-([Secrets & Masking](../architecture/services/secrets-and-masking.md)). Secretlint masks secrets in the prompts the
-pipeline sends to a model, for the formats it recognizes ([AI touchpoints](../architecture/services/ai-touchpoints.md)).
+Steps 4–7 copy the project's files, those Git tracks and those the perimeter walks, into a disposable container on
+Daodan's own pinned Kiri ([Container & Egress](../architecture/services/container-and-egress.md)). Every phase that
+runs the project's code reaches the network only through the egress proxy. The copy carries placeholders in place of
+the values of environment files, and Secretlint masks secrets in the prompts sent to a model
+([Secrets & Masking](../architecture/services/secrets-and-masking.md)). What this guarantees, who answers a network
+request on each surface and which limits are accepted: [Safety model](safety-model.md).
 
 ---
 
@@ -494,18 +481,15 @@ with the gap `model_not_run`, until the engine pass runs them.
   side effects) that carries the digests of the symbol it was written for, so a card whose symbol changed reads as
   stale.
 - **Review.** The [`senior-review`](../../plugins/senior-review/README.md) plugin reviews files, a diff, a pull
-  request, a document or a request in words, on a finished map run of the whole project. It composes reviewers for
-  what it reviews and anchors each finding to a file and line ([ADR](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md)). Each
-  finding the rigor makes eligible gets one fresh adversarial verifier, within a cost guard of 25% of the discovery
-  spend; what the guard leaves out is labelled `unverified (cost-guard)`
-  ([ADR](../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)).
+  request, a document or a request in words, on a finished map run of the whole project. How it composes reviewers,
+  anchors findings and verifies them is in its README.
 
 ---
 
 ## Where to go next
 
 1. Each step's contract and each shared service: [`docs/architecture/README.md`](../architecture/README.md), with
-   the named [graph algorithms](../architecture/README.md#graph-algorithms) and
-   [syntax tree walks](../architecture/README.md#syntax-tree-walks).
-2. Each build tool's support: [`docs/build-tools/README.md`](../build-tools/README.md).
+   the named [graph algorithms](../architecture/algorithms.md#graph-algorithms) and
+   [syntax tree walks](../architecture/algorithms.md#syntax-tree-walks).
+2. Each build tool's support: [`docs/reference/build-tools/README.md`](../reference/build-tools/README.md).
 3. Every language reader, build adapter, indexer version and observer: [`docs/pipeline/`](../pipeline/index.html).

@@ -6,7 +6,8 @@ modules. An analysis runs eight steps in a fixed order, each owning one question
 the [pipeline contract](../specs/pipeline-contract.md); the meaning of the records is in
 [Data model](../concepts/data-model.md). For each language, build tool and framework,
 [`docs/pipeline/`](../pipeline/index.html) lists what each step uses, and
-[`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) simulates a run.
+[`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) simulates a run. Every term is defined in
+the [glossary](../concepts/glossary.md).
 
 ## The pipeline
 
@@ -30,8 +31,8 @@ caller (command line, MCP server, App)
 snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the eight ids in order.
 
 A caller may run a slice of the six steps. Writing a snapshot runs steps 3 to 5 right after the reading
-(`pipeline.run(stop="find_entry_points")`). The detached pass (`engine_pass.engine_command`, executed by
-`resolve_edges`) runs `pipeline.run` whole: steps 3 to 5 are skipped while their records are fresh, and `link_calls`
+(`pipeline.run(stop="find_entry_points")`). The detached [engine pass](../concepts/glossary.md)
+(`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3 to 5 are skipped while their records are fresh, and `link_calls`
 runs one analyzer per technology of the plan (`engine_pass.pass_plan`).
 
 What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-eight-steps).

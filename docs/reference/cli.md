@@ -60,17 +60,21 @@ argument error.
 ## Analysis: `daodan snapshot`
 
 `daodan snapshot <subcommand> …` has 24 subcommands. `MANIFEST` is the snapshot file of a run
-(`manifest.sqlite`, [data model](../concepts/data-model.md)); `RUN_DIR` is a run folder inside an analysis store.
+(`manifest.sqlite`, [data model](../concepts/data-model.md)); `RUN_DIR` is a run folder inside an analysis store
+([where a run folder lives](../concepts/data-model.md#where-a-run-folder-lives)). The delivery, the phases, the
+mirror and the cards that some subcommands name belong to the
+[Codebase Map plugin](plugins/codebase-map.md#runs-and-snapshots-as-the-skill-uses-them).
 
-A query marked *gated* first checks that the working run or the published run still matches the source. If it does
-not, the command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and exits 1.
+A query marked *gated* first checks that the working run or the published run
+([data model](../concepts/data-model.md#working-run-and-published-run)) still matches the source. If it does not, the
+command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and exits 1.
 
 ### Source tree and snapshot
 
 | Subcommand | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
 | `scope TARGET` | none | Prints `target`, `files`, `sets`, `languages` and `scope`: what a run would analyze and what its perimeter leaves out. Reads no file content | 0 |
-| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine`: skip the background pass. `--run-commands none\|preselected` (`none`): what the dynamic step runs in the container | Writes the snapshot, then the lexical index, then runs the pipeline up to the entry points, then starts the background pass that builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
+| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine`: skip the background pass. `--run-commands none\|preselected` (`none`): what the dynamic step runs in the container. `--dangerously-allow-all-hosts`: see [below](#--dangerously-allow-all-hosts) | Writes the snapshot, then the lexical index, then runs the pipeline up to the entry points, then starts the background pass that builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
 | `plan MANIFEST` | none | Prints the plan of the snapshot: steps, policy, actions and gaps | 0; 2 on error |
 | `files MANIFEST --out FILE` | `--out FILE` (required) | Writes the inventory (`schema` `codebase-map/files/v1`: per file `path`, `sha256`, `size`, `lines`, `language`, `status`, `imports`) and prints `{"files": n}` | 0; 2 on error |
 | `technologies MANIFEST --out FILE` | `--out FILE` (required) | Writes the stack step's record and prints `{"technologies": n, "units": n}` | 0; 2 on error |
@@ -129,6 +133,28 @@ Exit code 0.
 `daodan egress PROJECT…` (one or more project folders) prints the network requests that wait for an answer, as a
 list of `{"tool", "project", "requests": [{"host", "port", "address", "network", "declared_in"}]}`. It answers none.
 Exit code 0.
+
+### `--dangerously-allow-all-hosts`
+
+An option of `daodan snapshot write` and of `daodan resolve_edges MANIFEST --pass`, off by default. With it, every
+network request of that one analysis is answered at once with no person: `once` for a public host, `no` for a
+literal private, loopback, link-local or cloud-metadata address and for a `localhost` name. A name that resolves to
+such an address is refused by the proxy. `snapshot write` hands the flag to
+the background pass it starts.
+
+- **Risk.** The egress proxy is what stops analysed code from sending data out. With the flag an install script, a
+  build or a test of the project reaches any public host. Use it for corpora and benchmarks of known projects, never
+  for a repository that is not trusted.
+- **Limits.** The answers end with the analysis. Nothing is written to the project's kept answers or to the list of
+  hosts open without asking. A host the project blocked stays blocked, and the proxy connects only to publicly
+  routable addresses, on port 443 (an apt archive on port 80).
+- **Record.** One warning line on stderr when the analysis starts. The journal beside the snapshot
+  (`pipeline-events.jsonl`) carries a `warning` event at the start and one at the end, whose `answers` list each host
+  with its answer and `"by": "flag"`.
+- **Where it is not.** The App, the MCP tools and the environment have no such option. `daodan resolve_edges
+  MANIFEST --engine NAME` refuses it unless a pass that is still running started that stage.
+
+See the [ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md).
 
 ### `daodan egress_proxy`
 
@@ -209,7 +235,7 @@ These read and write Daodan's own data. None reads an analysed project.
 
 | Command | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
-| `daodan resolve_edges MANIFEST --pass` | `--run-commands none\|preselected\|chosen` (`none`). `--report-out FILE` (`engine-report.json` beside the manifest) | Runs the whole pipeline on the snapshot in the foreground, as the background pass does. Prints `available`, `languages`, `assembly` | 0; 1 when the pipeline or the assembly failed, or the snapshot has languages and the pass was not available; 2 when the manifest is missing |
+| `daodan resolve_edges MANIFEST --pass` | `--run-commands none\|preselected\|chosen` (`none`). `--report-out FILE` (`engine-report.json` beside the manifest). `--dangerously-allow-all-hosts`: see [above](#--dangerously-allow-all-hosts) | Runs the whole pipeline on the snapshot in the foreground, as the background pass does. Prints `available`, `languages`, `assembly` | 0; 1 when the pipeline or the assembly failed, or the snapshot has languages and the pass was not available; 2 when the manifest is missing |
 | `daodan resolve_edges MANIFEST --engine NAME` | `--engine NAME`: one analyzer of the pass. `--out FILE` (`engine-edges.sqlite` beside the manifest). `--report-out FILE`. `--compact`: a summary in place of the full report | Runs one analyzer and prints its report | 0 when the analyzer was available, else 1; 2 when the manifest is missing |
 | `daodan pipeline_tree build` | none | Writes `viewer/pipeline/data.ts`, the tree of the pipeline read from the code's own declarations, then checks it | 0; 1 with problems |
 | `daodan pipeline_tree check` | none | Says where the declarations and the written tree disagree; prints `data.ts: holds` when they agree | 0; 1 with problems |

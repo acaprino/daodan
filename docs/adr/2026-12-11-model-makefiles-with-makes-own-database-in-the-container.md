@@ -34,8 +34,8 @@ these are project code.
 
 ## Evidence
 
-- [GNU Make](../build-tools/make.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 1
+- [GNU Make](../reference/build-tools/make.md)
+- [Task runners and containers on real projects](../../benchmarks/tool-coverage/task-runners-and-containers.md)
 - [`tests/test_codebase_map_premap_make.py`](../../tests/test_codebase_map_premap_make.py),
   [`tests/test_command_nodes.py`](../../tests/test_command_nodes.py)
 

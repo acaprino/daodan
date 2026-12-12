@@ -595,7 +595,7 @@ def test_included_name_reaches_its_one_external_definition(ruled, project):
 
 
 # ---------------------------------------------------------------------------
-# `fixtures/clang-reader/annotations`: the sources of `benchmarks/project-model/fixtures/sys-c-macro-annotations`,
+# `fixtures/clang-reader/annotations`: the sources of `tests/fixtures/benchmarks/project-model/fixtures/sys-c-macro-annotations`,
 # a C library in the declarator style of zlib (`ZEXPORT`, `ZEXTERN`, `FAR`, `local`, `OF((args))`, K&R
 # definitions) and its C++ wrapper.
 # ---------------------------------------------------------------------------
@@ -741,7 +741,7 @@ UNBUILT = ("examples", "contrib/infback9", "contrib/minizip/iowin32.c", "contrib
 def test_on_modal_the_reference_sites_of_zlib_s_files_no_build_compiles(tmp_path):
     """The C reference sites (calls and reads) the snapshot of zlib gives each file no build compiles: the
     `no-document` holes a run counts there, as the C indexer indexes only what a build compiles. The pre-map's
-    readers alone give minizip's Autotools unit with iowin32.c and mztools.c among its sources."""
+    fast scan leaves the minizip build to Autotools in the container."""
     from daodan.core import premap
     source = tmp_path / "zlib"
     source.mkdir()
@@ -763,6 +763,7 @@ def test_on_modal_the_reference_sites_of_zlib_s_files_no_build_compiles(tmp_path
                        "contrib/testzlib": 12}  # 4,443, the `no-document` holes of the run on f992db560
     # what a build compiles since the conferma: test/infcover.c (Makefile's `cover`), mztools.c (Autotools)
     assert (sites["test/infcover.c"], sites["contrib/minizip/mztools.c"]) == (785, 251)
-    [unit] = [unit for unit in premap.ensure(manifest).get("units", []) if unit["root"] == "contrib/minizip"]
-    assert (unit["kind"], unit["name"]) == ("autotools-project", "minizip")
-    assert {"contrib/minizip/iowin32.c", "contrib/minizip/mztools.c"} <= set(unit["config"]["sources"])
+    pending = premap.ensure(manifest, sources=(premap.autotools, premap.autotools.MODEL))
+    assert not pending.get("units")
+    assert any(g["kind"] == "model_not_run" and g["source"] == premap.label(premap.autotools.MODEL)
+               for g in pending["gaps"])

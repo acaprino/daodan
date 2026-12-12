@@ -8,9 +8,10 @@ command prints the reply files, each after a record separator line naming it. `r
 reports, interface libraries included (not `UTILITY` or imported ones), into a `cmake-target` unit named by the
 target: its folder, the CMakeLists.txt of that folder, the folders of its sources, the targets it links as
 edges, its type, sources, include folders, compile definitions and the presets that define it; a folder an
-outer configure reached keeps that configure's targets. `cmake_minimum_required` is a toolchain. The folders a
-configure reached are `covers`: a reader's `cmake-target` there that names no target CMake reports is dropped. A
-configure that failed is a `model_failed` gap; a CMakeLists.txt no configure reached, `model_partial`.
+outer configure reached keeps that configure's targets. Each project in the File API has a `cmake-project`
+unit. Each configure owns its subdirectories at all depths in one workspace. `cmake_minimum_required`
+is a toolchain. A configure that failed is a `model_failed` gap. A CMakeLists.txt no configure reached is
+`model_partial`.
 
 What a configure needs comes first, as the CI of such a project does it, in the preparation with the registries
 open (`preparation.NEEDS`): where a top folder declares vcpkg (vcpkg.json) `vcpkg install` in manifest mode with
@@ -26,13 +27,15 @@ path; any other stays the configure's gap, which names it.
 """
 from __future__ import annotations
 
+import ast
+import configparser
 import json
 import posixpath
 import re
 from pathlib import PurePosixPath
 
-from daodan.core import graph_algorithms
-from daodan.core import preparation
+from daodan.core import graph_algorithms, manifest_syntax, preparation
+from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, meson
 from daodan.core.test_runners import CLANG_RUNNER
 
@@ -99,10 +102,6 @@ GRAPHS = {
               ' 2>/dev/null'),
 }
 PROFILES = "profiles"  # the folder Conan's documentation keeps a project's profiles in
-SETTINGS = re.compile(r"(?m)^\s*\[settings\]\s*$")
-PROFILE_COMPILERS = re.compile(r"""(?m)^\s*(?:CC|CXX)\s*=\s*(\S+)|["'](?:c|cpp)["']\s*:\s*["']([^"']+)["']""")
-COMPILER = re.compile(r"(?i)set\s*\(\s*CMAKE_(?:C|CXX)_COMPILER\s+\"?([^\s\")]+)")
-PROJECT = re.compile(r"(?im)^[ \t]*project[ \t]*\(")  # the call that makes a CMakeLists.txt a project's top
 PRESETS = "CMakePresets.json"
 STANDARDS = {"C": "c", "CXX": "c++"}  # a compile group's language, as a toolchain
 
@@ -115,6 +114,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
+# Restore and configure emit unstructured diagnostics on stderr.
 CMAKE_ERROR = re.compile(r"CMake Error")
 RESTORE_ERROR = re.compile(r"(?mi)^error:")  # vcpkg's and Conan's error lines
 
@@ -195,6 +195,7 @@ def _declared(top: str, files: dict, configuration: dict, folders: list, reached
     graph = listed.get("backtraceGraph") or {}
     for test in tested:
         where, line = _site(graph, test.get("backtrace"), top, rel)
+        # CTest -R expects a regular expression. Quote its test identifier literally.
         nodes.append(command_nodes.tool_node(entry, where or entry, line, f"test:{test['name']}",
                                              ["ctest", "--test-dir", "build", "-R", f"^{re.escape(test['name'])}$"]))
     if listed and not tested:
@@ -221,7 +222,31 @@ def _preset_field(presets: dict, name: str, field: str):
                  if (value := presets.get(current, {}).get(field))), None)
 
 
-def _compilers(context, top: str, preset: str) -> list[str]:
+def _calls(text: str, command: str):
+    """Calls needed to plan a configure before the File API is available. Leave definitions
+    unexpanded and return None for an argument whose evaluation needs CMake."""
+    root, said, picked = manifest_syntax.tree("cmake", text)
+
+    def literal(argument):
+        value = argument.named_children[0]
+        if picked(value, ["variable_ref", "escape_sequence"]):
+            return None
+        if value.type == "bracket_argument":
+            return said(value.named_children[1])
+        return said(value)[1:-1] if value.type == "quoted_argument" else said(value)
+
+    for node in _treesitter.descendants(root, named=True, descend=lambda n: n.type not in (
+            "macro_def", "function_def", "normal_command")):
+        if node.type == "normal_command" and said(node.named_children[0]).casefold() == command:
+            yield [literal(arg) for arg in picked(node, ["argument"])]
+
+
+def _unread(path: str, detail: str) -> dict:
+    return {"kind": "model_partial", "path": path, "detail": detail,
+            "remedy": "Check the syntax and declare the toolchain explicitly before configuring in the container."}
+
+
+def _compilers(context, top: str, preset: str, gaps: list) -> list[str]:
     """The needs that bring the compilers a preset's toolchain file sets."""
     presets = {p["name"]: p for p in _preset_data(context, top).get("configurePresets", [])}
     file = _preset_field(presets, preset, "toolchainFile")
@@ -230,7 +255,17 @@ def _compilers(context, top: str, preset: str) -> list[str]:
     rel = posixpath.normpath(posixpath.join(top, file.replace("${sourceDir}", ".").lstrip("/")))
     if rel not in context.inventory.headers:
         return []
-    found = {PurePosixPath(c).name for c in COMPILER.findall(context.inventory.text(rel))}
+    found = set()
+    try:
+        for args in _calls(context.inventory.text(rel), "set"):
+            if len(args) < 2 or args[0] not in ("CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER"):
+                continue
+            if args[1] is None:
+                gaps.append(_unread(rel, f"{args[0]} requires evaluation by CMake"))
+            else:
+                found.add(posixpath.basename(args[1]))
+    except ValueError as error:
+        gaps.append(_unread(rel, f"Could not read the CMake toolchain: {error}"))
     return sorted({preparation.COMPILERS[c] for c in found if c in preparation.COMPILERS})
 
 
@@ -246,29 +281,58 @@ def _manager(context, top: str) -> tuple[str | None, str | None]:
     return chosen, f"{' and '.join(m[0] for m in declared)} declared: {chosen[0]} prepares the configure"
 
 
-def _profiles(context, top: str) -> list[tuple[str, list[str]]]:
-    """The Conan profiles under `top` (a file with a `[settings]` section in a `profiles` folder), each relative
-    to `top`, with the needs of the compilers it names (`[buildenv]` CC/CXX, `compiler_executables`)."""
-    out = []
+def _profiles(context, top: str, gaps: list):
+    """Conan evaluates includes and templates in the container. Compiler preparation comes
+    first and can use only the literal entries in [buildenv] and [conf]."""
     for rel in sorted(context.inventory.files):
         if not _inside(rel, top) or PurePosixPath(rel).parent.name != PROFILES:
             continue
+        data = configparser.ConfigParser(delimiters=("=",), interpolation=None, allow_no_value=True, strict=False)
+        data.optionxform = str
+        named = set()
         text = context.inventory.text(rel)
-        if not SETTINGS.search(text):
-            continue
-        named = {posixpath.basename(a or b) for a, b in PROFILE_COMPILERS.findall(text)}
+        try:
+            # Profile directives such as include(default) can precede the INI sections.
+            data.read_string("[preamble]\n" + text)
+            if not data.has_section("settings"):
+                continue
+            for key in ("CC", "CXX"):
+                if value := data.get("buildenv", key, fallback=None):
+                    named.add(posixpath.basename(value))
+            raw = data.get("conf", "tools.build:compiler_executables", fallback=None)
+            if raw:
+                values = ast.literal_eval(raw)
+                if not isinstance(values, dict):
+                    raise ValueError
+                for key in ("c", "cpp"):
+                    if key in values:
+                        if not isinstance(values[key], str):
+                            raise ValueError
+                        named.add(posixpath.basename(values[key]))
+        except (configparser.Error, ValueError, SyntaxError, RecursionError):
+            if not data.has_section("settings"):
+                continue
+            gaps.append(_unread(rel, "Conan must evaluate the profile before its compilers are known"))
         needs = sorted({preparation.COMPILERS[c] for c in named if c in preparation.COMPILERS})
-        out.append((posixpath.relpath(rel, top) if top != "." else rel, needs))
-    return out
+        yield posixpath.relpath(rel, top), needs
 
 
 def commands(context):
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
     tops = [f for f in lists if not any(o != f and _inside(f, o) for o in lists)]
-    tops += [f for f in lists if f not in tops
-             and PROJECT.search(context.inventory.text(posixpath.join(f, FILE).removeprefix("./")))]
-    out = []
+    out, gaps = [], []
+    for folder in lists:
+        if folder in tops:
+            continue
+        rel = posixpath.join(folder, FILE).removeprefix("./")
+        try:
+            if next(_calls(context.inventory.text(rel), "project"), None) is not None:
+                tops.append(folder)
+        except ValueError as error:
+            gaps.append({"kind": "model_partial", "path": rel,
+                         "detail": f"Could not identify nested CMake projects: {error}",
+                         "remedy": "Check CMake syntax and grammar availability before rerunning the scan."})
     for top in tops:
         manager, choice = _manager(context, top)
         if manager:  # its resolution printed after it, whose failure leaves the restore its own (`_graph`)
@@ -278,16 +342,18 @@ def commands(context):
                         "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
         for preset in ["", *_presets(context, top)]:
-            needs = _compilers(context, top, preset) if preset else []
+            needs = _compilers(context, top, preset, gaps) if preset else []
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
                         "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})
-        for profile, needs in (_profiles(context, top) if manager and manager[0] == "conan" else []):
+        for profile, needs in (_profiles(context, top, gaps) if manager and manager[0] == "conan" else []):
             key = f"{_key(top)}--{profile.replace('/', '__')}"
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {CONAN_PROFILE}', "prepare",
                                                   key, profile],
                         "cwd": top, "env": {}, "phase": "prepare", "needs": ["conan", *needs]})
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", "", key], "cwd": top, "env": {},
                         "phase": "execute", "profile": profile, **({"needs": needs} if needs else {})})
+    if gaps and out:
+        out[0]["gaps"] = gaps
     return out or None
 
 
@@ -303,7 +369,9 @@ def replies(stdout: str) -> dict[str, dict]:
 def read(context, commands, results):
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
-    toolchains, gaps, reached, version, graphs = [], [], {}, None, []  # reached: folder -> its first configure
+    projects, children = {}, {}
+    toolchains, reached, version, graphs = [], {}, None, []  # reached: folder -> its first configure
+    gaps = [gap for command in commands for gap in command.get("gaps", ())]
     declared: dict[str, list] = {}  # what the projects' own configures declare to run (`_declared`)
 
     def rel(path: str, base: str) -> str | None:
@@ -331,25 +399,45 @@ def read(context, commands, results):
         entry = next((o for o in (index or {}).get("objects", []) if o.get("kind") == "codemodel"), None)
         if entry is None:
             gaps.append({"kind": "model_failed", "path": top, **variant,
-                         "detail": f"cmake configure: {_error(result['stderr'])}"})
+                         "detail": f"cmake configure: {_error(result['stderr'])}",
+                         "remedy": "Check the CMake diagnostics and rerun configure in the container."})
             continue
         version = version or index.get("cmake", {}).get("version", {}).get("string")
         configuration = files[entry["jsonFile"]]["configurations"][0]
         directories = configuration["directories"]
         folders = [rel(d["source"], top) for d in directories]
         for folder, directory in zip(folders, directories):
+            if folder is None:
+                continue
             reached.setdefault(folder, top)
+            for child in directory.get("childIndexes", ()):
+                # The indexer needs the configure root, even for targets several directories below it.
+                member = folders[child]
+                if member is not None and member != top and reached.get(member, top) == top:
+                    children.setdefault(top, set()).add(member)
             minimum = (directory.get("minimumCMakeVersion") or {}).get("string")
             toolchain = {"tool": "cmake", "version": minimum,
                          "declared_in": posixpath.join(folder, FILE).removeprefix("./") + "#cmake_minimum_required"}
             if minimum and directory["source"] == "." and toolchain not in toolchains:
                 toolchains.append(toolchain)
+        for project in configuration.get("projects") or [{}]:
+            # File API codemodel-v2 guarantees the first directory is the top of this project.
+            indexes = project.get("directoryIndexes")
+            if not indexes or not project.get("name") or not 0 <= indexes[0] < len(folders):
+                gaps.append({"kind": "model_partial", "path": top,
+                             "detail": "CMake returned a project without its name or top directory",
+                             "remedy": "Check the project() call and regenerate the File API replies."})
+                continue
+            folder = folders[indexes[0]]
+            if reached.get(folder) == top:
+                projects.setdefault(folder, {"name": project["name"], "kind": "cmake-project", "root": folder,
+                                             "manifest": posixpath.join(folder, FILE).removeprefix("./")})
         refs = [r for r in configuration["targets"] + configuration.get("abstractTargets", [])
                 if files[r["jsonFile"]]["type"] != "UTILITY" and not files[r["jsonFile"]].get("imported")]
         names = {r["id"]: r["name"] for r in refs}
         for ref in refs:
             target, folder = files[ref["jsonFile"]], folders[ref["directoryIndex"]]
-            if reached[folder] != top:  # an outer configure holds this folder
+            if reached.get(folder) != top:  # an outer configure holds this folder
                 continue
             sources = sorted({p for s in target.get("sources", []) if not s.get("isGenerated")
                               for p in [rel(s["path"], top)] if p})
@@ -390,15 +478,20 @@ def read(context, commands, results):
     failed = {g["path"] for g in gaps}
     if reached:
         for rel_path in sorted(rel for rel in context.inventory.files if PurePosixPath(rel).name == FILE):
-            if _folder(rel_path) not in reached and _folder(rel_path) not in failed:
+            if _folder(rel_path) not in reached and _folder(rel_path) not in failed and rel_path not in failed:
                 gaps.append({"kind": "model_partial", "path": rel_path,
-                             "detail": "no configure reached this CMakeLists.txt: its targets are unknown"})
-    facts = {"units": list(units.values()), "toolchains": toolchains} if units or toolchains else {}
+                             "detail": "no configure reached this CMakeLists.txt: its targets are unknown",
+                             "remedy": "Check add_subdirectory and the selected configure options."})
+    facts = {"units": [*projects.values(), *units.values()], "toolchains": toolchains} if (
+        projects or units or toolchains) else {}
+    if children:
+        facts["workspace"] = [{"tool": NAME, "root": folder, "members": sorted(members),
+                               "manifest": posixpath.join(folder, FILE).removeprefix("./")}
+                              for folder, members in sorted(children.items())]
     facts.update({facet: items for facet, items in declared.items() if items})
     if graphs:
         facts["package_graphs"] = graphs
-    return {"facts": facts, "gaps": gaps, "covers": {"cmake-target": sorted(reached)},
-            **({"version": version} if version else {})}
+    return {"facts": facts, "gaps": gaps, **({"version": version} if version else {})}
 
 
 def _answers(stdout: str) -> dict[str, object]:

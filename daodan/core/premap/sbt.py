@@ -28,6 +28,7 @@ SBT = "sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=fals
 SCRIPT = (f'{SBT} projects > /tmp/sbt-projects.txt; r=$?; cat /tmp/sbt-projects.txt; [ $r -eq 0 ] || exit $r;'
           r' set --; for i in $(sed -n "s/^\[info\] \t[ *]*\([^ ]*\)$/\1/p" /tmp/sbt-projects.txt);'
           f' do set -- "$@" "show $i/thisProject"; done; exec {SBT} "$@"')
+# sbt prints its loaded projects and classpath references as plain console text.
 PROJECT = re.compile(r"Project\(id ([^,]+), base: ([^,)]+)(.*)\)")
 DEPENDENCY = re.compile(r"ResolvedClasspathDependency\(ProjectRef\([^,]+,([^)]+)\)")
 
@@ -57,7 +58,13 @@ def read(context, commands, results):
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
         found = {}
+        selected = display = None
         for line in (result["stdout"] or "").splitlines():
+            # `projects` marks the selected project id with a star. The load message gives its display name.
+            if line.startswith("[info] set current project to "):
+                display = line.removeprefix("[info] set current project to ").rpartition(" (in build ")[0]
+            if line.startswith("[info] \t") and line.removeprefix("[info] ").strip().startswith("* "):
+                selected = line.partition("* ")[2].strip()
             match = PROJECT.search(line)
             if match:
                 base = posixpath.relpath(posixpath.normpath(match.group(2)), root)
@@ -76,6 +83,7 @@ def read(context, commands, results):
         for name, (base, needs) in found.items():
             manifest = posixpath.join(base, "build.sbt").removeprefix("./")
             units.append({"name": name, "kind": "sbt-project", "root": base,
+                          **({"display_name": display} if selected == name and display else {}),
                           "manifest": manifest if manifest in headers else None,
                           "depends_on": sorted(set(needs) & set(found) - {name})})
             prefix = "" if base == top else f"{name}/"

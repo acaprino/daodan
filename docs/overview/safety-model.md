@@ -100,6 +100,11 @@ are not in the catalogue. They ask like any other host.
 |---|---|---|
 | The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)) | Waits |
 | The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
+| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) | Does not occur: each request is answered at once |
+
+The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
+argument or environment variable sets it. It writes nothing to the kept answers or to the open list, its answers end
+with the analysis, and each is recorded with the author `flag` in the analysis's journal.
 
 A blocked or refused host that a run still tries to reach gives a `host_denied` gap. Kept answers live in the
 project's `.daodan` file, beside the App's own checkout and never inside the analysed project. Only the answers whose
@@ -157,12 +162,13 @@ Every model call goes through one adapter, the Mukade CLI
 - **A model writes no edge directly.** It writes link rules, module proposals, names, descriptions and proposed
   commands, and Daodan checks the form of each before storing it
   ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)). Two kinds of model
-  output still decide edges of the map, with no mark that a model was involved:
+  output still decide edges of the map, and each such edge says so in its `generators`
+  ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)):
   - a link rule says which calls are a store access or a route. Daodan's code applies it to the syntax trees, and the
-    links it yields have the origin `dedotto` (deduced), like a link found with no rule, and the status `confirmed`
-    unless the match is ambiguous;
+    links it yields have the origin `dedotto` (deduced) and the status `confirmed` unless the match is ambiguous,
+    with `generators: ["model"]`;
   - each target the UI detection model names becomes an application node with the status `inferred`, joined to the
-    module of its folder by a `uses` edge with the status `confirmed`.
+    module of its folder by a `uses` edge that is `inferred` too, with `generators: ["model"]`.
 - **What a model receives.** Prompts built from the map (module summaries, manifests, selected source lines) and the
   answers of the tools it calls, masked by Secretlint for the formats it recognises. In the App, a model reaches
   Daodan only through the tools the task names. Daodan's MCP server enforces that list on its side, so the model
@@ -208,6 +214,10 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
   capabilities dropped. A preparation that is not split into steps runs as root with seven capabilities. The BuildKit
   daemon runs with seccomp and AppArmor unconfined
   ([ADR](../adr/2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)).
+- **The flag opens every public host.** The proxy is what stops analysed code from sending data out. With
+  `--dangerously-allow-all-hosts` a malicious install script, build or test reaches any public host for that analysis.
+  The flag is for corpora and benchmarks of known projects, not for a repository that is not trusted
+  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
 - **Approvals are plain files** writable by any process of the same user. The author of a kept answer is a label,
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for

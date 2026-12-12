@@ -39,7 +39,7 @@ can name any site. Its script (`gradlew`, `mvnw`) is project code that downloads
 
 ## Evidence
 
-- [Gradle](../build-tools/gradle.md), [Apache Maven](../build-tools/maven.md)
+- [Gradle](../reference/build-tools/gradle.md), [Apache Maven](../reference/build-tools/maven.md)
 - [`tests/test_codebase_map_indexers_jvm.py`](../../tests/test_codebase_map_indexers_jvm.py)
 
 ## Related

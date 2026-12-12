@@ -125,7 +125,7 @@ export function EngineForm() {
         </Cluster>
       </Column>
     </form>
-    {engine?.unkept && <Note tone="warning" announce={false} title="Non conservato per il prossimo avvio."><Text data-selectable="">{engine.unkept}</Text></Note>}
+    {engine?.engine && engine.unkept && <Note tone="warning" announce={false} title="Non conservato per il prossimo avvio."><Text data-selectable="">{engine.unkept}</Text></Note>}
     {/* An error is announced by its note; what went well, or is in course, by the status that holds it. */}
     {said && tone === 'error' && <Note tone="error" title={said} data-selectable="" />}
     <Column role="status">{said && tone !== 'error' && <Note tone={tone} title={said} data-selectable="" />}</Column>

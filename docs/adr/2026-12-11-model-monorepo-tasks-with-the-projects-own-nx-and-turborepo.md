@@ -37,8 +37,9 @@ schema between 2.10.12 and 2.11.7. It also listed scripts not configured in `tur
 
 ## Evidence
 
-- [Nx](../build-tools/nx.md), [Turborepo](../build-tools/turborepo.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 4;
+- [Nx](../reference/build-tools/nx.md), [Turborepo](../reference/build-tools/turborepo.md)
+- [JavaScript and Python on real projects](../../benchmarks/tool-coverage/javascript-and-python.md) and
+  [Command nodes from the build tool](../../benchmarks/tool-coverage/native-command-sources.md);
   [`results/monorepo-turbo-query.json`](../../benchmarks/tool-coverage/results/monorepo-turbo-query.json),
   [`results/monorepo-turbo-verified.json`](../../benchmarks/tool-coverage/results/monorepo-turbo-verified.json),
   [`results/nx-real.json`](../../benchmarks/tool-coverage/results/nx-real.json)

@@ -44,8 +44,8 @@ vcpkg installs `.pc` files that Meson could find through `PKG_CONFIG_PATH`.
 
 ## Evidence
 
-- [Conan](../build-tools/conan.md), [vcpkg](../build-tools/vcpkg.md)
-- [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 2, and
+- [Conan](../reference/build-tools/conan.md), [vcpkg](../reference/build-tools/vcpkg.md)
+- [Compiled languages on real projects](../../benchmarks/tool-coverage/compiled-languages.md) and
   [`results/cpp-packages.json`](../../benchmarks/tool-coverage/results/cpp-packages.json)
 - [`tests/test_codebase_map_premap_cmake.py`](../../tests/test_codebase_map_premap_cmake.py),
   [`tests/test_codebase_map_premap_vcpkg.py`](../../tests/test_codebase_map_premap_vcpkg.py),

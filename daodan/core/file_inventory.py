@@ -1,4 +1,4 @@
-"""The file inventory, the first write of a snapshot (spec 8.6): every file of the perimeter, once, as read.
+"""The file inventory, the first write of a snapshot (`docs/architecture/steps/01-list-files.md`): every file of the perimeter, once, as read.
 
 One row per file, `{size, mtime, raw_hash, language}`, in walk order, in a SQLite store with no file entries.
 `snapshot.write_reading` reads the files it lists, in this order and language. The header counts, by Linguist's name

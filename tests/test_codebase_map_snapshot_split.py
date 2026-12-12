@@ -1,4 +1,4 @@
-"""The snapshot in two writes, the inventory and the reading (spec 8.6 and 8.11, steps 1-2).
+"""The snapshot in two writes, the inventory and the reading (`docs/specs/pipeline-contract.md`, «Order and dependencies»).
 
 `read_project` stages the inventory and reads it: the reading takes the files and their language from the inventory and
 keeps its rows. Proof 1 of 8.10 compared that with the single pass (`build_manifest`), removed on 24 November 2026; what is

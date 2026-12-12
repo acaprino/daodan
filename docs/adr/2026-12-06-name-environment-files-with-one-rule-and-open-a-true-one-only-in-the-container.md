@@ -52,8 +52,7 @@ environment file and recognises them, so that the model never sees the values.
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «File d'ambiente: trovarli e
-  riconoscerli» and «Che cosa dà Compose stesso»
+- [`benchmarks/box-context/environment-files.md`](../../benchmarks/box-context/environment-files.md)
 - [`daodan/secrets/__init__.py`](../../daodan/secrets/__init__.py), [`daodan/secrets/README.md`](../../daodan/secrets/README.md)
 - [`tests/test_secrets_module.py`](../../tests/test_secrets_module.py)
 - [Secrets and masking](../architecture/services/secrets-and-masking.md)

@@ -45,8 +45,8 @@ whether a richer default would solve more real tasks.
 
 ## Evidence
 
-- [Code-context benchmark and test diary](../research/context-retrieval-experiments.md), «Approach ledger» and
-  «2026-10-27: end-to-end gate on Modal»
+- [Context-retrieval benchmark](../../benchmarks/context-retrieval/README.md), «Query rewrites and ranking variants»
+  and «End-to-end gate»
 - [Context-retrieval literature](../research/context-retrieval-literature.md),
   [context-graph literature](../research/context-graph-literature.md)
 - [`plugins/codebase-map/skills/map/references/locate.md`](../../plugins/codebase-map/skills/map/references/locate.md)

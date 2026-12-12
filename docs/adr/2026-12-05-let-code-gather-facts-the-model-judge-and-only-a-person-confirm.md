@@ -48,7 +48,7 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
 
 - [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md)
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), section 5
+- [`benchmarks/box-context/starts-and-tests.md`](../../benchmarks/box-context/starts-and-tests.md)
 - [`tests/test_box_runnable.py`](../../tests/test_box_runnable.py),
   [`tests/test_codebase_map_commands.py`](../../tests/test_codebase_map_commands.py)
 

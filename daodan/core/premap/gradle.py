@@ -113,7 +113,10 @@ def _name(build: str | None, path: str) -> str:
 
 
 def read(context, commands, results):
+    from daodan.core.premap import jvm_files
+
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}
+    headers = getattr(getattr(context, "inventory", None), "headers", {})
     starts, uses = [], {}
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
@@ -151,8 +154,14 @@ def read(context, commands, results):
                 key = (build_root, project["path"])
                 units[key] = {"name": name, "kind": "gradle-project", "root": folder,
                               "manifest": rel(project["buildFile"]) if project["buildFileExists"] else None}
+                if project["path"] == ":":
+                    units[key]["display_name"] = build["name"]
+                    units[key].update(jvm_files.wrapper(context, NAME, build_root, gaps))
                 registries[key] = {origin(url) for url in build.get("repositories") or ()}
-            workspaces.append({"tool": "gradle", "root": build_root, "members": members})
+            settings = next((path for name in SETTINGS if (path := (PurePosixPath(build_root) / name).as_posix())
+                             in headers), None)
+            workspaces.append({"tool": "gradle", "root": build_root, "members": members,
+                               **({"manifest": settings} if settings else {})})
         for project in (r for r in records if r["kind"] == "project"):
             key = (roots.get(project["build"]), project["path"])
             unit, build_file = units.get(key), rel(project["buildFile"])

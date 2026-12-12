@@ -36,7 +36,7 @@ DRIVER = "/repo/benchmarks/ui-flows-auth/modal_measure.py"
 WORK = Path("/work")
 
 # The projects of README «Corpus», chosen before the measure. `ui`: counted for the UI graph; `expected`: the access
-# gaps a correct Daodan emits for its started app (README «Accessi»), in the spec's vocabulary; `commit`: only where the
+# gaps a correct Daodan emits for its started app (README «Corpus»), in the spec's vocabulary; `commit`: only where the
 # corpus pin cannot be installed (README, sveltekit-realworld); `app`: the root of the app that is the project's, where
 # it starts more than one (full-stack-fastapi also starts a mail preview, which had the most presses).
 CASES = {
@@ -58,7 +58,7 @@ CASES = {
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
 }
 
-# README «Regola di decisione», proposal: change both places together.
+# README «Decision rule»: change both places together.
 MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to count
 UI_EXPLORED = 4  # explored UI projects the decision needs (the spec's «almeno 4»)
 UI_SHARE = 0.10  # share of the presses of one project that give an edge kind
@@ -107,7 +107,7 @@ def per_app(observed: dict, root: str | None = None) -> list[dict]:
 
 
 def decide(rows: dict) -> dict:
-    """README «Regola di decisione» on the rows of `measure.json`."""
+    """README «Decision rule» on the rows of `measure.json`."""
     explored = {name: row["presses"] for name, row in rows.items()
                 if CASES.get(name, {}).get("ui") and (row.get("presses") or {}).get("pressed", 0) >= MIN_PRESSES}
 

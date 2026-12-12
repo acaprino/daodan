@@ -1,5 +1,5 @@
 // The overview: the run at a glance, before any of it is read closely. How much there is, how sure the relations are, where the code
-// is, and the ways in: the groups the most relations go through, the flows, the files. Every figure leads to the screen that shows it.
+// is, and the ways in: the groups the most relations go through, the flows, the files.
 import { useMemo } from 'react';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Button, Card, Cluster, Column, Grid, Icon, Text } from '@acaprino/sigrid/primitives';
@@ -12,7 +12,9 @@ import { Failed, Loading } from '../src/states.tsx';
 import { number, plural } from '../src/words.ts';
 import { siteOf } from './code.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
-import { graphVerdict, levelLabel } from './graph.ts';
+import { isUncertain } from './graph.ts';
+import { gapRows, planOf } from './plan.ts';
+import { Gaps, RunName } from './provenance.tsx';
 import type { Graph } from './graph.ts';
 import { categoryName, technologyRows } from './premap.ts';
 import { hubs, kindShares, languageLines, proofShares } from './overview.ts';
@@ -26,38 +28,49 @@ export const overviewActions = () => null;
 const FLOWS = 6, TECHNOLOGIES = 8;
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
 
-// The figures of the run. The first is the one the screen is about; each of the others is a way to where it is shown.
-function Figures({ graph, premap }: { graph: Graph; premap: Premap | null }) {
-  const { go } = useFrame();
-  const flows = useModelSlice(s => s.flows.length), gaps = graph.gaps?.length ?? 0;
-  const done = useModelSlice(complete);
-  const verdict = graphVerdict(graph, gaps), narrow = useMedia('(width < 620px)');  // a phone reads the figures as lines, not as a pile of cards
-  const figures: [string, number, string?][] = [
-    [levelLabel(graph), graph.nodes.length, graph.unassigned.count > 0 ? `${plural(graph.unassigned.count, 'file', 'file')} fuori dai gruppi` : undefined],
-    ['Relazioni', graph.edges.length], ['Flussi', flows], ...(premap ? [['Linguaggi', premap.languages.length] as [string, number]] : []), ['Informazioni mancanti', gaps],
-  ];
-  return <Column gap="lg">
-    <Cluster align="end" gap="xl">
-      <Metric variant="plain" size="lg" label="File analizzati" value={number(graph.files)} />
-      <Column gap="sm">
-        <Text as="p" variant="soft">{verdict.title}</Text>
-        <Cluster>
-          <Button onClick={() => go(() => model.showFullGraph())}><Icon name="graph" />Apri il grafo</Button>
-          {!done && <Button variant="outline" onClick={() => go(() => model.navigate('analysis'))}><Icon name="layers" />Vai all’analisi</Button>}
-        </Cluster>
-      </Column>
+// The plan can be inspected before the code graph exists. A saved graph may have no plan.
+function GraphLinks({ graph }: { graph: Graph | null }) {
+  const { go, show } = useFrame();
+  const plan = useModelSlice(planOf), gaps = useModelSlice(s => gapRows(s).length);
+  const done = useModelSlice(complete), opened = useModelSlice(isOpenedFile);
+  const uncertain = graph?.edges.filter(isUncertain).length ?? 0;
+  return <Column gap="sm">
+    <Cluster>
+      {!!graph?.nodes.length && <Button onClick={() => go(model.showFullGraph)}><Icon name="graph" />Grafo del codice</Button>}
+      {plan ? <Button variant="outline" onClick={() => go(() => model.setPlanGraph(true))}><Icon name="structure" />Grafo del piano</Button>
+        : !done && !opened && <Button variant="outline" onClick={() => go(() => model.navigate('analysis'))}>Vai all’analisi</Button>}
+      {gaps > 0 && <Button variant="outline" onClick={() => show({ id: 'overview.gaps', title: 'Che cosa manca', icon: 'alert', name: <RunName />, content: <Gaps /> })}>
+        <Icon name="alert" />{plural(gaps, 'informazione mancante', 'informazioni mancanti')}</Button>}
+      {uncertain > 0 && <Badge tone="warning">{plural(uncertain, 'relazione incerta', 'relazioni incerte')}</Badge>}
     </Cluster>
-    {narrow ? <DescriptionList aria-label="Cifre del run" values="end" items={figures.map(([name, value]) => ({ name, value: number(value) }))} />
-      : <Grid min="sm" gap="md">{figures.map(([name, value, caption]) => <Metric key={name} label={name} value={number(value)} caption={caption} />)}</Grid>}
+    {opened && !plan && <Text as="p" variant="note">Questo file non include il piano di analisi. Per vedere la pipeline, avvia un’analisi dalla scheda Analisi.</Text>}
   </Column>;
+}
+
+function Figures({ graph, premap }: { graph: Graph; premap: Premap | null }) {
+  const flows = useModelSlice(s => s.flows.length);
+  const narrow = useMedia('(width < 620px)');
+  const external = graph.nodes.filter(node => node.location === 'external').length;
+  const figures: [string, number][] = [
+    ['File analizzati', graph.files], ['Nodi interni', graph.nodes.length - external], ['Nodi esterni', external],
+    ['Relazioni', graph.edges.length], ['Flussi', flows],
+  ];
+  if (premap) figures.push(['Linguaggi', premap.languages.length]);
+  return narrow ? <DescriptionList aria-label="Cifre del run" values="end" items={figures.map(([name, value]) => ({ name, value: number(value) }))} />
+    : <Grid min="sm" gap="md">{figures.map(([name, value]) => <Metric key={name} variant="plain" label={name} value={number(value)} />)}</Grid>;
 }
 
 function Relations({ graph }: { graph: Graph }) {
   const proof = useMemo(() => proofShares(graph), [graph]), kinds = useMemo(() => kindShares(graph), [graph]);
-  return <Card title="Relazioni" description="Che cosa le prova, e che cosa fanno.">
-    {proof.length > 0 ? <PieChart aria-label="Relazioni per prova" data={proof} centerValue={number(graph.edges.length)} centerLabel="relazioni" height={220}
-      formatValue={value => plural(value, 'relazione', 'relazioni')} /> : muted('Nessuna relazione tra i gruppi.')}
-    {kinds.length > 0 && <Cluster>{kinds.map(kind => <Badge key={kind.name} variant="secondary">{kind.name} · {number(kind.value)}</Badge>)}</Cluster>}
+  return <Card title="Relazioni" description="Come sono state identificate">
+    {proof.length === 1 ? <DescriptionList items={[{ name: proof[0].name, value: number(proof[0].value) }]} />
+      : proof.length > 1 ? <PieChart aria-label="Relazioni per prova" data={proof} centerValue={number(graph.edges.length)} centerLabel="relazioni" height={200}
+        formatValue={value => plural(value, 'relazione', 'relazioni')} /> : muted('Nessuna relazione tra i gruppi.')}
+    {kinds.length > 0 && <Column gap="sm">
+      <Text variant="strong">Occorrenze per tipo</Text>
+      <Text variant="muted">Una relazione può includere più occorrenze.</Text>
+      <Cluster>{kinds.map(kind => <Badge key={kind.name} variant="secondary">{kind.name} · {number(kind.value)}</Badge>)}</Cluster>
+    </Column>}
   </Card>;
 }
 
@@ -80,7 +93,7 @@ function CodeMap({ premap }: { premap: Premap }) {
 function Hubs({ graph }: { graph: Graph }) {
   const { go } = useFrame();
   const rows = useMemo(() => hubs(graph), [graph]);
-  return <Card title="Snodi" description="I gruppi da cui passano più relazioni: da qui si legge il sistema.">
+  return <Card title="Snodi" description="I nodi con più collegamenti">
     {rows.length > 0 ? <ItemList aria-label="Snodi">{rows.map(hub =>
       <ItemRow key={hub.id} leading={<Mark image={model.markUrl(hub.mark)} icon={hub.external ? 'globe' : 'structure'} />} title={hub.name}
         description={[hub.external ? 'esterno' : plural(hub.files, 'file', 'file'), `${hub.incoming} in entrata`, `${hub.outgoing} in uscita`].join(' · ')}
@@ -92,7 +105,7 @@ function Flows() {
   const { go } = useFrame();
   const flows = useModelSlice(s => s.flows), loading = useModelSlice(s => s.flowsLoading), error = useModelSlice(s => s.flowsError);
   const opened = useModelSlice(isOpenedFile);  // a project file opened alone has no source to read
-  return <Card title="Flussi" description="Che cosa succede da un punto d’ingresso in poi."
+  return <Card title="Flussi" description="Percorsi a partire da un punto d’ingresso"
     end={flows.length > FLOWS && <Button variant="ghost" size="sm" onClick={() => go(() => model.showFullGraph())}>Tutti i {number(flows.length)}</Button>}>
     {error ? <Failed title="Flussi non letti." cause={error} retry={model.retryFlows} />
       : loading && !flows.length ? <Loading label="Lettura dei flussi…" />
@@ -132,19 +145,22 @@ export function OverviewScreen() {
             <Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>
             <Button variant="ghost" size="sm" onClick={() => model.openProjectDialog('open')}>Apri un file .daodan</Button>
           </Cluster>} />
-      : error ? <Column pad="lg"><GraphFailed /></Column>
-      : !graph ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>
-      : !graph.nodes.length ? <NoGroups fill />
-      : <Column pad="lg" gap="xl">
+      : <Column pad="lg" gap="lg">
+        <GraphLinks graph={error ? null : graph} />
+        {error ? <GraphFailed />
+        : !graph ? <Loading label="Lettura del grafo…" />
+        : !graph.nodes.length ? <NoGroups />
+        : <>
           <Figures graph={graph} premap={premap} />
           <Grid min="lg" gap="lg">
-            <Relations graph={graph} />
             <Hubs graph={graph} />
             <Flows />
+            <Relations graph={graph} />
             {premap && <CodeMap premap={premap} />}
             {premap && <Technologies premap={premap} />}
           </Grid>
           {!premap && !opened && premapError && <Note tone="warning" title="File e tecnologie non letti." announce={false}><Text pre data-selectable="">{premapError}</Text></Note>}
-        </Column>}
+        </>}
+      </Column>}
   </ScreenPanel>;
 }

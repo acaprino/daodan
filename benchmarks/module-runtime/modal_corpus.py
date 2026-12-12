@@ -134,12 +134,15 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     phase = "checkout"
     network = []
 
-    def answer(request: dict) -> str:
-        # Kiri's proxy checks the resolved address again before connecting.
-        decision = "no" if request["network"] else "once"
-        network.append({"phase": phase, "host": request["host"], "port": request["port"],
-                        "tool": request.get("tool") or "", "decision": decision})
-        return decision
+    def enter(name: str) -> None:
+        """The next phase, after the answers `--dangerously-allow-all-hosts` gave in the one that ends
+        (`egress.answered`); Kiri's proxy checks the resolved address again before connecting."""
+        nonlocal phase
+        seen = {one["host"] for one in network}
+        network.extend({"phase": phase, "host": one["host"], "port": one["port"], "tool": one["tool"],
+                        "decision": one["answer"], "by": one["by"]}
+                       for one in egress.answered(str(project)) if one["host"] not in seen)
+        phase = name
 
     try:
         manifest = output / "snapshot" / "manifest.sqlite"
@@ -147,32 +150,36 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             checkout_source(project, source)
             phase = "snapshot"
             snapshot.read_project(project, manifest)
-        with node_preparation.analysis(), egress.analysis(str(project), on_request=answer if automatic_approvals() else None):
-            phase = "premap"
-            record = premap.load_record(manifest) if mode == "resume" else premap.write(
-                manifest, runner=container_runner.runner(manifest))
-            if mode == "discovery":
-                from daodan.core import modules
-                from daodan.core.delegated_tasks import commands
-                phase = "discovery_input"
-                graph = modules.sync_with_premap(manifest, record)
-                return {"state": "prepared", "network_decisions": network, "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
-                        "declared_toolchains": record.get("toolchains", []),
-                        "given": commands.given(manifest, graph=graph, premap_record=record)}
-            native = record
-            picked, approved, model = None, [], {}
-            if review:
-                model = review["model"]
-                record, picked, approved = _reviewed_starts(record, model, review["references"])
-            phase = "planning"
-            planned = app.plan(record, project=project, verify=True, picked=picked)
-            phase = "run"
-            with egress.asking("app"):
-                result = app.observe(project, planned, output / "apps")
-            phase = "tests"
-            suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
-            with egress.asking("dockerfile-stages"):
-                stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
+        # The flag's one entry for a caller that is no command line: every public host «allow once» for this analysis.
+        with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=automatic_approvals()):
+            try:
+                enter("premap")
+                record = premap.load_record(manifest) if mode == "resume" else premap.write(
+                    manifest, runner=container_runner.runner(manifest))
+                if mode == "discovery":
+                    from daodan.core import modules
+                    from daodan.core.delegated_tasks import commands
+                    enter("discovery_input")
+                    graph = modules.sync_with_premap(manifest, record)
+                    return {"state": "prepared", "network_decisions": network, "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                            "declared_toolchains": record.get("toolchains", []),
+                            "given": commands.given(manifest, graph=graph, premap_record=record)}
+                native = record
+                picked, approved, model = None, [], {}
+                if review:
+                    model = review["model"]
+                    record, picked, approved = _reviewed_starts(record, model, review["references"])
+                enter("planning")
+                planned = app.plan(record, project=project, verify=True, picked=picked)
+                enter("run")
+                with egress.asking("app"):
+                    result = app.observe(project, planned, output / "apps")
+                enter("tests")
+                suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
+                with egress.asking("dockerfile-stages"):
+                    stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
+            finally:
+                enter(phase)  # before the analysis's answers end with it
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "network_decisions": network,
@@ -232,7 +239,7 @@ else:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
-                           *(["DAODAN_ANSWERS=app"] if automatic_approvals() else []), "python", "-B", DRIVER,
+                           "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
         if review is not None:
             process.stdin.write((json.dumps(review) + "\n").encode())

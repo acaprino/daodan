@@ -7,6 +7,8 @@ import sys
 
 import pytest
 
+from jvm_answers import gradle_answer
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
@@ -19,7 +21,7 @@ from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
-def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):
+def test_fast_scan_preserves_node_declarations_without_resolving_the_workspace(tmp_path):
     files = {
         "package.json": '{"name":"root","workspaces":["packages/**/client"]}',
         "packages/client/package.json": '{"name":"direct"}',
@@ -48,14 +50,16 @@ def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):
     RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
     graph = modules.load_graph(Path(FindModules.run(context)["graph"]))
     record = json.loads(technologies.path(manifest).read_text(encoding="utf-8"))
-    edges = [(e["kind"], e["source"], e["target"]) for e in graph["edges"]]
-    assert {(src, dst) for kind, src, dst in edges if kind == "declares"} == {
-        ("worker@a", "left"), ("worker@b", "right")}
-    assert {dst for kind, src, dst in edges if src == "root" and kind == "contains"} == {"direct", "nested"}
+    assert not [m for m in graph["modules"] if m["provenance"] == "build" and "npm" in m["ecosystems"]]
+    fast = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    assert not any(w["tool"] == "npm" for w in fast.get("workspace", ()))
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("npm@") for g in fast["gaps"])
+    assert {d["root"]: d["path_dependencies"] for d in fast["node_declarations"]} == {
+        "a": [{"name": "left", "path": "l"}], "b": [{"name": "right", "path": "r"}]}
+    assert any(p["name"] == "react" and p["declared_in"].startswith("web/package.json")
+               for p in module_graph.package_facts(manifest))
     libs = {unit["id"]: {lib["name"] for lib in unit["libraries"]} for unit in record["units"]}
-    assert libs["web"] == {"react"}
     assert libs["remote"] == {"sentry-sdk"}
-    assert not libs["worker@a"] and not libs["worker@b"]
 
 
 def _versions(tmp_path, files, source) -> dict:
@@ -96,8 +100,15 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(r
     snapshot.read_project(project, manifest)
     report = {"repositories": {"local": {"packageFiles": {"pep621": [
         {"packageFile": local_manifest, "deps": [{"depName": "sentry-sdk", "currentValue": "*"}]}]}}}}
-    facts = premap.write(manifest, sources=(module_graph, requirements, renovate),
-                         runner=lambda commands: [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
+    def replay(commands):
+        if commands[0]["tool"] == "renovate":
+            return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}]
+        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else
+                 json.dumps([] if cmd["argv"] == premap.npm.LINKS else [{"name": "web", "location": ""}])}
+                for cmd in commands]
+
+    facts = premap.write(manifest, sources=(module_graph, requirements, renovate, premap.npm_lock, premap.npm),
+                         runner=replay)
     assert not any(item["state"] == "failed" for item in facts["sources"])
     assert any(unit["name"] == "app" and "sentry_sdk" in unit["depends_on"] for unit in facts["units"])
     assert {p["declared_in"].split("#")[0] for p in facts["packages"] if p["ecosystem"] == "pypi"} == {
@@ -150,20 +161,18 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
                          '<PackageReference Include="Dapper" Version="$(DapperVersion)" />'
                          '<PackageReference Include="xunit" /></ItemGroup></Project>',
     }
-    got = _versions(tmp_path, files, module_graph)
+    got = {**_versions(tmp_path, files, module_graph), **_versions(tmp_path / "npm", files, premap.npm_lock)}
+    got.update(_versions(tmp_path / "jvm", files, jvm_files))
     assert {key: version for key, version in got.items() if version} == {
         ("npm", "react", "web/package.json"): "^18.2.0",
         ("npm", "vitest", "web/package.json"): "1.6.0",
-        ("npm", "preact", "deno/deno.json"): "^10.19.0",
-        ("npm", "assert", "deno/deno.json"): "^1.0.0",
-        ("pypi", "requests", "py/pyproject.toml"): ">=2.31,<3",
+        ("pypi", "requests", "py/pyproject.toml"): "<3,>=2.31",
         ("pypi", "httpx", "py/pyproject.toml"): ">=0.27",
         ("pypi", "click", "py/pyproject.toml"): "^8.1",
         ("pypi", "pydantic", "py/pyproject.toml"): "^2.0",
         ("pypi", "attrs", "cfg/setup.cfg"): ">=23",
         ("crates", "serde", "rs/Cargo.toml"): "1.0",
         ("crates", "tokio", "rs/Cargo.toml"): "1",
-        ("go", "github.com/gin-gonic/gin", "go/go.mod"): "v1.9.1",
         ("composer", "symfony/console", "php/composer.json"): "^7.0",
         ("pub", "dio", "dart/pubspec.yaml"): "^5.0.0",
         ("pub", "http", "dart/pubspec.yaml"): "^1.2.0",
@@ -175,15 +184,13 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("swiftpm", "swift-nio", "swift/Package.swift"): 'from: "2.62.0"',
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
-        ("nuget", "Serilog", "cs/App.csproj"): "3.1.1",
-        ("nuget", "Polly", "cs/App.csproj"): "8.2.0",
     }
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
+                   ("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
                    ("npm", "oak", "deno/deno.json"), ("pypi", "rich", "py/pyproject.toml"),
                    ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),
-                   ("maven", "org.springframework:spring-web", "jvm/pom.xml"), ("nuget", "Dapper", "cs/App.csproj"),
-                   ("nuget", "xunit", "cs/App.csproj")]:
+                   ("maven", "org.springframework:spring-web", "jvm/pom.xml")]:
         assert absent in got and got[absent] is None, absent
 
 
@@ -193,8 +200,8 @@ def test_requirements_files_carry_each_line_s_specifier(tmp_path):
                                  "rich\npkg @ https://x.org/pkg.whl\n-r dev.txt\n",
              "dev.txt": "pytest~=8.0  # tests\n"}
     got = _versions(tmp_path, files, requirements)
-    assert got == {("pypi", "fastapi", "requirements.txt"): ">=0.115,<1",
-                   ("pypi", "uvicorn", "requirements.txt"): "== 0.30.1",
+    assert got == {("pypi", "fastapi", "requirements.txt"): "<1,>=0.115",
+                   ("pypi", "uvicorn", "requirements.txt"): "==0.30.1",
                    ("pypi", "httpx", "requirements.txt"): "==0.27.0",
                    ("pypi", "anyio", "requirements.txt"): "==4.4.0",
                    ("pypi", "rich", "requirements.txt"): None,
@@ -434,8 +441,8 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("pub", "dio", "mobile/pubspec.yaml") in got
     assert ("pypi", "fastapi", "py/requirements.txt") in got
     assert ("pypi", "sqlmodel", "py/extra.txt") in got
-    assert ("docker", "node", "Dockerfile") in got
-    assert ("docker", "postgres", "Dockerfile") in got
+    assert not any(path == "Dockerfile" for _, _, path in got)
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in record["gaps"])
     assert ("docker", "build", "Dockerfile") not in got
     assert ("docker", "redis", "docker-compose.yml") in got
     assert {(p["ecosystem"], p["name"]) for p in module_graph.package_facts(manifest)} >= {
@@ -566,7 +573,8 @@ def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    stack = technologies.ensure(manifest, facts=premap.write(manifest))
+    runner = gradle_answer("inventory", {":": None, ":domain": "domain/build.gradle.kts", ":api": "api/build.gradle.kts"})
+    stack = technologies.ensure(manifest, facts=premap.write(manifest, sources=(jvm_files, gradle), runner=runner))
     assert "jackson" in {item["id"] for item in stack["technologies"]}
     uses = sorted((lib["path"], lib["line"], lib.get("id")) for unit in stack["modules"] for lib in unit["libraries"]
                   if lib["name"] == "com.fasterxml.jackson.core:jackson-databind")

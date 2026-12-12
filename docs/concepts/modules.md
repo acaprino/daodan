@@ -45,8 +45,8 @@ Three rules hold everywhere:
 
 ## The build unit
 
-A build unit exists where a manifest of the snapshot declares it. Daodan reads these manifests on the host, without
-running anything (`daodan/core/build_units.py`):
+Build tools supply units from their models in the container. Host readers use format parsers and syntax trees
+for declarations outside those models. The following manifests identify the projects involved.
 
 | Ecosystem | Manifests |
 |---|---|
@@ -57,9 +57,9 @@ running anything (`daodan/core/build_units.py`):
 | .NET, C, C++ | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.vcproj`, `CMakeLists.txt` |
 | Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `plugin.toml` |
 
-The pre-map then adds the units that only a build tool's own model shows, such as the targets of CMake, Meson, Bazel
-and Make, or an Ant or autotools project. Those commands run only in the container
-(see [Structural limits](#structural-limits)).
+During a [fast scan](../architecture/steps/04-find-modules.md#fast-scan), a project awaiting its tool has
+a gap with the manifest, cause and remedy. The full pass adds the model's units, such as npm packages, Go modules
+and CMake targets. It updates file ownership and dependency edges for those units.
 
 A unit whose folder is absent from the snapshot is the gap `directory_missing`; a manifest that cannot be parsed
 is the gap `manifest_unreadable`.
@@ -80,14 +80,15 @@ Daodan adds one module of provenance `virtual` and kind `source-tree` at `.`, so
 
 ### Manifests that share a folder
 
-Two manifests of one ecosystem in one folder are one unit. For this, `pnpm`, `lerna`, `nx` and `angular` count as
+Complementary declarations in one folder share a unit. Independent model targets and project files can share
+a directory and retain their own identities. For merging declarations, `pnpm`, `lerna`, `nx` and `angular` count as
 `npm`, `rubygems` as `bundler`, `melos` as `pub` and `stack` as `cabal`; every other ecosystem is a family of its own.
 
 | Manifests in one folder | Result |
 |---|---|
 | Same family (`package.json` with `angular.json` or `pnpm-workspace.yaml`; `pyproject.toml` with `setup.cfg`) | One unit. Its `manifests` lists them all; the first name found is the unit's `name`, a second one becomes an alias. |
 | Different families (`composer.json` and `package.json`; `Cargo.toml` and `package.json`) | Distinct units, one per family. |
-| One unit per project file (several `.vcxproj`) | Distinct units, each named after its file. |
+| Independent project files (several `.vcxproj` or `.csproj`) | Distinct units with their own project evidence. |
 
 ## Identity: `id` and `unit_key`
 
@@ -242,8 +243,8 @@ says nothing.
    `tests`, `starts` or `builds`, folder, `argv`.
 
 A command of the person has the grade `confermato` (confirmed); one of the assistant or of the task `commands` has
-`proposto` (proposed), is listed and never preselected, and runs only after the person confirms it. When several
-sources state a command for the same folder, the person's comes first, then the assistant's, then the CI's. Every
+`proposto` (proposed) and runs only after the person confirms it. The order of the sources, the preselection and
+the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
 `runnable` can name the units left for `commands` (every unit it did not mark `runnable: false`), as the
@@ -276,7 +277,8 @@ also holds the edge families.
 
 ## The reference corpus
 
-A case of the corpus names the same things as a person would. Its `graph.json` (`daodan/real-graph-expected/v1`)
+A case of the corpus names the same things as a person would; the files of a case and the rules they satisfy are
+in [Reference corpus](../reference/reference-corpus.md). Its `graph.json` (`daodan/real-graph-expected/v1`)
 lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the four classification fields and a
 `description`, and `module_edges`. Three points differ from the product:
 

@@ -1,0 +1,101 @@
+# Meson
+
+Meson is a build system for C and C++ (`meson.build`) that configures a build Ninja then runs.
+Family: [C and C++](families/c-cpp.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | container model, command nodes, step 6 index, step 7 tests and starts; no static read, no restore |
+| Official site | [mesonbuild.com](https://mesonbuild.com/) |
+| Pinned version | `1.12.1`, the PyPI wheel checked by SHA-256 (`VERSION` and `DOWNLOAD` in `daodan/core/premap/meson.py`; `VERSION` and `WHEEL` in `daodan/core/preparation/meson.py`), with Ninja `1.13.2` |
+| Trigger files | `meson.build`; a cross file under the same top folder (`.txt`, `.ini`, `.cross`, `.cfg` with a `[host_machine]` section) |
+| `build-tools.json` gate | none: the source runs on every project |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 4 `find_modules` | container (`premap/meson.py`) | `meson setup` of each top folder, then its introspection; beside it the introspection of `meson.build` without a configure; one more setup per cross file | `units` (`meson-target`: type, sources, include folders, `-D` definitions, links, `cross_files`), `command_files`, `builds`, `starts`, `tests` (runner `meson test`, with `count`) |
+| 6 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `meson setup` from the outermost folder that holds a `meson.build` | `compile_commands.json`, then the SCIP index |
+| 7 `run_and_observe` | container (`dynamic/clang.py`) | a debug build, then `meson test` with Valgrind as its wrapper; a top folder whose count is zero is skipped | call sites of observer `dynamic-callgrind-clang` |
+| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/meson.py`) | starts an executable: setup in the preparation, `meson compile` and the artifact in the execution | the outcome of the start |
+
+Each `executable` target is a command node `meson compile -C build <name>` and, unless a test runs it, a start (its
+file under `/daodan/state/build/meson-<key>`). Each test is a command node `meson test -C build <name>`.
+
+The setup exit status selects the configured model. If setup fails, a successful plain introspection supplies
+partial information. Machine file diagnostics remain visible in either case.
+
+Wraps are never downloaded:
+[Configure Meson projects without downloading wraps](../../adr/2026-12-11-configure-meson-without-downloading-wraps.md).
+
+## Commands Daodan runs
+
+Step 4 (`SETUP`, the plain introspection, `CROSS`):
+
+```sh
+b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2 && meson introspect "$b" --targets --projectinfo --tests
+meson introspect meson.build --targets --projectinfo --tests
+b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2 \
+  && meson introspect "$b" --targets --projectinfo --tests
+```
+
+Step 6 (`clang_run.py`, `meson`):
+
+```sh
+env PYTHONPATH=/tmp/daodan-clang/meson NINJA=/tmp/daodan-clang/ninja \
+  python3 -m mesonbuild.mesonmain setup --wrap-mode nodownload <build>
+```
+
+Step 7, tests (`<b>` is `/daodan/state/build/meson-<key>`, `<valgrind>` the family's Callgrind command; the whole
+line under `timeout -k 30 3600`):
+
+```sh
+meson setup --buildtype=debug --wrap-mode nodownload <b> && meson compile -C <b> -j "$(nproc)" \
+  && meson test -C <b> --no-rebuild --timeout-multiplier=0 --wrapper='<valgrind>' --print-errorlogs
+```
+
+Step 7, start of an executable:
+
+```sh
+meson setup --buildtype=debug --wrap-mode nodownload /daodan/state/build/meson-<key>   # preparation
+meson compile -C /daodan/state/build/meson-<key>                                       # execution
+/daodan/state/build/meson-<key>/<artifact>
+```
+
+## Code
+
+- [`daodan/core/premap/meson.py`](../../../daodan/core/premap/meson.py): the model source.
+- [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["meson"]`): what the step 4
+  run carries.
+- [`daodan/core/preparation/meson.py`](../../../daodan/core/preparation/meson.py): the pins (`NEED`) and the setup
+  of a start (`restores`).
+- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`BUILDS`, `meson_top`) and
+  [`clang_run.py`](../../../daodan/core/indexers/clang_run.py) (`meson`, `meson_tools`).
+- [`daodan/core/dynamic/clang.py`](../../../daodan/core/dynamic/clang.py): `meson test` under Callgrind.
+
+## Limits and known gaps
+
+1. Where `meson setup` fails and the plain introspection answers, the model is the source tree's with a
+   `model_partial` gap: dependencies, conditions and links are unknown, and no `tests` entry is stated. Where both
+   fail, `model_failed`.
+2. A cross configure that fails is `model_failed` with its `cross_file`. Only the compilers of
+   `preparation.COMPILERS` are brought onto the path (see the [family](families/c-cpp.md#the-model-in-step-4)).
+   Preparation reads the cross file as INI and uses literal `c` and `cpp` values from `[binaries]`, including
+   the first word of an array. A computed compiler or an unreadable machine section leaves a `model_partial`
+   gap. Meson still receives the cross file and evaluates it in the container.
+3. A configured build with no test is a `no_tests` gap.
+4. A `meson-target` whose top folder holds no target with a C or C++ source is `runner_not_observed` in step 7.
+5. Command nodes carry no line: the introspection gives the defining file only.
+
+## Tests
+
+- [`tests/test_codebase_map_premap_meson.py`](../../../tests/test_codebase_map_premap_meson.py)
+- [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
+- [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
+- [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
+  ([`lotto3-compiled.json`](../../../benchmarks/tool-coverage/results/lotto3-compiled.json)).

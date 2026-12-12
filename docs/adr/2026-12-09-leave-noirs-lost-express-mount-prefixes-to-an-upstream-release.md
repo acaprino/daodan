@@ -19,7 +19,7 @@ uses the served path. Upstream `main` has unreleased fixes near this case (PR #3
   user at an unmeasured cost, for a case seen on one project (no overfitting).
 - No gap, because Noir 1.5.0's output does not distinguish a lost prefix from a path without one. If a release marks
   unresolved mount prefixes (as PR #3612 proposes), Daodan reads that mark.
-- The row stays in the register of upstream defects (`docs/upstream-gaps.md`, «Noir») and is checked at each Noir
+- The row stays in the register of upstream defects (`docs/upstream-gaps.md`, «Noir: the Express mount prefix») and is checked at each Noir
   release, and at least monthly, by rerunning the `anything-llm` measurement and counting routes that start with `/api`.
 
 ## Alternatives considered

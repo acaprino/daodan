@@ -17,7 +17,7 @@ from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
-from daodan.core import resolve_edges
+from daodan.core import premap, resolve_edges
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
@@ -386,6 +386,39 @@ class PassLifecycleTests(unittest.TestCase):
         with mock.patch.object(pipeline, "run", return_value={}) as run, contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(resolve_edges.main([str(self.manifest), "--pass", "--run-commands", "preselected"]), 1)
         self.assertEqual(run.call_args.kwargs["run_commands"], "preselected")
+
+    def test_the_flag_that_allows_every_host_reaches_the_pass_its_stages_and_nothing_else(self):
+        """`--dangerously-allow-all-hosts`: off unless written; with `--pass` it reaches the pipeline, the detached
+        pass gets it in its command, and a stage takes it only from the pass that started it."""
+        import contextlib
+        import io
+        from daodan.core import egress, node_preparation, pipeline
+        flag, report = engine_pass.ALLOW_ALL_HOSTS, self.manifest.with_name(resolve_edges.REPORT_NAME)
+        self.assertEqual(flag, "--dangerously-allow-all-hosts")
+        self.assertFalse(resolve_edges._arguments([str(self.manifest), "--pass"]).allow_all_hosts)
+        with mock.patch.object(pipeline, "run", return_value={}) as run, contextlib.redirect_stderr(io.StringIO()):
+            resolve_edges.main([str(self.manifest), "--pass"])
+            resolve_edges.main([str(self.manifest), "--pass", flag])
+        self.assertEqual([call.kwargs["allow_all_hosts"] for call in run.call_args_list], [False, True])
+        self.assertNotIn(flag, resolve_edges.engine_command(self.manifest, report, "preselected"))
+        self.assertEqual(resolve_edges.engine_command(self.manifest, report, "none", True)[-1], flag)
+        spec = engine_pass.ENGINES[0]
+        with mock.patch.dict(os.environ), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            os.environ.pop(node_preparation.CHILD_ENV, None)  # a stage alone is no analysis
+            resolve_edges._arguments([str(self.manifest), "--engine", spec.name, flag])
+        with mock.patch.dict(os.environ, {node_preparation.CHILD_ENV: str(self.manifest.parent)}), \
+                self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            resolve_edges._arguments([str(self.manifest), "--engine", spec.name, flag])  # the variable alone
+        (self.manifest.parent / "owner").write_text(str(os.getpid()), encoding="ascii")  # a pass still running
+        seen = []
+        with mock.patch.dict(os.environ, {node_preparation.CHILD_ENV: str(self.manifest.parent)}), \
+                mock.patch.object(resolve_edges, "index_stage",
+                                  side_effect=lambda *_, **__: seen.append(set(egress.ALLOWS_ALL)) or {}):
+            for words in ([flag], []):
+                resolve_edges._stage(resolve_edges._arguments([str(self.manifest), "--engine", spec.name, *words]),
+                                     self.manifest)
+        self.assertEqual(seen, [{egress.project_of(self.manifest)}, set()])
+        self.assertFalse(egress.ALLOWS_ALL)
 
     def test_the_pass_cli_reports_failed_assembly_even_with_available_languages(self):
         import contextlib
@@ -1334,6 +1367,19 @@ class LexicalCheckTests(unittest.TestCase):
         self.assertEqual((answered.get("lexical"), answered.get("project-callable")), (1, None))
 
 
+def _model_units(test, manifest, source, units):
+    """Give the stage a pre-map with a model answer. The indexer runs after the model container has gone."""
+    test.enterContext(mock.patch.object(premap, "SOURCES", (premap.module_graph, source)))
+    pending = premap.write(manifest)
+    test.assertFalse(pending["units"])
+    with mock.patch.object(source, "read", return_value={"facts": {"units": units}}) as read:
+        record = premap.write(manifest, runner=lambda commands: [{"returncode": 0, "stdout": "", "stderr": ""}
+                                                                for _ in commands])
+    read.assert_called_once()
+    test.assertEqual({unit["manifest"] for unit in record["units"]}, {unit["manifest"] for unit in units})
+    test.assertTrue(all(premap.label(source) in unit["sources"] for unit in record["units"]))
+
+
 class CommandLineTests(unittest.TestCase):
     def test_the_command_reports_a_missing_engine_as_a_failure_with_its_recovery(self):
         """Without a container Vue is a gap with its cause: nothing of it starts on the host (AGENTS.md)."""
@@ -1348,6 +1394,8 @@ class CommandLineTests(unittest.TestCase):
             (root / "package.json").write_text('{"name": "demo"}', encoding="utf-8")
             manifest = Path(temp).resolve() / "manifest.sqlite"
             snapshot.read_project(root, manifest)
+            _model_units(self, manifest, premap.npm, [
+                {"kind": "npm-package", "root": ".", "name": "demo", "manifest": "package.json"}])
             stdout = io.StringIO()
             gap = container.Gap("no container engine answers", "install Docker or Podman, then analyze again")
             with mock.patch.object(container, "find_engine", side_effect=gap), contextlib.redirect_stdout(stdout):
@@ -1604,6 +1652,9 @@ class IndexerStageTests(unittest.TestCase):
         extra = {"tools/go.mod": "module example.com/tools" + chr(10) + chr(10) + "go 1.21" + chr(10),
                  "tools/tool.go": "package tools" + chr(10)}
         _project, manifest = self.project("go", extra)
+        _model_units(self, manifest, premap.go, [
+            {"kind": "go-module", "root": ".", "name": "example.com/fx", "manifest": "go.mod"},
+            {"kind": "go-module", "root": "tools", "name": "example.com/tools", "manifest": "tools/go.mod"}])
         seen = {}
 
         def index(project_dir, work_dir, files=None, **given):
@@ -1665,6 +1716,9 @@ class IndexerStageTests(unittest.TestCase):
     def test_container_language_without_container_is_unavailable(self):
         from daodan.core import container
         _project, manifest = self.project("java")
+        _model_units(self, manifest, premap.maven, [
+            {"kind": "maven-module", "root": ".", "name": "fx:fixture", "manifest": "pom.xml",
+             "source_roots": ["src/main/java"]}])
 
         def no_engine(*_args, **_kwargs):
             raise container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
@@ -1689,6 +1743,11 @@ class IndexerStageTests(unittest.TestCase):
         workspaces, and the graph of C is built from the index it returns."""
         from daodan.core import container
         _project, manifest = self.project("c")
+        # A fast scan cannot supply CMake's targets. Seed the same model the container would return.
+        units = [{"kind": "cmake-project", "name": "cfixture", "root": ".", "manifest": "CMakeLists.txt"},
+                 *[{"kind": "cmake-target", "name": name, "root": ".", "manifest": "CMakeLists.txt"}
+                   for name in ("app", "app_shared")]]
+        _model_units(self, manifest, premap.cmake, units)
         seen = {}
 
         def index(project_dir, work_dir, files=None, **given):
@@ -1701,6 +1760,7 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertEqual(result["languages"]["c"], {"state": "fresh", "engine": "scip-clang@v0.4.1"})
         self.assertEqual({unit["kind"] for unit in seen["units"]}, {"cmake-target"})
+        self.assertEqual({unit["name"] for unit in seen["units"]}, {"app", "app_shared"})
         self.assertIn("workspace", seen)
         self.assertIsInstance(seen["engine"], container.Engine)
 

@@ -33,11 +33,11 @@ from .context import (
     nonempty_str,
     relative_folder,
 )
-from .llama import (
+from .remote_model import (
     ENV_URL,
     MODEL_ERROR_GAP_KIND,
     MODEL_MALFORMED_GAP_KIND,
-    LlamaServerModel,
+    RemoteModel,
     response_schema,
 )
 from .packet import (
@@ -86,7 +86,7 @@ __all__ = [
     "ENV_URL",
     "FileSnippet",
     "Gap",
-    "LlamaServerModel",
+    "RemoteModel",
     "MAX_INPUT_BYTES",
     "MAX_SNIPPET_CHARS",
     "MODEL_ERROR_GAP_KIND",
@@ -585,7 +585,7 @@ def main(
     detect_parser.add_argument(
         "--model-url",
         default=None,
-        help=f"Optional local llama-server base URL (defaults to ${ENV_URL} if set, else stub).",
+        help=f"Optional local OpenAI-compatible server base URL (defaults to ${ENV_URL} if set, else stub).",
     )
     detect_parser.add_argument(
         "--llama-bin",
@@ -616,7 +616,7 @@ def main(
             with ManagedLlamaServer(Path(args.llama_bin), Path(args.gguf)) as managed_model:
                 result = detect(payload, root=args.root, model=managed_model)
         else:
-            active_model = LlamaServerModel(endpoint=args.model_url) if args.model_url else LlamaServerModel.from_env()
+            active_model = RemoteModel(endpoint=args.model_url) if args.model_url else RemoteModel.from_env()
             result = detect(payload, root=args.root, model=active_model)
     except (OSError, RuntimeError, UnicodeDecodeError, ValueError) as error:
         err_stream.write(f"{prog}: {error}\n")

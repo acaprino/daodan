@@ -7,18 +7,43 @@ pins is Git's index, not this file: it stays absent.
 """
 from __future__ import annotations
 
-import re
+import json
 
 from daodan.core import confinement
+from daodan.core.manifest_syntax import tree
 
-NAME, VERSION, RANK = "gitmodules", "daodan/premap/v1", "reader"
-SECTION = re.compile(r'^\[\s*submodule\s+"((?:[^"\\]|\\.)*)"\s*\]$')
-ENTRY = re.compile(r"^([A-Za-z][A-Za-z0-9-]*)\s*=\s*(.*)$")
+NAME, VERSION, RANK = "gitmodules", "daodan/premap/v2", "reader"
 
 
-def _value(raw: str) -> str:
-    raw = re.split(r'\s[#;]', raw, maxsplit=1)[0].strip() if '"' not in raw else raw.strip()
-    return raw[1:-1].replace('\\"', '"') if len(raw) >= 2 and raw[0] == raw[-1] == '"' else raw
+def _paths(text: str) -> dict[str, str | None]:
+    """Git config sections own their variables. Only a submodule's path can exclude a folder."""
+    root, said, picked = tree("git_config", text)
+    found = {}
+    for section in picked(root, ["section"]):
+        names = picked(section, ["section_name"])
+        if not names or said(names[0]).casefold() != "submodule":
+            continue
+        subsections = picked(section, ["subsection_name"])
+        if not subsections:
+            raise ValueError(f"line {section.start_point[0] + 1} has no submodule name")
+        name = said(subsections[0])
+        found.setdefault(name, None)
+        for variable in picked(section, ["variable"]):
+            keys = picked(variable, ["name"])
+            if not keys or said(keys[0]).casefold() != "path":
+                continue
+            value = variable.child_by_field_name("value")
+            raw = said(value).strip() if value is not None else ""
+            # A single quoted Git string uses JSON-compatible escapes. Do not join mixed literal fragments.
+            if raw.startswith('"'):
+                try:
+                    raw = json.loads(raw)
+                except ValueError:
+                    raw = None
+            elif '"' in raw or "\\" in raw:
+                raw = None
+            found[name] = raw
+    return found
 
 
 def run(context):
@@ -26,30 +51,34 @@ def run(context):
     confinement.reject_link_chain(path)
     if not path.is_file():
         return None
-    found: dict[str, dict] = {}
-    current = None
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line or line[0] in "#;":
-            continue
-        section = SECTION.match(line)
-        if section:
-            current = found.setdefault(section.group(1), {})
-            continue
-        entry = ENTRY.match(line)
-        if entry and current is not None:
-            current[entry.group(1).lower()] = _value(entry.group(2))
     excluded, gaps = [], []
-    for name, fields in sorted(found.items()):
-        folder = (fields.get("path") or name).strip("/")
+
+    def unread(detail: str) -> None:
+        gaps.append({"kind": "manifest_unreadable", "path": ".gitmodules", "detail": detail,
+                     "remedy": "Check the Git config grammar installation and give each submodule a literal path."})
+
+    try:
+        paths = _paths(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        unread(str(error))
+        paths = {}
+    for name, folder in sorted(paths.items()):
+        if not folder:
+            unread(f"submodule {name} has no readable literal path")
+            continue
         try:
             disk = confinement.safe_subpath(context.root, folder)
+            if disk == context.root.resolve():
+                raise confinement.ConfinementError("a submodule cannot be the project root")
         except confinement.ConfinementError as error:
             gaps.append({"kind": "submodule_outside_project", "path": folder,
-                         "detail": f"submodule {fields.get('url')} points outside the project or through a link: {error}"})
+                         "detail": f"invalid project path for submodule {name}. {error}",
+                         "remedy": "Use a relative folder inside the project without symbolic links."})
             continue
+        folder = disk.relative_to(context.root.resolve()).as_posix()
         excluded.append({"path": folder + "/", "why": "submodule"})
         if not disk.is_dir() or not any(disk.iterdir()):
             gaps.append({"kind": "submodule_absent", "path": folder,
-                         "detail": f"submodule {fields.get('url')} is not checked out: its code is not in the project"})
+                         "detail": f"submodule {name} is not checked out. Its code is missing from the project.",
+                         "remedy": "Check out this submodule and rescan the project."})
     return {"facts": {"excluded": excluded}, "gaps": gaps}

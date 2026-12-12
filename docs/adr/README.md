@@ -54,7 +54,7 @@ superseded by this decision". Omit the section if none.)
 | --- | --- | --- |
 | 2026-11-27 | [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md) | Accepted |
 | 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
-| 2026-11-28 | [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md) | Accepted |
+| 2026-11-28 | [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md) | Accepted, partially superseded |
 | 2026-11-28 | [Keep each stated command with its source and author, and trust only the person's own](2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md) | Accepted |
 | 2026-11-28 | [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
@@ -79,12 +79,13 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-11 | [Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) | Accepted |
 | 2026-12-11 | [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md) | Accepted |
 | 2026-12-11 | [Stage long command scripts as files verified by SHA-256](2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md) | Accepted |
+| 2026-12-12 | [Allow every public host for one analysis only by an explicit command-line flag](2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md) | Accepted |
 
 ### Pipeline and tools
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-11-12 | [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md) | Accepted |
+| 2026-11-12 | [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md) | Accepted, partially superseded |
 | 2026-11-14 | [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) | Accepted |
 | 2026-11-16 | [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md) | Accepted |
 | 2026-11-21 | [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) | Accepted, partially superseded |
@@ -106,13 +107,15 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-09 | [Take Express, Hono, Django, FastAPI and Flask routes from Noir only](2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md) | Accepted |
 | 2026-12-09 | [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md) | Accepted |
 | 2026-12-10 | [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md) | Accepted |
-| 2026-12-11 | [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) | Accepted |
+| 2026-12-11 | [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) | Accepted, partially superseded |
 | 2026-12-11 | [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md) | Accepted |
 | 2026-12-11 | [Keep the file-format register independent of `daodan.core`](2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md) | Accepted |
 | 2026-12-11 | [Publish the snapshot once, after two staged writes](2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md) | Accepted |
 | 2026-12-11 | [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md) | Accepted |
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
+| 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
+| 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 
 ### Build tools
 
@@ -147,7 +150,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-04 | [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md) | Accepted |
 | 2026-12-04 | [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md) | Accepted |
 | 2026-12-05 | [Ask the commands task only for the starts and tests the dynamic step runs](2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md) | Accepted |
-| 2026-12-05 | [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) | Accepted |
+| 2026-12-05 | [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) | Accepted, partially superseded |
 | 2026-12-05 | [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md) | Accepted |
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
@@ -156,13 +159,14 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
+| 2026-12-12 | [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) | Accepted |
 
 ### Map, project file and UI
 
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-11-07 | [Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md) | Accepted, partially superseded |
-| 2026-11-18 | [Carry flows as references to existing map entities, with variants inside one flow](2026-11-18-carry-flows-as-references-to-existing-map-entities.md) | Accepted |
+| 2026-11-18 | [Carry flows as references to existing map entities, with variants inside one flow](2026-11-18-carry-flows-as-references-to-existing-map-entities.md) | Accepted, partially superseded |
 | 2026-11-18 | [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md) | Accepted |
 | 2026-11-24 | [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) | Accepted, partially superseded |
 | 2026-11-26 | [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) | Accepted |
@@ -176,6 +180,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-01 | [Keep node positions across open, close and filter with ELK's interactive layout](2026-12-01-keep-node-positions-with-elks-interactive-layout.md) | Accepted |
 | 2026-12-09 | [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md) | Accepted |
 | 2026-12-09 | [Take a flow step's verb from the kind of the edge it crosses](2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
+| 2026-12-12 | [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md) | Accepted |
 
 ### Review
 

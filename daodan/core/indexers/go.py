@@ -43,7 +43,7 @@ VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
 # The container's memory, not measured yet: scip-go's build, then its runs (335 MB peak on chi on the host,
-# benchmarks/inference-audit, 13 November 2026).
+# https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November 2026).
 MIN_FREE = MEMORY = 4 * 2**30
 OUT = "/daodan/out/scip-go"
 SCIP_GO = f"{preparation.T}/bin/scip-go"

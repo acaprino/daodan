@@ -153,7 +153,7 @@ PROXY_PORT = egress_proxy.DEFAULT_PORT
 NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
 CAPLESS = ("--cap-drop", "ALL")
 UNPRIVILEGED = (*CAPLESS, "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
-# A preparation in three containers (`T3.A.6b`, capabilities measured by `benchmarks/egress/modal_hardening.py`): the
+# A preparation in three containers (`T3.A.6b`, capabilities measured by `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`): the
 # copy put in the volumes and given to `NOBODY` (`OWN`: Daodan's `chown` alone, no network); the tools of
 # `preparation.NEEDS` installed into the state volume as root, without /work, with only the capabilities their
 # recipes need (`tools`); the restore and the rest of the preparation as `NOBODY` with no capability (`RESTORE`).
@@ -177,7 +177,7 @@ BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETG
 BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
 # The run's network: no way out (`--internal`), no IPv6, and no address of the host on its bridge, an option Kiri has
 # from 0.3.0 (API 1.47, identified by its `Kiri` server component), so the network's gateway is no way to the host's
-# listeners (`benchmarks/egress`).
+# listeners (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/egress`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
 NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
 KIRI_ISOLATED = (0, 3, 0)
@@ -2148,7 +2148,7 @@ def own(engine: Engine, image: str, copy: Path | None, mounts: list[str], limits
 
 def tool_script(tools: dict) -> str:
     """The script of `tool_phase`: the recipes (`tools`' `lines`) into the state volume, then the volume given to
-    `NOBODY`. Another engine runs it as the first part of its preparation (`benchmarks/project-model/modal_pipeline.py`)."""
+    `NOBODY`. Another engine runs it as the first part of its preparation (`tests/fixtures/benchmarks/project-model/modal_pipeline.py`)."""
     return "\n".join(["set -u", f'mkdir -p "$HOME" {STATE}/tools/bin', *tools["lines"], f"chown -R {NOBODY} {STATE}"])
 
 

@@ -294,9 +294,10 @@ The App writes three sorts of edges (`project_rows.from_envelope`):
 | the edge a flow step walks | the step's `type` in the envelope: `chiama`, `attiva`, `scrive`, `legge` or `usa` | `step:<verb>:<grade>:<source>-><target>@<site>`, plus `#<profile>` when the step has a profile | the step's confidence; else `declared` for a declared step, else `confirmed` |
 
 Beside `identity`, the edge of a relation keeps in `attributes_json` the relation's `counts`, `link_type`, `key`,
-`conflict`, `profile_site`, `condition`, `control_name`, `control_role`, `event` and `opened_by`, where it has them;
-the edge of a step keeps the step's `site`, `route`, `origin`, `resolver`, `conflict`, `profile_site` and
-`condition`. The fields are those of the [visual envelope](visual-envelope.md#relations).
+`origin`, `generators`, `conflict`, `profile_site`, `condition`, `control_name`, `control_role`, `event` and
+`opened_by`, where it has them; the edge of a step keeps the step's `site`, `route`, `origin`, `generators`,
+`resolver`, `conflict`, `profile_site` and `condition`. A relation and a step read back from the file
+(`project_rows.to_envelope`) have their `origin` and `generators` again. The fields are those of the [visual envelope](visual-envelope.md#relations).
 
 A relation of kind `contains` that only repeats the parent is not stored. The verbs are defined in the
 [map model](../concepts/map-model.md); `stessa informazione` (same information) is an arrow of the map and never the
@@ -468,8 +469,8 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
 At each analysis every choice that holds is merged on the incoming row (three-way): an incoming value equal to the
 edit's base or to the choice keeps the choice silently; any other value keeps the choice too and records a conflict,
 unless an open conflict of that edit already holds the same value. An edited object the incoming analysis lacks stays
-active, with the rows it needs, and each of its choices is a conflict with an absent incoming value. A declared value (provenance `declared`) is treated as every other value of
-the analysis.
+active, with the rows it needs, and each of its choices is a conflict with an absent incoming value. A declared
+value (provenance `declared`) is treated as every other value of the analysis.
 
 | Column | Type | Meaning |
 |---|---|---|

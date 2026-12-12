@@ -57,3 +57,170 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     (member / "package.json").write_text("{}", encoding="utf-8")
     stale = commands.given(manifest, graph=graph, premap_record=record)
     assert "CALL:" not in commands.header(stale, "site")
+
+
+def _project(tmp_path, files):
+    project = tmp_path / "project"
+    for rel, text in files.items():
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    return manifest
+
+
+def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(tmp_path):
+    package = {"name": "written", "description": "A package", "dependencies": {
+        "tool": "acme/tool", "other": "gitlab:acme/other", "path": "link:../shared", "front": "^2.3.4"}}
+    manifest = _project(tmp_path, {"app/package.json": json.dumps(package, indent=2)})
+    sources = (premap.module_graph, premap.npm_lock, premap.npm)
+    fast = premap.write(manifest, sources=sources)
+    assert fast["units"] == []
+    [row] = fast["node_declarations"]
+    assert row["path_dependencies"] == [{"name": "path", "path": "shared"}]
+    assert row["description"] == "A package" and "registries" not in row
+    assert {p["name"]: p.get("version") for p in fast["packages"]} == {
+        "tool": None, "other": None, "path": None, "front": "^2.3.4"}
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("npm@") for g in fast["gaps"])
+
+    def replay(queries):
+        assert any(q["argv"] == premap.npm.HOSTS and q["cwd"] == "app" for q in queries)
+        output = {"--version": "11.6.0", "node": '["https://github.com", "https://gitlab.com"]'}
+        return [{"returncode": 0, "stderr": "",
+                 "stdout": output["--version"] if q["argv"][-1] == "--version" else output["node"]
+                 if q["argv"] == premap.npm.HOSTS else "[]" if q["argv"] == premap.npm.LINKS else
+                 '[{"name": "reported", "location": ""}]'} for q in queries]
+
+    full = premap.write(manifest, sources=sources, runner=replay)
+    [unit] = full["units"]
+    assert unit["name"] == "reported" and unit["sources"] == ["npm@11.6.0"]
+    assert unit["registries"] == ["https://github.com", "https://gitlab.com"]
+    assert unit["description"] == "A package" and unit["path_dependencies"] == row["path_dependencies"]
+
+    def failed(queries):
+        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stdout": "[]", "stderr": ""}
+                for q in queries]
+
+    failed_record = premap.write(manifest, sources=sources, runner=failed)
+    assert not failed_record["units"]
+    assert any(g["kind"] == "model_failed" and "npm query" in g["detail"] for g in failed_record["gaps"])
+    assert any(g["kind"] == "model_partial" and "npm-package-arg" in g["detail"] for g in failed_record["gaps"])
+
+
+def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp_path):
+    manifest = _project(tmp_path, {
+        "deno.jsonc": '''{
+          // "imports": {"ghost": "npm:ghost@2"},
+          "name": "@scope/root",
+          "workspace": {"members": ["./tool",],},
+          "imports": {"alias": "jsr:@std/assert@^1.0.0/mod.ts", "remote": "https://example.org/a",},
+          "importMap": "imports.json",
+        }''',
+        "imports.json": '{"imports": {"preact": "npm:preact@10", "local": "./impl.ts"}}',
+        "tool/deno.json": '{"name": "@scope/tool"}',
+    })
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    assert [(u["root"], u["name"]) for u in record["units"]] == [(".", "@scope/root"), ("tool", "@scope/tool")]
+    assert [(w["tool"], w["members"]) for w in record["workspace"]] == [("deno", ["tool"])]
+    assert {p["name"]: p.get("version") for p in record["packages"]} == {
+        "alias": None, "preact": None, "remote": None}
+    gaps = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
+    assert {g["path"] for g in gaps} == {"deno.jsonc", "imports.json"}
+    assert all("parser" in g["detail"] and "Check" in g["remedy"] for g in gaps)
+
+
+def test_an_external_deno_mapping_owns_its_alias_and_version_gap(tmp_path):
+    manifest = _project(tmp_path, {
+        "app/deno.json": '{"name":"@scope/app", "importMap":"imports.json"}',
+        "app/imports.json": '{"imports":{\n"alias":"npm:react@18"}}',
+    })
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    [package] = record["packages"]
+    assert (package["name"], package["declared_in"]) == ("alias", "app/imports.json#L2")
+    [gap] = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
+    assert gap["path"] == "app/imports.json" and gap["cause"] and gap["remedy"]
+
+
+def test_invalid_jsonc_and_missing_import_map_do_not_erase_other_entries(tmp_path):
+    manifest = _project(tmp_path, {
+        "app/deno.json": '{"name":"@scope/app", "importMap":"absent.json"}',
+        "bad/deno.jsonc": '{"name": (() => "computed")() }',
+        "web/package.json": '{"dependencies": {"react": "^18"}}',
+        "web/pnpm-lock.yaml": "packages: [broken",
+    })
+    record = premap.write(manifest, sources=(premap.module_graph, premap.npm_lock))
+    assert [u["name"] for u in record["units"]] == ["@scope/app"]
+    assert {p["name"] for p in record["packages"]} == {"react"}
+    assert {g["path"] for g in record["gaps"] if g["kind"] == "manifest_unreadable"} == {
+        "app/absent.json", "bad/deno.jsonc", "web/pnpm-lock.yaml"}
+
+
+def test_only_standalone_named_nx_projects_are_static(tmp_path):
+    manifest = _project(tmp_path, {
+        "standalone/project.json": '{"name":"lib","implicitDependencies":["@scope/ui"]}',
+        "other/project.json": '{"name":"@scope/ui"}',
+        "workspace/nx.json": "{}",
+        "workspace/apps/app/project.json": '{"name":"workspace-project"}',
+        "angular.json": '{"projects":{"shop":{"root":"shop"}}}',
+        "lerna.json": '{"packages":["standalone"]}',
+    })
+    record = premap.write(manifest, sources=(premap.module_graph, premap.nx, premap.lerna, premap.angular_workspace))
+    assert {u["name"] for u in record["units"]} == {"lib", "@scope/ui"}
+    assert next(u for u in record["units"] if u["name"] == "lib")["depends_on"] == ["@scope/ui"]
+    assert {g["source"].partition("@")[0] for g in record["gaps"] if g["kind"] == "model_not_run"} == {
+        "nx", "lerna", "angular-workspace"}
+
+
+def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(tmp_path):
+    manifest = _project(tmp_path, {
+        "package.json": "{}",
+        "yarn.lock": "# https://comment.example\n",
+        ".yarnrc.yml": 'npmRegistryServer: "https://user:token@corp.example/npm/"',
+    })
+    def replay(queries):
+        assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
+        parsed = {"yarn.lock": {"descriptors": [], "origins": ["https://parsed.example"]}}
+        return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
+                 if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
+
+    record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
+    [row] = record["node_declarations"]
+    assert row["registries"] == ["https://corp.example", "https://parsed.example"]
+    assert "token" not in json.dumps(row) and record["units"] == []
+
+
+def test_shell_arguments_are_not_commands_or_options(tmp_path):
+    manifest = _project(tmp_path, {
+        "package.json": json.dumps({"scripts": {
+            "test": "echo 'jest --watch' && npm run spec -- 'two words'",
+            "spec": "cross-env MODE=test vitest run",
+            "build": "echo jest mocha 'npm run e2e' 'playwright test' 'node --test' # bun test",
+            "once": "jest --testNamePattern='literal --watch'",
+            "dev": "vitest --watch",
+            "e2e": "npx playwright test --debug",
+            "check": "node app.js --test",
+            "lint": "echo 'turbo run test' && echo 'lerna run test'",
+        }}),
+        "other/package.json": json.dumps({"scripts": {"test": "echo 'no test specified' && node --test"}}),
+    })
+    record = premap.write(manifest, sources=(premap.npm_tests,))
+    assert [(t["runner"], t["declared_in"]) for t in record["tests"]] == [
+        ("vitest", "package.json#scripts.test"), ("jest", "package.json#scripts.once"),
+        ("node:test", "other/package.json#scripts.test")]
+    assert [(g["runner"], g["scripts"]) for g in record["gaps"] if g["kind"] == "tests_not_declared"] == [
+        ("playwright", ["e2e"])]
+
+
+def test_unreadable_package_scripts_do_not_fall_back_to_words(tmp_path, monkeypatch):
+    from daodan.core.languages import _treesitter
+    manifest = _project(tmp_path, {"package.json": json.dumps({"scripts": {"test": "jest '", "dev": "vite '"}})})
+    sources = (premap.npm_tests, premap.npm_start)
+    unread = premap.write(manifest, sources=sources)
+    assert not unread.get("tests") and not unread.get("starts")
+    assert any(g["kind"] == "manifest_unreadable" and "syntax" in g["detail"] for g in unread["gaps"])
+    original = _treesitter.get_parser
+    monkeypatch.setattr(_treesitter, "get_parser", lambda language: None if language == "bash" else original(language))
+    missing = premap.write(manifest, sources=sources)
+    assert not missing.get("tests") and not missing.get("starts")
+    assert any(g["kind"] == "shell_grammar_unavailable" and "Restore" in g["detail"] for g in missing["gaps"])

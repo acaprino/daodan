@@ -1,7 +1,7 @@
 """The CMake source of the pre-map: CMake's file API answers, recorded once in a Linux container, read into units.
 
 The answers are in `tests/fixtures/premap/cmake/<fixture>.json`, captured from the benchmark fixture of the same
-name (`benchmarks/project-model/fixtures/`) with CMake 4.4.5 in `buildpack-deps:noble`.
+name (`tests/fixtures/benchmarks/project-model/fixtures/`) with CMake 4.4.5 in `buildpack-deps:noble`.
 """
 from __future__ import annotations
 
@@ -123,14 +123,43 @@ def test_a_test_s_own_program_is_no_start_and_no_test_is_a_gap_naming_the_option
     assert gap["path"] == "CMakeLists.txt" and gap["detail"].endswith("the options it declares off: CALC_TESTS")
 
 
-def test_beside_the_file_readers_the_project_folder_without_a_target_is_superseded(tmp_path):
-    """modules.py reads `project(calc)` at the top as a unit; CMake defines no target there."""
-    record = build(tmp_path, "sys-cmake-targets", sources=(*[s for s in premap.SOURCES if not hasattr(s, "commands")],
-                                                           cmake))
-    assert sorted((u["root"], u["name"]) for u in record["units"] if u["kind"] == "cmake-target") == [
-        ("app", "calc"), ("core", "calc_core")]
-    [gap] = [g for g in record["gaps"] if g["kind"] == "superseded"]
-    assert gap["path"] == "."
+def test_projects_subdirectories_and_targets_all_come_from_the_file_api(tmp_path):
+    project = tmp_path / "proj"
+    shutil.copytree(CORPUS / "sys-cmake-targets", project, ignore=shutil.ignore_patterns("expected.json"))
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, cmake)
+    pending = premap.write(manifest, sources=sources)
+    assert not pending["units"] and not pending.get("workspace")
+    assert any(g["kind"] == "model_not_run" and g["source"] == premap.label(cmake) for g in pending["gaps"])
+    record = premap.write(manifest, sources=sources, runner=replay("sys-cmake-targets"))
+    assert sorted((u["root"], u["name"], u["kind"]) for u in record["units"]) == [
+        (".", "calc", "cmake-project"), ("app", "calc", "cmake-target"), ("core", "calc_core", "cmake-target")]
+    assert all(u["sources"] == [premap.label(cmake)] for u in record["units"])
+    assert record["workspace"] == [{"tool": "cmake", "root": ".", "manifest": "CMakeLists.txt",
+                                    "members": ["app", "core"], "sources": [premap.label(cmake)]}]
+
+
+def test_nested_directories_share_the_configure_root_given_to_clang(tmp_path):
+    from daodan.core.indexers import clang
+
+    def nested(command, result):
+        replies = cmake.replies(result["stdout"])
+        model = next(data for key, data in replies.items() if key.startswith("codemodel-"))
+        directories = model["configurations"][0]["directories"]
+        top = next(d for d in directories if d["source"] == ".")
+        core = next(i for i, d in enumerate(directories) if d["source"] == "core")
+        top["childIndexes"].remove(core)
+        top["childIndexes"].append(len(directories))
+        directories.append({"source": "src", "childIndexes": [core]})
+        directories[core]["source"] = "src/core"
+        output = "".join(f"{cmake.SEPARATOR}{k}\n{json.dumps(v)}\n" for k, v in replies.items())
+        return {**result, "stdout": output}
+
+    record = build(tmp_path, "sys-cmake-targets", extra=nested)
+    assert record["workspace"][0]["members"] == ["app", "src", "src/core"]
+    assert targets(record)["calc_core"]["root"] == "src/core"
+    assert clang.configure_roots(record["units"], record["workspace"]) == (["."], [])
 
 
 def test_an_interface_library_is_a_unit_and_its_users_depend_on_it(tmp_path):
@@ -265,9 +294,11 @@ def test_commands_prepare_the_dependencies_and_the_compilers_first():
     texts = {"CMakeLists.txt": "project(a)\n", "vcpkg.json": "{}", "conanfile.txt": "[requires]\n",
              "CMakePresets.json": json.dumps({"configurePresets": [
                  {"name": "base", "hidden": True, "toolchainFile": "${sourceDir}/cmake/arm.cmake"},
-                 {"name": "m4", "inherits": "base"}, {"name": "host"},
+                 {"name": "m4", "inherits": "base"}, {"name": "host", "toolchainFile": "cmake/host.cmake"},
                  {"name": "conan", "cacheVariables": {"CMAKE_TOOLCHAIN_FILE": "build/conan_toolchain.cmake"}}]}),
-             "cmake/arm.cmake": "set(CMAKE_C_COMPILER arm-none-eabi-gcc)\n", "lib/conanfile.py": "",
+             "cmake/arm.cmake": 'SET(CMAKE_C_COMPILER\n  "arm-none-eabi-gcc")\n', "lib/conanfile.py": "",
+             "cmake/host.cmake": "# set(CMAKE_C_COMPILER arm-none-eabi-gcc)\n"
+                                 'message("set(CMAKE_CXX_COMPILER arm-none-eabi-g++)")\n',
              "lib/CMakeLists.txt": "project(l)\n"}
 
     class Inventory:
@@ -290,6 +321,8 @@ def test_commands_prepare_the_dependencies_and_the_compilers_first():
 
 def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
     texts = {"CMakeLists.txt": "project(a)\nadd_subdirectory(lib)\n", "lib/CMakeLists.txt": "add_library(l l.c)\n",
+             "doc/CMakeLists.txt": "#[[\nproject(comment)\n]]\nmessage(\"\nproject(string)\n\")\n",
+             "macro/CMakeLists.txt": "function(example)\nproject(example)\nendfunction()\n",
              "tools/gen/CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\n  Project (gen C)\n",
              "CMakePresets.json": '{"configurePresets": [{"name": "base", "hidden": true}, {"name": "dev"}]}'}
 
@@ -333,7 +366,8 @@ def test_commands_prepare_each_conan_profile_of_the_project_with_its_compilers()
     """A `profiles` folder holds Conan profiles: each is its own install (`-pr:h`) and its own configure; a profile's
     compilers come with it; a file without a `[settings]` section is no profile."""
     texts = {"CMakeLists.txt": "project(a)\n", "conanfile.txt": "[requires]\n", "profiles/cortex-m4": CORTEX,
-             "profiles/debug": "[settings]\nbuild_type=Debug\n", "profiles/README": "how to build\n",
+             "profiles/debug": "[settings]\nbuild_type=Debug\n[runenv]\nCC=arm-none-eabi-gcc\n"
+                               '# {"c": "arm-none-eabi-gcc"}\n', "profiles/README": "# [settings]\n",
              "conan/profiles/clang": "[settings]\ncompiler=clang\n[buildenv]\nCC=clang-19\nCXX=clang++-19\n"}
 
     class Inventory:
@@ -397,3 +431,43 @@ def test_the_snapshot_records_the_profiles_a_profiles_folder_holds(tmp_path):
         (tmp_path / name).write_text("[settings]\n", encoding="utf-8")
     found = {p.relative_to(tmp_path).as_posix() for p in source_files.iter_files(tmp_path)}
     assert "profiles/debug" in found and "other/debug" not in found
+
+
+def test_unknown_nested_projects_and_dynamic_compilers_leave_actionable_gaps():
+    texts = {"CMakeLists.txt": "project(base)\n", "broken/CMakeLists.txt": "project(\n",
+             "conanfile.txt": "[requires]\n",
+             "profiles/computed": "[settings]\n[conf]\ntools.build:compiler_executables={{ tools }}\n",
+             "CMakePresets.json": '{"configurePresets": [{"name": "cross", "toolchainFile": "target.cmake"}]}',
+             "target.cmake": 'set(CMAKE_C_COMPILER "${prefix}gcc")\n'}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts)
+        text = staticmethod(texts.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    commands = cmake.commands(Context())
+    assert all(c["cwd"] == "." for c in commands)
+    failed = {"returncode": 1, "stdout": "", "stderr": "unable to configure"}
+    result = cmake.read(Context(), commands, [failed] * len(commands))
+    gaps = {g["path"]: g["detail"] for g in result["gaps"] if g["kind"] == "model_partial" and g["remedy"]}
+    assert "nested CMake projects" in gaps["broken/CMakeLists.txt"]
+    assert "CMAKE_C_COMPILER" in gaps["target.cmake"]
+    assert "Conan" in gaps["profiles/computed"]
+
+
+def test_unreadable_file_api_project_keeps_its_targets_and_explains_the_missing_project(tmp_path):
+    def missing_project(command, result):
+        replies = cmake.replies(result["stdout"])
+        model = next(data for key, data in replies.items() if key.startswith("codemodel-"))
+        model["configurations"][0]["projects"] = []
+        output = "".join(f"{cmake.SEPARATOR}{k}\n{json.dumps(v)}\n" for k, v in replies.items())
+        return {**result, "stdout": output}
+
+    record = build(tmp_path, "sys-cmake-targets", extra=missing_project)
+    assert set(targets(record)) == {"calc_core", "calc"}
+    assert not any(u["kind"] == "cmake-project" for u in record["units"])
+    assert any(g["kind"] == "model_partial" and "top directory" in g["detail"] and g["remedy"]
+               for g in record["gaps"])

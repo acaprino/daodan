@@ -103,7 +103,7 @@ test('the status row and the foot say the server that is read, lost, idle or at 
   assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
   // A step under way is the plan's, not an event's: the events alone say none.
   assert.equal(statusOf(run('running', [{ kind: 'step.started', step: 'link_calls' }])).text, 'In attesa del passaggio del grafo');
-  assert.equal(serviceLine(of({ engine: { engine: 'claude_code' } })), 'App locale: il codice resta sul tuo disco · Motore: claude_code');
+  assert.equal(serviceLine(of({ engine: { engine: 'claude_code' } })), 'App locale · Motore: Claude Code');
   assert.equal(serviceLine(of({}, { serverError: 'caduto' })), 'Server non raggiungibile · Motore non scelto');
 });
 

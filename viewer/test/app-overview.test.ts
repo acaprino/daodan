@@ -37,3 +37,12 @@ test('the lines of code are summed by language, and a file with no language or n
   assert.deepEqual(languageLines(premap), [{ language: 'Python', righe: 40 }, { language: 'TypeScript', righe: 15 }]);
   assert.deepEqual(languageLines(null), []);
 });
+
+test('declared relations have their own proof and aliases share an occurrence count', () => {
+  const edges: Graph['edges'] = [
+    { ...graph.edges[0], status: 'declared', counts: { chiama: 2, calls: 1 } },
+    { ...graph.edges[1], status: 'declared', conflict: true, counts: { calls: 3 } },
+  ];
+  assert.deepEqual(proofShares({ ...graph, edges }).map(({ name, value }) => [name, value]), [['Dichiarata', 1], ['Prova insufficiente', 1]]);
+  assert.deepEqual(kindShares({ ...graph, edges }), [{ name: 'chiama', value: 6 }]);
+});

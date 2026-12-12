@@ -7,8 +7,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
+
+from jvm_answers import gradle_answer, maven_answer
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
@@ -25,6 +28,21 @@ HERE = Path(__file__).resolve().parents[1]
 if str(HERE / "tests/fixtures/benchmarks/project-model") not in sys.path:
     sys.path.insert(0, str(HERE / "tests/fixtures/benchmarks/project-model"))
 import score  # noqa: E402
+
+
+READERS = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+
+
+def _model(tool, **facts):
+    """Supply a model's facts to the real join. The file readers still provide each package and its version."""
+    return SimpleNamespace(NAME=tool.NAME, VERSION="fixture", RANK="model", run=lambda context: {"facts": facts})
+
+
+def _npm(names, **facts):
+    return _model(premap.npm, units=[
+        {"kind": "npm-package", "root": root, "name": name, "manifest": (Path(root) / "package.json").as_posix()}
+        for root, name in names.items()
+    ], **facts)
 
 
 def _git_project(root: Path, files: dict[str, str]) -> Path:
@@ -100,12 +118,20 @@ def test_stack_emits_frameworks_libraries_services_and_tools_for_concrete_logica
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     stack_recognition.ensure(manifest)  # the stack first: its build tools choose the pre-map's sources
-    facts = premap.write(manifest)
+    dotnet = _model(premap.dotnet, units=[
+        {"kind": "dotnet-project", "root": "dotnet", "name": "Web", "manifest": "dotnet/Web.csproj"},
+    ])
+    buildkit = _model(premap.dockerfile, docker_builds=[{
+        "dockerfile": "Dockerfile", "context": ".",
+        "stages": [{"base": "redis:7-alpine", "base_stage": None, "line": 1}],
+    }])
+    sources = (*READERS, premap.maven, dotnet, buildkit, _npm({"web": "web"}))
+    facts = premap.write(manifest, sources=sources, runner=maven_answer({"api": "api"}))
     facts["excluded"] = [{"path": "docs/examples/", "why": "documentation"}]
     Path(premap.path(manifest)).write_text(json.dumps(facts), encoding="utf-8")
     modules.sync_with_premap(manifest, facts)
 
-    record = technologies.ensure(manifest)
+    record = technologies.ensure(manifest, facts=facts)
     by_id = {m["id"]: m for m in record["modules"]}
 
     # Concrete JVM module: frameworks, services, and uncataloged libraries all present
@@ -119,7 +145,8 @@ def test_stack_emits_frameworks_libraries_services_and_tools_for_concrete_logica
     assert any(lib["name"] == "com.acme.internal:custom-util" and lib["ecosystem"] == "maven" for lib in api["libraries"])
 
     # Concrete .NET module
-    web_cs = by_id["web@dotnet"] if "web@dotnet" in by_id else next(m for m in record["modules"] if m["paths"] == ["dotnet"])
+    web_cs = next(m for m in record["modules"] if m["paths"] == ["dotnet"])
+    assert web_cs["nature"] == "concrete" and web_cs["kind"] == "dotnet-project"
     assert "aspnetcore" in web_cs["frameworks"] and "xunit" in web_cs["tools"]
     assert {"aspnetcore", "entity-framework-core", "xunit"} <= set(web_cs["technologies"])
     assert any(lib["name"] == "Company.SecretLib" and lib["ecosystem"] == "nuget" for lib in web_cs["libraries"])
@@ -129,7 +156,8 @@ def test_stack_emits_frameworks_libraries_services_and_tools_for_concrete_logica
     assert "flutter" in mob["frameworks"]
 
     # Web module: Playwright is framework/tool, NOT a service; ZOOM_STEP/GHOST_CLASS/passport-google/postman-collection NOT false services
-    web = by_id["web"] if by_id.get("web", {}).get("paths") == ["web"] else next(m for m in record["modules"] if m["paths"] == ["web"])
+    web = next(m for m in record["modules"] if m["paths"] == ["web"])
+    assert web["nature"] == "concrete" and web["kind"] == "npm-package"
     assert "react" in web["frameworks"]
     assert "playwright" in set(web["frameworks"]) | set(web["tools"])
     all_services = {e["id"] for e in record["technologies"] if e.get("category") == "service"}
@@ -152,12 +180,13 @@ def test_stack_emits_frameworks_libraries_services_and_tools_for_concrete_logica
     assert "playwright" not in service_names and "caddy" not in service_names
 
 
-def _stack(tmp_path, files: dict[str, str]) -> dict:
+def _stack(tmp_path, files: dict[str, str], *, runner=None, models=()) -> dict:
     project = _git_project(tmp_path / "proj", files)
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    premap.write(manifest)
-    return technologies.ensure(manifest)
+    sources = (*READERS, *models, premap.gradle, premap.maven)
+    facts = premap.write(manifest, sources=sources, runner=runner)
+    return technologies.ensure(manifest, facts=facts)
 
 
 def test_stack_uses_recorded_cargo_resolution_only_for_its_own_crates(real_stack, tmp_path):
@@ -206,7 +235,7 @@ def test_local_registry_edit_invalidates_stack_and_matches_clean_rebuild(tmp_pat
     })
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    facts = premap.write(manifest)
+    facts = premap.write(manifest, sources=(*READERS, _npm({".": "web"})))
     entry = {"id": "widget", "name": "Widget", "category": "library", "signs": {}}
     registry = {"versions": {"upstream": "1"}, "entries": [entry]}
     monkeypatch.setattr(service_registry, "load", lambda: registry)
@@ -244,7 +273,8 @@ def test_a_unit_of_the_stack_is_named_as_the_pre_map_refers_to_it_and_keeps_its_
         "g/build.gradle.kts": 'dependencies {\n    implementation("org.springframework.boot:spring-boot-starter-web:3.4.0")\n}\n',
         "tool/pyproject.toml": '[project]\nname = "kit"\ndependencies = ["fastapi"]\n',
         "ui/package.json": '{"name": "kit", "dependencies": {"vue": "^3.5.0"}}\n',
-    })
+    }, models=(_npm({"ui": "kit"}),),
+        runner=maven_answer({".": "shop", "svc": "svc"}, gradle_answer("billing", {":": "build.gradle.kts"})))
     units = {u["paths"][0]: u for u in record["units"]}
     assert {root: units[root]["name"] for root in ("svc", "g", "tool", "ui")} == {
         "svc": "com.acme:svc", "g": ":", "tool": "tool", "ui": "ui"}
@@ -267,7 +297,8 @@ def test_a_package_of_the_version_catalog_goes_to_the_build_script_that_uses_it_
         "domain/build.gradle.kts": "dependencies {\n    testImplementation(libs.junit.jupiter)\n}\n",
         "api/build.gradle.kts": ("plugins {\n    alias(libs.plugins.spring.boot)\n}\n"
                                  "dependencies {\n    implementation(libs.jackson.databind)\n}\n"),
-    })
+    }, runner=gradle_answer("inventory", {":": None, ":domain": "domain/build.gradle.kts",
+                                            ":api": "api/build.gradle.kts"}))
     units = {u["name"]: u for u in record["units"]}
     assert "junit-jupiter" in units[":domain"]["technologies"]
     assert {"jackson", "spring-boot"} <= set(units[":api"]["technologies"])
@@ -286,7 +317,8 @@ def test_a_package_of_the_version_catalog_links_to_each_module_that_uses_it(real
             'jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }\n'),
         "domain/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
         "api/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
-    })
+    }, runner=gradle_answer("inventory", {":": None, ":domain": "domain/build.gradle.kts",
+                                            ":api": "api/build.gradle.kts"}))
     units = {u["name"]: u for u in record["units"]}
     assert {name: [(lib["path"], lib["line"], lib.get("version")) for lib in units[name]["libraries"]]
             for name in (":domain", ":api", ":")} == {
@@ -303,7 +335,7 @@ def test_a_library_has_the_version_its_package_fact_states_and_none_where_the_ma
             '[versions]\njackson = "2.18.1"\n\n[libraries]\n'
             'jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }\n'),
         "domain/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
-    })
+    }, models=(_npm({"ui": "ui"}),), runner=gradle_answer("inventory", {":": None, ":domain": "domain/build.gradle.kts"}))
     units = {u["paths"][0]: u for u in record["units"]}
     assert {lib["name"]: lib.get("version", "absent") for lib in units["ui"]["libraries"]} == {
         "vue": "^3.5.0", "left": "absent"}
@@ -359,7 +391,7 @@ def test_openai_belongs_only_to_the_module_that_declares_it(real_stack, tmp_path
         path, comment = comments[mentioning]
         files[path] += comment
 
-    record = _stack(tmp_path, files)
+    record = _stack(tmp_path, files, models=(_npm({"frontend": "frontend"}),))
 
     for field in ("services", "technologies"):
         assert {u["name"] for u in record["units"] if "openai" in u[field]} == {declaring}
@@ -385,7 +417,8 @@ def test_stack_and_app_cite_the_owning_module_even_when_both_next_configs_have_t
             "responsibility": "Renders the web UI", "members": ["apps/web/src/client.js"],
             "evidence": ["apps/web/next.config.js"],
         }]}),
-    })
+    }, models=(_npm({".": "root", "apps/web": "web"},
+                    workspace=[{"tool": "npm", "root": ".", "members": ["apps/web"]}]),))
     expected = {"root": "next.config.js", "web": "apps/web/next.config.js", "web-ui": "apps/web/next.config.js"}
     by_id = {module["id"]: module for module in record["modules"]}
     for ident, path in expected.items():

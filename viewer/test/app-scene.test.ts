@@ -1,12 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
-import { graphOf, iconOf, legendFor, sceneOf as drawnOf } from '../app/scene.ts';
+import { centralNode, graphOf, iconOf, legendFor, sceneOf as drawnOf } from '../app/scene.ts';
 import type { Layout } from '../src/layoutClient.ts';
 import type { FlowDetail } from '../src/projection.ts';
 
 const sceneOf = (graph: Parameters<typeof drawnOf>[0]) => drawnOf(graph, mark => mark && `/mark/${mark}`);
 const bare = { image: undefined, open: undefined, group: undefined };
+
+test('the first view starts near the middle of the drawing, ignoring positions relative to a parent', () => {
+  const boxes = [0, 800, 2000].map(x => ({ id: String(x), label: String(x), x, y: 40, width: 256, height: 64 }));
+  assert.equal(centralNode([...boxes, { ...boxes[1], group: '800', id: 'child', x: 930 }]), '800');
+  assert.equal(centralNode(boxes.map(b => ({ ...b, x: 0, y: b.x }))), '800');
+  assert.equal(centralNode([{ id: 'unplaced', label: 'unplaced' }]), null);
+});
 
 const node = (id: string, more: Partial<GraphNode> = {}): GraphNode => ({ id, name: id, kind: 'directory', files: [`${id}/a.ts`], location: 'internal', status: 'confirmed', group: null, ...more });
 const edge = (status: string, more: Partial<GraphEdge> = {}): GraphEdge => ({ source: 'a', target: 'b', counts: { calls: 1 }, status, evidence: [], ...more });

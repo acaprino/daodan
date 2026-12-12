@@ -34,7 +34,7 @@ None recorded.
 
 ## Evidence
 
-- [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md), «Analyzers ordered by RAM»
+- [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md), «Analyzers»
 - [`daodan/core/indexers/__init__.py`](../../daodan/core/indexers/__init__.py), `analyzers`
 - [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) for what each tool sees of the container's
   memory

@@ -15,7 +15,7 @@ them verbatim with an English meaning.
 
 A node is a thing of the system with a name and a stable identifier. Nodes live in two records that describe one map:
 
-- the **envelope** (`daodan/visual@1`, written by [`assemble_graph`](../architecture/steps/08-assemble-graph.md)):
+- the **envelope** (`daodan/visual@1`, built from the records of a run by `daodan/core/visual.py`):
   modules, directories, files, symbols, stores, external services, technologies and, where the interface was
   explored, devices, applications and screens. Its fields are in the [envelope spec](../specs/visual-envelope.md).
 - the **system map** (`daodan/system-map/v1`): things at the level a person names them («Orders», «Customer»).
@@ -46,7 +46,7 @@ Every node has exactly one **species**: what the thing is. The list is closed an
 | `entità` | entity: a datum of the domain («Order») | `dati` |
 | `store` | store: what the code writes or reads, named by its key | `dati` |
 | `modulo` | module | `codice` |
-| `cartella` | directory | `codice` |
+| `cartella` | folder | `codice` |
 | `file` | file | `codice` |
 | `simbolo` | symbol (a function, a class, a method) | `codice` |
 | `tecnologia` | technology (a framework or a tool) | `codice` |
@@ -59,11 +59,10 @@ Every node has exactly one **species**: what the thing is. The list is closed an
 | `rete` | network | `fisico` |
 | `gruppo` | group: a node that only holds other nodes | those of what it holds |
 
-An envelope node carries a `type`; its species follows from it (`node_model.species_of`, `ENVELOPE_SPECIES`):
-`module`, `component`, `build` and `virtual` are `modulo`; `feature` is `funzionalità`; `directory` is `cartella`;
-`file` is `file`; `symbol` is `simbolo`; `store` is `store`; `external` is `servizio o API`, or the species its
-`node_type` names; `technology` is `tecnologia`; `group` and `more` are `gruppo`. The nodes of the explored interface
-(`dispositivo`, `applicazione`, `schermata`) and the nodes of the system map carry a `type` that is already a species.
+An envelope node carries a `type`, and its species follows from it (`node_model.species_of`): a `build` module is
+a `modulo`, a `directory` a `cartella`. The whole table is in the
+[envelope spec](../specs/visual-envelope.md#fields-of-every-entity). The nodes of the system map carry a `type` that
+is already a species.
 
 ## Natures
 
@@ -120,9 +119,12 @@ kind, `triggers`, from a screen to a handler its page runs. The family table is 
 views of the map draw an edge by its kind and its status and do not read the family.
 
 An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
-(`app_view.GRADES`, weakest first). What each status means, and how it differs from a link's `origin`, is in
+(`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`
+edge to or from an `inferred` node is `inferred`. It carries its **generators** too, who produced it: `analysis`,
+`model`, `run`. What each status means, and how status, generators and a link's `origin` differ, is in
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Edges come only from analysis or
-observation: [ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+observation ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)); an edge
+that exists through a rule a model wrote says so ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 ### The `attiva` edge
 

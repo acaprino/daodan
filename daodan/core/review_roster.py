@@ -140,7 +140,7 @@ TECHNOLOGY_ROLE = {
 }
 # A declared library is not yet a use: its specialist joins only when a changed production file or a one-hop
 # neighbour of the bound map imports one of these modules (`snapshot.py files`), in a language whose imports keep
-# the package as written. Short of that proof the declaration still adds it (the 3 cases of benchmarks/stack-reviewers).
+# the package as written. Short of that proof the declaration still adds it (the 3 cases of https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/stack-reviewers).
 TECHNOLOGY_IMPORTS = {"stripe": ("stripe", "@stripe")}
 IMPORT_LANGUAGES = {"python", "javascript", "typescript"}
 SIGNAL_ROLE = {

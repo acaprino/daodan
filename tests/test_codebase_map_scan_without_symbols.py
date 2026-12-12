@@ -1,7 +1,7 @@
-"""`scan` reads no symbol (spec of the pipeline, 8.11 step 5, piece B): what the pre-map's sources write does not depend on
+"""`scan` reads no symbol (`docs/specs/pipeline-contract.md`, «The eight steps»): what the pre-map's sources write does not depend on
 the snapshot's declarations, so `scan` can run before `parse`.
 
-Angular's source keeps its own binding (spec 8.13 point 2: the class of the component and the type-checker's answer are not
+Angular's source keeps its own binding (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»: the class of the component and the type-checker's answer are not
 one of the binder's two forms), but the binding runs when the links are made: the pre-map row carries the class, the call and
 the type-checker's answer, never a method looked up in the snapshot.
 """

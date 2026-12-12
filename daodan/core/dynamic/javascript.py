@@ -85,7 +85,7 @@ PLAYWRIGHT_PREPARE = Path(__file__).with_name("playwright_prepare.cjs")
 # The distro archives Playwright's install-deps uses, as the image's apt sources name them: plain HTTP, which the proxy
 # passes for apt's signed indexes and packages only (`container.PROXY_SCRIPT`). Over HTTPS (CONNECT at 443) the
 # archives, behind Cloudflare's CDN, at times answer the TLS handshake and then nothing: on 29 November 2026 apt failed
-# so through the proxy, and from the VM itself, outside Docker, 1 request of 6 had an answer (`benchmarks/egress`,
+# so through the proxy, and from the VM itself, outside Docker, 1 request of 6 had an answer (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/egress`,
 # `measure-ubuntu-https-direct`). With the browser archives of the project's own Playwright, which the project asks
 # for, preparation only.
 ARCHIVES = preparation.ARCHIVES

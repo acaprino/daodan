@@ -52,8 +52,7 @@ the sum at most 500,000. Measured without model or container: 522 static nodes, 
 
 ## Evidence
 
-- [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «Direzione: il sottografo del modulo»
-  and «Nodi di comando dagli strumenti nel container»
+- [`benchmarks/box-context/command-nodes.md`](../../benchmarks/box-context/command-nodes.md)
 - [`tests/test_command_nodes.py`](../../tests/test_command_nodes.py),
   [`tests/test_native_command_nodes.py`](../../tests/test_native_command_nodes.py)
 

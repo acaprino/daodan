@@ -1,4 +1,4 @@
-"""One binder ties the rows of every entries' source to the snapshot's functions (spec of the pipeline, 8.13, point 2).
+"""One binder ties the rows of every entries' source to the snapshot's functions (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»).
 
 No source binds a row: it gives a row on the module with the exports that start a function (`exports`; `methods` when
 each export is a method of the route), or a name at a position (`handler` with `site` `file:line`). The binder, in the

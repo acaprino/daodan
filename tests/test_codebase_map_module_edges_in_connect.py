@@ -1,6 +1,6 @@
-"""The module graph's `imports` and `calls` edges are no longer `scan`'s (spec of the pipeline, 8.11 step 5, piece A).
+"""The module graph's `imports` and `calls` edges are no longer `scan`'s (`docs/architecture/steps/08-assemble-graph.md`, «Mechanics»).
 
-They join files `parse` reads to the modules `scan` establishes (8.2), so `scan` writes the modules and the edges that need no
+They join files `parse` reads to the modules `scan` establishes (`docs/specs/pipeline-contract.md`, «The eight steps»), so `scan` writes the modules and the edges that need no
 symbol (`declares`, `contains`, `uses`), reading none, and the first reader of the whole graph (`modules.ensure_graph`, which
 every reader and the `union` step call) adds `imports` and `calls` in a second write of the same `modules.json`. The graph
 every reader gets is the one of before.

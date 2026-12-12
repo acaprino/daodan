@@ -38,7 +38,7 @@ Module selection does not use Alizer. It starts from Daodan's own static graph, 
 
 - [benchmarks/alizer](../../benchmarks/alizer/README.md), with the raw outputs in `gates/` and
   `check_gates.py` to rerun the gates
-- [benchmarks/box-context](../../benchmarks/box-context/README.md), section 5
+- [benchmarks/box-context](../../benchmarks/box-context/README.md), «Modules of interest»
 
 ## Related
 

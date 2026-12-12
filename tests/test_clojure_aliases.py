@@ -200,7 +200,7 @@ def test_colocated_command_evidence_prefers_the_manifest_owner_and_keeps_shared_
     assert set(given["evidence"]["clojure"]) == {"deps.edn"}
 
 
-def test_clojure_static_unit_restore_and_runner_family(tmp_path):
+def test_clojure_unit_waits_for_the_model_restore_and_runner_family(tmp_path):
     from daodan.core import build_units
     from daodan.core.dynamic import runner as dynamic_runner
 
@@ -209,9 +209,18 @@ def test_clojure_static_unit_restore_and_runner_family(tmp_path):
     (project / "deps.edn").write_text("{:deps {}}\n", encoding="utf-8")
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(premap.module_graph,))
-    assert any(u["kind"] == "clojure-project" and u["manifest"] == "deps.edn" for u in record["units"])
-    assert "deps.edn" in build_units.READERS
+    sources = (premap.module_graph, clojure)
+    pending = premap.write(manifest, sources=sources)
+    assert "deps.edn" not in build_units.READERS and not pending.get("units")
+    assert any(g["kind"] == "model_not_run" and g["source"] == premap.label(clojure) for g in pending["gaps"])
+    [gap] = [g for g in pending["gaps"] if g["kind"] == "model_unit_missing"]
+    assert gap["path"] == "deps.edn" and gap["cause"] and gap["remedy"]
+    record = premap.write(manifest, sources=sources, runner=lambda commands: [
+        {"returncode": 0, "stdout": clojure.HEADER, "stderr": ""} for _ in commands])
+    [unit] = record["units"]
+    assert (unit["kind"], unit["manifest"], unit["sources"]) == ("clojure-project", "deps.edn", [premap.label(clojure)])
+    graph = modules.sync_with_premap(manifest, record)
+    assert any(m["kind"] == "clojure-project" and "deps.edn" in m["manifests"] for m in graph["modules"])
     assert preparation.restores(["deps.edn"]) == {"clojure": ["."]}
     assert dynamic_runner.family({"runner": "clojure"}, {}) == "clojure"
     own = dynamic_runner.restored(project, {"apps": [{"root": ".", "family": "clojure", "runner": "clojure",
@@ -220,9 +229,8 @@ def test_clojure_static_unit_restore_and_runner_family(tmp_path):
 
 
 @NEEDS_ENGINE
-def test_real_clojure_static_unit_and_runner_offline_execute(tmp_path):
-    """cognitect-labs/test-runner: `build_units._clojure` registers `clojure-project` without a container, and
-    `dynamic/runner` (`family="clojure"`) prepares with `clojure -Srepro -P -M:test` and executes offline (exit 0)."""
+def test_real_clojure_unit_and_runner_offline_execute(tmp_path):
+    """The CLI reads the test-runner unit in the container. The runner prepares its alias and executes offline."""
     from daodan.core.dynamic import app as dynamic_app
 
     repository, commit = "cognitect-labs/test-runner", "3f288f1f16d167723ad87cc35b1dfee3c1681e10"
@@ -230,12 +238,12 @@ def test_real_clojure_static_unit_and_runner_offline_execute(tmp_path):
     checkout(project, repository, commit)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    static_rec = premap.write(manifest, sources=(premap.module_graph,))
-    assert any(u["kind"] == "clojure-project" and u["manifest"] == "deps.edn" for u in static_rec["units"])
+    record = premap.write(manifest, sources=(clojure,), runner=container_runner.runner(manifest))
+    assert any(u["kind"] == "clojure-project" and u["manifest"] == "deps.edn" for u in record["units"])
 
     start = {"root": ".", "mode": "run", "runner": "clojure", "argv": ["clojure", "-Srepro", "-M:test"],
              "declared_in": "deps.edn", "port": None, "needs_build": False}
-    planned = dynamic_app.plan({**static_rec, "starts": [start]}, project=project)
+    planned = dynamic_app.plan({**record, "starts": [start]}, project=project)
     assert [one["family"] for one in planned["apps"]] == ["clojure"], planned
     scope = egress.name(project)
     with egress.analysis(scope):
@@ -245,6 +253,6 @@ def test_real_clojure_static_unit_and_runner_offline_execute(tmp_path):
     ran = bool(observed.get("apps")) and "exited with code 0" in said and "DAODAN-RESTORE-FAILED" not in said
     report("clojure-cli", repository, commit, "runner", start["argv"],
            returncode=0 if ran else None, verified=ran,
-           evidence="static deps.edn unit + family=clojure prepared -P and ran -M:test offline (exit 0)" if ran else "",
+           evidence="tools.deps unit + family=clojure prepared -P and ran -M:test offline (exit 0)" if ran else "",
            gap="" if ran else said[-1500:])
     assert ran, observed

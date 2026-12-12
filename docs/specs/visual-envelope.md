@@ -150,7 +150,8 @@ No producer in `visual.py` writes an `address`. An entity that carries one has i
 | `ref` | string | The identity |
 | `kind` | string | See the table below |
 | `source`, `target` | string | Entity refs |
-| `status` | string | `confirmed`, `inferred`, `uncertain`, `observed`, `declared` |
+| `status` | string | `confirmed`, `inferred`, `uncertain`, `observed`, `declared`; never more certain than the weaker of the two nodes ([the status rule](#generators-and-the-status-rule)) |
+| `generators` | list of string | Who produced the relation: `analysis`, `model`, `run`, in that order ([generators](#generators-and-the-status-rule)) |
 | `evidence` | list of `{path, line}` | At most 20 sites |
 | `counts` | object | `{<kind>: n}`: how many sites the relation stands for. Present on the rows below that name it |
 
@@ -158,24 +159,46 @@ No producer in `visual.py` writes an `address`. An entity that carries one has i
 |---|---|---|---|
 | `contains` | directory and its child | `confirmed` | |
 | `contains` | device and application | `inferred` | |
-| `contains` | application and screen | `confirmed`, `inferred`, or `observed` for a page a browser opened | |
+| `contains` | application and screen | `inferred`, or `observed` for a page a browser opened | |
 | `defines` | file and symbol | `confirmed` | |
 | `imports` | two files | `confirmed` | |
 | `calls` (resolved call) | two files | The call's confidence, `confirmed` when it has none | `counts.calls`; suffix ` observed` when observed, then `conflict: true` and suffix ` conflict` when the site has conflicting destinations. Evidence of such a call also carries `resolver` and `conflict` |
 | `calls` (route link) | two files | `confirmed`, `uncertain`, `observed`, `declared` | `link_type: "rest"`, `key` (the route), `origin`, `counts.calls`; optional `grades`, `observed`, `profile`, `profile_site`, `condition`. Suffix ` rest <key>`, then the status when it is not `confirmed`, then ` @<profile>` |
 | `reads` | reader's file and writer's file | `confirmed`, `uncertain` | `link_type: "store"`, `key` (store and key), `origin: "dedotto"`, `counts.reads`; optional `profile`. Suffix ` store <key>`, then the same rule |
 | the module graph's kinds (`declares`, `contains`, `imports`, `calls`, `uses`) | two modules | The edge's `status`, `confirmed` when it has none | `counts.<kind>` |
-| `uses` | file and recognized service | `confirmed` for a declared sign, else `uncertain` with suffix ` uncertain` | `counts.uses` |
-| `uses` | module and technology | `confirmed` | `counts.uses` is 1 |
-| `uses` | application and its module | `confirmed` | |
+| `uses` | file and recognized service | For a declared sign the status of the service's node: `inferred` for a service the registry proposes, the module's own for one the project declares. Else `uncertain` with suffix ` uncertain` | `counts.uses` |
+| `uses` | module and technology | `inferred`, as the technology's node | `counts.uses` is 1 |
+| `uses` | application and its module | `inferred` | |
 | `on` | application and device | `inferred` | |
-| `triggers` | screen and handler symbol | As `contains` between the application and that screen | |
-| `attiva` (activates) | screen and the screen a press opened | `observed` | `control_name`, `control_role` (null when the control has none), `event` (`click`), optional `opened_by`. Suffix ` click:<control name>` |
+| `triggers` | screen and handler symbol | `confirmed`, or `observed` for a page a browser opened | |
+| `attiva` (triggers) | screen and the screen a press opened | `observed` | `control_name`, `control_role` (null when the control has none), `event` (`click`), optional `opened_by`. Suffix ` click:<control name>` |
+
+The statuses of the table are those the envelope holds, after [the status rule](#generators-and-the-status-rule).
 
 `origin` on a link relation is one of `dedotto` (deduced), `dichiarato` (declared), `osservato` (observed). `grades`
 lists the grades the link holds. A route link is `uncertain` when the call site has conflicting destinations or when
 several files offer the route. A link whose two ends lie in one file, or whose end is no entity, gives no relation.
 A screen's entity has the status `confirmed` when a browser opened its page: `observed` is a grade of relations.
+
+### Generators and the status rule
+
+Both are set for every relation in one place, `visual._finish_relations`, after all entities are in
+([decision](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
+
+- **`generators`** says who produced the relation, as `origin` says how and `status` how far to trust it. It lists,
+  in this order, `analysis` (the static analysis of the code: an analyzer's answer, a declaration, a join that
+  needs no rule), `model` (a rule or an answer a model wrote, applied by Daodan's code) and `run` (a recorded
+  execution in the container). `edge_view.generators` derives it from the relation's own fields: `run` when its
+  status or one of its `grades` is `observed`, or its origin is `osservato`; `model` when it sums a link that exists
+  through a rule of `flow-rules.json` (`rule` on the edge of `flow-links.json`); `analysis` for a static relation
+  with no such rule. A link relation lists the generators of every link it sums. The relations a target of
+  `ui.json` gives (`on`, `contains` from its device, `uses`, and `contains` to the screen of an application with no
+  page) are `["model"]`, or `["run"]` where the target is a folder the browser explored with no `ui.json`.
+- **The status rule.** A relation is never more certain than the weaker of its two nodes. The order, weakest first,
+  is `uncertain`, `declared`, `observed`, `inferred`, `confirmed` (`node_model.STATUSES`); an entity with no
+  `status`, or an `incomplete` one, is as certain as a `confirmed` one. A relation asked as `confirmed` beside an
+  `inferred` node is `inferred`; an `uncertain`, `declared` or `observed` one keeps its status. The `ref` keeps the
+  suffix of the status the producer asked.
 
 ## Memberships
 
@@ -224,8 +247,9 @@ gap with the reason.
 | Field | Type | Values and meaning |
 |---|---|---|
 | `source`, `target` | string | Entity refs. A link end `module:<name>` becomes the module's ref, or `external:<name>` or `technology:<name>` when such an entity exists |
-| `type` | string | `chiama` (calls), `attiva` (activates), `scrive` (writes), `legge` (reads), `usa` (uses) |
+| `type` | string | `chiama` (calls), `attiva` (triggers), `scrive` (writes), `legge` (reads), `usa` (uses) |
 | `origin` | string | `diretto` (a resolved call), `dedotto` (deduced), `dichiarato` (declared), `osservato` (observed) |
+| `generators` | list of string | Who produced the step's link: `analysis`, `model`, `run` ([generators](#generators-and-the-status-rule)) |
 | `site` | string | `path:line`, or a path alone |
 | `route` | list of string | Service, method and path, on a route link |
 | `confidence` | string | The grade of the evidence, when the link carries one, for example `observed` or `declared` |
@@ -235,7 +259,7 @@ gap with the reason.
 | `observed` | object | What the run observed for the link |
 | `profile`, `profile_site`, `condition` | string | The profile the step belongs to, the site that declares it, and the condition |
 
-Only `source`, `target`, `type`, `origin` and `site` are always present.
+Only `source`, `target`, `type`, `origin`, `generators` and `site` are always present.
 
 ### Variants and divergences
 
@@ -259,7 +283,11 @@ for:
 - every gap of the module graph;
 - an unreadable `runnable-box.json`;
 - static links that could not be computed;
-- every gap of the links, as `flow: <reason> (<site>)`.
+- every gap of the links, as `flow: <reason> (<site>)`;
+- a relation of the finished envelope that names no entity, or is more certain than the weaker of its two nodes
+  (`visual.incoherent_relations`). This gap also has `kind: "incoherent_relation"`, `relation` (the relation's ref)
+  and `remedy`; its `reason` is `incoherent_relation: <ref>: <cause>` and its `refs` are the relation's nodes that
+  exist. The relation is left as it is.
 
 The structure of a gap in general is in [Gaps](../concepts/gaps.md).
 

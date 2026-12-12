@@ -21,7 +21,7 @@ It also owns the engine adapters: the one code path through which Daodan itself 
 - **Default off.** With no engine configured, Daodan sends no text to any model. `OPENAI_API_KEY` alone selects no
   engine (`engines.setting`: `engine` stays `None`).
 - **One transport.** Every language-model call of Daodan's own code runs through the Mukade command line
-  (`engines.MukadeRemote`, `engines.MukadeHarness`, `daodan/ui/llama.py`). Only `app.py`, `ui_context.py` and
+  (`engines.MukadeRemote`, `engines.MukadeHarness`, `daodan/ui/remote_model.py`). Only `app.py`, `ui_context.py` and
   `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`.
 - **Masked input.** Every prompt Daodan's code sends, and every MCP result, passes Secretlint fail-closed. The
   exceptions are listed in [Secretlint boundary](secrets-and-masking.md#secretlint-boundary).
@@ -36,17 +36,12 @@ It also owns the engine adapters: the one code path through which Daodan itself 
 
 Where the code departs from the [pipeline contract](../../specs/pipeline-contract.md), the concept pages or an ADR:
 
-- **A model's output decides the status of an edge** in two cases, stated in
-  [Where model output decides an edge](#where-model-output-decides-an-edge). The second departs from the
-  [decision](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) that a model
-  never writes an edge.
 - **Route union.** The contract takes [connection points](../../concepts/flows-and-links.md) from tools alone, and the
   module docstring of `daodan/core/pipeline/__init__.py` says the routes are counted "with no rule of the model";
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
 - **Lost provenance.** `project_rows.from_envelope` writes every entity as `declared` or `analysis`, so `proposed` and
   `ui` nodes become `analysis` in `.daodan`. `flow_paths._inventory` drops `source: modello` from a classified entry.
-  `registry_build.apply_additions` does not copy `by`, so a built registry entry does not say a model wrote its
-  type. System-map records, flow cards and Meta-Code cards have no author field.
+  System-map records, flow cards and Meta-Code cards have no author field.
 - **Scope of the `commands` task.** `commands.ASKED` is starts and tests only; `_module` gives no module edges; the
   file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
 - **Preselection over MCP.** An assistant may pass `run_commands='preselected'`; "ask the person first" is only in the
@@ -89,8 +84,9 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
-  folder, never the project. Without tools, `claude_code`, `opencode` and `pi` get `--no-tools` and `codex` a
-  read-only sandbox with its shell tools disabled; the other three fail every task. With Daodan's MCP server,
+  folder, never the project. Without tools, every harness gets `--no-tools`: Mukade turns the
+  harness's native tools off with that harness's own switches and refuses the call for one that has none, and its
+  refusal is the task's cause. With Daodan's MCP server,
   `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools, `codex` the server and
   its enabled tools as configuration overrides; every other harness fails the task. A harness reads the answer's
   schema in its instruction (`delegated_tasks.instruction`).
@@ -165,7 +161,7 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 - **Out:** `ui.json` with `state` `ran` or `stub`. A target that ran gives proposed starts (`by: assistant`,
   `proposto`, `proposed_by: daodan.ui`; `ui_context.proposed_starts`) and the nodes described
   [below](#where-model-output-decides-an-edge).
-- **Standalone:** `daodan ui detect` calls `LlamaServerModel`, which runs `mukade ask remote --schema --no-tools`
+- **Standalone:** `daodan ui detect` calls `RemoteModel`, which runs `mukade ask remote --schema --no-tools`
   itself, refuses a non-loopback endpoint unless `allow_remote`, and does not mask.
 
 ### Command discovery task
@@ -203,21 +199,26 @@ of one shape are refused. Only `remote`, `claude_code` and `codex` can reach the
 
 `AssembleGraph.routes` loads `flow-rules.json` when the file exists (`flows.load_rules`) and passes its rules to
 `flows.cached_links` together with the tool routes. No model runs in the step. The rules change the counts `{offered,
-called, linked, observed}`, the gap `routes-not-joined` and `flow-links.json`, and nothing in those outputs says that
-rules took part.
+called, linked, observed}`, the gap `routes-not-joined` and `flow-links.json`. An edge of `flow-links.json` that exists
+through a rule says `rule: true`; the counts and the gap do not say that rules took part.
 
 ### Where model output decides an edge
 
 1. **Link rules.** A model writes `flow-rules.json`; it never writes an edge. `flows.link_facts` applies the rules
-   deterministically and gives each resulting edge the origin `dedotto` (deduced). `visual._link_relations` then
-   emits a route link as `uncertain`, `observed` or `declared` when the edge says so, and as `confirmed` otherwise.
-   A link that exists only because of a model-written rule is therefore `confirmed` with origin `dedotto`, and no
-   person confirmed it.
-2. **UI `uses` edges.** When `ui.json` has `state: ran`, `visual._ui_nodes` creates, for each target that has a
+   deterministically, gives each resulting edge the origin `dedotto` (deduced) and marks it `rule: true`.
+   `visual._link_relations` then emits a route link as `uncertain`, `observed` or `declared` when the edge says so,
+   and as `confirmed` otherwise. A link that exists only because of a model-written rule is therefore `confirmed`
+   with origin `dedotto` and `generators: ["model"]`: no person confirmed it, and the map says a model's rule gave
+   it. The file names no author for a rule, so a rule a person writes there counts as a model's.
+2. **UI relations.** When `ui.json` has `state: ran`, `visual._ui_nodes` creates, for each target that has a
    surface, a kind and a technology, an `applicazione` node (provenance `ui`, status `inferred`) and a `dispositivo`
-   node for its surface, joined by `contains` and `on` relations with status `inferred`. When a module owns the
-   target's `root` (`_module_for_root`), it also emits `uses` from the application to that module with status
-   `confirmed`. The target and its root are the model's answer.
+   node for its surface, joined by `contains` and `on` relations. When a module owns the target's `root`
+   (`_module_for_root`), it also emits `uses` from the application to that module. The target and its root are the
+   model's answer: the three relations are `inferred` with `generators: ["model"]`.
+
+Both follow the
+[decision](../../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
+that every edge names its generators and is no more certain than the weaker of its two nodes.
 
 ### Embedding ranking
 
