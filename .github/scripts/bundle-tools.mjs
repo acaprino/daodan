@@ -1,4 +1,5 @@
-// Download and verify the CLI-only binaries of the latest production releases of Vago and Mukade
+// Download and verify the CLI-only binaries of Vago's latest production release and of Mukade's pinned release
+// (`tag`, the same as `MUKADE_VERSION` in `daodan/core/engines.py`)
 // (`vago.exe`, `mukade.exe` + licenses, never `vago-ui.exe` or `mukade-ui.exe`) into `<dest>`
 // for Daodan's Windows desktop zip, recording tag, version and SHA-256 in `PROVENANCE.json`.
 import { createHash } from 'node:crypto';
@@ -29,6 +30,7 @@ const TOOLS = [
   {
     id: 'mukade',
     repo: 'acaprino/mukade',
+    tag: 'v0.1.6',
     binary: 'mukade.exe',
     forbidden: ['mukade-ui.exe', 'intent-prompts', 'mukade-data'],
     licenseDest: 'Mukade-LICENSE.txt',
@@ -49,6 +51,10 @@ const TOOLS = [
       const modelsHelp = execFileSync(exe, ['models', '--help'], { encoding: 'utf8', env });
       if (!modelsHelp.includes('remote')) {
         throw new Error('bundled mukade does not support `mukade models remote`');
+      }
+      const harnesses = JSON.parse(execFileSync(exe, ['harnesses', 'claude_code', '--json'], { encoding: 'utf8', env }));
+      if (harnesses.schema !== 'mukade.harnesses/1' || !harnesses.harnesses?.[0]?.no_tools) {
+        throw new Error('bundled mukade does not say what `--no-tools` takes away (`mukade harnesses --json`, `no_tools`)');
       }
       return identity.version || null;
     },
@@ -134,9 +140,11 @@ async function main() {
   const provenance = { generated_at: new Date().toISOString(), tools: {} };
   try {
     for (const tool of TOOLS) {
-      const release = await fetchJson(`https://api.github.com/repos/${tool.repo}/releases/latest`);
+      const release = await fetchJson(tool.tag
+        ? `https://api.github.com/repos/${tool.repo}/releases/tags/${tool.tag}`
+        : `https://api.github.com/repos/${tool.repo}/releases/latest`);
       if (release.prerelease || release.draft) {
-        throw new Error(`${tool.repo}: latest release ${release.tag_name} is prerelease/draft`);
+        throw new Error(`${tool.repo}: release ${release.tag_name} is prerelease/draft`);
       }
       const asset = (release.assets || []).find(a => a.name.toLowerCase().endsWith('-windows-x64.zip'));
       if (!asset) {

@@ -21,10 +21,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pinned `acaprino/mukade` commit (`v0.1.1`: `--endpoint`, `--schema`, `--mcp`).
+# Pinned `acaprino/mukade` commit: tag `v0.1.6`, `MUKADE_VERSION` of `daodan/core/engines.py` (`--endpoint`, `--schema`,
+# `--mcp`, and `no_tools` in `mukade harnesses --json`).
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_COMMIT = "87bf862bc6d746d6f4c916e6752830bc42b4b4ac"
+MUKADE_COMMIT = "24d26653725decbd12fb1388b17b84eb5ed5e816"
 SECRETLINT = (
     "https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
     "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98",
