@@ -153,6 +153,7 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
                          '<PackageReference Include="xunit" /></ItemGroup></Project>',
     }
     got = _versions(tmp_path, files, module_graph)
+    got.update(_versions(tmp_path / "jvm", files, jvm_files))
     assert {key: version for key, version in got.items() if version} == {
         ("npm", "react", "web/package.json"): "^18.2.0",
         ("npm", "vitest", "web/package.json"): "1.6.0",

@@ -165,7 +165,10 @@ def read(context, commands, results):
                                         "-pl", key, *goals],
                                "declared_in": f"{manifest}#build.plugins.{artifact}", "port": None, "needs_build": False})
                 break
+            description = _text(project, f"{NS}description")
             units.append({"name": key, "kind": "maven-module", "root": folder,
+                          "display_name": _text(project, f"{NS}artifactId"),
+                          **({"description": description[:200]} if description else {}),
                           "manifest": manifest,
                           **jvm_files.wrapper(context, NAME, folder, gaps),
                           "source_roots": sorted({s for s in sources if s and s in context.inventory.directories}),

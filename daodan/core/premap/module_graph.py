@@ -25,11 +25,11 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.18.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.19.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
-    "python": "pypi", "cargo": "crates", "go": "go", "maven": "maven", "gradle": "maven", "sbt": "maven",
+    "python": "pypi", "cargo": "crates", "go": "go",
     "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
     "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
 }
@@ -58,12 +58,12 @@ def declared_image(reference: str) -> str:
 
 
 KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo-crate": "cargo-crate",
-        "go-module": "go-module", "maven-module": "maven-module", "maven-aggregator": "maven-module",
+        "go-module": "go-module",
         "dotnet-project": "dotnet-project",
         "cmake-project": "cmake-target", "composer-package": "composer-package", "ruby-gem": "gem",
         "ruby-bundle": "bundler-project", "dart-package": "pub-package", "swift-package": "swift-package",
         "mix-project": "mix-project", "mix-umbrella": "mix-project", "deno-package": "deno-project",
-        "nx-project": "nx-project", "sbt-project": "sbt-project", "cabal-package": "cabal-package",
+        "nx-project": "nx-project", "cabal-package": "cabal-package",
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
         "terraform-root": "terraform-module", "angular-project": "angular-project",
         "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
@@ -73,7 +73,7 @@ WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspac
              "uv-workspace": "uv", "angular-workspace": "angular"}
 JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
-            "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",), "maven-module": ("pom.xml",),
+            "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",),
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",), "cmake-target": ("CMakeLists.txt",),
             "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
@@ -90,16 +90,6 @@ def _manifest(module: dict, kind: str) -> str | None:
 
 def _root(module: dict) -> str:
     return module["members"][0]["path"]
-
-
-def _names(build: list[dict]) -> dict:
-    names = {}
-    for module in build:
-        name = module["name"] if module.get("named", True) else None
-        if "maven" in module["ecosystems"]:
-            name = next((alias for alias in module["aliases"] if ":" in alias), name)
-        names[module["id"]] = name
-    return names
 
 
 def _unit_kinds(module: dict) -> list[str]:
@@ -119,7 +109,7 @@ def _read(graph: dict):
     build = [m for m in graph["modules"] if m["provenance"] == "build"]
     by_id = {m["id"]: m for m in build}
     edges = [e for e in graph.get("edges") or [] if e["source"] in by_id and e["target"] in by_id]
-    names = _names(build)
+    names = {m["id"]: m["name"] if m.get("named", True) else None for m in build}
     kinds_of = {m["id"]: _unit_kinds(m) for m in build}
     same_name = Counter((names[i], kind) for i, kinds in kinds_of.items() for kind in kinds)
     same_root = Counter((_root(by_id[i]), kind) for i, kinds in kinds_of.items() for kind in kinds)

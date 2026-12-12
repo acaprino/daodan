@@ -447,6 +447,8 @@ def _inputs(digest, root, sources) -> str:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
         value.append("jvm-model-display-and-wrapper-v2")
+    if maven in sources:
+        value.append("maven-model-description-v2")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")

@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from jvm_answers import gradle_answer
+from jvm_answers import gradle_answer, maven_answer
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
@@ -102,12 +102,13 @@ def test_stack_emits_frameworks_libraries_services_and_tools_for_concrete_logica
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     stack_recognition.ensure(manifest)  # the stack first: its build tools choose the pre-map's sources
-    facts = premap.write(manifest)
+    readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    facts = premap.write(manifest, sources=(*readers, premap.maven), runner=maven_answer({"api": "api"}))
     facts["excluded"] = [{"path": "docs/examples/", "why": "documentation"}]
     Path(premap.path(manifest)).write_text(json.dumps(facts), encoding="utf-8")
     modules.sync_with_premap(manifest, facts)
 
-    record = technologies.ensure(manifest)
+    record = technologies.ensure(manifest, facts=facts)
     by_id = {m["id"]: m for m in record["modules"]}
 
     # Concrete JVM module: frameworks, services, and uncataloged libraries all present
@@ -159,7 +160,7 @@ def _stack(tmp_path, files: dict[str, str], *, runner=None) -> dict:
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     if runner:
-        sources = (premap.module_graph, premap.jvm_files, premap.gradle)
+        sources = (premap.module_graph, premap.jvm_files, premap.gradle, premap.maven)
         facts = premap.write(manifest, sources=sources, runner=runner)
         return technologies.ensure(manifest, facts=facts)
     premap.write(manifest)
@@ -250,7 +251,7 @@ def test_a_unit_of_the_stack_is_named_as_the_pre_map_refers_to_it_and_keeps_its_
         "g/build.gradle.kts": 'dependencies {\n    implementation("org.springframework.boot:spring-boot-starter-web:3.4.0")\n}\n',
         "tool/pyproject.toml": '[project]\nname = "kit"\ndependencies = ["fastapi"]\n',
         "ui/package.json": '{"name": "kit", "dependencies": {"vue": "^3.5.0"}}\n',
-    }, runner=gradle_answer("billing", {":": "build.gradle.kts"}))
+    }, runner=maven_answer({".": "shop", "svc": "svc"}, gradle_answer("billing", {":": "build.gradle.kts"})))
     units = {u["paths"][0]: u for u in record["units"]}
     assert {root: units[root]["name"] for root in ("svc", "g", "tool", "ui")} == {
         "svc": "com.acme:svc", "g": ":", "tool": "tool", "ui": "ui"}

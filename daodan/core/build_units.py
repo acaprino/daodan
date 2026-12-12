@@ -305,48 +305,6 @@ def _setup_py(inv, rel, text):
     return [_unit(rel, "python-package", name)]
 
 
-def _pom(inv, rel, text):
-    root = ET.fromstring(text)
-    ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
-
-    def child(node, name):
-        found = node.find(ns + name)
-        return found.text.strip() if found is not None and found.text else None
-
-    artifact = child(root, "artifactId")
-    group = child(root, "groupId")
-    parent = root.find(ns + "parent")
-    if group is None and parent is not None:
-        group = child(parent, "groupId")
-    unit = _unit(rel, "maven-module", artifact)
-    _described(unit, {"description": child(root, "description")})
-    if group and artifact:
-        unit["aliases"] = [f"{group}:{artifact}"]
-    deps = set()
-    properties = {node.tag.split("}")[-1]: (node.text or "").strip() for node in root.findall(f"{ns}properties/*")}
-    plugins = root.findall(f"{ns}build/{ns}plugins/{ns}plugin")
-    used = [node for plugin in plugins for tag in ("dependency", "path") for node in plugin.iter(ns + tag)]
-    for dep in [*root.findall(f"{ns}dependencies/{ns}dependency"), *plugins, *used]:
-        name = child(dep, "artifactId")
-        if name:
-            dep_group = child(dep, "groupId") or ("org.apache.maven.plugins" if dep in plugins else None)
-            if dep_group in ("${project.groupId}", "${pom.groupId}"):
-                dep_group = group
-            deps.add(f"{dep_group}:{name}" if dep_group else name)
-            version = pom_version(child(dep, "version"), properties)
-            if version:
-                unit["versions"].setdefault(f"{dep_group}:{name}" if dep_group else name, version)
-    unit["dependencies"] = sorted(deps)
-    members = [m.text.strip() for m in root.findall(f"{ns}modules/{ns}module") if m.text and m.text.strip()]
-    if members:
-        unit["kind"] = "maven-aggregator"
-        unit["members"] = members
-    if root.find(ns + "profiles") is not None:
-        unit["gaps"] = [{"kind": "profiles_not_evaluated",
-                         "detail": "Only unconditional Maven modules and dependencies are read; profiles are not evaluated"}]
-    return [unit]
-
-
 def _slnx(inv, rel, text):
     projects = [_posix(node.get("Path", "")) for node in ET.fromstring(text).iter("Project")]
     return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem,
@@ -822,7 +780,6 @@ READERS: dict[str, tuple[str, object]] = {
     "lerna.json": ("lerna", _lerna), "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
     "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
-    "pom.xml": ("maven", _pom),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
     "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
@@ -843,7 +800,8 @@ MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "Cargo.toml": "cargo",
                    ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
                    "build.sbt": "sbt",
-                   "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle"}
+                   "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
+                   "pom.xml": "maven"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

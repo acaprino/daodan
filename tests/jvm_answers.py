@@ -17,3 +17,18 @@ def gradle_answer(name, projects):
                                for path, script in projects.items()]}
         return [{"returncode": 0, "root": "/work", "stderr": "", "stdout": gradle.SEPARATOR + json.dumps(record)}]
     return answer
+
+
+def maven_answer(projects, gradle_runner=None):
+    """Maven effective POMs by directory, with optional Gradle output for a mixed repository."""
+    def answer(commands):
+        [command] = commands
+        if command["tool"] == "gradle":
+            return gradle_runner(commands)
+        assert command["tool"] == "maven"
+        poms = "".join(f'<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>com.acme</groupId>'
+                       f'<artifactId>{artifact}</artifactId><description>Module {artifact}</description>'
+                       f'<build><directory>{PurePosixPath("/work") / folder / "target"}</directory></build></project>'
+                       for folder, artifact in projects.items())
+        return [{"returncode": 0, "root": "/work", "stderr": "", "stdout": f"<projects>{poms}</projects>"}]
+    return answer

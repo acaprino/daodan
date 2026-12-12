@@ -16,15 +16,15 @@ from __future__ import annotations
 from pathlib import PurePosixPath
 import re
 from urllib.parse import urlsplit
-import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from daodan.core.build_units import pom_version
 from daodan.core import confinement
-from daodan.core.manifest_syntax import tree
+from daodan.core.manifest_syntax import tree, xml
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties as _properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v6", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v7", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -32,12 +32,6 @@ JAVA_PROPERTIES = ("maven.compiler.release", "maven.compiler.source", "maven.com
                    "kotlin.compiler.jvmTarget")  # the last: the bytecode level kotlin-maven-plugin writes
 COMPILER_FIELDS = ("release", "source", "target")
 CATALOG = "gradle/libs.versions.toml"
-
-
-def _placeholder_name(value: str) -> str | None:
-    if value.startswith("${") and value.endswith("}") and "}" not in value[2:-1] and len(value) > 3:
-        return value[2:-1]
-    return None
 
 
 def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | None]]]:
@@ -93,10 +87,9 @@ def _properties_at(context, rel, gaps):
     if not getattr(context, "root", None):
         return {}, {}
     path = context.root / rel
+    text = context.inventory.text(rel) if rel in getattr(context.inventory, "headers", {}) else None
     try:
-        if rel in getattr(context.inventory, "headers", {}):
-            text = context.inventory.text(rel)
-        else:  # Hidden wrapper folders can lie outside the snapshot.
+        if text is None:  # Hidden wrapper folders can lie outside the snapshot.
             confinement.reject_link_chain(path)
             if not path.is_file():
                 return {}, {}
@@ -135,11 +128,6 @@ def wrapper(context, tool, folder, gaps, toolchains=None):
                                    "distribution_sha256": values.get("distributionSha256Sum")}}}
 
 
-def _line(text: str, needle: str) -> int | None:
-    at = text.find(needle)
-    return text.count("\n", 0, at) + 1 if at >= 0 else None
-
-
 def _daemon(context, folder: str, toolchains: list, gaps: list) -> bool:
     """The JDK the Gradle build in `folder` says its daemon runs on, in the `gradle-daemon-jvm.properties` that
     `updateDaemonJvm` writes: `toolchainVersion`, and `toolchainVendor` (a name of Gradle's `JvmVendorSpec`) when
@@ -155,77 +143,64 @@ def _daemon(context, folder: str, toolchains: list, gaps: list) -> bool:
     return True
 
 
-def _local(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
+def _pom(project, lines, rel, toolchains, packages, own, gaps):
+    """Only direct declarations. The effective POM supplies project identity, profiles and reactor edges."""
+    properties = {node.tag: (node.text or "").strip() for node in project.findall("properties/*")}
+    group = (project.findtext("groupId") or project.findtext("parent/groupId") or "").strip()
+    artifact = (project.findtext("artifactId") or "").strip()
+    if artifact:
+        own.add((f"{group}:{artifact}" if group else artifact).casefold())
 
-
-def _pom(rel: str, text: str, toolchains: list, gaps: list) -> None:
-    try:
-        project = ET.fromstring(text)
-    except ET.ParseError:
-        return  # an unreadable manifest is the module graph's gap
-    defined = {}
-    for node in project:
-        if _local(node.tag) == "properties":
-            defined = {_local(child.tag): (child.text or "").strip() for child in node}
-    wanted = [(f"properties.{key}", key, defined[key]) for key in JAVA_PROPERTIES if key in defined]
-    for plugin in project.iter():
-        if _local(plugin.tag) != "plugin":
-            continue
-        fields = {_local(child.tag): child for child in plugin}
-        artifact = (fields["artifactId"].text or "").strip() if "artifactId" in fields else ""
-        if artifact == "maven-compiler-plugin" and "configuration" in fields:
-            for child in fields["configuration"]:
-                if _local(child.tag) in COMPILER_FIELDS and child.text:
-                    wanted.append((f"maven-compiler-plugin.configuration.{_local(child.tag)}", f"<{_local(child.tag)}>",
-                                   child.text.strip()))
-        if artifact == "kotlin-maven-plugin" and "version" in fields and fields["version"].text:
-            value = fields["version"].text.strip()
-            wanted.append(("kotlin-maven-plugin.version", "kotlin-maven-plugin", value))
-    for field, needle, value in wanted:
-        tool = "kotlin" if field.startswith("kotlin") else "java"
-        named = _placeholder_name(value)
-        if named is not None:
-            if named not in defined or _placeholder_name(defined[named]) is not None:
-                gaps.append({"kind": "toolchain_undeclared", "path": rel,
-                             "detail": f"{field} is {value}, a property this pom does not define"})
-                continue
-            value = defined[named]
-        toolchains.append({"tool": tool, "version": value, "declared_in": f"{rel}#{field}", "line": _line(text, needle)})
-
-
-def _pom_packages(rel: str, text: str, own: set[str], packages: list[dict], seen: set) -> None:
-    try:
-        project = ET.fromstring(text)
-    except ET.ParseError:
-        return
-
-    properties = {_local(c.tag): (c.text or "").strip() for node in project if _local(node.tag) == "properties"
-                  for c in node}
-
-    def add(group: str, artifact: str, version: str | None) -> None:
-        if not artifact or "$" in artifact or "$" in group:
+    def toolchain(field, node):
+        if node is None:
             return
-        coord = f"{group}:{artifact}" if group else artifact
-        if coord.casefold() in own or artifact.casefold() in own:
+        text = (node.text or "").strip()
+        version = pom_version(text, properties)
+        if not version:
+            gaps.append({"kind": "toolchain_undeclared", "path": rel, "cause": "unresolved POM value",
+                         "detail": f"{field} is {text}, which this POM does not resolve",
+                         "remedy": "Declare the toolchain version or the referenced property in this POM."})
             return
-        if (coord.casefold(), rel) not in seen:
-            seen.add((coord.casefold(), rel))
-            line = _line(text, f">{artifact}<")
-            version = pom_version(version, properties)
-            packages.append({"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{line}" if line else rel,
-                             **({"version": version} if version else {})})
+        tool = "kotlin" if field.startswith("kotlin-maven-plugin") else "java"
+        toolchains.append({"tool": tool, "version": version, "declared_in": f"{rel}#{field}", "line": lines[node]})
 
-    for node in project:
-        if _local(node.tag) == "parent":
-            fields = {_local(c.tag): (c.text or "").strip() for c in node}
-            add(fields.get("groupId", ""), fields.get("artifactId", ""), fields.get("version"))
-    for node in project.iter():
-        tag = _local(node.tag)
-        if tag in ("dependency", "plugin"):
-            fields = {_local(c.tag): (c.text or "").strip() for c in node}
-            group = fields.get("groupId", "org.apache.maven.plugins" if tag == "plugin" else "")
-            add(group, fields.get("artifactId", ""), fields.get("version"))
+    seen = set()
+
+    def package(node):
+        artifact_node = node.find("artifactId")
+        if artifact_node is None:
+            return
+        artifact = (artifact_node.text or "").strip()
+        default = "org.apache.maven.plugins" if node.tag == "plugin" else ""
+        owner = (node.findtext("groupId") or default).strip()
+        if owner in ("${project.groupId}", "${pom.groupId}"):
+            owner = group
+        if not artifact or "$" in artifact or "$" in owner:
+            return
+        coord = f"{owner}:{artifact}" if owner else artifact
+        if coord.casefold() in seen:
+            return
+        seen.add(coord.casefold())
+        version = pom_version((node.findtext("version") or "").strip(), properties)
+        packages.append({"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{lines[artifact_node]}",
+                         **({"version": version} if version else {})})
+
+    for key in JAVA_PROPERTIES:
+        toolchain(f"properties.{key}", project.find(f"properties/{key}"))
+    for path in ("parent", "dependencies/dependency", "dependencyManagement/dependencies/dependency"):
+        for node in project.findall(path):
+            package(node)
+    for path in ("build/plugins/plugin", "build/pluginManagement/plugins/plugin", "reporting/plugins/plugin"):
+        for plugin in project.findall(path):
+            package(plugin)
+            for dependency in plugin.findall("dependencies/dependency") + plugin.findall(".//annotationProcessorPaths/path"):
+                package(dependency)
+            name = (plugin.findtext("artifactId") or "").strip()
+            if name == "maven-compiler-plugin":
+                for field in COMPILER_FIELDS:
+                    toolchain(f"{name}.configuration.{field}", plugin.find(f"configuration/{field}"))
+            if name == "kotlin-maven-plugin":
+                toolchain(f"{name}.version", plugin.find("version"))
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,
@@ -261,14 +236,20 @@ def run(context):
     if not scripts and not poms:
         return None
     toolchains, packages, gaps, seen = [], [], [], set()
-    own = {name.casefold() for module in (context.graph["modules"] if poms else [])
-           if "maven" in module["ecosystems"] for name in [module["name"], *module["aliases"]] if name}
+    own = set()
     for rel in poms:
         folder = PurePosixPath(rel).parent.as_posix()
         wrapper(context, "maven", folder, gaps, toolchains)
         text = context.inventory.text(rel)
-        _pom(rel, text, toolchains, gaps)
-        _pom_packages(rel, text, own, packages, seen)
+        try:
+            project, lines = xml(text)
+            if project.tag != "project":
+                raise ValueError("the POM root must be a project")
+        except (expat.ExpatError, ValueError) as error:
+            gaps.append(_unread(rel, error))
+            continue
+        _pom(project, lines, rel, toolchains, packages, own, gaps)
+    packages = [item for item in packages if item["name"].casefold() not in own]
     for folder in sorted({gradle._folder(rel) for rel in scripts}):
         wrapper(context, "gradle", folder, gaps, toolchains)
         if not _daemon(context, folder, toolchains, gaps) and any(
@@ -280,16 +261,18 @@ def run(context):
     for rel in context.inventory.files:
         if not rel.endswith(".versions.toml"):
             continue
+        text = context.inventory.text(rel)
         try:
-            entries = _gradle_packages(rel, context.inventory.text(rel), packages, seen)
+            entries = _gradle_packages(rel, text, packages, seen)
             if rel == CATALOG or rel.endswith("/" + CATALOG):
                 catalogs[rel[:-len(CATALOG)].rstrip("/") or "."] = (entries, rel)
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
     for rel in scripts:
         build = max((f for f in catalogs if f == "." or rel.startswith(f + "/")), key=len, default=None)
+        text = context.inventory.text(rel)
         try:
-            _gradle_packages(rel, context.inventory.text(rel), packages, seen, *catalogs.get(build, (None, None)))
+            _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)))
         except ValueError as error:
             gaps.append(_unread(rel, error))
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}

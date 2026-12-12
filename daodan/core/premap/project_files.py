@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from daodan.core.build_units import msbuild_version
-from daodan.core.manifest_syntax import tree
+from daodan.core.manifest_syntax import tree, xml
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v5", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SDK_PACKAGES = {
@@ -45,19 +46,11 @@ def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, str]:
 def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, gaps: list,
              central: dict[str, str]) -> None:
     try:
-        project = ET.fromstring(text)
-    except ET.ParseError as error:
+        project, lines = xml(text)
+    except (ValueError, expat.ExpatError) as error:
         gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
                      "remedy": "Correct the project XML and rescan."})
         return
-    try:
-        root, _, picked = tree("xml", text)
-        tags = picked(root, ("STag", "EmptyElemTag"))
-        lines = {node: tag.start_point[0] + 1 for node, tag in zip(project.iter(), tags, strict=True)}
-    except ValueError as error:
-        gaps.append({"kind": "manifest_partial", "path": rel, "detail": f"XML locations: {error}",
-                     "remedy": "Check the XML grammar and document syntax."})
-        lines = {}
 
     def add_pkg(name: str, element, version: str | None = None) -> None:
         if not name or "$(" in name or (name.casefold(), rel) in seen:

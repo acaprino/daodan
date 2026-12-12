@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from functools import partial
+import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from daodan.core.languages import _treesitter
 
@@ -28,3 +30,21 @@ def tree(language: str, text: str, *, strict: bool = True):
     if strict and (error_detail := _treesitter.check_syntax_errors(root)):
         raise ValueError(f"{language}: {error_detail}")
     return root, partial(_treesitter.node_text, source_bytes=source), partial(_treesitter.nodes_of_types, language)
+
+
+def xml(text: str):
+    """Build the XML tree and retain the opening line of each element from the same Expat parse."""
+    parser = expat.ParserCreate(namespace_separator="}")
+    builder = ET.TreeBuilder()
+    lines = {}
+
+    def start(tag, attrs):
+        element = builder.start(tag.rsplit("}", 1)[-1], attrs)
+        lines[element] = parser.CurrentLineNumber
+
+    parser.StartElementHandler = start
+    parser.CharacterDataHandler = builder.data
+    parser.EndElementHandler = lambda tag: builder.end(tag.rsplit("}", 1)[-1])
+    parser.Parse(text, True)
+    project = builder.close()
+    return project, lines
