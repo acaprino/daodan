@@ -10,7 +10,8 @@ declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Comp
 service's `build`, its context, Dockerfile and arguments, and the helper reads that Dockerfile with them.
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`) is read as `docker build -f <it> <its folder>` reads it: that folder the context,
-no argument.
+no argument. Such a build is a start only when that folder holds every source of its COPY and ADD; else
+it is an `image_build_unstated` gap naming the line and the source (`docker_build.absent_sources`).
 A `docker` command a CI step runs (`ci_builds`, `renovate`: a `build-push-action` step as the `docker buildx build` it
 runs) is read by Buildx's own `build` command at `BUILDX` (`--cli`: the words it is called by, its flags), in the
 folder the step runs in, and its Dockerfile as BuildKit reads it with the step's arguments; one that names a stage
@@ -37,6 +38,7 @@ import re
 import shlex
 from pathlib import PurePosixPath
 
+from daodan.core import docker_build
 from daodan.core.premap import command_nodes, compose
 from daodan.formats import detection
 
@@ -249,8 +251,19 @@ def read(context, commands, results):
         answer = json.loads(result["stdout"])
         ctx = posixpath.dirname(rel) or "."
         args = json.loads(command["argv"][2])
-        facts.append({"dockerfile": rel, "context": ctx, "args": args,
-                      "stages": answer["stages"], **_ignored(answer, "")})
+        ignored = _ignored(answer, "")
+        facts.append({"dockerfile": rel, "context": ctx, "args": args, "stages": answer["stages"], **ignored})
+        # No Compose service and no CI step builds it: its folder as the context is Daodan's reading, so a build whose
+        # COPY that folder cannot serve is no start (`benchmarks/module-runtime`, «Le immagini che nessuno costruisce»)
+        absent = docker_build.absent_sources(
+            answer["stages"], *docker_build.within(context.inventory.files, ctx, ignored.get("excluded") or ()))
+        if absent:
+            gaps.append({"kind": "image_build_unstated", "path": rel,
+                         "detail": f"no Compose service or CI step builds it, and `docker build -f {rel} {ctx}` "
+                                   f"cannot: " + "; ".join(f"line {item['line']} copies {source}, which {ctx} does "
+                                                           f"not hold" for item, source in absent)
+                                   + ": state its build (context and arguments) in a Compose file or a CI step"})
+            continue
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})

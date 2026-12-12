@@ -276,7 +276,7 @@ else:
                 with model_slot:
                     phase = entering("inference")
                     try:
-                        task = infer_commands.spawn(source, result["given"])
+                        task = infer_commands.spawn(source, result["given"], os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench")
                         try:
                             model = task.get(timeout=READER_HARD_LIMIT + 30)
                         except TimeoutError:
@@ -312,7 +312,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
-                    "memory_gb": memory_gb(),
+                    "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
                     "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")

@@ -75,6 +75,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
 | `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
+| `image_build_unstated` | `dockerfile.py` | no Compose service or CI step builds a Dockerfile, and its folder as the context lacks a source of its COPY or ADD: no start | state the build (context and arguments) in a Compose file or a CI step |
 | `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
 | `not_executed` | `__init__.py`, `make.py`, `npm_lock.py` | a build script, install script or makefile is not run or read: what it generates is unknown | |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |

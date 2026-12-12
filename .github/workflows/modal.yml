@@ -36,6 +36,11 @@ on:
         description: "report: optional run ID with more projects measured at the same commit"
         type: string
         default: ""
+      endpoint:
+        description: "corpus: the .mukade/endpoints.json profile of the command reader (openrouter-sonnet needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
+        type: choice
+        options: [janura-bench, openrouter-sonnet]
+        default: janura-bench
       approve_network:
         description: "corpus: automatically answer public network requests for this isolated benchmark"
         type: boolean
@@ -185,6 +190,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_CORPUS_ENDPOINT: ${{ inputs.endpoint }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}

@@ -179,6 +179,12 @@ def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[st
     pre-map's, relative to the context, a folder ending in /)."""
     from daodan.core import container
     walked, kept, links, _ = container.carried(Path(project))
+    return within([item[0] for item in (*kept, *links)], context, excluded, walked)
+
+
+def within(paths, context: str, excluded=(), walked=()) -> tuple[set[str], set[str]]:
+    """The files and folders of the build context `context`, relative to it, from the checkout's `paths` and the
+    folders `walked` (each file's own folders besides), less what its .dockerignore leaves out (`excluded`)."""
     base = posixpath.normpath(context)
 
     def inside(rel: str) -> str | None:
@@ -188,7 +194,7 @@ def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[st
 
     left = [entry.rstrip("/") for entry in excluded]
     out = lambda rel: any(rel == entry or rel.startswith(entry + "/") for entry in left)  # noqa: E731
-    files = {rel for rel in (inside(item[0]) for item in (*kept, *links)) if rel is not None and not out(rel)}
+    files = {rel for rel in (inside(path) for path in paths) if rel is not None and not out(rel)}
     folders = {rel for rel in (inside(folder) for folder in walked) if rel is not None}
     folders |= {rel[:at] for rel in files for at, char in enumerate(rel) if char == "/"}  # each file's folders
     return files, {rel for rel in folders if rel == "." or not out(rel)} | {"."}
@@ -216,6 +222,15 @@ def _sources(pattern: str, files: set[str], folders: set[str]) -> list[tuple[str
     parts = path.split("/")
     return sorted((rel, rel in folders) for rel in files | (folders - {"."}) if len(rel.split("/")) == len(parts)
                   and all(fnmatch.fnmatchcase(a, b) for a, b in zip(rel.split("/"), parts)))
+
+
+def absent_sources(stages: list[dict], files: set[str], folders: set[str]) -> list[tuple[dict, str]]:
+    """Each COPY or ADD from the build context (`files`, `folders`: the context's, relative to it) with a source that
+    names nothing in it or leaves it, `(instruction, source)`: BuildKit's build stops there. A copy from another
+    stage or image, a heredoc and a remote source read no context."""
+    return [(item, source) for stage in stages for item in stage.get("commands") or ()
+            if item["kind"] in ("COPY", "ADD") and not item.get("from") and not item.get("files")
+            for source in item.get("sources") or () if not URL.search(source) and not _sources(source, files, folders)]
 
 
 def _under(files: set[str], folder: str) -> list[str]:
