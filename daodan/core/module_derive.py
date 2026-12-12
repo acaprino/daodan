@@ -762,6 +762,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         if path or ws.get("tool") == "bazel":
             units.append({"root": ws["root"], "kind": ws["tool"] + "-workspace", "manifest": path,
                           "workspace_family": _workspace_family(ws)})
+    solutions = {}
     for unit in units:
         root = unit.get("root") or "."
         eco = unit.get("workspace_family") or PREMAP_KIND_ECOSYSTEM.get(unit.get("kind") or "", "")
@@ -770,7 +771,12 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         uname = unit.get("name")
         manifest_rel = unit.get("manifest")
         workspace = "workspace_family" in unit
-        if unit["kind"].endswith("-target") or unit["kind"] == "dotnet-project":
+        solution = unit["kind"] == "dotnet-workspace"
+        if solution:
+            matched = None
+        elif matched and matched["kind"] == "workspace-member":
+            matched["kind"] = unit["kind"]
+        elif unit["kind"].endswith("-target") or unit["kind"] == "dotnet-project":
             if matched and (uname != matched["name"] or manifest_rel not in matched["manifests"]):
                 matched = None  # independent targets and projects can share a directory
         if matched is not None:
@@ -811,7 +817,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             "dependencies": [], "external": [], "conflicts": [], "gaps": [], "status": "confirmed",
         }
         modules.append(created)
-        by_root_family[(root, fam)] = created
+        if solution:
+            solutions[manifest_rel] = created
+        else:
+            by_root_family[(root, fam)] = created
         added_dirs.add(root)
         resolved_units.append((unit, ident))
 
@@ -845,14 +854,16 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             owners.setdefault(unit["manifest"], set()).add(ident)
     for ws in workspaces:
         family = _workspace_family(ws)
-        parent = by_root_family.get((ws["root"], family))
+        parent = solutions.get(ws.get("manifest")) or by_root_family.get((ws["root"], family))
         if not parent:
             continue
         path = _workspace_file(ws, inventory) or next(iter(parent["manifests"]), None)
         for member in ws.get("members", ()):
-            if member == ws["root"]:
+            if member == ws["root"] and not ws.get("projects"):
                 continue
             children = roots.get((family, member))
+            if children and ws.get("projects"):
+                children = {i for i in children if set(by_id[i]["manifests"]).intersection(ws["projects"])}
             if not children:
                 gaps.append({"kind": "member_missing", "path": path or ws["root"], "detail": f"No {family} unit at {member}",
                              "cause": "missing model unit", "remedy": "Check the member path and build tool output."})

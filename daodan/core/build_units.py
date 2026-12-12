@@ -367,18 +367,6 @@ def _gradle_build(inv, rel, text):
     return [unit]
 
 
-def _sln(inv, rel, text):
-    units, members = [], []
-    for name, path in re.findall(r"""Project\("\{[^}]+\}"\)\s*=\s*"([^"]+)",\s*"([^"]+)\""""
-                                 , text):
-        posix = _posix(path)
-        if posix.lower().endswith((".csproj", ".fsproj", ".vbproj")):
-            members.append(_dirname(posix))
-            units.append(_unit(_join(_dirname(rel), posix), "dotnet-project", name,
-                               directory=_dirname(_join(_dirname(rel), posix)), declared_by=rel))
-    return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem, members=members)] + units
-
-
 def _slnx(inv, rel, text):
     projects = [_posix(node.get("Path", "")) for node in ET.fromstring(text).iter("Project")]
     return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem,
@@ -392,28 +380,6 @@ def _vcxproj(inv, rel, text):
         if node.tag.endswith("ProjectReference") and node.get("Include"):
             target = _join(unit["directory"], _posix(node.get("Include")))
             unit["path_dependencies"].append({"name": PurePosixPath(target).stem, "path": _dirname(target), "slot": target})
-    return [unit]
-
-
-def _msbuild_project(inv, rel, text):
-    root = ET.fromstring(text)
-    name = None
-    for node in root.iter():
-        if node.tag.endswith("AssemblyName") and node.text and node.text.strip():
-            name = node.text.strip()
-            break
-    unit = _unit(rel, "dotnet-project", name or PurePosixPath(rel).stem)
-    for node in root.iter():
-        if node.tag.endswith("ProjectReference") and node.get("Include"):
-            target = _posix(node.get("Include"))
-            unit["path_dependencies"].append({"name": PurePosixPath(target).stem,
-                                              "path": _dirname(_join(unit["directory"], target))})
-        elif node.tag.endswith("PackageReference") and node.get("Include"):
-            unit["dependencies"].append(node.get("Include"))
-            version = msbuild_version(node)
-            if version:
-                unit["versions"][node.get("Include")] = version
-    unit["dependencies"].sort()
     return [unit]
 
 
@@ -748,16 +714,16 @@ READERS: dict[str, tuple[str, object]] = {
 }
 
 
-SUFFIX_READERS = {".sln": ("dotnet", _sln), ".slnx": ("dotnet", _slnx), ".csproj": ("dotnet", _msbuild_project),
+SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
                   ".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
-                  ".fsproj": ("dotnet", _msbuild_project), ".vbproj": ("dotnet", _msbuild_project),
                   ".gemspec": ("rubygems", _gemspec), ".cabal": ("cabal", _cabal), ".tf": ("terraform", _terraform)}
 
 
 # A filename only schedules the model or explains a missing fact. It never names a unit.
 MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "go.work": "go", "go.mod": "go",
-                   "Cargo.toml": "cargo"}
+                   "Cargo.toml": "cargo",
+                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

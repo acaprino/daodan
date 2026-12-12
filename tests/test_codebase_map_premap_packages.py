@@ -174,15 +174,12 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("swiftpm", "swift-nio", "swift/Package.swift"): 'from: "2.62.0"',
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
-        ("nuget", "Serilog", "cs/App.csproj"): "3.1.1",
-        ("nuget", "Polly", "cs/App.csproj"): "8.2.0",
     }
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
                    ("npm", "oak", "deno/deno.json"), ("pypi", "rich", "py/pyproject.toml"),
                    ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),
-                   ("maven", "org.springframework:spring-web", "jvm/pom.xml"), ("nuget", "Dapper", "cs/App.csproj"),
-                   ("nuget", "xunit", "cs/App.csproj")]:
+                   ("maven", "org.springframework:spring-web", "jvm/pom.xml")]:
         assert absent in got and got[absent] is None, absent
 
 

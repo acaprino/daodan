@@ -13,7 +13,7 @@ Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this 
 | Official site | [dotnet.microsoft.com](https://dotnet.microsoft.com/) |
 | Pinned version | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
 | Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries), `global.json` (the SDK and the test runner) |
-| Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project file exists |
+| Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project or solution file exists |
 
 ## In the pipeline
 
@@ -22,9 +22,12 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._sln`, `_slnx`, `_msbuild_project`; `premap/project_files.py` for the declared versions), then container (`dotnet msbuild`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the NuGet sources of the `nuget.config` files from the root down | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations and `.slnx` membership), then container (`dotnet msbuild`, `dotnet sln <solution> list`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the NuGet sources of the `nuget.config` files from the root down | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
+
+The fast scan keeps XML package declarations and their element locations. Solution membership for `.sln`
+waits for the SDK listing. Project names and references wait for MSBuild. A missing listing leaves a gap.
 
 The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -106,7 +109,7 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 
 ## Code
 
-- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_sln`, `_slnx`, `_msbuild_project`) and
+- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_slnx`) and
   [`daodan/core/premap/project_files.py`](../../../daodan/core/premap/project_files.py): the static readers.
 - [`daodan/core/premap/dotnet.py`](../../../daodan/core/premap/dotnet.py): the model source.
 - [`daodan/core/preparation/dotnet.py`](../../../daodan/core/preparation/dotnet.py): the pin with its SHA-256 and the

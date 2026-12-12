@@ -58,7 +58,7 @@ BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
-    "workspace": (("root", "tool"),),  # two build systems in one folder are two workspaces
+    "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
     # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`, `cargo`, `go`,
@@ -460,7 +460,7 @@ def _inputs(digest, root, sources) -> str:
     if dockerfile in sources:
         value.append("buildkit-command-files-v1")
     if dotnet in sources:
-        value.append("dotnet-starts-v1")
+        value.append("dotnet-solutions-v2")
     if renovate in sources:
         value.append("workflow-triggers-v1")
         value.append("package-roles-v1")
