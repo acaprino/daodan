@@ -444,6 +444,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v1"]
     if cargo in sources:
+        value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")
         value.append("cargo-starts-v1")
     if go in sources:

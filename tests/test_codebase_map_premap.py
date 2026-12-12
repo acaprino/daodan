@@ -575,9 +575,12 @@ def test_a_nested_go_module_without_a_replace_depends_on_the_published_module(tm
 
 
 def test_cargo_reader_gives_crates_and_the_build_script_as_a_fact(tmp_path):
+    _, _, fast = build(tmp_path / "fast", "rust_buildrs", sources=(module_graph, cargo))
+    assert not by_root(fast, "cargo-crate") and gaps(fast, "model_unit_missing")
     _, _, record = build(tmp_path, "rust_buildrs", runner=replay("rust_buildrs"))
     crates = by_root(record, "cargo-crate")
-    assert set(crates) == {"gen", "flags"} and all(premap.label(cargo) in c["sources"] for c in crates.values())
+    assert set(crates) == {"gen", "flags"} and all(premap.label(module_graph) not in c["sources"] and premap.label(cargo) in c["sources"]
+                                                for c in crates.values())
     assert crates["gen"]["config"]["build_script"] == "gen/build.rs" and crates["gen"]["source_roots"] == ["gen/src"]
     assert all(c["run"]["executes_project_code"] is False for c in crates.values())
     assert sorted(g["path"] for g in gaps(record, "not_executed")) == ["flags/build.rs", "gen/build.rs"]

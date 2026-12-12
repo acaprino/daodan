@@ -136,6 +136,8 @@ def read(context, commands, results):
                     "source_roots": sorted({PurePosixPath(t["path"]).parent.as_posix() for t in targets
                                             if t["kind"] != "custom-build"}),
                     "depends_on": depends, "config": config}
+            if package.get("description"):
+                unit["description"] = package["description"][:200]
             if registries is not None:
                 unit["registries"] = registries
             units.append(unit)

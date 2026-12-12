@@ -306,34 +306,6 @@ def _setup_py(inv, rel, text):
     return [_unit(rel, "python-package", name)]
 
 
-def _cargo(inv, rel, text):
-    data = tomllib.loads(text)
-    package = data.get("package") if isinstance(data.get("package"), dict) else {}
-    unit = _unit(rel, "cargo-crate", package.get("name") if isinstance(package.get("name"), str) else None)
-    _described(unit, package)
-    deps = set()
-    for holder in [data, *_table(data.get("target")).values()]:
-        for key in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for dep, raw in _table(_table(holder).get(key)).items():
-                spec = _table(raw)
-                dep = spec["package"] if isinstance(spec.get("package"), str) else dep
-                deps.add(dep)
-                version = raw if isinstance(raw, str) else spec.get("version")  # `{ workspace = true }` has none
-                if isinstance(version, str) and version:
-                    unit["versions"].setdefault(dep, version)
-                if isinstance(spec.get("path"), str):
-                    unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], spec["path"])})
-                elif isinstance(spec.get("git"), str):
-                    unit["path_dependencies"].append({"name": dep, "path": "", "git": spec["git"]})
-    unit["dependencies"] = sorted(deps)
-    workspace = data.get("workspace") if isinstance(data.get("workspace"), dict) else {}
-    if isinstance(workspace.get("members"), list):
-        unit["kind"] = "cargo-workspace"
-        unit["members"] = [m for m in workspace["members"] if isinstance(m, str)]
-        unit["members"].extend("!" + m for m in workspace.get("exclude", []) if isinstance(m, str))
-    return [unit]
-
-
 def _pom(inv, rel, text):
     root = ET.fromstring(text)
     ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
@@ -653,7 +625,7 @@ READERS: dict[str, tuple[str, object]] = {
     "package.json": ("npm", _package_json), "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
     "lerna.json": ("lerna", _lerna), "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
     "project.json": ("nx", _nx_project), "angular.json": ("angular", _angular), "pyproject.toml": ("python", _pyproject),
-    "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py), "Cargo.toml": ("cargo", _cargo),
+    "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "pom.xml": ("maven", _pom),
     "settings.gradle": ("gradle", _gradle_settings), "settings.gradle.kts": ("gradle", _gradle_settings),
     "build.gradle": ("gradle", _gradle_build), "build.gradle.kts": ("gradle", _gradle_build),
@@ -674,7 +646,8 @@ SUFFIX_READERS = {".sln": ("dotnet", _sln), ".slnx": ("dotnet", _slnx), ".csproj
 
 # A filename only schedules the model or explains a missing fact. It never names a unit.
 MODEL_MANIFESTS = {"deps.edn": "clojure",
-                   "go.work": "go", "go.mod": "go"}
+                   "go.work": "go", "go.mod": "go",
+                   "Cargo.toml": "cargo"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

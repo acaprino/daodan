@@ -16,6 +16,7 @@ from collections import Counter
 from importlib import metadata
 from pathlib import Path, PurePosixPath
 import re
+import tomllib
 
 from daodan.core import modules
 from daodan.core.build_units import MODEL_MANIFESTS, normalize_pypi_name
@@ -26,7 +27,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.7.image.2.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.8.image.2.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
@@ -218,6 +219,18 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
             ((p.get("declared_in") or "").partition("#")[0], normalize_pypi_name(p["name"])) not in local]
 
 
+def _cargo_requirements(text: str):
+    """Cargo metadata normalizes version requirements. Preserve their original spelling at each table."""
+    data = tomllib.loads(text)
+    for holder in [data, data.get("workspace", {}), *data.get("target", {}).values()]:
+        for key in ("dependencies", "dev-dependencies", "build-dependencies"):
+            for name, spec in holder.get(key, {}).items():
+                if isinstance(spec, str):
+                    yield name, spec
+                elif isinstance(spec, dict) and "path" not in spec:
+                    yield spec.get("package", name), spec.get("version")
+
+
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:
     """Declared package and container image signs from manifests, pubspec SDKs, Dockerfiles and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
@@ -263,7 +276,15 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     configured, gaps = [], []
     for rel in inventory.files:
         base = PurePosixPath(rel).name
-        if base == "Dockerfile" or base.endswith(".Dockerfile"):
+        if base == "Cargo.toml":
+            try:
+                for name, requirement in _cargo_requirements(inventory.text(rel)):
+                    if isinstance(name, str):
+                        add("crates", name, rel, None, requirement if isinstance(requirement, str) else None)
+            except (ValueError, AttributeError, TypeError) as error:
+                gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
+                             "remedy": "Check the Cargo dependency tables and retry the scan."})
+        elif base == "Dockerfile" or base.endswith(".Dockerfile"):
             stages: set[str] = set()
             for n, text in enumerate(lines_of(rel), 1):
                 if match := _FROM.match(text):
