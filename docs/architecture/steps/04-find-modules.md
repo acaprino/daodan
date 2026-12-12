@@ -116,6 +116,9 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
   A `source` key inside an object belongs to that object.
 
+- Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
+  `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the

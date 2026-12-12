@@ -110,3 +110,26 @@ module "dynamic" { source = "./${var.module_path}" }
     gap, = unit["gaps"]
     assert "source" in gap["detail"] and gap["remedy"]
     assert build_units._terraform(None, "main.tf", 'resource "example" "service" {}') == []
+
+
+def test_zon_paths_belong_to_dependencies_and_quoted_identifiers_are_names():
+    unit, = build_units._zig(None, "build.zig.zon", """
+.{
+    // .name = .comment,
+    .name = .main,
+    .other = .{ .path = "unrelated" },
+    .dependencies = .{
+        .@"local-library" = .{ .path = "lib" },
+        .remote = .{ .url = "https://example.test/lib.tar.gz" },
+    },
+}
+""")
+    assert unit["name"] == "main"
+    assert unit["path_dependencies"] == [{"name": "local-library", "path": "lib"}]
+
+
+def test_zon_does_not_take_a_nested_name_for_the_package():
+    unit, = build_units._zig(None, "build.zig.zon", '.{ .other = .{ .name = "nested" } }')
+    assert unit["name"] is None
+    gap, = unit["gaps"]
+    assert "package name" in gap["detail"] and gap["remedy"]

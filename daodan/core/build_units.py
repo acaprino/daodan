@@ -765,10 +765,56 @@ def _terraform(inv, rel, text):
 
 
 def _zig(inv, rel, text):
-    name = re.search(r"""\.name\s*=\s*\.?"?([\w.-]+)"?""", text)
-    unit = _unit(rel, "zig-package", name.group(1) if name else None)
-    for dep, path in re.findall(r"""\.(\w+)\s*=\s*\.\{[^}]*?\.path\s*=\s*"([^"]+)\"""", text, re.S):
-        unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], path)})
+    """ZON's anonymous struct is a Zig InitList, including at the file root."""
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("zig", text)
+    unit = _unit(rel, "zig-package")
+    remedy = "Check the package name and local dependency paths in build.zig.zon."
+
+    def name(node):
+        if node is None:
+            return None
+        if node.type == "IDENTIFIER":
+            if not node.named_children:
+                return said(node)
+            node = node.named_children[0]  # Zig's @"quoted-identifier"
+        if node.type == "STRINGLITERALSINGLE" and not node.named_children:
+            return said(node)[1:-1]
+        return None
+
+    # Associate each simple expression with the field that owns it, never a containing object.
+    expressions = {}
+    for value in picked(root, ["SuffixExpr"]):
+        parent = value.parent
+        owner = parent.parent
+        if (parent.type == "ErrorUnionExpr" and owner.type in ("ContainerField", "FieldInit")
+                and parent.named_child_count == 1 and value.named_child_count == 1):
+            literal = value.named_children[0]
+            if literal.type != "IDENTIFIER" or value.child_by_field_name("field_constant") == literal:
+                expressions[owner] = literal
+
+    def fields(node):
+        if node is None or node.type != "InitList":
+            _manifest_gap(unit, "Expected a Zig object literal in build.zig.zon.", remedy)
+            return {}
+        return {name(c.child_by_field_name("field_member")): expressions.get(c)
+                for c in node.named_children if c.type == "FieldInit"}
+
+    objects = [expressions.get(c) for c in root.named_children if c.type == "ContainerField"]
+    package = fields(objects[0] if len(objects) == 1 else None)
+    unit["name"] = name(package.get("name"))
+    if not unit["name"]:
+        _manifest_gap(unit, "No literal Zig package name.", remedy)
+    if "dependencies" in package:
+        for dep, value in fields(package["dependencies"]).items():
+            options = fields(value)
+            if "path" in options:
+                path = options["path"]
+                if dep and path and path.type == "STRINGLITERALSINGLE" and name(path):
+                    unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], name(path))})
+                else:
+                    _manifest_gap(unit, "Zig path dependency has no literal name or path.", remedy)
     return [unit]
 
 
