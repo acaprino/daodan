@@ -11,7 +11,8 @@ pipeline (`run_commands="none"`) and Secretlint. Then, as the unprivileged user 
 two `claude -p` sessions with the two plugins of this repository: the map skill on that run, then the review skill.
 A session loads only the user's settings, so the hooks of the case's own `.claude/` never run outside Kiri; a case
 with a root `.mcp.json` is refused for the same reason. RUN_DIR receives `run.json` (what `score.py` reads), the
-two sessions' event streams, and `final-report.json` and `report.md` when the review wrote them.
+two sessions' event streams, and `final-report.json` and its `REPORT.html` when the review wrote them. The map covers
+the whole repository; the review covers the case's `target` (`.` unless the case names a folder).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -41,7 +42,7 @@ ASKED = (" Nobody can answer a question during this session: where the skill wou
          " recommends and say which one you took.")
 MAP = (f"/codebase-map:map . --resume-from --run-name {RUN_ID} The run `{RUN_ID}` already holds the snapshot and"
        " the static analysis of the whole project: complete its map, link rules included." + ASKED)
-REVIEW = ("/senior-review:review-method . {flags} Review the whole current content of this repository (`full` basis),"
+REVIEW = ("/senior-review:review-method {target} {flags} Review the whole current content of `{target}` (`full` basis),"
           " not a change. Save the final-report record as final-report.json and render the HTML report." + ASKED)
 # C and D enter when the product can run them (README, `## Method`).
 FLAGS = {"A": "--no-context", "B": ""}
@@ -127,7 +128,7 @@ def written_after(project: Path, name: str, since: float) -> Path | None:
     return max(found, key=lambda path: path.stat().st_mtime) if found else None
 
 
-def measure(source: dict, configuration: str, model: str, max_usd: float) -> dict:
+def measure(source: dict, configuration: str, model: str, max_usd: float, target: str) -> dict:
     deadline = time.monotonic() + LIMIT - 900  # room to collect and print before the exec's limit
     os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
     from daodan.core import mcp_service, pipeline, secret_mask
@@ -155,7 +156,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float) -> dic
     subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
     started = time.time()
     sessions = []
-    for label, prompt in (("map", MAP), ("review", REVIEW.format(flags=FLAGS[configuration]))):
+    for label, prompt in (("map", MAP), ("review", REVIEW.format(target=target, flags=FLAGS[configuration]))):
         limit = int(min(SESSION_LIMIT, deadline - time.monotonic()))
         if limit < 600:
             break
@@ -164,7 +165,8 @@ def measure(source: dict, configuration: str, model: str, max_usd: float) -> dic
             break  # a review on a map left incomplete measures nothing and still costs
     final = written_after(project, "final-report.json", started)
     report = final.read_text(encoding="utf-8", errors="replace") if final else None
-    markdown = final.with_name("report.md") if final else None
+    shown = next((path for path in (final.with_name("REPORT.html"), final.with_name("report.md")) if path.is_file()),
+                 None) if final else None
     try:
         retained = json.loads(report)["retained_findings"] if report else []
     except (ValueError, KeyError, TypeError):
@@ -184,13 +186,13 @@ def measure(source: dict, configuration: str, model: str, max_usd: float) -> dic
             "seconds": round(sum(one["seconds"] for one in sessions)), "max_usd_per_session": max_usd,
             "sessions": sessions, "static": static,
             "final_report": str(final) if final else None,
-            "report_md": str(markdown) if markdown and markdown.is_file() else None}
+            "target": target, "report": str(shown) if shown else None}
 
 
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/review-recall/modal_review.py")
-    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]))
+    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5])
     text = json.dumps(row, default=str)  # ASCII: no line separator can split the RESULT line
     (WORK / "result.json").write_text(text, encoding="utf-8")
     print("RESULT " + text, flush=True)
@@ -226,7 +228,10 @@ else:
         if _git("status", "--porcelain", "--", "daodan", "plugins", "benchmarks/review-recall"):
             raise SystemExit("commit the changes under daodan/, plugins/ and benchmarks/review-recall/ first")
         daodan = _git("rev-parse", "HEAD")
-        source = json.loads(Path(case).read_text(encoding="utf-8"))["source"]
+        bound = json.loads(Path(case).read_text(encoding="utf-8"))
+        source, where = bound["source"], bound.get("target", ".")
+        if Path(where).is_absolute() or ".." in Path(where).parts:
+            raise SystemExit("the case's target is a folder of the repository, relative to its root")
         target = Path(out)
         target.mkdir(parents=True, exist_ok=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
@@ -236,7 +241,7 @@ else:
         print("sandbox", box.object_id, flush=True)
         try:
             process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
-                               json.dumps(source), configuration, model, str(max_usd), workdir="/repo",
+                               json.dumps(source), configuration, model, str(max_usd), where, workdir="/repo",
                                timeout=LIMIT)
             code = process.wait()  # first: a read held open for hours fails on a short network outage
             try:
@@ -250,7 +255,7 @@ else:
                     pass
             if row is None:
                 raise SystemExit(f"exit {code}: {process.stderr.read()[-2000:]}")
-            for name in ("final_report", "report_md"):
+            for name in ("final_report", "report"):
                 if row.get(name):
                     box.filesystem.copy_to_local(row[name], target / Path(row[name]).name)
         finally:

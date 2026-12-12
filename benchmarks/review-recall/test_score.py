@@ -20,9 +20,9 @@ CASE = {"name": "sample", "source": {"repo": "https://example.com/sample.git", "
 ]}
 
 
-def run(configuration, *findings, tokens=1000):
+def run(configuration, *findings, tokens=1000, cost=3.0):
     return {"configuration": configuration, "findings": [{"id": finding} for finding in findings],
-            "tokens": tokens, "seconds": 60}
+            "tokens": tokens, "cost_usd": cost, "seconds": 60}
 
 
 def test_recall_counts_confirmed_defects_once_and_precision_counts_new_ones_as_real():
@@ -32,6 +32,7 @@ def test_recall_counts_confirmed_defects_once_and_precision_counts_new_ones_as_r
     assert row["precision"] == 0.75
     assert (row["false_positives"], row["new"], row["unjudged"]) == (1, 1, 0)
     assert row["tokens_per_real_defect"] == pytest.approx(1000 / 3)
+    assert row["cost_per_real_defect"] == pytest.approx(1.0)
 
 
 def test_an_unconfirmed_defect_is_reported_and_stays_out_of_recall():
@@ -53,9 +54,10 @@ def test_a_verdict_on_an_unknown_finding_or_defect_is_refused():
 
 def test_the_matrix_counts_each_defect_over_the_runs_of_a_configuration():
     rows = [score.score(CASE, run("B", "f1"), {"f1": "D1"}),
-            score.score(CASE, run("B", "f1", "f2", tokens=3000), {"f1": "D1", "f2": "D2"}),
+            score.score(CASE, run("B", "f1", "f2", tokens=3000, cost=5.0), {"f1": "D1", "f2": "D2"}),
             score.score(CASE, run("C", "f1", "f2"), {"f1": "D1", "f2": "D2"})]
     table = score.matrix(CASE, rows)
     assert table["B"]["runs"] == 2 and table["B"]["defects"] == {"D1": 2, "D2": 1, "D3": 0}
     assert table["B"]["recall"] == 0.75 and table["B"]["recall_range"] == [0.5, 1.0] and table["B"]["tokens"] == 2000
+    assert table["B"]["cost_usd"] == 4.0
     assert table["C"]["recall"] == 1.0 and table["C"]["precision"] == 1.0

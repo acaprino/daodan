@@ -2,9 +2,9 @@
 
     python benchmarks/review-recall/score.py CASE.json RUN_DIR [RUN_DIR ...]
 
-CASE.json    {"name", "source": {"repo", "commit"},
+CASE.json    {"name", "source": {"repo", "commit"}, "target": "<folder the review covers, . by default>",
               "defects": [{"id", "title", "confirmed": true|false}]}
-RUN_DIR      run.json      {"configuration", "findings": [{"id", ...}], "tokens": int, "seconds": int}
+RUN_DIR      run.json      {"configuration", "findings": [{"id", ...}], "cost_usd", "tokens", "seconds"}
              matches.json  {"<finding id>": "<defect id>" | "new" | "false"}, the judge's verdict on each finding:
                            a known defect, a real defect the case does not list, or not a defect.
 
@@ -48,6 +48,8 @@ def score(case: dict, run: dict, matches: dict[str, str]) -> dict:
         "tokens": run.get("tokens"),
         "seconds": run.get("seconds"),
         "tokens_per_real_defect": run["tokens"] / real if real and run.get("tokens") else None,
+        "cost_usd": run.get("cost_usd"),
+        "cost_per_real_defect": run["cost_usd"] / real if real and run.get("cost_usd") else None,
     }
 
 
@@ -64,7 +66,7 @@ def matrix(case: dict, scored: list[dict]) -> dict:
     return {name: {
         "runs": len(rows),
         "defects": {defect["id"]: sum(defect["id"] in row["found"] for row in rows) for defect in case["defects"]},
-        **{key: middle(rows, key) for key in ("recall", "precision", "tokens", "seconds")},
+        **{key: middle(rows, key) for key in ("recall", "precision", "cost_usd", "tokens", "seconds")},
         "recall_range": [min(row["recall"] for row in rows), max(row["recall"] for row in rows)]
         if all(row["recall"] is not None for row in rows) else None,
     } for name, rows in sorted(by_configuration.items())}

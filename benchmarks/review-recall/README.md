@@ -30,8 +30,10 @@ outside this repository, which is public: a list of defects that the reviewers, 
 is no longer blind, and the defects of a private project are not published here. A defect is `confirmed` once it is
 checked against the project's own contract; an unconfirmed one is reported and stays out of recall.
 
-Each run is a review of the whole content (`full` basis) of the case, with the map complete and fresh, in one of
-these configurations. Model, harness, review mode, perimeter and byte budget are the same in all of them.
+Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
+holds the code the known defects are in (the whole repository when the case names none), with the map of the whole
+repository complete and fresh, in one of these configurations. Model, harness, review mode, target and byte budget
+are the same in all of them.
 
 | Configuration | What differs |
 | --- | --- |
@@ -80,12 +82,14 @@ configuration, in how many runs each defect was found, the medians and the range
 
 ## Decision rule
 
-Written before any measure. A step from one configuration to the next (B to C, C to D) is adopted when, on at
+Written before any measure; the third condition was changed from tokens to dollars on 12 December 2026, after the
+trial on `typer` and before any measure of the review: of its 11.8 million tokens most were cache reads, which cost
+a tenth of the others, so tokens do not say what a step costs. A step from one configuration to the next (B to C, C to D) is adopted when, on at
 least two cases from different projects, all three hold on each of them:
 
 1. the lowest recall of the three runs after the step is above the highest recall of the three runs before it;
 2. median precision falls by no more than 10 points;
-3. median tokens grow to no more than 1.5 times.
+3. median cost in dollars grows to no more than 1.5 times.
 
 A step that passes on one case only is not adopted: it stays a gap with its cause. A is the reference for what the
 shared context is worth and decides nothing. A defect found in no run of any configuration is a gap of the
@@ -93,10 +97,17 @@ reviewers or of the map, named with the defect, and never a reason for a rule ab
 
 ## Result
 
-None yet. The trial of 12 December 2026 on `typer` (configuration B, Claude Sonnet) checked the launcher, not the
-review: the image, the checkout, the static pipeline (no step failed) and Secretlint worked, and both sessions
-loaded the two plugins and the map's server (`connected`). Both ended at their first turn: the subscription's
-weekly limit was reached. The map skill on a run prepared by root, and the review, are still to be seen.
+None yet. Two trials on `typer` (configuration B, Claude Sonnet, 12 December 2026) checked the launcher, not the
+review:
+
+| Trial | What happened | Cost |
+| --- | --- | --- |
+| 1 | Image, checkout, static pipeline (no step failed), Secretlint, both plugins and the map's server loaded; both sessions ended at their first turn on the subscription's weekly limit | 0 dollars |
+| 2 | The map skill resumed the run, completed phases 0–7 and published it in 12 minutes, wrote one link rule and a partial system map (292 of 539 entry points). The review of the whole repository bound 205 discovery jobs (14 roles over 765 files, `deep`), estimated 110 to 238 million tokens before verification, and stopped before dispatch because the session's cap of 25 dollars could not finish it: `final-report.json` says `INCOMPLETE`, no finding | 3.35 dollars (map 2.93, review 0.42) |
+
+What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
+benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
+configuration, and the map stays whole.
 
 ## Limits
 
@@ -104,8 +115,8 @@ weekly limit was reached. The map skill on a run prepared by root, and the revie
   (12 December 2026), because the plugin's worker, hook and tools are declared in Claude Code's format.
 - Whether a `claude -p` session loads a plugin's worker, hook and MCP server from `--plugin-dir`, and whether the
   map skill completes a map as an unprivileged user on a run that root prepared, is what the first trial run shows.
-- The tokens of `run.json` are those of every model call (`modelUsage`), subagents included; cost in dollars is
-  the figure to compare.
+- The tokens of `run.json` are those of every model call (`modelUsage`), subagents included, cache reads among
+  them; cost in dollars is the figure the decision rule compares.
 - The sessions' network stays open (the dependency reviewers check registries): a reviewer with a shell can still
   read the case's issue tracker. Before a case whose defects are written in its tracker is measured, the sessions'
   network is cut down to the model's API.
