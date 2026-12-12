@@ -199,3 +199,13 @@ def test_malformed_tox_commands_explain_why_the_runner_is_unknown(tmp_path):
     out = premap.tox.read(ctx, premap.tox.commands(ctx), answers)
     assert "tests" not in out["facts"]
     assert any(gap["kind"] == "model_failed" and gap["cause"] and "command quoting" in gap["remedy"] for gap in out["gaps"])
+
+
+def test_a_nested_command_is_not_the_tox_runner(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = echo $(pytest)\n"})
+    answers = [{"returncode": 0, "stdout": text, "stderr": ""}
+               for text in ("py313\n", "[testenv:py313]\ncommands = echo $(pytest)\n")]
+    out = premap.tox.read(ctx, premap.tox.commands(ctx), answers)
+    assert "tests" not in out["facts"]
+    assert any(gap["cause"] == "invalid tox command" and gap["remedy"]
+               for gap in out["gaps"] if gap["kind"] == "model_failed")

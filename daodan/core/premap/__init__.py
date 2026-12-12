@@ -456,7 +456,7 @@ def _inputs(digest, root, sources) -> str:
     if cmake in sources:
         value.append("cmake-file-api-projects-v2")
     if uv in sources or tox in sources:
-        value.append("locked-uv-and-tox-models-v2")
+        value.append("locked-uv-and-tox-models-v3")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")

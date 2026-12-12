@@ -23,14 +23,13 @@ from __future__ import annotations
 
 import configparser
 from pathlib import PurePosixPath
-import shlex
 import tomllib
 
 from daodan.core import python_manifests
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import command_nodes, make, requirements, shell
 
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v3", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
@@ -120,9 +119,8 @@ def runner(words: list[str]) -> tuple[str | None, list[str]]:
 def tox_commands(text: str):
     """tox uses argument vectors. A quoted command inside an argument stays a single argument."""
     for line in text.splitlines():
-        words = shlex.split(line)
-        if words:
-            yield words
+        if line.strip():
+            yield shell.argv(line)
 
 
 def _commands(rel: str, text: str):

@@ -140,6 +140,11 @@ def test_only_actual_commands_in_recipes_or_tox_command_options_declare_unittest
         {"root": "tox", "runner": "unittest", "declared_in": "tox/tox.ini", "args": ["pkg.test"]}]
 
 
+def test_tox_keeps_one_argument_vector_per_nonempty_line():
+    assert list(python_tests.tox_commands("\n  echo 'python -m pytest'\n  \n  python -m unittest 'a b'\n")) == [
+        ["echo", "python -m pytest"], ["python", "-m", "unittest", "a b"]]
+
+
 def test_only_valid_pytest_requirements_declare_the_runner(tmp_path):
     found = declared(tmp_path, {
         "bad/pyproject.toml": '[project]\nname = "bad"\ndependencies = ["pytest trailing garbage"]\n',

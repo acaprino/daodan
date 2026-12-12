@@ -25,8 +25,8 @@ it has no entry in `RESTORES` and makes its own environments.
 | 6 `link_calls` | Container | As the [family](families/python.md#the-index-step-6); tox is not run | |
 | 7 `run_and_observe` | Container | The environment is made in the preparation, the tests run in the execution under the family's recorder | Observed call sites, the run's log and outcome |
 
-The fast scan leaves environment dependencies to `tox config`. Each command is split into arguments so a
-mention of pytest or unittest in a message cannot select an environment. Invalid quoting produces a
+The fast scan leaves environment dependencies to `tox config`. The Bash grammar reads one invocation per nonempty line.
+Quoted text stays in its argument. Nested commands, compound commands and invalid quoting produce a
 `model_failed` gap. A direct runner receives the dependencies of its highest-ranked compatible environment.
 
 The `tox` entry of a folder selects one environment whose commands run pytest or unittest. The selection
