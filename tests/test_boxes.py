@@ -315,6 +315,7 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     assert isinstance(engine, engines.MukadeRemote) and engine.api_key == "sk-local"
     record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "remote"
+    assert record["model"] == "daodan-commands" and record["version"] == box.TASK.version  # who answered, for the map
     sent = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
     assert len(sent) == 1
     assert sent[0]["schema"] == box.OUTPUT

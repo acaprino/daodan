@@ -303,7 +303,8 @@ Beside `identity` the App stores, where the envelope has them, `description`, `l
 
 The node's origin and the producer of a field can differ: `version_fields` names the producer by field. Each value
 actually supplied by `runnable` has the producer `{"origin":"model","producer":"runnable"}`, including `false` and
-empty lists. The node's status describes the node alone.
+empty lists, with the `version` of the task and the `model` its record names (the model of the engine's setting;
+none where an endpoint profile chooses it). The node's status describes the node alone.
 
 Each field a choice holds on takes who wrote its value from the revision of its `set`, and who confirmed it from
 the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis keeps its producer.

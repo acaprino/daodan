@@ -44,8 +44,8 @@ fact, and an edit of one field changed the origin of the whole object.
   (`project_files.py --from-existing`, from the files and folders each file's own nodes name).
 - The envelope's `field_provenance` is unchanged for its readers; in the file it is rebuilt from `version_fields`,
   with the manual choices read over it.
-- The version of a task and the model that answered are columns that exist and are not yet filled by `runnable` and
-  `entries`.
+- `runnable` fills the version of the task and the model its setting names; where an endpoint profile chooses the
+  model, none is recorded. `entries` names its origin and not yet a version or a model.
 
 ## Evidence
 
