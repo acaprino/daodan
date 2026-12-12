@@ -99,6 +99,11 @@ export function sourceFacts(thing: NodeSources, fallback?: string) {
     const author = fields[key]?.author;
     if (author) facts.push({ name, value: author });
   }
+  // A confirmation stands beside who wrote the value, by hand or the analysis: it never takes their place.
+  for (const [key, name] of [['name', 'Nome confermato da'], ['description', 'Descrizione confermata da']]) {
+    const confirmed = fields[key]?.confirmed_by;
+    if (confirmed) facts.push({ name, value: confirmed });
+  }
   const add = (key: string, name: string, value?: string) => {
     const source = fields[key];
     if (!source || !value) return;

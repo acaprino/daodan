@@ -24,6 +24,15 @@ export type Conflict = {
 export type NetworkAnswer = { host: string; answer: 'always' | 'block'; author: string; answered_at: string };
 export type Project = { head: number; revisions: Revision[]; conflicts: Conflict[]; answers: NetworkAnswer[] };
 export type Field = 'name' | 'description';
+// Who wrote a value: a person (`manual`, with the author) or the analysis's producer, with its version and model when it names them.
+export type Producer = { origin: string; author?: string; producer?: string | null; version?: string; model?: string };
+// One step of a field's history (`/api/app/project/field`): the revision, the field after it, who wrote the value and who confirmed
+// it, the edit recorded in it and the conflicts it opened or settled.
+export type FieldEntry = {
+  rev: number; kind: string; author: string; created_at: string; summary: string; active: boolean; value: Value;
+  producer?: Producer; confirmed_by?: string; action?: Edit['action'];
+  conflicts: { conflict_id: number; incoming: Value; provenance: Provenance; state: 'opened' | 'settled' }[];
+};
 export type Keep = 'manual' | 'incoming' | 'analysis';
 
 export const FIELDS: Record<Field, { path: string; label: string }> = {
@@ -57,6 +66,26 @@ export function revisionRow(revision: Revision): { name: string; about: string }
   };
 }
 
+export const producerText = (producer: Producer) => producer.origin === 'manual' && producer.author ? producer.author
+  : [PROVENANCE_LABEL[producer.origin] ?? producer.origin, producer.producer, producer.version, producer.model].filter(Boolean).join(' · ');
+const ACTION: Record<Edit['action'], string> = { set: 'valore scritto a mano', confirm: 'valore confermato', release: 'torna all’analisi' };
+
+// A step of a field's history as a row: the revision and who made it, then the value, who wrote it, who confirmed it and what happened.
+export function fieldRow(entry: FieldEntry): { name: string; about: string } {
+  return {
+    name: `R${entry.rev} · ${KIND[entry.kind] ?? entry.kind} · ${entry.author}`,
+    about: [dateText(entry.created_at), entry.active ? `valore: ${valueText(entry.value)}` : 'l’oggetto non c’è',
+      entry.producer && `scritto da: ${producerText(entry.producer)}`, entry.confirmed_by && `confermato da: ${entry.confirmed_by}`,
+      entry.action && ACTION[entry.action],
+      ...entry.conflicts.map(conflict => conflict.state === 'opened'
+        ? `conflitto aperto: in arrivo ${valueText(conflict.incoming)} (${provenanceText(conflict.provenance)})` : 'conflitto risolto'),
+    ].filter(Boolean).join(' · '),
+  };
+}
+// The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
+export const fieldKey = (head: number, ref: string, field: Field) => `${head} ${field} ${ref}`;
+export const fieldQuery = (ref: string, field: Field) => `/api/app/project/field?${new URLSearchParams({ ref, field })}`;
+
 // The revisions that changed a node or a flow of the graph (its id is the file's key), the newest first; all of them without one.
 export const historyOf = (project: Project | null, key?: string): Revision[] =>
   [...(project?.revisions ?? [])].reverse().filter(revision => key === undefined || revision.edits.some(edit => edit.key === key));
@@ -68,7 +97,8 @@ export const openConflicts = (project: Project | null, key?: string): Conflict[]
 export const editBody = (project: Project | null, ref: string, field: Field, value: string) =>
   ({ ref, field, value: value.trim(), ...(project && { base_rev: project.head }) });
 
-// Letting a field follow the analysis again (`project_file.release`), checked against the head the person saw.
+// Letting a field follow the analysis again (`project_file.release`), or confirming the value it has (`project_file.confirm_field`):
+// checked against the head the person saw.
 export const releaseBody = (project: Project | null, ref: string, field: Field) =>
   ({ ref, field, ...(project && { base_rev: project.head }) });
 

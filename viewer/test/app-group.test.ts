@@ -46,11 +46,12 @@ test('its perimeter is its files, or its lines, or what it holds open', () => {
 test('the node, its edited name and the model classification have distinct sources even while open', () => {
   const model = { origin: 'model', producer: 'runnable' };
   const item = node('lib', { kind: 'component', provenance: 'declared', module_kind: 'library', surfaces: [], runnable: false,
-    field_provenance: { name: { origin: 'manual', author: 'Ada' }, module_kind: model, surfaces: model, runnable: model } });
+    field_provenance: { name: { origin: 'manual', author: 'Ada', confirmed_by: 'Bea' }, module_kind: model, surfaces: model, runnable: model } });
   for (const shown of [item, { ...item, parent: null }]) {
-    assert.deepEqual(perimeter(graph, shown).slice(-5), [
+    assert.deepEqual(perimeter(graph, shown).slice(-6), [
       { name: 'Provenienza', value: 'dichiarato dal progetto' },
       { name: 'Nome scelto da', value: 'Ada' },
+      { name: 'Nome confermato da', value: 'Bea' },  // beside who wrote it, never in their place
       { name: 'Tipo di modulo', value: 'libreria · proposta dell’IA' },
       { name: 'Superfici', value: 'nessuna · proposta dell’IA' },
       { name: 'Avviabile', value: 'no · proposta dell’IA' },

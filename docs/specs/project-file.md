@@ -552,6 +552,10 @@ Who wrote and who confirmed, by example (`module_kind` of one module):
 revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
 the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 
+In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
+has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
+confirmed its name and its description beside who wrote them.
+
 ### `conflicts`, `conflict_evidence`
 
 At each analysis every choice that holds is merged on the incoming row (three-way): an incoming value equal to the
