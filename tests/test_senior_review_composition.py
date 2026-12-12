@@ -10,6 +10,10 @@ states its selection: the reviewers Phase 1 chose replace the automatic roster a
 its floor, source obligations stay, and a dispatch validates against that result.
 A branch bind on content basis with `coverage` gives every perimeter file one cell
 per planned reviewer and splits each default-scope job into groups under a byte budget.
+It states its `map`: null withholds the map as a gap; a fresh change set of the run its
+files came from lists that run's code-review documents on every discovery group job, and
+a job that lists them in neither `read` nor `partial`, or whose documents changed since the
+bind, closes none of its files.
 """
 
 import hashlib
@@ -280,6 +284,8 @@ FIXTURE = [("app/a.py", "python", 50000), ("app/b.py", "python", 50000),
 class CoverageCase(unittest.TestCase):
     """A temporary root holding the inventoried files at their sizes, and their FILES.json."""
 
+    bound_map = None  # the map withheld, as under --no-context
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="review-coverage-")
         self.addCleanup(temporary.cleanup)
@@ -300,12 +306,16 @@ class CoverageCase(unittest.TestCase):
         self.files.write_text(json.dumps({"schema": "codebase-map/files/v1", "manifest": "manifest.sqlite",
                                           "files": rows}), encoding="utf-8")
 
-    def bind(self, roles, paths=None, required=(), shape="branch", basis="content", **coverage):
+    def review(self, roles, paths=None, required=(), shape="branch", basis="content"):
         review = roster(roles, shape=shape, required=required)
         review["review_basis"] = basis
         review["grounding"]["conclusion_paths"] = self.paths if paths is None else paths
+        return review
+
+    def bind(self, roles, paths=None, required=(), shape="branch", basis="content", extra=None, **coverage):
         coverage = {"files": str(self.files), "root": str(self.root), **coverage}
-        return composition.bind(review, {**BINDINGS, "coverage": coverage}, PLUGIN_ROOT)
+        return composition.bind(self.review(roles, paths, required, shape, basis),
+                                {**BINDINGS, "coverage": coverage, "map": self.bound_map, **(extra or {})}, PLUGIN_ROOT)
 
     @staticmethod
     def cells(prepared, reviewer):
@@ -689,6 +699,166 @@ class CoverageAccountTest(CoverageCase):
                              capture_output=True, text=True, env=env)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), est)
+
+
+class MapCase(CoverageCase):
+    """CoverageCase whose FILES.json was listed from a published map run, and the change set of its freshness gate."""
+
+    def setUp(self):
+        super().setUp()
+        self.run = self.root / ".daodan/map/runs/r1"
+        (self.run / "snapshot").mkdir(parents=True)
+        (self.run / "snapshot/manifest.sqlite").write_bytes(b"")
+        self.state("complete")
+        for name in composition.REVIEW_DOCUMENTS:  # 64 bytes each: the estimate divides them evenly
+            (self.run / name).write_text(f"# {name}\nclaim one\nclaim two\n".ljust(63) + "\n", encoding="utf-8")
+        payload = json.loads(self.files.read_text(encoding="utf-8"))
+        self.files.write_text(json.dumps({**payload, "manifest": (self.run / "snapshot/manifest.sqlite").as_posix()}),
+                              encoding="utf-8")
+        self.changes = self.root / "diff/changes.json"
+        self.change_set("none")
+        self.bound_map = str(self.changes)
+        self.documents = [f".daodan/map/runs/r1/{name}" for name in composition.REVIEW_DOCUMENTS]
+
+    def state(self, status):
+        (self.run / "state.json").write_text(json.dumps(
+            {"run_id": "r1", "mode": "classic", "flags": {}, "target": ".", "status": status}), encoding="utf-8")
+
+    def change_set(self, recommendation, parent="r1", claims=(), reasons=()):
+        self.changes.parent.mkdir(exist_ok=True)
+        self.changes.write_text(json.dumps({"parent_run": parent, "recommendation": recommendation,
+                                            "reasons": list(reasons), "claims": list(claims)}), encoding="utf-8")
+
+
+class MapBindTest(MapCase):
+    def test_coverage_states_its_map_and_only_coverage_binds_one(self):
+        coverage = {"files": str(self.files), "root": str(self.root)}
+        with self.assertRaisesRegex(ValueError, "bindings.map is required with coverage"):
+            composition.bind(self.review([CODE]), {**BINDINGS, "coverage": coverage}, PLUGIN_ROOT)
+        with self.assertRaisesRegex(ValueError, "bindings.map needs coverage.*without coverage bind map null"):
+            composition.bind(roster([CODE]), {**BINDINGS, "map": self.bound_map}, PLUGIN_ROOT)
+
+    def test_every_discovery_group_job_lists_the_documents_and_none_of_their_text(self):
+        prepared = self.bind([CODE, TYPESCRIPT], budget=60000)
+        documents = prepared["map"]["documents"]
+        self.assertEqual([document["path"] for document in documents], self.documents)
+        for document in documents:
+            data = (self.root / document["path"]).read_bytes()
+            self.assertEqual((document["sha256"], document["bytes"]), (hashlib.sha256(data).hexdigest(), len(data)))
+            self.assertNotIn("stale", document)
+        self.assertGreater(len(prepared["jobs"]), 1)
+        self.assertTrue(all(job["map"] == documents for job in prepared["jobs"]))
+        self.assertEqual((prepared["map"]["run_id"], prepared["map"]["recommendation"]), ("r1", "none"))
+        self.assertNotIn("map withheld: no job carries the Codebase Map", prepared["gaps"])
+        self.assertNotIn("claim one", json.dumps(prepared))
+
+    def test_only_discovery_jobs_carry_the_map(self):
+        for mode in ("full-context", "verification"):
+            with self.subTest(input_mode=mode):
+                prepared = self.bind([CODE], extra={"input_mode": mode})
+                self.assertTrue(prepared["jobs"])
+                self.assertEqual([job["job_id"] for job in prepared["jobs"] if "map" in job], [])
+        required = [{"specialist_id": TESTING, "scope_id": "elsewhere",
+                     "evidence": [{"source": "requirements", "path": "app/a.py", "reason": "tests are in scope"}]}]
+        prepared = self.bind([CODE], required=required)
+        other = [job for job in prepared["jobs"] if job["scope_id"] == "elsewhere"]
+        self.assertEqual([("paths" in job, "map" in job) for job in other], [(False, False)])
+        self.assertTrue(all("map" in job for job in prepared["jobs"] if job["scope_id"] != "elsewhere"))
+
+    def test_a_withheld_map_is_a_gap_and_changes_no_body(self):
+        bound = self.bind([CODE])
+        self.bound_map = None
+        withheld = self.bind([CODE])
+        self.assertIsNone(withheld["map"])
+        self.assertIn("map withheld: no job carries the Codebase Map", withheld["gaps"])
+        self.assertEqual([job["job_id"] for job in withheld["jobs"] if "map" in job], [])
+        self.assertEqual([job["body_sha256"] for job in withheld["jobs"]], [job["body_sha256"] for job in bound["jobs"]])
+        self.assertEqual(withheld["coverage"]["reviewers"], bound["coverage"]["reviewers"])
+
+    def test_a_map_that_cannot_stand_for_the_reviewed_tree_refuses_to_bind_and_names_the_remedy(self):
+        remedy = "bind map null and state why"
+        self.change_set("full", reasons=["parser identity changed or is missing"])
+        with self.assertRaisesRegex(ValueError, rf"not fresh \(full: parser identity changed.*refresh the map.*{remedy}"):
+            self.bind([CODE])
+        self.change_set("none", parent="r0")
+        with self.assertRaisesRegex(ValueError, rf"not the change set of map run r1.*\.daodan/map/runs/r1.*{remedy}"):
+            self.bind([CODE])
+        self.change_set("none")
+        self.state("running")
+        with self.assertRaisesRegex(ValueError, f"map run r1 is not complete.*{remedy}"):
+            self.bind([CODE])
+        self.state("complete")
+        for name in composition.REVIEW_DOCUMENTS:
+            (self.run / name).unlink()
+        with self.assertRaisesRegex(ValueError, f"has none of 02-interfaces.md, 05-risks.md.*{remedy}"):
+            self.bind([CODE])
+        self.inventory(FIXTURE)  # listed from a manifest outside any run, as the mirror's
+        with self.assertRaisesRegex(ValueError, f"listed from a map run's snapshot.*{remedy}"):
+            self.bind([CODE])
+
+    def test_an_incremental_map_marks_the_lines_that_cite_changed_code(self):
+        claims = [{"phase_file": "05-risks.md", "line": line, "section": "", "cites": ["app/a.py"], "reason": "modified"}
+                  for line in (3, 2)] + [{"phase_file": "03-flows.md", "line": 9, "cites": [], "reason": "removed"}]
+        self.change_set("incremental", claims=claims)
+        documents = self.bind([CODE])["map"]["documents"]
+        self.assertEqual([document.get("stale") for document in documents], [None, [2, 3]])
+
+    def test_the_estimate_counts_the_documents_once_per_job(self):
+        bound = self.bind([CODE], budget=60000)
+        self.bound_map = None
+        withheld = self.bind([CODE], budget=60000)
+        per_job = sum(document["bytes"] for document in bound["map"]["documents"]) // composition.BYTES_PER_TOKEN
+        grown = (bound["token_estimate"]["discovery"]["low"]["cache_creation"]
+                 - withheld["token_estimate"]["discovery"]["low"]["cache_creation"])
+        self.assertEqual(grown, per_job * len(bound["jobs"]))
+        prepared_path = self.root / "PREPARED-EST.json"
+        prepared_path.write_text(json.dumps(bound), encoding="utf-8")
+        run = subprocess.run([sys.executable, "-m", "daodan.core.composition", "estimate", "--prepared",
+                              str(prepared_path)], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), bound["token_estimate"])
+
+    def test_bind_prints_the_jobs_that_carry_the_map(self):
+        (self.root / "roster.json").write_text(json.dumps(self.review([CODE])), encoding="utf-8")
+        coverage = {"files": str(self.files), "root": str(self.root), "budget": 60000}
+        (self.root / "bindings.json").write_text(json.dumps({**BINDINGS, "coverage": coverage, "map": self.bound_map}),
+                                                 encoding="utf-8")
+        run = subprocess.run([sys.executable, "-m", "daodan.core.composition", "bind", "--roster",
+                              str(self.root / "roster.json"), "--bindings", str(self.root / "bindings.json"),
+                              "--out", str(self.root / "prepared.json")],
+                             cwd=SCRIPTS.parents[1], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        jobs = len(json.loads((self.root / "prepared.json").read_text(encoding="utf-8"))["jobs"])
+        self.assertEqual(json.loads(run.stdout)["map"],
+                         {"jobs": jobs, "documents": self.documents, "recommendation": "none"})
+
+
+class MapAccountTest(MapCase):
+    def test_a_job_that_did_not_read_the_map_closes_none_of_its_files(self):
+        prepared = self.bind([CODE], budget=10**6)
+        job = prepared["jobs"][0]
+        first, second = self.documents
+        cases = [(self.paths, {}, f"map not read: {first}, {second}"),
+                 ([*self.paths, first], {}, f"map not read: {second}"),
+                 ([*self.paths, *(str(self.root / path) for path in self.documents)], {}, None),
+                 ([*self.paths, first], {second: "blocked by Secretlint"}, None)]
+        for read, partial, note in cases:
+            with self.subTest(read=read, partial=partial):
+                report = composition.account(prepared, {job["job_id"]: result(job, read=read, partial=partial)},
+                                             self.root)
+                states = {(cell["status"], cell["note"]) for cell in report["cells"] if cell["job_id"] == job["job_id"]}
+                self.assertEqual(states, {("open", note)} if note else {("covered", "")})
+
+    def test_a_document_changed_or_removed_since_the_bind_closes_none_of_the_files(self):
+        prepared = self.bind([CODE], budget=10**6)
+        job = prepared["jobs"][0]
+        first, second = self.documents
+        delivered = {job["job_id"]: result(job, read=[*self.paths, *self.documents])}
+        (self.root / first).write_text("# rewritten after the bind\n", encoding="utf-8")
+        (self.root / second).unlink()
+        report = composition.account(prepared, delivered, self.root)
+        states = {(cell["status"], cell["note"]) for cell in report["cells"] if cell["job_id"] == job["job_id"]}
+        self.assertEqual(states, {("open", f"map changed: {first}, {second}")})
 
 
 if __name__ == "__main__":

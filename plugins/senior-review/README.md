@@ -13,7 +13,7 @@ The design choices are recorded in
 [Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
 and
-[Run review jobs in waves on one isolated worker without a shell](../../docs/adr/2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md).
+[Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](../../docs/adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md).
 
 
 ## Prerequisite
@@ -35,7 +35,7 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | target | A file, a folder, a git diff range (`main...HEAD`), a PR (`#123`), a plan, specification or document, or a request in words ("the checkout flow") |
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
-| `--no-context` | Withholds the shared context from the workers; roster and checks stay |
+| `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
 
@@ -90,6 +90,8 @@ pertinent to the object. `daodan composition bind` turns the choice into jobs, e
 
 All jobs start in **one wave**. No job receives another job's findings. Unless `--no-context` is set, each job
 receives the coordinator's context notes and the map run as hypotheses to check against the source, never as facts.
+With coverage, `bind` lists the map run's code-review documents (`02-interfaces.md`, `05-risks.md`) on each discovery
+job, and a job that lists them in neither `read` nor `partial` closes none of its files.
 
 Each finding is a falsifiable hypothesis that declares:
 

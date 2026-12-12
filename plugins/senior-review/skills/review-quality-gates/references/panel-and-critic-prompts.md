@@ -16,7 +16,8 @@ You are reviewing for the {dimension} dimension.
 ## Context files
 - Context: .team-review/01-context.md
 - Selection: .team-review/02-selection.md
-- Codebase Map: the complete run named in the context; query its tools
+- Codebase Map: the complete run named in the context
+- Map documents: for a job with `map`, `{job.map}`; read each whole before the assigned files
 
 ### Epistemic status of the shared context
 
@@ -44,7 +45,7 @@ tool line from the evidence pack; report what tools cannot see.
 Write the one report to the prepared job.output_path, preserving each assigned member's findings and coverage.
 ```
 
-**Path substitution:** In `team-review`, the Codebase Map line is the complete run's tools, never a new analysis. `code-review` uses its own Codebase Map Context Template (`references/code-review-agents.md`) and reads the `.daodan/map/` mirror when consuming a pre-existing analysis.
+**Path substitution:** The Codebase Map line names the complete run, never a new analysis. In every variant the map documents are the ones `composition bind` lists in the job's `map` (review-preparation `references/composition.md`), never the `.daodan/map/` mirror.
 
 ---
 
@@ -83,7 +84,7 @@ Your job: test whether this defect really exists and matters, trying actively to
 
 ## Context available
 - Context: .team-review/01-context.md (omit in code-review / light)
-- Codebase Map: the complete run named in the context (or .daodan/map/ mirror)
+- Codebase Map: the complete run named in the context, the one the jobs' `map` documents come from
 
 ## Reproduction grant
 [either "none" or: coordinator-run container reproduction — list the minimal test case for the coordinator to run inside Daodan's container]
