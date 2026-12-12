@@ -7,12 +7,16 @@ from __future__ import annotations
 
 from daodan.core.manifest_syntax import tree
 
-# DependencyHandler entry points and the configurations of Gradle's JVM plugins. Source sets prefix the
-# configuration with their name, e.g. testImplementation. A custom configuration can use add(name, value).
-CONFIGURATIONS = ("implementation", "api", "compileOnly", "compileOnlyApi", "runtimeOnly", "annotationProcessor",
-                  "classpath", "compile", "runtime", "kapt", "ksp")
-SUFFIXES = tuple(key[0].upper() + key[1:] for key in CONFIGURATIONS)
 WRAPPERS = {"platform", "enforcedPlatform", "testFixtures", "variantOf"}
+# Any other call by a bare name in a `dependencies` or `constraints` block names a configuration, which plugins and
+# builds define (a custom one can also be named by add(name, value)), except DependencyHandler's own methods
+# (Gradle's DependencyHandler API), the script's print and a Groovy declaration.
+NO_CONFIGURATION = {"create", "module", "components", "modules", "constraints", "attributesSchema", "artifactTypes",
+                    "registerTransform", "getExtensions", "println", "print", "def"}
+# DependencyHandler's dependencies that are no package (Gradle's DependencyHandler and Project API), and the root
+# of the type-safe project accessors: Gradle's own build membership.
+LOCAL = {"project", "files", "fileTree", "gradleApi", "gradleTestKit", "localGroovy"}
+PROJECTS = "projects"
 
 
 def _children(node):
@@ -60,8 +64,11 @@ def _kotlin_call(node, said):
     if len(parts) != 2:
         return "", []
     args = _child(parts[1], "value_arguments")
-    values = [_children(arg) for arg in _children(args)] if args else []
-    return said(parts[0]), [value[0] for value in values if len(value) == 1]
+    # a configuration with no generated accessor is called by its quoted name: `"paidImplementation"("…")`
+    name = (_literal(parts[0], said) or "") if parts[0].type == "string_literal" else said(parts[0])
+    # a named argument (`group = "…"`) stays whole: no literal or accessor reads it
+    return name, [value[0] if len(value) == 1 else arg
+                            for arg in (_children(args) if args else []) for value in [_children(arg)]]
 
 
 def _kotlin(block, said):
@@ -89,8 +96,8 @@ def _groovy_call(node, said):
     head = parts[0]
     if head.type == "func":
         call = _children(head)
-        if len(call) == 2:
-            return said(call[0]), _children(call[1])
+        if len(call) == 2:  # the commas and colons between arguments are nodes of their own
+            return said(call[0]), [arg for arg in _children(call[1]) if arg.type != "arg_spliter"]
     return said(head), []
 
 
@@ -113,8 +120,10 @@ def _groovy(block, said):
         yield statement, method, values, version
 
 
-def packages(rel, text, accessors):
-    """Literal packages and the longest catalog aliases used in either DSL, with the line of use."""
+def packages(rel, text, accessors, unread=None):
+    """Literal packages and the longest catalog aliases used in either DSL, with the line of use. The lines of a
+    dependency declared in another form (a map, a group or name interpolated, another catalog, a helper such as
+    `kotlin("test")`) go into `unread`; an interpolated version is read as no version."""
     kotlin = rel.endswith(".kts")
     root, said, picked = tree("kotlin" if kotlin else "groovy", text + "\n")
     read, call = (_kotlin, _kotlin_call) if kotlin else (_groovy, _groovy_call)
@@ -124,7 +133,7 @@ def packages(rel, text, accessors):
         if scope not in ("plugins", "dependencies", "constraints"):
             continue
         for stmt, method, values, version in read(block, said):
-            if not values:
+            if not values or scope != "plugins" and (not method.isidentifier() or method in NO_CONFIGURATION):
                 continue
             if scope == "plugins":
                 if plugin := _plugin(method, _literal(values[0], said), version):
@@ -133,24 +142,26 @@ def packages(rel, text, accessors):
                     continue
             elif method == "add":
                 values = values[1:]
-            elif method not in CONFIGURATIONS and not method.endswith(SUFFIXES):
-                continue
             for value in values:
                 wrapper, wrapped = call(value, said)
                 if wrapper in WRAPPERS and wrapped:
                     value = wrapped[0]
+                    wrapper, wrapped = call(value, said)
                 line = value.start_point[0] + 1
                 if scope != "plugins" and (coord := _coordinate(_literal(value, said))):
                     yield *coord, line, None
-                if not accessors or value.type not in ("navigation_expression", "unit", "call_expression"):
                     continue
                 path = [said(part) for part in picked(value, ("simple_identifier" if kotlin else "identifier",))]
-                if path[:1] != ["libs"]:
+                if wrapper in LOCAL or path[:1] == [PROJECTS]:
                     continue
-                while len(path) > 1:
+                found = False
+                while accessors and path[:1] == ["libs"] and len(path) > 1:
                     key = ".".join(path[1:])
                     if key in accessors:
                         for name, pinned in accessors[key]:
                             yield name, pinned, line, key
+                        found = True
                         break
                     path.pop()
+                if not found and scope != "plugins" and unread is not None:
+                    unread.append(line)

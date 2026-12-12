@@ -76,7 +76,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
 | `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
 | `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
-| `not_executed` | `__init__.py`, `make.py`, `npm_lock.py` | a build script, install script or makefile is not run or read: what it generates is unknown | |
+| `not_executed` | `__init__.py`, `make.py`, `npm_lock.py`, `autotools.py`, `python_build.py`, `daodan/core/build_units.py` | a build script, install script, makefile or build backend is not run or read: what it generates is unknown | |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
 | `superseded` | `__init__.py` | a unit another source answers for without it | |
@@ -94,7 +94,7 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |
 | `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | |
 | `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
-| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:` and `jsr:` versions | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
+| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:`, `jsr:` and URL specifiers: their packages and versions are not stated | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |

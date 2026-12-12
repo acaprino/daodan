@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/compose-spec/compose-go/v2/template"
+	"github.com/distribution/reference"
 	"github.com/docker/buildx/commands"
 	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
@@ -101,6 +102,8 @@ type stage struct {
 	BaseStage *int      `json:"base_stage"`
 	Line      int       `json:"line"`
 	Platform  string    `json:"platform,omitempty"`
+	// The arguments BuildKit has no value for in the base name: a platform argument, an ARG without a default.
+	Unmatched []string  `json:"unmatched,omitempty"`
 	Commands  []command `json:"commands"`
 }
 
@@ -454,6 +457,14 @@ func read(path string, given map[string]string) ([]stage, error) {
 		base, _ := lex.ProcessWordWithMatches(st.BaseName, meta)
 		start, _ := lines(st.Location)
 		item := stage{Name: st.Name, Base: base.Result, Line: start, Platform: st.Platform, Commands: []command{}}
+		// A variable left without a value names the stage's gap only where the base is no image reference: one whose
+		// shell default (`${X:-docker.io}`) filled it is BuildKit's base all the same.
+		if _, err := reference.ParseNormalizedNamed(base.Result); err != nil {
+			for name := range base.Unmatched {
+				item.Unmatched = append(item.Unmatched, name)
+			}
+			sort.Strings(item.Unmatched)
+		}
 		scope := &variables{values: map[string]string{}}
 		if parent, ok := names[strings.ToLower(base.Result)]; ok { // stage names are case-insensitive
 			item.BaseStage = &parent
@@ -544,8 +555,17 @@ func read(path string, given map[string]string) ([]stage, error) {
 				entry.User = c.User
 			case *instructions.ShellCommand:
 				entry.ShellForm = c.Shell
-			case *instructions.ExposeCommand:
-				entry.Ports = c.Ports
+			case *instructions.ExposeCommand: // BuildKit expands EXPOSE when it dispatches it (dispatchExpose)
+				for _, port := range c.Ports {
+					result, err := lex.ProcessWordWithMatches(port, scope)
+					if err != nil {
+						return nil, fmt.Errorf("line %d: %w", first, err)
+					}
+					for name := range result.Unmatched {
+						unmatched[name] = struct{}{}
+					}
+					entry.Ports = append(entry.Ports, result.Words...)
+				}
 			}
 			for name := range unmatched {
 				entry.Unmatched = append(entry.Unmatched, name)

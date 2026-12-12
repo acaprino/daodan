@@ -15,7 +15,8 @@ before the call returns.
   API keys pass only via env vars (`--key-env`).
 - `MukadeHarness` (`engine` in `MUKADE_HARNESSES`): local coding-agent harnesses (`claude_code`, `codex`,
   `opencode`, `pi`, `hermes`, `deepseek_harness`, `antigravity`) discovered via `vago list --json` and invoked
-  via `mukade ask <harness> --json` with native host tools disabled.
+  via `mukade ask <harness> --json` with native host tools disabled. A harness runs a task only where Mukade says
+  its switches take every tool away (`no_tools`): every task carries the project's text.
 
 `configured` builds the engine of a setting; `probe` asks it for a random word (`--ephemeral --no-tools`).
 `kept` writes a setting for the next start and `recalled` reads it: engine, address and model in the work folder, the
@@ -49,6 +50,10 @@ MUKADE_EXE_FLAGS = {
     "antigravity": "--agy-exe",
 }
 MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
+# The Mukade release Daodan is built and tested with: the first whose `mukade harnesses --json` says, for each harness,
+# what `--no-tools` takes away (`no_tools`). The same tag is in `.github/scripts/bundle-tools.mjs`,
+# `tests/llm_gateway.py` and, as its commit, `tests/modal_live_llm.py`.
+MUKADE_VERSION = "0.1.6"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -533,8 +538,34 @@ def list_models(
             "models": models, "error": None}
 
 
+_NO_TOOLS: dict[tuple[str, str], dict] = {}  # Mukade's `no_tools` of a harness, by (mukade, harness), once read
+
+
+def no_tools(mukade: str, harness: str, environment=None, cancelled=lambda: False) -> dict | None:
+    """What `mukade ask <harness> --no-tools` takes away, in Mukade's words (`mukade harnesses <harness> --json`, its
+    `no_tools`: `supported`, then `partial` and `how`, with `remaining` where tools stay, or `reason`), read once for
+    each Mukade and harness. None where this Mukade does not say (one before `MUKADE_VERSION`) or did not answer."""
+    key = (mukade, harness)
+    if key not in _NO_TOOLS:
+        try:
+            state, code, payload, _stderr = _run_tool_json([mukade, "harnesses", harness, "--json"], env=environment,
+                                                           timeout=30, cancelled=cancelled, mukade_dirs=True)
+        except OSError:
+            return None
+        rows = payload.get("harnesses") if (state == "done" and code == 0 and isinstance(payload, dict)
+                                            and payload.get("schema") == "mukade.harnesses/1") else None
+        said = next((row.get("no_tools") for row in rows or () if isinstance(row, dict) and row.get("harness") == harness),
+                    None)
+        if not isinstance(said, dict):
+            return None
+        _NO_TOOLS[key] = said
+    return _NO_TOOLS[key]
+
+
 class MukadeHarness:
-    """Ask a local coding-agent harness through Mukade CLI (`mukade ask <harness> --json`)."""
+    """Ask a local coding-agent harness through Mukade CLI (`mukade ask <harness> --json`). Every task carries the
+    project's text, which Daodan does not trust: a harness runs it only where Mukade says `--no-tools` takes every
+    native tool away (`no_tools`, `partial` false), with Daodan's MCP tools or with none."""
     DECODES = False
 
     def __init__(
@@ -577,6 +608,19 @@ class MukadeHarness:
         mukade = mukade_executable(self.environment)
         if mukade is None:
             return _outcome("failed", cause="mukade is not installed")
+        harness = self.mukade_harness
+        said = no_tools(mukade, harness, self.environment, cancelled)
+        if cancelled():
+            return _outcome("cancelled")
+        if said is None:
+            return _outcome("failed", cause=f"mukade does not say whether {harness} can run with no tool "
+                                            f"(`mukade harnesses --json`, `no_tools`): Mukade {MUKADE_VERSION} or later "
+                                            "is needed")
+        if not said.get("supported"):
+            return _outcome("failed", cause=f"{harness} cannot run without its tools: {said.get('reason')}")
+        if said.get("partial") is not False:
+            return _outcome("failed", cause=f"{harness} keeps tools that no switch removes ({said.get('remaining')}): "
+                                            "Daodan gives the project's text only to a harness that runs with none")
         has_mcp = bool(task.get("mcp"))
         mcp_entry: dict | None = None
         if has_mcp:
@@ -633,8 +677,8 @@ class MukadeHarness:
                     else:
                         return _outcome("failed", cause=f"{self.mukade_harness} does not support isolated Daodan MCP tools yet")
                 else:
-                    # Mukade turns each harness's native tools off with that harness's own switches, and refuses
-                    # the call for one that has none (`mukade harnesses --json`, `no_tools`): its refusal is the cause.
+                    # Mukade turns the harness's native tools off with its own switches; that it takes every one
+                    # away was checked above (`no_tools`).
                     argv.append("--no-tools")
                 prompt = (f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"]
                 child_env = dict(os.environ if self.environment is None else self.environment)

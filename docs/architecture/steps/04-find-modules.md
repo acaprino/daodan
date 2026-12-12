@@ -88,6 +88,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
    model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
    The second write resolves imports and calls against these same physical scopes.
+   Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
+   pre-map beside the manifest in the same way when it is bound to the same snapshot.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
@@ -112,7 +114,7 @@ person sees when opening a map before the container pass. The full scan replaces
 |---|---|---|
 | Go and Rust | Manifest paths in gaps, Cargo version constraints | Go modules, crates, workspace members and local dependencies |
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
-| .NET and Visual C++ | XML package references, `.slnx` and Visual C++ project declarations | Solution membership for `.sln`, SDK projects and MSBuild references |
+| .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
@@ -129,7 +131,7 @@ stage reports the container error and its remedy.
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
-Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares.
+Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
@@ -141,20 +143,26 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
+  A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
+  name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
+  the dependency as a repository.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
-  local module. A URL identifies a package, with its version argument when present. Branches and revisions
-  identify commits. The Swift tools version comes from the directive in the first line comment.
+  local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
+  range or `.upToNextMajor`), written as its kind and bounds. Branches and revisions identify commits. A change
+  to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap. The Swift tools
+  version comes from the directive in the first line comment.
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
-  modules. Unrelated tuples in aliases or other functions do not contribute packages.
+  modules. A `git:` or `github:` option marks the dependency as a repository. Unrelated tuples in aliases or
+  other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
-  A `source` key inside an object belongs to that object.
+  A `source` key inside an object belongs to that object. A `.tf.json` file is read the same way with JSON.
 
-- Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
-  `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
+- Zig reads the root `.name`, the local paths and the URL dependencies under `.dependencies` from the anonymous
+  struct in `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
 
 ### Manifest registration without a parser
 

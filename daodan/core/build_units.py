@@ -163,13 +163,16 @@ def _deno(inv, rel, text):
             unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
                                                 "detail": f"Deno import map: {error}",
                                                 "remedy": "Supply a local JSON import map."})
-    unit["dependencies"] = sorted(k for k, v in imports.items() if isinstance(v, str) and not v.startswith((".", "/")))
+    # A key is an alias, never a package name. A value is a path (./, /) or names its package in Deno's specifier
+    # syntax (npm:, jsr:, https:), which JSON does not read; Deno rejects any other address.
+    unit["dependencies"] = []
     for path in sorted({unit.get("dependency_files", {}).get(key, rel) for key, value in imports.items()
-                        if isinstance(value, str) and value.startswith(("npm:", "jsr:"))}):
+                        if isinstance(value, str) and value.startswith(("npm:", "jsr:", "http:", "https:"))}):
         unit.setdefault("gaps", []).append({
             "kind": "deno_specifier_unread", "path": path, "cause": "Deno specifier parser unavailable",
-            "detail": "JSON gives the import aliases but has no Deno specifier parser.",
-            "remedy": "Check the npm: and jsr: versions in the imports or import map."})
+            "detail": "JSON gives the import aliases but has no Deno specifier parser: "
+                      "the packages of npm:, jsr: and URL imports and their versions are not stated.",
+            "remedy": "Check the npm:, jsr: and URL packages and versions in the imports or import map."})
     workspace = data.get("workspace")
     if isinstance(workspace, dict):
         workspace = workspace.get("members")
@@ -206,6 +209,12 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
                     and set(value) == {"include-group"} and isinstance(value["include-group"], str)):
                 continue
             req = python_manifests.requirement(value)
+            if req is None and where.startswith("options.") and isinstance(value, str) and value.startswith("file:"):
+                # setuptools reads the requirements of a setup.cfg option from the files this directive names
+                gaps.append({"kind": "manifest_partial", "cause": "requirements in another file",
+                             "detail": f"{where}[{index}] takes its requirements from {value.partition(':')[2].strip()}.",
+                             "remedy": "Check the named requirements files."})
+                continue
             if req is None:
                 gaps.append({"kind": "manifest_unreadable", "cause": "invalid requirement",
                              "detail": f"{where}[{index}] is not a valid PEP 508 requirement.",
@@ -220,6 +229,12 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
 def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict]]:
     """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
     names, versions, gaps = _python_requirements(python_manifests.lists(data))
+    dynamic = _table(data.get("project")).get("dynamic")
+    for field in ("dependencies", "optional-dependencies"):
+        if isinstance(dynamic, list) and field in dynamic:  # PEP 621: the build backend supplies the field
+            gaps.append({"kind": "not_executed", "cause": "dynamic metadata",
+                         "detail": f"project.{field} is dynamic: the build backend computes it.",
+                         "remedy": f"Declare project.{field} statically, or check the build backend's configuration."})
     for where, group in python_manifests.poetry_tables(data):
         for name in _names(group):
             if name != "python" or where != "tool.poetry.dependencies":
@@ -290,12 +305,6 @@ def _setup_py(inv, rel, text):
     return [_unit(rel, "python-package", gaps=gaps)]
 
 
-def _slnx(inv, rel, text):
-    projects = [_posix(node.get("Path", "")) for node in ET.fromstring(text).iter("Project")]
-    return [_unit(rel, "dotnet-solution", PurePosixPath(rel).stem,
-                  members=[_dirname(p) for p in projects if p.lower().endswith((".csproj", ".fsproj", ".vbproj"))])]
-
-
 def _vcxproj(inv, rel, text):
     """One unit per project file: several share a folder, so the file is the unit's `slot`."""
     unit = _unit(rel, "msbuild-project", PurePosixPath(rel).stem, slot=rel)
@@ -334,10 +343,17 @@ def _literal(node, said, kind, content):
     return None
 
 
+# Branches and loops of the Ruby grammar: a declaration under one depends on evaluating the file.
+RUBY_BRANCHES = {"if", "unless", "elsif", "else", "case", "case_match", "when", "in_clause", "if_modifier",
+                 "unless_modifier", "conditional", "while", "until", "while_modifier", "until_modifier", "for",
+                 "rescue", "rescue_modifier", "ensure"}
+
+
 def _ruby(unit, text, *, specification=False):
     from daodan.core.manifest_syntax import tree
 
     root, said, picked = tree("ruby", text)
+    branches = [(node.start_byte, node.end_byte) for node in picked(root, sorted(RUBY_BRANCHES))]
     receiver = ""
     methods = {"gem"}
     if specification:
@@ -367,7 +383,10 @@ def _ruby(unit, text, *, specification=False):
                           "Check the dependency declaration in the Gemfile or gemspec.")
         return value
 
-    dependencies = set()
+    def conditional(node):
+        return any(start <= node.start_byte and node.end_byte <= end for start, end in branches)
+
+    dependencies, requirements_of = set(), {}
     for call in picked(root, ["call"]):
         if (said(call.child_by_field_name("receiver")) != receiver
                 or said(call.child_by_field_name("method")) not in methods):
@@ -381,14 +400,28 @@ def _ruby(unit, text, *, specification=False):
         requirements = []
         for arg in args[1:]:
             if arg.type == "pair":
-                if said(arg.child_by_field_name("key")) in ("path", ":path"):
+                key = said(arg.child_by_field_name("key")).removeprefix(":").removesuffix(":")
+                if key == "path":
                     path = literal(arg.child_by_field_name("value"), f"path for {name}")
                     if path:
                         unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], path)})
+                elif key in ("git", "github", "gist", "bitbucket"):  # Bundler's git sources
+                    unit["path_dependencies"].append({"name": name, "path": None, "remote": True})
             else:
                 requirements.append(literal(arg, f"requirement for {name}"))
-        if requirements and all(requirements):
-            unit["versions"].setdefault(name, ", ".join(requirements))
+        if conditional(call):
+            _manifest_gap(unit, f"Ruby dependency {name} is declared under a condition, a loop or a rescue: only Ruby "
+                                "can tell whether it applies and with which requirement.",
+                          "Check the conditional declarations in the Gemfile or gemspec.")
+            requirements_of.setdefault(name, set()).add(None)
+        elif requirements:  # a requirement that is no literal leaves its gap and no version
+            requirements_of.setdefault(name, set()).add(", ".join(requirements) if all(requirements) else None)
+    for name, said_requirements in requirements_of.items():
+        if len(said_requirements) == 1 and None not in said_requirements:
+            unit["versions"][name] = next(iter(said_requirements))
+        elif None not in said_requirements:
+            _manifest_gap(unit, f"Ruby dependency {name} is declared with different requirements.",
+                          "Check the declarations of the dependency in the Gemfile or gemspec.")
     unit["dependencies"] = sorted(dependencies)
     return [unit]
 
@@ -451,6 +484,21 @@ def _swift_call(node, said):
                      if arg.type == "value_argument"} if args else {})
 
 
+def _swift_requirement(label, requirement, method, bounds, string, said) -> str | None:
+    """A literal SwiftPM requirement as its kind and bounds: `from 1.2.3`, `exact 3.0.0`, `1.0.0..<2.0.0`."""
+    if label in ("from", "exact"):
+        literal = string(requirement)
+        return f"{label} {literal}" if literal else None
+    if requirement.type == "range_expression":
+        start, end = (string(requirement.child_by_field_name(key)) for key in ("start", "end"))
+        operator = requirement.child_by_field_name("op")
+        return f"{start}{said(operator)}{end}" if start and end and operator is not None else None
+    if method in (".exact", ".upToNextMajor", ".upToNextMinor") and len(bounds) == 1:
+        literal = string(next(iter(bounds.values())).child_by_field_name("value"))
+        return f"{method.removeprefix('.')} {literal}" if literal else None
+    return None
+
+
 def _package_swift(inv, rel, text):
     from daodan.core.manifest_syntax import tree
 
@@ -464,13 +512,27 @@ def _package_swift(inv, rel, text):
     def value(args, key):
         return args[key].child_by_field_name("value") if key in args else None
 
-    packages = [args for call in picked(root, ["call_expression", "constructor_expression"])
+    packages = [(call, args) for call in picked(root, ["call_expression", "constructor_expression"])
                 for name, args in [_swift_call(call, said)] if name in ("Package", "PackageDescription.Package")]
     if len(packages) != 1:
         _manifest_gap(unit, "No unambiguous SwiftPM Package declaration.", remedy)
         return [unit]
-    package, = packages
+    (declaration, package), = packages
     unit["name"] = string(value(package, "name"))
+    bound = {said(binding.child_by_field_name("name")).strip() for binding in picked(root, ["property_declaration"])
+             if binding.child_by_field_name("name") is not None
+             and binding.start_byte <= declaration.start_byte < binding.end_byte}
+    # `package.dependencies += [...]` or `.append(...)` after the declaration: only evaluating the file tells them.
+    # Where the variable the declaration is bound to cannot be read, any change of a `dependencies` counts.
+    def changed(node):
+        target, suffix = node.child_by_field_name("target"), node.child_by_field_name("suffix")
+        member = suffix.child_by_field_name("suffix") if suffix is not None else None
+        return (member is not None and said(member) == "dependencies"
+                and not declaration.start_byte <= node.start_byte < declaration.end_byte
+                and (len(bound) != 1 or (target is not None and said(target).strip() in bound)))
+
+    if any(changed(node) for node in picked(root, ["navigation_expression"])):
+        _manifest_gap(unit, "SwiftPM dependencies are changed outside the package declaration.", remedy)
     if not unit["name"]:
         _manifest_gap(unit, "The SwiftPM package name is not a literal.", remedy)
     dependencies = value(package, "dependencies")
@@ -494,21 +556,16 @@ def _package_swift(inv, rel, text):
             continue
         name = PurePosixPath(url).name.removesuffix(".git")
         names.add(name)
-        for label, argument in args.items():
-            if label in ("name", "url", "branch", "revision"):
-                continue
+        for label in ("from", "exact", ""):  # the labels SwiftPM takes a version requirement under
             requirement = value(args, label)
             if requirement is None:
                 continue
             method, bounds = _swift_call(requirement, said)
             if method in (".branch", ".revision"):
                 continue
-            if ((label in ("from", "exact") and string(requirement))
-                    or (requirement.type == "range_expression"
-                        and all(string(requirement.child_by_field_name(key)) for key in ("start", "end")))
-                    or (method in (".exact", ".upToNextMajor", ".upToNextMinor")
-                        and bounds and all(string(value(bounds, key)) for key in bounds))):
-                unit["versions"][name] = said(argument)
+            said_requirement = _swift_requirement(label, requirement, method, bounds, string, said)
+            if said_requirement:
+                unit["versions"][name] = said_requirement
             else:
                 _manifest_gap(unit, f"SwiftPM version requirement for {name} is not a literal.", remedy)
     unit["dependencies"] = sorted(names)
@@ -594,8 +651,10 @@ def _mix(inv, rel, text):
                 _manifest_gap(unit, f"The path for Mix dependency {name} is not a literal.", remedy)
         elif said(options.get("in_umbrella")) == "true":
             unit["path_dependencies"].append({"name": name, "path": None})
-        elif not ({"git", "github"} & options.keys()):
+        else:
             names.add(name)
+            if {"git", "github"} & options.keys():  # a repository, not Hex
+                unit["path_dependencies"].append({"name": name, "path": None, "remote": True})
         if parts[1].type not in ("keywords", "list"):
             version = _literal(parts[1], said, "string", "quoted_content")
             if version:
@@ -666,6 +725,27 @@ def _terraform(inv, rel, text):
     return [unit] if unit["members"] or unit.get("gaps") else []
 
 
+def _terraform_json(inv, rel, text):
+    """Terraform's JSON syntax: the same top-level module blocks, as objects; `${` starts an interpolation."""
+    unit = _unit(rel, "terraform-root")
+    data = json.loads(text) if text.strip() else {}
+    if not isinstance(data, dict):
+        raise ValueError("not an object")
+    blocks = data.get("module")
+    for group in blocks if isinstance(blocks, list) else [blocks] if blocks is not None else []:
+        for name, body in group.items() if isinstance(group, dict) else [(None, None)]:
+            if name == "//":
+                continue  # Terraform's JSON syntax keeps comments under this key
+            source = body.get("source") if isinstance(body, dict) else None
+            if not isinstance(source, str) or "${" in source:
+                _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
+                              "Check the module block and its source attribute with Terraform.")
+            elif source.startswith(("./", "../")):
+                unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
+                unit["members"].append(source)
+    return [unit] if unit["members"] or unit.get("gaps") else []
+
+
 def _zig(inv, rel, text):
     """ZON's anonymous struct is a Zig InitList, including at the file root."""
     from daodan.core.manifest_syntax import tree
@@ -717,6 +797,12 @@ def _zig(inv, rel, text):
                     unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], name(path))})
                 else:
                     _manifest_gap(unit, "Zig path dependency has no literal name or path.", remedy)
+            elif "url" in options and dep:  # fetched by the Zig build from its URL
+                unit["dependencies"].append(dep)
+                unit["path_dependencies"].append({"name": dep, "path": None, "remote": True})
+            else:
+                _manifest_gap(unit, "Zig dependency has no literal name, path or URL.", remedy)
+    unit["dependencies"] = sorted(set(unit["dependencies"]))
     return [unit]
 
 
@@ -767,8 +853,7 @@ READERS: dict[str, tuple[str, object]] = {
 }
 
 
-SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
-                  ".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
+SUFFIX_READERS = {".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
                   ".gemspec": ("rubygems", _gemspec), ".cabal": ("cabal", _cabal), ".tf": ("terraform", _terraform)}
 
 
@@ -776,7 +861,7 @@ SUFFIX_READERS = {".slnx": ("dotnet", _slnx),
 MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "go.work": "go", "go.mod": "go",
                    "Cargo.toml": "cargo",
-                   ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
+                   ".sln": "dotnet", ".slnx": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
                    "build.sbt": "sbt",
                    "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
                    "pom.xml": "maven",
@@ -789,14 +874,16 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
     units, gaps = [], []
     for rel in inventory.files:
         name = PurePosixPath(rel).name
-        reader = READERS.get(name) or SUFFIX_READERS.get(PurePosixPath(rel).suffix.lower())
+        reader = (READERS.get(name) or SUFFIX_READERS.get(PurePosixPath(rel).suffix.lower())
+                  or (("terraform", _terraform_json) if name.lower().endswith(".tf.json") else None))
         if reader is None:
             continue
         ecosystem, read = reader
         text = inventory.text(rel)
         try:
             found = read(inventory, rel, text)
-        except (ValueError, TypeError, KeyError, configparser.Error, tomllib.TOMLDecodeError, ET.ParseError) as error:
+        except (ValueError, TypeError, LookupError, AttributeError, RecursionError, configparser.Error,
+                ET.ParseError) as error:  # a shape a grammar or format reader did not expect is that file's gap
             gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                          "detail": f"{type(error).__name__}: {error}",
                          "remedy": "Check the manifest syntax and parser availability, then scan again."})

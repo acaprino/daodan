@@ -80,14 +80,14 @@ def test_autotools_model_parses_autoconf_trace_and_expanded_make_lists(tmp_path)
         "===DAODAN-SUBDIRS===\nsub\n"
         "===DAODAN-CONFIGURE===\n"
         "===DAODAN-MAKE===\n"
-        "bin_PROGRAMS = minizip$(EXEEXT)\n"
         "all: all-am\ncheck: check-am\ninstall: install-am\n"
         "===DAODAN-SOURCES===\n.\tioapi.c mztools.c unzip.c zip.c minizip.c ioapi.c iowin32.c generated.c\n"
+        "===DAODAN-PROGRAMS===\n.\tminizip\nsub\tinner tools/helper\n"
     )
 
     def reply(commands):
         [query] = commands
-        assert query["argv"][4:] == ["."] and "$(DIST_SOURCES)" in query["argv"][2]
+        assert query["argv"][4:] == ["."] and "$(DIST_SOURCES)" in query["argv"][2] and "$(bin_PROGRAMS)" in query["argv"][2]
         return [{"returncode": 0, "stdout": stdout, "stderr": ""}]
 
     rec = record(tmp_path, (autotools, autotools.MODEL), reply)
@@ -100,7 +100,9 @@ def test_autotools_model_parses_autoconf_trace_and_expanded_make_lists(tmp_path)
     assert rec["builds"] == [{"root": "contrib/minizip", "runner": "autotools",
                               "argv": ["make", "-C", autotools.build_folder("contrib/minizip"), "-j2", "all"],
                               "declared_in": "contrib/minizip/configure.ac", "sources": [premap.label(autotools.MODEL)]}]
-    assert [s["argv"] for s in rec["starts"]] == [[f"{autotools.build_folder('contrib/minizip')}/minizip"]]
+    built = autotools.build_folder("contrib/minizip")
+    assert [s["argv"] for s in rec["starts"]] == [[f"{built}/minizip"], [f"{built}/sub/inner"],
+                                                  [f"{built}/sub/tools/helper"]]
     assert [t["argv"] for t in rec["tests"]] == [["make", "check"]]
     nodes = {n["name"] for cf in rec["command_files"] for n in cf["nodes"]}
     assert {"all", "check", "install"} <= nodes

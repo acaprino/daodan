@@ -88,16 +88,6 @@ def _ignored(answer: dict, folder: str) -> dict:
     return {"dockerignore": _under(folder, answer["dockerignore"]), "excluded": answer.get("excluded") or []}
 
 
-def _expand_var(token: str, scope: dict[str, str]) -> str:
-    """Expand `$NAME` or `${NAME}` in a pre-recorded `EXPOSE` token using earlier stage `ARG`/`ENV` values."""
-    head, slash, proto = token.partition("/")
-    if head.startswith("${") and head.endswith("}"):
-        head = scope.get(head[2:-1], head)
-    elif head.startswith("$") and len(head) > 1:
-        head = scope.get(head[1:], head)
-    return f"{head}{slash}{proto}" if slash else head
-
-
 def _exposed_port(stages: list[dict], target: str = "") -> int | None:
     """First TCP port declared by `EXPOSE` in `target` (or final) stage and its parent stages, as BuildKit parsed it."""
     if not stages:
@@ -115,26 +105,10 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
         chain.append(stages[idx])
         idx = stages[idx].get("base_stage")
     chain.reverse()
-    scope: dict[str, str] = {}
     for st in chain:
         for cmd in st.get("commands") or ():
-            kind = cmd.get("kind")
-            if kind == "ARG":
-                for pair in cmd.get("args") or ():
-                    for k, v in pair.items():
-                        if v is not None:
-                            scope[k] = str(v)
-            elif kind == "ENV":
-                for pair in cmd.get("env") or ():
-                    if len(pair) == 2:
-                        scope[str(pair[0])] = str(pair[1])
-            elif kind == "EXPOSE":
-                raw_ports = cmd.get("ports")
-                if raw_ports is None:
-                    text = str(cmd.get("original") or "").strip()
-                    parts = text.split()[1:] if text.upper().startswith("EXPOSE") else []
-                    raw_ports = [_expand_var(p, scope) for p in parts]
-                for token in raw_ports:
+            if cmd.get("kind") == "EXPOSE":
+                for token in cmd.get("ports") or ():  # BuildKit's expansion of the instruction's words
                     head, _, proto = str(token).strip().partition("/")
                     if proto and proto.lower() != "tcp":
                         continue
@@ -260,14 +234,17 @@ def read(context, commands, results):
     for build in facts:
         path = build["dockerfile"]
         for stage in external_stages(build):
-            base = stage.get("base") or ""
-            image = declared_image(base)
+            base, unmatched = stage.get("base") or "", stage.get("unmatched") or []
+            image = None if unmatched else declared_image(base)  # a partial name is not the image
             if image:
                 where = f"{path}#L{stage['line']}" if stage.get("line") else path
                 packages.setdefault((path, image), {"ecosystem": "docker", "name": image, "declared_in": where})
             else:
-                gaps.append({"kind": "model_partial", "path": path, "detail": "BuildKit left the base image unresolved",
-                             "remedy": "Supply the missing build arguments in the build configuration."})
+                said = f": {', '.join(unmatched)} without a value" if unmatched else ""
+                gaps.append({"kind": "model_partial", "path": path,
+                             "detail": f"BuildKit left the base image unresolved{said}",
+                             "remedy": "Supply the missing build arguments in the build configuration; a platform "
+                                       "argument (TARGETARCH and the like) takes its value from the machine that builds."})
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
                  **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),

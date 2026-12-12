@@ -716,6 +716,23 @@ def test_uv_reader_makes_one_unit_without_a_name_of_a_root_that_is_no_package():
     assert facts["workspace"] == [{"tool": "uv", "root": ".", "members": ["backend"]}]
 
 
+def test_a_failed_uv_export_is_the_cause_of_the_projects_of_its_root_alone(monkeypatch):
+    """The projects under a root whose export failed have that failure as their cause; a project that a root which
+    answered does not report is missing from it."""
+    from daodan.core import python_manifests
+    monkeypatch.setattr(python_manifests, "uv_manifests", lambda inventory: {
+        "pyproject.toml", "pkg/pyproject.toml", "nested/pyproject.toml", "nested/inner/pyproject.toml"})
+    commands = [{"tool": "uv", "argv": argv, "cwd": cwd, "env": uv.ENV, "phase": "execute"}
+                for cwd in (".", "nested") for argv in (uv.EXPORT, uv.TREE)]
+    lock = 'lock-version = "1.0"\n[[packages]]\nname = "nested"\ndirectory = { path = ".", editable = true }\n'
+    failed = {"returncode": 1, "stdout": "", "stderr": "uv.lock needs to be updated"}
+    answers = [failed, failed, {"returncode": 0, "stdout": lock, "stderr": ""},
+               {"returncode": 0, "stdout": "nested v0.1.0\n", "stderr": ""}]
+    gaps = uv.read(SimpleNamespace(inventory=None), commands, answers)["gaps"]
+    assert [(g["path"], g["cause"]) for g in gaps] == [(".", "uv command failed"),
+                                                       ("nested/inner/pyproject.toml", "missing uv project")]
+
+
 def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp_path):
     _, _, record = build(tmp_path, "tsc_alias", runner=replay("tsc_alias"))
     [web] = by_root(record, "npm-package").values()

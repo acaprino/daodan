@@ -1,11 +1,12 @@
 """BuildKit's reading of each Dockerfile, the declaration of a build that only its Dockerfile writes.
 
-The answers under fixtures/premap/dockerfile are the helper's (`premap/dockerfile_stages.go`, built with BuildKit
-v0.34.2 and Go 1.27.3) on two real Dockerfiles kept beside them: robot-shop's dispatch (instana/robot-shop
-55292e21, Apache-2.0) and OpenTelemetry Demo's currency (open-telemetry/opentelemetry-demo b825c7c2, Apache-2.0),
+The answers under fixtures/premap/dockerfile are the helper's (`premap/dockerfile_stages.go`, built with the BuildKit
+and the Go its `go.mod` pins; a smoke test runs it again and compares) on two real Dockerfiles kept beside them:
+robot-shop's dispatch (instana/robot-shop 55292e21, Apache-2.0) and OpenTelemetry Demo's currency (open-telemetry/opentelemetry-demo b825c7c2, Apache-2.0),
 the latter with Compose's OPENTELEMETRY_CPP_VERSION (1.28.0, its `.env`) and without it.
 """
 import json
+import os
 import sys
 import tarfile
 from pathlib import Path
@@ -246,6 +247,37 @@ def test_the_helper_s_build_reaches_no_host_its_modules_are_carried_in():
         assert container_runner.fetched(None, None, name) == container_runner.BUILD_SCRIPTS / name
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1",
+                    reason="set DAODAN_PREMAP_SMOKE=1 to run the helper and its Go test in a real container")
+def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_path):
+    """In one container, where the helper is built and never on the host: its own Go test, offline with the modules
+    the build verified, then its answers on the Dockerfiles kept beside the fixtures, which must be those fixtures."""
+    from daodan.core import snapshot
+    project = tmp_path / "proj"
+    for source, rel in (("robot-shop-dispatch.Dockerfile", "dispatch/Dockerfile"),
+                        ("otel-demo-currency.Dockerfile", "src/currency/Dockerfile")):
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
+    script = (f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
+              f" && cd {container_runner.STATE}/dockerfile && export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOPROXY=off"
+              " GOTOOLCHAIN=local && go vet . && go test .")
+    cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),
+             ("src/currency/Dockerfile", {"OPENTELEMETRY_CPP_VERSION": "1.28.0"}, "otel-demo-currency.json"),
+             ("src/currency/Dockerfile", {}, "otel-demo-currency-no-args.json")]
+    tested, *answers = container_runner.runner(manifest, engine=container.find_engine())([
+        {"tool": "daodan-dockerfile", "argv": ["sh", "-c", script], "cwd": ".", "env": {}, "phase": "execute",
+         "inputs": {"dockerfile_stages_test.go": test}},
+        *(command(rel, json.dumps(args)) for rel, args, _ in cases)])
+    assert tested["returncode"] == 0, tested
+    for (rel, _, fixture), answer in zip(cases, answers):
+        assert answer["returncode"] == 0, answer
+        assert json.loads(answer["stdout"])["stages"] == json.loads(
+            (FIXTURES / fixture).read_text(encoding="utf-8"))["stages"], (fixture, answer["stdout"])
+
+
 def test_go_sum_names_the_files_of_the_module_proxy():
     lock = ("github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c h1:udKWzYgxTojEKWjV8V+WSxDXJ4NFATAsZjh8iIbsQIg=\n"
             "github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c/go.mod h1:xomTg63KZ2rFqZQzSB4Vz2SUXa1BpHTVz9L5PTmOC4E=\n"
@@ -295,12 +327,12 @@ def test_the_modules_are_downloaded_once_on_the_host_into_one_archive(tmp_path, 
 
 
 def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked_dotenv():
-    """`T3.B.25`: standalone Dockerfiles emit `starts` from `EXPOSE` (both BuildKit `ports` and pre-recorded fixtures);
+    """`T3.B.25`: standalone Dockerfiles emit `starts` from the `ports` BuildKit expands for `EXPOSE`;
     Compose files emit `starts` even without any CI step, keeping sibling non-build services and `${NAME}` placeholders
     without adding unstarted services to `facts["services"]`."""
     from daodan.core.premap import compose as compose_src
 
-    # 1. Standalone Dockerfile with explicit `ports` (from `dockerfile_stages.go`) and pre-recorded `EXPOSE ${VAR}`
+    # 1. Standalone Dockerfiles with the `ports` of `dockerfile_stages.go`, one of them `EXPOSE ${VAR}`
     answer = {"stages": [{"name": "run", "base": "python:3.12-slim", "base_stage": None, "line": 1,
                           "commands": [{"kind": "EXPOSE", "line": 3, "end_line": 3, "original": "EXPOSE 53/udp 8080/tcp",
                                         "ports": ["53/udp", "8080/tcp"]}]}]}
@@ -456,8 +488,11 @@ def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_i
 def test_only_external_buildkit_stage_bases_are_packages():
     stages = [{"line": 2, "base": "docker.io/library/node:22", "name": "builder"},
               {"line": 4, "base": "builder", "base_stage": 0}, {"line": 6, "base": "scratch"},
-              {"line": 8, "base": ""}]
+              {"line": 8, "base": ""}, {"line": 10, "base": "/app:1", "unmatched": ["REGISTRY"]},
+              {"line": 12, "base": "build-", "unmatched": ["TARGETARCH"]}]
     out = dockerfile.read(context("Dockerfile"), [command("Dockerfile")],
                           [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
     assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"}]
-    assert out["gaps"][0]["kind"] == "model_partial" and out["gaps"][0]["remedy"]
+    assert [g["kind"] for g in out["gaps"]] == ["model_partial"] * 3 and all(g["remedy"] for g in out["gaps"])
+    assert [g["detail"].partition(": ")[2] for g in out["gaps"]] == [
+        "", "REGISTRY without a value", "TARGETARCH without a value"]

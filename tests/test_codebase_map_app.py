@@ -180,6 +180,19 @@ def _fake_mukade(tmp_path: Path, body: str, name: str = "mukade") -> Path:
     return exe
 
 
+# What a fake `mukade harnesses <harness> --json` answers: Codex keeps tools no switch removes, Antigravity cannot
+# run without them, every other harness runs with none.
+HARNESSES = (
+    "import json, sys\n"
+    "if sys.argv[1:2] == ['harnesses']:\n"
+    "    name = sys.argv[2]\n"
+    "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
+    "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
+    "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+    "    sys.exit(0)\n"
+)
+
+
 def test_an_endpoint_is_asked_through_mukade_with_mcp_and_keyless_local_ollama(tmp_path):
     log_path = tmp_path / "mukade-log.jsonl"
     mukade = _fake_mukade(
@@ -499,6 +512,7 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     log_path = tmp_path / "harness-args.jsonl"
     mukade = _fake_mukade(
         tmp_path,
+        HARNESSES +
         "import json, pathlib, sys\n"
         "args = sys.argv[1:]\n"
         "sys.stdin.read()\n"
@@ -512,20 +526,16 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     assert engines.configured({"engine": "claude_code"}, env).run(task)["state"] == "done"
     assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
     assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "tools": task["tools"]})["state"] == "failed"
-    assert engines.configured({"engine": "codex"}, env).run(task)["state"] == "done"
-    assert engines.configured({"engine": "codex"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
+    for codex_task in (task, {"prompt": "p", "mcp": mcp}, {"prompt": "p"}):  # Codex keeps tools: never asked
+        refused = engines.configured({"engine": "codex"}, env).run(codex_task)
+        assert refused["state"] == "failed" and "apply_patch" in refused["cause"]
     calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
-    claude, claude_none, codex, codex_none = calls
+    claude, claude_none = calls
     assert claude["argv"][claude["argv"].index("--tools") + 1] == "" and "--strict-mcp-config" in claude["argv"]
     assert claude["argv"][claude["argv"].index("--allowedTools") + 1].split(",") == [
         f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     assert "--allow-tools" in claude["cfg"]["mcpServers"][engines.SERVER]["args"]
     assert "--no-tools" in claude_none["argv"] and "--mcp-config" not in claude_none["argv"] and "--allowedTools" not in claude_none["argv"]  # fail closed: none named, none allowed
-    assert [codex["argv"][i + 1] for i, w in enumerate(codex["argv"]) if w == "--disable"] == ["shell_tool", "unified_exec"]
-    assert codex["argv"][codex["argv"].index("--sandbox") + 1] == "read-only"
-    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex["argv"]
-    assert all(not w.startswith(f"mcp_servers.{engines.SERVER}.") for w in codex_none["argv"])
-    assert "--no-tools" in codex_none["argv"] and "--" not in codex_none["argv"]  # Mukade turns Codex's tools off
 
 
 def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
@@ -553,7 +563,7 @@ def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(
 def test_a_mukade_engine_answer_and_error_become_its_outcome(tmp_path):
     ok_bin = _fake_mukade(
         tmp_path,
-        "import json, sys\nsys.stdin.read()\n"
+        HARNESSES + "import json, sys\nsys.stdin.read()\n"
         "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'claude_code', 'text': 'the answer', 'ephemeral': True}))\n",
         name="mukade_ok",
     )
@@ -564,7 +574,7 @@ def test_a_mukade_engine_answer_and_error_become_its_outcome(tmp_path):
     assert outcome == {"state": "done", "text": "the answer", "session": None, "cause": None} and said == ["text"]
     err_bin = _fake_mukade(
         tmp_path,
-        "import json, sys\nsys.stdin.read()\n"
+        HARNESSES + "import json, sys\nsys.stdin.read()\n"
         "print(json.dumps({'schema': 'mukade.ask/1', 'ok': False, 'harness': 'claude_code', 'error': {'message': 'mcp did not connect'}}))\n"
         "sys.exit(1)\n",
         name="mukade_err",
@@ -789,7 +799,8 @@ def levels(real_stack, tmp_path_factory):
     """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
-    from daodan.core import mcp_service
+    from daodan.core import mcp_service, premap
+    from model_answers import answered, npm_package
     pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
@@ -819,8 +830,9 @@ def levels(real_stack, tmp_path_factory):
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "levels")
     service = mcp_service.MapService(project)
-    service.create_run(".", "levels", engine=False)
-    service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
+    with answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")]):  # npm names its packages
+        service.create_run(".", "levels", engine=False)
+        service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
     return service
 
 

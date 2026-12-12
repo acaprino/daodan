@@ -29,7 +29,8 @@ What differs from the family in step 4
   prerequisite and a recipe that names it (`$@` or its name), is not an object file (`.o`, `.obj`, `.lo`) and is not a
   goal of the GNU Coding Standards or `test` (`STANDARD`). Its sources are the project files among its prerequisites;
   the units among them are its edges. The Make syntax tree identifies automatic variables. The shell
-  tree identifies complete arguments and redirection destinations and excludes comments.
+  tree identifies arguments and redirection destinations and excludes comments: its name is a whole argument,
+  `$@` an expansion anywhere in one (`-o$@`, `--output=$@`).
 - The last database of the output is read: a recursive make prints its own first.
 - Every rule with a recipe origin, a phony mark or prerequisites, a unit's included, is a command node, cited at
   the line the database gives and matched with the static reader's node for its recipe as written.

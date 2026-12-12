@@ -49,13 +49,15 @@ let package = Package(
         .package(url: "https://example.test/one.git", from: "1.2.3"),
         .package(url: "https://example.test/two.git", branch: "main"),
         .package(url: "https://example.test/three.git", .exact("3.0.0")),
+        .package(url: "https://example.test/four.git", "1.0.0"..<"2.0.0"),
         .package(url: location, from: "4.0.0")
     ]
 )
+for target in package.targets { _ = target.dependencies }
 """)
     assert unit["name"] == "Main"
-    assert unit["dependencies"] == ["one", "three", "two"]
-    assert unit["versions"] == {"one": 'from: "1.2.3"', "three": '.exact("3.0.0")'}
+    assert unit["dependencies"] == ["four", "one", "three", "two"]
+    assert unit["versions"] == {"one": "from 1.2.3", "three": "exact 3.0.0", "four": "1.0.0..<2.0.0"}
     assert unit["path_dependencies"] == [{"name": "Library", "path": "app/Modules/Library"}]
     gap, = unit["gaps"]
     assert "URL" in gap["detail"] and gap["remedy"]
@@ -124,8 +126,9 @@ def test_zon_paths_belong_to_dependencies_and_quoted_identifiers_are_names():
     },
 }
 """)
-    assert unit["name"] == "main"
-    assert unit["path_dependencies"] == [{"name": "local-library", "path": "lib"}]
+    assert unit["name"] == "main" and unit["dependencies"] == ["remote"]
+    assert unit["path_dependencies"] == [{"name": "local-library", "path": "lib"},
+                                         {"name": "remote", "path": None, "remote": True}]
 
 
 def test_zon_does_not_take_a_nested_name_for_the_package():
@@ -147,3 +150,63 @@ def test_dune_registration_leaves_the_project_name_unknown():
     assert unit["directory"] == "ml" and unit["name"] is None
     gap, = unit["gaps"]
     assert gap["kind"] == "manifest_partial" and "Dune" in gap["detail"] and "top-level name" in gap["remedy"]
+
+
+def test_ruby_declarations_under_a_condition_or_with_two_requirements_have_no_version():
+    unit, = build_units._gemfile(None, "Gemfile", """
+if ENV["RAILS"] == "7"
+  gem "rails", "~> 7.0"
+else
+  gem "rails", "~> 6.1"
+end
+gem "pg", "~> 1.5" unless windows?
+gem "rack", "~> 2"
+gem "rack", "~> 3"
+gem "tool", git: "https://example.test/tool.git"
+group :test do
+  gem "rspec", "~> 3"
+end
+""")
+    assert unit["dependencies"] == ["pg", "rack", "rails", "rspec", "tool"]
+    assert unit["versions"] == {"rspec": "~> 3"}
+    assert unit["path_dependencies"] == [{"name": "tool", "path": None, "remote": True}]
+    details = " ".join(gap["detail"] for gap in unit["gaps"])
+    assert "rails" in details and "pg" in details and "different requirements" in details
+
+
+def test_swiftpm_dependencies_added_after_the_declaration_are_a_gap_and_other_labels_are_no_requirement():
+    unit, = build_units._package_swift(None, "Package.swift", """
+let package = Package(
+    name: "Main",
+    dependencies: [.package(url: "https://example.test/one.git", from: "1.0.0", traits: ["A"])]
+)
+package.dependencies.append(.package(url: "https://example.test/two.git", from: "2.0.0"))
+""")
+    assert unit["dependencies"] == ["one"] and unit["versions"] == {"one": "from 1.0.0"}
+    gap, = unit["gaps"]
+    assert "outside the package declaration" in gap["detail"] and gap["remedy"]
+
+
+def test_mix_repository_dependencies_are_named_and_not_hex_packages():
+    unit, = build_units._mix(None, "mix.exs", """
+defmodule App.MixProject do
+  def project, do: [app: :app, deps: [{:plug, github: "elixir-plug/plug"}, {:jason, git: "https://example.test/j.git"}]]
+end
+""")
+    assert unit["dependencies"] == ["jason", "plug"]
+    assert unit["path_dependencies"] == [{"name": "plug", "path": None, "remote": True},
+                                         {"name": "jason", "path": None, "remote": True}]
+
+
+def test_terraform_json_syntax_registers_local_modules():
+    from types import SimpleNamespace
+    text = '{"module": {"network": {"source": "./modules/network"}, "dynamic": {"source": "./${var.path}"}}}'
+    unit, = build_units._terraform_json(None, "infra/main.tf.json", text)
+    assert unit["members"] == ["./modules/network"]
+    assert unit["path_dependencies"] == [{"name": "network", "path": "infra/modules/network"}]
+    gap, = unit["gaps"]
+    assert "source" in gap["detail"] and gap["remedy"]
+    inventory = SimpleNamespace(files=["infra/main.tf.json"], text=lambda rel: text, directories={"infra"},
+                                absence=lambda rel: None, line_of=lambda rel, name: None)
+    units, _ = build_units._read_units(inventory)
+    assert [(u["kind"], u["ecosystem"]) for u in units] == [("terraform-root", "terraform")]

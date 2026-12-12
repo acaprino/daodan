@@ -181,13 +181,15 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("rubygems", "thor", "gem/acme.gemspec"): "~> 1.3",
         ("hex", "phoenix", "ex/mix.exs"): "~> 1.7.0",
         ("hex", "jason", "ex/mix.exs"): ">= 0.0.0",
-        ("swiftpm", "swift-nio", "swift/Package.swift"): 'from: "2.62.0"',
+        ("swiftpm", "swift-nio", "swift/Package.swift"): "from 2.62.0",
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
     }
+    for unstated in [("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
+                     ("npm", "oak", "deno/deno.json")]:
+        assert unstated not in got, unstated  # Deno specifiers name packages JSON does not read
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
-                   ("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
-                   ("npm", "oak", "deno/deno.json"), ("pypi", "rich", "py/pyproject.toml"),
+                   ("pypi", "rich", "py/pyproject.toml"),
                    ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),
                    ("maven", "org.springframework:spring-web", "jvm/pom.xml")]:
@@ -209,6 +211,40 @@ def test_requirements_files_carry_each_line_s_specifier(tmp_path):
                    ("pypi", "pytest", "dev.txt"): "~=8.0"}
 
 
+def test_gradle_dependencies_of_any_configuration_are_read_and_other_forms_are_one_gap(tmp_path):
+    """A call by a bare name in a `dependencies` block names a configuration, but for DependencyHandler's own methods
+    and print; a form that is no literal coordinate, no catalog use and no project or file dependency is Gradle's to
+    resolve: one gap with its lines."""
+    script = ('dependencies {\n  detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.6")\n'
+              '  kaptTest("com.google.dagger:dagger-compiler:2.51")\n  implementation(project(":core"))\n'
+              '  implementation(projects.shared)\n  testImplementation(kotlin("test"))\n'
+              '  implementation(group = "a.b", name = "c", version = "1")\n  implementation(other.lib)\n'
+              '  logger.info("x:y:1")\n  "custom"("p.q:r:1")\n}\n')
+    files = {"settings.gradle.kts": 'rootProject.name = "g"\n', "build.gradle.kts": script,
+             "groovy/build.gradle": "dependencies {\n  developmentOnly 'org.springframework.boot:spring-boot-devtools'\n"
+                                    "  implementation group: 'a.b', name: 'd', version: '2'\n"
+                                    "  implementation files('libs/x.jar')\n  add('implementation', 'e.f:g:5')\n"
+                                    "  implementation('h.i:j:6', 'k.l:m:7')\n  println 'x:y:1'\n}\n"}
+    assert _versions(tmp_path / "v", files, jvm_files) == {
+        ("maven", "io.gitlab.arturbosch.detekt:detekt-formatting", "build.gradle.kts"): "1.23.6",
+        ("maven", "com.google.dagger:dagger-compiler", "build.gradle.kts"): "2.51",
+        ("maven", "p.q:r", "build.gradle.kts"): "1",
+        ("maven", "org.springframework.boot:spring-boot-devtools", "groovy/build.gradle"): None,
+        ("maven", "e.f:g", "groovy/build.gradle"): "5", ("maven", "h.i:j", "groovy/build.gradle"): "6",
+        ("maven", "k.l:m", "groovy/build.gradle"): "7"}
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    with open_snapshot(manifest) as store:
+        gaps = [g for g in jvm_files.run(premap.Context(manifest, store))["gaps"] if g["kind"] == "manifest_partial"]
+    assert {g["path"]: g["detail"].split(" are ")[0] for g in gaps} == {
+        "build.gradle.kts": "Dependencies at lines 6, 7, 8", "groovy/build.gradle": "Dependencies at lines 3"}
+    assert all(g["remedy"] for g in gaps)
+
+
 def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
     files = {
         "pom.xml": '<project xmlns="http://maven.apache.org/POM/4.0.0">'
@@ -220,8 +256,13 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
                    "<dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId>"
                    "<version>${slf4j.version}</version></dependency>"
                    "<dependency><groupId>org.springframework</groupId><artifactId>spring-web</artifactId></dependency>"
-                   "</dependencies><build><plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
-                   "<version>3.13.0</version></plugin></plugins></build></project>\n",
+                   "<dependency><groupId>org.springframework</groupId><artifactId>spring-core</artifactId></dependency>"
+                   "</dependencies><dependencyManagement><dependencies><dependency><groupId>org.springframework</groupId>"
+                   "<artifactId>spring-core</artifactId><version>6.1.0</version></dependency></dependencies>"
+                   "</dependencyManagement><build><plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
+                   "<version>3.13.0</version></plugin><plugin><artifactId>maven-surefire-plugin</artifactId></plugin>"
+                   "</plugins><pluginManagement><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>"
+                   "<version>3.2.5</version></plugin></plugins></pluginManagement></build></project>\n",
         "g/settings.gradle.kts": 'rootProject.name = "g"\n',
         "g/gradle/libs.versions.toml": (
             '[versions]\nktor = "3.0.0"\n[libraries]\n'
@@ -246,7 +287,9 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "pom.xml"): "2.17.0",
         ("maven", "org.slf4j:slf4j-api", "pom.xml"): None,
         ("maven", "org.springframework:spring-web", "pom.xml"): None,
+        ("maven", "org.springframework:spring-core", "pom.xml"): "6.1.0",  # the managed section's version
         ("maven", "org.apache.maven.plugins:maven-compiler-plugin", "pom.xml"): "3.13.0",
+        ("maven", "org.apache.maven.plugins:maven-surefire-plugin", "pom.xml"): "3.2.5",
         ("maven", "io.ktor:ktor-server-core", toml): "3.0.0",
         ("maven", "org.junit.jupiter:junit-jupiter", toml): "5.11.0",
         ("maven", "org.slf4j:slf4j-api", toml): None,

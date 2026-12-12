@@ -101,6 +101,18 @@ def test_the_feeds_a_nuget_config_declares_are_registries_of_the_projects_below_
     assert units["Lib"]["registries"] == ["https://lib.example"]
 
 
+def test_a_nuget_config_xml_cannot_read_is_one_gap_and_its_sources_are_unknown(tmp_path):
+    project = tmp_path / "proj"
+    shutil.copytree(ANSWERS / "property-reference", project)
+    (project / "nuget.config").write_text("<configuration><packageSources>\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(dotnet,), runner=replay("property-reference"))
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "nuget.config" and gap["remedy"]
+    assert not any(u.get("registries") for u in record["units"] if u["kind"] == "dotnet-project")
+
+
 def test_a_package_directory_packages_props_versions_is_one_entry_used_by_each_project(tmp_path):
     """Central package management: MSBuild's evaluation of each project holds the `PackageVersion` its reference takes and
     the file that defines it; Serilog is one package, declared where its version is written and used by both projects.
@@ -159,7 +171,8 @@ def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_p
     commands = dotnet.commands(context)
     projects = [f"{c['cwd']}/{c['argv'][2]}" for c in commands]
     listing = {"returncode": 0, "stdout": "Project(s)\n----------\nt/t.csproj\n", "stderr": ""}
-    answers = {"two/a.sln": listing, "two/b.sln": listing, "src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
+    cart = {"returncode": 0, "stdout": "Project(s)\n----------\nsrc/cart.csproj\ntests/cart.tests.csproj\n", "stderr": ""}
+    answers = {"two/a.sln": listing, "two/b.sln": listing, "src/cart/cart.slnx": cart, "src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
                "src/cart/tests/cart.tests.csproj": evaluated("Microsoft.NET.Test.Sdk", "xunit"),
                "tools/check/check.tests.csproj": evaluated("microsoft.net.test.sdk"),
                "two/t/t.csproj": evaluated("Microsoft.NET.Test.Sdk")}

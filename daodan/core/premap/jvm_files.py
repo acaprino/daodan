@@ -24,7 +24,7 @@ from daodan.core.manifest_syntax import tree, xml
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties as _properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v8", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -164,9 +164,9 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
         tool = "kotlin" if field.startswith("kotlin-maven-plugin") else "java"
         toolchains.append({"tool": tool, "version": version, "declared_in": f"{rel}#{field}", "line": lines[node]})
 
-    seen = set()
+    seen = {}
 
-    def package(node):
+    def package(node, managed=False):
         artifact_node = node.find("artifactId")
         if artifact_node is None:
             return
@@ -178,21 +178,24 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
         if not artifact or "$" in artifact or "$" in owner:
             return
         coord = f"{owner}:{artifact}" if owner else artifact
-        if coord.casefold() in seen:
+        version, key = pom_version((node.findtext("version") or "").strip(), properties), coord.casefold()
+        if key in seen:
+            # Maven gives a dependency or a plugin with no version the one its managed section writes
+            if managed and version and "version" not in seen[key]:
+                seen[key]["version"] = version
             return
-        seen.add(coord.casefold())
-        version = pom_version((node.findtext("version") or "").strip(), properties)
-        packages.append({"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{lines[artifact_node]}",
-                         **({"version": version} if version else {})})
+        seen[key] = {"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{lines[artifact_node]}",
+                     **({"version": version} if version else {})}
+        packages.append(seen[key])
 
     for key in JAVA_PROPERTIES:
         toolchain(f"properties.{key}", project.find(f"properties/{key}"))
     for path in ("parent", "dependencies/dependency", "dependencyManagement/dependencies/dependency"):
         for node in project.findall(path):
-            package(node)
+            package(node, managed=path.startswith("dependencyManagement"))
     for path in ("build/plugins/plugin", "build/pluginManagement/plugins/plugin", "reporting/plugins/plugin"):
         for plugin in project.findall(path):
-            package(plugin)
+            package(plugin, managed=path == "build/pluginManagement/plugins/plugin")
             for dependency in plugin.findall("dependencies/dependency") + plugin.findall(".//annotationProcessorPaths/path"):
                 package(dependency)
             name = (plugin.findtext("artifactId") or "").strip()
@@ -204,7 +207,7 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,
-                     catalog: str | None = None) -> dict:
+                     catalog: str | None = None, gaps: list | None = None) -> dict:
     def add(name: str, number: int | None, version: str | None = None, used: bool = False) -> None:
         if (name.casefold(), rel) in seen:
             return
@@ -220,8 +223,15 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
             raise ValueError(", ".join(errors))
         return _catalog(data, lines, add)
 
-    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors):
+    unread = []
+    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, unread):
         add(name, line, version, alias is not None)
+    if unread and gaps is not None:
+        gaps.append({"kind": "manifest_partial", "path": rel, "cause": "dependency form not read",
+                     "detail": f"Dependencies at lines {', '.join(map(str, sorted(set(unread))))} are not a literal "
+                               "coordinate or a use of the libs catalog: Gradle alone resolves them.",
+                     "remedy": "Run the Gradle model in the container, or declare the dependency as a literal "
+                               "coordinate or a catalog entry."})
     return {}
 
 
@@ -272,7 +282,7 @@ def run(context):
         build = max((f for f in catalogs if f == "." or rel.startswith(f + "/")), key=len, default=None)
         text = context.inventory.text(rel)
         try:
-            _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)))
+            _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
         except ValueError as error:
             gaps.append(_unread(rel, error))
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}
