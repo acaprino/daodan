@@ -85,7 +85,7 @@ superseded by this decision". Omit the section if none.)
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-11-12 | [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md) | Accepted |
+| 2026-11-12 | [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md) | Accepted, partially superseded |
 | 2026-11-14 | [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) | Accepted |
 | 2026-11-16 | [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md) | Accepted |
 | 2026-11-21 | [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) | Accepted, partially superseded |
@@ -114,6 +114,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-11 | [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md) | Accepted |
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
+| 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
 | 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 
 ### Build tools
