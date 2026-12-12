@@ -124,7 +124,6 @@ reasons live here.
 | 2026-12-10 | [Choose a folder's pnpm from Corepack's declaration, then an exact `engines.pnpm`, then the lockfile format](2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md) | Accepted |
 | 2026-12-10 | [Lay out Yarn Plug'n'Play projects in node_modules only for the index](2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md) | Accepted |
 | 2026-12-11 | [Configure Meson projects without downloading wraps](2026-12-11-configure-meson-without-downloading-wraps.md) | Accepted |
-| 2026-12-11 | [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md) | Accepted |
 | 2026-12-11 | [List mise tasks from the shared configuration files only](2026-12-11-list-mise-tasks-from-the-shared-configuration-files.md) | Accepted |
 | 2026-12-11 | [Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md) | Accepted |
 | 2026-12-11 | [Model Makefiles with Make's own database, only in the container](2026-12-11-model-makefiles-with-makes-own-database-in-the-container.md) | Accepted |
@@ -133,6 +132,7 @@ reasons live here.
 | 2026-12-11 | [Restore Conan and vcpkg dependencies only for CMake consumers, with Conan's in Release](2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md) | Accepted |
 | 2026-12-11 | [Run recorded monorepo tests live, never from the task runner's cache](2026-12-11-run-recorded-monorepo-tests-live-never-from-the-runners-cache.md) | Accepted |
 | 2026-12-11 | [Take Gradle and Maven only from verified official distributions, never through the project's wrapper](2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md) | Accepted |
+| 2026-12-12 | [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) | Accepted |
 
 ### Models
 

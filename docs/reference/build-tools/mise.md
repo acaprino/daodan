@@ -13,7 +13,7 @@ installs the toolchains any project declares, in every step that runs in the con
 | Official site | [mise.jdx.dev](https://mise.jdx.dev/) · [github.com/jdx/mise](https://github.com/jdx/mise) |
 | Pinned version | `2026.11.8`, the Linux x64 binary with its SHA-256 (`preparation/mise.py`, `VERSION` and `BINARY`) |
 | Trigger files (tasks) | `mise.toml`, `.mise.toml`, `mise/config.toml`, `.mise/config.toml`, `.config/mise.toml`, `.config/mise/mise.toml`, `.config/mise/config.toml` (`premap/command_nodes.py`, `MISEFILES`) |
-| Trigger (toolchains) | a `toolchains` entry of `premap.json` with an exact version |
+| Trigger (toolchains) | a `toolchains` entry of `premap.json` with a whole or partial version (`preparation.EXACT`) |
 | `build-tools.json` gate | none: the source runs on every project |
 
 ## In the pipeline
@@ -39,9 +39,10 @@ What differs from the family
 
 ## Installer of declared toolchains
 
-`preparation.toolchains` installs each toolchain the pre-map states at an exact version and wraps every program of it
+`preparation.toolchains` installs each toolchain the pre-map states at the most specific version it allows (a partial version is the newest
+release that starts with it) and wraps every program of it
 in `/daodan/state/tools/bin`
-([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 
 - Tools with an installer: `node`, `go`, `python`, `java`, `ruby`, `rust`, `dotnet`, `swift`, `zig`, `bun`, `deno`,
   `cmake`, `bazel`, `uv`, `maven`, `gradle` (`MISE_HOSTS`, which also names the hosts each download needs).

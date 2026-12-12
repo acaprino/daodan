@@ -23,7 +23,7 @@ can name any site. Its script (`gradlew`, `mvnw`) is project code that downloads
 - In the container, the wrapper script in the copy is replaced by a shim that runs the verified tool
   (`preparation/jvm.PREPARE`), so no build downloads a distribution.
 - Gradle's toolchain auto-download is off (`org.gradle.java.installations.auto-download=false`). JDKs come only from
-  the preparation, through mise ([Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+  the preparation, through mise ([Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 - The pre-map's Gradle model uses Daodan's 9.9.1 pin. The project's wrapper applies from the index on.
 
 ## Alternatives considered
@@ -45,6 +45,6 @@ can name any site. Its script (`gradlew`, `mvnw`) is project code that downloads
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)
+- [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)
 - [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

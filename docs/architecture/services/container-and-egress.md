@@ -118,7 +118,7 @@ Symbols are in `container.py` unless another module is named.
     when `tools` is given and there are no CI steps and no `keep_root`; otherwise as the image's default user with
     `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in
     `generate` ([ADR](../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)); toolchains
-    come from `mise` ([ADR](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)). A CI job's steps
+    come from `mise` ([ADR](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)). A CI job's steps
     run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
     ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).

@@ -25,7 +25,7 @@ when the stack found its tool; a source it does not name runs on every project t
   `.tool-versions`, `mise.toml`, `.mise.toml`, the daemon properties; `jvm_build`).
 - **A declared JDK is installed by mise.** The preparation installs the chosen JDK with mise, by vendor and version
   (`JDK_VENDORS`, `mise_version`); see the
-  [ADR](../../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md). A range, or a vendor mise does not
+  [ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md). A range, or a vendor mise does not
   carry, is a `toolchain_unavailable` gap and the build runs on the image's JDK.
 - **Other Gradle toolchains.** Each other JDK a Gradle script asks for (major 8 or above) is installed the same way.
   Gradle finds its toolchains among the image's JDK and the installed ones and downloads none: the scripts write

@@ -4,7 +4,7 @@ This survey founds the pre-map, the build model that step 4 (`find_modules`) wri
 `daodan/core/premap/` (one thin adapter per tool, joined by `premap.join`), and the installation of the declared
 toolchains in `daodan/core/preparation/`. The decisions are
 [Build the pre-map from the build tools' own models](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
-and [Install the declared toolchains exactly, with mise, in the container](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md);
+and [Install the most specific version of each declared toolchain, with mise, in the container](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md);
 the mechanics are in [04 · Module discovery](../architecture/steps/04-find-modules.md).
 
 **Sources:** every external datum comes from the primary source (repository, release page or API, licence file,
