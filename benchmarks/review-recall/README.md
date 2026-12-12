@@ -53,7 +53,7 @@ analysis). Then, as an unprivileged user in the project's folder, Claude Code (t
 web tools denied) runs two sessions without a person, with the two plugins of this repository loaded from their
 folders: the map skill, to complete the map, and `/senior-review:review-method .` on the `full` basis. RUN_DIR
 receives `run.json` (configuration, model, findings of `final-report.json`, tokens, cost, seconds, the two sessions),
-`final-report.json` and `report.md`. The Modal secret `anthropic` gives `ANTHROPIC_API_KEY`; `--git-secret` names
+`final-report.json` and `report.md`. The Modal secret `--llm-secret` names (`anthropic` unless given) gives `ANTHROPIC_API_KEY`; `--git-secret` names
 the one that gives `CASE_GIT_TOKEN` for a private repository.
 
 A judge

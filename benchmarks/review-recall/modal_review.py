@@ -10,7 +10,7 @@ unprivileged user `runner` in the project's folder, two `claude -p` sessions wit
 repository: the map skill, then the review skill. RUN_DIR receives `run.json` (what `score.py` reads),
 `final-report.json` and `report.md`.
 
-Secrets: `anthropic` gives ANTHROPIC_API_KEY; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a
+Secrets: `--llm-secret NAME` (default `anthropic`) gives ANTHROPIC_API_KEY; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a
 private repository.
 """
 from __future__ import annotations
@@ -137,12 +137,13 @@ else:
     app = modal.App("daodan-review-recall", image=image)
 
     @app.local_entrypoint()
-    def main(case: str, configuration: str, model: str, out: str, git_secret: str = ""):
+    def main(case: str, configuration: str, model: str, out: str, llm_secret: str = "anthropic",
+             git_secret: str = ""):
         if configuration not in FLAGS:
             raise SystemExit(f"configuration must be one of {', '.join(FLAGS)}")
         source = json.loads(Path(case).read_text(encoding="utf-8"))["source"]
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
-        secrets = [modal.Secret.from_name(name) for name in ("anthropic", git_secret) if name]
+        secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
         box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384,
                                    timeout=2 * SESSION_LIMIT + 3600, secrets=secrets)
         try:
