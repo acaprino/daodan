@@ -1,6 +1,6 @@
 # Choose the modules to start with a model before asking their commands
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md)
 - **Date:** 2026-12-05
 
 ## Context
@@ -47,6 +47,7 @@ Gates, written before measuring: the selection keeps at least 90% of the labelle
 
 ## Related
 
+- [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md)
 - [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
