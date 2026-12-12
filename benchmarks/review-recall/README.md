@@ -72,7 +72,7 @@ mirror). B, and C and D when they run, are invalid when no prepared review was w
 discovery job carries no map, no worker wrote a job's result, or a worker that wrote it did not Read each of the job's
 map documents. Verifiers and the critic may read the map in every configuration and are not counted. `run.json` keeps
 the bound map, each discovery job's documents and the ones its workers did not read (`map_use`), and the reasons
-(`not_as_claimed`). A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
+(`not_as_claimed`); `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
 
@@ -82,7 +82,7 @@ real defect the case does not list (`new`), or not a defect (`false`). Then:
 
 ```bash
 python benchmarks/review-recall/score.py CASE.json RUN_DIR [RUN_DIR ...]
-python -m pytest benchmarks/review-recall/test_score.py -q
+python -m pytest benchmarks/review-recall -q
 ```
 
 The judge also lists, in `named.json`, the case's defects that the run's map documents (`02-interfaces.md`,
