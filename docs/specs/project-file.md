@@ -82,7 +82,7 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               │            └──< step_transitions  (following steps)
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
-               ├── technical_records              ← `identity_match` proposals
+               ├── technical_records              ← `identity_match` proposals, cards, system map
                ├──< version_evidence >── evidence
                └──< version_fields >── producers  ← who produced a field's value
 
@@ -412,9 +412,28 @@ A gap is something Daodan states it does not know or did not look at. Its meanin
 | `kind` | TEXT | the record's kind |
 | `payload_json` | TEXT, valid JSON | its content |
 
-The only kind Daodan writes is `identity_match`, the proposal described in
-[the next section](#recognising-the-same-node-at-re-analysis). Its payload:
-`{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.
+Daodan writes two families of kinds.
+
+`identity_match` is the proposal described in [the next section](#recognising-the-same-node-at-re-analysis). Its
+payload: `{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.
+
+The others are what a run keeps beside the map (`daodan/core/project_records.py`). See [Keep cards, the system map and the decisions on entries as versioned records of the `.daodan`](../adr/2026-12-12-keep-cards-the-system-map-and-entry-decisions-as-versioned-records-of-the-daodan.md).
+
+| `kind` | One record for | Key | Read from the run's store |
+|---|---|---|---|
+| `card` | the card of a symbol (Meta-Code): purpose, contracts, side effects, with the digests it was written against | `card:<symbol id>` | the card store (`card_store`) |
+| `flow_card` | the card of a flow from a start | `flow_card:<direction>:<start>` | `flow-cards.json` |
+| `map_node`, `map_flow`, `map_area` | a node, a flow, an area of the system map | `map_node:<id>`, `map_flow:<id>`, `map_area:<name as compared>` | `system-map.json` |
+| `entry_review` | the decision on an entry: disposition and reason | `entry_review:<id>` | `entry-reviews.sqlite` |
+
+The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
+The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:
+versions, revisions, a producer (`version_fields` names it for the field `payload`: origin `model` and the MCP tool
+that keeps the store, with no model, which Daodan is not told), evidence, edits and confirmations by hand on a
+pointer such as `/payload/purpose`, conflicts, and the history of each field. `project_records.kept` reads them back.
+
+A store that is not there gives no record; one that cannot be read gives no record and a gap with the cause. An item
+written to its store after the App recorded the analysis enters the file at the next recording.
 
 ## Recognising the same node at re-analysis
 
@@ -424,8 +443,8 @@ The persistent identity is `objects.object_id`. Each analysis reconciles its row
 
 | Case | Rule |
 |---|---|
-| Same key and kind (node or flow) | Keeps the id, also when the content changed |
-| A node or flow an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
+| Same key and kind (node, flow, or record with a key) | Keeps the id, also when the content changed |
+| A node, flow or record an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
 | File renamed or moved, same content | One old path gone and one new path come, with a digest equal and unique in both inventories: keeps the id. Git is not consulted. The symbols of the file (`symbol:<path>::…`) follow it |
 | Copy | The original keeps its id; the copy gets a new one |
 | One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |

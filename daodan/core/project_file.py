@@ -733,14 +733,17 @@ def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
              " FROM manual_edits AS e JOIN revisions AS r USING (rev)"
              " WHERE e.action IN ('set', 'confirm') AND e.rev = (SELECT max(rev) FROM manual_edits"
              " WHERE object_id = e.object_id AND field_path = e.field_path AND rev <= :rev)")
-    found = [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path, "action": action,
-              "base": json.loads(base), "value": json.loads(value),
-              "set_id": edit if action == "set" else value_of,
-              "author": author if action == "set" else writer,
-              "confirmed_by": author if action == "confirm" else None}
+    values = {"rev": rev}
+    if object_ids is not None:  # the index `edits_by_field` starts with the object: one field never reads every edit
+        query += " AND e.object_id IN (SELECT value FROM json_each(:objects))"
+        values["objects"] = json.dumps(sorted(object_ids))
+    return [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path, "action": action,
+             "base": json.loads(base), "value": json.loads(value),
+             "set_id": edit if action == "set" else value_of,
+             "author": author if action == "set" else writer,
+             "confirmed_by": author if action == "confirm" else None}
              for edit, number, object_id, path, action, base, value, value_of, author, writer
-             in db.execute(query + " ORDER BY e.edit_id", {"rev": rev})]
-    return [item for item in found if object_ids is None or item["object_id"] in object_ids]
+             in db.execute(query + " ORDER BY e.edit_id", values)]
 
 
 def _choice(db: sqlite3.Connection, rev: int, object_id: str, field_path: str) -> dict | None:

@@ -1,4 +1,4 @@
--- Daodan project file, format version 2. Initialize an empty database only.
+-- Daodan project file, format version 4. Initialize an empty database only.
 PRAGMA foreign_keys = ON;
 BEGIN;
 PRAGMA application_id = 0x44414F44; -- "DAOD"

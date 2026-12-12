@@ -643,7 +643,13 @@ class App:
             analysis = {"daodan_version": _version(),
                         "config": {"run_id": run, **{key: envelope["meta"].get(key)
                                                      for key in ("snapshot_digest", "modules_digest", "cards_digest")}}}
-            rows, path = project_rows.from_envelope(envelope, hashes), Path(context["project"])
+            from daodan.core import project_records
+            from daodan.core.snapshot_store import open_snapshot
+            with open_snapshot(manifest) as store:
+                root = store["root"]
+            # the map, and what the run keeps beside it: cards, the system map and the decisions on the entries
+            rows = project_rows.from_envelope(envelope, hashes) + project_records.rows(manifest, root)
+            path = Path(context["project"])
             if project_file.started(path):
                 with self._opened(path, write=True) as db:
                     rev = project_file.analyse(db, rows=rows, hashes=hashes, source=source, analysis=analysis,

@@ -245,8 +245,15 @@ def source(manifest: Path, commit: str | None = None, committed_at: str | None =
 # The same node at the next analysis (`docs/specs/project-file.md`, «Recognising the same node at re-analysis»)
 
 
+KEYED = {"node": ("nodes", "attributes_json"), "flow": ("flows", "attributes_json"),
+         "record": ("technical_records", "payload_json")}  # the kinds recognised by key, and where the key is kept
+
+
 def _key(row: dict) -> str | None:
-    return ((row["fields"].get("attributes") or {}).get("identity") or {}).get("key")
+    """The identity key of a node, a flow or a record (`project_records`); None for a row that has none."""
+    held = row["fields"].get("payload" if row["kind"] == "record" else "attributes")
+    identity = held.get("identity") if isinstance(held, dict) else None
+    return identity.get("key") if isinstance(identity, dict) else None
 
 
 def _signature(row: dict) -> tuple:
@@ -281,15 +288,15 @@ def _step_signatures(rows: list[dict], ids) -> dict:
 
 
 def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, str], str]:
-    """(kind, key) -> the id of the node or flow that had that key and is not active at `head`, for the keys of
-    `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
+    """(kind, key) -> the id of the node, flow or record that had that key and is not active at `head`, for the keys
+    of `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
     history goes on. Of several that had the key, the one that ended last. One read of each table, whatever the
     number of keys."""
     wanted = set(wanted)
     found: dict[tuple[str, str], tuple[int, str]] = {}
-    for kind, table in (("node", "nodes"), ("flow", "flows")) if wanted else ():
+    for kind, (table, column) in KEYED.items() if wanted else ():
         for object_id, key, ended in db.execute(
-                f"SELECT v.object_id, json_extract(t.attributes_json, '$.identity.key'), max(v.until_rev)"
+                f"SELECT v.object_id, json_extract(t.{column}, '$.identity.key'), max(v.until_rev)"
                 f" FROM versions AS v JOIN {table} AS t USING (version_id)"
                 f" WHERE v.until_rev IS NOT NULL AND v.until_rev <= ? AND NOT EXISTS (SELECT 1 FROM versions AS w"
                 f" WHERE w.object_id = v.object_id AND w.from_rev <= ? AND (w.until_rev IS NULL OR ? < w.until_rev))"
@@ -301,7 +308,7 @@ def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, s
 
 def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()) -> list[dict]:
     """The rows of a new analysis (`from_envelope`, by key) with the object ids of revision `head` they continue,
-    before any diff: the same key and kind keep the id, also when the object was taken away by an earlier analysis and
+    before any diff: the same key and kind keep the id (a node, a flow, a record of `project_records`), also when the object was taken away by an earlier analysis and
     comes again (`_returned`); a file gone and one come with a digest equal and unique in
     both inventories (the head's files and `hashes`, path -> SHA-256 of the new inventory) keep it, with or without
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
@@ -339,7 +346,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     keyed: dict[tuple, str] = {}  # (kind, key) -> old id, the keys of renamed files and their symbols translated
     for object_id, row in old.items():
         key = _key(row)
-        if key is None or row["kind"] not in ("node", "flow"):
+        if key is None or row["kind"] not in KEYED:
             continue
         for before, after in renamed.items():
             if key == f"file:{before}":
@@ -348,10 +355,10 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
                 key = f"symbol:{after}::{key[len(f'symbol:{before}::'):]}"
         keyed[row["kind"], key] = object_id
     returned = _returned(db, head, [(row["kind"], row["key"]) for row in rows
-                                    if row["kind"] in ("node", "flow") and (row["kind"], row["key"]) not in keyed])
+                                    if row["kind"] in KEYED and (row["kind"], row["key"]) not in keyed])
     ids: dict[str, str] = {}
     for row in rows:
-        if row["kind"] in ("node", "flow"):
+        if row["kind"] in KEYED:
             slot = row["kind"], row["key"]
             ids[row["key"]] = keyed.get(slot) or returned.get(slot) or str(uuid.uuid4())
 

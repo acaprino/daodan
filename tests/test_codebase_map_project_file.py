@@ -696,6 +696,80 @@ def test_an_edited_object_the_analysis_removes_stays_with_a_conflict_and_comes_b
         assert db.execute("SELECT count(*) FROM versions WHERE object_id = ?", (module,)).fetchone()[0] >= 4
 
 
+def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):
+    """What a run keeps beside the map enters the project file as records (`project_records`): one object each,
+    recognised by key, with the same versions, producers, confirmations, conflicts and history as a node."""
+    from daodan.core import card_store, project_records
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir()
+    source = {"git_commit": "a" * 40}
+
+    def card(purpose):
+        card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
+            "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+            "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
+            "payload": {"purpose": purpose, "side_effects": ["writes the ledger"]}}])
+
+    def rows():
+        return project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
+
+    card("Runs the job")
+    flow_cards, system = manifest.with_name(project_records.FLOW_CARDS), manifest.with_name(project_records.SYSTEM_MAP)
+    flow_cards.write_text(json.dumps({"schema": "daodan/flow-cards/v1", "cards": {"from:src/a.py::run": {
+        "name": "Run", "type": "servizio", "text": "src/a.py:2 writes", "files": {"src/a.py": "x"}}}}), encoding="utf-8")
+    mapped = json.dumps({"nodes": [{"id": "n1", "name": "Pagamenti", "type": "funzionalità"}],
+                         "flows": [{"id": "f1", "name": "Paga"}], "areas": [{"name": "Dàti", "present": True}]})
+    system.write_text(mapped, encoding="utf-8")
+    with closing(sqlite3.connect(manifest.with_name(project_records.ENTRY_REVIEWS))) as reviews, reviews:
+        reviews.execute("CREATE TABLE reviews (id TEXT PRIMARY KEY, disposition TEXT, reason TEXT)")
+        reviews.execute("INSERT INTO reviews VALUES ('v2-abc', 'excluded', 'a test helper')")
+    path = tmp_path / "records.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(rows(), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        kept = {item["key"]: item for item in project_records.kept(db)}
+        assert sorted(kept) == ["card:s1", "entry_review:v2-abc", "flow_card:from:src/a.py::run", "map_area:dati",
+                                "map_flow:f1", "map_node:n1"]
+        one = kept["card:s1"]
+        assert (one["payload"]["purpose"], one["payload"]["symbol"], one["payload"]["digests"]["body_hash"]) == \
+            ("Runs the job", "run", "b") and "identity" not in one["payload"]
+        assert (one["provenance"], one["sources"]) == ("model", {"payload": {"origin": "model", "producer": "meta_code"}})
+        assert kept["entry_review:v2-abc"]["payload"] == {"entry": "v2-abc", "disposition": "excluded", "reason": "a test helper"}
+        assert kept["map_node:n1"]["sources"]["payload"]["producer"] == "system_map"
+        assert [item["key"] for item in project_records.kept(db, kind="map_area")] == ["map_area:dati"]
+        ids = {key: item["id"] for key, item in kept.items()}
+        # R2: the same stores again write nothing new; R3: alfio confirms the card's purpose, which holds
+        analyse = lambda: project_file.analyse(db, rows=rows(), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")  # noqa: E731
+        assert analyse() == 2 and project_file.changes(db, 1, 2) == {"added": [], "removed": [], "changed": []}
+        assert project_file.confirm_field(db, object_id=ids["card:s1"], field_path="/payload/purpose", author="alfio",
+                                          base_rev=2) == 3
+        # R4: the assistant writes the card again: a conflict on the confirmed purpose, the other fields follow
+        card("Runs the nightly job")
+        assert analyse() == 4
+        (conflict,) = project_file.conflicts(db)
+        assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "Runs the nightly job"}
+        assert project_records.kept(db, kind="card")[0]["payload"]["purpose"] == "Runs the job"
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="alfio") == 5
+        # R6: the system map is gone and a store cannot be read: their records end, with a gap that says why
+        system.unlink()
+        flow_cards.write_text("not json", encoding="utf-8")
+        assert analyse() == 6
+        assert sorted(item["key"] for item in project_records.kept(db)) == ["card:s1", "entry_review:v2-abc"]
+        assert any("flow_card: lo store non si legge" in row["fields"]["description"]
+                   for row in project_file.state(db).values() if row["kind"] == "gap")
+        # R7: they come again: the same objects, with their history
+        system.write_text(mapped, encoding="utf-8")
+        flow_cards.write_text(json.dumps({"cards": {"from:src/a.py::run": {"name": "Run again"}}}), encoding="utf-8")
+        assert analyse() == 7
+        assert {item["key"]: item["id"] for item in project_records.kept(db)} == ids
+        assert [(item["rev"], item["author"], item.get("action"), item["active"], item["value"].get("value"),
+                 item.get("confirmed_by")) for item in project_file.field_history(db, ids["card:s1"], "/payload/purpose")] == [
+            (1, "daodan", None, True, "Runs the job", None), (3, "alfio", "confirm", True, "Runs the job", "alfio"),
+            (4, "daodan", None, True, "Runs the job", "alfio"), (5, "alfio", "confirm", True, "Runs the nightly job", "alfio")]
+        assert [(item["rev"], item["active"], item["value"].get("value")) for item in
+                project_file.field_history(db, ids["flow_card:from:src/a.py::run"], "/payload/name")] == [
+            (1, True, "Run"), (6, False, None), (7, True, "Run again")]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Who owns a manual edit (T2.E.7, provisional): the `.daodan`; a declared file stays an input of the analysis
 
