@@ -471,7 +471,7 @@ def _inputs(digest, root, sources) -> str:
     if npm in sources:
         value.append("npm-command-files-v2")
     if compose in sources:
-        value.append("compose-command-files-v4")
+        value.append("compose-command-files-v5")
     if dockerfile in sources:
         value.append("buildkit-stages-and-variables-v3")
     if dotnet in sources:
@@ -483,6 +483,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")
         value.append("renovate-preset-hosts-v1")
+        value.append("gitlab-computed-services-v1")
     if maven in sources:
         value.append("maven-managed-versions-v1")
         value.append("maven-starts-v1")

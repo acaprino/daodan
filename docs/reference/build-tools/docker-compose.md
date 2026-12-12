@@ -19,7 +19,7 @@ services start in Daodan's pod.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
+| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
 | 5 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
 | 7 `run_and_observe` | container | starts the services from the resolved model in Daodan's pod, beside the tests and the app; Compose is not run ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)) | service rows in the run's record; started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
@@ -96,7 +96,9 @@ the copy.
 - **`model_partial`.** An example environment file stood in for a missing one; or Compose interpolated a variable
   it did not find as blank.
 - **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
-  that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose.
+  that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose;
+  an `up` behind a wrapper's options, `env`'s variables or Docker's global options (`sudo -E docker compose`,
+  `env CI=1 docker compose`, `docker --context ci compose`).
   The Bash syntax tree distinguishes commands from quoted examples and comments. For CI invocations of Make,
   the Make syntax tree supplies recipe locations, prerequisites and single literal variable definitions for this
   diagnostic. A computed recipe program or an unread include can leave the command unknown. A literal

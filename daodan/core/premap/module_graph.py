@@ -36,6 +36,9 @@ PACKAGE_ECOSYSTEM = {
 
 def normalize_image(reference: str) -> str:
     """Repository identity, dropping the tag, digest and optional Docker Hub spelling."""
+    # Docker's rule is distribution/reference (`FamiliarName`), Go, which only the container's helper links; the host
+    # reader of a fast scan cannot run it. In a full scan Compose and BuildKit resolve the name first; this keeps only
+    # the familiar form of a name already resolved.
     name = reference.split("@", 1)[0].lower()
     if ":" in name.rsplit("/", 1)[-1]:
         name = name.rsplit(":", 1)[0]
