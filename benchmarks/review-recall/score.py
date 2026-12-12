@@ -22,9 +22,12 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
+from daodan.core.change_set import PHASE_FILES
+
 NEW, FALSE = "new", "false"
 # Evidence is free prose: a cited line of a map document (`05-risks.md:42`, in any folder) has no grammar to parse.
-MAP_LINE = re.compile(r"\b0\d-[\w-]+\.md:\d+")
+# The map's own names, so the review's notes (`.team-review/01-context.md:3`) are not counted.
+MAP_LINE = re.compile(r"\b(?:" + "|".join(map(re.escape, PHASE_FILES)) + r"):\d+")
 
 
 def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | None = None) -> dict:

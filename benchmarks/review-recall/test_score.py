@@ -66,7 +66,7 @@ def test_the_matrix_counts_each_defect_over_the_runs_of_a_configuration():
 def test_findings_are_counted_by_provenance_and_by_a_cited_map_line():
     findings = [
         {"id": "f1", "premise_provenance": "shared-context", "evidence": ".daodan/map/runs/review/05-risks.md:42"},
-        {"id": "f2", "premise_provenance": "mixed", "evidence": "store.py:10 writes without the lock"},
+        {"id": "f2", "premise_provenance": "mixed", "evidence": "store.py:10; .team-review/01-context.md:3 says so"},
         {"id": "f3", "premise_provenance": "independent", "evidence": "02-interfaces.md:7 names it; notes.md:3"},
         {"id": "f4"},
     ]
