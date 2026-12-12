@@ -163,13 +163,16 @@ def _deno(inv, rel, text):
             unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
                                                 "detail": f"Deno import map: {error}",
                                                 "remedy": "Supply a local JSON import map."})
-    unit["dependencies"] = sorted(k for k, v in imports.items() if isinstance(v, str) and not v.startswith((".", "/")))
+    # A key is an alias, never a package name. A value is a path (./, /) or names its package in Deno's specifier
+    # syntax (npm:, jsr:, https:), which JSON does not read; Deno rejects any other address.
+    unit["dependencies"] = []
     for path in sorted({unit.get("dependency_files", {}).get(key, rel) for key, value in imports.items()
-                        if isinstance(value, str) and value.startswith(("npm:", "jsr:"))}):
+                        if isinstance(value, str) and value.startswith(("npm:", "jsr:", "http:", "https:"))}):
         unit.setdefault("gaps", []).append({
             "kind": "deno_specifier_unread", "path": path, "cause": "Deno specifier parser unavailable",
-            "detail": "JSON gives the import aliases but has no Deno specifier parser.",
-            "remedy": "Check the npm: and jsr: versions in the imports or import map."})
+            "detail": "JSON gives the import aliases but has no Deno specifier parser: "
+                      "the packages of npm:, jsr: and URL imports and their versions are not stated.",
+            "remedy": "Check the npm:, jsr: and URL packages and versions in the imports or import map."})
     workspace = data.get("workspace")
     if isinstance(workspace, dict):
         workspace = workspace.get("members")
@@ -206,6 +209,12 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
                     and set(value) == {"include-group"} and isinstance(value["include-group"], str)):
                 continue
             req = python_manifests.requirement(value)
+            if req is None and where.startswith("options.") and isinstance(value, str) and value.startswith("file:"):
+                # setuptools reads the requirements of a setup.cfg option from the files this directive names
+                gaps.append({"kind": "manifest_partial", "cause": "requirements in another file",
+                             "detail": f"{where}[{index}] takes its requirements from {value.partition(':')[2].strip()}.",
+                             "remedy": "Check the named requirements files."})
+                continue
             if req is None:
                 gaps.append({"kind": "manifest_unreadable", "cause": "invalid requirement",
                              "detail": f"{where}[{index}] is not a valid PEP 508 requirement.",
@@ -220,6 +229,12 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict]]:
 def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict]]:
     """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
     names, versions, gaps = _python_requirements(python_manifests.lists(data))
+    dynamic = _table(data.get("project")).get("dynamic")
+    for field in ("dependencies", "optional-dependencies"):
+        if isinstance(dynamic, list) and field in dynamic:  # PEP 621: the build backend supplies the field
+            gaps.append({"kind": "not_executed", "cause": "dynamic metadata",
+                         "detail": f"project.{field} is dynamic: the build backend computes it.",
+                         "remedy": f"Declare project.{field} statically, or check the build backend's configuration."})
     for where, group in python_manifests.poetry_tables(data):
         for name in _names(group):
             if name != "python" or where != "tool.poetry.dependencies":

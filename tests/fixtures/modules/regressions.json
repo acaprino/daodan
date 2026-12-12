@@ -1051,10 +1051,7 @@
         "hub",
         "deno-package",
         ".",
-        [
-          "@std/assert",
-          "direct"
-        ]
+        []
       ]
     ],
     "declares": [],

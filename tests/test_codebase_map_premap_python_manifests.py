@@ -1,7 +1,9 @@
 """Declared Python packages and the boundary between the host and uv's frozen model."""
 from __future__ import annotations
 
-from daodan.core import build_units, premap, snapshot
+import pytest
+
+from daodan.core import build_units, premap, python_manifests, snapshot
 from daodan.core.premap import origins
 
 
@@ -49,6 +51,34 @@ def test_setup_in_a_function_does_not_inherit_a_shadowed_global(tmp_path):
     [unit] = record["units"]
     assert unit.get("name") is None
     assert any(g.get("cause") == "no static name" and g["remedy"] for g in record["gaps"])
+
+
+@pytest.mark.parametrize("change", [
+    'NAME += "-gpu"', 'if extra:\n    NAME = "b"', "from conf import NAME", "NAME, OTHER = names()",
+    "def rename():\n    global NAME\n    NAME = 'b'", "for NAME in names():\n    pass", "from conf import *"])
+def test_a_name_the_file_can_rebind_is_no_constant(change):
+    source = f'NAME = "a"\n{change}\nsetup(name=NAME, version=VERSION)\n'
+    expected = {"name": None, "version": None if "*" in change else "1"}
+    assert python_manifests.setup_keywords('VERSION = "1"\n' + source) == expected
+
+
+def test_a_constant_is_bound_once_before_the_call_and_a_read_list_is_no_constant():
+    source = ('NAME = "a"\nSLUG = NAME.lower()\nlog(NAME=SLUG, value=self.NAME)\n'
+              'def build(NAME):\n    return NAME\n'
+              'REQUIRES = ["x"]\nEXTRAS = ["y"]\nEXTRAS.append("z")\n'
+              'setup(name=NAME, install_requires=REQUIRES, tests_require=EXTRAS, version=VERSION)\nVERSION = "1"\n')
+    assert python_manifests.setup_keywords(source) == {
+        "name": "a", "install_requires": ["x"], "tests_require": None, "version": None}
+
+
+def test_dynamic_dependencies_and_a_requirements_file_directive_are_gaps(tmp_path):
+    record = _scan(tmp_path, {
+        "pyproject.toml": '[project]\nname = "app"\ndynamic = ["dependencies", "version"]\n',
+        "legacy/setup.cfg": "[metadata]\nname = legacy\n[options]\ninstall_requires = file: requirements.txt\n"})
+    dynamic = [g for g in record["gaps"] if g["kind"] == "not_executed" and g["path"] == "pyproject.toml"]
+    assert dynamic and all("project.dependencies" in g["detail"] and g["remedy"] for g in dynamic)
+    directive = [g for g in record["gaps"] if g["path"] == "legacy/setup.cfg"]
+    assert directive and all(g["kind"] == "manifest_partial" and "requirements.txt" in g["detail"] for g in directive)
 
 
 def test_unknown_setup_name_or_computed_package_dir_has_a_remedy(tmp_path):

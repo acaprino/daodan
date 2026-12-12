@@ -131,7 +131,7 @@ stage reports the container error and its remedy.
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
-Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares.
+Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.

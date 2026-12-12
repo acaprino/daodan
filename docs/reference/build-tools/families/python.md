@@ -48,9 +48,15 @@ Readers run on the host and only read files:
 | `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 
 The module reader uses TOML, INI and Python syntax. A single `setup()` call can supply a literal name.
-A direct call at module scope can also refer to a literal assigned there. Nested calls leave variable
-references unresolved.
+A direct call at module scope can also refer to a literal assigned there before the call, when nothing else in the
+file binds that name: another assignment, an augmented assignment, an import, a loop, a `global` declaration in a
+function or a star import. A list, dict or set is a constant only when the file names it nowhere else outside the
+call, since a method can change it. A name a function binds without `global` is its own local.
+Nested calls leave variable references unresolved.
 Computed names and package directories produce `not_executed` gaps with suggestions for declaring them.
+A `dynamic` list in `[project]` that names `dependencies` or `optional-dependencies` produces a `not_executed` gap:
+the build backend computes them. A `file:` directive in a `setup.cfg` requirements option produces a
+`manifest_partial` gap that names the files.
 The reader accepts complete PEP 508 requirements through `packaging`, installed with `pip-requirements-parser`.
 Versions use the parser's normalized spelling and ordering. Poetry constraints keep their TOML spelling.
 A malformed requirement gets a `manifest_unreadable` gap and leaves the other declarations available.
