@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__site)document.documentElement.classList.remove('js')},4000)</script>
+<script>var h=document.documentElement;h.classList.add('js','wait');function go(){h.classList.remove('wait')}if(document.fonts&&document.fonts.load){document.fonts.load('400 1em "IBM Plex Sans"').then(go,go)}else go();setTimeout(go,800);setTimeout(function(){if(!window.__site)h.classList.remove('js')},4000)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daodan · Code maps and source-backed reviews for coding agents</title>
 <meta name="description" content="Daodan gives coding agents a local map of your repository and reviews whose findings cite file and line. Project code runs in an isolated container.">
@@ -47,7 +47,7 @@
     </figure>
   </div>
   <div class="wrap hero__bottom">
-    <h1>Trace a finding<br>to its source.</h1>
+    <h1><span class="line"><span class="line__in" style="--i:0">Trace a finding</span></span><span class="line"><span class="line__in" style="--i:1">to its source<span class="stop" aria-hidden="true">.</span></span></span></h1>
     <div class="hero__row">
       <div>
         <p class="lede">Daodan builds a local map of your code for coding agents. Each review finding cites the file and line where you can check it.</p>

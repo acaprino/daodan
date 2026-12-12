@@ -4,6 +4,7 @@
 
 // The fallback in index.html takes the class "js" away when this file has not run within 4s; arriving later, put it back.
 const late = !document.documentElement.classList.contains('js');
+if (late) document.documentElement.classList.add('nointro'); // the headline is already read: do not play its entrance again
 document.documentElement.classList.add('js');
 
 /* ------------------------------------------------------------ the hero drawing: a finding traced to its file */
@@ -15,7 +16,7 @@ const easeOutBack = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2; 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const wave = (s, rate) => Math.sin(2 * Math.PI * rate * s);
 
-/* Opening, ms after the drawing first comes into view (once a visit)
+/* Opening, ms after the drawing first comes into view (once a visit, and not before the headline's full stop lands: see retro.css)
  *    0  the repository tiles rise into place, one diagonal after another, 45ms apart (420ms each)
  *  380  the map layer lifts off the repository to its height (520ms); from 620 its edges draw (480ms)
  *  760  the review layer lifts off the map to its height (520ms)
@@ -37,7 +38,7 @@ const OPENING = { tileRise: 18, tileGap: 45, tileMs: 420, layerMs: 520, layerFad
  */
 const TRACE = { flashMs: 180, hopMs: 300, trailMs: 110, landMs: 220, hold: 2200, fadeMs: 320, rest: 320, bump: 8, bumpUp: 140, bumpDown: 360, decodeMs: 460 };
 const RING = { ms: 700, ratio: 0.577, hop: [20, 0.5], land: [60, 1], echo: [38, 0.6, 130] }; // radius, opacity, delay; a circle on the ground seen in this projection
-const AMBIENT = { rate: 0.11, breathe: 7, parallax: 9, follow: 0.06 }; // cycles a second, px, px, share of the way a frame
+const AMBIENT = { rate: 0.11, breathe: 7 }; // cycles a second, px
 const PACKET = { r: 5, px: 3.5 }; // radius in drawing units, and never under this many pixels on screen
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,20 +74,10 @@ function animate(scene) {
   };
   finished.lit.forEach((el) => el.classList.remove('is-on'));
 
-  // Where each layer is now: its offset in px, from the opening, the breathing and the pointer.
+  // Where each layer is now: how far it sits from its place, in px, from the opening and the breathing. The drawing
+  // does not follow the pointer: it stands still under it, as something to rely on.
   const offset = [0, 0, 0];
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const section = scene.closest('section');
-  if (section && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    section.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const box = section.getBoundingClientRect();
-      pointer.tx = clamp01((e.clientX - box.left) / box.width) * 2 - 1;
-      pointer.ty = clamp01((e.clientY - box.top) / box.height) * 2 - 1;
-    });
-    section.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
-  }
-  const shift = (l) => [pointer.x * AMBIENT.parallax * l, offset[l] + pointer.y * AMBIENT.parallax * 0.4 * l];
+  const shift = (l) => [0, offset[l]];
   const place = (pts) => pts.map(([x, y, l]) => { const [dx, dy] = shift(l); return [x + dx, y + dy]; });
   const d = (ps) => (ps.length < 2 ? '' : 'M' + ps.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L'));
 
@@ -252,10 +243,16 @@ function animate(scene) {
   const tick = (now) => {
     frame = 0;
     if (!visible || stopped) return;
-    if (!born) born = late ? now - OPEN.trace : now; // arriving late, the drawing is already standing: skip the opening
+    if (!born) {
+      if (late) born = now - OPEN.trace; // arriving late, the drawing is already standing: skip the opening
+      else {
+        // the headline leads: the drawing opens as its full stop lands, on the clock of the headline's own animation
+        const stop = document.getAnimations().find((a) => a.animationName === 'stop');
+        if (stop && stop.startTime === null) { frame = requestAnimationFrame(tick); return; } // held for the font
+        born = stop ? Math.max(now, stop.startTime + stop.effect.getTiming().delay) : now;
+      }
+    }
     const t = now - born;
-    pointer.x += (pointer.tx - pointer.x) * AMBIENT.follow;
-    pointer.y += (pointer.ty - pointer.y) * AMBIENT.follow;
     if (!opened) {
       opening(t);
       opened = t >= OPEN.trace;
