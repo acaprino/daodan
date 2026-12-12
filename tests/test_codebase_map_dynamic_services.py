@@ -906,6 +906,28 @@ def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_a
     assert container.filled(SPEC, {".env": {"POSTGRES_PASSWORD": "x"}}) == SPEC
 
 
+def test_compose_env_file_keys_survive_service_markers_and_saved_choices(tmp_path):
+    from daodan.core import commands
+    keys = {"SERVERS[0]": "first.example", "città": "Torino"}
+    (tmp_path / "service.env").write_text("SERVERS[0]=first.example\ncittà=Torino\n", encoding="utf-8")
+    said = read_env(tmp_path, "service.env")
+    values = container.dotenv_answer(said.stdout, said.returncode)
+    assert values == {"service.env": keys}
+    masked = container._named_answer(said.stdout)["service.env"]
+    row = compose._service("compose.yml", "db", {"image": "postgres:16",
+                           "environment": container.parse_dotenv(masked)}, "/work", {})
+    assert row["dotenv"] == dict.fromkeys(keys, "service.env")
+    assert "first.example" not in json.dumps(row)
+    spec, = dynamic.services({"services": [row]})["services"]
+    spec["command"] = ["connect", "host=${SERVERS[0]}", "${OTHER[1]}"]
+    filled = container.filled(spec, values)
+    assert filled["env"] == keys and filled["command"] == ["connect", "host=first.example", "${OTHER[1]}"]
+    choice = {"kind": "starts", "root": ".", "env": {"SERVERS[0]": "dotenv:service.env", "città": None}}
+    assert commands._choice(str(tmp_path), choice)["env"] == choice["env"]
+    with pytest.raises(ValueError):
+        commands._choice(str(tmp_path), {**choice, "env": {"BAD=KEY": "dotenv:service.env"}})
+
+
 def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
     """A default fills the registry the host cannot read; a value of an env file stays a variable, and no package."""
     files = {"compose.yaml": "services:\n  app:\n    image: ${REG:-ghcr.io}/team/app:1\n  db:\n    image: postgres:16\n"

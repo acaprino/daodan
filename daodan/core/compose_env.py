@@ -19,6 +19,8 @@ import time
 
 # Policy on individual values, independent of the file syntax. Compose needs real ports and booleans.
 UNMASKED = re.compile(r"(?i:true|false|yes|no|on|off)|[0-9]{1,5}")
+# Identifiers already returned by Compose, used in Daodan's markers and saved source choices.
+KEY = re.compile(r"[\w.\[\]-]+")
 ERROR = "Docker Compose could not resolve the .env files"
 
 

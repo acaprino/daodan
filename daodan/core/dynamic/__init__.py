@@ -1050,7 +1050,7 @@ def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
                      secret_env: dict[str, str], steps: list[dict]) -> str:
     """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
     secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
-    payload = ["compose-dotenv-v2", env, dotenv_env, secret_hashes, steps]
+    payload = ["compose-dotenv-v3", env, dotenv_env, secret_hashes, steps]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 

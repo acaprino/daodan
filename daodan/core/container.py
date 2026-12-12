@@ -211,7 +211,7 @@ JSONS = (".json",)  # the outputs that are JSON, masked string by string so they
 UNMASKED = compose_env.UNMASKED
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
-MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.-]*)\}")  # where a fact names a variable of a tracked .env file
+MARKER = re.compile(r"\$\{(" + compose_env.KEY.pattern + r")\}")  # a fact's marker, resolved only by its provenance
 RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
 # Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
 # the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.

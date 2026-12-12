@@ -111,7 +111,8 @@ the copy.
 - **Values of environment files.** The [isolated reader](../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
   uses Compose's `env_file` resolution. In the step 4 copy each value is a placeholder, except a boolean word, a
   number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and
-  `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name.
+  `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name. This includes indexed keys
+  such as `SERVERS[0]` and Unicode names. Only markers with a recorded source file get a value at launch.
 
 ### CPU and memory
 
