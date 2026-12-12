@@ -955,6 +955,22 @@ class SourceGraphTests(unittest.TestCase):
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("--hops", invalid.stderr)
 
+    @unittest.skipUnless(os.environ.get("DAODAN_SECRETLINT"), "requires the pinned Secretlint release on Modal")
+    def test_cli_shows_dotenv_configuration_and_masks_only_what_secretlint_flags(self):
+        program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
+        self.assertIn(secret_mask._sha256(program), {digest for _, digest in secret_mask.ASSETS.values()})
+        token = "ghp_" + hashlib.sha256(b"synthetic source reader fixture").hexdigest()[:36]
+        write(self.root, ".env", f"APP_MODE=development\nGITHUB_TOKEN={token}\n")
+        manifest = write(self.root, "manifest.json", json.dumps(read_manifest(self.root)))
+
+        out = io.StringIO()
+        with mock.patch.object(secret_mask, "executable", lambda: program), redirect_stdout(out):
+            code = source_reader.main(["read", str(manifest), "--path", ".env", "--full"])
+        self.assertEqual(code, 0)
+        self.assertNotIn(token, out.getvalue())
+        self.assertEqual(numbered_lines(json.loads(out.getvalue())),
+                         {1: "APP_MODE=development", 2: "GITHUB_TOKEN=" + "*" * len(token), 3: ""})
+
     def test_cli_masks_secrets_and_withholds_fail_closed_when_secretlint_fails(self):
         fake_key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
         write(self.root, "leak.py", f'KEY = """{fake_key}"""\ndef read_it():\n    return KEY\n')

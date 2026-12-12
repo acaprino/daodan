@@ -13,7 +13,7 @@ directories never enter inventory.
 Read as `references/evidence.md ## Source reading` directs, seeding the graph
 with the mapped files.
 
-A minified stylesheet has any line over 10,000 characters. Configuration/documentation entries have no symbols; presentation formats include HTML, HTM, Vue, Svelte and indented Sass. Forbidden files never enter the manifest, even as hashes.
+A minified stylesheet has any line over 10,000 characters. Configuration and documentation entries, including environment files, have no symbols. Presentation formats include HTML, HTM, Vue, Svelte and indented Sass.
 
 Reuse inventory; never rebuild per file.
 For each inventoried file, report recorded metadata and read source only for

@@ -34,7 +34,8 @@ results are leads: `codebase_map_read` verifies the bytes you act on.
   came from the wrong half of the request, so reread it.
 - An empty search is reworded once (synonym, the file name, a caller's name);
   the second time, reread the request.
-- `grep` over the tree only when no map exists, or to confirm a string literal.
+- Use file names as leads when no map exists. Verify literals through a source
+  read as described in `evidence.md` under `Secretlint`.
 - A search costs no model tokens; its results do enter the context, so keep
   `limit` at 20 and read the top hits rather than widening the list.
 

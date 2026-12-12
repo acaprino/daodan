@@ -26,18 +26,18 @@ module pointers and intent guide source discovery without proving behavior.
 
 Phase 0 collects leads. Phase 6 audits documents as evidence. Never let the second role suppress the first.
 
-## Forbidden Files
+## Secretlint
 
-NEVER read or include contents from:
-- `.env`, `.env.*` - environment variables with secrets
-- `credentials.*`, `secrets.*`; any other name with `secret` or `credential` only when its content holds a generated value (20+ characters, at least 4.5 bits of entropy per character, 3 if hexadecimal)
-- `*.pem`, `*.key`, `*.p12`, `*.pfx` - certificates and private keys
-- `id_rsa*`, `id_ed25519*` - SSH keys
-- `.npmrc`, `.pypirc`, `.netrc` - auth tokens
-- `*service-account*.json`, `*kubeconfig*`, `*.tfstate`, `*.tfstate.*`, `*.keystore`, `*.jks` - cloud credentials, infrastructure state, keystores
-- Any file that appears to contain API keys, passwords, or tokens
+The snapshot defines the inventory. Apply the same reading procedure to every
+inventoried file, including `.env` and `credentials.json`. Secretlint alone
+detects secrets. Daodan masks the ranges it flags before returning source
+through `daodan source_reader` or the Codebase Map MCP tools (`secret_mask.tool_result`).
+Other values can pass through unchanged.
 
-If encountered: note file existence only ("`.env` present - contains environment config"). NEVER quote contents.
+Use those channels for project text. Keep masks in citations. If a checked
+read is unavailable or returns `status: withheld`, record the gap and its
+cause. Never recover the text through a direct file read, shell output or the
+raw index.
 
 ## Source reading
 
@@ -81,8 +81,8 @@ creating an unowned index; a worker reports the gap to its coordinator.
    query before raising its limit; retain gaps. Static resolution does not cover
    dynamic dispatch or arbitrary receiver types, and a resolved edge verifies no
    contract. Cycles, transitive importers and PageRank guide reading, never
-   criticality or invalidation. Usage search or Grep supplements dynamic,
-   uncovered or ambiguous cases; it never replaces a successful query. Whole
+   criticality or invalidation. Use search hits to locate dynamic, uncovered
+   or ambiguous cases, then read the source through the checked channels. Whole
    scope discovery needs neither blanket reading nor wider boundaries. Keep
    graph JSON only at a brief-owned run-artifact path (a saved packet feeds
    `read --requests`); never write into a parent or another worker's run.
@@ -173,9 +173,9 @@ raw structural extraction as JSON and names the active parser in `notes`.
 Inventoried file-level formats use whole-file fallback; uninventoried
 extensions stay outside coverage. Tree-sitter is optional (Prerequisites in
 `references/snapshot.md`): Java/JS/TS/Rust fall back to regex, Python uses
-stdlib `ast`, SQL/PL-SQL regex DDL, CSS/SCSS/LESS a stdlib tokenizer. Do not
-use raw `cat`, `grep` or `find` to extract structure when a script exists: the
-scripts use real parsers and cost fewer tokens than reading line by line.
+stdlib `ast`, SQL/PL-SQL regex DDL, CSS/SCSS/LESS a stdlib tokenizer.
+Use the scripts for structure and follow the Secretlint procedure above for
+source text.
 
 ## File Classification Criteria
 

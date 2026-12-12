@@ -163,7 +163,7 @@ PATHSPECS_PER_CALL = 250 if os.name == "nt" else 2000  # stay well under Windows
 def _pathspecs(root: Path, paths: list[str]) -> list[str]:
     """What `git grep` is asked for to read the files of `paths` and no other: a folder, for its own files only
     (`--max-depth=0`), when each regular file in it is one of `paths`, else each of its files of `paths`. A file the
-    walk left out beside them (a forbidden name, a file Git ignores) is never opened."""
+    walk left out beside them (for example, a file Git ignores) is never opened."""
     asked: dict[str, set[str]] = {}
     for rel in paths:
         asked.setdefault(PurePath(rel).parent.as_posix(), set()).add(rel)
