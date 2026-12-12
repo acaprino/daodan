@@ -27,7 +27,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.17.image.2.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.17.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
@@ -35,7 +35,6 @@ PACKAGE_ECOSYSTEM = {
     "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
     "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
 }
-_FROM = re.compile(r"^\s*FROM\s+(?:--\S+\s+)*([^\s#]+)(?:\s+AS\s+([^\s#]+))?", re.I)
 
 
 def normalize_image(reference: str) -> str:
@@ -232,7 +231,7 @@ def _cargo_requirements(text: str):
 
 
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:
-    """Declared package and container image signs from manifests, pubspec SDKs, Dockerfiles and Compose files; a
+    """Declared package and container image signs from manifests, pubspec SDKs and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
     units = [m for m in graph["modules"] if m["provenance"] == "build"]
     lines_cache: dict[str, list[str]] = {}
@@ -284,15 +283,6 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
             except (ValueError, AttributeError, TypeError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
                              "remedy": "Check the Cargo dependency tables and retry the scan."})
-        elif base == "Dockerfile" or base.endswith(".Dockerfile"):
-            stages: set[str] = set()
-            for n, text in enumerate(lines_of(rel), 1):
-                if match := _FROM.match(text):
-                    raw, alias = match.group(1), match.group(2)
-                    if raw.lower() != "scratch" and raw.lower() not in stages:
-                        add("docker", declared_image(raw), rel, n)
-                    if alias:
-                        stages.add(alias.lower())
         elif compose.is_compose_file(base):
             try:
                 declared, unread = compose.file_services(rel, inventory.text(rel))

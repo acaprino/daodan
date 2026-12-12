@@ -189,6 +189,8 @@ def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     assert build == {"dockerfile": "dispatch/Dockerfile", "context": "dispatch", "args": {},
                      "stages": json.loads(answer)["stages"]}
     [stage] = build["stages"]
+    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "golang",
+                                         "declared_in": f"dispatch/Dockerfile#L{stage['line']}"}]
     assert stage["base"] == "golang:1.17" and [(c["kind"], c["line"]) for c in stage["commands"]] == [
         ("WORKDIR", 3), ("COPY", 5), ("RUN", 7), ("RUN", 8), ("CMD", 10)]
     assert not out.get("gaps")
@@ -447,3 +449,13 @@ def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_i
                                                                           ("not_started", None)]
     assert [gap["kind"] for gap in seen["gaps"]] == ["tests_failed", "egress_approval"]
     assert seen["gaps"][0]["path"] == "Dockerfile:9" and "w.yml#jobs.t.steps.2" in seen["gaps"][0]["detail"]
+
+
+def test_only_external_buildkit_stage_bases_are_packages():
+    stages = [{"line": 2, "base": "docker.io/library/node:22", "name": "builder"},
+              {"line": 4, "base": "builder", "base_stage": 0}, {"line": 6, "base": "scratch"},
+              {"line": 8, "base": ""}]
+    out = dockerfile.read(context("Dockerfile"), [command("Dockerfile")],
+                          [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
+    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"}]
+    assert out["gaps"][0]["kind"] == "model_partial" and out["gaps"][0]["remedy"]

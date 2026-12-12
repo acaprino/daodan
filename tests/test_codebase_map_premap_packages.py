@@ -430,8 +430,8 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("pub", "dio", "mobile/pubspec.yaml") in got
     assert ("pypi", "fastapi", "py/requirements.txt") in got
     assert ("pypi", "sqlmodel", "py/extra.txt") in got
-    assert ("docker", "node", "Dockerfile") in got
-    assert ("docker", "postgres", "Dockerfile") in got
+    assert not any(path == "Dockerfile" for _, _, path in got)
+    assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in record["gaps"])
     assert ("docker", "build", "Dockerfile") not in got
     assert ("docker", "redis", "docker-compose.yml") in got
     assert {(p["ecosystem"], p["name"]) for p in module_graph.package_facts(manifest)} >= {
