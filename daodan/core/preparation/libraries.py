@@ -11,7 +11,7 @@ reaches the path only through a link `update-alternatives` makes when the packag
 `liblapack.so.3`) is in no index, so it is not in the table. `.github/workflows/libraries.yml` builds the table every
 week and brings it to `develop`:
 
-    python -m daodan.core.preparation.libraries --out daodan/data/system-libraries.tsv
+    python -m daodan.core.preparation.libraries --out daodan/data
 
 In the container, after the restores, `ldd` lists what the shared objects of the project and of its environments need
 and the loader does not find. It is glibc's command, the one Qt's Linux deployment page names. The table names the
@@ -29,6 +29,10 @@ Evaluated and not used:
 No ready reader of Contents exists in the standard library or in Daodan's dependencies (python-debian has none). Its
 format is two fields per line (Debian's wiki, RepositoryFormat), split below. The `Release` file is RFC 822 text, which
 `email` reads.
+
+The same indexes give a second table (`PKGCONFIG`): each `.pc` file in pkg-config's search path (`pkg-config --variable
+pc_path pkg-config` in the image), with the packages that ship it, the `-dev` package a build that asks pkg-config for
+that module needs. The same run of the same command writes both, from one reading of the indexes.
 """
 from __future__ import annotations
 
@@ -45,12 +49,15 @@ import urllib.request
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-TABLE = Path(__file__).resolve().parents[2] / "data" / "system-libraries.tsv"
+DATA = Path(__file__).resolve().parents[2] / "data"
+TABLE = DATA / "system-libraries.tsv"
+PKGCONFIG = DATA / "system-pkgconfig.tsv"
 POCKETS = ("", "-updates", "-security")
 COMPONENTS = ("main", "restricted", "universe", "multiverse")  # Ubuntu's components, from the one Canonical supports
 NEEDED, PACKAGES = '"${TMPDIR:-/tmp}/daodan-libraries"', '"${TMPDIR:-/tmp}/daodan-packages"'
-# What the image says of itself: its architecture, its release and its loader's search path.
-FACTS = 'dpkg --print-architecture; . /etc/os-release; echo "$VERSION_CODENAME"; ld.so --help'
+# What the image says of itself: its architecture, its release, pkg-config's search path and its loader's search path.
+FACTS = ('dpkg --print-architecture; . /etc/os-release; echo "$VERSION_CODENAME";'
+         ' pkg-config --variable pc_path pkg-config; ld.so --help')
 
 
 def library(name: str) -> bool:
@@ -61,15 +68,25 @@ def library(name: str) -> bool:
         part[:1].isdigit() for part in version[1:].split(".")))
 
 
-def table(contents: Iterable[str], folders: Iterable[str]) -> list[str]:
-    """The table's rows, from the lines of Contents indexes: each library file in `folders` (the loader's search path,
-    without the leading slash), with the packages of the first component that ships it."""
+def pc(name: str) -> bool:
+    """Whether a file's name is a pkg-config module's: `dbus-1.pc`."""
+    return name.endswith(".pc") and len(name) > 3
+
+
+def fields(line: str) -> tuple[str, str, str]:
+    """A Contents line's folder, file name and location: FILE, white space, LOCATION, with no space in LOCATION."""
+    path, _, located = line.rstrip("\n").rpartition(" ")
+    return (*posixpath.split(path.rstrip()), located)
+
+
+def table(contents: Iterable[str], folders: Iterable[str], kept=library) -> list[str]:
+    """The table's rows, from the lines of Contents indexes: each file in `folders` (a search path, without the leading
+    slash) whose name `kept` accepts, with the packages of the first component that ships it."""
     folders = set(folders)
     owners: dict[str, set[tuple[int, str]]] = {}
     for line in contents:
-        path, _, located = line.rstrip("\n").rpartition(" ")  # FILE, white space, LOCATION: no space in LOCATION
-        folder, name = posixpath.split(path.rstrip())
-        if folder not in folders or not library(name):
+        folder, name, located = fields(line)
+        if folder not in folders or not kept(name):
             continue
         for qualified in located.split(","):  # [[AREA/]SECTION/]NAME; Ubuntu writes no area for main
             *area, package = qualified.split("/")
@@ -113,28 +130,45 @@ def contents(archive: str, suite: str, arch: str) -> Iterable[str]:
         yield from lines
 
 
-def build(image: str, said: str | None = None) -> list[str]:
-    """The table's file for `image`: a header that says its sources, then its rows. `said` is what `FACTS` writes in
-    the image, read with Docker when not given."""
+def build(image: str, said: str | None = None) -> dict[Path, list[str]]:
+    """The two tables' files for `image` (`TABLE`, `PKGCONFIG`): each a header that says its sources, then its rows.
+    `said` is what `FACTS` writes in the image, read with Docker when not given."""
     if said is None:
         said = subprocess.run(["docker", "run", "--rm", image, "sh", "-c", FACTS],
                               capture_output=True, text=True, check=True, timeout=600).stdout
-    arch, release, loader = said.split("\n", 2)
+    arch, release, pc_path, loader = said.split("\n", 3)
     folders = search_path(loader)
-    if not folders:
-        raise ValueError(f"the loader of {image} lists no system search path")
+    modules = [folder.lstrip("/") for folder in pc_path.strip().split(":") if folder]
+    if not folders or not modules:
+        raise ValueError(f"{image} lists no system search path for its loader or for pkg-config")
     archive = "https://archive.ubuntu.com/ubuntu" if arch in ("amd64", "i386") else "https://ports.ubuntu.com/ubuntu-ports"
     suites = [f"{release}{pocket}" for pocket in POCKETS]
-    rows = table((line for suite in suites for line in contents(archive, suite, arch)), folders)
-    return [
-        "# Each shared library a package puts in the loader's search path, a tab, the Ubuntu packages that ship it: those",
-        f"# of the first component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not",
-        "# make). A library that reaches the path only through update-alternatives is in no index, so not here.",
-        f"# Sources: Contents-{arch}.gz of {', '.join(suites)} ({archive});",
-        f"# the system search path of the loader of {image.split('@')[0]}: {' '.join('/' + folder for folder in folders)}.",
-        "# Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.",
-        *rows,
-    ]
+    every = set(folders) | set(modules)
+    found = [line for suite in suites for line in contents(archive, suite, arch)
+             if fields(line)[0] in every]  # the lines of the two search paths alone: the indexes are large
+    sources = f"# Sources: Contents-{arch}.gz of {', '.join(suites)} ({archive});"
+    made = "# Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week."
+    first = f"of the first component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not"
+    return {
+        TABLE: [
+            "# Each shared library a package puts in the loader's search path, a tab, the Ubuntu packages that ship it: those",
+            f"# {first}",
+            "# make). A library that reaches the path only through update-alternatives is in no index, so not here.",
+            sources,
+            f"# the system search path of the loader of {image.split('@')[0]}: {' '.join('/' + folder for folder in folders)}.",
+            made,
+            *table(found, folders),
+        ],
+        PKGCONFIG: [
+            "# Each pkg-config module (a .pc file) a package puts in pkg-config's search path, a tab, the Ubuntu packages that",
+            f"# ship it: those {first}",
+            "# make).",
+            sources,
+            f"# the search path of pkg-config in {image.split('@')[0]}: {' '.join('/' + folder for folder in modules)}.",
+            made,
+            *table(found, modules, pc),
+        ],
+    }
 
 
 def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
@@ -162,11 +196,12 @@ def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    parser.add_argument("--out", type=Path, default=TABLE)
+    parser.add_argument("--out", type=Path, default=DATA, help="the folder the two tables are written in")
     args = parser.parse_args(argv)
     from daodan.core.preparation import IMAGE  # here: the package imports this module
 
-    args.out.write_text("\n".join(build(IMAGE)) + "\n", encoding="utf-8", newline="\n")
+    for path, rows in build(IMAGE).items():
+        (args.out / path.name).write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

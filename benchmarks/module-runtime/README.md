@@ -160,6 +160,16 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   vaultwarden, wger), with and without the check. The check stays if the builds that fail on an absent `COPY`
   source fall to zero, each an `image_build_unstated` gap; no image ready without the check becomes a gap; and the
   seconds fall. Otherwise it is removed.
+- **System packages of a build.** In the full run at `117b77a4`, a build or a test run of 12 projects stops because
+  pkg-config does not find a module: `dbus-1` (clash-verge-rev, ecopaste, hoppscotch, pake, yaak), `gdk-3.0`
+  (codex-monitor, geolibre), `pango` (czkawka), `libsoup-2.4` (pot-desktop), `alsa` (halloy, spotify-player),
+  `gpg-error` (gpg-tui) (`priorities.md`, P1 no. 2). The `-dev` package of each comes from the table
+  `daodan/data/system-pkgconfig.tsv`, built from the same Contents indexes as the library table and pkg-config's own
+  search path in the image. Two native runs of the 12 projects, with and without the install. The install stays if
+  in at least eight projects no build or test log says pkg-config lacks a module the table names; no module ready
+  without it stops being ready; and the seconds of the 12 rise by no more than half. A module the table does not
+  know, or knows in more than one package, stays a gap with its cause. Otherwise it is removed, and the gap names
+  the package from the table.
 
 ## Result
 

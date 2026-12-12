@@ -22,7 +22,13 @@ usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-16.1.so  libs/libpulse0
 usr/lib/x86_64-linux-gnu/.libkcapi.so.1.hmac                libs/libkcapi1
 usr/share/doc/libdbus-1-3/copyright                         doc/libdbus-1-3
 usr/lib/x86_64-linux-gnu/libdbus-1.so.3                     libs/libdbus-1-3
+usr/lib/x86_64-linux-gnu/pkgconfig/dbus-1.pc                libdevel/libdbus-1-dev
+usr/lib/x86_64-linux-gnu/pkgconfig/gdk-3.0.pc               libdevel/libgtk-3-dev
+usr/share/pkgconfig/alsa.pc                                 libdevel/libasound2-dev
+usr/lib/x86_64-linux-gnu/pkgconfig/README.pc.txt            doc/libfoo-dev
+usr/share/doc/libgtk-3-dev/gdk-3.0.pc                       doc/libgtk-3-doc
 """
+PC_PATH = "/usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig"
 LOADER = """\
 Shared library search path:
   (libraries located via /etc/ld.so.cache)
@@ -63,6 +69,28 @@ def test_the_table_keeps_the_loader_s_folders_and_the_packages_of_the_first_comp
         "libz.so\tzlib1g-dev",
         "libz.so.1\tzlib1g",
     ]
+
+
+def test_the_second_table_gives_the_package_of_each_module_in_pkg_config_s_search_path(monkeypatch):
+    lines = CONTENTS.splitlines(keepends=True)
+    monkeypatch.setattr(libraries, "contents", lambda archive, suite, arch: iter(lines if suite == "noble" else ()))
+    tables = libraries.build("buildpack-deps:noble@sha256:0", f"amd64\nnoble\n{PC_PATH}\n{LOADER}")
+    assert [row for row in tables[libraries.PKGCONFIG] if not row.startswith("#")] == [
+        "alsa.pc\tlibasound2-dev",
+        "dbus-1.pc\tlibdbus-1-dev",
+        "gdk-3.0.pc\tlibgtk-3-dev",  # not the copy under /usr/share/doc, outside the search path
+    ]
+    assert not any(row.endswith(".pc") or ".pc\t" in row for row in tables[libraries.TABLE])
+    assert any("/usr/share/pkgconfig" in row for row in tables[libraries.PKGCONFIG] if row.startswith("#"))
+
+
+def test_the_committed_pkg_config_table_names_the_modules_that_stopped_the_builds():
+    rows = [line.split("\t") for line in libraries.PKGCONFIG.read_text(encoding="utf-8").splitlines()
+            if not line.startswith("#")]
+    assert all(len(row) == 2 and row[1] for row in rows)
+    packages = dict(rows)
+    assert packages["dbus-1.pc"] == "libdbus-1-dev" and packages["gdk-3.0.pc"] == "libgtk-3-dev"
+    assert packages["alsa.pc"] == "libasound2-dev" and packages["gpg-error.pc"] == "libgpg-error-dev"
 
 
 def test_a_library_s_name_has_numbers_after_so_and_may_carry_a_suffix():

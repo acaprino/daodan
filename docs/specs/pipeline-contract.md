@@ -228,6 +228,7 @@ Registries are data files the steps consult.
 | `daodan/data/build-tools.json` | Build tool id → the pre-map sources it gates | `find_modules` (`premap.BUILD_TOOLS`) |
 | `daodan/data/package-managers.json` | The registry and toolchain hosts a run reaches without asking | The egress firewall (`egress.REGISTRIES`) |
 | `daodan/data/system-libraries.tsv` | System libraries for the container preparation | `preparation.libraries` |
+| `daodan/data/system-pkgconfig.tsv` | The Ubuntu package of each pkg-config module, for a build's system packages | `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
 | `daodan/data/secretlintrc.json` | Secretlint's configuration | `secret_mask` |

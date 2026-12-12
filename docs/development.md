@@ -139,5 +139,6 @@ a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`
    committed pages in `daodan/assets` and `docs/pipeline`;
 3. commits to `develop` and starts `verify.yml` there, because a push made by a workflow starts none by itself.
 
-[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv`, the
-table of Ubuntu's system libraries, rebuilt with `python3 -m daodan.core.preparation.libraries`.
+[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv` and
+`daodan/data/system-pkgconfig.tsv`, the tables of Ubuntu's system libraries and pkg-config modules, rebuilt with
+`python3 -m daodan.core.preparation.libraries`.
