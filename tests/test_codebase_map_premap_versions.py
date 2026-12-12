@@ -199,6 +199,35 @@ def test_two_gradle_builds_of_one_repository_keep_their_projects_of_the_same_pat
         "backend/lib": (":lib", [], None)}
 
 
+def test_two_nested_builds_of_one_name_keep_their_own_edges_and_repositories():
+    """The root build's `buildSrc` and the included build `lib`'s are both named `buildSrc`, and Gradle prints both in
+    one command: each project's record reaches its own unit by its build file, so the edges and the repositories stay
+    with the build that states them."""
+    def folder(root, path):  # `:core` of the build at `/lib/buildSrc` is in `/w/lib/buildSrc/core`
+        return f"/w{root}{path.replace(':', '/').rstrip('/')}"
+
+    def build(root, name, nested, *paths):
+        return {"kind": "build", "root": f"/w{root}", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": path, "dir": folder(root, path), "buildFile": f"{folder(root, path)}/build.gradle.kts",
+             "buildFileExists": True} for path in paths]}
+
+    def project(root, name, path, uses, repository):
+        return {"kind": "project", "build": name, "path": path, "buildFile": f"{folder(root, path)}/build.gradle.kts",
+                "uses": uses, "facts": {}, "repositories": [repository]}
+    records = [build("", "app", False, ":"), build("/buildSrc", "buildSrc", True, ":", ":core"),
+               build("/lib", "lib", True, ":"), build("/lib/buildSrc", "buildSrc", True, ":", ":core")]
+    records += [project("/buildSrc", "buildSrc", ":", [":core"], "https://plugins.gradle.org/m2/"),
+                project("/buildSrc", "buildSrc", ":core", [], "https://plugins.gradle.org/m2/"),
+                project("/lib/buildSrc", "buildSrc", ":", [":core"], "https://jitpack.io/"),
+                project("/lib/buildSrc", "buildSrc", ":core", [], "https://jitpack.io/")]
+    stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+    result = {"root": "/w", "returncode": 0, "stdout": stdout, "stderr": ""}
+    facts = gradle.read(None, [{"cwd": "."}], [result])["facts"]
+    assert {u["root"]: (u.get("depends_on"), u.get("registries")) for u in facts["units"]
+            if u["root"].endswith("buildSrc")} == {"buildSrc": (["buildSrc/core"], ["https://plugins.gradle.org"]),
+                                                   "lib/buildSrc": (["lib/buildSrc/core"], ["https://jitpack.io"])}
+
+
 def test_the_projects_the_settings_make_by_code_are_the_units(tmp_path):
     """The settings include `modules/*` by a loop that leaves `legacy` out, move `:api` to another folder and
     include a build: the parent `:modules` exists without a build file, `modules/legacy` is no project; `:api`

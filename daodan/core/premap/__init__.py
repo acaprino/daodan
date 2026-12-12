@@ -502,6 +502,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("gradle-starts-v1")
         value.append("gradle-covers-v1")
         value.append("gradle-android-remedy-v1")
+        value.append("gradle-build-owners-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
