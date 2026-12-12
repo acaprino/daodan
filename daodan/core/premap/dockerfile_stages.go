@@ -449,15 +449,41 @@ func (p *baseProbe) Get(key string) (string, bool) {
 	return "", false
 }
 
-// An empty substitution inserts the probe into the original expansion. A default replaces text instead,
-// and a lookup in an unused branch inserts nothing. The marker cannot occur in an image reference.
+// BuildKit's SkipUnsetEnv renders an unset lookup with its operator, even if the fallback
+// expands to nothing. Ask compose-go about this one expansion: with an absent key its
+// replacement is applied only for a fallback. ExtractVariables would merge repeated names.
+func emptyDefault(lex *shell.Lex, word, kept string, probe *baseProbe) bool {
+	lex.SkipUnsetEnv = true
+	defer func() { lex.SkipUnsetEnv = false }()
+	marked, _, err := lex.ProcessWord(word, &baseProbe{variables: probe.variables, fill: probe.fill, value: probe.value})
+	before, after, ok := strings.Cut(marked, probe.value)
+	rest, left := strings.CutPrefix(kept, before)
+	lookup, right := strings.CutSuffix(rest, after)
+	if err != nil || !ok || !left || !right {
+		return false
+	}
+	applied := false
+	check := func(text string, mapping template.Mapping, cfg *template.Config) (string, error) {
+		value, used, err := template.DefaultReplacementAppliedFunc(text, mapping, cfg)
+		applied = used && value == ""
+		return value, err
+	}
+	_, err = template.SubstituteWithOptions(lookup, probe.variables.Get, template.WithoutLogging, template.WithReplacementFunction(check))
+	return err == nil && applied
+}
+
+// An empty substitution inserts the probe into the original expansion. A non-empty default replaces
+// text instead, and a lookup in an unused branch inserts nothing. The marker cannot occur in an image reference.
 func missingBaseArgs(lex *shell.Lex, word, expanded string, meta *variables) (map[int]bool, map[string]struct{}) {
 	missing, names := map[int]bool{}, map[string]struct{}{}
+	lex.SkipUnsetEnv = true
+	kept, _, _ := lex.ProcessWord(word, meta)
+	lex.SkipUnsetEnv = false
 	for i := 0; ; i++ {
 		probe := &baseProbe{variables: meta, fill: map[int]bool{i: true}, value: "\x00"}
 		result, err := lex.ProcessWordWithMatches(word, probe)
 		before, after, inserted := strings.Cut(result.Result, probe.value)
-		if err == nil && probe.name != "" && inserted && before+after == expanded {
+		if err == nil && probe.name != "" && inserted && before+after == expanded && !emptyDefault(lex, word, kept, probe) {
 			missing[i], names[probe.name] = true, struct{}{}
 		}
 		if i+1 >= probe.count {

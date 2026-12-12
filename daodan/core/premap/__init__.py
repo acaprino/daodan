@@ -487,7 +487,7 @@ def _inputs(digest, root, sources) -> str:
     if compose in sources:
         value.append("compose-command-files-v5")
     if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v5")
+        value.append("buildkit-stages-and-variables-v6")
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:

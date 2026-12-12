@@ -100,6 +100,9 @@ runs with Daodan's unprivileged flags.
   their value. The helper probes each lookup separately with BuildKit's lexer. Only an insertion that leaves
   the rest of the expansion unchanged counts as a missing value. For `${REGISTRY:-docker.io}/library/node:${V}`
   the base stays `docker.io/library/node:`, the package is `node`, and the gap names only `V`.
+  BuildKit's `SkipUnsetEnv` preserves the operator for each lookup. The helper asks compose-go
+  whether that lookup applied an empty default. Both `${PREFIX:-}node:$V` and
+  `${PREFIX-}node:$V` keep `node` and report only `V`.
   If expansion fails on a required argument, the gap keeps the unset names BuildKit reported.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
