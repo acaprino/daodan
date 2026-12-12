@@ -173,3 +173,25 @@ def test_the_snapshot_records_every_makefile_gnu_make_reads_and_the_other_dialec
                  "Makefile.in", "Makefile.am"):
         assert source_files.is_build_file(name), name
     assert not source_files.is_build_file("make.py") and not source_files.is_build_file("rules.mk")
+
+
+def test_recipe_words_exclude_shell_comments_and_similar_file_names():
+    for line in ('cc -o "demo" x.o', 'cat x > demo', '$(CC) $< -o "$@"', '$(CC) $^ -o $(@)', 'cc -o $(@F) x.o'):
+        assert make._writes("demo", {"recipe": [line]})
+    for line in ("cp x demo.old # demo", "@echo done # $@", "cat x > other/demo"):
+        assert not make._writes("demo", {"recipe": [line]})
+
+
+def test_an_unreadable_recipe_reports_the_cause_and_keeps_other_units(monkeypatch, tmp_path):
+    parse = make.manifest_syntax.tree
+
+    def missing(language, text, **kwargs):
+        if language == "make" and "$(AR)" in text and text.startswith("target:"):
+            raise ValueError("the make grammar is not available")
+        return parse(language, text, **kwargs)
+
+    monkeypatch.setattr(make.manifest_syntax, "tree", missing)
+    record = build(tmp_path, "sys-make-plain")
+    assert set(targets(record)) == {"build/mini"}
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_partial"]
+    assert "build/libmini.a" in gap["detail"] and "make grammar" in gap["detail"] and gap["remedy"]

@@ -162,8 +162,8 @@ def computed_rules(text: str) -> dict[int, int]:
 
 
 def _recipe_text(line, said, picked, literals: dict) -> str:
-    """A shell fragment for CI diagnostics only. A single literal definition can name the program.
-    Keep other make expressions opaque so Bash cannot mistake them for command substitutions."""
+    """A shell fragment for CI, unittest and Make output discovery. Callers supply literal variable values
+    by name or automatic variables by spelling. Mask other Make expressions before parsing with Bash."""
     data = said(line).encode()
     result, start = bytearray(), line.start_byte
     for ref in picked(line, ["variable_reference", "substitution_reference", "function_call", "shell_function",
@@ -174,6 +174,8 @@ def _recipe_text(line, said, picked, literals: dict) -> str:
         word = ref.named_children[0] if ref.named_child_count == 1 else None
         key = (said(word) if ref.type == "variable_reference" and word is not None and word.type == "word"
                and not said(ref).startswith("$$") else None)
+        if ref.type == "automatic_variable":
+            key = said(ref)
         result.extend(literals.get(key, "${MAKE_EXPRESSION}").encode())
         start = ref.end_byte
     result.extend(data[start - line.start_byte:])

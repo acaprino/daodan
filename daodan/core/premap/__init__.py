@@ -454,7 +454,7 @@ def _inputs(digest, root, sources) -> str:
     if meson in sources:
         value.append("meson-cross-files-v2")
     if make in sources:
-        value.append("make-command-files-v2")
+        value.append("make-command-files-v3")
     if npm in sources:
         value.append("npm-command-files-v1")
     if compose in sources:

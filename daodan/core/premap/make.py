@@ -13,8 +13,8 @@ is the makefile its recipe comes from. A folder with a `Makefile.in` and a `conf
 Autotools' (zlib's), runs that configure first, with its defaults (`CONFIGURE`): the dry run reads the Makefile it
 writes, the units' manifest is the Makefile.in and their `configure` the script. A makefile of another dialect
 (nmake, Watcom, Borland, MMS) or one that only a configure script turns into a makefile (`Makefile.in`,
-`Makefile.am`) is never read: a `not_executed` gap per file, but for a `Makefile.am` or `Makefile.in` of an
-Autotools build, which `premap/autotools.py` states, or of a folder whose configure runs here.
+`Makefile.am`) is never read. Autotools reports orphan `Makefile.am` files. Other unconfigured templates and
+unsupported dialects have a `not_executed` gap here.
 
 The same database records command nodes for goals whose declaration or recipe lies in the inventory. The command
 uses the original invocation folder even when Make found its recipe in an included file. In a folder whose configure
@@ -29,12 +29,14 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-from daodan.core import graph_algorithms
+from daodan.core import graph_algorithms, manifest_syntax
+from daodan.core.premap import shell
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
 COMMAND_NODES = True
 DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
+# Only file names distinguish these dialects. The pattern never reads a makefile.
 OTHERS = re.compile(r"(?i)^(makefile\..+|.+\.(mak|mms)|descrip\.mms)$")  # makefiles GNU Make does not read
 OBJECTS = (".o", ".obj", ".lo")
 STANDARD = frozenset({  # the goals the GNU Coding Standards name (7.2.6), and `test`: actions, never a unit
@@ -42,7 +44,7 @@ STANDARD = frozenset({  # the goals the GNU Coding Standards name (7.2.6), and `
     "clean", "distclean", "mostlyclean", "maintainer-clean", "TAGS", "info", "dvi", "html", "pdf", "ps", "dist",
     "check", "installcheck", "installdirs", "test"})
 START, END = "# Make data base, printed on", "# Finished Make data base on"
-# The fixed provenance line in GNU Make's textual database.
+# GNU Make emits recipe locations as log lines with no structured field.
 RECIPE = re.compile(r"^#  recipe to execute \(from '(.+)', line (\d+)\):$")
 # The project's own configure, by its own interpreter when Git marks it executable, else by sh (as
 # `indexers/clang_run.py` runs it).
@@ -175,9 +177,27 @@ def _command_file(context, entry: str, rules: dict[str, dict], result: dict, fil
 
 
 def _writes(name: str, entry: dict) -> bool:
-    recipe = "\n".join(entry["recipe"])
-    named = re.compile(r"(?<![\w./-])" + re.escape(name) + r"(?![\w.-])")  # the name as a word, not in test.pk
-    return bool(entry["recipe"]) and ("$@" in recipe or "$(@" in recipe or bool(named.search(recipe)))
+    """GNU Make prints unexpanded recipes. Keep its target variable and mask the other Make
+    expressions before asking the shell grammar for words and redirections, excluding comments."""
+    from daodan.core.premap import command_nodes
+
+    if not entry["recipe"]:
+        return False
+    recipe = "target:\n" + "".join(f"\t{line}\n" for line in entry["recipe"])
+    root, said, picked = manifest_syntax.tree("make", recipe)
+    target = dict.fromkeys(("$@", "$(@)", "${@}"), "$@")
+    if "/" not in name:
+        target.update(dict.fromkeys(("$(@F)", "${@F}"), "$@"))
+    script = "\n".join(command_nodes._recipe_text(line, said, picked, target)
+                       for line in picked(root, ["recipe_line"]))
+    root, _, picked = manifest_syntax.tree("bash", script)
+    source = script.encode("utf-8")
+    for node in picked(root, ["command", "file_redirect"]):
+        for field in ("argument", "destination"):
+            for arg in node.children_by_field_name(field):
+                if shell._word(arg, source) in (name, "$@"):
+                    return True
+    return False
 
 
 def read(context, commands, results):
@@ -194,9 +214,18 @@ def read(context, commands, results):
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": f"{ran}: {(result['stderr'] or '').strip()[-300:]}"})
         rules = database(stdout)
-        chosen = {name for name, entry in rules.items()
-                  if not entry["phony"] and name not in STANDARD and not name.startswith(".") and "%" not in name
-                  and not name.endswith(OBJECTS) and entry["prerequisites"] and _writes(name, entry)}
+        chosen = set()
+        for name, entry in rules.items():
+            if (entry["phony"] or name in STANDARD or name.startswith(".") or "%" in name
+                    or name.endswith(OBJECTS) or not entry["prerequisites"]):
+                continue
+            try:
+                if _writes(name, entry):
+                    chosen.add(name)
+            except ValueError as error:
+                gaps.append({"kind": "model_partial", "path": folder,
+                             "detail": f"Could not identify the output of Make target {name}: {error}",
+                             "remedy": "Check the recipe and the Make and Bash grammars, then rerun the model."})
 
         def path(name: str) -> str:
             return posixpath.normpath(posixpath.join(folder, name)).removeprefix("./")
