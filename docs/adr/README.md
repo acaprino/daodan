@@ -53,7 +53,6 @@ reasons live here.
 | --- | --- | --- |
 | 2026-11-27 | [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md) | Accepted |
 | 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
-| 2026-11-28 | [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md) | Accepted, partially superseded |
 | 2026-11-28 | [Keep each stated command with its source and author, and trust only the person's own](2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md) | Accepted |
 | 2026-11-28 | [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
@@ -65,55 +64,50 @@ reasons live here.
 | 2026-11-30 | [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md) | Accepted |
 | 2026-11-30 | [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md) | Accepted |
 | 2026-12-01 | [Reject OpenTelemetry auto-instrumentation for runtime frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md) | Accepted |
-| 2026-12-06 | [Name environment files with one rule, by name alone, and open a true one only in the container](2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md) | Accepted, partially superseded |
 | 2026-12-07 | [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md) | Accepted |
 | 2026-12-08 | [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md) | Accepted |
 | 2026-12-09 | [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md) | Accepted |
 | 2026-12-09 | [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md) | Proposed |
 | 2026-12-09 | [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md) | Proposed |
 | 2026-12-09 | [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md) | Accepted |
-| 2026-12-10 | [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md) | Accepted |
+| 2026-12-10 | [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) | Accepted |
 | 2026-12-10 | [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md) | Accepted |
 | 2026-12-11 | [Keep Git and host programs from running code the checkout names](2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md) | Accepted |
 | 2026-12-11 | [Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) | Accepted |
 | 2026-12-11 | [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md) | Accepted |
 | 2026-12-11 | [Stage long command scripts as files verified by SHA-256](2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md) | Accepted |
-| 2026-12-12 | [Allow every public host for one analysis only by an explicit command-line flag](2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md) | Accepted |
+| 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
 
 ### Pipeline and tools
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-11-12 | [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md) | Accepted, partially superseded |
 | 2026-11-14 | [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) | Accepted |
 | 2026-11-16 | [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md) | Accepted |
-| 2026-11-21 | [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) | Accepted, partially superseded |
 | 2026-11-25 | [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md) | Accepted |
 | 2026-11-25 | [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md) | Accepted |
 | 2026-11-27 | [Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md) | Accepted |
 | 2026-11-27 | [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md) | Accepted |
 | 2026-11-27 | [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md) | Accepted |
 | 2026-11-27 | [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md) | Accepted |
-| 2026-11-27 | [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md) | Accepted |
+| 2026-11-27 | [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md) | Accepted |
 | 2026-11-27 | [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md) | Accepted |
 | 2026-11-27 | [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md) | Accepted |
 | 2026-12-04 | [Pick syntax nodes by type with a tree-sitter query](2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md) | Accepted |
 | 2026-12-06 | [Bind extension evidence to inventoried files and read every inventoried manifest](2026-12-06-stack-and-manifests.md) | Accepted |
-| 2026-12-08 | [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted, partially superseded |
 | 2026-12-09 | [Leave Noir's lost Express mount prefixes to an upstream release](2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md) | Accepted |
 | 2026-12-09 | [Take Express, Hono, Django, FastAPI and Flask routes from Noir only](2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md) | Accepted |
 | 2026-12-09 | [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md) | Accepted |
 | 2026-12-10 | [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md) | Accepted |
-| 2026-12-11 | [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) | Accepted, partially superseded |
 | 2026-12-11 | [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md) | Accepted |
 | 2026-12-11 | [Keep the file-format register independent of `daodan.core`](2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md) | Accepted |
 | 2026-12-11 | [Publish the snapshot once, after two staged writes](2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md) | Accepted |
 | 2026-12-11 | [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md) | Accepted |
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
-| 2026-12-12 | [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md) | Accepted |
-| 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
-| 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
+| 2026-12-12 | [Keep the service registry as Daodan's own data, built from pinned public catalogs and its own additions](2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md) | Accepted |
+| 2026-12-12 | [Make each build unit a module, keep loose files in one virtual module, and classify modules on four orthogonal axes with a deterministic key](2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted |
+| 2026-12-12 | [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 | 2026-12-12 | [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted |
 
 ### Build tools
@@ -149,7 +143,6 @@ reasons live here.
 | 2026-12-04 | [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md) | Accepted |
 | 2026-12-04 | [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md) | Accepted |
 | 2026-12-05 | [Ask the commands task only for the starts and tests the dynamic step runs](2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md) | Accepted |
-| 2026-12-05 | [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) | Accepted, partially superseded |
 | 2026-12-05 | [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md) | Accepted |
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
@@ -165,11 +158,7 @@ reasons live here.
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-11-07 | [Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md) | Accepted, partially superseded |
-| 2026-11-18 | [Carry flows as references to existing map entities, with variants inside one flow](2026-11-18-carry-flows-as-references-to-existing-map-entities.md) | Accepted, partially superseded |
 | 2026-11-18 | [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md) | Accepted |
-| 2026-11-24 | [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) | Accepted, partially superseded |
-| 2026-11-26 | [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) | Accepted |
 | 2026-11-26 | [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md) | Accepted |
 | 2026-11-26 | [Show frameworks and tools as technology nodes, and libraries as tiles of their module](2026-11-26-show-frameworks-and-tools-as-technology-nodes-and-libraries-as-tiles.md) | Accepted |
 | 2026-11-28 | [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md) | Accepted |
@@ -177,11 +166,10 @@ reasons live here.
 | 2026-11-28 | [Version in the `.daodan` the envelope the App shows, without symbols](2026-11-28-version-the-envelope-the-app-shows-without-symbols.md) | Accepted |
 | 2026-11-28 | [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md) | Accepted |
 | 2026-11-29 | [Use Rune Icons Brands marks as published until Daodan redraws them](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md) | Accepted |
-| 2026-12-01 | [Keep node positions across open, close and filter with ELK's interactive layout](2026-12-01-keep-node-positions-with-elks-interactive-layout.md) | Accepted |
 | 2026-12-09 | [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md) | Accepted |
 | 2026-12-09 | [Take a flow step's verb from the kind of the edge it crosses](2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
-| 2026-12-12 | [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md) | Accepted |
-| 2026-12-12 | [Serve the map through the MCP server for a harness and through the App for the rest](2026-12-12-serve-the-map-through-mcp-for-a-harness-and-through-the-app-for-the-rest.md) | Accepted |
+| 2026-12-12 | [Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) | Accepted |
+| 2026-12-12 | [Carry flows as references to map entities, one per entry point, and leave grouping by outcome to a model](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md) | Accepted |
 
 ### Review
 

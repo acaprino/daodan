@@ -17,7 +17,7 @@ classifies each unit as the corpus' references do, with a large model and with a
 - `daodan/core/module_taxonomy.py`: `CATEGORIES` (`module`, `support`), `MODULE_KINDS` (`app`, `service`, `worker`,
   `cli`, `library`, `plugin`), `SUPPORT_KINDS` (`workspace`, `config`, `tooling`, `test`, `benchmark`, `example`,
   `docs`) and `SURFACES`
-  ([ADR](../../docs/adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md);
+  ([ADR](../../docs/adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md);
   [step 4](../../docs/architecture/steps/04-find-modules.md)).
 
 In `daodan/` only the command line asks this task (`daodan delegate runnable`); no pipeline step does.

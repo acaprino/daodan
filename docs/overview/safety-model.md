@@ -98,9 +98,9 @@ are not in the catalogue. They ask like any other host.
 
 | Surface | Who answers | An unanswered host |
 |---|---|---|
-| The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)) | Waits |
+| The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Waits |
 | The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
-| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) | Does not occur: each request is answered at once |
+| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Does not occur: each request is answered at once |
 
 The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
 argument or environment variable sets it. It writes nothing to the kept answers or to the open list, its answers end
@@ -129,7 +129,7 @@ An analysis itself runs the project's build tools, restores and indexers, always
 
 No project file is left out of the analysis or of the container copy for its name. Secrets are masked where a text
 leaves Daodan
-([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 - **Secretlint at the boundary.** A pinned Secretlint, with its recommended preset, scans and masks the prompts and
   tool answers the pipeline and the App send to a model, every result and error of the MCP server, the context packets
@@ -137,7 +137,7 @@ leaves Daodan
   text is withheld.
 - **Environment files in the container.** Before any project container starts, a reader container with the network off
   reads the tracked `.env` files, and the copy carries placeholders in place of their values
-  ([ADR](../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)). Example
+  ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). Example
   files such as `.env.example` stay as written. The known values are masked, as exact strings, in the logs and outputs
   a run keeps, and an output that still holds one is discarded.
 
@@ -161,9 +161,9 @@ Every model call goes through one adapter, the Mukade CLI
 
 - **A model writes no edge directly.** It writes link rules, module proposals, names, descriptions and proposed
   commands, and Daodan checks the form of each before storing it
-  ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)). Two kinds of model
+  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)). Two kinds of model
   output still decide edges of the map, and each such edge says so in its `generators`
-  ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)):
+  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)):
   - a link rule says which calls are a store access or a route. Daodan's code applies it to the syntax trees, and the
     links it yields have the origin `dedotto` (deduced) and the status `confirmed` unless the match is ambiguous,
     with `generators: ["model"]`;
@@ -217,7 +217,7 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
 - **The flag opens every public host.** The proxy is what stops analysed code from sending data out. With
   `--dangerously-allow-all-hosts` a malicious install script, build or test reaches any public host for that analysis.
   The flag is for corpora and benchmarks of known projects, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - **Approvals are plain files** writable by any process of the same user. The author of a kept answer is a label,
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for

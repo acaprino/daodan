@@ -161,7 +161,7 @@ The writable roots are the policy's `writable_roots`; for an isolated worker wit
 `.team-review/` and `.daodan/` under its working folder. A file is known clean when it lies in a writable root,
 when it is one of Daodan's own packaged review files, or when its size and modification time equal those recorded
 by the scan (`_is_verified_clean`). No file is refused for its name
-([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 ### Learned facts (`review_experience.py`)
 

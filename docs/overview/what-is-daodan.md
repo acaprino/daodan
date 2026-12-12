@@ -108,7 +108,7 @@ services that call each other over HTTP with a signed token, two databases and a
 - **Not a model's guess at the architecture.** Facts come from tools. A model is used only when you configure one, and
   it writes link rules, names, descriptions and proposed commands. Daodan checks each of these before it stores them.
   A model writes no edge directly
-  ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md); the two cases where
+  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
   its output decides an edge, and how the edge says so, are in the [safety model](safety-model.md)). A command a model
   proposes runs only after a person confirms it
   ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).

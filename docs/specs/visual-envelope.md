@@ -183,7 +183,7 @@ A screen's entity has the status `confirmed` when a browser opened its page: `ob
 ### Generators and the status rule
 
 Both are set for every relation in one place, `visual._finish_relations`, after all entities are in
-([decision](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
+([decision](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 - **`generators`** says who produced the relation, as `origin` says how and `status` how far to trust it. It lists,
   in this order, `analysis` (the static analysis of the code: an analyzer's answer, a declaration, a join that

@@ -3,9 +3,9 @@
 This note founds the service registry: `daodan/core/registry_build.py` builds `daodan/data/service-registry.json` from
 the rule catalogue of the stack-analyser fork Daodan runs, Simple Icons, the CNCF Landscape, Rune Icons Brands and
 `daodan/data/registry-additions.json`, each at a fixed version. The decision is in the ADR
-[Build the service registry from pinned public catalogs](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md);
+[Build the service registry from pinned public catalogs](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md);
 recognition itself belongs to the fork
-([Recognize technologies only with the stack-analyser fork](../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md))
+([Recognize technologies only with the stack-analyser fork](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md))
 and the step is described in [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
 **Nature of the document:** a targeted survey for the service registry, not exhaustive. The figures were counted at

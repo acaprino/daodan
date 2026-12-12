@@ -194,7 +194,7 @@ imported from `registry_build`), of `validate_module_classification`, `unit_key`
 
 Step 4 does not classify: `modules.json` holds no `category`, `kind` of that taxonomy, `surfaces` or `runnable`. The
 meanings, the table of `unit_key` forms and the edge kinds are in [Modules](../../concepts/modules.md); the decisions
-are [Classify build units on four orthogonal axes](../../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)
+are [Classify build units on four orthogonal axes](../../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md)
 and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md).
 
 ### The `ui.json` record

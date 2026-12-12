@@ -97,7 +97,7 @@ beside the snapshot ([Pipeline orchestration](../architecture/services/pipeline-
 3. **Official tools first.** A step uses the language's, framework's or build tool's own parser, command or compiler,
    behind a thin adapter. Step 2 reads most languages with tree-sitter grammars and SQL and PL/SQL with declared regex
    readers ([ADR](../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). Step 3 runs a fork of
-   Specfy's `stack-analyser` ([ADR](../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)).
+   Specfy's `stack-analyser` ([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
    Step 5 reads backend routes with OWASP Noir, and step 6 resolves calls with the compilers' own indexers.
 4. **Project code runs only in Daodan's container.** Build scripts, macros, framework CLIs, tests and the app never
    run on the host. Without a container, the step that needs one records a gap instead
@@ -162,7 +162,7 @@ Nothing is indexed yet. Every later step needs one file list with known language
 | Substep | What it does |
 |---|---|
 | **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …), dot folders except `.config`, `.github`, `.maestro` and `.mise` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
-| **1.2 · Name environment files** | No file is left out because its name suggests a secret. `daodan.secrets` says by name alone which files are environment files (such as `.env`, `.env.*` and `*.env`), so that one with no known extension, such as `.env.local`, still gets its row, with no language ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). |
+| **1.2 · Name environment files** | No file is left out because its name suggests a secret. `daodan.secrets` says by name alone which files are environment files (such as `.env`, `.env.*` and `*.env`), so that one with no known extension, such as `.env.local`, still gets its row, with no language ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). |
 | **1.3 · Detect languages** | Maps extensions to languages and settles ambiguous ones by content (`.ts`, `.sql`, `.h`). |
 | **1.4 · Mark exclusions and unread files** | Lists vendored, generated, documentation and binary files under `excluded`, a note for later steps (step 2 still reads them). Counts under `unread` the files no reader reads. |
 | **1.5 · Save the inventory** | Hashes each file (SHA-256) and writes its row. A file over 20 MB or that cannot be read gets no row and is listed as a gap (`file_too_large`, `file_unreadable`). |
@@ -207,7 +207,7 @@ In `shop/`:
 
 The files are read, while the ecosystems `shop/` uses are still unknown. Steps 4 and 5 need to know which build tools
 and frameworks exist before they start any tool. Step 3 reads only the inventory
-([ADR](../adr/2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)).
+([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
 
 - **Input:** the step 1 inventory and its perimeter.
 - **Where:** host only. The pinned `stack-analyser` fork runs on Daodan's own pinned Node, in a folder of its own,
@@ -221,8 +221,8 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
 | Substep | What it does |
 |---|---|
 | **3.1 · Check freshness** | Skips the step when `stack.json` was derived from the same inventory, registry and tool release. |
-| **3.2 · Scan the declarations** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. |
-| **3.3 · Scan service hosts** | Looks in the syntax trees for the hosts of known external services and records them as `mentioned`, never `declared`. |
+| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. |
+| **3.3 · Scan service hosts** | Looks in the syntax trees, and in JSON and YAML values, for the hosts of known external services and records them as `mentioned`, never `declared`. |
 | **3.4 · Name and save** | Maps each id through the service registry (name, category, type, site, mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |
 
 In `shop/`:

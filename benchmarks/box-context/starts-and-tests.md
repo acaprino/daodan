@@ -22,7 +22,7 @@ with fewer stray starts and no more characters, with a large model and with a sm
   this benchmark and tests call it
   ([ADR](../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md)).
 - The selection: `daodan/core/delegated_tasks/runnable.py`, `units`: every module but the ones the model said do not
-  run ([ADR](../../docs/adr/2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md);
+  run ([ADR](../../docs/adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md);
   its instruction is measured in [runnable-taxonomy.md](runnable-taxonomy.md)).
 
 The code gathers facts, the model judges, and only a person confirms

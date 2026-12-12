@@ -154,7 +154,7 @@ the background pass it starts.
 - **Where it is not.** The App, the MCP tools and the environment have no such option. `daodan resolve_edges
   MANIFEST --engine NAME` refuses it unless a pass that is still running started that stage.
 
-See the [ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md).
+See the [ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md).
 
 ### `daodan egress_proxy`
 

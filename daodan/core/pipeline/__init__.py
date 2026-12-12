@@ -292,7 +292,8 @@ class RunAndObserve:
                 context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
         except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
             context.bus.emit("log", f"command discovery failed: {error}", step=RunAndObserve.NAME, level="warning",
-                             cause=f"{type(error).__name__}: {error}")
+                             cause=f"{type(error).__name__}: {error}",
+                             remedy="the commands the project declares stay offered; analyze again to ask the tool")
 
 
 class AssembleGraph:

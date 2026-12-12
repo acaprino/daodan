@@ -2,7 +2,7 @@
 
 This note founds no algorithm of Daodan: it is a comparison of documented features, used to position Codebase Map and
 senior-review. One decision cites it: the explorer of the map takes its exploration ideas from Floorplan and none of
-its code ([Build the codebase explorer as an original read-only viewer](../adr/2026-11-07-codebase-explorer.md)). It
+its code ([Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md)). It
 would inform any choice about cross-repository contracts, hybrid search as a default, or decision memory, none of
 which is in the product.
 

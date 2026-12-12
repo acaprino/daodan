@@ -122,9 +122,9 @@ An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `
 (`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`
 edge to or from an `inferred` node is `inferred`. It carries its **generators** too, who produced it: `analysis`,
 `model`, `run`. What each status means, and how status, generators and a link's `origin` differ, is in
-[Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Edges come only from analysis or
-observation ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)); an edge
-that exists through a rule a model wrote says so ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
+[Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Every edge is made by
+deterministic code, from analysis, from observation, or from a rule or a UI target a model wrote and the code checked;
+its generators say which ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 ### The `attiva` edge
 
@@ -143,7 +143,7 @@ A **flow** is a path through the map that says how something happens. The map ha
 interface); how is in [Tracing a flow](flows-and-links.md#tracing-a-flow). Each has an entry, an ordered list of
 **steps**, and says whether it is complete. A step goes from a source to a target and cites its site (`path:line`).
 A flow never copies nodes: it refers to the map's entities
-([ADR](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md)). Where links belong to deployment
+([ADR](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md)). Where links belong to deployment
 profiles, a flow has one **variant** per profile and a list of **divergences**: the points where steps from the
 same site go to different targets in different profiles, each branch with its code site and, where there is one,
 its configuration site.
@@ -240,9 +240,9 @@ species, where the species has one.
 
 Opening and the nature filter are computed together, in one place, on the service (`app_view.view`), so the same
 choices always give the same view:
-[ADR](../adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md). On the page, a node that stays
+[ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md). On the page, a node that stays
 keeps its position when a group opens, closes or is filtered:
-[ADR](../adr/2026-12-01-keep-node-positions-with-elks-interactive-layout.md).
+[ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Correspondences
 

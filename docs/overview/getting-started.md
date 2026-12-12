@@ -99,7 +99,7 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    active at a time.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
-   ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+   ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
    starts it could run. To run them in the container, pick them and start the analysis again: it reuses the fresh
    steps and runs what you picked
