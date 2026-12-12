@@ -166,7 +166,7 @@ superseded by this decision". Omit the section if none.)
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-11-07 | [Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md) | Accepted, partially superseded |
-| 2026-11-18 | [Carry flows as references to existing map entities, with variants inside one flow](2026-11-18-carry-flows-as-references-to-existing-map-entities.md) | Accepted |
+| 2026-11-18 | [Carry flows as references to existing map entities, with variants inside one flow](2026-11-18-carry-flows-as-references-to-existing-map-entities.md) | Accepted, partially superseded |
 | 2026-11-18 | [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md) | Accepted |
 | 2026-11-24 | [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) | Accepted, partially superseded |
 | 2026-11-26 | [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) | Accepted |
@@ -180,6 +180,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-01 | [Keep node positions across open, close and filter with ELK's interactive layout](2026-12-01-keep-node-positions-with-elks-interactive-layout.md) | Accepted |
 | 2026-12-09 | [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md) | Accepted |
 | 2026-12-09 | [Take a flow step's verb from the kind of the edge it crosses](2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
+| 2026-12-12 | [Keep one flow per entry point and leave grouping by outcome to a model](2026-12-12-keep-one-flow-per-entry-point-and-leave-grouping-by-outcome-to-a-model.md) | Accepted |
 
 ### Review
 
