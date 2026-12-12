@@ -457,7 +457,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v6"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -501,6 +501,7 @@ def _inputs(digest, root, sources) -> str:
         value.append("gradle-platforms-v1")
         value.append("gradle-starts-v1")
         value.append("gradle-covers-v1")
+        value.append("gradle-android-remedy-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -593,13 +594,22 @@ def _tools(manifest: Path, digest: str):
     return stack_recognition.named(manifest, digest)
 
 
-# Not model_not_run: `_run` gives it the remedy of its cause, and a deferred one stays pending by `DEFERRED_CAUSE`.
+# The remedy of a source's gap by its kind, where the source states none (`_explain`): only kinds whose remedy does not
+# depend on the site. Not model_not_run: `_run` gives it the remedy of its cause, and a deferred one stays pending by
+# `DEFERRED_CAUSE`.
 _REMEDIES = {
     "source_failed": "Check the source error and retry the scan.",
     "source_unavailable": "Restore the missing tool or parser and retry the scan.",
     "model_failed": "Check the build tool diagnostics and rerun the model in the container.",
     "model_partial": "Check the missing model inputs and rerun the tool in the container.",
     "manifest_unreadable": "Check the manifest syntax and parser availability, then scan again.",
+    "command_origin_missing": "Keep the file that declares the command inside the project and in the snapshot; a "
+                              "command the tool generates has no line to cite.",
+    "config_outside_units": "Declare the package that holds this tsconfig with a package.json, deno.json or "
+                            "project.json in its folder or above it.",
+    "no_start_command": "Declare a dev or start script that starts the app, or state the folder's start command in "
+                        "the App.",
+    "build_command_missing": "Declare a build script in this package.json that writes what the start reads.",
 }
 
 

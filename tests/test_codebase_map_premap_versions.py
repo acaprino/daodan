@@ -130,6 +130,7 @@ def test_a_csproj_gives_each_target_framework_and_the_language_version(tmp_path)
     assert lang["line"] == 4
     [gap] = [g for g in record["gaps"] if g["kind"] == "toolchain_undeclared"]
     assert gap["path"] == "app/App.csproj" and "$(NetCurrent)" in gap["detail"]
+    assert "literal" in gap["remedy"] and "cause" not in gap  # the source's own: its kind has none in `_REMEDIES`
 
 
 # -------------------------------------------------------------------- Gradle
@@ -335,6 +336,7 @@ def test_an_android_value_the_model_does_not_give_is_a_gap_naming_the_package():
     [gap] = read["gaps"]
     assert (gap["kind"], gap["path"]) == ("toolchain_undeclared", "build.gradle.kts")
     assert "android.compileSdk" in gap["detail"] and "platforms;android-" in gap["detail"]
+    assert "SDK manager" in gap["remedy"]
 
 
 def test_a_platform_a_gradle_project_imports_is_a_package_with_the_bom_role():

@@ -203,7 +203,9 @@ def read(context, commands, results):
                 if value == "" and field in ANDROID:  # the Android plugin applies and its model gives no value
                     gaps.append({"kind": "toolchain_undeclared", "path": build_file, "detail": f"{where}: Gradle's"
                                  f" model of the Android plugin gives none: no {ANDROID[field][1]}* SDK package is"
-                                 " installed for this project"})
+                                 " installed for this project",
+                                 "remedy": "Set this value in the build file to an API level or build-tools version "
+                                           "the SDK manager installs: the plugin's model names no SDK package for it."})
                     continue
                 item = {"tool": ANDROID.get(field, ("java",))[0], "version": str(value), "declared_in": where}
                 if item not in toolchains:

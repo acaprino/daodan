@@ -126,9 +126,9 @@ person sees when opening a map before the container pass. The full scan replaces
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
-A failed source, unreadable declaration or partial model result carries a cause and a remedy in both records.
-The adapter's advice takes precedence over general recovery instructions. A deferred command's gap has the cause
-`deferred` and the remedy to complete the scan with the container; the plan keeps its source `pending`.
+A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit
+holds, and a script that starts nothing or a start without its build carry a cause and a remedy in both records
+(`_REMEDIES`, by kind). The adapter's advice takes precedence over general recovery instructions.
 
 Indexers take their build roots from the recorded units and workspaces. A model can finish before the
 container becomes unavailable for indexing. In that case the roots remain in the pre-map and the index

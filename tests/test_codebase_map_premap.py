@@ -275,6 +275,18 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
     assert not any(s in ("tool@1", "other@1") for item in record["units"] for s in item["sources"])
 
 
+@pytest.mark.parametrize("kind", ["command_origin_missing", "config_outside_units", "no_start_command",
+                                  "build_command_missing"])
+def test_a_source_gap_with_no_remedy_takes_the_one_of_its_kind_and_a_stated_one_stays(kind):
+    """`_explain`: a source's gap that states no remedy takes its kind's (`_REMEDIES`), its detail the cause; a remedy
+    or cause the source states is kept. A kind whose remedy depends on the site is not in the table."""
+    bare = {"kind": kind, "path": "a/b.json", "detail": "why", "source": "s@1"}
+    assert premap._explain(bare) == {**bare, "cause": "why", "remedy": premap._REMEDIES[kind]}
+    stated = {**bare, "cause": "its cause", "remedy": "its remedy"}
+    assert premap._explain(stated) == stated
+    assert not {"toolchain_undeclared", "model_not_run"} & set(premap._REMEDIES)
+
+
 def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
     no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
@@ -553,6 +565,8 @@ def test_the_jvm_files_give_the_wrapper_and_the_java_a_pom_declares(tmp_path):
     assert versions[("java", "api/pom.xml#properties.maven.compiler.release")] == ("17", 7)
     undeclared = {g["path"]: g["detail"] for g in gaps(record, "toolchain_undeclared")}
     assert "${jdk}" in undeclared["api/pom.xml"] and "Gradle" in undeclared["."]
+    remedies = {g["path"]: g["remedy"] for g in gaps(record, "toolchain_undeclared")}  # each the source's own
+    assert remedies["api/pom.xml"].endswith("in this POM.") and "daemon JVM" in remedies["."]
     # Gradle's model configured the build: it answers for the build's Java version, and the reader's gap there goes
     assert {g["path"] for g in gaps(loaded, "toolchain_undeclared")} == {"api/pom.xml"}
 

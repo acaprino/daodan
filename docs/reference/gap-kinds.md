@@ -67,6 +67,8 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 ### The pre-map
 
 Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the source under `daodan/core/premap/`.
+A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__.py`) gives its kind, with its
+`detail` as `cause`.
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
@@ -81,19 +83,19 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
 | `superseded` | `__init__.py` | a unit another source answers for without it | |
 | `attributes_unread` | `__init__.py` | exclusions of the inventory that could not be read | |
-| `command_origin_missing` | `ant.py`, `compose.py`, `make.py`, `nx.py`, `task_commands.py` | a command's origin is outside the inventory or cannot be located | |
+| `command_origin_missing` | `ant.py`, `compose.py`, `make.py`, `nx.py`, `task_commands.py` | a command's origin is outside the inventory or cannot be located | keep the declaring file inside the project and in the snapshot; a generated command has no line to cite |
 | `compose_not_read` | `compose.py`, `module_graph.py`, `renovate.py` | a Compose file is invalid, or is started where Daodan does not read it | |
 | `include_not_read` | `renovate.py` | a CI file includes another that Daodan does not read | |
 | `reference_not_found` | `renovate.py` | a CI job references something that is not there | |
-| `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | |
-| `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define | |
+| `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | declare the package that holds it: a `package.json`, `deno.json` or `project.json` in its folder or above |
+| `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py`, `renovate.py` | a toolchain version is a property or value the manifest does not define, a Gradle build's Java version with no `gradle/gradle-daemon-jvm.properties` until Gradle's model configures the build, a directive or constraint Daodan cannot read, or an Android SDK version Gradle's model does not give | the source's own: declare the version as a literal, or the property it references, in a field the tool reads (for Swift, the first-line `// swift-tools-version:` directive); declare the daemon JVM version or run the Gradle model in the container; set an Android value to a level or version the SDK manager installs |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
 | `manifest_unreadable` | `dotnet.py`, `jvm_files.py`, `module_graph.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `nuget.config`, a pom, a `Cargo.toml`, a lockfile, a script) | check the file's syntax |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
 | `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
-| `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |
-| `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | |
+| `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | `npm_start.py`'s: declare a `dev` or `start` script that starts the app, or state the folder's start command in the App |
+| `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | declare a `build` script that writes what the start reads |
 | `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
 | `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:`, `jsr:` and URL specifiers: their packages and versions are not stated | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
