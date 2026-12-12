@@ -67,6 +67,30 @@ def read(binary: Path, files: dict[str, bytes]) -> dict[str, dict[str, str]]:
     raise RuntimeError(ERROR)
 
 
+def working(binary: Path) -> bool:
+    """Control: Compose accepts an empty file. A refusal of it is the environment's, not a file's."""
+    try:
+        read(binary, {"control": b""})
+    except Rejected:
+        return False
+    return True
+
+
+def accepted(binary: Path, files: dict[str, bytes], paths: list[str], rejected: bool = False) -> dict[str, dict[str, str]]:
+    """Bisection: a rejected group is halved until each rejected file stands alone. `rejected` skips a known refusal."""
+    if not paths:
+        return {}
+    if not rejected:
+        try:
+            return read(binary, {path: files[path] for path in paths})
+        except Rejected:
+            pass
+    if len(paths) == 1:
+        return {}
+    half = len(paths) // 2
+    return {**accepted(binary, files, paths[:half]), **accepted(binary, files, paths[half:])}
+
+
 def placeholder(path: str, values: dict[str, str]) -> str:
     """Write only resolved names, never comments or continuations. A path keeps Compose bind mounts valid."""
     prefix = f"./daodan-dotenv-{path.encode().hex()}-"
@@ -108,15 +132,13 @@ def resolve(patterns) -> None:
         try:
             found = read(binary, files)
         except Rejected:
+            if not working(binary):
+                sys.exit(3)
             if count == len(paths):
                 raise
             # Only published examples may fail independently. Private files must all resolve.
             found = read(binary, {p: files[p] for p in paths[:count]}) if count else {}
-            for path in paths[count:]:
-                try:
-                    found.update(read(binary, {path: files[path]}))
-                except Rejected:
-                    continue
+            found.update(accepted(binary, files, paths[count:], rejected=True))
     except RuntimeError:
         sys.exit(2)
     except OSError:

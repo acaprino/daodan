@@ -144,7 +144,8 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
         except ValueError:
             return []
         groups = [items for _, items in python_manifests.setup_groups(values)]
-        groups.extend(values.get(key) for key in ("setup_requires", "tests_require", "dependency_links"))
+        groups.extend(python_manifests.setup_lines(values.get(key))
+                      for key in ("setup_requires", "tests_require", "dependency_links"))
         found += [vcs(item) for group in groups for item in _strings(group)]
     else:  # a requirements file
         found += [(req.name or "", req.link.url.split("+", 1)[1]) for req in read(text).requirements

@@ -246,7 +246,14 @@ def dotenv_program(platform: str | None = None) -> Path:
 
 @lru_cache(maxsize=32)
 def _published_example(text: str) -> dict[str, str]:
-    return compose_env.read(dotenv_program(_platform()), {"example": text.encode()})["example"]
+    binary = dotenv_program(_platform())
+    try:
+        return compose_env.read(binary, {"example": text.encode()})["example"]
+    except compose_env.Rejected:
+        if compose_env.working(binary):
+            raise
+    raise Gap("Docker Compose could not run on this machine",
+              "check the cached Compose executable and temporary storage, then retry")
 
 
 def parse_dotenv(text: str) -> dict[str, str]:

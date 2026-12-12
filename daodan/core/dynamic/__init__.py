@@ -818,7 +818,8 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
                 digest, text = _example_text(base, rel)
                 if cached is not None and digest not in cached:
                     raise container.Gap("no current Compose result for this example",
-                                        "run a full analysis to refresh the environment choices")
+                                        "run a full analysis to refresh the environment choices; if it logs "
+                                        "«environment examples unavailable», follow that remedy first")
                 values = cached[digest] if cached is not None else container.parse_dotenv(text)
                 if not _resolved_example(values):
                     raise ValueError
