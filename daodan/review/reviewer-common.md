@@ -25,7 +25,10 @@ these conventions in the brief. Reuse existing contracts and native report forma
   Before concluding a value or producer is absent, trace the field's names from
   producer to consumer and search each name plus the literal value.
   Do not consume peer findings before independent delivery. Cite used map anchors
-  and preserve causal provenance.
+  and preserve causal provenance. A job with `map` reads each listed Codebase Map
+  document whole before its `paths`; lines in its `stale` cite changed code and
+  are not used. A premise confirmed from one is `shared-context` or `mixed`, with
+  `<document>:<line>` in `evidence`; silence there proves nothing.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the
   project configures a linter or formatter, style and formatting are its job,
@@ -61,11 +64,11 @@ the job's `job_id`, `reviewer` (its role), `specialist_ids`, `scope_id`,
 `candidate` and `body_sha256`, `member_results` (one row for each of
 `specialist_ids`, with exactly the keys `specialist_id`, `status` `delivered` or
 `failed`, `coverage` `complete` or `incomplete`, `findings` (its finding IDs) and
-`gaps`), `read` (assigned files read in full) and `partial` (file → why its
-reading or checks are incomplete, even after a full reading). A file in
-`partial` neither fails the result nor makes a member incomplete; `failed` and
-`incomplete` mean the job or member could not conclude its other assigned files.
-Write no second report.
+`gaps`), `read` (assigned files and `map` documents read in full) and `partial`
+(file → why its reading or checks are incomplete, even after a full reading). A
+file in `partial` neither fails the result nor makes a member incomplete; `failed`
+and `incomplete` mean the job or member could not conclude its other assigned
+files. Write no second report.
 
 A finding is a hypothesis the verification panel tries to falsify. Each supplies
 `file`, `line`, `evidence`, `severity`, numeric `confidence` (0-100: support by

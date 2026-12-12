@@ -70,7 +70,7 @@ Before dispatch, for every kind:
    caller supplies resolved records (identity, version, title, scope, digest);
    re-derive before use. With `docs/adr/README.md`, missing input is a gap, never
    empty.
-4. **Premises.** Keep premise derivation blind to maps; supply locators without conclusions.
+4. **Premises.** Keep premise derivation (`senior-review:premise-auditor` Mode 1) blind to maps; supply it locators without conclusions.
 
 ## 4. Evidence pack
 

@@ -80,6 +80,14 @@ Build one `BINDINGS.json` from verified values:
   file that clearly lacks its stack; a requested file missing from the inventory
   stays open without a job until the map lists it; a reviewer with no open file
   has no job.
+- `map`, required with `coverage` and refused without it: the `changes.json` the
+  map-freshness gate wrote for the run `FILES.json` came from, or `null` to
+  withhold the map (`--no-context`, or no usable run; state why). A run that is
+  not complete, another run's change set and a `full` change set fail binding.
+  Each discovery job with `paths` then lists the run's code-review documents
+  (`02-interfaces.md`, `05-risks.md`) in `map`, each with `path`, `sha256`,
+  `bytes` and the `stale` lines that cite changed code; `null` is the gap
+  `map withheld`.
 
 The helper makes one job per roster identity (support roles are not jobs),
 expands compositions to leaf role files, adds one job per required specialist
@@ -87,8 +95,8 @@ not already covered on its scope (light folds them into its single job), and
 records for each job `job_id`, `role`, `specialist_ids`, `scope_id`,
 `input_mode`, `permissions`, `candidate`, `knowledge_selection`,
 `source_bindings` (role file and SHA-256 per member), `body_sha256` (members'
-digests plus `reviewer-common.md`), `output_path` and `status`. Role prose is
-never copied: a worker receives the files the bindings name. Session
+digests plus `reviewer-common.md`), `output_path` and `status`, and for a
+discovery group job of a bound map `map`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
 permissions and the read-only review contract still govern every operation.
 
 The commands of the installed application:
@@ -120,7 +128,9 @@ Dispatch every job in one wave on the isolated-worker binding,
 `senior-review:isolated-worker`, with the complete actual worker role and exact
 job body supplied once through the active host mechanism, plus the native variant's
 prepared inputs. If the host supplies no isolated binding, declare the job
-unavailable instead of running it in a shared context. Supply body-free job metadata for accounting; do not make a worker
+unavailable instead of running it in a shared context. Give each worker its own
+job record whole, `paths`, `context_paths` and `map` included, and never narrow its
+reads below it. Supply body-free job metadata for accounting; do not make a worker
 reload a task body already injected in its initial prompt. Bind the worker role's
 verified provider/root separately from each member's provider/root. A job ID is a
 delivery identity, never an invented agent type.
@@ -156,7 +166,8 @@ Failed mandatory coverage prevents completion even when all workers have stopped
 With `coverage`, after the delivery barrier and before consolidation, run once
 `composition.py account --prepared PREPARED-REVIEW.json --out .team-review/coverage.json`.
 A cell is `covered` only when its job's result is bound to the job, delivered,
-complete for every member, and lists the file in `read` and not in `partial`;
+complete for every member, lists the job's `map` documents in `read` or
+`partial`, and lists the file in `read` and not in `partial`;
 the other assigned cells stay `open` with the reason. Exit 0 means the count
 succeeded, not that the review is complete. No job closes another job's cells.
 

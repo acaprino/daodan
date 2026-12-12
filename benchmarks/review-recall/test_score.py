@@ -21,7 +21,7 @@ CASE = {"name": "sample", "source": {"repo": "https://example.com/sample.git", "
 
 
 def run(configuration, *findings, tokens=1000, cost=3.0):
-    return {"configuration": configuration, "findings": [{"id": finding} for finding in findings],
+    return {"configuration": configuration, "state": "reported", "findings": [{"id": finding} for finding in findings],
             "tokens": tokens, "cost_usd": cost, "seconds": 60}
 
 
@@ -61,3 +61,28 @@ def test_the_matrix_counts_each_defect_over_the_runs_of_a_configuration():
     assert table["B"]["recall"] == 0.75 and table["B"]["recall_range"] == [0.5, 1.0] and table["B"]["tokens"] == 2000
     assert table["B"]["cost_usd"] == 4.0
     assert table["C"]["recall"] == 1.0 and table["C"]["precision"] == 1.0
+
+
+def test_findings_are_counted_by_provenance_and_by_a_cited_map_line():
+    findings = [
+        {"id": "f1", "premise_provenance": "shared-context", "evidence": ".daodan/map/runs/review/05-risks.md:42"},
+        {"id": "f2", "premise_provenance": "mixed", "evidence": "store.py:10 writes without the lock"},
+        {"id": "f3", "premise_provenance": "independent", "evidence": "02-interfaces.md:7 names it; notes.md:3"},
+        {"id": "f4"},
+    ]
+    row = score.score(CASE, {**run("B"), "findings": findings}, {})
+    assert row["provenance"] == {"shared-context": 1, "mixed": 1, "independent": 1, "none": 1}
+    assert row["map_cited"] == 2
+    table = score.matrix(CASE, [row, score.score(CASE, run("B", "f1"), {})])
+    assert table["B"]["provenance"] == {"independent": 0.5, "mixed": 0.5, "none": 1.0, "shared-context": 0.5}
+    assert table["B"]["map_cited"] == 1
+
+
+def test_recall_splits_by_the_defects_the_map_named_and_a_run_not_reported_is_refused():
+    row = score.score(CASE, run("A", "f1", "f2"), {"f1": "D1", "f2": "D3"}, named=["D1", "D3"])
+    assert (row["named_recall"], row["unnamed_recall"]) == (1.0, 0.0)
+    assert score.score(CASE, run("A", "f1"), {"f1": "D1"})["named_recall"] is None
+    with pytest.raises(ValueError, match="named.json names defects"):
+        score.score(CASE, run("A"), {}, named=["D9"])
+    with pytest.raises(ValueError, match="'invalid', not reported: B carries no map"):
+        score.score(CASE, {**run("B"), "state": "invalid", "cause": "B carries no map"}, {})

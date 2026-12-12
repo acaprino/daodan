@@ -37,8 +37,8 @@ are the same in all of them.
 
 | Configuration | What differs |
 | --- | --- |
-| A | `--no-context`: the shared context is off |
-| B | The review as it is: map and ordinary context, groups packed by path |
+| A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
+| B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job reads its documents |
 | C | B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
 | D | C, with the map's read-only queries among the worker's tools |
 
@@ -60,10 +60,19 @@ none), on the `full` basis. Each session loads the two plugins of this repositor
 the case's own hooks never run outside Kiri; a case with a root `.mcp.json` is refused), has the web tools denied,
 the fork subagent off as in an interactive session, and a spending cap (`--max-usd`, 30 dollars unless given).
 RUN_DIR receives `run.json` (configuration, model, findings of `final-report.json`, tokens and cost of every model
-call, subagents included, seconds, and for each session the plugins and servers it loaded and the tools it called),
+call, subagents included, seconds, for each session the plugins and servers it loaded and the tools it called, and
+the review's use of the map),
 the two sessions' event streams, `final-report.json` and the review's HTML and Markdown reports. A run whose sessions did not load both plugins
 and the map's server is `invalid`, and one whose session ended in error is `map_failed` or `review_failed` with its
-cause; neither is scored. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
+cause; none of these is scored. A run that is not what its configuration claims is `invalid` too. The launcher
+reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
+stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). A is invalid
+when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
+mirror). B, and C and D when they run, are invalid when no prepared review was written, its `map` is `null`, a
+discovery job carries no map, no worker wrote a job's result, or a worker that wrote it did not Read each of the job's
+map documents. Verifiers and the critic may read the map in every configuration and are not counted. `run.json` keeps
+the bound map, each discovery job's documents and the ones its workers did not read (`map_use`), and the reasons
+(`not_as_claimed`). A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
 
@@ -76,9 +85,16 @@ python benchmarks/review-recall/score.py CASE.json RUN_DIR [RUN_DIR ...]
 python -m pytest benchmarks/review-recall/test_score.py -q
 ```
 
-It prints, for each run, the defects found and missed, recall on the confirmed defects, precision (withheld while a
-finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real defect; and for each
-configuration, in how many runs each defect was found, the medians and the range of recall.
+The judge also lists, in `named.json`, the case's defects that the run's map documents (`02-interfaces.md`,
+`05-risks.md`) name: each run builds its own map, A's included. Without the file the split below is withheld.
+
+It refuses a run whose `state` is not `reported`. It prints, for each run, the defects found and missed, recall on
+the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
+(withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
+defect, the findings for each `premise_provenance` (all `independent` in A) and how many cite a line of a map
+document in their evidence (`05-risks.md:42`); and for each configuration, in how many runs each defect was found, the
+medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
+workers.
 
 ## Decision rule
 
@@ -127,7 +143,9 @@ fourth trial did not measure B either: the review put nothing of the map in the 
 own `05-risks.md` already named 11 of its 33 findings, the first five Medium among them. A reading of the source
 upholds the 14 findings trial 3 did not have (13 Low, one latent) and refutes a new claim on one it had; 7 of trial
 3's findings were not found again, so two runs of one configuration differ by about a third of their findings. Since this trial `run.json` keeps
-the guard's refusals, the report's status and both reports.
+the guard's refusals, the report's status and both reports. Under the validity rule of `## Method`, written after it,
+trial 4 would have been invalid as B: its prepared review has no `map`, and its 8 workers made 182 Read calls, none of
+a map document.
 
 ## Limits
 

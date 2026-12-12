@@ -8,10 +8,13 @@ rule applies throughout.
 Supply only admitted, actually produced/bound artifacts. Availability never changes
 the computed roster or required gates:
 
-1. **Codebase Map**: the tools of the complete run named in the context
+1. **Codebase Map**: with `coverage`, the code-review documents `composition
+   bind` lists in each discovery job's `map` (review-preparation
+   `references/composition.md`); the tools of the complete run named in the context
    (`codebase_map_search`, `_read`, `_outline`, `_edit_impact`, `_graph`,
-   `_symbols_at`), never a new analysis. Reviewers query them for anything the
-   context does not cover.
+   `_symbols_at`), never a new analysis. The coordinator queries them for anything
+   the context does not cover; an isolated worker has no map tool and reads its
+   job's `map` documents.
 2. **Review context**: `.team-review/01-context.md` (the object and its source
    references) and `.team-review/02-selection.md` (the selected reviewers and why),
    written by the coordinator in Phase 1. Leads, not ground truth.
@@ -41,7 +44,8 @@ Quality signals:
 
 ### Withholding shared context (`--no-context`)
 
-Withhold `01-context.md`; retain target, snapshot, run binding and source evidence.
+Withhold `01-context.md` and bind `map` to `null`; retain target, snapshot, run
+binding and source evidence.
 Roster and gates remain. Logic may use source-derived scoped context; missing
 required inputs leave delivery incomplete.
 

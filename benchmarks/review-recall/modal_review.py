@@ -14,6 +14,10 @@ with a root `.mcp.json` is refused for the same reason. RUN_DIR receives `run.js
 two sessions' event streams, and `final-report.json` with its HTML and Markdown reports when the review wrote them. The
 map covers the whole repository; the review covers the case's `target` (`.` unless the case names a folder).
 
+A run that is not the configuration it claims is `invalid` (README, `## Method`). The prepared review the bind wrote
+and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents and the
+ones its workers did not Read (`map_use`), and the reasons a run is not what it claims (`not_as_claimed`).
+
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
 serves the checkout alone and never reaches a session.
@@ -50,6 +54,8 @@ FLAGS = {"A": "--no-context", "B": ""}
 NO_WEB = ("WebSearch", "WebFetch")
 PLUGINS = ("codebase-map", "senior-review")
 TOKENS = ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")
+PREPARED = "daodan/prepared-review/v1"  # composition.SCHEMA: the file `composition bind --out` writes
+MAX_PREPARED = 64 << 20  # bytes: a larger JSON file is not read looking for it
 
 
 def checkout(project: Path, source: dict) -> None:
@@ -65,32 +71,37 @@ def checkout(project: Path, source: dict) -> None:
     (project / ".git" / "FETCH_HEAD").unlink(missing_ok=True)
 
 
-def parse(stream: Path) -> dict:
-    """What a session's stream says: the plugins and servers it loaded, the tools it called, the hooks that ran, and
-    its result."""
-    init, result, tools, hooks, turns = {}, {}, Counter(), Counter(), 0
+def stream_events(stream: Path):
+    """The objects of a session's stream, one per line; a line that is not one is skipped."""
     with stream.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
             try:
                 event = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(event, dict):
-                continue
-            if event.get("type") == "system" and event.get("subtype") == "init" and not init:
-                init = event
-            elif event.get("type") == "result":
-                # A session that waits on background subagents ends one turn per wake-up, each with its own
-                # `num_turns`; cost and `modelUsage` are cumulative, so the last result carries them.
-                result, turns = event, turns + int(event.get("num_turns") or 0)
-            elif event.get("type") == "system" and str(event.get("subtype") or "").startswith("hook"):
-                # A guard's refusal is a response whose outcome is `error`: kept apart from the allowed calls.
-                hooks[":".join(str(part) for part in (event.get("subtype"), event.get("hook_name") or "?",
-                                                       event.get("outcome")) if part)] += 1
-            elif event.get("type") == "assistant":
-                for part in (event.get("message") or {}).get("content") or ():
-                    if isinstance(part, dict) and part.get("type") == "tool_use":
-                        tools[str(part.get("name"))] += 1
+            if isinstance(event, dict):
+                yield event
+
+
+def parse(stream: Path) -> dict:
+    """What a session's stream says: the plugins and servers it loaded, the tools it called, the hooks that ran, and
+    its result."""
+    init, result, tools, hooks, turns = {}, {}, Counter(), Counter(), 0
+    for event in stream_events(stream):
+        if event.get("type") == "system" and event.get("subtype") == "init" and not init:
+            init = event
+        elif event.get("type") == "result":
+            # A session that waits on background subagents ends one turn per wake-up, each with its own
+            # `num_turns`; cost and `modelUsage` are cumulative, so the last result carries them.
+            result, turns = event, turns + int(event.get("num_turns") or 0)
+        elif event.get("type") == "system" and str(event.get("subtype") or "").startswith("hook"):
+            # A guard's refusal is a response whose outcome is `error`: kept apart from the allowed calls.
+            hooks[":".join(str(part) for part in (event.get("subtype"), event.get("hook_name") or "?",
+                                                   event.get("outcome")) if part)] += 1
+        elif event.get("type") == "assistant":
+            for part in (event.get("message") or {}).get("content") or ():
+                if isinstance(part, dict) and part.get("type") == "tool_use":
+                    tools[str(part.get("name"))] += 1
     plugins = sorted({str(p.get("name") if isinstance(p, dict) else p) for p in init.get("plugins") or ()})
     servers = {str(s.get("name")): s.get("status") for s in init.get("mcp_servers") or () if isinstance(s, dict)}
     usage = result.get("modelUsage") if isinstance(result.get("modelUsage"), dict) else None
@@ -106,6 +117,97 @@ def parse(stream: Path) -> dict:
         "tools": dict(tools.most_common()), "hooks": dict(hooks.most_common()),
         "answer": str(result.get("result") or "")[-2000:],
     }
+
+
+def prepared_review(folders: tuple[Path, ...], since: float) -> dict | None:
+    """The newest prepared review written after `since`, known by its schema: the coordinator names the bind's
+    `--out`, in the project or in /tmp."""
+    newest = None
+    for folder in folders:
+        for path in folder.rglob("*.json"):
+            try:
+                stat = path.stat()
+                if (".git" in path.parts or stat.st_mtime < since or stat.st_size > MAX_PREPARED
+                        or (newest and stat.st_mtime <= newest[0])):
+                    continue
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(payload, dict) and payload.get("schema") == PREPARED:
+                newest = (stat.st_mtime, payload)
+    return newest[1] if newest else None
+
+
+def map_use(stream: Path, prepared: dict | None) -> dict:
+    """How the review's discovery workers used the map. A worker is a subagent, its events carrying the id of the
+    call that started it (`parent_tool_use_id`); a discovery worker is one that wrote the result of a discovery job
+    of the prepared review (`output_path`). For each such job: its map documents, the workers that wrote its result
+    and the documents each of them did not Read. `map_reads` counts the discovery workers' Reads under
+    `.daodan/map/`, a run's folder or the published mirror."""
+    root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
+
+    def where(path: str) -> str:
+        return os.path.normpath(root / path)  # an absolute path stays itself; a relative one is the project's
+
+    jobs = [job for job in (prepared or {}).get("jobs") or ()
+            if isinstance(job, dict) and job.get("input_mode") == "independent" and "paths" in job]
+    owner = {where(job["output_path"]): job["job_id"] for job in jobs if job.get("output_path")}
+    reads: dict[str, list[str]] = {}
+    writers: dict[str, set[str]] = {}
+    for event in stream_events(stream):
+        worker, message = event.get("parent_tool_use_id"), event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for part in content if worker and isinstance(content, list) else ():
+            arguments = part.get("input") if isinstance(part, dict) else None
+            if not isinstance(arguments, dict) or part.get("type") != "tool_use" \
+                    or not isinstance(arguments.get("file_path"), str):
+                continue
+            path = where(arguments["file_path"])
+            if part.get("name") == "Read":
+                reads.setdefault(worker, []).append(path)
+            elif part.get("name") == "Write" and path in owner:
+                writers.setdefault(owner[path], set()).add(worker)
+    tree = where(".daodan/map") + os.sep
+    discovery = {worker for ids in writers.values() for worker in ids}
+    bound = (prepared or {}).get("map")
+    rows = []
+    for job in jobs:
+        documents = [document["path"] for document in job.get("map") or () if isinstance(document, dict)]
+        unread = {worker: [document for document in documents if where(document) not in reads.get(worker, ())]
+                  for worker in sorted(writers.get(job["job_id"], ()))}
+        rows.append({"job_id": job["job_id"], "documents": documents, "workers": len(unread),
+                     "unread": {worker: missed for worker, missed in unread.items() if missed}})
+    return {"prepared": prepared is not None,
+            "map": {"run_id": bound.get("run_id"), "recommendation": bound.get("recommendation"),
+                    "documents": [document.get("path") for document in bound.get("documents") or ()]}
+            if isinstance(bound, dict) else None,
+            "jobs": rows, "discovery_workers": len(discovery),
+            "worker_reads": sum(len(reads.get(worker, ())) for worker in discovery),
+            "map_reads": sum(path.startswith(tree) for worker in discovery for path in reads.get(worker, ()))}
+
+
+def as_claimed(configuration: str, use: dict) -> list[str]:
+    """Why the review is not the configuration it claims; none when it is. A binds no map and no discovery worker
+    reads one. B, and C and D after it, give the map to every discovery job, and every worker that wrote a job's
+    result read each of its documents."""
+    if not use["prepared"]:
+        return ["no prepared review was written after the review started"]
+    if configuration == "A":
+        return ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
+            [f"discovery workers read the map {use['map_reads']} times"] if use["map_reads"] else [])
+    if not use["map"]:
+        return ["the bind bound no map"]
+    if not use["jobs"]:
+        return ["the prepared review has no discovery job"]
+    problems = []
+    for job in use["jobs"]:
+        if not job["documents"]:
+            problems.append(f"{job['job_id']} carries no map")
+        elif not job["workers"]:
+            problems.append(f"{job['job_id']}: no worker wrote its result")
+        problems += [f"{job['job_id']}: worker {worker} did not read {', '.join(missed)}"
+                     for worker, missed in job["unread"].items()]
+    return problems
 
 
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:
@@ -189,10 +291,15 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     loaded = all(one["loaded"] for one in sessions)
     failed = next((one for one in sessions if one["exit"] != 0 or one["is_error"]), None)
     known = lambda key: all(one[key] is not None for one in sessions)  # noqa: E731
+    prepared = prepared_review((project, Path("/tmp")), started) if len(sessions) == 2 else None
+    use = map_use(WORK / "review.jsonl", prepared) if len(sessions) == 2 else None
+    mismatch = as_claimed(configuration, use) if use else []
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
             "state": "invalid" if not loaded else f"{failed['label']}_failed" if failed
-            else "reported" if report and len(sessions) == 2 else "no_report",
-            "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}"),
+            else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
+            "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
+            or "; ".join(mismatch) or None,
+            "map_use": use, "not_as_claimed": mismatch,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,
@@ -274,5 +381,5 @@ else:
             box.terminate()
         row["daodan"] = daodan
         (target / "run.json").write_text(json.dumps(row, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(json.dumps({key: row.get(key) for key in ("state", "cause", "tokens", "cost_usd", "seconds")}
+        print(json.dumps({key: row.get(key) for key in ("state", "cause", "map_use", "tokens", "cost_usd", "seconds")}
                          | {"findings": len(row.get("findings") or ())}))

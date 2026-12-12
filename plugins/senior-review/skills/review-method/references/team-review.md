@@ -71,7 +71,8 @@ You are reviewing for the {dimension} dimension.
 ## Context files (read these before analyzing code)
 - Context: .team-review/01-context.md (review object and relevant source references)
 - Selection: .team-review/02-selection.md (the selected reviewers and why)
-- Codebase Map: the complete run named in the context; query its tools for anything the context does not cover
+- Codebase Map: the complete run named in the context
+- Map documents: for a job with `map`, `{job.map}`; read each whole before the assigned files and list it in `read`, or in `partial` with the cause
 
 ### Epistemic status of the shared context
 
@@ -100,7 +101,8 @@ conventions (`reviewer-common.md`) delivered with this job's `common` binding.
 Write the one report to the prepared job.output_path using the native structured format, retaining every assigned member's findings and coverage. A job with paths writes it as the JSON reviewer-result of `## Deliver once`, with `read` and `partial`.
 ```
 
-If `--no-context` was set, omit shared analytical context and reviewer hints.
+If `--no-context` was set, omit shared analytical context and reviewer hints;
+the bound `map` is `null`, so no job lists map documents.
 Keep the required roster and provide source-derived scoped semantic context to a
 selected logic reviewer. Missing required inputs remain an explicit incomplete
 delivery; they do not authorize dropping that role.
@@ -143,7 +145,7 @@ Mark `phase_2_review` as `in_progress`.
 
 ## Raw inputs (`--no-context`)
 
-Withhold shared analytical artifacts while preserving the required roster,
+Withhold shared analytical artifacts (the bound `map` is `null`) while preserving the required roster,
 independent derivation and verification gates. Workers read the actual target
 and permitted source evidence; they declare the provenance they used rather
 than being labelled independent by a flag. Missing required inputs or blocked

@@ -178,7 +178,7 @@ reasons live here.
 | 2026-09-03 | [Confine map writes through prompts and role contracts, not hooks](2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md) | Accepted |
 | 2026-10-19 | [Run the light review as one job with folded specialists](2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md) | Accepted |
 | 2026-11-07 | [Route reviewer models deterministically over qualified configurations](2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md) | Proposed |
-| 2026-11-08 | [Run review jobs in waves on one isolated worker without a shell](2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md) | Accepted |
 | 2026-11-28 | [Import security attack classes as standalone review roles](2026-11-28-import-security-attack-classes-as-standalone-review-roles.md) | Accepted |
 | 2026-12-11 | [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md) | Accepted |
 | 2026-12-11 | [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md) | Accepted |
+| 2026-12-12 | [Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md) | Accepted |

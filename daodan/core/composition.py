@@ -23,15 +23,19 @@ Commands:
   its open files under a byte budget, with ``paths`` and a single JSON result at
   ``output_path``. Stack reviewers (TypeScript, React, Python, Tauri, Stripe) skip only files
   that clearly lack their stack; a requested file absent from the inventory stays
-  open without a job.
+  open without a job. ``coverage`` also needs ``map``: the ``changes.json`` the map's
+  freshness gate wrote for the run ``coverage.files`` came from, or ``null`` to withhold
+  the map. Each discovery group job then lists that run's code-review documents by path
+  and digest (``map``); a stale or foreign run refuses to bind.
 - ``estimate``: token-only cache-aware estimate (``input``, ``cache_creation``,
   ``cache_read``, ``output`` and ``verification_cap``, low-high range, model-agnostic)
   from a prepared review.
 - ``account``: after the delivery barrier, each group job's result at
   ``output_path`` closes its cells. A cell is ``covered`` only when the result is
-  bound to its job, delivered, complete for every member, and lists the file in
-  ``read`` and not in ``partial``; every other assigned cell stays ``open`` with
-  the reason. Exit 0 means the account succeeded, not that the review is complete.
+  bound to its job, delivered, complete for every member, lists the job's ``map``
+  documents in ``read`` or ``partial``, and lists the file in ``read`` and not in
+  ``partial``; every other assigned cell stays ``open`` with the reason. Exit 0 means
+  the account succeeded, not that the review is complete.
 
 Usage:
 
@@ -55,7 +59,8 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from daodan.core import review_roster
+from daodan.core import review_experience, review_roster
+from daodan.core.run_store import _run_context, store_of
 
 ROSTER_SCHEMA = "daodan/review-roster/v1"
 SCHEMA = "daodan/prepared-review/v1"
@@ -64,6 +69,9 @@ TOKEN_ESTIMATE_SCHEMA = "daodan/token-estimate/v1"
 FILES_SCHEMA = "codebase-map/files/v1"
 PLUGIN = "senior-review"
 COMMON = Path("reviewer-common.md")
+# The map's own route for a code review (plugins/codebase-map/skills/map/references/phase-7.md:67);
+# every depth writes both.
+REVIEW_DOCUMENTS = ("02-interfaces.md", "05-risks.md")
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "review"  # the catalog, its roles and contracts
 AUTOMATIC_SOURCES = {"computed-roster", "code-review-floor"}
 # Source bytes per group job, calibrated by https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/whole-source-coverage. It
@@ -231,9 +239,50 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
         or Path(path).name.lower().startswith("tsconfig")
         for path, row in inventory.items()
     )
-    return {"files": files.resolve().as_posix(), "root": root, "budget": budget, "inventory": inventory, "units": units,
+    return {"files": files.resolve().as_posix(), "manifest": payload.get("manifest"), "root": root, "budget": budget,
+            "inventory": inventory, "units": units,
             "paths": sorted(paths), "configured": configured, "obliged": obliged, "texts": {}, "has_ts": has_ts,
             "stack_of": {leaf: stack for stack, role in stacks.items() for leaf in leaf_roles(role, entries)}}
+
+
+def map_scope(value, cover: dict) -> dict:
+    """The code-review documents of the map run ``coverage.files`` came from, by path and digest, once its freshness
+    gate (``snapshot diff <run-folder> <target> --out <dir> --verify``) wrote ``value``, its changes.json. A run not
+    published, another run's change set and a ``full`` change set are refused: a stale map would read as current."""
+    try:
+        changes = json.loads(Path(value).read_text(encoding="utf-8"))
+    except (TypeError, OSError, ValueError) as error:
+        raise ValueError(f"bindings.map must name the changes.json of snapshot diff, or be null: {error}") from None
+    manifest = cover["manifest"]
+    if not isinstance(manifest, str) or store_of(Path(manifest)) is None:
+        raise ValueError("bindings.map needs coverage.files listed from a map run's snapshot "
+                         "(.daodan/map/runs/<run-id>/snapshot/); bind map null and state why")
+    run_dir, _store, state = _run_context(Path(manifest).parent.parent)
+    run_id = state["run_id"]
+    if state.get("status") != "complete":
+        raise ValueError(f"map run {run_id} is not complete; refresh the map, or bind map null and state why")
+    if not isinstance(changes, dict) or changes.get("parent_run") != run_id:
+        raise ValueError(f"bindings.map is not the change set of map run {run_id}, the run of coverage.files")
+    recommendation = changes.get("recommendation")
+    if recommendation not in ("none", "incremental"):
+        reasons = "; ".join(str(reason) for reason in changes.get("reasons") or ()) or "no reason given"
+        raise ValueError(f"map run {run_id} is not fresh ({recommendation}: {reasons}); "
+                         "refresh the map, or bind map null and state why")
+    claims = [claim for claim in changes.get("claims") or () if isinstance(claim, dict)]
+    documents = []
+    for name in REVIEW_DOCUMENTS:
+        path = run_dir / name
+        if not path.is_file():
+            continue
+        # Lines that cite code changed since the map: the worker does not use them.
+        stale = sorted({claim["line"] for claim in claims
+                        if claim.get("phase_file") == name and isinstance(claim.get("line"), int)})
+        documents.append({"path": relative(path.as_posix(), cover["root"].as_posix()), "sha256": sha256(path),
+                          "bytes": path.stat().st_size, **({"stale": stale} if stale else {})})
+    if not documents:
+        raise ValueError(f"map run {run_id} has none of {', '.join(REVIEW_DOCUMENTS)}")
+    return {"run_id": run_id, "changes": Path(value).resolve().as_posix(), "changes_sha256": sha256(Path(value)),
+            "recommendation": recommendation, "documents": documents}
 
 
 def _file_text(cover: dict, path: str) -> str:
@@ -388,6 +437,12 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
     catalog = load_catalog(plugin_root)
     entries = {row["id"]: row for row in catalog["entries"]}
     cover = coverage_scope(roster, bindings["coverage"], entries) if bindings.get("coverage") is not None else None
+    if cover is not None and "map" not in bindings:
+        raise ValueError("bindings.map is required with coverage: the changes.json of the map's freshness gate, "
+                         "or null to withhold the map")
+    if cover is None and bindings.get("map") is not None:
+        raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs")
+    review_map = map_scope(bindings["map"], cover) if cover is not None and bindings["map"] is not None else None
     common_path = plugin_root / COMMON
     common = {"path": COMMON.as_posix(), "sha256": sha256(common_path)}
     gaps: list[str] = list(roster.get("gaps", []))
@@ -483,12 +538,20 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
             job_id = add_job(job["role"], job["scope_id"], job["members"], group, context_paths)
             for row in group:
                 pending[row["path"]]["job_id"] = job_id
+    if review_map is not None:
+        discovery = {job_id for job_id, _members in review_experience.discovery_jobs({"jobs": jobs})}
+        for job in jobs:
+            if "paths" in job and job["job_id"] in discovery:
+                job["map"] = review_map["documents"]
+    elif cover is not None:
+        gaps.append("map withheld: no job carries the Codebase Map")
     result = {**roster, "schema": SCHEMA, "roster_schema": ROSTER_SCHEMA, "common": common,
               "catalog_sha256": sha256(plugin_root / "catalog.toml"), "jobs": jobs,
               "gaps": list(dict.fromkeys(gaps))}
     if cover is not None:
         result["coverage"] = {"schema": COVERAGE_SCHEMA, "files": cover["files"], "root": cover["root"].as_posix(),
                               "budget": cover["budget"], "reviewers": reviewers, "cells": cells}
+        result["map"] = review_map
     result["token_estimate"] = estimate_tokens(result, plugin_root)
     return result
 
@@ -558,7 +621,9 @@ def estimate_tokens(prepared: dict, plugin_root: Path = DEFAULT_ROOT) -> dict:
             _file_bytes(plugin_root, (row or {}).get("path"), FALLBACK_ROLE_BYTES)
             for row in bindings.values()
         )
-        initial = WORKER_BASE_TOKENS + (role_bytes // BYTES_PER_TOKEN)
+        # The map documents are read whole before the job's paths, like the role files.
+        map_bytes = sum(int((document or {}).get("bytes") or 0) for document in job.get("map") or ())
+        initial = WORKER_BASE_TOKENS + ((role_bytes + map_bytes) // BYTES_PER_TOKEN)
 
         low_turns = 3 + math.ceil(n_files / 10)
         high_turns = 6 + math.ceil(n_files / 4)
@@ -665,6 +730,10 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
         problem = delivery_problem(job, result)
         read = set() if problem else {relative(path, base) for path in result["read"]}
         partial = {} if problem else {relative(path, base): reason for path, reason in result["partial"].items()}
+        unread = [document["path"] for document in job.get("map", ())
+                  if document["path"] not in read and document["path"] not in partial]
+        if unread and problem is None:
+            problem = "map not read: " + ", ".join(unread)
         verdicts[job["job_id"]] = problem, read, partial
     summary = {reviewer: {"covered": 0, "open": 0, "not-applicable": 0} for reviewer in coverage.get("reviewers", {})}
     cells = []
@@ -750,7 +819,12 @@ def main(argv=None) -> int:
         return 2
     Path(args.out).write_text(json.dumps(prepared, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     unbound = [job["job_id"] for job in prepared["jobs"] if job["status"] == "unbound"]
-    print(json.dumps({"jobs": len(prepared["jobs"]), "unbound": unbound, "gaps": prepared["gaps"],
+    review_map = prepared.get("map")
+    bound_map = None if review_map is None else {
+        "jobs": sum("map" in job for job in prepared["jobs"]),
+        "documents": [document["path"] for document in review_map["documents"]],
+        "recommendation": review_map["recommendation"]}
+    print(json.dumps({"jobs": len(prepared["jobs"]), "unbound": unbound, "gaps": prepared["gaps"], "map": bound_map,
                       "token_estimate": prepared["token_estimate"]["total"]}))
     return 1 if unbound else 0
 
