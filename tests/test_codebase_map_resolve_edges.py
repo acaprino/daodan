@@ -912,23 +912,26 @@ class MultiLanguageTests(unittest.TestCase):
         self.assertIsNone(reason, reason)
         self.assertEqual(list(binding["languages"]), ["typescript"])
 
-    def stage_runner(self, outcomes, calls):
+    def stage_runner(self, outcomes, calls, logs):
         """A fake `subprocess.run` writing each stage's report as the stage would."""
         def run(command, **_options):
             name, report = command[0], Path(command[1])
             calls.append(name)
+            if name in logs:
+                with report.with_name(engine_pass.LOG_NAME).open("a", encoding="utf-8") as log:
+                    log.write(logs[name])
             if outcomes[name] is not None:
                 report.write_text(json.dumps(outcomes[name]), encoding="utf-8")
             return subprocess.CompletedProcess(command, 0 if outcomes[name] else 1)
         return run
 
-    def run_whole_pass(self, outcomes, free=8 * 2**30):
+    def run_whole_pass(self, outcomes, free=8 * 2**30, *, logs=None):
         calls = []
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
         with mock.patch.object(engine_pass, "stage_command",
                                side_effect=lambda spec, manifest, path:
                                [spec.name, str(path)]), \
-                mock.patch.object(subprocess, "run", side_effect=self.stage_runner(outcomes, calls)), \
+                mock.patch.object(subprocess, "run", side_effect=self.stage_runner(outcomes, calls, logs or {})), \
                 mock.patch.object(engine_pass, "free_memory", return_value=free):
             result = resolve_edges.run_pass(self.manifest, report)
         return result, calls
@@ -956,15 +959,45 @@ class MultiLanguageTests(unittest.TestCase):
 
     def test_an_engine_that_runs_out_of_memory_starts_no_other(self):
         result, calls = self.run_whole_pass({
-            "scip-python": {"available": False, "reason": "MemoryError in scip-python",
-                            "memory_exhausted": True},
+            "scip-python": {"available": False, "reason": "MemoryError in scip-python"},
             "scip-typescript": {"available": True}})
         self.assertEqual(calls, ["scip-python"])
+        self.assertTrue(result["engines"]["scip-python"]["memory_exhausted"])
         self.assertEqual(result["languages"]["python"]["state"], "failed")
         self.assertEqual(result["languages"]["typescript"],
                          {"state": "failed", "engine": "scip-typescript",
                           "reason": "not started: the scip-python engine ran out of memory"})
         self.assertIn(engine_pass.MEMORY_REMEDY, self.remedies())
+
+    def test_a_memory_error_in_the_current_log_stops_later_engines_with_or_without_a_report(self):
+        for stage in ({"available": False, "reason": "indexer exited"}, None):
+            with self.subTest(stage=stage):
+                result, calls = self.run_whole_pass(
+                    {"scip-python": stage, "scip-typescript": {"available": True}},
+                    logs={"scip-python": "fatal: Cannot allocate memory\n" + "more output\n" * 6000})
+                self.assertEqual(calls, ["scip-python"])
+                self.assertTrue(result["engines"]["scip-python"]["memory_exhausted"])
+
+    def test_an_old_memory_error_never_stops_the_current_pass(self):
+        self.manifest.with_name(engine_pass.LOG_NAME).write_text("previous run: std::bad_alloc\n", encoding="utf-8")
+        for stage in (None, {"available": False, "reason": "indexer exited"}):
+            with self.subTest(stage=stage):
+                result, calls = self.run_whole_pass(
+                    {"scip-python": stage, "scip-typescript": {"available": True}},
+                    logs={"scip-python": "missing package\n"})
+                self.assertEqual(calls, ["scip-python", "scip-typescript"])
+                self.assertFalse(result["engines"]["scip-python"].get("memory_exhausted"))
+
+    def test_a_partial_index_keeps_its_fresh_language_and_stops_after_memory_exhaustion(self):
+        for evidence in ({"memory_exhausted": True},
+                         {"gaps": [{"kind": "build_not_indexed", "detail": "build: OUT OF MEMORY"}]}):
+            with self.subTest(evidence=evidence):
+                stage = {"available": True, "engine": "scip-python@0.6.8",
+                         "languages": {"python": {"state": "fresh"}}, **evidence}
+                result, calls = self.run_whole_pass({"scip-python": stage, "scip-typescript": {"available": True}})
+                self.assertEqual(calls, ["scip-python"])
+                self.assertEqual(result["languages"]["python"]["state"], "fresh")
+                self.assertTrue(result["available"])
 
     def test_an_engine_waits_for_free_memory(self):
         result, calls = self.run_whole_pass({"scip-python": None, "scip-typescript": None}, free=2**30)
