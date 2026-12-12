@@ -18,8 +18,8 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
-import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -46,7 +46,7 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, project: null, projectError: '', fieldHistories: {}, projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
@@ -193,7 +193,7 @@ export function createModel(host: Host) {
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -393,6 +393,24 @@ export function createModel(host: Host) {
     const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
+  }
+  // The value a field has, confirmed by the person: who wrote it stays (`project_file.confirm_field`).
+  async function confirmNode(ref: string, field: Field): Promise<boolean> {
+    const done = field === 'name' ? 'Nome confermato: chi l’ha scritto resta.' : 'Descrizione confermata: chi l’ha scritta resta.';
+    const ok = await projectWork(`confirm ${field}`, '/api/app/project/confirm', releaseBody(now.project, ref, field), done);
+    if (ok) reread();
+    return ok;
+  }
+  // The history of one field at the head in view, read once: a refusal is said and can be asked again.
+  async function loadFieldHistory(ref: string, field: Field): Promise<void> {
+    const head = now.project?.head;
+    if (head === undefined || fieldKey(head, ref, field) in now.fieldHistories) return;
+    try {
+      const found = await get<{ head: number; history: FieldEntry[] }>(fieldQuery(ref, field));
+      set({ fieldHistories: { ...now.fieldHistories, [fieldKey(found.head, ref, field)]: found.history } });
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
   }
   async function resolveConflict(conflict: number, keep: Keep): Promise<void> {
     if (await projectWork(`resolve ${conflict}`, '/api/app/project/resolve', { conflict_id: conflict, keep }, 'Conflitto risolto.')) reread();
@@ -911,6 +929,6 @@ export function createModel(host: Host) {
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

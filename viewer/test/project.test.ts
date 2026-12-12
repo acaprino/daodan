@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, historyOf, KEEPS, openConflicts, pathError,
+  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
   provenanceText, recordedText, releaseBody, revisionRow, valueText,
 } from '../app/project.ts';
-import type { Conflict, NetworkAnswer, Project, Revision } from '../app/project.ts';
+import type { Conflict, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
 
 const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
@@ -29,6 +29,33 @@ test('a revision says who made it, when, and which fields it changed from which 
   });
   assert.equal(revisionRow(revision(4, { kind: 'resolution', author: 'bob', edits: [{ ...renamed.edits[0], action: 'release' }] })).about,
     '2026-11-28 09:00:00 UTC · analisi · Nome torna all’analisi (da R1)');
+});
+
+// R1 the model proposes, R2 Alfio confirms, R3 Mario changes, R4 Alfio confirms: who wrote the value is never replaced.
+const step = (rev: number, more: Partial<FieldEntry>): FieldEntry => ({
+  rev, kind: 'manual', author: 'alfio', created_at: '2026-12-12T09:00:00+00:00', summary: '', active: true,
+  value: { present: true, value: 'Libreria' }, conflicts: [], ...more,
+});
+const steps: FieldEntry[] = [
+  step(1, { kind: 'analysis', author: 'daodan', producer: { origin: 'model', producer: 'runnable', version: '3', model: 'janura' } }),
+  step(2, { producer: { origin: 'model', producer: 'runnable', version: '3', model: 'janura' }, confirmed_by: 'alfio', action: 'confirm' }),
+  step(3, { author: 'mario', value: { present: true, value: 'Servizio' }, producer: { origin: 'manual', author: 'mario' }, action: 'set' }),
+  step(4, { value: { present: true, value: 'Servizio' }, producer: { origin: 'manual', author: 'mario' }, confirmed_by: 'alfio', action: 'confirm' }),
+];
+
+test('the history of a field says, revision by revision, the value, who wrote it and who confirmed it', () => {
+  assert.deepEqual(steps.map(entry => fieldRow(entry).about.replace('2026-12-12 09:00:00 UTC · ', '')), [
+    'valore: Libreria · scritto da: proposta dell’IA · runnable · 3 · janura',
+    'valore: Libreria · scritto da: proposta dell’IA · runnable · 3 · janura · confermato da: alfio · valore confermato',
+    'valore: Servizio · scritto da: mario · valore scritto a mano',
+    'valore: Servizio · scritto da: mario · confermato da: alfio · valore confermato',
+  ]);
+  assert.equal(fieldRow(steps[2]).name, 'R3 · Modifica a mano · mario');
+  assert.equal(fieldRow(step(5, { kind: 'analysis', author: 'daodan', active: false, value: { present: false }, producer: { origin: 'analysis' },
+    conflicts: [{ conflict_id: 1, incoming: { present: false }, provenance: { analysis: 5, object: 'removed' }, state: 'opened' }] })).about,
+    '2026-12-12 09:00:00 UTC · l’oggetto non c’è · scritto da: analisi · conflitto aperto: in arrivo (assente) (l’analisi non trova più l’oggetto)');
+  assert.notEqual(fieldKey(3, 'component:server', 'name'), fieldKey(4, 'component:server', 'name'));
+  assert.equal(fieldQuery('component:server', 'name'), '/api/app/project/field?ref=component%3Aserver&field=name');
 });
 
 test('the history of a node is the revisions that changed it, the newest first; the project has them all', () => {
@@ -120,6 +147,8 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/network': { answers: project.answers },
     '/api/app/project/edit': { rev: 4 },
     '/api/app/project/release': { rev: 5 },
+    '/api/app/project/confirm': { rev: 6 },
+    '/api/app/project/field': { head: 3, history: steps },
   };
   const model = createModel({
     token: 't',
@@ -155,6 +184,15 @@ test('the project is read with the graph, and a change made by hand is sent with
   assert.deepEqual([asked('/api/app/graph'), asked('/api/app/project/history')], [beforeRelease[0] + 1, beforeRelease[1] + 1]);
   assert.ok(notices.includes('Nome ripristinato a quello dell’analisi.'));
   assert.equal(model.snapshot().projectBusy, '');
+  // Confirming the value a field has sends the head it was read on; its history is read once for a head.
+  assert.equal(await model.confirmNode('component:server', 'name'), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.deepEqual(calls.find(call => call.path === '/api/app/project/confirm')?.body, { ref: 'component:server', field: 'name', base_rev: 3 });
+  assert.ok(notices.includes('Nome confermato: chi l’ha scritto resta.'));
+  await model.loadFieldHistory('component:server', 'name');
+  await model.loadFieldHistory('component:server', 'name');
+  assert.equal(asked('/api/app/project/field'), 1);
+  assert.deepEqual(model.snapshot().fieldHistories[fieldKey(3, 'component:server', 'name')], steps);
   // the answers of someone else, confirmed all: the server is told their hosts, and the file's answers are read again
   const network = asked('/api/app/project/network');
   answers['/api/app/project/network'] = { answers: [] };

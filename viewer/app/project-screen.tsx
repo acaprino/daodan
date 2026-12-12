@@ -1,6 +1,6 @@
 // The project file in the App: a node's name and description changed by hand in its details, with its conflicts and its history;
 // the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Dialog, FileDrop, FormField, Note } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
@@ -9,7 +9,7 @@ import { causeOf } from '../src/http.ts';
 import { Fold, Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
+  analysisNameOf, canReleaseName, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
 } from './project.ts';
 import type { Conflict, Field } from './project.ts';
 import { RunName } from './provenance.tsx';
@@ -55,6 +55,16 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
   </Dialog>;
 }
 
+// The history of one field, read when its row is opened: each revision with the value, who wrote it and who confirmed it.
+function FieldHistory({ id, field }: { id: string; field: Field }) {
+  const head = useModelSlice(s => s.project?.head);
+  const entries = useModelSlice(s => (head === undefined ? undefined : s.fieldHistories[fieldKey(head, id, field)]));
+  useEffect(() => { model.loadFieldHistory(id, field); }, [id, field, head]);
+  if (!entries) return muted('Leggo la cronologia…');
+  if (!entries.length) return muted('Il file non registra nulla su questo campo.');
+  return <Listed label={`Cronologia: ${FIELDS[field].label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
+}
+
 // In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
 export function NodeProject({ id, name, description, analysisName }: {
   id: string; name: string; description: string; analysisName?: string | null;
@@ -72,6 +82,11 @@ export function NodeProject({ id, name, description, analysisName }: {
       <Button size="sm" variant="ghost" disabled={!ready} onClick={() => setEditing('description')}>Modifica la descrizione</Button>
       {releasable && <Button size="sm" variant="ghost" loading={s.projectBusy === 'release'} disabled={!ready}
         onClick={() => { model.releaseNode(id, 'name'); }}>Torna al nome dell’analisi</Button>}
+      <Button size="sm" variant="ghost" loading={s.projectBusy === 'confirm name'} disabled={!ready || conflicts.some(conflict => conflict.field_path === FIELDS.name.path)}
+        onClick={() => { model.confirmNode(id, 'name'); }}>Conferma il nome</Button>
+      {description && <Button size="sm" variant="ghost" loading={s.projectBusy === 'confirm description'}
+        disabled={!ready || conflicts.some(conflict => conflict.field_path === FIELDS.description.path)}
+        onClick={() => { model.confirmNode(id, 'description'); }}>Conferma la descrizione</Button>}
       {conflicts.length > 0 && <Badge variant="secondary" tone="warning">{conflicts.length === 1 ? 'Un conflitto' : `${conflicts.length} conflitti`}</Badge>}
     </Cluster>
     {!project && muted(s.projectError || recordedText(s.server?.project))}
@@ -79,6 +94,8 @@ export function NodeProject({ id, name, description, analysisName }: {
     {project && (history.length > 0
       ? <Listed label="Cronologia del nodo" items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
       : muted('Nessuna modifica a mano su questo nodo.'))}
+    {project && (Object.keys(FIELDS) as Field[]).map(field =>
+      <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} /></Fold>)}
     {editing && <EditDialog id={id} field={editing} now={editing === 'name' ? name : description} onClose={() => setEditing(null)} />}
   </Section>;
 }
