@@ -91,7 +91,7 @@ None yet.
 - The model is Claude through Claude Code, not the internal gateway: the owner's choice for this benchmark
   (12 December 2026), because the plugin's worker, hook and tools are declared in Claude Code's format.
 - Whether a `claude -p` session loads a plugin's worker, hook and MCP server from `--plugin-dir`, and whether the
-  map skill completes a map as an unprivileged user on a run root prepared, is what the first trial run shows.
+  map skill completes a map as an unprivileged user on a run that root prepared, is what the first trial run shows.
 - The tokens of `run.json` are those the session's result reports; cost in dollars is the figure to compare.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
