@@ -1,6 +1,6 @@
 // One requestAnimationFrame loop runs the page: Lenis advances first, then every scroll-driven part reads its
 // own position and writes styles directly. No scroll listener, no CSS transition on a property the loop writes.
-// index.html holds every word and both cuts of the circuit in their final state; this file only animates them.
+// index.html holds every word of the page and its drawing in its final state; this file only animates them.
 import Lenis from '../vendor/lenis.js';
 
 window.__site = true; // tells the fallback in index.html that the scripts did start
@@ -32,46 +32,28 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   });
 }
 
-/* ------------------------------------------------------------ the circuit: one signal through eight steps */
+/* ------------------------------------------------------------ the stage: one signal along the line */
 
-// 0.06–0.92  the signal runs the route, one leg per step; each leg eases into its station
-// before and after, a little scroll to arrive and to leave
-const WINDOW = [0.06, 0.92];
+// 0–0.10     the message holds beside the whole drawing
+// 0.10–0.94  the signal runs the line, one leg per platform; each leg eases into its platform
+// the last 0.10 of a leg: the platform lifts and lights
+// All the time, unless motion is reduced: the platforms hover and a spark travels the line.
+const WINDOW = [0.1, 0.94];
+const RISE = 0.1;
+const LIFT = 14;   // px a reached platform lifts
+const HOVER = 4;   // px of hover either way
+const SPARK_MS = 3200;
 
 const stage = document.querySelector('[data-stage]');
 if (stage) {
-  const steps = [...stage.querySelectorAll('[data-steps] li')];
-  const stepN = stage.querySelector('[data-step-n]');
-  const stepName = stage.querySelector('[data-step-name]');
-  const stepBody = stage.querySelector('[data-step-body]');
-  const stepNote = stage.querySelector('[data-step-note]');
-  const bars = [...stage.querySelectorAll('[data-bars] i')];
-  const cuts = [...stage.querySelectorAll('[data-circuit]')].map((svg) => ({
-    svg,
-    trace: svg.querySelector('[data-trace]'),
-    rider: svg.querySelector('[data-rider]'),
-    stations: [...svg.querySelectorAll('[data-stn]')],
-    marks: null, // where each station sits on the trace, 0 to 1; measured once the cut is on screen
-    length: 0,
-  }));
-
-  // Nearest point of the trace to each station, by sampling: the route has corners, so no formula.
-  const measure = (cut) => {
-    cut.length = cut.trace.getTotalLength();
-    const samples = 600;
-    cut.marks = cut.stations.map((g) => {
-      const { e: x, f: y } = g.transform.baseVal.consolidate().matrix;
-      let best = 0;
-      let bestD = Infinity;
-      for (let i = 0; i <= samples; i++) {
-        const pt = cut.trace.getPointAtLength((cut.length * i) / samples);
-        const d = (pt.x - x) ** 2 + (pt.y - y) ** 2;
-        if (d < bestD) { bestD = d; best = i / samples; }
-      }
-      return best;
-    });
-  };
-
+  const panels = [...stage.querySelectorAll('[data-panel]')];
+  const tiles = [...stage.querySelectorAll('[data-tile]')];
+  const trace = stage.querySelector('[data-trace]');
+  const spark = stage.querySelector('[data-spark]');
+  const line = trace.getPointAtLength ? [trace.getPointAtLength(0), trace.getPointAtLength(trace.getTotalLength())] : null;
+  // where each platform sits on the line, 0 to 1; the last leg runs the line to its end
+  const ends = [...tiles.map((tile) => Number(tile.dataset.at)), 1];
+  const lift = tiles.map(() => 1);
   let last = -1;
   let shown = -1;
   let lit = -1;
@@ -80,50 +62,37 @@ if (stage) {
     const vh = window.innerHeight;
     if (rect.bottom < 0 || rect.top > vh) return;
     const p = clamp(-rect.top / Math.max(1, rect.height - vh));
-    const cut = cuts.find((c) => c.svg.getBoundingClientRect().width > 0);
-    if (!cut || (Math.abs(p - last) < 0.00005 && cut.marks)) return;
-    last = p;
-    if (!cut.marks) measure(cut);
+    if (Math.abs(p - last) >= 0.00005) {
+      last = p;
+      const u = range(p, ...WINDOW) * ends.length;
+      const leg = Math.min(ends.length - 1, Math.floor(u));
+      const from = leg === 0 ? 0 : ends[leg - 1];
+      const k = from + (ends[leg] - from) * easeOutCubic(clamp(u - leg));
+      trace.style.strokeDashoffset = String(1 - k);
+      tiles.forEach((_, i) => { lift[i] = easeOutCubic(range(k, ends[i] - RISE, ends[i])); });
 
-    // legs: start → station 1 → … → station 8 → the end of the line
-    const ends = [...cut.marks, 1];
-    const u = range(p, ...WINDOW) * ends.length;
-    const leg = Math.min(ends.length - 1, Math.floor(u));
-    const from = leg === 0 ? 0 : ends[leg - 1];
-    const k = from + (ends[leg] - from) * easeOutCubic(clamp(u - leg));
+      const on = tiles.filter((_, i) => k >= ends[i] - 0.002).length; // platforms reached
+      if (on !== lit) {
+        lit = on;
+        tiles.forEach((tile, i) => tile.classList.toggle('on', i < on));
+      }
+      const step = p < WINDOW[0] ? 0 : Math.min(leg + 1, panels.length - 1); // the message, then the module the signal heads to
+      if (step !== shown) {
+        shown = step;
+        panels.forEach((panel, i) => panel.classList.toggle('is-on', i === step));
+      }
+    } else if (reduced) return;
 
-    cut.trace.style.strokeDashoffset = String(1 - k);
-    const pt = cut.trace.getPointAtLength(cut.length * k);
-    cut.rider.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
-
-    const on = cut.marks.filter((m) => k >= m - 0.002).length; // stations reached
-    if (on !== lit) {
-      lit = on;
-      for (const c of cuts) c.stations.forEach((g, i) => g.classList.toggle('on', i < on));
-      bars.forEach((bar, i) => bar.classList.toggle('on', i < on));
+    const now = performance.now();
+    tiles.forEach((tile, i) => {
+      const hover = reduced ? 0 : Math.sin(now / 900 + i * 1.3) * HOVER;
+      tile.style.transform = `translate3d(0, ${hover - lift[i] * LIFT}px, 0)`;
+    });
+    if (spark && line && !reduced) {
+      const s = (now % SPARK_MS) / SPARK_MS;
+      spark.setAttribute('cx', String(line[0].x + (line[1].x - line[0].x) * s));
+      spark.setAttribute('cy', String(line[0].y + (line[1].y - line[0].y) * s));
     }
-    const step = clamp(leg, 0, steps.length - 1); // the step the signal is heading to
-    if (step !== shown) {
-      shown = step;
-      stepN.textContent = String(step + 1).padStart(2, '0');
-      stepName.textContent = steps[step].dataset.name;
-      stepBody.textContent = steps[step].textContent;
-      stepNote.textContent = steps[step].dataset.note;
-    }
-  });
-}
-
-/* ------------------------------------------------------------ the readout bar */
-
-const hud = document.querySelector('[data-hud]');
-if (hud) {
-  let shownPct = -1;
-  subscribers.add(() => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = Math.round(clamp(window.scrollY / Math.max(1, max)) * 100);
-    if (pct === shownPct) return;
-    shownPct = pct;
-    hud.textContent = String(pct).padStart(3, '0');
   });
 }
 

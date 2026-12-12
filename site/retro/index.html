@@ -18,7 +18,7 @@
 <script type="module" src="retro.js"></script>
 </head>
 <body>
-<!-- This file holds every word and both cuts of the circuit drawing, in their final state. retro.js only animates what is here. -->
+<!-- This file holds every word of the page and its isometric drawing, in its final state. retro.js only animates what is here. -->
 <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></symbol>
@@ -31,7 +31,6 @@
 <header class="nav">
   <a class="brand" href="#top"><span class="brand__led" aria-hidden="true"></span>DAODAN</a>
   <nav class="nav__links" aria-label="Page">
-    <a href="#circuit">Modules</a>
     <a href="#start">Install</a>
     <a href="#faq">FAQ</a>
     <a href="https://github.com/acaprino/daodan" target="_blank" rel="noopener">GitHub<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -39,200 +38,58 @@
 </header>
 
 <main id="main" tabindex="-1">
-<section class="hero" id="top">
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
-      <p class="eyebrow">Code intelligence platform · Open source · MIT</p>
-      <h1>Trace a finding to its <em class="serif">source.</em></h1>
-      <p class="lede">Daodan builds a local map of your code for coding agents. Each review finding cites the file and line where you can check it.</p>
-      <div class="hero__actions">
-        <a class="btn" href="#start">Install Daodan</a>
-        <a class="textlink" href="#proof">Check every rule in the repository</a>
-      </div>
-    </div>
-    <figure class="plate screen excerpt" id="problem">
-      <figcaption class="screen__bar"><span class="led" aria-hidden="true"></span><span>What keeps a finding open?</span><a href="https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/daodan/core/review_experience.py#L591-L592">review_experience.py · lines 591–592<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></figcaption>
-      <pre><code><span class="excerpt__keyword">if</span> verdict in ("FALSE_POSITIVE", "PREMISE_REFUTED"):
-    <span class="excerpt__keyword">return</span> verdict if has_counterexample(first) else <strong>"CONTESTED"</strong></code></pre>
-      <p class="screen__note">A verifier can dismiss a finding only by citing a counterexample in the source. Without one, the finding stays in the report as contested.</p>
-    </figure>
-  </div>
-  <dl class="wrap ledger">
-    <div class="ledger__cell"><dt>Code map</dt><dd><span class="ledger__value">8 steps</span><span class="ledger__note">from files to graph</span></dd></div>
-    <div class="ledger__cell"><dt>Licence</dt><dd><span class="ledger__value">MIT</span><span class="ledger__note">open source</span></dd></div>
-    <div class="ledger__cell"><dt>Requires</dt><dd><span class="ledger__value">Python ≥ 3.12</span><span class="ledger__note">Node downloads on first use</span></dd></div>
-    <div class="ledger__cell"><dt>Verification budget</dt><dd><span class="ledger__value">25%</span><span class="ledger__note">of discovery spend</span></dd></div>
-  </dl>
-</section>
-
-<section class="stage" id="circuit" data-stage aria-labelledby="circuit-title">
+<section class="stage" id="top" data-stage aria-label="Daodan and its four modules">
   <div class="stage__pin">
     <div class="wrap stage__inner">
-      <div class="stage__head">
-        <p class="tab"><span class="tab__n">01</span><span class="tab__t">Codebase map</span><span class="tab__rule"></span><span class="tab__k">Module 01 / 04</span></p>
-        <div class="stage__title">
-          <h2 id="circuit-title">Find what a change <em class="serif">touches.</em></h2>
-          <p class="readout" aria-live="off">Step <span class="readout__n" data-step-n>08</span> / 08<span class="bars" data-bars aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></p>
-        </div>
-      </div>
-      <svg class="circuit circuit--d" data-circuit viewBox="0 0 1200 420" role="img" aria-label="The map is built in eight steps, always in this order. Steps 4 to 7 run inside the container.">
-        <rect class="box" x="340" y="200" width="760" height="200" rx="6"/>
-        <text class="box__label" x="358" y="228">CONTAINER · the only place project code runs</text>
-        <text class="end__label" x="40" y="68">REPOSITORY</text>
-        <text class="end__label" x="40" y="352">GRAPH</text>
-        <path class="trace trace--ghost" d="M40 90 H1000 Q1040 90 1040 130 V270 Q1040 310 1000 310 H40"/>
-        <path class="trace trace--live" data-trace pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" d="M40 90 H1000 Q1040 90 1040 130 V270 Q1040 310 1000 310 H40"/>
-        <rect class="gate" x="1032" y="192" width="16" height="16"/><rect class="gate" x="332" y="302" width="16" height="16"/>
-        <g class="stn on" data-stn transform="translate(200 90)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">01</text><text class="stn__name" y="42">list_files</text><text class="stn__note" y="62">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(440 90)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">02</text><text class="stn__name" y="42">read_code</text><text class="stn__note" y="62">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(680 90)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">03</text><text class="stn__name" y="42">recognize_stack</text><text class="stn__note" y="62">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(900 310)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">04</text><text class="stn__name" y="42">find_modules</text><text class="stn__note" y="62">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(740 310)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">05</text><text class="stn__name" y="42">find_entry_points</text><text class="stn__note" y="62">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(580 310)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">06</text><text class="stn__name" y="42">link_calls</text><text class="stn__note" y="62">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(420 310)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">07</text><text class="stn__name" y="42">run_and_observe</text><text class="stn__note" y="62">off by default</text></g>
-        <g class="stn on" data-stn transform="translate(200 310)"><circle class="stn__ring" r="15"/><circle class="stn__dot" r="6"/><text class="stn__n" y="-28">08</text><text class="stn__name" y="42">assemble_graph</text><text class="stn__note" y="62">runs no project code</text></g>
-        <g class="rider" data-rider transform="translate(40 310)"><circle r="12" class="rider__halo"/><circle r="4.5" class="rider__core"/></g>
-      </svg>
-      <svg class="circuit circuit--m" data-circuit viewBox="0 0 360 510" role="img" aria-label="The map is built in eight steps, always in this order. Steps 4 to 7 run inside the container.">
-        <rect class="box" x="14" y="196" width="332" height="232" rx="6"/>
-        <text class="box__label" x="330" y="216" text-anchor="end">CONTAINER</text>
-        <path class="trace trace--ghost" d="M48 8 V502"/>
-        <path class="trace trace--live" data-trace pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" d="M48 8 V502"/>
-        <rect class="gate" x="40" y="188" width="16" height="16"/><rect class="gate" x="40" y="420" width="16" height="16"/>
-        <g class="stn on" data-stn transform="translate(48 40)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">01</text><text class="stn__name stn__name--side" x="62" y="-1">list_files</text><text class="stn__note stn__note--side" x="62" y="16">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(48 95)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">02</text><text class="stn__name stn__name--side" x="62" y="-1">read_code</text><text class="stn__note stn__note--side" x="62" y="16">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(48 150)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">03</text><text class="stn__name stn__name--side" x="62" y="-1">recognize_stack</text><text class="stn__note stn__note--side" x="62" y="16">runs no project code</text></g>
-        <g class="stn on" data-stn transform="translate(48 238)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">04</text><text class="stn__name stn__name--side" x="62" y="-1">find_modules</text><text class="stn__note stn__note--side" x="62" y="16">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(48 290)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">05</text><text class="stn__name stn__name--side" x="62" y="-1">find_entry_points</text><text class="stn__note stn__note--side" x="62" y="16">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(48 342)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">06</text><text class="stn__name stn__name--side" x="62" y="-1">link_calls</text><text class="stn__note stn__note--side" x="62" y="16">in the container</text></g>
-        <g class="stn on" data-stn transform="translate(48 394)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">07</text><text class="stn__name stn__name--side" x="62" y="-1">run_and_observe</text><text class="stn__note stn__note--side" x="62" y="16">off by default</text></g>
-        <g class="stn on" data-stn transform="translate(48 470)"><circle class="stn__ring" r="12"/><circle class="stn__dot" r="5"/><text class="stn__n stn__n--side" x="28" y="5">08</text><text class="stn__name stn__name--side" x="62" y="-1">assemble_graph</text><text class="stn__note stn__note--side" x="62" y="16">runs no project code</text></g>
-        <g class="rider" data-rider transform="translate(48 502)"><circle r="12" class="rider__halo"/><circle r="4.5" class="rider__core"/></g>
-      </svg>
-      <div class="caption" aria-live="polite"><p class="caption__name" data-step-name>assemble_graph</p><p class="caption__body" data-step-body>How do modules and routes connect, and what is still missing?</p><p class="caption__note" data-step-note>runs no project code</p></div>
-      <ol class="stepdata" hidden data-steps><li data-name="list_files" data-note="runs no project code">Which files exist, in which language, and what is left out?</li><li data-name="read_code" data-note="runs no project code">Which symbols, imports and call sites does each file hold?</li><li data-name="recognize_stack" data-note="runs no project code">Which build tools, frameworks, libraries and services does the project declare?</li><li data-name="find_modules" data-note="in the container">Which modules, packages, toolchains and commands exist?</li><li data-name="find_entry_points" data-note="in the container">Where do requests and UI actions enter, and into which function?</li><li data-name="link_calls" data-note="in the container">Which definition does each call reach?</li><li data-name="run_and_observe" data-note="in the container">What runs when the tests run or the app's controls are pressed?</li><li data-name="assemble_graph" data-note="runs no project code">How do modules and routes connect, and what is still missing?</li></ol>
-    </div>
-  </div>
-</section>
-
-<section class="module module--after" id="understand">
-  <div class="wrap">
-    <p class="lede lede--wide" data-reveal>Daodan connects files, symbols, calls and modules in a local graph. Explore the graph in the app, or let your agent query it for the source behind a call.</p>
-    <div class="plate plate--row" data-reveal style="--i:1">
-      <ul class="points">
-      <li><h3>An explorer for people.</h3><p>Logic and Physical views, flows and node types, opened on <code>127.0.0.1</code>; <code>daodan app</code> starts the standalone app.</p></li>
-      <li><h3>Cards that say what a symbol is for.</h3><p>Purpose, preconditions, side effects and failure modes, each bound to the snapshot digest, so a stale card is detectable.</p></li>
-      <li><h3>Answers your agent can check.</h3><p>The agent queries the map through MCP. Results carry <code>file:line</code> and a status.</p></li>
-    </ul>
-    </div>
-  </div>
-</section>
-
-<section class="module" id="review">
-  <div class="wrap">
-    <p class="tab" data-reveal><span class="tab__n">02</span><span class="tab__t">Deep review</span><span class="tab__rule"></span><span class="tab__k">Module 02 / 04</span></p>
-    <div class="module__grid">
-      <div class="module__head">
-        <span class="numeral" aria-hidden="true">02</span>
-        <h2 data-reveal>Give a finding a second <em class="serif">reader.</em></h2>
-        <p class="lede" data-reveal style="--i:1">The review starts only after the map of the whole project is complete. Each reviewer covers a single defect class and works alone. Every finding sent to verification faces a fresh verifier that tries to refute it.</p>
-      </div>
-      <div class="plate" data-reveal style="--i:1">
-        <ul class="points">
-      <li><h3>Deep understanding.</h3><p>Each finding declares its premise, provenance, trigger and evidence class. A verifier can discard it only with a <code>file:line</code> counterexample; without one it stays in the report as contested.</p></li>
-      <li><h3>Privacy.</h3><p>Reviewers have four tools and no shell. A guard blocks every read of <code>.env</code> files and of files Secretlint flagged, before the tool opens them, and fails closed.</p></li>
-      <li><h3>Token saving.</h3><p>The agent queries the map instead of reading the tree. Verification is capped at 25% of what discovery spent; Low findings wait unless you pass <code>--rigorous</code>; a stack reviewer with no matching file starts no job.</p></li>
-    </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="statement">
-  <p class="wrap statement__text" data-reveal>Sources remain the authority. Daodan gives your agent the map to reach them and a review whose findings must <em class="serif">cite</em> them.</p>
-</section>
-
-<section class="module" id="audit">
-  <div class="wrap">
-    <p class="tab" data-reveal><span class="tab__n">03</span><span class="tab__t">Security audit and live analysis</span><span class="tab__rule"></span><span class="tab__k">Module 03 / 04</span></p>
-    <div class="module__grid">
-      <div class="module__head">
-        <span class="numeral" aria-hidden="true">03</span>
-        <h2 data-reveal>Audit the code. Observe a <em class="serif">run.</em></h2>
-        <p class="lede" data-reveal style="--i:1">Each of the ten reviewers covers one class of defect. When reading the code is not enough, Daodan can run your tests and your app inside its container and record what happens.</p>
-      </div>
-      <div class="plate" data-reveal style="--i:1">
-        <ul class="points">
-      <li><h3>Ten roles.</h3><p>Authorization, session delegation, secret exposure, input validation, untrusted resources, browser security, callback authenticity, AI boundary, audit trail, capacity and quota.</p></li>
-      <li><h3>Risk raises the rigor.</h3><p>A change that touches authentication, payments or deploy manifests is reviewed at deep rigor, automatically, and the rigor is never lowered.</p></li>
-      <li><h3>Live analysis, off until you turn it on.</h3><p>Selected tests run under exact call recorders and each control of your started app is pressed once, inside the container. It proves the calls your tests execute, and says so.</p></li>
-    </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="module" id="container">
-  <div class="wrap">
-    <p class="tab" data-reveal><span class="tab__n">04</span><span class="tab__t">Isolation</span><span class="tab__rule"></span><span class="tab__k">Module 04 / 04</span></p>
-    <div class="module__grid">
-      <div class="module__head">
-        <span class="numeral" aria-hidden="true">04</span>
-        <h2 data-reveal>Run project code in <em class="serif">isolation.</em></h2>
-        <p class="lede" data-reveal style="--i:1">Build scripts, macros, framework commands, tests and apps run only inside Daodan's disposable container, on a copy of the project.</p>
-      </div>
-      <div class="plate" data-reveal style="--i:1">
-        <ul class="points">
-      <li><h3>One way out.</h3><p>Traffic leaves only through a proxy: package registries pass, any other host waits for your approval, and none is approved automatically under MCP or the command line.</p></li>
-      <li><h3>Secrets set aside.</h3><p>Files such as <code>.env</code> are quarantined by name at the file listing, without being opened, and their values are masked inside the container.</p></li>
-      <li><h3>Its own engine.</h3><p>Kiri uses WSL 2 on Windows and isolated namespaces on Linux when run as root. On macOS and non-root Linux, Daodan records a gap for steps that need the container.</p></li>
-    </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="paper" id="start">
-  <div class="wrap">
-    <p class="tab" data-reveal><span class="tab__n">GO</span><span class="tab__t">Start</span><span class="tab__rule"></span><span class="tab__k">3 steps</span></p>
-    <h2 data-reveal>From install to your first <em class="serif">review.</em></h2>
-    <ol class="cards">
-      <li class="card" data-reveal><span class="card__tag">STEP 1</span><h3>Install</h3>
+      <div class="panel intro is-on" data-panel>
+        <p class="eyebrow">Code intelligence for coding agents · Open source</p>
+        <h1>Trace a finding to its <em class="serif">source.</em></h1>
+        <p class="lede">Daodan builds a local map of your code for coding agents. Each review finding cites the file and line where you can check it.</p>
         <div class="cta" data-cta data-copy-label="Copy install command" data-copied="Install command copied." data-failed="Copy failed. The command is selected: copy it by hand.">
           <a class="btn" href="https://github.com/acaprino/daodan#install" data-cta-button><span class="btn__icon"><svg class="icon i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-alert" width="16" height="16" aria-hidden="true"><use href="#i-alert"/></svg></span><span data-cta-label>Installation guide</span></a>
           <code class="cta__cmd" data-cta-command aria-label="Install command">uv tool install git+https://github.com/acaprino/daodan</code>
           <p class="cta__status" data-cta-status role="status" aria-live="polite"></p>
         </div>
-        <p>For Claude Code, add the <code>acaprino/daodan</code> marketplace, then install <code>codebase-map@daodan</code> and <code>senior-review@daodan</code>.</p>
-      </li>
-      <li class="card" data-reveal style="--i:1"><span class="card__tag">STEP 2</span><h3>Map</h3><p>Run <code>daodan app</code>, or ask your agent with <code>/codebase-map:map &lt;request&gt;</code>. Daodan builds the graph in eight steps and serves it.</p></li>
-      <li class="card" data-reveal style="--i:2"><span class="card__tag">STEP 3</span><h3>Review</h3><p>Ask for a review of a change, a branch, a PR, a plan or a document with <code>/senior-review:review-method</code>. The report lists findings, questions for the author and coverage gaps.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="module" id="proof">
-  <div class="wrap">
-    <p class="tab" data-reveal><span class="tab__n">QA</span><span class="tab__t">Check it yourself</span><span class="tab__rule"></span><span class="tab__k">4 sources</span></p>
-    <div class="module__grid">
-      <div class="module__head">
-        <h2 data-reveal>Every rule on this page is written in the <em class="serif">repository.</em></h2>
-        <p class="lede" data-reveal style="--i:1">Each claim links to the file that states it.</p>
-        <p data-reveal style="--i:2"><a class="textlink" href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">Read how Daodan works<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="intro__risk">MIT licence. Free and open source. Your project's code runs only inside Daodan's container.</p>
+  
       </div>
-      <ul class="plate prooflist" data-reveal>
-      <li><p>A verifier cannot discard a finding without a <code>file:line</code> counterexample.</p><a class="prooflist__src" href="https://github.com/acaprino/daodan/blob/main/plugins/senior-review/README.md" target="_blank" rel="noopener"><code>plugins/senior-review/README.md</code><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-      <li><p>Project code runs only in Daodan's container.</p><a class="prooflist__src" href="https://github.com/acaprino/daodan/blob/main/README.md" target="_blank" rel="noopener"><code>README.md</code><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-      <li><p>The security audit is ten roles, listed by name.</p><a class="prooflist__src" href="https://github.com/acaprino/daodan/blob/main/daodan/review/catalog.toml" target="_blank" rel="noopener"><code>daodan/review/catalog.toml</code><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-      <li><p>Static analysis does not prove runtime behaviour, and Daodan says so.</p><a class="prooflist__src" href="https://github.com/acaprino/daodan/blob/main/plugins/codebase-map/README.md" target="_blank" rel="noopener"><code>plugins/codebase-map/README.md</code><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    </ul>
+      <svg class="iso" data-iso viewBox="-162 -46 948 606" role="img" aria-label="Four platforms on one line: a code map, a stack of review findings, an audit scanner and a container.">
+        <path class="trace trace--ghost" d="M-121.2 10.0 L744.8 510.0"/><path class="trace trace--live" data-trace pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" d="M-121.2 10.0 L744.8 510.0"/><circle class="spark" data-spark cx="-121.2" cy="10" r="5"/>
+        <g class="tile on" data-tile data-at="0.140"><polygon class="t-l" points="-138.6,60.0 0.0,140.0 0.0,160.0 -138.6,80.0"/><polygon class="t-r" points="138.6,60.0 0.0,140.0 0.0,160.0 138.6,80.0"/><polygon class="t-t" points="0.0,-20.0 138.6,60.0 0.0,140.0 -138.6,60.0"/><path class="wire" d="M-69.3 20.0 L69.3 100.0"/><text class="iso__n" x="-166.3" y="100.0">01</text><polygon class="o-l" points="-24.2,-6.0 3.5,10.0 3.5,30.0 -24.2,14.0"/><polygon class="o-r" points="31.2,-6.0 3.5,10.0 3.5,30.0 31.2,14.0"/><polygon class="o-t" points="3.5,-22.0 31.2,-6.0 3.5,10.0 -24.2,-6.0"/><polygon class="o-l" points="52.0,22.0 79.7,38.0 79.7,74.0 52.0,58.0"/><polygon class="o-r" points="107.4,22.0 79.7,38.0 79.7,74.0 107.4,58.0"/><polygon class="o-t" points="79.7,6.0 107.4,22.0 79.7,38.0 52.0,22.0"/><polygon class="o-l" points="-110.9,32.0 -83.1,48.0 -83.1,76.0 -110.9,60.0"/><polygon class="o-r" points="-55.4,32.0 -83.1,48.0 -83.1,76.0 -55.4,60.0"/><polygon class="o-t" points="-83.1,16.0 -55.4,32.0 -83.1,48.0 -110.9,32.0"/><polygon class="o-l" points="-24.2,42.0 3.5,58.0 3.5,78.0 -24.2,62.0"/><polygon class="o-r" points="31.2,42.0 3.5,58.0 3.5,78.0 31.2,62.0"/><polygon class="o-t" points="3.5,26.0 31.2,42.0 3.5,58.0 -24.2,42.0"/><polygon class="o-l" points="-27.7,88.0 0.0,104.0 0.0,124.0 -27.7,108.0"/><polygon class="o-r" points="27.7,88.0 0.0,104.0 0.0,124.0 27.7,108.0"/><polygon class="o-t" points="0.0,72.0 27.7,88.0 0.0,104.0 -27.7,88.0"/><path class="link" d="M3.5 -6.0 L3.5 42.0"/><path class="link" d="M79.7 22.0 L3.5 42.0"/><path class="link" d="M3.5 42.0 L-83.1 32.0"/><path class="link" d="M3.5 42.0 L0.0 88.0"/><circle class="acc" cx="3.5" cy="-6.0" r="4"/><circle class="acc" cx="79.7" cy="22.0" r="4"/><circle class="acc" cx="3.5" cy="42.0" r="4"/><circle class="acc" cx="-83.1" cy="32.0" r="4"/><circle class="acc" cx="0.0" cy="88.0" r="4"/></g>
+        <g class="tile on" data-tile data-at="0.380"><polygon class="t-l" points="69.3,180.0 207.8,260.0 207.8,280.0 69.3,200.0"/><polygon class="t-r" points="346.4,180.0 207.8,260.0 207.8,280.0 346.4,200.0"/><polygon class="t-t" points="207.8,100.0 346.4,180.0 207.8,260.0 69.3,180.0"/><path class="wire" d="M138.6 140.0 L277.1 220.0"/><text class="iso__n" x="41.6" y="220.0">02</text><polygon class="o-l" points="128.2,165.2 218.2,217.2 218.2,222.0 128.2,170.0"/><polygon class="o-r" points="291.0,175.2 218.2,217.2 218.2,222.0 291.0,180.0"/><polygon class="o-t" points="200.9,123.2 291.0,175.2 218.2,217.2 128.2,165.2"/><polygon class="o-l" points="128.2,145.2 218.2,197.2 218.2,202.0 128.2,150.0"/><polygon class="o-r" points="291.0,155.2 218.2,197.2 218.2,202.0 291.0,160.0"/><polygon class="o-t" points="200.9,103.2 291.0,155.2 218.2,197.2 128.2,145.2"/><polygon class="o-l" points="128.2,125.2 218.2,177.2 218.2,182.0 128.2,130.0"/><polygon class="o-r" points="291.0,135.2 218.2,177.2 218.2,182.0 291.0,140.0"/><polygon class="o-t" points="200.9,83.2 291.0,135.2 218.2,177.2 128.2,125.2"/><path class="ink" d="M197.5 97.2 L263.3 135.2"/><path class="ink" d="M180.1 107.2 L246.0 145.2"/><path class="ink" d="M162.8 117.2 L200.9 139.2"/><polygon class="a-l" points="200.9,156.8 216.5,165.8 216.5,168.2 200.9,159.2"/><polygon class="a-r" points="232.1,156.8 216.5,165.8 216.5,168.2 232.1,159.2"/><polygon class="a-t" points="216.5,147.8 232.1,156.8 216.5,165.8 200.9,156.8"/></g>
+        <g class="tile on" data-tile data-at="0.620"><polygon class="t-l" points="277.1,300.0 415.7,380.0 415.7,400.0 277.1,320.0"/><polygon class="t-r" points="554.3,300.0 415.7,380.0 415.7,400.0 554.3,320.0"/><polygon class="t-t" points="415.7,220.0 554.3,300.0 415.7,380.0 277.1,300.0"/><path class="wire" d="M346.4 260.0 L485.0 340.0"/><text class="iso__n" x="249.4" y="340.0">03</text><polygon class="o-l" points="325.6,288.0 415.7,340.0 415.7,352.0 325.6,300.0"/><polygon class="o-r" points="505.8,288.0 415.7,340.0 415.7,352.0 505.8,300.0"/><polygon class="o-t" points="415.7,236.0 505.8,288.0 415.7,340.0 325.6,288.0"/><ellipse class="ring iso__pulse" cx="415.7" cy="288.0" rx="51.4" ry="29.7"/><ellipse class="ring" cx="415.7" cy="288.0" rx="30.4" ry="17.5"/><polygon class="a-l" points="398.4,268.0 415.7,278.0 415.7,298.0 398.4,288.0"/><polygon class="a-r" points="433.0,268.0 415.7,278.0 415.7,298.0 433.0,288.0"/><polygon class="a-t" points="415.7,258.0 433.0,268.0 415.7,278.0 398.4,268.0"/></g>
+        <g class="tile on" data-tile data-at="0.860"><polygon class="t-l" points="485.0,420.0 623.5,500.0 623.5,520.0 485.0,440.0"/><polygon class="t-r" points="762.1,420.0 623.5,500.0 623.5,520.0 762.1,440.0"/><polygon class="t-t" points="623.5,340.0 762.1,420.0 623.5,500.0 485.0,420.0"/><path class="wire" d="M554.3 380.0 L692.8 460.0"/><text class="iso__n" x="457.3" y="460.0">04</text><polygon class="o-l" points="526.5,328.0 623.5,384.0 623.5,476.0 526.5,420.0"/><polygon class="o-r" points="720.5,328.0 623.5,384.0 623.5,476.0 720.5,420.0"/><polygon class="o-t" points="623.5,272.0 720.5,328.0 623.5,384.0 526.5,328.0"/><path class="rib" d="M540.4 342.0 L540.4 422.0"/><path class="rib" d="M554.3 350.0 L554.3 430.0"/><path class="rib" d="M568.1 358.0 L568.1 438.0"/><path class="rib" d="M582.0 366.0 L582.0 446.0"/><path class="rib" d="M595.8 374.0 L595.8 454.0"/><path class="rib" d="M609.7 382.0 L609.7 462.0"/><polygon class="door" points="696.3,366.0 647.8,394.0 647.8,462.0 696.3,434.0"/><path class="rib" d="M672.0 380.0 L672.0 448.0"/><polygon class="a-l" points="666.8,409.0 669.6,410.6 669.6,422.6 666.8,421.0"/><polygon class="a-r" points="680.0,404.6 669.6,410.6 669.6,422.6 680.0,416.6"/><polygon class="a-t" points="677.2,403.0 680.0,404.6 669.6,410.6 666.8,409.0"/></g>
+      </svg>
+      <ol class="mods" id="modules">
+        <li class="panel mod is-on" data-panel id="understand"><p class="mod__n">01 · Code map</p><h2>Find what a change <em class="serif">touches.</em></h2><p class="mod__body">Daodan connects files, symbols, calls and modules in a local graph.</p></li>
+        <li class="panel mod is-on" data-panel id="review"><p class="mod__n">02 · Deep review</p><h2>Give a finding a second <em class="serif">reader.</em></h2><p class="mod__body">Every finding sent to verification faces a fresh verifier that tries to refute it.</p></li>
+        <li class="panel mod is-on" data-panel id="audit"><p class="mod__n">03 · Security audit</p><h2>Audit the code. Observe a <em class="serif">run.</em></h2><p class="mod__body">Each of the ten reviewers covers one class of defect.</p></li>
+        <li class="panel mod is-on" data-panel id="container"><p class="mod__n">04 · Isolation</p><h2>Run project code in <em class="serif">isolation.</em></h2><p class="mod__body">Build scripts, macros, framework commands, tests and apps run only inside Daodan's disposable container, on a copy of the project.</p></li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section class="module" id="faq">
+<section class="statement">
+  <div class="wrap">
+    <p class="statement__text" data-reveal>Sources remain the authority. Daodan gives your agent the map to reach them and a review whose findings must <em class="serif">cite</em> them.</p>
+    <p data-reveal style="--i:1"><a class="textlink" href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">Read how Daodan works<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+  </div>
+</section>
+
+<section class="paper" id="start">
+  <div class="wrap">
+    <h2 data-reveal>From install to your first <em class="serif">review.</em></h2>
+    <ol class="cards">
+      <li class="card" data-reveal><span class="card__tag">1</span><h3>Install</h3><p><code>uv tool install git+https://github.com/acaprino/daodan</code></p></li>
+      <li class="card" data-reveal style="--i:1"><span class="card__tag">2</span><h3>Map</h3><p>Run <code>daodan app</code>, or ask your agent with <code>/codebase-map:map &lt;request&gt;</code>.</p></li>
+      <li class="card" data-reveal style="--i:2"><span class="card__tag">3</span><h3>Review</h3><p>Ask for a review of a change, a branch, a PR, a plan or a document with <code>/senior-review:review-method</code>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="faq">
   <div class="wrap narrow">
-    <p class="tab" data-reveal><span class="tab__n">?</span><span class="tab__t">FAQ</span><span class="tab__rule"></span><span class="tab__k">11 answers</span></p>
     <h2 data-reveal>Questions before you <em class="serif">install.</em></h2>
     <div class="faq" itemscope itemtype="https://schema.org/FAQPage">
       <details class="faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">What is Daodan?</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Daodan is a code intelligence platform for coding agents. It maps your repository, reviews changes and audits security. Project code runs in a container, including live analysis when you request it.</p></div></details>
@@ -249,20 +106,6 @@
     </div>
   </div>
 </section>
-
-<section class="final" id="install">
-  <div class="wrap narrow">
-    <h2 data-reveal>Install Daodan and map your first <em class="serif">repository.</em></h2>
-    <div data-reveal style="--i:1">
-      <div class="cta" data-cta data-copy-label="Copy install command" data-copied="Install command copied." data-failed="Copy failed. The command is selected: copy it by hand.">
-          <a class="btn" href="https://github.com/acaprino/daodan#install" data-cta-button><span class="btn__icon"><svg class="icon i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-alert" width="16" height="16" aria-hidden="true"><use href="#i-alert"/></svg></span><span data-cta-label>Installation guide</span></a>
-          <code class="cta__cmd" data-cta-command aria-label="Install command">uv tool install git+https://github.com/acaprino/daodan</code>
-          <p class="cta__status" data-cta-status role="status" aria-live="polite"></p>
-        </div>
-      <p class="cta__risk">MIT licence. Free and open source. Your project's code runs only inside Daodan's container.</p>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer class="closing">
@@ -272,6 +115,5 @@
     <p class="closing__links"><a href="https://github.com/acaprino/daodan" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">How Daodan works</a><a href="https://github.com/acaprino/daodan/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a></p>
   </div>
 </footer>
-<p class="hud" aria-hidden="true"><span>DAODAN // SIGNAL</span><span>SCROLL <b data-hud>000</b>%</span></p>
 </body>
 </html>
