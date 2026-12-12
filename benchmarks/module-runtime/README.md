@@ -50,6 +50,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
+| Reader | `endpoint` | The profile of `.mukade/endpoints.json` the command reader uses: `janura-bench` (default) or `openrouter-sonnet` (Sonnet through OpenRouter, key `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`). The run's file carries it in `endpoint`. A result with another model is not compared with a baseline measured with `janura-bench`. |
 
 `plan.py` sizes the matrix. Without discovery: groups of 30 projects, at most 8 jobs, 3 projects at a time in a job;
 with `wide`, groups of 6 and at most 256 jobs. With discovery: at most 4 jobs, in groups of 6, or of 30 with `wide`;
@@ -148,6 +149,18 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   89, and the commands kept (`comandi_llm`) fall by no more than 5%, from 113. Projects where the gateway does not
   answer leave both sides of the comparison. Otherwise version 5 returns.
 
+- **Images no one builds.** A Dockerfile that no Compose service and no CI step builds is built as
+  `docker build -f <file> <its folder>`, with no argument. In the full run at `117b77a4`, 40 such builds in 25
+  projects fail at a `COPY` whose source that folder does not hold (`priorities.md`, P1 no. 1). To try: before the
+  build, BuildKit's reading of the Dockerfile and the files of the folder; a `COPY` or `ADD` from the context whose
+  source the folder lacks makes the start an `image_build_unstated` gap with the line and the source, and no build
+  runs. Two native runs of the 25 projects (actual, anything-llm, beekeeper-studio, epic-stack, fastapi-forge,
+  gin-vue-admin, glances, gotify, huginn, kuvasz, lapce, linkding, litestar-fullstack, mall, mediamtx, memos,
+  opengym, otel-demo, petclinic-microservices, pocket-id, teslamate, tilt-example-microservices, uptime-kuma,
+  vaultwarden, wger), with and without the check. The check stays if the builds that fail on an absent `COPY`
+  source fall to zero, each an `image_build_unstated` gap; no image ready without the check becomes a gap; and the
+  seconds fall. Otherwise it is removed.
+
 ## Result
 
 The measures are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in this
@@ -192,8 +205,31 @@ folder. Each figure below carries its run and the Daodan commit.
 
   `libdbus-1` is missing in one project and stays a gap with its cause. One app is ready, with its own window: the
   confirmation of the window does not enter. **The list stays.**
-- **System libraries.** Not measured.
-- **Command citations.** Not measured: no result of the sample is recorded. `commands.VERSION` is 6.
+- **System libraries.** Run `48852140626` at `a25c5513`, discovery with `openrouter-sonnet` (run `48835746333` with
+  `janura-bench` decides nothing: the gateway did not answer in three projects of four). The model here only picks
+  the start; the rule does not depend on it.
+
+  | Project | Outcome | Seconds (before: `48807078262` / `48810429330`) |
+  | --- | --- | --- |
+  | `fluent-m3u8` | ready | 157 (161 / 74) |
+  | `ctk-theme-builder` | ready | 132 (185 / 164) |
+  | `normcap` | `app_not_started`: the declared test exits with 1 (368 passed, 26 failed, 28 errors), nearly all for «No Tesseract binary found!»; Qt6 and PySide6 load | 349 (not measured) |
+  | `pyfa` | `restore_failed`, as before | 227 (349 / 238) |
+
+  `fluent-m3u8` no longer stops on `libdbus-1.so.3`, `ctk-theme-builder` stays ready, and no time rises by three
+  minutes. `normcap` lacks an undeclared system program (`tesseract`), not a library: `ldd` and the table do not see
+  it, and it stays a gap with its cause until a second project shows the same. **The scan stays.**
+- **Command citations.** Run `48853784847` at `a25c5513`, with `openrouter-sonnet` (the Janura gateway was down):
+  on the sample the `does not hold` discards are 1 (from 89) and the commands kept 219 (from 113); the model
+  answers in all fourteen projects (372 calls, no retry). The figures pass the rule, but the baseline was measured
+  with `janura-bench` and here the prompt and the model change together: **version 6 stays provisionally**, and the
+  rule closes with a run of the same sample with `janura-bench`.
+- **Images no one builds.** Runs `48955483248` at `5a32f2d0` (without the check) and `48955714301` at `c41ef009`
+  (with it), native, read from their `KIRI_CASE` lines. Without the check 24 of the 25 projects have an
+  `image_build_failed` gap; with it, 4 (fastapi-forge, lapce, otel-demo, vaultwarden), whose builds
+  fail at another instruction in the full run (an empty `ARG` in a `FROM`, a `RUN`). No project loses a ready module
+  (17 in both runs). The seconds of the 25 projects go from 12,292 to 11,678. The per-build cause of the four that remain
+  is in the runs' artifacts and was not read here. **The check stays.**
 
 ## Limits
 
