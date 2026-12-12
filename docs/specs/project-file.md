@@ -556,6 +556,13 @@ In a node's details the App shows it for the name and the description, newest fi
 has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
 confirmed its name and its description beside who wrote them.
 
+The graph's «Schede» lists the Meta-Code cards of the head (`/api/app/project/records`, `kind`: one of
+`project_records.KINDS`, `card` if left out), each with who wrote it and, by pointer, who wrote and confirmed the
+fields a choice holds on. A card is named by its key (`card:<symbol id>`) and a field of it by its pointer
+(`/payload/purpose`, one level under `payload`): `/api/app/project/field` gives its history and
+`/api/app/project/confirm` confirms its value, as for a node's name. A field inside the payload has the payload's
+producer (the MCP tool that keeps the store).
+
 ### `conflicts`, `conflict_evidence`
 
 At each analysis every choice that holds is merged on the incoming row (three-way): an incoming value equal to the

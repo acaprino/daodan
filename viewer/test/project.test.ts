@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
-  provenanceText, recordedText, releaseBody, revisionRow, valueText,
+  analysisNameOf, answerRow, answersKey, canReleaseName, cardFacts, cardName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
+  fieldLabel, provenanceText, recordedText, releaseBody, revisionRow, valueText,
 } from '../app/project.ts';
-import type { Conflict, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
+import type { CardRecord, Conflict, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
 
 const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
@@ -56,6 +56,24 @@ test('the history of a field says, revision by revision, the value, who wrote it
     '2026-12-12 09:00:00 UTC · l’oggetto non c’è · scritto da: analisi · conflitto aperto: in arrivo (assente) (l’analisi non trova più l’oggetto)');
   assert.notEqual(fieldKey(3, 'component:server', 'name'), fieldKey(4, 'component:server', 'name'));
   assert.equal(fieldQuery('component:server', 'name'), '/api/app/project/field?ref=component%3Aserver&field=name');
+});
+
+// A card the assistant wrote, whose purpose Alfio confirmed and whose notes Mario wrote by hand.
+const card: CardRecord = {
+  id: 'o9', key: 'card:s1', provenance: 'model', sources: { payload: { origin: 'model', producer: 'meta_code' } },
+  payload: { symbol: 'run', file: 'src/a.py', purpose: 'Runs the job', side_effects: ['writes the ledger', 'sends a mail'], notes: 'Nightly', digests: { body_hash: 'b' } },
+  fields: { '/payload/purpose': { origin: 'model', producer: 'meta_code', confirmed_by: 'alfio' }, '/payload/notes': { origin: 'manual', author: 'mario' } },
+};
+
+test('a card says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
+  assert.equal(cardName(card), 'run · src/a.py');
+  assert.deepEqual(cardFacts(card), [
+    { name: 'Scopo', value: 'Runs the job' }, { name: 'Effetti', value: 'writes the ledger; sends a mail' }, { name: 'Note', value: 'Nightly' },
+    { name: 'Scritta da', value: 'proposta dell’IA · meta_code' },
+    { name: 'Scopo: confermato da', value: 'alfio' }, { name: 'Note: scritto da', value: 'mario' },
+  ]);
+  assert.equal(fieldLabel('/payload/side_effects'), 'Effetti');
+  assert.equal(fieldLabel('/name'), 'Nome');
 });
 
 test('the history of a node is the revisions that changed it, the newest first; the project has them all', () => {
@@ -149,6 +167,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/release': { rev: 5 },
     '/api/app/project/confirm': { rev: 6 },
     '/api/app/project/field': { head: 3, history: steps },
+    '/api/app/project/records': { head: 3, records: [card] },
   };
   const model = createModel({
     token: 't',
@@ -193,6 +212,15 @@ test('the project is read with the graph, and a change made by hand is sent with
   await model.loadFieldHistory('component:server', 'name');
   assert.equal(asked('/api/app/project/field'), 1);
   assert.deepEqual(model.snapshot().fieldHistories[fieldKey(3, 'component:server', 'name')], steps);
+  // The cards are read once for a head; a card's field is confirmed by its key and pointer, with the head.
+  await model.loadCards();
+  await model.loadCards();
+  assert.equal(asked('/api/app/project/records'), 1);
+  assert.deepEqual(model.snapshot().cards, { head: 3, records: [card] });
+  assert.equal(await model.confirmCard('card:s1', '/payload/purpose'), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.deepEqual(calls.filter(call => call.path === '/api/app/project/confirm').at(-1)?.body, { ref: 'card:s1', field: '/payload/purpose', base_rev: 3 });
+  assert.ok(notices.includes('Campo della scheda confermato: chi l’ha scritto resta.'));
   // the answers of someone else, confirmed all: the server is told their hosts, and the file's answers are read again
   const network = asked('/api/app/project/network');
   answers['/api/app/project/network'] = { answers: [] };

@@ -1,5 +1,5 @@
 // The project file in the App: a node's name and description changed by hand in its details, with its conflicts and its history;
-// the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette.
+// the project's history and its Meta-Code cards, each field with who wrote it and who confirmed it, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Dialog, FileDrop, FormField, Note } from '@acaprino/sigrid/components';
@@ -9,9 +9,10 @@ import { causeOf } from '../src/http.ts';
 import { Fold, Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
+  analysisNameOf, canReleaseName, cardFacts, cardFields, cardName, cardPointer, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts,
+  provenanceText, recordedText, revisionRow, valueText,
 } from './project.ts';
-import type { Conflict, Field } from './project.ts';
+import type { CardRecord, Conflict, Field } from './project.ts';
 import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
@@ -56,13 +57,14 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
 }
 
 // The history of one field, read when its row is opened: each revision with the value, who wrote it and who confirmed it.
-function FieldHistory({ id, field }: { id: string; field: Field }) {
+// `field`: `name` or `description` of a node, or the pointer of a card's field; `label`: its name.
+function FieldHistory({ id, field, label }: { id: string; field: string; label: string }) {
   const head = useModelSlice(s => s.project?.head);
   const entries = useModelSlice(s => (head === undefined ? undefined : s.fieldHistories[fieldKey(head, id, field)]));
   useEffect(() => { model.loadFieldHistory(id, field); }, [id, field, head]);
   if (!entries) return muted('Leggo la cronologia…');
   if (!entries.length) return muted('Il file non registra nulla su questo campo.');
-  return <Listed label={`Cronologia: ${FIELDS[field].label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
+  return <Listed label={`Cronologia: ${label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
 }
 
 // In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
@@ -95,7 +97,7 @@ export function NodeProject({ id, name, description, analysisName }: {
       ? <Listed label="Cronologia del nodo" items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
       : muted('Nessuna modifica a mano su questo nodo.'))}
     {project && (Object.keys(FIELDS) as Field[]).map(field =>
-      <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} /></Fold>)}
+      <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} label={FIELDS[field].label} /></Fold>)}
     {editing && <EditDialog id={id} field={editing} now={editing === 'name' ? name : description} onClose={() => setEditing(null)} />}
   </Section>;
 }
@@ -119,6 +121,51 @@ function ProjectHistory() {
 }
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
+
+// A card opened: what it says and who wrote it, its conflicts, and each field with its history and the confirmation of the value it has.
+function CardDetails({ card }: { card: CardRecord }) {
+  const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy);
+  const conflicts = openConflicts(project, card.key);
+  return <Column gap="md">
+    <DescriptionList aria-label={`Scheda ${cardName(card)}`} items={cardFacts(card)} />
+    {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
+    {cardFields(card).map(({ name, label }) => {
+      const pointer = cardPointer(name);
+      return <Fold key={name} label={`Chi ha scritto e confermato: ${label.toLowerCase()}`}>
+        <Column gap="sm">
+          <Cluster>
+            <Button size="sm" variant="outline" loading={busy === `confirm ${card.key} ${pointer}`}
+              disabled={project === null || busy !== '' || conflicts.some(conflict => conflict.field_path === pointer)}
+              onClick={() => { model.confirmCard(card.key, pointer); }}>Conferma: {label.toLowerCase()}</Button>
+          </Cluster>
+          <FieldHistory id={card.key} field={pointer} label={label} />
+        </Column>
+      </Fold>;
+    })}
+  </Column>;
+}
+
+// The Meta-Code cards of the file at the head, read when they are shown: one row per symbol, opened in place.
+function Cards() {
+  const s = useModel();
+  const project = s.project, cards = s.cards;
+  useEffect(() => { model.loadCards(); }, [project?.head]);
+  if (!project) return muted(s.projectError || recordedText(s.server?.project));
+  if (!cards) return muted(s.cardsError || 'Leggo le schede…');
+  if (!cards.records.length) {
+    return muted('Il file non ha schede Meta-Code. Le scrive un assistente con lo strumento meta_code: entrano nel file quando l’App registra l’analisi seguente.');
+  }
+  return <>
+    <Text as="p" variant="muted">Ogni scheda dice chi l’ha scritta. Confermare un campo tiene il suo valore: chi l’ha scritto resta.</Text>
+    {s.cardsError && <Note tone="warning" announce={false} title="Le schede non si rileggono">{s.cardsError}</Note>}
+    <Listed label="Schede Meta-Code" more={count => `Altre ${count} schede`} items={cards.records.map(card =>
+      <Fold key={card.key} label={cardName(card)} summary={typeof card.payload.purpose === 'string' ? card.payload.purpose : undefined}>
+        <CardDetails card={card} />
+      </Fold>)} />
+  </>;
+}
+
+export const CARDS: Detail = { id: 'cards', title: 'Schede Meta-Code', icon: 'code', name: <RunName />, content: <Cards /> };
 
 const REFUSED: Record<FileDropReason, string> = {
   type: 'Serve un file .daodan.', size: 'Il file supera il limite di 64 MB.', count: 'Scegli un solo file.',

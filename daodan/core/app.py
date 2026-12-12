@@ -681,13 +681,42 @@ class App:
         with self._reading() as db:
             return {"head": project_file.head(db), "revisions": project_file.history(db)}
 
+    @staticmethod
+    def _field_path(field) -> str | None:
+        """The field a history or a confirmation names: `name` or `description` of a node or a flow
+        (`project_file.FIELDS`), or a field of a record's payload as its pointer (`/payload/purpose`), whole."""
+        if not isinstance(field, str):
+            return None
+        if field in project_file.FIELDS:
+            return project_file.FIELDS[field]
+        from jsonpointer import JsonPointer, JsonPointerException
+        try:
+            parts = JsonPointer(field).parts
+        except JsonPointerException:
+            return None
+        return field if len(parts) == 2 and parts[0] == "payload" and parts[1] else None
+
+    def project_records(self, query: dict) -> dict:
+        """The records of the head of `kind` (`project_records.KINDS`, `card` if left out), each with who wrote and
+        who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer):
+        `{"head", "records": [{id, kind, key, payload, provenance, sources, fields}]}`."""
+        from daodan.core import project_records
+        kind = query.get("kind", "card")
+        if kind not in project_records.KINDS:
+            raise ValueError(f"a kind of record is one of {', '.join(project_records.KINDS)}")
+        with self._reading() as db:
+            rev = project_file.head(db)
+            details = project_file.edit_details(db, rev)
+            return {"head": rev, "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
+                                             for item in project_records.kept(db, rev, kind)]}
+
     def project_field(self, query: dict) -> dict:
-        """The history of one field of a node or a flow active at the head, `ref` (its id in the graph) and `field`
-        (`name` or `description`): who produced, changed and confirmed its value, revision by revision
-        (`project_file.field_history`)."""
-        field = project_file.FIELDS.get(query.get("field"))
+        """The history of one field of a node, a flow or a record active at the head, `ref` (its id in the graph, or
+        the record's key) and `field` (`_field_path`): who produced, changed and confirmed its value, revision by
+        revision (`project_file.field_history`)."""
+        field = self._field_path(query.get("field"))
         if field is None or not isinstance(query.get("ref"), str):
-            raise ValueError(f"a field's history is a ref and a field ({', '.join(project_file.FIELDS)})")
+            raise ValueError(f"a field's history is a ref and a field ({', '.join(project_file.FIELDS)}, /payload/<field>)")
         with self._reading() as db:
             return {"head": project_file.head(db),
                     "history": project_file.field_history(db, project_file.find(db, query["ref"]), field)}
@@ -742,13 +771,13 @@ class App:
         """Settle an identity proposal, `{"match": <its record's id>, "same": <a candidate's id, or null>}`, or say that
         a node is one of before, `{"new": <its ref>, "same": <the ref of the one before>}`: a file renamed with
         changes, whose edited original the analysis left with a conflict (`project_file.pair`). Or confirm the value
-        a field has, `{"ref": <node or flow id of the graph>, "field": "name" | "description", "base_rev": <the head
-        it was read on, the head if left out>}`: the value and who wrote it stay, the person is who confirmed it
-        (`project_file.confirm_field`)."""
+        a field has, `{"ref": <node or flow id of the graph, or a record's key>, "field": "name" | "description" |
+        "/payload/<field>", "base_rev": <the head it was read on, the head if left out>}`: the value and who wrote it
+        stay, the person is who confirmed it (`project_file.confirm_field`)."""
         if "field" in body:
-            field = project_file.FIELDS.get(body.get("field"))
+            field = self._field_path(body.get("field"))
             if field is None or not isinstance(body.get("ref"), str):
-                raise ValueError(f"a confirmation of a value is a ref and a field ({', '.join(project_file.FIELDS)})")
+                raise ValueError(f"a confirmation of a value is a ref and a field ({', '.join(project_file.FIELDS)}, /payload/<field>)")
             with self._reading(write=True) as db:
                 base = body.get("base_rev", project_file.head(db))
                 if type(base) is not int:
@@ -1362,7 +1391,7 @@ class App:
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,
-                  "/api/app/project/field": self.project_field,
+                  "/api/app/project/field": self.project_field, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
                   "/api/app/engine/harnesses": self.engine_harnesses}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,

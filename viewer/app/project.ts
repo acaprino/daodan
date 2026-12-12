@@ -45,7 +45,8 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },
 ];
 
-export const fieldLabel = (path: string) => Object.values(FIELDS).find(field => field.path === path)?.label ?? path;
+export const fieldLabel = (path: string) =>
+  Object.values(FIELDS).find(field => field.path === path)?.label ?? CARD_FIELDS.find(field => cardPointer(field.name) === path)?.label ?? path;
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -83,8 +84,40 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
   };
 }
 // The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
-export const fieldKey = (head: number, ref: string, field: Field) => `${head} ${field} ${ref}`;
-export const fieldQuery = (ref: string, field: Field) => `/api/app/project/field?${new URLSearchParams({ ref, field })}`;
+// `field`: `name` or `description` of a node, or the pointer of a card's field (`cardPointer`).
+export const fieldKey = (head: number, ref: string, field: string) => `${head} ${field} ${ref}`;
+export const fieldQuery = (ref: string, field: string) => `/api/app/project/field?${new URLSearchParams({ ref, field })}`;
+
+// A Meta-Code card as the file keeps it (`/api/app/project/records`): its key (`card:<symbol id>`), what the assistant wrote,
+// who wrote it (`sources.payload`), and who wrote and confirmed each field a choice holds on (`fields`, by pointer).
+export type CardRecord = {
+  id: string; key: string; payload: Record<string, unknown>; provenance: string;
+  sources: Record<string, Producer>; fields: Record<string, Producer & { confirmed_by?: string }>;
+};
+export const CARDS_QUERY = '/api/app/project/records?kind=card';
+// The fields of a card (`card_store.CARD_TEXT_KEYS`, `CARD_LIST_KEYS`), in the order they are read.
+export const CARD_FIELDS: readonly { name: string; label: string }[] = [
+  { name: 'purpose', label: 'Scopo' }, { name: 'preconditions', label: 'Precondizioni' }, { name: 'postconditions', label: 'Postcondizioni' },
+  { name: 'invariants', label: 'Invarianti' }, { name: 'side_effects', label: 'Effetti' }, { name: 'failure_modes', label: 'Modi di fallire' },
+  { name: 'notes', label: 'Note' }, { name: 'confidence', label: 'Affidabilità' },
+];
+export const cardPointer = (name: string) => `/payload/${name}`;
+export const cardName = (card: CardRecord) => [card.payload.symbol, card.payload.file].filter(Boolean).join(' · ') || card.key;
+const cardValue = (value: unknown) => (Array.isArray(value) ? value.join('; ') : typeof value === 'string' ? value : JSON.stringify(value));
+// The fields the card has, in their order: a card holds only those the assistant wrote.
+export const cardFields = (card: CardRecord) => CARD_FIELDS.filter(field => card.payload[field.name] !== undefined && card.payload[field.name] !== null);
+
+// What a card says, then who wrote it and, for each field a person confirmed or wrote, who did: beside the assistant, never in its place.
+export function cardFacts(card: CardRecord): { name: string; value: string }[] {
+  const facts = cardFields(card).map(field => ({ name: field.label, value: cardValue(card.payload[field.name]) || '(vuoto)' }));
+  facts.push({ name: 'Scritta da', value: producerText(card.sources.payload ?? { origin: card.provenance }) });
+  for (const field of cardFields(card)) {
+    const chosen = card.fields[cardPointer(field.name)];
+    if (chosen?.origin === 'manual' && chosen.author) facts.push({ name: `${field.label}: scritto da`, value: chosen.author });
+    if (chosen?.confirmed_by) facts.push({ name: `${field.label}: confermato da`, value: chosen.confirmed_by });
+  }
+  return facts;
+}
 
 // The revisions that changed a node or a flow of the graph (its id is the file's key), the newest first; all of them without one.
 export const historyOf = (project: Project | null, key?: string): Revision[] =>
@@ -99,7 +132,7 @@ export const editBody = (project: Project | null, ref: string, field: Field, val
 
 // Letting a field follow the analysis again (`project_file.release`), or confirming the value it has (`project_file.confirm_field`):
 // checked against the head the person saw.
-export const releaseBody = (project: Project | null, ref: string, field: Field) =>
+export const releaseBody = (project: Project | null, ref: string, field: string) =>
   ({ ref, field, ...(project && { base_rev: project.head }) });
 
 // The latest `/name` edit recorded for `key` across revisions in chronological order, or null when never edited.

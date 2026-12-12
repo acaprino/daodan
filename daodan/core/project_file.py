@@ -970,12 +970,13 @@ FIELDS = {"name": "/name", "description": "/attributes/description"}  # what the
 
 
 def key_of(row: dict) -> str | None:
-    """The identity key of a row: the envelope's `ref` of a node or a flow."""
-    return ((row["fields"].get("attributes") or {}).get("identity") or {}).get("key")
+    """The identity key of a row: the envelope's `ref` of a node or a flow, the key of a record (`project_records`)."""
+    held = row["fields"].get("attributes") or row["fields"].get("payload")
+    return ((held if isinstance(held, dict) else {}).get("identity") or {}).get("key")
 
 
 def find(db: sqlite3.Connection, key: str) -> str:
-    """The object id of the node or flow active at the head whose identity key is `key`."""
+    """The object id of the node, flow or record active at the head whose identity key is `key`."""
     rev = head(db)
     sql = (
         "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
@@ -987,19 +988,27 @@ def find(db: sqlite3.Connection, key: str) -> str:
         " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
         " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
         " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+        " UNION ALL "
+        "SELECT v.object_id FROM versions AS v JOIN technical_records AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.payload_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.payload_json, '$.identity.key') = ?"
     )
-    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key, rev, rev, key))]
+    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key) * 3)]
     if len(found) != 1:
-        raise ProjectError(f"nessun nodo o flusso attivo con la chiave {key}")
+        raise ProjectError(f"nessun nodo, flusso o record attivo con la chiave {key}")
     return found[0]
 
 
 def _field_producer(row: dict | None, field_path: str) -> dict:
     """Who produced the field of the state row `row`: the producer the version names for it, else the object's
-    origin. A row that is not there had its absence from the analysis."""
+    origin. A field inside one the version names (`/payload/purpose` of a record) has its producer. A row that is
+    not there had its absence from the analysis."""
     if row is None:
         return {"origin": "analysis"}
-    return dict(row["sources"].get(_field_key(field_path)) or {"origin": row["provenance"]})
+    sources = row["sources"]
+    return dict(sources.get(_field_key(field_path)) or sources.get((JsonPointer(field_path).parts or [""])[0])
+                or {"origin": row["provenance"]})
 
 
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
@@ -1131,7 +1140,8 @@ def history(db: sqlite3.Connection) -> list[dict]:
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
     keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
         "SELECT v.object_id, t.attributes_json FROM versions AS v JOIN (SELECT version_id, attributes_json FROM nodes"
-        " UNION ALL SELECT version_id, attributes_json FROM flows) AS t USING (version_id)"
+        " UNION ALL SELECT version_id, attributes_json FROM flows"
+        " UNION ALL SELECT version_id, payload_json FROM technical_records) AS t USING (version_id)"
         " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
     edits: dict[int, list] = {}
     for edit, rev, object_id, path, action, base_rev, base, value, value_of in db.execute(
