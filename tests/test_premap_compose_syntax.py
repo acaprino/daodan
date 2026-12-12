@@ -13,6 +13,12 @@ def test_shell_words_and_shebang_select_commands():
     assert not gaps
 
 
+def test_a_shebang_requires_a_single_interpreter_invocation():
+    assert compose._shell_script("#!/usr/bin/env -S 'bash' -eu\n")
+    assert not compose._shell_script("#!/usr/bin/env -S bash && echo python\n")
+    assert not compose._shell_script("#!/usr/bin/env -S $(echo bash)\n")
+
+
 def test_make_diagnostic_uses_recipe_commands_and_prerequisites():
     files = {"Makefile": "ENGINE ?= docker\ncheck: start\nstart:\n\t@$(ENGINE) 'compose' up api\n"
                          "docs:\n\techo 'docker compose up' # docker-compose up\n"}

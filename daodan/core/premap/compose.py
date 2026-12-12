@@ -307,7 +307,7 @@ def _shell_script(body: str) -> bool:
     if not body.startswith("#!"):
         return False
     try:
-        words = shlex.split(body.partition("\n")[0][2:])
+        words = shell.argv(body.partition("\n")[0][2:])
     except ValueError:
         return False
     if words and posixpath.basename(words[0]) == "env":

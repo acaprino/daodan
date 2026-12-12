@@ -24,6 +24,10 @@ services start in Daodan's pod.
 | 7 `run_and_observe` | container | starts the services from the resolved model in Daodan's pod, beside the tests and the app; Compose is not run ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)) | service rows in the run's record; started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
 
+When a CI step invokes a script without a shell suffix, the Bash grammar reads the interpreter line.
+A single invocation can name the shell directly or through `env` and `env -S`. Compound or nested
+commands on that line leave the interpreter unknown.
+
 How step 7 starts them (`container.start_pod`, `container.start_services`):
 
 - A pod container (`daodan-pod-<token>`) holds the network namespace on the run's internal network, with a host

@@ -470,13 +470,13 @@ def _inputs(digest, root, sources) -> str:
     if npm in sources:
         value.append("npm-command-files-v2")
     if compose in sources:
-        value.append("compose-command-files-v3")
+        value.append("compose-command-files-v4")
     if dockerfile in sources:
         value.append("buildkit-stages-and-variables-v2")
     if dotnet in sources:
         value.append("dotnet-solutions-v2")
     if renovate in sources:
-        value.append("workflow-triggers-v3")
+        value.append("workflow-triggers-v4")
         value.append("yarn-origins-v1")
         value.append("package-roles-v1")
         value.append("package-tables-v1")
