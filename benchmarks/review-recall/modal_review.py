@@ -11,8 +11,8 @@ pipeline (`run_commands="none"`) and Secretlint. Then, as the unprivileged user 
 two `claude -p` sessions with the two plugins of this repository: the map skill on that run, then the review skill.
 A session loads only the user's settings, so the hooks of the case's own `.claude/` never run outside Kiri; a case
 with a root `.mcp.json` is refused for the same reason. RUN_DIR receives `run.json` (what `score.py` reads), the
-two sessions' event streams, and `final-report.json` and its `REPORT.html` when the review wrote them. The map covers
-the whole repository; the review covers the case's `target` (`.` unless the case names a folder).
+two sessions' event streams, and `final-report.json` with its HTML and Markdown reports when the review wrote them. The
+map covers the whole repository; the review covers the case's `target` (`.` unless the case names a folder).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -84,7 +84,9 @@ def parse(stream: Path) -> dict:
                 # `num_turns`; cost and `modelUsage` are cumulative, so the last result carries them.
                 result, turns = event, turns + int(event.get("num_turns") or 0)
             elif event.get("type") == "system" and str(event.get("subtype") or "").startswith("hook"):
-                hooks[f'{event.get("subtype")}:{event.get("hook_name") or event.get("hook_event") or "?"}'] += 1
+                # A guard's refusal is a response whose outcome is `error`: kept apart from the allowed calls.
+                hooks[":".join(str(part) for part in (event.get("subtype"), event.get("hook_name") or "?",
+                                                       event.get("outcome")) if part)] += 1
             elif event.get("type") == "assistant":
                 for part in (event.get("message") or {}).get("content") or ():
                     if isinstance(part, dict) and part.get("type") == "tool_use":
@@ -173,12 +175,15 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
             break  # a review on a map left incomplete measures nothing and still costs
     final = written_after(project, "final-report.json", started)
     report = final.read_text(encoding="utf-8", errors="replace") if final else None
-    shown = next((path for path in (final.with_name("REPORT.html"), final.with_name("report.md")) if path.is_file()),
-                 None) if final else None
+    # The skill names the page REPORT.html; a review has also written report.html.
+    shown = [str(path) for path in sorted(final.parent.iterdir())
+             if path.is_file() and path.name.lower() in ("report.html", "report.md")] if final else []
     try:
-        retained = json.loads(report)["retained_findings"] if report else []
-    except (ValueError, KeyError, TypeError):
-        retained = []
+        record = json.loads(report) if report else {}
+    except ValueError:
+        record = {}
+    record = record if isinstance(record, dict) else {}
+    retained = record.get("retained_findings") if isinstance(record.get("retained_findings"), list) else []
     findings = [{**finding, "id": str(finding.get("id") or f"F{number}")} if isinstance(finding, dict)
                 else {"id": f"F{number}", "text": finding} for number, finding in enumerate(retained, 1)]
     loaded = all(one["loaded"] for one in sessions)
@@ -193,8 +198,8 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,
             "seconds": round(sum(one["seconds"] for one in sessions)), "max_usd_per_session": max_usd,
             "sessions": sessions, "static": static,
-            "final_report": str(final) if final else None,
-            "target": target, "report": str(shown) if shown else None}
+            "final_report": str(final) if final else None, "report_status": record.get("status"),
+            "target": target, "reports": shown}
 
 
 if __name__ == "__main__":
@@ -263,9 +268,8 @@ else:
                     pass
             if row is None:
                 raise SystemExit(f"exit {code}: {process.stderr.read()[-2000:]}")
-            for name in ("final_report", "report"):
-                if row.get(name):
-                    box.filesystem.copy_to_local(row[name], target / Path(row[name]).name)
+            for path in filter(None, [row.get("final_report"), *(row.get("reports") or ())]):
+                box.filesystem.copy_to_local(path, target / Path(path).name)
         finally:
             box.terminate()
         row["daodan"] = daodan
