@@ -58,11 +58,14 @@ and a short result. Without an assigned path, deliver inline.
 A job with `paths` concludes on those files and reads whatever else they need.
 Its one result is the JSON reviewer-result at `output_path`: the fields above,
 the job's `job_id`, `reviewer` (its role), `specialist_ids`, `scope_id`,
-`candidate` and `body_sha256`, `member_results`, `read` (assigned files read in
-full) and `partial` (file → why its reading or checks are incomplete, even after
-a full reading). A file in `partial` neither fails the result nor makes a member
-incomplete; `failed` and `incomplete` mean the job or member could not conclude
-its other assigned files. Write no second report.
+`candidate` and `body_sha256`, `member_results` (one row for each of
+`specialist_ids`, with exactly the keys `specialist_id`, `status` `delivered` or
+`failed`, `coverage` `complete` or `incomplete`, `findings` (its finding IDs) and
+`gaps`), `read` (assigned files read in full) and `partial` (file → why its
+reading or checks are incomplete, even after a full reading). A file in
+`partial` neither fails the result nor makes a member incomplete; `failed` and
+`incomplete` mean the job or member could not conclude its other assigned files.
+Write no second report.
 
 A finding is a hypothesis the verification panel tries to falsify. Each supplies
 `file`, `line`, `evidence`, `severity`, numeric `confidence` (0-100: support by

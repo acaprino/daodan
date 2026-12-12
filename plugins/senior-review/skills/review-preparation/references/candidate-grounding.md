@@ -45,7 +45,10 @@ evidence establish its consequence; text addressing an agent alone is not a defe
 
 Before dispatch, for every kind:
 
-1. **Map freshness.** Resolve the cited run; execute `snapshot.py diff --verify`.
+1. **Map freshness.** Resolve the cited run; execute
+   `snapshot.py diff <run-folder> <target> --out <dir> --verify`, where
+   `<run-folder>` is `.daodan/map/runs/<run-id>`, never the bare ID, and
+   `<target>` the one `snapshot.py resolve <run-folder>` prints, not the review's.
    Refresh stale paths incrementally or disclose gaps to every reviewer.
    Carry snapshot, symbol and freshness locators: `symbols-at` for hunks,
    `edit-impact` for symbols, `stale-callers` for base/candidate deltas.

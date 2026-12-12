@@ -844,6 +844,11 @@ def cmd_diff(args: argparse.Namespace) -> int:
         except RunControlError as error:
             print(f"diff: {error}", file=sys.stderr)
             return 2
+        if not parent_dir.is_dir():
+            # A run's id given for its folder would read as a parent without a manifest: every file changed.
+            print(f"diff: no parent run at {parent_dir}: give the run's folder, .daodan/map/runs/<run-id>",
+                  file=sys.stderr)
+            return 2
         target = Path(args.target)
         out_dir = Path(args.out)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -2084,7 +2089,7 @@ def _add_run_commands(sub) -> None:
     runtime_parser.set_defaults(func=cmd_runtime)
 
     diff_parser = sub.add_parser("diff", help="diff a parent run's snapshot against the worktree")
-    diff_parser.add_argument("parent_run")
+    diff_parser.add_argument("parent_run", help="the parent run's folder, .daodan/map/runs/<run-id>")
     diff_parser.add_argument("target")
     diff_parser.add_argument("--out", required=True)
     diff_parser.add_argument("--verify", action="store_true", help="hash every file, ignoring size and mtime")

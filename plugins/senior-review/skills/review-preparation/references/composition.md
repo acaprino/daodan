@@ -146,8 +146,9 @@ Budget splitting in branch review is `coverage`'s groups: every group keeps its
 job's members, obligations and evidence.
 
 At delivery, bind job ID, role, members, scope, candidate and body digest. Each
-`member_results` row declares specialist ID, delivered/failed status,
-complete/incomplete coverage, canonical finding IDs and gaps. Write a finding
+`member_results` row declares `specialist_id`, `status` (`delivered`/`failed`),
+`coverage` (`complete`/`incomplete`), `findings` (canonical finding IDs) and
+`gaps`, the keys of `## Deliver once`. Write a finding
 once and reference it from all relevant members. A clean member still reports
 completed checks; silence, an empty file or a worker stopping is not delivery.
 Failed mandatory coverage prevents completion even when all workers have stopped.

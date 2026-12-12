@@ -1216,6 +1216,13 @@ class DiffCommandTests(_DiffFixture):
         self.assertEqual(changes["recommendation"], "full")
         self.assertTrue(any("flags" in reason for reason in changes["reasons"]))
 
+    def test_a_parent_run_that_does_not_exist_is_refused(self):
+        # The run's id in place of its folder: read as a parent without a manifest, it said every file changed.
+        code, out, err = run_script("diff", self.parent.name, self.src, "--out", self.run_dir, cwd=self.tmp)
+        self.assertEqual(code, 2, err + out)
+        self.assertIn(".daodan/map/runs/<run-id>", err)
+        self.assertFalse((self.run_dir / "changes.json").exists())
+
     def test_a_parent_without_a_manifest_forces_a_full_run(self):
         (self.parent / "snapshot/manifest.json").unlink()
         code, out, _ = run_script("diff", self.parent, self.src, "--out", self.run_dir, cwd=self.tmp)
