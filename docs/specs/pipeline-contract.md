@@ -11,7 +11,7 @@ is known, what the plan holds and how the App follows it. It states what the cod
 An analysis has many parts: listing files, reading code, recognizing technologies, finding modules and entry points,
 resolving calls, running tests and assembling a graph. When two parts establish the same fact, their answers diverge
 and nobody knows which one holds. The contract gives each fact one owner and a fixed order
-([Run the analysis as eight steps with one owner per fact](../adr/2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
+([Run the analysis as eight steps with one owner per fact](../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
 
 ## Principles
 
@@ -39,11 +39,11 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 | 1 | `list_files` | The list of files | The target folder and its perimeter, from the caller | The inventory: for each file its path, size, modification time, hash and language; in its header the files no reader reads (`unread`) and those that are not the project's own code (`excluded`) | No |
 | 2 | `read_code` | The content of each file | The inventory | The snapshot (`manifest.sqlite`): symbols, imports, references and how each file's reading ended | No |
 | 3 | `recognize_stack` | The stack | `inventory` | `stack.json`: build tools, frameworks, libraries and services, each with the file that shows it | No |
-| 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json`, `premap.json` (units, toolchains, packages, test, start and build commands, services), `technologies.json`, `ui.json` | Container |
+| 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json` (its structure: the `imports` and `calls` edges are added by the first reader of the whole graph, `modules.ensure_graph`), `premap.json` (units, toolchains, packages, test, start and build commands, services), `technologies.json`, `ui.json` | Container |
 | 5 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot` | `entry-points.json`: routes and pages, each bound to its function where one target is certain | Container |
 | 6 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
-| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The edges between modules, the static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
+| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
 
 The «Runs project code» column is the step's `EXECUTES`: `no`, or `container` for Daodan's container
 ([Container isolation and egress firewall](../architecture/services/container-and-egress.md)). No step runs anything

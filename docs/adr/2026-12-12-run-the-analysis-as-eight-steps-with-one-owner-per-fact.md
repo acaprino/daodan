@@ -1,0 +1,106 @@
+# Run the analysis as eight steps with one owner per fact
+
+- **Status:** Accepted
+- **Date:** 2026-12-12
+
+## Context
+
+The analysis once ran six steps named `stack`, `scan`, `parse`, `analyze`, `dynamic` and `union`. Their order was
+inconsistent: `scan` held the build model together with routes and events, and `stack` ran after `scan`, which needed
+its result. Steps carried too many tasks, rediscovered each other's facts and grew case-specific code.
+
+Two facts cannot be written where they are first established. The edges between modules read the symbols of the
+reading and the edge store, which `link_calls` and `run_and_observe` write after `find_modules` has written the
+modules. The assembled graph gathers what every other step left, so a record of its own would be a second copy of
+facts whose owners already store them.
+
+## Decision
+
+- The analysis has eight steps with stable semantic ids, used by code, events, journal and folders: `list_files`,
+  `read_code`, `recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`,
+  `assemble_graph` (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`). The numbers 1 to 8 are presentation order
+  only. `list_files` and `read_code` write the snapshot in `snapshot.read_project`; the other six are `pipeline.STEPS`.
+- One competence per step and one owner per fact. A step never rediscovers what an earlier step established: it
+  reads that step's record. Where the owner could not establish a fact, the step that needs it uses a fallback and
+  writes the fallback beside the datum.
+- Every step declares `NAME`, `INPUTS`, `OUTPUTS`, `EXECUTES` and `WITHOUT`. A failure the step foresees
+  (`StepFailed`) stops the run with its cause and remedy. An unforeseen error stops it where `WITHOUT` is `None`,
+  because the later steps need the step; otherwise `WITHOUT` is the remedy logged with the error, and the run goes on
+  (`pipeline._run`). One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
+  records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer, and step 8 always runs.
+- Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
+  raises without them. Everything a step could not do is a gap with its cause and remedy.
+- Catalog gating fails open. `router.CatalogRouter.select` passes every candidate source when the upstream
+  recognizer did not run (`detected is None`). A source the catalog does not name always passes. This holds for the
+  build-tool sources of `find_modules` (`premap._chosen`, `daodan/data/build-tools.json`) and for the framework
+  sources of `find_entry_points` (`registry_build.READERS`).
+- The module graph (`modules.json`) has two writes, both by `daodan/core/modules.py`:
+  - `find_modules` writes its structure (`modules.ensure_structure`): the modules and their members, with no symbol
+    read and no `imports` or `calls` edge, marked `structure_only`;
+  - `modules.ensure_graph`, which every reader of the whole graph calls, adds the `imports` and `calls` edges
+    (`modules._complete`). The first caller after the reading or the edge store changes writes them
+    (`modules.graph_state`: `logical_digest`, `_edges_stamp`); every later caller finds them fresh and writes
+    nothing. A write checks that the snapshot and the ledger did not change during the derivation, and replaces the
+    file whole. In a full run the first caller is `run_and_observe` (`script_discovery.assist`); outside the pipeline
+    it is whichever reader asks first: the MCP service, the envelope (`visual`), the flows, the system map or the
+    brief.
+- `assemble_graph` joins what the other steps wrote and writes no record of its own. The graph is the envelope
+  (`visual.build_envelope`), built on request from the owners' records; persistence is the project's `.daodan` file.
+  The step reports, as `gap` events of the journal, what the graph does not hold, and ends with `graph.ready` or
+  `graph.failed`; its verdict (`ready`, `partial`, `failed`) goes into `engine-report.json` (`assembly`,
+  `complete`). `pipeline.runtime` reads the runtime gaps from the journal, between the last two
+  `graph.ready`/`graph.failed` events.
+- The static links are computed once per input and shared: `flows.cached_links` writes `flow-links.json`, keyed by
+  `LINKS_SCHEMA`, the digest of the link readers (`_links_reader_digest`), the recorded link rules, the inputs' stamp
+  and the analyzers' versions (`flows._links_key`). Whichever reader needs them first (`AssembleGraph.routes` or
+  `visual._flows`) writes it; the others read it.
+
+## Alternatives considered
+
+- Keep the six steps: rejected; `scan` mixed the build model with entry points, and the stack came after the step
+  that needed it.
+- Make `list_files` and `read_code` steps of the orchestrator: not done; their callers keep `snapshot.read_project`,
+  and the plan reports their state from the snapshot header.
+- The module edges in `find_modules`: rejected; the edge store is not written yet at that step.
+- The module edges written by one later step alone, with every reader only reading: rejected; a reader outside the
+  pipeline (MCP, the App, an export) would find a graph without edges after a run that stopped before that step.
+- A record of `assemble_graph`'s own: rejected; it would copy facts whose owners store them, and be one more thing to
+  invalidate.
+
+## Consequences
+
+- Journals written with the old names are read through one table, `events.LEGACY`.
+- The order follows the owners: `find_entry_points` runs after `read_code`, `recognize_stack` and `find_modules`,
+  because it needs symbols, frameworks and restored packages.
+- With fail-open gating, a missing stack record makes every gated source run: slower, but no fact is lost.
+- Steps left open by a killed process are closed as failed, with cause and remedy, by `events.close_open`.
+- Build-tool recognition has two owners, a declared departure from this contract
+  ([pre-map ADR](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
+- `modules.json` is the one record a reader may write. A reader that needs the edges calls `ensure_graph`; one that
+  needs only the modules reads the structure (`ensure_structure`, `load_graph`).
+- No stale assembly can survive a change in a step it reads; the cost is a re-read of the owners' records at every
+  analysis.
+- The cache of links is only as fresh as its key: a link reader left out of `_links_reader_digest` does not
+  invalidate `flow-links.json` when it changes. `link_strategies.py`, which `flows.link_facts` imports, is left out.
+- A failure to compute the links is a `routes-unavailable` gap and stops no other report.
+
+## Evidence
+
+- [Pipeline orchestration](../architecture/services/pipeline-orchestration.md)
+- [`pipeline-contract.md`](../specs/pipeline-contract.md), «Principles» and «The eight steps»
+- [Step 04 · `find_modules`](../architecture/steps/04-find-modules.md) and
+  [Step 08 · `assemble_graph`](../architecture/steps/08-assemble-graph.md)
+- [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) (`_run`, `_fresh`, `AssembleGraph`,
+  `runtime`), [`daodan/core/modules.py`](../../daodan/core/modules.py) (`ensure_structure`, `ensure_graph`,
+  `_complete`, `graph_state`), [`daodan/core/flows.py`](../../daodan/core/flows.py) (`cached_links`, `_links_key`,
+  `_links_reader_digest`)
+- [`tests/test_codebase_map_pipeline.py`](../../tests/test_codebase_map_pipeline.py),
+  [`tests/test_codebase_map_pipeline_modes.py`](../../tests/test_codebase_map_pipeline_modes.py)
+
+## Related
+
+- [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
+- [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

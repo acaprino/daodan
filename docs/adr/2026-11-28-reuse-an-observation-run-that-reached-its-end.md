@@ -47,4 +47,4 @@ JavaScript observer reused such runs, and the app run had a rule of its own.
 
 ## Related
 
-- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)

@@ -16,7 +16,7 @@ out, the languages no analyzer lists, the calls between separately indexed langu
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (the result of Step 7), and `flow-rules.json` when it is beside the manifest |
-| **Writes** | The `imports` and `calls` edges of `modules.json` (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Give `assemble_graph` no record of its own](../../adr/2026-11-27-give-assemble-graph-no-record-of-its-own.md)): `pipeline._run` writes its verdict into `engine-report.json` |
+| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run the analysis as eight steps with one owner per fact](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)): `pipeline._run` writes its verdict into `engine-report.json` |
 | **Executes project code** | Never (`EXECUTES = "no"`) |
 | **Failure** | Fatal at the step's boundary (`WITHOUT = None`). Inside it, one language's unreadable report and links that cannot be computed are gaps that stop no other report. A module graph that is not fresh is a gap too: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`pipeline._fresh`): `pipeline.runtime()` reads the runtime gaps from the journal's last `graph.ready` or `graph.failed` |
@@ -29,10 +29,6 @@ included.
 
 ### Contract departures
 
-- **The module edges are not the step's alone.** The contract gives the edges between modules to this step.
-  `modules.ensure_graph` adds the `imports` and `calls` edges for whoever calls it first: in a full run that is
-  Step 7 (`script_discovery.assist`), and outside the pipeline any reader named under [Mechanics](#mechanics). The
-  step's own call then finds the graph complete and writes nothing.
 - **An input the step does not declare.** `AssembleGraph.INPUTS` does not name `premap`; `flows.link_facts` reads
   `premap.json` for the declared entries (`flow_entries.evidence`) and the deployment profiles
   (`profile_flows.load_profiles`).

@@ -7,28 +7,28 @@ reasons live here.
 ## Rules
 
 - One decision per ADR.
-- An ADR is not rewritten when its decision changes. The change is a new ADR that supersedes the old one: the old
-  ADR's status becomes «Superseded by» or «Accepted, partially superseded by» with a link to the new one, and each
-  lists the other under Related. A dated note inside an old ADR is never the way to record a change.
+- An ADR holds only what is in force. When a decision changes, the ADRs it touches are deleted, and what still holds
+  of them is written, with the change, in one new ADR, coherent and verified on the code. Every link to a deleted ADR
+  then points to the new one. No ADR is superseded in whole or in part, and no dated note inside an ADR records a
+  change.
 - File name: `YYYY-MM-DD-<english-kebab-slug>.md`, where the date is the decision date. Slugs are unique and carry no
   id.
-- Date: the decision date the sources state. Where they state none, the date the ADR was recorded, followed by
-  «(recorded; the sources state no decision date)».
+- Date: the decision date the sources state; for an ADR that joins others, the date of the latest decision it holds.
+  Where the sources state none, the date the ADR was recorded, followed by «(recorded; the sources state no decision
+  date)».
 - English. Code identifiers and stored Italian enum values stay verbatim, in backticks.
 
 ## Status values
 
 - **Accepted**: in force.
 - **Proposed**: described and not yet accepted; the code does not carry it, or carries only the part the ADR says.
-- **Superseded by** a later ADR: no longer in force.
-- **Accepted, partially superseded by** a later ADR: in force except for the part the later ADR replaces.
 
 ## Template
 
 ```markdown
 # <Title as a decision, e.g. "Run project code only in Daodan's container">
 
-- **Status:** Accepted | Proposed | Superseded by [<title>](<file>) | Accepted, partially superseded by [<title>](<file>)
+- **Status:** Accepted | Proposed
 - **Date:** YYYY-MM-DD
 
 ## Context
@@ -42,8 +42,7 @@ reasons live here.
 ## Evidence
 (links to benchmarks/<name>/README.md, docs/research/*.md, docs/upstream-gaps.md, relative links from docs/adr/)
 ## Related
-(links to related ADRs, one per line; a supersede is marked "partially supersedes this decision" or "partially
-superseded by this decision". Omit the section if none.)
+(links to related ADRs, one per line. Omit the section if none.)
 ```
 
 ## Index
@@ -59,8 +58,8 @@ superseded by this decision". Omit the section if none.)
 | 2026-11-28 | [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
 | 2026-11-28 | [Reuse an observation run that reached its end, and retry the ones the environment failed](2026-11-28-reuse-an-observation-run-that-reached-its-end.md) | Accepted |
-| 2026-11-28 | [Run ZAP as a passive proxy of the exploration, and leave active scanning out](2026-11-28-run-zap-as-a-passive-proxy-of-the-exploration.md) | Proposed |
 | 2026-11-28 | [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
+| 2026-11-28 | [Run ZAP as a passive proxy of the exploration, and leave active scanning out](2026-11-28-run-zap-as-a-passive-proxy-of-the-exploration.md) | Proposed |
 | 2026-11-28 | [Start Compose services from the resolved model in Daodan's pod](2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) | Accepted |
 | 2026-11-29 | [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) | Proposed |
 | 2026-11-30 | [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md) | Accepted |
@@ -91,9 +90,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-11-21 | [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) | Accepted, partially superseded |
 | 2026-11-25 | [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md) | Accepted |
 | 2026-11-25 | [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md) | Accepted |
-| 2026-11-25 | [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted, partially superseded |
 | 2026-11-27 | [Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md) | Accepted |
-| 2026-11-27 | [Give `assemble_graph` no record of its own](2026-11-27-give-assemble-graph-no-record-of-its-own.md) | Accepted, partially superseded |
 | 2026-11-27 | [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md) | Accepted |
 | 2026-11-27 | [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md) | Accepted |
 | 2026-11-27 | [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md) | Accepted |
@@ -114,10 +111,10 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-11 | [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md) | Accepted |
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
+| 2026-12-12 | [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md) | Accepted |
 | 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
 | 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
-| 2026-12-12 | [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md) | Accepted |
-| 2026-12-12 | [Complete the module graph's edges in the first reader that needs them](2026-12-12-complete-the-module-graphs-edges-in-the-first-reader-that-needs-them.md) | Accepted |
+| 2026-12-12 | [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted |
 
 ### Build tools
 

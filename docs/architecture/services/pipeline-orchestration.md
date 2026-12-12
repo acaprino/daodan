@@ -23,7 +23,7 @@ command line show.
 
 The step contract, the order, the failure table, the freshness rules, the event fields and the keys of the plan are
 normative in the [pipeline contract](../../specs/pipeline-contract.md)
-([ADR](../../adr/2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); this page describes how
+([ADR](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); this page describes how
 the code meets it.
 
 - **Reads:** the snapshot `manifest.sqlite` that `list_files` and `read_code` wrote before the pipeline
