@@ -605,6 +605,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     record.setdefault("units", [])
     for unit in record["units"]:
         unit.setdefault("depends_on", [])
+    if module_graph in sources:
+        gaps.extend(module_graph.missing_units(record, context.inventory))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
     record["gaps"] = (gaps + _run_facts(record, context) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))

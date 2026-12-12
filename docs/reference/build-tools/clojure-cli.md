@@ -8,7 +8,7 @@ The Clojure CLI (`clojure`, tools.deps) is Clojure's official tool to resolve de
 | Field | Value |
 | --- | --- |
 | Support level | 4/5 ([scale](README.md#support-scale)): no step 6 index, no observed tests |
-| Capabilities | static read, container model, command nodes, restore, step 7 builds and starts |
+| Capabilities | container model, command nodes, restore, step 7 builds and starts |
 | Official site | [clojure.org/reference/clojure_cli](https://clojure.org/reference/clojure_cli) |
 | Pinned version | Clojure CLI `1.12.8.1686`: `VERSION` and `ARCHIVE` in `daodan/core/preparation/clojure.py`, `VERSION` and `DOWNLOAD` in `daodan/core/premap/clojure.py` |
 | Trigger files | `deps.edn` |
@@ -19,7 +19,7 @@ The Clojure CLI (`clojure`, tools.deps) is Clojure's official tool to resolve de
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | nothing gates the source |
-| 4 `find_modules`, static | host (`build_units._clojure`) | a `deps.edn` is a unit; the file is not parsed on the host | a `clojure-project` unit |
+| 4 `find_modules`, static | host | finds `deps.edn` to schedule tools.deps | `model_not_run` until the container reports the unit and aliases |
 | 4 `find_modules`, model | container (`clojure`, phase `execute`) | tools.deps' own `clojure.tools.deps.edn/create-edn-maps` reads the project's EDN alone (`{:root nil :user nil}`) and lists the aliases that can be invoked | `units` of kind `clojure-project`, `command_files` with one node per alias option |
 | 6 `link_calls` | none | no analyzer indexes Clojure | no index |
 | 7 `run_and_observe` | container | the runner restores the aliases a command names, then runs the command with the specialist's environment | builds and running apps |
@@ -53,7 +53,7 @@ The specialist's environment (`ENV`) sets `JAVA_HOME` to the image's JDK, `CLJ_C
 
 ## Code
 
-- `daodan/core/premap/clojure.py`, `daodan/core/build_units.py` (`_clojure`)
+- `daodan/core/premap/clojure.py`
 - `daodan/core/preparation/clojure.py`, `daodan/core/preparation/jvm.py` (`RESTORES["clojure"]`),
   `daodan/core/container_runner.py` (`TOOLS["clojure"]`)
 - `daodan/core/dynamic/runner.py`

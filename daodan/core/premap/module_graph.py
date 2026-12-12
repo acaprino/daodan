@@ -18,7 +18,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 from daodan.core import modules
-from daodan.core.build_units import normalize_pypi_name
+from daodan.core.build_units import MODEL_MANIFESTS, normalize_pypi_name
 from daodan.core.premap import compose
 
 try:
@@ -26,7 +26,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.5.image.2.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.6.image.2.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
@@ -68,8 +68,7 @@ KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo
         "nx-project": "nx-project", "sbt-project": "sbt-project", "cabal-package": "cabal-package",
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
         "terraform-root": "terraform-module", "angular-project": "angular-project",
-        "msbuild-project": "msbuild-project", "buf-module": "buf-module",
-        "clojure-project": "clojure-project"}
+        "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
 ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate"}  # a unit only when a file names it
 WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
              "melos-workspace": "melos", "stack-workspace": "stack", "dotnet-solution": "dotnet",
@@ -81,8 +80,7 @@ MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",), "cmake-target": ("CMakeLists.txt",),
             "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
-            "nx-project": ("project.json",), "angular-project": ("angular.json",),
-            "clojure-project": ("deps.edn",)}
+            "nx-project": ("project.json",), "angular-project": ("angular.json",)}
 
 
 def _manifest(module: dict, kind: str) -> str | None:
@@ -303,6 +301,36 @@ def package_facts(manifest: Path) -> list[dict]:
                 parts.append({"source": premap.label(source), "rank": source.RANK,
                               "facts": {"packages": result["facts"]["packages"]}})
         return external_packages(context.graph, premap.join(parts).get("packages", [])) if parts else []
+
+
+def missing_units(record: dict, inventory) -> list[dict]:
+    """Account for each expected model even when stack selection omitted its source."""
+    labels = {s["source"].partition("@")[0]: s for s in record["sources"]}
+    covered = set()
+    for fact in [*record["units"], *record.get("workspace", ())]:
+        for label in fact.get("sources", ()):
+            tool = label.partition("@")[0]
+            if fact.get("manifest"):
+                covered.add((tool, fact["manifest"]))
+            if fact.get("tool") or fact.get("name") or fact.get("manifest"):
+                covered.add((tool, fact["root"]))
+    gaps = []
+    for path in inventory.files:
+        file = PurePosixPath(path)
+        family = MODEL_MANIFESTS.get(file.name) or MODEL_MANIFESTS.get(file.suffix.lower())
+        if not family:
+            continue
+        tool = {"angular": "angular-workspace"}.get(family, family)
+        if (tool, path) in covered or (file.suffix.lower() not in (".csproj", ".fsproj", ".vbproj", ".sln")
+                                      and (tool, file.parent.as_posix()) in covered):
+            continue
+        source = labels.get(tool, {})
+        state = source.get("state", "not selected")
+        gaps.append({"kind": "model_unit_missing", "path": path, "source": source.get("source", tool),
+                     "cause": source.get("reason") or f"{tool}: {state}",
+                     "detail": f"{path}: {tool} supplied no unit or workspace ({state})",
+                     "remedy": "Complete the scan with the container enabled and check the build tool diagnostics."})
+    return gaps
 
 
 def run(context) -> dict:

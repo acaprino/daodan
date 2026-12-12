@@ -91,6 +91,7 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
+When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
 A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
