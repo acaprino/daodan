@@ -245,6 +245,23 @@ test('the person\'s command is sent from the form, once, and the new state and a
   assert.equal(now().commandDraft, null);
 });
 
+test('a received command can be confirmed in this copy but never started from the document', async () => {
+  const file = { ...ready, context: { ...context, opened_file: 'shop.daodan', run_id: 'file-1' }, run: null };
+  const proposed: Command = { kind: 'tests', root: 'api', runner: 'pytest', argv: ['pytest', '-q'],
+    by: 'user', grade: 'proposto', author: 'Ada', stated_at: '' };
+  const mine = { ...proposed, author: 'me', grade: 'confermato' };
+  const { model, sources, now, asked } = setup({ '/api/app/command': () => ({ ...file, commands: [mine] }) });
+  model.start();
+  sources[0].send('app', { ...file, commands: [proposed] });
+  await model.confirmCommand(proposed);
+  assert.deepEqual(asked('/api/app/command').map(call => call.body),
+    [{ action: 'confirm', kind: 'tests', root: 'api', runner: 'pytest', run_id: 'file-1' }]);
+  assert.deepEqual(now().server?.commands, [mine]);
+  await model.runCommands(false);
+  await model.runCommands(true);
+  assert.equal(asked('/api/app/run').length, 0);
+});
+
 test('the commands picked in the list are started once, with the token; the preselection is asked as the server knows it', async () => {
   let answer: (value: unknown) => void = () => undefined;
   const { model, sources, now, asked, said, notices } = setup({ '/api/app/run': call =>

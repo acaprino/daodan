@@ -2707,6 +2707,57 @@ def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.c
     return path
 
 
+def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_a_checkout(tmp_path):
+    from daodan.core import egress
+
+    sample = _sample_project_file(tmp_path / "shop.daodan", repo_uri=None)
+    person = egress.person()
+    tests = {"kind": "tests", "root": "api", "runner": "pytest"}
+    original = [
+        {**tests, "argv": ["pytest", "-q"], "by": "user", "author": person, "stated_at": "yesterday"},
+        {**tests, "runner": "tox", "argv": ["tox"], "by": "assistant", "author": "Ada", "stated_at": "today"},
+    ]
+    with closing(project_file.open_project(sample, write=True)) as db:
+        project_file.change_commands(db, lambda _: original)
+        project_file.keep_choice(db, [], person)
+    app = launcher.App(tmp_path / "work")
+    try:
+        opened = app.project_upload(sample.read_bytes(), {"name": sample.name})["state"]
+        first, second = opened["commands"]
+        assert first["author"] != person and first["grade"] == "proposto"
+        assert second == {**original[1], "grade": "proposto"}
+        confirm = {"action": "confirm", "run_id": opened["context"]["run_id"], **tests}
+        with pytest.raises(ValueError, match="no single"):
+            app.command({"action": "confirm", "kind": "tests", "root": "api"})
+        state = app.command(confirm)
+        mine, other = state["commands"]
+        assert mine["author"] == person and mine["grade"] == "confermato" and mine["argv"] == ["pytest", "-q"]
+        assert other == second
+        assert state["run"] is None and state["mcp"] is None and state["offer"]["state"] == "idle"
+        with pytest.raises(ValueError, match="nothing to confirm"):
+            app.command(confirm)
+        for action in ("set", "remove"):
+            with pytest.raises(ValueError, match="solo confermare"):
+                app.command({**confirm, "action": action})
+        with pytest.raises(ValueError, match="no repository"):
+            app.run({"preselected": True})
+        state = app.command({**confirm, "runner": "tox"})
+        assert state["commands"][1]["proposed_by"] == "assistant"
+        saved = tmp_path / "saved.daodan"
+        app.project_save({"path": str(saved)})
+        with closing(project_file.open_project(saved)) as db:
+            assert [row["author"] for row in project_file.commands_kept(db)] == [person, person]
+            assert project_file.choice_kept(db) is None
+        with closing(project_file.open_project(sample)) as db:
+            assert project_file.commands_kept(db) == original and project_file.choice_kept(db) is not None
+        app.project_open({"path": str(saved)})
+        with pytest.raises(ValueError, match="selezione"):
+            app.command(confirm)  # a late click cannot approve the same slot in another copy
+        assert [row["grade"] for row in app.state({})["commands"]] == ["proposto", "proposto"]
+    finally:
+        app.close()
+
+
 def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_path):
     """A `.daodan` file opened from the GUI (uploaded or by path) is shown directly without starting an analysis."""
     sample = _sample_project_file(tmp_path / "shop.daodan")

@@ -907,6 +907,31 @@ try {
     await page.reload();
     await stage('Repository').waitFor();
   }
+  // A received file offers review in both places, without the checkout's editing or execution controls.
+  {
+    const file = { context: { ...run, run_id: 'file-shop', opened_file: 'shop.daodan' }, run: null };
+    const command = { kind: 'tests', root: 'api', runner: 'pytest', argv: ['pytest', '-x'], by: 'user', grade: 'proposto', author: 'Ada', stated_at: '' };
+    const drawer = page.getByRole('complementary', { name: 'Richieste', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
+    await page.evaluate(state => window.setServerState(state), { ...file, commands: [command] });
+    await drawer.getByText('pytest -x', { exact: true }).waitFor();
+    assert.equal(await drawer.getByRole('button', { name: /^Togli il comando/ }).count(), 0);
+    await choose('Comandi del progetto');
+    await dialog.getByText(/Impostato da Ada/).waitFor();
+    await dialog.getByText(/servono i sorgenti/).waitFor();
+    assert.equal(await dialog.getByRole('button', { name: /Imposta il comando|Togli il comando|Esegui/ }).count(), 0);
+    await page.route('**/api/app/command*', async route => {
+      commandRequests.push(route.request().postDataJSON());
+      await route.fulfill({ json: { ...fresh, ...file, commands: [{ ...command, grade: 'confermato', author: 'me' }] } });
+    }, { times: 1 });
+    await dialog.getByRole('button', { name: /^Conferma il comando/ }).click();
+    await dialog.getByText('Confermato da te', { exact: true }).waitFor();
+    assert.deepEqual(commandRequests.at(-1), { action: 'confirm', run_id: 'file-shop', kind: 'tests', root: 'api', runner: 'pytest' });
+    assert.equal(await dialog.getByRole('button', { name: /^Conferma il comando/ }).count(), 0);
+    await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
+    await page.reload();
+    await stage('Repository').waitFor();
+  }
   // ticket 22: the graph
   {
     const tab = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });

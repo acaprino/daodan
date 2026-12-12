@@ -303,16 +303,22 @@ class App:
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
+        if context and "opened_file" in context:
+            with self._opened(Path(context["project"])) as db:
+                kept = commands.listed(db)
+        else:
+            kept = commands.listed(project) if project is not None else []
         return {"job": job, "context": context, "engine": engines.described(engine, self.environment), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
-                "commands": commands.listed(project) if project is not None else []}
+                "commands": kept}
 
-    def _project(self) -> str:
+    def _project(self, context: dict | None = None) -> str:
         """The name `egress` knows the selected checkout by: its folder, the snapshot's root."""
-        with self._lock:
-            context = self.context
+        if context is None:
+            with self._lock:
+                context = self.context
         if context is None or not context.get("path"):
             raise ValueError("no repository is selected")
         return str(Path(context["path"]).resolve())
@@ -328,8 +334,22 @@ class App:
         `{"action": "set", "command": {kind, root, argv, port?, surface?}}`, or `{"action": "confirm" | "remove", kind,
         root, runner?}` for the one kept, `confirm` making the person's a `proposto` one, the assistant's or another
         author's. They are kept in the repository's project file (`commands.FILE`). The run's alternatives
-        are planned again with it (`_replan`); it runs when chosen (`run`), in the container."""
-        project, action = self._project(), body.get("action")
+        are planned again with it (`_replan`); it runs when chosen (`run`), in the container. A received document
+        allows only confirmation in the opened copy. It has no run to plan or start."""
+        with self._lock:
+            context = self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if "run_id" in body and body["run_id"] != context["run_id"]:
+            raise ValueError("La selezione è cambiata. Controlla il comando nel progetto aperto.")
+        action = body.get("action")
+        if "opened_file" in context:
+            if action != "confirm":
+                raise ValueError("Nel file aperto puoi solo confermare i comandi.")
+            with self._opened(Path(context["project"]), write=True) as db:
+                commands.confirm(db, body.get("kind"), body.get("root"), body.get("runner"))
+            return self.state({})
+        project = self._project(context)
         if action == "set":
             commands.set(project, body.get("command"), "user")
         elif action in ("confirm", "remove"):

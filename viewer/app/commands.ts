@@ -29,9 +29,10 @@ export function gradeOf(command: Pick<Command, 'by' | 'grade' | 'author' | 'prop
 }
 
 // The facts of a kept command, in the window.
-export const commandFacts = (command: Command) => [
+export const commandFacts = (command: Command, opened = false) => [
   { name: 'Comando', value: lineOf(command), code: true },
-  { name: 'Chi', value: gradeOf(command).who },
+  { name: 'Chi', value: opened && command.grade === 'confermato' && !command.proposed_by ? 'Confermato da te' : gradeOf(command).who },
+  opened && command.by === 'assistant' ? { name: 'Autore', value: command.author } : null,
   command.runner ? { name: 'Runner', value: command.runner, code: true } : null,
   command.port !== undefined ? { name: 'Porta', value: String(command.port) } : null,
   command.surface ? { name: 'Superficie', value: command.surface, code: true } : null,
@@ -80,7 +81,7 @@ export function setBody(draft: CommandDraft, commands: readonly Command[] = []) 
 
 // A kept command is found by its kind, its folder and, where it has one, its runner: the server matches the runner given.
 const keyOf = ({ kind, root, runner }: Command) => ({ kind, root, ...(runner && { runner }) });
-export const confirmBody = (command: Command) => ({ action: 'confirm' as const, ...keyOf(command) });
+export const confirmBody = (command: Command, run_id?: string) => ({ action: 'confirm' as const, ...keyOf(command), ...(run_id && { run_id }) });
 export const removeBody = (command: Command) => ({ action: 'remove' as const, ...keyOf(command) });
 // What is being sent about a kept command, to mark its button.
 export const workOf = (work: 'confirm' | 'remove', command: Command) => JSON.stringify([work, keyOf(command)]);
@@ -335,6 +336,7 @@ export const hasPreselection = (groups: readonly Group[]) =>
 // Why the commands cannot be started now, or nothing: the server refuses while the analysis runs, and the list changes while a command
 // just set is planned.
 export function runOff(server: AppState | null | undefined): string {
+  if (server?.context?.opened_file) return 'Per eseguire i comandi servono i sorgenti del progetto.';
   if ((server?.run?.plan?.steps ?? []).some(step => step.state === 'running') || server?.links?.state === 'running'
     || server?.mapped?.state === 'running') return 'L’analisi è in corso: i comandi si avviano quando finisce.';
   if (server?.offer?.state === 'running') return 'L’elenco si aggiorna con il comando impostato.';

@@ -35,7 +35,7 @@ import sqlite3
 import sys
 import tempfile
 import threading
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -61,13 +61,17 @@ def _env_name(name) -> bool:
             and all(ch.isascii() and (ch.isalnum() or ch in "_.-") for ch in name[1:]))
 
 
-def _root(project: str, root) -> str:
-    """`root` as the folder from the project's root, refused when it is no relative path inside the project."""
-    if not isinstance(root, str) or not root.strip() or Path(root).is_absolute() or root.startswith(("/", "\\")):
+def _root(project: str | None, root) -> str:
+    """A folder inside the project. Without a checkout check only the relative name, never resolve it on this host."""
+    if not isinstance(root, str) or not root.strip() or PureWindowsPath(root).anchor:
         raise ValueError(f"root must be a folder of the project, relative to its root: {root!r}")
     rel = posixpath.normpath(root.replace("\\", "/"))
+    if rel == ".." or rel.startswith("../") or PureWindowsPath(rel).anchor:
+        raise ValueError(f"root is outside the project: {root!r}")
+    if project is None:
+        return root  # match the exact key shown in the document, even if it also holds a normalised spelling
     base = Path(project).resolve()
-    if rel == ".." or rel.startswith("../") or not (base / rel).resolve().is_relative_to(base):
+    if not (base / rel).resolve().is_relative_to(base):
         raise ValueError(f"root is outside the project: {root!r}")
     return rel
 
@@ -118,9 +122,12 @@ def _graded(row: dict, person: str) -> dict:
 
 
 @contextlib.contextmanager
-def _file(project: str, write: bool = False):
+def _file(project: str | sqlite3.Connection, write: bool = False):
     """The project file of `project`, open; to `write`, made with the schema alone where there is none yet
     (`project_file.ensure`). None where the project has none, and, to read, where it is not there yet."""
+    if isinstance(project, sqlite3.Connection):  # the App owns the open document, which has no checkout
+        yield project
+        return
     path = egress.project_file_of(project)
     if path is None or not (write or path.exists()):
         yield None
@@ -131,7 +138,7 @@ def _file(project: str, write: bool = False):
         yield db
 
 
-def _stored(project: str) -> list[dict]:
+def _stored(project: str | sqlite3.Connection) -> list[dict]:
     """The project's commands as kept; none where its file cannot be read."""
     try:
         with _file(project) as db:
@@ -142,13 +149,13 @@ def _stored(project: str) -> list[dict]:
         return []
 
 
-def listed(project: str) -> list[dict]:
+def listed(project: str | sqlite3.Connection) -> list[dict]:
     """The project's commands, as kept, each with its `grade` (see the module's docstring)."""
     person = egress.person()
     return [_graded(row, person) for row in _stored(project)]
 
 
-def _change(project: str, change) -> list[dict]:
+def _change(project: str | sqlite3.Connection, change) -> list[dict]:
     """The project's commands after `change(rows) -> rows`, written whole, all or nothing
     (`project_file.change_commands`, else `HELD`), each with its `grade`."""
     with _file(project, write=True) as db:
@@ -184,13 +191,16 @@ def _match(rows: list[dict], kind: str, root: str, runner: str | None) -> dict:
     return found[0]
 
 
-def confirm(project: str, kind: str, root: str, runner: str | None = None) -> list[dict]:
+def confirm(project: str | sqlite3.Connection, kind: str, root: str, runner: str | None = None) -> list[dict]:
     """The person confirms a command that is `proposto`, the assistant's or another author's: it is the person's, the
     user's (`confermato`), given now, and the assistant's keeps who proposed it."""
-    root, person = _root(project, root), egress.person()
+    root = _root(None if isinstance(project, sqlite3.Connection) else project, root)
+    person = egress.person()
 
     def change(rows: list[dict]) -> list[dict]:
         row = _match(rows, kind, root, runner)
+        if not _words(row.get("argv")):
+            raise ValueError("argv must be a nonempty list of nonempty strings")
         if row["by"] == "user" and row.get("author") == person:
             raise ValueError(f"the {kind} command of {root} is the user's: there is nothing to confirm")
         mine = {**row, "by": "user", "author": person, "stated_at": project_file._now(),

@@ -804,7 +804,7 @@ export function createModel(host: Host) {
     if (!draft || !isReady(draft)) return;
     if (await commandWork('set', setBody(draft, now.server?.commands), setWords(draft))) set({ commandDraft: null });
   }
-  const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command), confirmedWords(command));
+  const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command, ctx(now)?.run_id), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
   // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows

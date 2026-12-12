@@ -73,7 +73,7 @@ export function RequestsDrawer() {
       {groups.map(group => <HostsRequest key={groupKey(group)} group={group} />)}
     </Part>
     <Part title="Altre richieste" icon="tasks" count={others} none="Nessuna richiesta.">
-      {commands.map(command => <Card key={JSON.stringify([command.kind, command.root, command.runner])}><KeptCommand command={command} busy={s.commandBusy} /></Card>)}
+      {commands.map(command => <Card key={JSON.stringify([command.kind, command.root, command.runner])}><KeptCommand command={command} /></Card>)}
       {conflicts.map(conflict => <Column key={conflict.conflict_id}>
         <Text variant="strong" pre>{conflict.key ?? conflict.object_id}</Text>
         <ConflictNote conflict={conflict} />

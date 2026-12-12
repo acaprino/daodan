@@ -36,8 +36,10 @@ None recorded.
 
 ## Consequences
 
-- A person who opens a received `.daodan` confirms each of its commands once, and makes their own choice of what
-  runs.
+- The App shows each command in a received `.daodan` as a proposal, even when the author's name matches the
+  recipient's. The person can confirm each one in the opened copy without a checkout. Confirmation leaves the
+  choice of what runs empty. It starts no analysis and grants no network access. Importing a saved copy asks again.
+- Running commands requires a checkout. Opening a document does not connect it to the sources named in it.
 - MCP and the command line can run only `dichiarato` commands and the person's own.
 - Commands held without a project file are gone after the run.
 
@@ -46,6 +48,7 @@ None recorded.
 - [Step 07 · `run_and_observe`](../architecture/steps/07-run-and-observe.md)
 - [`.daodan` format](../specs/project-file.md#outside-the-revisions), «Outside the revisions», tables `commands` and `command_choice`
 - [`tests/test_codebase_map_commands.py`](../../tests/test_codebase_map_commands.py)
+- [`tests/test_codebase_map_app.py`](../../tests/test_codebase_map_app.py) and [the App in a browser](../../viewer/test/browser.mjs)
 
 ## Related
 

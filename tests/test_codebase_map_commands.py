@@ -131,6 +131,24 @@ def test_a_command_of_another_author_is_proposed_never_preselected_until_the_per
         commands.confirm(checkout, "starts", "web")
 
 
+def test_a_document_confirms_only_the_row_shown_and_rejects_invalid_commands(tmp_path):
+    path = tmp_path / "opened.daodan"
+    project_file.create(path)
+    start = {"kind": "starts", "root": "web", "argv": ["npm", "start"], "by": "user",
+             "author": "other", "stated_at": "2026-12-10T12:00:00Z"}
+    with closing(project_file.open_project(path, write=True)) as db:
+        rows = [start, {**start, "root": "./web", "argv": ["npm", "run", "dev"]},
+                {**start, "root": "../outside"}, {**start, "root": "server", "argv": [42]}]
+        project_file.change_commands(db, lambda _: rows)
+        with pytest.raises(ValueError, match="outside the project"):
+            commands.confirm(db, "starts", "../outside")
+        with pytest.raises(ValueError, match="argv"):
+            commands.confirm(db, "starts", "server")
+        assert project_file.commands_kept(db) == rows
+        commands.confirm(db, "starts", "./web")
+        assert [row["argv"] for row in commands.listed(db) if row["grade"] == "confermato"] == [["npm", "run", "dev"]]
+
+
 def test_the_assistant_proposes_never_replaces_the_user_s_and_the_user_confirms_or_removes(project):
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "port": 4000}, "assistant")
     assert bare(commands.listed(project)) == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"],

@@ -119,7 +119,7 @@ export type AppState = {
   links?: Links;
   mapped?: Mapped;
   egress?: HostGroup[];
-  commands?: Command[];  // the selected checkout's, as kept
+  commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
 };
