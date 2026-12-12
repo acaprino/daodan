@@ -724,12 +724,44 @@ def _sbt(inv, rel, text):
 
 
 def _terraform(inv, rel, text):
-    """A root that calls local modules: each `module "x" { source = "./y" }` registers y as a member."""
-    unit = _unit(rel, "terraform-root", None)
-    for name, source in re.findall(r"""module\s+"([^"]+)"\s*\{[^}]*?source\s*=\s*"(\.{1,2}/[^"]+)\"""", text, re.S):
-        unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
-        unit["members"].append(source)
-    return [unit] if unit["members"] else []
+    """Only direct source attributes of top-level module blocks can register local members."""
+    from daodan.core.manifest_syntax import tree
+
+    root, said, picked = tree("terraform", text)
+    unit = _unit(rel, "terraform-root")
+    body = next((child for child in root.named_children if child.type == "body"), None)
+
+    def literal(node):
+        if node is not None and node.type == "string_lit":
+            value = next((said(child) for child in node.named_children if child.type == "template_literal"), None)
+            if value and "\\" not in value:
+                return value
+        return None
+
+    for block in picked(root, ["block"]):
+        if block.parent != body:
+            continue
+        header = [c for c in block.named_children if c.type in ("identifier", "string_lit")]
+        if said(header[0]) != "module":
+            continue
+        name = None
+        if len(header) == 2:
+            name = said(header[1]) if header[1].type == "identifier" else literal(header[1])
+        sources = [arg for inner in block.named_children if inner.type == "body"
+                   for attr in inner.named_children if attr.type == "attribute" and said(attr.named_children[0]) == "source"
+                   for arg in attr.named_children if arg.type == "expression"]
+        source = None
+        if len(sources) == 1:
+            values = [c for c in sources[0].named_children if c.type != "comment"]
+            if len(values) == 1 and values[0].type == "literal_value":
+                source = literal(values[0].named_children[0])
+        if not name or not source:
+            _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
+                          "Check the module block and its source attribute with Terraform.")
+        elif source.startswith(("./", "../")):
+            unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
+            unit["members"].append(source)
+    return [unit] if unit["members"] or unit.get("gaps") else []
 
 
 def _zig(inv, rel, text):

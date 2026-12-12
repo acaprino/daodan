@@ -93,3 +93,20 @@ end
     assert unit["path_dependencies"] == [{"name": "core", "path": None}, {"name": "local", "path": "apps/local"}]
     gap, = unit["gaps"]
     assert "path" in gap["detail"] and "other" in gap["detail"] and gap["remedy"]
+
+
+def test_terraform_reads_the_direct_source_after_nested_objects():
+    unit, = build_units._terraform(None, "main.tf", """
+# module "comment" { source = "./wrong" }
+module "network" {
+  settings = { source = "./nested" }
+  source = "./modules/network"
+}
+module "registry" { source = "example/network/aws" }
+module "dynamic" { source = "./${var.module_path}" }
+""")
+    assert unit["members"] == ["./modules/network"]
+    assert unit["path_dependencies"] == [{"name": "network", "path": "modules/network"}]
+    gap, = unit["gaps"]
+    assert "source" in gap["detail"] and gap["remedy"]
+    assert build_units._terraform(None, "main.tf", 'resource "example" "service" {}') == []

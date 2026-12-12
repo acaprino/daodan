@@ -113,6 +113,9 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
   modules. Unrelated tuples in aliases or other functions do not contribute packages.
 
+- Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
+  A `source` key inside an object belongs to that object.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the
