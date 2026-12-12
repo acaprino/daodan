@@ -105,7 +105,7 @@ method, not the review's recall: the case lists no defect.
 | 1 | Image, checkout, static pipeline (no step failed), Secretlint, both plugins and the map's server loaded; both sessions ended at their first turn on the subscription's weekly limit | 0 dollars |
 | 2 | The map skill resumed the run, completed phases 0–7 and published it in 12 minutes, wrote one link rule and a partial system map (292 of 539 entry points). The review of the whole repository bound 205 discovery jobs (14 roles over 765 files, `deep`), estimated 110 to 238 million tokens before verification, and stopped before dispatch because the session's cap of 25 dollars could not finish it: `final-report.json` says `INCOMPLETE`, no finding | 3.35 dollars (map 2.93, review 0.42) |
 | 3 | Target `typer` (35 files). Map as in trial 2. The review chose two roles, bound 8 jobs at `standard` rigor, dispatched them to the plugin's isolated workers and wrote a complete report: 25 findings (8 Medium, 17 Low), none verified, because the rigor verifies only Critical and High. 22 minutes, 29.2 million tokens | 10.03 dollars (map 3.46, review 6.57) |
-| 4 | The same case after the fixes below. The review found the map fresh (no file changed); every worker delivered once and was accepted. 33 findings (11 Medium, 22 Low), none verified; 18 of them are among trial 3's 25. 23 minutes, 26.6 million tokens | 8.51 dollars (map 4.08, review 4.43) |
+| 4 | The same case after the fixes below. The review found the map fresh (no file changed); every worker delivered once and was accepted. 33 findings (11 Medium, 22 Low), none verified; they include 18 of trial 3's 25. 23 minutes, 26.6 million tokens | 8.51 dollars (map 4.08, review 4.43) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
@@ -125,8 +125,8 @@ instruction named the run's folder and its target, and the worker's contract the
 fourth trial did not measure B either: the review put nothing of the map in the workers' briefs (it skipped the
 «Codebase Map Context» step of `code-review.md`) and no worker opened the map, so it ran as A would. Yet the map's
 own `05-risks.md` already named 11 of its 33 findings, the first five Medium among them. A reading of the source
-upholds 14 of the 15 findings trial 3 did not have, all Low, and refutes one; 7 of trial 3's findings were not found
-again, so two runs of one configuration differ by about a third of their findings. Since this trial `run.json` keeps
+upholds the 14 findings trial 3 did not have (13 Low, one latent) and refutes a new claim on one it had; 7 of trial
+3's findings were not found again, so two runs of one configuration differ by about a third of their findings. Since this trial `run.json` keeps
 the guard's refusals, the report's status and both reports.
 
 ## Limits
