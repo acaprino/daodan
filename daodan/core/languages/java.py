@@ -5,11 +5,11 @@ not load is reported unread (`languages/reading.py`).
 
 from __future__ import annotations
 
-import re
 import threading
 from typing import Any
 
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
@@ -18,7 +18,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -40,42 +39,18 @@ def _is_internal_import(module: str) -> bool:
     return not module.startswith(_JAVA_STDLIB_PREFIXES) and not module.startswith("org.")
 
 
-# Heuristics for external calls, applied to the callee name of a call node of the tree.
-_DB_HINTS = re.compile(
-    r"\b(?:Connection|PreparedStatement|Statement|ResultSet|EntityManager|JdbcTemplate|MongoClient|Repository|Session|"
-    r"executeQuery|executeUpdate|prepareStatement|createStatement|persist|merge|find|findAll|save|delete)\b"
-)
-_NET_HINTS = re.compile(
-    r"\b(?:HttpClient|HttpRequest|HttpURLConnection|OkHttpClient|WebClient|RestTemplate|"
-    r"RestClient|Socket|ServerSocket|URL|URI)\b"
-)
-_FS_HINTS = re.compile(
-    r"\b(?:File|FileInputStream|FileOutputStream|FileReader|FileWriter|Files\.|Paths\.|BufferedReader|BufferedWriter)\b"
-)
-_MSG_HINTS = re.compile(
-    r"\b(?:KafkaProducer|KafkaConsumer|JmsTemplate|RabbitTemplate|MessageProducer|MessageConsumer|"
-    r"@KafkaListener|@JmsListener|@RabbitListener)\b"
-)
-_IPC_HINTS = re.compile(
-    r"\b(?:Runtime\.getRuntime\(\)|ProcessBuilder|Process|Thread\.start|ExecutorService|ForkJoinPool)\b"
-)
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_HINTS.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_HINTS.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_HINTS.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_HINTS.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_HINTS.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
+_APIS = {
+    "database": CallNames(("Connection", "PreparedStatement", "Statement", "ResultSet", "EntityManager", "JdbcTemplate",
+                           "MongoClient", "Repository", "Session", "executeQuery", "executeUpdate", "prepareStatement",
+                           "createStatement", "persist", "merge", "find", "findAll", "save", "delete")),
+    "network": CallNames(("HttpClient", "HttpRequest", "HttpURLConnection", "OkHttpClient", "WebClient", "RestTemplate",
+                          "RestClient", "Socket", "ServerSocket", "URL", "URI")),
+    "filesystem": CallNames(("File", "FileInputStream", "FileOutputStream", "FileReader", "FileWriter", "BufferedReader",
+                             "BufferedWriter"), receivers=("Files", "Paths")),
+    "messaging": CallNames(("KafkaProducer", "KafkaConsumer", "JmsTemplate", "RabbitTemplate", "MessageProducer",
+                            "MessageConsumer")),
+    "ipc": CallNames(("Runtime.getRuntime", "ProcessBuilder", "Process", "Thread.start", "ExecutorService", "ForkJoinPool")),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -356,7 +331,7 @@ def _ts_parse(content: str) -> ParseResult | None:
         functions=functions,
         imports=imports,
         constants=constants,
-        external_calls=scan_ast_external_calls(root, src, content, "java", _scan_external_calls),
+        external_calls=scan_ast_external_calls(root, src, content, "java", _APIS),
         exported_symbols=exported,
         notes=notes,
         semantic=semantic,

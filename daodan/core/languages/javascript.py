@@ -8,11 +8,11 @@ http.*, mysql/pg/mongoose/sequelize, kafkajs/amqplib/redis, child_process).
 
 from __future__ import annotations
 
-import re
 import threading
 from typing import Any
 
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
@@ -21,7 +21,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -55,45 +54,20 @@ def _is_internal_module(module: str) -> bool:
     return False
 
 
-_DB_RE = re.compile(
-    r"\b(?:mysql|pg|pg-promise|mongoose|sequelize|prisma|knex|typeorm|"
-    r"mongodb|MongoClient|createConnection|createPool|\.query\(|\.execute\(|"
-    r"\.findOne\(|\.findMany\(|\.findAll\(|\.insertOne\(|\.updateOne\(|\.deleteOne\(|"
-    r"\.save\(|\.aggregate\()"
-)
-_NET_RE = re.compile(
-    r"\b(?:fetch\(|axios|got\(|node-fetch|http\.(?:get|request)\(|https\.(?:get|request)\(|"
-    r"new\s+XMLHttpRequest|new\s+WebSocket|new\s+EventSource|grpc)\b"
-)
-_FS_RE = re.compile(
-    r"\bfs\.(?:readFile|readFileSync|writeFile|writeFileSync|appendFile|unlink|mkdir|rmdir|stat|"
-    r"createReadStream|createWriteStream|promises\.)\b"
-)
-_MSG_RE = re.compile(
-    r"\b(?:kafkajs|amqplib|redis|ioredis|bull|bullmq|nats|mqtt|socket\.io|"
-    r"\.publish\(|\.subscribe\(|\.consume\(|\.sendMessage\()"
-)
-_IPC_RE = re.compile(
-    r"\b(?:child_process|spawn\(|exec\(|fork\(|cluster\.|worker_threads|"
-    r"process\.send\()"
-)
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_RE.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_RE.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_RE.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_RE.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_RE.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
+_APIS = {
+    "database": CallNames(("mysql", "pg", "mongoose", "sequelize", "prisma", "knex", "typeorm", "mongodb",
+                           "MongoClient", "createConnection", "createPool"),
+                          methods=("query", "execute", "findOne", "findMany", "findAll", "insertOne", "updateOne",
+                                   "deleteOne", "save", "aggregate")),
+    "network": CallNames(("fetch", "axios", "got", "http.get", "http.request", "https.get", "https.request", "grpc"),
+                         constructors=("XMLHttpRequest", "WebSocket", "EventSource")),
+    "filesystem": CallNames(("fs.readFile", "fs.readFileSync", "fs.writeFile", "fs.writeFileSync", "fs.appendFile",
+                             "fs.unlink", "fs.mkdir", "fs.rmdir", "fs.stat", "fs.createReadStream", "fs.createWriteStream"),
+                            receivers=("fs.promises",)),
+    "messaging": CallNames(("kafkajs", "amqplib", "redis", "ioredis", "bull", "bullmq", "nats", "mqtt", "socket.io"),
+                           methods=("publish", "subscribe", "consume", "sendMessage")),
+    "ipc": CallNames(("child_process", "spawn", "exec", "fork", "worker_threads", "process.send"), receivers=("cluster",)),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -469,7 +443,7 @@ def _ts_parse(
         functions=functions,
         imports=imports,
         constants=constants,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _APIS),
         exported_symbols=list(dict.fromkeys(exported)),
         notes=notes,
         default_export=default_export,

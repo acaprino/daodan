@@ -22,10 +22,10 @@ lexer, which does not understand raw (backtick) strings.
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
@@ -34,7 +34,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -48,37 +47,19 @@ __all__ = ["adapter"]
 
 _LANGUAGE_NAME = "go"
 
-# External call categories, matched against `package.Function(` call targets.
-_DB_RE = re.compile(
-    r"\b(?:sql\.(?:Open|OpenDB)|sqlx\.|gorm\.|pgx\.|pgxpool\.|mongo\.|redis\.)"
-    r"|\.(?:QueryRowContext|QueryContext|ExecContext|QueryRow|Query|Exec|Prepare|BeginTx)\("
-)
-_NET_RE = re.compile(
-    r"\bhttp\.(?:Get|Post|PostForm|Head|NewRequest|NewRequestWithContext|ListenAndServe|"
-    r"ListenAndServeTLS|Serve)\b|\bnet\.(?:Dial|DialTimeout|Listen)\b|\bgrpc\.(?:Dial|NewClient|NewServer)\b"
-)
-_FS_RE = re.compile(
-    r"\bos\.(?:Open|OpenFile|Create|ReadFile|WriteFile|ReadDir|Remove|RemoveAll|Mkdir|MkdirAll|Rename|Stat)\b"
-    r"|\bioutil\.|\bfilepath\.(?:Walk|WalkDir)\b"
-)
-_MSG_RE = re.compile(r"\b(?:kafka|sarama|amqp|nats|pubsub|sqs|sns)\.")
-_IPC_RE = re.compile(r"\bexec\.Command(?:Context)?\b|\bsyscall\.|\bsignal\.Notify\b")
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        for call_type, pattern, label in (
-            ("database", _DB_RE, "db-api"),
-            ("network", _NET_RE, "net-api"),
-            ("filesystem", _FS_RE, "fs-api"),
-            ("messaging", _MSG_RE, "msg-api"),
-            ("ipc", _IPC_RE, "ipc-api"),
-        ):
-            if pattern.search(line):
-                out.append(ExternalCallInfo(call_type, label, i, ctx))
-    return out
+_APIS = {
+    "database": CallNames(("sql.Open", "sql.OpenDB"), receivers=("sqlx", "gorm", "pgx", "pgxpool", "mongo", "redis"),
+                          methods=("QueryRowContext", "QueryContext", "ExecContext", "QueryRow", "Query", "Exec",
+                                   "Prepare", "BeginTx")),
+    "network": CallNames(("http.Get", "http.Post", "http.PostForm", "http.Head", "http.NewRequest",
+                          "http.NewRequestWithContext", "http.ListenAndServe", "http.ListenAndServeTLS", "http.Serve",
+                          "net.Dial", "net.DialTimeout", "net.Listen", "grpc.Dial", "grpc.NewClient", "grpc.NewServer")),
+    "filesystem": CallNames(("os.Open", "os.OpenFile", "os.Create", "os.ReadFile", "os.WriteFile", "os.ReadDir",
+                             "os.Remove", "os.RemoveAll", "os.Mkdir", "os.MkdirAll", "os.Rename", "os.Stat",
+                             "filepath.Walk", "filepath.WalkDir"), receivers=("ioutil",)),
+    "messaging": CallNames(receivers=("kafka", "sarama", "amqp", "nats", "pubsub", "sqs", "sns")),
+    "ipc": CallNames(("exec.Command", "exec.CommandContext", "signal.Notify"), receivers=("syscall",)),
+}
 
 
 def _visibility(name: str) -> str:
@@ -272,7 +253,7 @@ def _ts_parse(content: str) -> tuple[ParseResult | None, str | None]:
         functions=functions,
         imports=imports,
         constants=constants,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _APIS),
         exported_symbols=list(dict.fromkeys(exported)),
         notes=notes,
         semantic=semantic,

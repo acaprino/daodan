@@ -62,7 +62,11 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - Python: the standard library's `ast`. A file it rejects, in a folder that states a newer Python
      (`.python-version` or `requires-python`), is parsed by the interpreter `uv` provides for that statement, outside
      the project and for syntax only (`languages/python_newer.py`).
-   - JavaScript, TypeScript and TSX, Java, Kotlin, Go, Rust, C#, C, C++: tree-sitter.
+   - Tree-sitter reads JavaScript, TypeScript and TSX, Java, Kotlin, Go, Rust, C# and C/C++.
+     The outline and external call categories use the same call targets. The language tables associate
+     known API names with possible effects. A match such as `http.Get` alone cannot establish which library
+     provides the function or whether it ran. Kotlin declaration kinds come from keywords and modifiers.
+     The Rust outline and binding resolver share the nodes for imports and attributes.
    - Vue, Svelte, Astro: `sfc.py` gives the script blocks and the frontmatter to the TypeScript reader and reads Vue
      and Svelte templates with the framework's grammar; an Astro template is not read, and the file's notes say so.
    - Stylesheets and markup: `stylesheet.py` reads CSS, SCSS, Sass, LESS and PostCSS, with a recovery tokenizer

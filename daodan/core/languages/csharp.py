@@ -4,12 +4,12 @@ C# language adapter, read from the Tree-sitter tree; a file whose grammar does n
 
 from __future__ import annotations
 
-import re
 import threading
 from typing import Any
 
 from . import _treesitter
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     node_text,
@@ -17,7 +17,6 @@ from ._treesitter import (
 )
 from .base import (
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -35,43 +34,18 @@ _CSHARP_STDLIB_PREFIXES = (
     "System", "Microsoft.", "Windows.", "Newtonsoft.", "Xunit", "NUnit", "Moq",
 )
 
-_DB_HINTS = re.compile(
-    r"\b(?:DbContext|DbSet|SqlConnection|SqlCommand|IDbConnection|Dapper|"
-    r"ExecuteReader|ExecuteNonQuery|ExecuteScalar|SaveChanges|SaveChangesAsync)\b"
-)
-_NET_HINTS = re.compile(
-    r"\b(?:HttpClient|HttpRequestMessage|WebClient|HttpWebRequest|GrpcChannel|Socket)\b"
-)
-_FS_HINTS = re.compile(
-    r"\b(?:File\.|Directory\.|Path\.|FileStream|StreamReader|StreamWriter)\b"
-)
-_MSG_HINTS = re.compile(
-    r"\b(?:ServiceBusClient|IMessageSession|Channel\.Create|RabbitMQ|Kafka)\b"
-)
-_IPC_HINTS = re.compile(
-    r"\b(?:Process\.Start|ProcessStartInfo|NamedPipeServerStream|Task\.Run)\b"
-)
+_APIS = {
+    "database": CallNames(("DbContext", "DbSet", "SqlConnection", "SqlCommand", "IDbConnection", "Dapper",
+                           "ExecuteReader", "ExecuteNonQuery", "ExecuteScalar", "SaveChanges", "SaveChangesAsync")),
+    "network": CallNames(("HttpClient", "HttpRequestMessage", "WebClient", "HttpWebRequest", "GrpcChannel", "Socket")),
+    "filesystem": CallNames(("FileStream", "StreamReader", "StreamWriter"), receivers=("File", "Directory", "Path")),
+    "messaging": CallNames(("ServiceBusClient", "IMessageSession", "Channel.Create", "RabbitMQ", "Kafka")),
+    "ipc": CallNames(("Process.Start", "ProcessStartInfo", "NamedPipeServerStream", "Task.Run")),
+}
 
 
 def _is_internal_import(module: str) -> bool:
     return not (module == "System" or module.startswith("System.") or module.startswith(_CSHARP_STDLIB_PREFIXES))
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_HINTS.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_HINTS.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_HINTS.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_HINTS.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_HINTS.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
 
 
 class _ThreadLocalErrorHolder:
@@ -290,7 +264,7 @@ def _ts_parse(content: str) -> ParseResult | None:
         imports=imports,
         constants=constants,
         exported_symbols=exported,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _APIS),
         notes=notes,
         semantic=csharp_semantics(tree.root_node, src),
     )
