@@ -131,7 +131,7 @@ stage reports the container error and its remedy.
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
-Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares.
+Files sharing a directory can declare separate constraints. A local Deno import map owns the aliases it declares; an alias of an `npm:`, `jsr:` or URL specifier is not a package.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
@@ -143,20 +143,26 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
+  A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
+  name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
+  the dependency as a repository.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
-  local module. A URL identifies a package, with its version argument when present. Branches and revisions
-  identify commits. The Swift tools version comes from the directive in the first line comment.
+  local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
+  range or `.upToNextMajor`), written as its kind and bounds. Branches and revisions identify commits. A change
+  to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap. The Swift tools
+  version comes from the directive in the first line comment.
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
-  modules. Unrelated tuples in aliases or other functions do not contribute packages.
+  modules. A `git:` or `github:` option marks the dependency as a repository. Unrelated tuples in aliases or
+  other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
-  A `source` key inside an object belongs to that object.
+  A `source` key inside an object belongs to that object. A `.tf.json` file is read the same way with JSON.
 
-- Zig reads the root `.name` and the local paths under `.dependencies` from the anonymous struct in
-  `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
+- Zig reads the root `.name`, the local paths and the URL dependencies under `.dependencies` from the anonymous
+  struct in `build.zig.zon`. The [Zig model](../../reference/build-tools/zig.md) lists the steps of `build.zig`.
 
 ### Manifest registration without a parser
 

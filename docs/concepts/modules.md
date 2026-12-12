@@ -55,7 +55,7 @@ for declarations outside those models. The following manifests identify the proj
 | Rust, Go, Zig | `Cargo.toml`, `go.mod`, `go.work`, `build.zig.zon` |
 | JVM | `pom.xml`, `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `build.sbt`, `deps.edn` |
 | .NET, C, C++ | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.vcproj`, `CMakeLists.txt` |
-| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `plugin.toml` |
+| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `*.tf.json`, `plugin.toml` |
 
 During a [fast scan](../architecture/steps/04-find-modules.md#fast-scan), a project awaiting its tool has
 a gap with the manifest, cause and remedy. The full pass adds the model's units, such as npm packages, Go modules

@@ -799,7 +799,8 @@ def levels(real_stack, tmp_path_factory):
     """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
-    from daodan.core import mcp_service
+    from daodan.core import mcp_service, premap
+    from model_answers import answered, npm_package
     pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
@@ -829,8 +830,9 @@ def levels(real_stack, tmp_path_factory):
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "levels")
     service = mcp_service.MapService(project)
-    service.create_run(".", "levels", engine=False)
-    service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
+    with answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")]):  # npm names its packages
+        service.create_run(".", "levels", engine=False)
+        service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
     return service
 
 

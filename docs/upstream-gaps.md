@@ -22,9 +22,10 @@ of the tool and at least once a month; whoever checks updates the date.
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 
 **Deno specifiers.** The pre-map reads JSON and JSONC with the project name, workspace members, import aliases
-and local import maps. The reader has no Deno specifier parser. It records `deno_specifier_unread` for
-`npm:` and `jsr:` imports and leaves version extraction to a tool that reports the version. Remove this gap
-when a Deno model can report declared versions for each alias. This is a coverage limit in Daodan.
+and local import maps. The reader has no Deno specifier parser. An alias of an `npm:`, `jsr:` or URL specifier
+is not a package name, so the reader states no package for it. It records `deno_specifier_unread` for `npm:`,
+`jsr:` and URL imports and leaves the package and its version to a tool that reports them. Remove this gap when a Deno
+model can report the declared package and version for each alias. This is a coverage limit in Daodan.
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
