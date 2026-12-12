@@ -464,7 +464,7 @@ def _inputs(digest, root, sources) -> str:
     if dotnet in sources:
         value.append("dotnet-solutions-v2")
     if renovate in sources:
-        value.append("workflow-triggers-v2")
+        value.append("workflow-triggers-v3")
         value.append("package-roles-v1")
         value.append("package-tables-v1")
         value.append("renovate-ended-v1")

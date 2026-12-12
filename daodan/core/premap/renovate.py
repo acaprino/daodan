@@ -37,12 +37,12 @@ from a job that runs in a container), and `job_env`, the variables the workflow 
 `compose`, each `docker compose up` a step runs (`_steps`) or an npm test script does (`compose.scripts`), itself or
 in the shell scripts it runs (`compose.started`), which `premap/compose.py` reads with Compose itself. A service whose image is empty does not start, and is none.
 
-Where `.gitlab-ci.yml` names `services` or includes files, the same command reads it: each service a job runs with
+The same command reads a regular `.gitlab-ci.yml`. Each service a job runs with
 (its own, its templates' through `extends`, else `default:`'s unless it inherits none) is a `services` fact as
 GitLab's runner gives it (docs.gitlab.com/ci/services, /ci/yaml): `host` and `aliases`, the names the job reaches
 it by (its aliases, then its image without tag and registry port, `/` as `__` and as `-`); `env`, the job's
 variables and its own; `job_env`, the job's (the global ones it inherits, its templates', its own), each expanded
-once as the runner expands it, `computed` naming those that reference a variable the file does not define;
+once for literal variable references, `computed` naming unknown references or unsupported interpolation;
 `entrypoint` and `command` as written; `wait` `ports`, the runner's wait for the ports its image exposes. A file
 the pipeline includes is not read: an `include_not_read` gap names it; a job that runs Docker Compose, on the Docker
 the job starts, is a `compose_not_read` one.
@@ -68,7 +68,13 @@ from pathlib import PurePosixPath
 import posixpath
 import re
 import shlex  # only to write an argv back as a line (`shlex.join`)
+from string import Template
+import tomllib
+from urllib.parse import urlsplit
 
+from jsonpointer import JsonPointer, resolve_pointer
+
+from daodan.core import build_units
 from daodan.core.premap import compose, npm_tests, shell
 from daodan.core.premap.module_graph import declared_image
 
@@ -109,9 +115,6 @@ CANON = {"nodejs": "node", "golang": "go", "rustc": "rust", "cpython": "python",
          "hashicorp/terraform": "terraform", "dotnet-sdk": "dotnet"}
 WORKFLOWS = ".github/workflows"  # where GitHub reads a repository's workflows
 GITLAB = ".gitlab-ci.yml"  # where GitLab reads a project's pipeline, unless the project's settings name another
-SERVICES = re.compile(r"""["']?\bservices["']?\s*:""")  # a workflow that may declare a service container
-INCLUDE = re.compile(r"""(?m)^["']?include["']?\s*:""")  # a pipeline that includes files, which may declare one
-SCRIPT = re.compile(r"""(?m)^\s*["']?(?:before_)?script["']?\s*:""")  # a GitLab job's lines
 # Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins.
 # GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/ci-workflows, T3.B.4):
 # it reads every valid workflow and gives the schema's errors, but its converted model drops each step's
@@ -149,6 +152,7 @@ YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
 YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
+# Setup is one component of an extracted action identifier, which has no expression syntax.
 SETUP = re.compile(r"(?:^|[-_])setup(?:$|[-_])")  # a toolchain's setup action (`setup-node`, `action-setup`)
 PACKAGE_MANAGERS = ("npm", "yarn", "pnpm", "bun", "npx")  # programs that run a package's scripts, not tests
 # the action's inputs (github.com/docker/build-push-action, action.yml) as the `docker buildx build` options it passes
@@ -157,16 +161,13 @@ COMPOSE_KEPT = ("up", "down", "pull", "build", "ps", "logs", "config", "stop", "
 COMPOSE_RUN_VALUED = {"-e", "--env", "--env-from-file", "--entrypoint", "-l", "--label", "--name", "-p", "--publish",
                       "-u", "--user", "-v", "--volume", "-w", "--workdir", "--pull", "--cap-add", "--cap-drop",
                       "--index"}  # the options of `compose run` and `compose exec` that take a value
-EXPRESSION = re.compile(r"\$\{\{.*?\}\}")  # an expression of GitHub Actions
 SERVICE_KEYS = ("env", "ports", "options", "command", "entrypoint", "volumes")  # what a service's job writes for it
 # GitLab's global keywords (docs.gitlab.com/ci/yaml): every other top-level key not starting with `.` is a job
 GITLAB_KEYWORDS = {"default", "include", "stages", "variables", "workflow", "image", "services", "cache",
                    "before_script", "after_script", "spec"}
-NAME_PORT = re.compile(r"^(.*?)(|:[0-9]+)(|/.*)$")  # gitlab-runner's `referenceRegexpNoPort`: a registry's port
-SPECIAL = set("*#$@!?-0123456789")  # the parameters Go's `os.Expand` names with one character
-ALNUM = re.compile(r"[A-Za-z0-9_]*")  # a name after `$`, as `os.Expand` scans it
 
 
+# The following patterns classify image tag identifiers already extracted by Renovate.
 # Renovate's docker versioning (lib/modules/versioning/docker): a tag is a version, past a `v`, up to its first
 # hyphen, and after it a compatibility suffix, the image's variant (`22-alpine`: Node 22 on Alpine).
 TAG_VERSION = re.compile(r"\d+(?:\.\d+)*\w*", re.ASCII)
@@ -187,7 +188,7 @@ def _image_version(tag: str, name: str = "") -> str:
         return numbers[-1]
     if TAG_HASH.fullmatch(tag) and not tag.isdigit():
         return tag
-    version = re.sub(r"^[vV]", "", tag).split("-")[0]
+    version = (tag[1:] if tag.startswith(("v", "V")) else tag).split("-")[0]
     return version if TAG_VERSION.fullmatch(version) else tag
 
 
@@ -213,12 +214,10 @@ def commands(context):
     folder = context.root / WORKFLOWS
     if not named and not folder.parent.is_symlink() and not folder.is_symlink() and folder.is_dir():
         named = any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in folder.iterdir())
+    pipeline = context.root / GITLAB
+    named = named or not pipeline.is_symlink() and pipeline.is_file()
     if not context.inventory.files and not named:
         return None
-    pipeline = context.root / GITLAB
-    named = named or pipeline.is_file() and not pipeline.is_symlink() and any(
-        pattern.search(pipeline.read_text(encoding="utf-8", errors="replace")) for pattern in (
-            SERVICES, INCLUDE, SCRIPT))
     workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": {}, "phase": "execute"}] \
         if named else []
     locks = _yarn_locks(context)
@@ -521,11 +520,10 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
         return None
     shell = step.get("shell") or shell
     env = {key: _text(value) for key, value in env.items()}
-    expression = next((found.group() for text in (script, cwd, *env.values())
-                       for found in [EXPRESSION.search(text)] if found), None)
+    # A scalar with a possible expression is unsafe to replay. Do not extract or display its contents.
+    expression = any("${{" in text for text in (script, cwd, *env.values()))
     cause = (f"it runs only if `{step['if']}`, which Daodan does not evaluate" if step.get("if") is not None else
-             f"it reads `{expression}`, an expression of the CI (its secrets among them), which Daodan does not "
-             "evaluate" if expression else
+             "it reads a CI expression that Daodan cannot evaluate. Supply literal step inputs." if expression else
              f"it runs in {shell}, a shell Daodan does not run" if shell not in (None, "bash", "sh") else
              f"its folder {cwd} lies outside the checkout" if cwd.startswith(("/", "..")) else None)
     return {**base, "cause": cause} if cause else {**base, "cwd": cwd, "run": script, **({"env": env} if env else {}),
@@ -583,45 +581,19 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     return facts
 
 
-def _shell_name(text: str) -> tuple[str, int]:
-    """The name after a `$` and the characters it takes, as Go's `os.Expand` reads them (`getShellName`)."""
-    if text[0] == "{":
-        if len(text) > 2 and text[1] in SPECIAL and text[2] == "}":
-            return text[1], 3
-        end = text.find("}", 1)
-        return ("", 1) if end < 0 else ("", 2) if end == 1 else (text[1:end], end + 1)
-    if text[0] in SPECIAL:
-        return text[0], 1
-    name = ALNUM.match(text).group()
-    return name, len(name)
-
-
 def _text(value) -> str:
     return json.dumps(value) if isinstance(value, bool) else "" if value is None else str(value)
 
 
-def _expand(text: str, variables: dict) -> tuple[str, list[str]]:
-    """`text` as gitlab-runner expands a variable's value (`ExpandValue`: Go's `os.Expand` over the job's
-    variables as written; `$$` is a dollar, another one-character parameter nothing), and the names it references
-    that `variables` does not hold: the CI's own (its predefined variables, the project's settings)."""
-    out, unknown, i, j = [], [], 0, 0
-    while j < len(text):
-        if text[j] == "$" and j + 1 < len(text):
-            out.append(text[i:j])
-            name, width = _shell_name(text[j + 1:])
-            if not name and not width:  # no name: the dollar stays
-                out.append("$")
-            elif name == "$":
-                out.append("$")
-            elif name and name not in SPECIAL:
-                if name in variables:
-                    out.append(_text(variables[name]))
-                else:
-                    unknown.append(name)
-            j += width
-            i = j + 1
-        j += 1
-    return "".join(out) + text[i:], unknown
+def _expand(text: str, variables: dict) -> tuple[str, bool]:
+    """GitLab's one pass for $NAME, ${NAME} and $. Other runner syntax needs the CI environment."""
+    template = Template(text)
+    if not template.is_valid():
+        return text, True
+    keys = template.get_identifiers()
+    if any(key not in variables for key in keys):
+        return text, True
+    return template.substitute({key: _text(variables[key]) for key in keys}), False
 
 
 def _referenced(doc, value=None, depth: int = 0):
@@ -693,12 +665,14 @@ def _inherits(job: dict, kind: str, key: str) -> bool:
 def _hosts(image: str, alias) -> list[str]:
     """The names gitlab-runner gives a service: its aliases (spaces or commas between them), then its image
     without tag, digest and registry port, with `/` as `__`, then as `-` (`services.SplitNameAndVersion`)."""
-    name = image.split("@", 1)[0]
-    head, colon, tag = name.rpartition(":")
-    match = NAME_PORT.match(head if colon and "/" not in tag else name)
-    service = match.group(1) + match.group(3)
-    return list(dict.fromkeys([*(part for part in re.split(r"[\s,]+", str(alias or "")) if part),
-                               service.replace("/", "__"), service.replace("/", "-")]))
+    # urlsplit separates the registry authority (including a port) from the image path.
+    ref = urlsplit("//" + image.partition("@")[0])
+    path = ref.path.partition(":")[0]
+    if not ref.hostname:
+        raise ValueError("the image name is empty")
+    service = (ref.hostname or "") + path
+    aliases = str(alias or "").replace(",", " ").split()
+    return list(dict.fromkeys([*aliases, service.replace("/", "__"), service.replace("/", "-")]))
 
 
 def _variables(top: dict, job: dict) -> tuple[dict, list[str], dict]:
@@ -711,7 +685,7 @@ def _variables(top: dict, job: dict) -> tuple[dict, list[str], dict]:
     variables, computed = {}, []
     for key, value in given.items():
         text, unknown = _expand(value, given) if isinstance(value, str) and not (
-            isinstance(written[key], dict) and written[key].get("expand") is False) else (value, [])
+            isinstance(written[key], dict) and written[key].get("expand") is False) else (value, False)
         variables[key] = value if unknown else text
         computed += [key] if unknown else []
     return variables, computed, given
@@ -829,7 +803,13 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
                 continue
             image, unknown = _expand(str(service["name"]), given)
             image = str(service["name"]) if unknown else image
-            hosts = _hosts(image, service.get("alias"))
+            try:
+                hosts = _hosts(image, service.get("alias"))
+            except ValueError:
+                gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}.services.{index}",
+                             "detail": "The GitLab service image has an unreadable registry address.",
+                             "remedy": "Give the service a valid literal image reference."})
+                continue
             own = service["variables"] if isinstance(service.get("variables"), dict) else {}
             found.append({"name": hosts[0], "image": image, "declared_in": f"{rel}#{job_id}.services.{index}",
                           "host": hosts[0], **({"aliases": hosts[1:]} if hosts[1:] else {}),
@@ -852,6 +832,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
         doc = json.loads(text)
         if doc is None:  # the library's message is the line that names the error, above Node's stack
             said = [line.removeprefix(f"{rel}: ") for line in errors if line.startswith(f"{rel}: ")]
+            # The YAML tool reports the exception name in an unstructured log.
             said = next((line for line in said if re.match(r"\w+Error: ", line)), said[-1] if said else "")
             gaps.append({"kind": "model_failed", "path": rel,
                          "detail": f"{rel}: Renovate's YAML library does not read it: {said[:400]}"})
@@ -893,6 +874,41 @@ def workflow_triggers(file, document):
                     found.append({"event": name, "label": record["cron"], "declared_in": f"{site}.{i}.cron"})
         else:
             found.append({"event": name, "label": name, "declared_in": site})
+    return found
+
+
+def _constraints(path: str, text: str, constraints: dict) -> list[dict]:
+    """Keep Renovate constraints only at matching declaration fields in this file.
+
+    An inherited value, a lockfile deduction, or a mention in prose has no declaration here.
+    """
+    file = PurePosixPath(path).name
+    fields = {
+        "pyproject.toml": (tomllib.loads, {"python": ("/tool/poetry/dependencies/python",
+                                                     "/tool/poetry/dependencies/python/version",
+                                                     "/project/requires-python")}),
+        "Pipfile": (tomllib.loads, {"python": ("/requires/python_version", "/requires/python_full_version")}),
+        "pubspec.yaml": (build_units._yaml, {"dart": ("/environment/sdk",), "flutter": ("/environment/flutter",)}),
+        "composer.json": (json.loads, {"php": ("/require/php", "/config/platform/php")}),
+        "global.json": (json.loads, {"dotnet-sdk": ("/sdk/version",)}),
+        "Cargo.toml": (tomllib.loads, {"rust": ("/package/rust-version", "/workspace/package/rust-version")}),
+    }
+    if file == "package.json":
+        data = json.loads(text)
+        declared = {name: tuple(JsonPointer.from_parts([section, name]).path for section in ("engines", "volta"))
+                    for name in constraints}
+    elif file in fields:
+        parse, declared = fields[file]
+        data = parse(text)
+    else:
+        raise LookupError(f"no constraint fields for {file}")
+    found = []
+    for key, value in constraints.items():
+        written = any(resolve_pointer(data, field, None) == value for field in declared.get(key, ()))
+        if file == "package.json" and resolve_pointer(data, "/packageManager", None) == f"{key}@{value}":
+            written = True
+        if written:
+            found.append({"tool": _tool(key), "version": value, "declared_in": path})
     return found
 
 
@@ -973,11 +989,18 @@ def read(context, commands, results):
                     if item not in toolchains:  # the Kotlin plugins of one file share one version
                         toolchains.append(item)
             known = {(t["tool"], t["declared_in"]) for t in toolchains}
-            written = text(path)
-            for key, value in (package_file.get("extractedConstraints") or {}).items():
-                if not key.startswith("%") and (_tool(key), path) not in known and isinstance(value, str) and (
-                        value in written):  # a value no file writes is Renovate's deduction
-                    toolchains.append({"tool": _tool(key), "version": value, "declared_in": path})
+            constraints = {key: value for key, value in (package_file.get("extractedConstraints") or {}).items()
+                           if not key.startswith("%") and (_tool(key), path) not in known and isinstance(value, str)}
+            if constraints:
+                try:
+                    toolchains.extend(_constraints(path, text(path), constraints))
+                except (LookupError, ImportError, ValueError, RecursionError) as error:
+                    why = (str(error) if isinstance(error, LookupError) else
+                           "the YAML parser is unavailable" if isinstance(error, ImportError) else
+                           "the format parser could not read the file")
+                    gaps.append({"kind": "toolchain_undeclared", "path": path,
+                                 "detail": f"Cannot verify {', '.join(constraints)} in {path} because {why}.",
+                                 "remedy": "Check the manifest and declare the tool versions in a supported field."})
     packages += _uses(central, uses, seen_pkgs)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {}), **declared}
     return {"facts": facts, **({"gaps": gaps} if gaps else {})}
@@ -1004,7 +1027,6 @@ def asked(answer: dict) -> list[str]:
     not reach, which the runner asks the user about (`egress`), as `gradle.retry` names a build's repositories. Only
     an `https` URL at port 443 names one: the proxy opens a host there alone. None for an answer that is no such
     report (the workflows' and the lockfiles' commands)."""
-    from urllib.parse import urlsplit
     try:
         repository = _closed(json.loads(answer.get("stdout") or ""))
     except ValueError:

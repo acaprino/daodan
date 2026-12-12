@@ -68,6 +68,13 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
+   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
+   expression records a reason to skip replay. GitLab variable substitution supports a single pass over
+   `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed.
+   For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
+   toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
+   format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `packages`,
