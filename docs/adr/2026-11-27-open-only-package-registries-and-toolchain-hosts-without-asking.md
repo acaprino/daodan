@@ -61,4 +61,4 @@ project only by entering this file.
 - [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
 - [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
-- [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)
+- [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)

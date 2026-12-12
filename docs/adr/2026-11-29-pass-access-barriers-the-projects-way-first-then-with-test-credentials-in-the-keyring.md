@@ -44,7 +44,7 @@ Proposed, not implemented:
 - Open questions for the owner: the policy on remote services with a person's credential (one tab with a warning, or
   read-only navigation); formally changing the credentials rule of the architecture; how long the keyring keeps values;
   whether `login_not_tested` is a review finding or only a gap.
-- The new `.daodan` table changes the DDL, so existing files are refused until regenerated ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)).
+- The new `.daodan` table changes the DDL, so existing files are refused until regenerated ([Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)).
 - Whatever the person enters reaches the project's code in the container: the window states «test accounts and keys
   only».
 
@@ -59,6 +59,6 @@ Proposed, not implemented:
 - [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
 - [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 - [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)
-- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
-- [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)
+- [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)

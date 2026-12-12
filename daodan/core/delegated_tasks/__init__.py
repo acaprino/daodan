@@ -126,8 +126,12 @@ def instruction(system: str, schema: dict, engine) -> str:
 
 
 def _record(task: Task, engine, state: str, output: dict | None = None, gaps=()) -> dict:
+    """The record of a run of `task`. `model` is the model the engine's setting names, where it names one: with an
+    endpoint profile and no model of its own, the profile chooses and the record says none, never the profile's name."""
+    model = getattr(engine, "model", None)
     return {"schema": SCHEMA, "box": task.name, "version": task.version, "state": state,
-            "engine": getattr(engine, "NAME", None), "output": output, "gaps": list(gaps)}
+            "engine": getattr(engine, "NAME", None), **({"model": model} if isinstance(model, str) and model else {}),
+            "output": output, "gaps": list(gaps)}
 
 
 def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, **data: None,

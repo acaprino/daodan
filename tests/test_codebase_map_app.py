@@ -7,7 +7,6 @@ server of this test, and a command-line engine is a script that prints the event
 """
 from __future__ import annotations
 
-import getpass
 import hashlib
 import http.client
 import json
@@ -21,7 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 import keyring
 import keyring.backend
@@ -34,6 +33,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import app as launcher  # noqa: E402
 from daodan.core import app_view  # noqa: E402
+from daodan.core import egress  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
@@ -2569,21 +2569,33 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         told = request(port, "/api/app/project/history")[1]
         assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
         (made,) = told["revisions"][1]["edits"]
-        assert told["revisions"][1]["author"] == getpass.getuser()
+        person = egress.person()  # one label signs a manual edit, a command and a network answer
+        assert person and told["revisions"][1]["author"] == person
         assert (made["key"], made["field_path"], made["base_rev"], made["value"]) == \
             (group, "/name", 1, {"present": True, "value": "Il server"})
+        # the person confirms the name: the field's history tells who wrote it and who confirmed it, apart
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "kind"})[0] == 400
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"}) == (200, {"rev": 3})
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"})[0] == 400  # already theirs
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "kind"}))[0] == 400
+        told = request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "name"}))[1]
+        assert told["head"] == 3 and [(item["rev"], item.get("action"), item["value"]["value"], item["producer"]["origin"],
+                                       item.get("confirmed_by")) for item in told["history"]] == [
+            (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
+            (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
+        assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
-        assert app.recorded == {"state": "done", "rev": 3, "cause": None}
+        assert app.recorded == {"state": "done", "rev": 4, "cause": None}
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il server"
-        assert request(port, "/api/app/project/conflicts")[1] == {"head": 3, "conflicts": [], "proposals": []}
+        assert request(port, "/api/app/project/conflicts")[1] == {"head": 4, "conflicts": [], "proposals": []}
         # a copy where the person chooses is a project file Daodan recognises
         saved = tmp_path / "elsewhere" / "copia.daodan"
         assert request(port, "/api/app/project/save", {"path": str(saved)})[0] == 200
         with closing(project_file.open_project(saved, write=True)) as db:
-            assert project_file.head(db) == 3
+            assert project_file.head(db) == 4
             project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
-                              author="bob", base_rev=3)
+                              author="bob", base_rev=4)
         # A received file opens as a separate document with its own history.
         original = Path(app.context["project"])
         before = original.read_bytes()
@@ -2615,7 +2627,8 @@ def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_t
         with closing(project_file.open_project(path, write=True)) as db:
             project_file.keep_answer(db, "a.example.com", "always", f"not-{egress.person()}")
             project_file.keep_answer(db, "b.example.com", "block", f"not-{egress.person()}")
-            project_file.keep_answer(db, "c.example.com", "always", egress.person())
+            mine = project_file.fingerprint("network", project_file.keep_answer(db, "c.example.com", "always", egress.person()))
+        egress.approve(path, "network", [mine], [mine])  # the one the person approved on this computer
         status, told = request(port, "/api/app/project/network")
         assert status == 200 and [(row["host"], row["answer"], row["author"]) for row in told["answers"]] == [
             ("a.example.com", "always", f"not-{egress.person()}"), ("b.example.com", "block", f"not-{egress.person()}")]
@@ -2625,7 +2638,7 @@ def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_t
         assert request(port, "/api/app/project/network", {"hosts": ["c.example.com"]})[0] == 400  # already the person's
         assert request(port, "/api/app/project/network", {"hosts": ["a.example.com"]}) == (200, {"answers": []})
         with closing(project_file.open_project(path)) as db:
-            own, others = project_file.answers(db, egress.person())
+            own, others = egress.answers_of(db)
         assert others == [] and [(row["host"], row["answer"]) for row in own] == [
             ("a.example.com", "always"), ("c.example.com", "always")]
     finally:
@@ -2709,6 +2722,7 @@ def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.c
 
 def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_a_checkout(tmp_path):
     from daodan.core import egress
+    from daodan.core import commands
 
     sample = _sample_project_file(tmp_path / "shop.daodan", repo_uri=None)
     person = egress.person()
@@ -2718,13 +2732,14 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
         {**tests, "runner": "tox", "argv": ["tox"], "by": "assistant", "author": "Ada", "stated_at": "today"},
     ]
     with closing(project_file.open_project(sample, write=True)) as db:
-        project_file.change_commands(db, lambda _: original)
+        for row in original:
+            project_file.add_command(db, lambda _, row=row: ("set", row))
         project_file.keep_choice(db, [], person)
     app = launcher.App(tmp_path / "work")
     try:
         opened = app.project_upload(sample.read_bytes(), {"name": sample.name})["state"]
         first, second = opened["commands"]
-        assert first["author"] != person and first["grade"] == "proposto"
+        assert first == {**original[0], "grade": "proposto"}  # the person's label in a received file approves nothing
         assert second == {**original[1], "grade": "proposto"}
         confirm = {"action": "confirm", "run_id": opened["context"]["run_id"], **tests}
         with pytest.raises(ValueError, match="no single"):
@@ -2747,7 +2762,9 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
         app.project_save({"path": str(saved)})
         with closing(project_file.open_project(saved)) as db:
             assert [row["author"] for row in project_file.commands_kept(db)] == [person, person]
-            assert project_file.choice_kept(db) is None
+            assert [(row["action"], row["author"]) for row in project_file.command_log(db)] == [
+                ("set", person), ("set", "Ada"), ("confirm", person), ("confirm", person)]  # no author rewritten
+            assert project_file.choice_kept(db) is not None and commands.chosen(db) is None  # kept, not applied
         with closing(project_file.open_project(sample)) as db:
             assert project_file.commands_kept(db) == original and project_file.choice_kept(db) is not None
         app.project_open({"path": str(saved)})
@@ -2763,6 +2780,7 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
     sample = _sample_project_file(tmp_path / "shop.daodan")
     local_only = _sample_project_file(tmp_path / "local.daodan", repo_uri=None)
     from daodan.core import egress
+    from daodan.core import commands
     with closing(project_file.open_project(sample, write=True)) as db:
         project_file.keep_answer(db, "example.com", "always", egress.person())
         project_file.keep_choice(db, [], egress.person())
@@ -2782,8 +2800,8 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert opened["state"]["run"] is None and opened["state"]["project"] == {"state": "done", "rev": 1, "cause": None}
         assert [row["host"] for row in request(port, "/api/app/project/network")[1]["answers"]] == ["example.com"]
         with closing(project_file.open_project(opened["project"])) as db:
-            assert project_file.answers(db, egress.person())[0] == []
-            assert project_file.choice_kept(db) is None
+            assert egress.answers_of(db)[0] == []
+            assert project_file.choice_kept(db) is not None and commands.chosen(db) is None  # kept, not applied
         assert request(port, "/api/app/project/network", {"hosts": ["example.com"]}) == (200, {"answers": []})
 
         g_status, graph = request(port, "/api/app/graph")

@@ -121,4 +121,4 @@ was `confirmed` while the application was `inferred`: the edge claimed more than
 - [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
-- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)

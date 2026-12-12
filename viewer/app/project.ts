@@ -7,7 +7,7 @@ import { PROVENANCE_LABEL } from '../src/words.ts';
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
 export type Edit = {
-  object_id: string; key: string | null; field_path: string; action: 'set' | 'release'; base_rev: number;
+  object_id: string; key: string | null; field_path: string; action: 'set' | 'confirm' | 'release'; base_rev: number;
   base?: Value; value: Value;
 };
 export type Revision = {
@@ -49,7 +49,7 @@ export function provenanceText(provenance: Provenance): string {
 
 // A revision as a row of the history: what it is, who made it, when, and the fields it changed from which revision.
 export function revisionRow(revision: Revision): { name: string; about: string } {
-  const changed = revision.edits.map(edit => `${fieldLabel(edit.field_path)}${edit.action === 'release' ? ' torna all’analisi' : ` → ${valueText(edit.value)}`}`
+  const changed = revision.edits.map(edit => `${fieldLabel(edit.field_path)}${edit.action === 'release' ? ' torna all’analisi' : edit.action === 'confirm' ? ` confermato: ${valueText(edit.value)}` : ` → ${valueText(edit.value)}`}`
     + ` (da R${edit.base_rev})`);
   return {
     name: `R${revision.rev} · ${KIND[revision.kind] ?? revision.kind} · ${revision.author}`,
@@ -105,11 +105,11 @@ export function analysisNameOf(
   return candidate;
 }
 
-// Whether `/name` currently holds a manual choice that can be released back to the analysis.
+// Whether `/name` currently holds a choice (a value set or confirmed by hand) that can be released back to the analysis.
 export function canReleaseName(project: Project | null, key: string, nodeAnalysisName?: string | null): boolean {
   if (project === null) return false;
   const latest = lastNameEdit(project, key);
-  if (latest !== null) return latest.action === 'set';
+  if (latest !== null) return latest.action !== 'release';
   return Boolean(nodeAnalysisName);
 }
 

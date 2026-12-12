@@ -86,9 +86,9 @@ no call site
    (a folder and a runner) are written to `dynamic-runs/offered.json`, with the app's starts and the Dockerfile
    stages.
    - The sources of a command, in order (`dynamic.SOURCES`): `user`, `assistant`, `ci`, `project`, `convention`.
-   - A proposal (grade `proposto`, proposed: the assistant's, or a command of another author) is offered and never
+   - A proposal (grade `proposto`, proposed: the assistant's, or a command the person did not approve on this computer) is offered and never
      preselected. It becomes the person's (`confermato`, confirmed) only through `commands.confirm`
-     ([Keep each stated command with its source and author, and trust only the person's own](../../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+     ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
    - A command whose runner no observer declares goes to the observers of the units of its folder, where the
      recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
 3. **Pick** (`dynamic.picked`): with `preselected`, each slot's preselection; with `chosen`, what the person chose

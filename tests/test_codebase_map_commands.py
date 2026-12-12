@@ -114,6 +114,7 @@ def test_a_command_of_another_author_is_proposed_never_preselected_until_the_per
     commands.choose(checkout, [{"kind": "tests", "root": ".", "runner": "pytest", "source": "user",
                                 "declared_in": commands.FILE, "argv": ["pytest", "-x"]}])
     monkeypatch.setattr(egress, "person", lambda: me)
+    (egress.shared_cache_dir() / egress.APPROVALS_FILE).unlink()  # received: this computer approved none of them
     assert [(row["kind"], row["by"], row["grade"], row["author"]) for row in commands.listed(checkout)] == [
         ("starts", "user", "proposto", f"not-{me}"), ("tests", "user", "proposto", f"not-{me}")]
     assert commands.chosen(checkout) is None
@@ -139,7 +140,8 @@ def test_a_document_confirms_only_the_row_shown_and_rejects_invalid_commands(tmp
     with closing(project_file.open_project(path, write=True)) as db:
         rows = [start, {**start, "root": "./web", "argv": ["npm", "run", "dev"]},
                 {**start, "root": "../outside"}, {**start, "root": "server", "argv": [42]}]
-        project_file.change_commands(db, lambda _: rows)
+        for row in rows:
+            project_file.add_command(db, lambda _, row=row: ("set", row))
         with pytest.raises(ValueError, match="outside the project"):
             commands.confirm(db, "starts", "../outside")
         with pytest.raises(ValueError, match="argv"):

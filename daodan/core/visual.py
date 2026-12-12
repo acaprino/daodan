@@ -225,6 +225,10 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
                    if isinstance(one, dict) and one.get("id")}
                   if runnable_rec.get("state") == "ran" else {})
+    # Who judged: the task, and its version and the model where the record says them. Nothing is deduced.
+    judged_by = {"origin": "model", "producer": runnable_task.NAME,
+                 **({"version": str(runnable_rec["version"])} if type(runnable_rec.get("version")) in (int, str) else {}),
+                 **({"model": runnable_rec["model"]} if isinstance(runnable_rec.get("model"), str) and runnable_rec["model"] else {})}
     by_id = {}
     for module in graph.get("modules", []):
         ref = _module_ref(module)
@@ -244,9 +248,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 classification["runnable"] = verdict["runnable"]
             if classification:
                 # The module can be declared or built even when the model supplied its classification.
-                classification["field_provenance"] = {
-                    key: {"origin": "model", "producer": runnable_task.NAME} for key in classification
-                }
+                classification["field_provenance"] = {key: dict(judged_by) for key in classification}
         entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
                provenance=module.get("provenance"), status=module.get("status"),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),

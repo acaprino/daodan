@@ -139,9 +139,9 @@ Rules:
   is `user`, `assistant`, `ci`, `project`, `convention` (`dynamic.SOURCES`).
 - **Preselection.** The command a slot arrives with is the first of `user`, `ci`, `project`, `convention`. A
   `proposto` command is listed and never preselected.
-- **Other authors.** A command whose author is not the person running Daodan is `proposto`, whoever stated it, until
-  that person confirms it; a choice made by another author does not hold
-  ([Keep each stated command with its author and trust only the person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+- **Not approved here.** A command the person did not approve on this computer is `proposto`, whoever stated it and
+  whatever author it names, until that person confirms it; a choice not approved there does not hold
+  ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
 - **Confirmation.** Only the App confirms a `proposto` command (`commands.confirm`); it then becomes the person's,
   `confermato`. MCP only proposes.
 - **One entry per slot.** A new command replaces the one of the same kind, folder and runner, but an assistant's

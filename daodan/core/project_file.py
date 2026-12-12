@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 1, its
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 2, its
 DDL in `project_schema.sql`, the one place it lives. This module creates, opens and recognises the file, writes its
 revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`) and its commands with
 the choice of what runs (`commands_kept`, `choice_kept`, for `commands`); it has no interface.
@@ -15,7 +15,9 @@ symbol, blob_ref}`), and for a variant its `endpoints` (`{role, node_id, descrip
 """
 from __future__ import annotations
 
+import contextlib
 import functools
+import hashlib
 import json
 import os
 import sqlite3
@@ -27,14 +29,15 @@ from pathlib import Path
 from jsonpointer import JsonPointer, JsonPointerException, resolve_pointer, set_pointer  # RFC 6901: not in the stdlib
 from daodan.core.snapshot_store import _plain
 
-__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "adopt", "analyse", "answers", "applied",
-           "change_commands", "changes", "choice_kept", "commands_kept", "commit", "confirm", "conflicts", "copy",
-           "create", "edit", "ensure", "find", "head", "history", "incoming", "keep_answer", "keep_choice", "key_of",
-           "open_project", "pair", "read", "release", "resolve", "source_of", "started", "state"]
+__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_command", "adopt", "analyse",
+           "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
+           "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
+           "field_history", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
+           "key_of", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
-FORMAT_VERSION = 1  # the one version until the first release: the schema changes in place, no migration
+FORMAT_VERSION = 4  # the schema changes in place with no migration, and each change raises the version
 SQLITE_MINIMUM = (3, 38)  # JSON functions and STRICT tables
 BUSY_TIMEOUT_S = 10
 
@@ -51,6 +54,7 @@ REFERENCES = {"node": ("parent_id",), "edge": ("source_id", "target_id"), "flow"
               "variant": ("flow_id",), "step": ("variant_id",), "gap": ("subject_id",), "record": ()}
 JSON_COLUMNS = {"attributes": "attributes_json", "payload": "payload_json"}
 EVIDENCE = ("kind", "locator", "start_line", "end_line", "symbol", "blob_ref")
+PRODUCER_FIELDS = ("origin", "producer", "version", "model")  # who produced a value: the columns of `producers`
 SOURCE = ("repository_uri", "git_commit", "git_committed_at", "tree_sha256", "inventory_policy")
 REVISION_KINDS = ("analysis", "manual", "resolution", "import")
 
@@ -190,8 +194,9 @@ def _first(db: sqlite3.Connection, path: Path, name: str, source: dict, analysis
         db.execute("INSERT INTO revisions VALUES (1, ?, NULL, ?, 'analysis', ?, ?, ?)",
                    (str(uuid.uuid4()), analysis_id, author, _now(), "prima analisi"))
         db.execute("INSERT INTO project VALUES (1, ?, ?, 1)", (str(uuid.uuid4()), name))
+        producers: dict = {}
         for row in rows:
-            _open(db, 1, row, analysis_id)
+            _open(db, 1, row, analysis_id, producers)
         check(db, 1)
         db.execute("COMMIT")
     except BaseException:
@@ -234,7 +239,7 @@ def commit(db: sqlite3.Connection, *, expected_head: int, kind: str, author: str
     transaction: the head is compared with `expected_head`, the revision is inserted on the analysis it names
     (`analysis_id`; a new one from `source` and `analysis`; else the head's, as a manual edit inherits it), the open
     versions of `closed` (object ids) end, the `opened` rows begin, the `edits` (`{object_id, field_path, action,
-    base_rev, base, value}`) and the `conflicts` (`{edit_id, incoming, provenance, evidence}`, their provenance
+    base_rev, base, value}`, and `value_of` on a `confirm` of a value set by hand) and the `conflicts` (`{edit_id, incoming, provenance, evidence}`, their provenance
     `incoming`'s with the analysis) are recorded, the `resolved` conflicts get this revision, the resulting
     state is checked (`check`) and the head moves. Any error rolls everything back."""
     if kind not in REVISION_KINDS:
@@ -255,13 +260,15 @@ def commit(db: sqlite3.Connection, *, expected_head: int, kind: str, author: str
             if db.execute("UPDATE versions SET until_rev = ? WHERE object_id = ? AND until_rev IS NULL",
                           (rev, object_id)).rowcount != 1:
                 raise ProjectError(f"nessuna versione aperta da chiudere: {object_id}")
+        producers: dict = {}
         for row in opened:
-            _open(db, rev, row, analysis_id)
+            _open(db, rev, row, analysis_id, producers)
         try:
             for item in edits:
-                db.execute("INSERT INTO manual_edits (rev, base_rev, object_id, field_path, action, base_json, value_json)"
-                           " VALUES (?, ?, ?, ?, ?, ?, ?)", (rev, item["base_rev"], item["object_id"], item["field_path"],
-                                                             item["action"], json.dumps(item["base"]), json.dumps(item["value"])))
+                db.execute("INSERT INTO manual_edits (rev, base_rev, object_id, field_path, action, base_json, value_json,"
+                           " value_of) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                           (rev, item["base_rev"], item["object_id"], item["field_path"], item["action"],
+                            json.dumps(item["base"]), json.dumps(item["value"]), item.get("value_of")))
             for item in conflicts:
                 provenance = {"analysis": analysis_id, **item["provenance"]}
                 conflict = db.execute("INSERT INTO conflicts (detected_rev, edit_id, incoming_json, incoming_provenance)"
@@ -314,9 +321,25 @@ def _evidence(db: sqlite3.Connection, analysis_id: int, item: dict) -> int:
                       [analysis_id] + [item.get(column) for column in EVIDENCE]).lastrowid
 
 
-def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int) -> int:
+def _producer(db: sqlite3.Connection, producer: dict, known: dict) -> int:
+    """The row of `producers` that says `producer` (`{origin}` with `producer`, `version` and `model` where known),
+    written once however many fields name it; `known` remembers the ids found during one write."""
+    if not isinstance(producer, dict) or set(producer) - set(PRODUCER_FIELDS):
+        raise ProjectError(f"produttore non valido: {producer!r}")
+    values = [producer.get(column) or "" for column in PRODUCER_FIELDS]
+    if not all(isinstance(value, str) for value in values):
+        raise ProjectError(f"produttore non valido: {producer!r}")
+    if (found := known.get(tuple(values))) is not None:
+        return found
+    db.execute(f"INSERT INTO producers ({', '.join(PRODUCER_FIELDS)}) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", values)
+    known[tuple(values)] = db.execute("SELECT producer_id FROM producers WHERE "
+                                      + " AND ".join(f"{column} = ?" for column in PRODUCER_FIELDS), values).fetchone()[0]
+    return known[tuple(values)]
+
+
+def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int, producers: dict) -> int:
     """Open a version of `row` at `rev`: its object (new, or of the same kind), the version, the row of its kind's
-    table, its evidence and the rows it owns. The version id."""
+    table, its evidence, the producers of its fields (`sources`) and the rows it owns. The version id."""
     kind, object_id = row["kind"], row["id"]
     if kind not in TABLES:
         raise ProjectError(f"tipo di oggetto sconosciuto: {kind}")
@@ -329,14 +352,16 @@ def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int) -> int:
         stored = db.execute("SELECT kind FROM objects WHERE object_id = ?", (object_id,)).fetchone()[0]
         if stored != kind:
             raise ProjectError(f"l'oggetto {object_id} è un {stored}, non un {kind}")
-        version = db.execute("INSERT INTO versions (object_id, from_rev, provenance) VALUES (?, ?, ?)",
-                             (object_id, rev, row.get("provenance") or "analysis")).lastrowid
+        version = db.execute("INSERT INTO versions (object_id, from_rev, producer_id) VALUES (?, ?, ?)", (
+            object_id, rev, _producer(db, {"origin": row.get("provenance") or "analysis"}, producers))).lastrowid
         columns = ["version_id"] + [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
         values = [version] + [json.dumps(fields.get(column, {} if column == "attributes" else None), sort_keys=True)
                               if column in JSON_COLUMNS else fields.get(column) for column in COLUMNS[kind]]
         db.execute(f"INSERT INTO {TABLES[kind]} ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})", values)
         for item in row.get("evidence", ()):
             db.execute("INSERT INTO version_evidence VALUES (?, ?)", (version, _evidence(db, analysis_id, item)))
+        for field, producer in sorted((row.get("sources") or {}).items()):
+            db.execute("INSERT INTO version_fields VALUES (?, ?, ?)", (version, field, _producer(db, producer, producers)))
         roles: dict[str, int] = {}
         for item in row.get("endpoints", ()):
             ordinal = roles[item["role"]] = roles.get(item["role"], -1) + 1
@@ -366,6 +391,10 @@ def _checks():
     yield ("due intervalli di validità dello stesso oggetto si sovrappongono",
            "SELECT a.object_id FROM versions AS a JOIN versions AS b ON a.object_id = b.object_id AND a.version_id < b.version_id"
            " WHERE a.from_rev < coalesce(b.until_rev, 9e18) AND b.from_rev < coalesce(a.until_rev, 9e18)")
+    yield ("una conferma nomina una modifica che non è un `set` precedente dello stesso campo",
+           "SELECT c.object_id FROM manual_edits AS c JOIN manual_edits AS s ON s.edit_id = c.value_of"
+           " WHERE s.action <> 'set' OR s.object_id <> c.object_id OR s.field_path <> c.field_path OR s.rev >= c.rev"
+           " OR s.value_json <> c.value_json")
     for kind, table in TABLES.items():
         yield (f"una versione di un oggetto {kind} senza la sua riga in {table}",
                f"SELECT v.object_id FROM versions AS v JOIN objects AS o USING (object_id)"
@@ -430,15 +459,16 @@ def check(db: sqlite3.Connection, rev: int) -> None:
 
 
 def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str, dict]:
-    """The objects active at `rev` (the head if None), by id, as rows with their `version_id`; with `only`, just
-    those object ids."""
+    """The objects active at `rev` (the head if None), by id, as rows with their `version_id` and the producers of
+    their fields (`sources`, field -> `{origin, producer, version, model}` without what is not recorded); with
+    `only`, just those object ids."""
     rev = head(db) if rev is None else rev
     rows: dict[str, dict] = {}
     by_version: dict[int, dict] = {}
     for kind, table in TABLES.items():
         columns = [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
-        query = (f"SELECT v.object_id, v.version_id, v.provenance, {', '.join('t.' + column for column in columns)}"
-                 f" FROM versions AS v JOIN {table} AS t USING (version_id)"
+        query = (f"SELECT v.object_id, v.version_id, p.origin, {', '.join('t.' + column for column in columns)}"
+                 f" FROM versions AS v JOIN producers AS p USING (producer_id) JOIN {table} AS t USING (version_id)"
                  f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)")
         chosen = sorted(set(only)) if only is not None else None
         chunks = ([chosen[start:start + 500] for start in range(0, len(chosen), 500)]
@@ -452,7 +482,7 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                 fields = {column: json.loads(value) if column in JSON_COLUMNS else value
                           for column, value in zip(COLUMNS[kind], values)}
                 row = {"id": object_id, "kind": kind, "provenance": provenance, "version_id": version, "fields": fields,
-                       "evidence": []}
+                       "evidence": [], "sources": {}}
                 if kind == "variant":
                     row["endpoints"] = []
                 if kind == "step":
@@ -465,6 +495,10 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                 f"SELECT ve.version_id, {', '.join('e.' + column for column in EVIDENCE)} FROM version_evidence AS ve"
                 f" JOIN evidence AS e USING (evidence_id) WHERE ve.version_id IN ({marks}) ORDER BY e.evidence_id", chunk):
             by_version[version]["evidence"].append(dict(zip(EVIDENCE, values)))
+        for version, field, *values in db.execute(
+                f"SELECT f.version_id, f.field, {', '.join('p.' + column for column in PRODUCER_FIELDS)} FROM version_fields AS f"
+                f" JOIN producers AS p USING (producer_id) WHERE f.version_id IN ({marks})", chunk):
+            by_version[version]["sources"][field] = {column: value for column, value in zip(PRODUCER_FIELDS, values) if value}
         for version, role, node_id, description in db.execute(
                 f"SELECT variant_version, role, node_id, description FROM variant_endpoints"
                 f" WHERE variant_version IN ({marks}) ORDER BY variant_version, role, ordinal", chunk):
@@ -484,9 +518,12 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
 
 
 def _content(row: dict) -> str:
-    """What a version says, for comparing an incoming row with the active one: provenance, fields and the rows it
-    owns, with every optional column filled."""
+    """What a version says, for comparing an incoming row with the active one: provenance, fields, the producers of
+    its fields and the rows it owns, with every optional column filled. A producer that changes under an equal value
+    is a change."""
     return json.dumps({"kind": row["kind"], "provenance": row.get("provenance") or "analysis", "fields": row["fields"],
+                       "sources": {field: [producer.get(column) or "" for column in PRODUCER_FIELDS]
+                                   for field, producer in (row.get("sources") or {}).items()},
                        "evidence": sorted(json.dumps({column: item.get(column) for column in EVIDENCE}, sort_keys=True)
                                           for item in row.get("evidence", ())),
                        "endpoints": [{"role": item["role"], "node_id": item["node_id"], "description": item.get("description")}
@@ -687,45 +724,38 @@ def read(db: sqlite3.Connection, object_id: str, rev: int | None = None) -> dict
 
 
 def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
-    """The last edit of each field up to `rev`, when it is a `set`: the choices that hold."""
-    query = ("SELECT edit_id, rev, object_id, field_path, base_json, value_json, author FROM manual_edits AS e"
-             " JOIN revisions USING (rev)"
-             " WHERE action = 'set' AND rev = (SELECT max(rev) FROM manual_edits"
+    """The last edit of each field up to `rev`, when it is a `set` or a `confirm`: the choices that hold. `author`
+    is who wrote the value by hand: the author of the `set`, or of the `set` a `confirm` names (`set_id`), None when
+    the confirmed value is the analysis's. `confirmed_by` is the author of a `confirm`, else None: a confirmation
+    never takes the place of who wrote the value."""
+    query = ("SELECT e.edit_id, e.rev, e.object_id, e.field_path, e.action, e.base_json, e.value_json, e.value_of,"
+             " r.author, (SELECT author FROM revisions JOIN manual_edits AS s USING (rev) WHERE s.edit_id = e.value_of)"
+             " FROM manual_edits AS e JOIN revisions AS r USING (rev)"
+             " WHERE e.action IN ('set', 'confirm') AND e.rev = (SELECT max(rev) FROM manual_edits"
              " WHERE object_id = e.object_id AND field_path = e.field_path AND rev <= :rev)")
-    found = [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path,
-              "base": json.loads(base), "value": json.loads(value), "author": author}
-             for edit, number, object_id, path, base, value, author in db.execute(query + " ORDER BY edit_id", {"rev": rev})]
-    return [item for item in found if object_ids is None or item["object_id"] in object_ids]
+    values = {"rev": rev}
+    if object_ids is not None:  # the index `edits_by_field` starts with the object: one field never reads every edit
+        query += " AND e.object_id IN (SELECT value FROM json_each(:objects))"
+        values["objects"] = json.dumps(sorted(object_ids))
+    return [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path, "action": action,
+             "base": json.loads(base), "value": json.loads(value),
+             "set_id": edit if action == "set" else value_of,
+             "author": author if action == "set" else writer,
+             "confirmed_by": author if action == "confirm" else None}
+             for edit, number, object_id, path, action, base, value, value_of, author, writer
+             in db.execute(query + " ORDER BY e.edit_id", values)]
+
+
+def _choice(db: sqlite3.Connection, rev: int, object_id: str, field_path: str) -> dict | None:
+    """The choice that holds on the field at `rev`, or None."""
+    found = [item for item in _edits(db, rev, {object_id}) if item["field_path"] == field_path]
+    return found[0] if found else None
 
 
 def _open_conflicts(db: sqlite3.Connection, rev: int) -> dict[int, dict]:
     return {edit: json.loads(incoming) for edit, incoming in db.execute(
         "SELECT edit_id, incoming_json FROM conflicts WHERE detected_rev <= ? AND (resolved_rev IS NULL OR ? < resolved_rev)",
         (rev, rev))}
-
-
-def origin(row: dict) -> str:
-    """Where the object came from, independently of manual edits to individual fields."""
-    source = row.get("provenance") or "analysis"
-    if source == "manual":
-        base = (row["fields"].get("attributes") or {}).get("base_provenance")
-        return base if isinstance(base, str) and base else source
-    return source
-
-
-def _edited_version(row: dict, fields: dict, manual: bool = True) -> dict:
-    """A manual version keeps the source it overlays, including across a new analysis or a release."""
-    source = origin(row)
-    if source == "manual":  # old files did not keep the underlying source
-        source = "analysis"
-    if "attributes" in fields:
-        attrs = dict(fields["attributes"] or {})
-        if manual:
-            attrs["base_provenance"] = source
-        else:
-            attrs.pop("base_provenance", None)
-        fields = {**fields, "attributes": attrs}
-    return {**row, "fields": fields, "provenance": "manual" if manual else source}
 
 
 def _field_key(pointer: str) -> str:
@@ -736,16 +766,6 @@ def _field_key(pointer: str) -> str:
     return pointer
 
 
-def field_sources(attrs: dict) -> dict:
-    """Keep only well-formed attribution records from the optional JSON of a received project."""
-    sources = attrs.get("field_provenance")
-    if not isinstance(sources, dict):
-        return {}
-    return {key: info for key, info in sources.items()
-            if isinstance(info, dict) and isinstance(info.get("origin"), str)
-            and all(isinstance(info.get(field, ""), str) for field in ("author", "producer"))}
-
-
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     """The value an analysis brings for the field of `edit` in `version` (the incoming row) and its provenance: who
     owns a manual edit, in one place (`docs/specs/project-file.md`, «Manual edits and conflicts»; [deciso, su delega, provvisorio], `T2.E.7`). The `.daodan`
@@ -754,11 +774,10 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
-    attrs = fields.get("attributes") or {}
-    key = _field_key(edit["field_path"])
-    provenance = field_sources(attrs).get(key)
-    return _lookup(fields, edit["field_path"]), provenance or {
-        "origin": origin(version), "producer": (attrs.get("identity") or {}).get("producer")}
+    producer = (version.get("sources") or {}).get(_field_key(edit["field_path"]))
+    return _lookup(fields, edit["field_path"]), producer or {
+        "origin": version.get("provenance") or "analysis",
+        "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
 
 
 def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict, list[dict]]:
@@ -772,7 +791,7 @@ def _merge(row: dict, edits: list[dict], pending: dict[int, dict]) -> tuple[dict
             conflicts.append({"edit_id": item["edit_id"], "incoming": value, "evidence": row.get("evidence", ()),
                               "provenance": provenance})
         fields = _put(fields, item["field_path"], item["value"])
-    return (_edited_version(row, fields) if edits else row), conflicts
+    return {**row, "fields": fields}, conflicts
 
 
 def _merge_all(db: sqlite3.Connection, current: int, before: dict[str, dict], incoming: list[dict]) -> tuple[list, list]:
@@ -801,7 +820,8 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
          summary: str | None = None) -> int:
     """A revision `manual` by `author` that sets the field at the JSON Pointer `field_path` of the object (as `read`
     gives it) to `value` (`ABSENT` removes it), on the analysis of `base_rev`, which must be the head. The old
-    version ends and one with the value and the provenance `manual` begins. The edit's base is the value the
+    version ends and one with the value begins, with the origin and the producers the old one had: who chose the
+    value is the author of this revision (`edit_details`). The edit's base is the value the
     analysis gave the field: its value at `base_rev`, or, over an earlier choice that still holds, that choice's base
     (the three-way merge compares the analysis with the analysis). The revision number."""
     now = state(db, base_rev, [object_id]).get(object_id)
@@ -809,41 +829,69 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
         raise ProjectError(f"nessun oggetto attivo {object_id} nella revisione {base_rev}")
     chosen = _ABSENT if value is ABSENT else _present(value)
     fields = _put(now["fields"], field_path, chosen)
-    earlier = [item["base"] for item in _edits(db, base_rev, {object_id}) if item["field_path"] == field_path]
+    earlier = _choice(db, base_rev, object_id, field_path)
     return commit(db, expected_head=base_rev, kind="manual", author=author, summary=summary or f"modifica di {field_path}",
-                  opened=[_edited_version(now, fields)], closed=[object_id],
+                  opened=[{**now, "fields": fields}], closed=[object_id],
                   edits=[{"object_id": object_id, "field_path": field_path, "action": "set", "base_rev": base_rev,
-                          "base": earlier[0] if earlier else _lookup(now["fields"], field_path), "value": chosen}])
+                          "base": earlier["base"] if earlier else _lookup(now["fields"], field_path), "value": chosen}])
+
+
+def confirm_field(db: sqlite3.Connection, *, object_id: str, field_path: str, author: str, base_rev: int) -> int:
+    """A revision `manual` in which `author` confirms the value the field has at `base_rev`, which must be the head.
+    The confirmation is a choice that holds as a `set` does (the next analysis keeps the value and a different one
+    is a conflict), and it changes neither the value nor who wrote it: no version opens, the edit names the `set`
+    whose value it confirms, or none when the value is the analysis's, and its base is the base of the choice it
+    follows, or the value itself. A field whose choice has an open conflict is settled first (`resolve`), and a
+    person does not confirm twice in a row. The revision number."""
+    now = state(db, base_rev, [object_id]).get(object_id)
+    if now is None:
+        raise ProjectError(f"nessun oggetto attivo {object_id} nella revisione {base_rev}")
+    value = _lookup(now["fields"], field_path)
+    if not value["present"]:
+        raise ProjectError(f"il campo {field_path} non c'è: non si conferma un valore che manca")
+    earlier = _choice(db, base_rev, object_id, field_path)
+    if earlier is not None:
+        if earlier["edit_id"] in _open_conflicts(db, base_rev):
+            raise ProjectError(f"{field_path} ha un conflitto aperto: si risolve, e la scelta tenuta è la conferma")
+        if earlier["confirmed_by"] == author:
+            raise ProjectError(f"{field_path} è già confermato da {author}")
+    return commit(db, expected_head=base_rev, kind="manual", author=author, summary=f"conferma di {field_path}",
+                  edits=[{"object_id": object_id, "field_path": field_path, "action": "confirm", "base_rev": base_rev,
+                          "base": earlier["base"] if earlier else value, "value": value,
+                          "value_of": earlier["set_id"] if earlier else None}])
 
 
 def release(db: sqlite3.Connection, *, object_id: str, field_path: str, author: str, base_rev: int) -> int:
     """A revision `manual` in which the field follows the analysis again: it takes back the last analysis value
     the choice knew (its base)."""
-    (choice,) = [item for item in _edits(db, base_rev, {object_id}) if item["field_path"] == field_path] or [None]
+    choice = _choice(db, base_rev, object_id, field_path)
     if choice is None:
         raise ProjectError(f"nessuna scelta a mano su {field_path} di {object_id}")
     return _settle(db, base_rev, object_id, field_path, choice["base"], "release", choice["base"], author,
                    f"{field_path} torna all'analisi", kind="manual")
 
 
-def _settle(db, current, object_id, field_path, value, action, base, author, summary, *, kind, resolved=()) -> int:
-    """A revision with the field at `value` and the edit `action` (`set` with that value, or `release`)."""
+def _settle(db, current, object_id, field_path, value, action, base, author, summary, *, kind, resolved=(),
+            value_of=None) -> int:
+    """A revision with the field at `value` and the edit `action`: a `confirm` of that value (of the `set`
+    `value_of`, or of the analysis), or a `release`."""
     now = state(db, current, [object_id]).get(object_id)
     if now is None:
         raise ProjectError(f"nessun oggetto attivo {object_id}")
-    others = [item for item in _edits(db, current, {object_id}) if item["field_path"] != field_path]
     record = {"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current, "base": base,
-              "value": value if action == "set" else _ABSENT}
+              "value": _ABSENT if action == "release" else value, "value_of": value_of}
     fields = _put(now["fields"], field_path, value)
     return commit(db, expected_head=current, kind=kind, author=author, summary=summary,
-                  opened=[_edited_version(now, fields, bool(others) or action == "set")], closed=[object_id],
+                  opened=[{**now, "fields": fields}], closed=[object_id],
                   edits=[record], resolved=resolved)
 
 
 def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str) -> int:
-    """Settle the open conflict `conflict_id` in a revision `resolution` by `author`, keeping the choice made by hand
-    (`manual`), the incoming value as a choice (`incoming`) or following the analysis again (`analysis`); the edit
-    is recorded in that revision and its number written in `resolved_rev`. The revision number."""
+    """Settle the open conflict `conflict_id` in a revision `resolution` by `author`, keeping the choice that holds
+    on the field (`manual`), the incoming value (`incoming`) or following the analysis again (`analysis`); the edit
+    is recorded in that revision and its number written in `resolved_rev`. Keeping a value is a `confirm` by
+    `author`, never a `set`: the value kept by hand stays of who set it, the incoming one of the analysis that
+    brought it. The revision number."""
     if keep not in KEEP:
         raise ProjectError(f"scelta sconosciuta: {keep} (una di {', '.join(KEEP)})")
     current = head(db)
@@ -852,11 +900,18 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
                        (conflict_id,)).fetchone()
     if found is None or found[1] is not None:
         raise ProjectError(f"nessun conflitto aperto {conflict_id}")
-    incoming, object_id, field_path, chosen = json.loads(found[0]), found[2], found[3], json.loads(found[4])
+    incoming, object_id, field_path = json.loads(found[0]), found[2], found[3]
     removed = json.loads(found[5]).get("object") == "removed"
-    value = chosen if keep == "manual" else incoming
-    action = "release" if keep == "analysis" else "set"
+    value, value_of = incoming, None
+    if keep == "manual":
+        held = _choice(db, current, object_id, field_path)
+        if held is None:
+            raise ProjectError(f"nessuna scelta a mano regge più su {field_path}: si tiene incoming o analysis")
+        value, value_of = held["value"], held["set_id"]
+    action = "release" if keep == "analysis" else "confirm"
     if removed and keep != "manual":  # the analysis took the object away and the person agrees
+        # Nothing is left to hold a value on: the choice ends (`release`) with either word, so that an object the
+        # analysis brings again later comes as the analysis says, with no choice of an absent value on it.
         is_open = db.execute(
             "SELECT 1 FROM versions WHERE object_id = ? AND until_rev IS NULL", (object_id,)
         ).fetchone() is not None
@@ -887,10 +942,10 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
             to_close = sorted(closing_set)
         return commit(db, expected_head=current, kind="resolution", author=author, summary=f"conflitto {conflict_id}: {keep}",
                       closed=to_close, resolved=[conflict_id],
-                      edits=[{"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current,
-                              "base": incoming, "value": _ABSENT if action == "release" else incoming}])
+                      edits=[{"object_id": object_id, "field_path": field_path, "action": "release", "base_rev": current,
+                              "base": incoming, "value": _ABSENT}])
     return _settle(db, current, object_id, field_path, value, action, incoming, author, f"conflitto {conflict_id}: {keep}",
-                   kind="resolution", resolved=[conflict_id])
+                   kind="resolution", resolved=[conflict_id], value_of=value_of)
 
 
 def conflicts(db: sqlite3.Connection, rev: int | None = None) -> list[dict]:
@@ -939,26 +994,94 @@ def find(db: sqlite3.Connection, key: str) -> str:
     return found[0]
 
 
+def _field_producer(row: dict | None, field_path: str) -> dict:
+    """Who produced the field of the state row `row`: the producer the version names for it, else the object's
+    origin. A row that is not there had its absence from the analysis."""
+    if row is None:
+        return {"origin": "analysis"}
+    return dict(row["sources"].get(_field_key(field_path)) or {"origin": row["provenance"]})
+
+
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
-    """The author of each active choice comes from its own revision, even after reanalysis."""
-    details = {}
+    """Who wrote and who confirmed each field a choice holds on at `rev`, by object: a value set by hand says
+    `manual` and its author, from the revision of its `set` even after a reanalysis; a confirmed value of the
+    analysis keeps the producer its version named when it was confirmed; a confirmation adds `confirmed_by` and
+    replaces neither."""
+    details: dict[str, dict] = {}
+    confirmed: dict[int, list[dict]] = {}  # the confirmations of a value of the analysis, by their revision
     for edit in _edits(db, rev):
         item = details.setdefault(edit["object_id"], {"field_provenance": {}})
-        key = _field_key(edit["field_path"])
-        item["field_provenance"][key] = {"origin": "manual", "author": edit["author"]}
+        if edit["set_id"] is None:
+            confirmed.setdefault(edit["rev"], []).append(edit)
+            continue
+        by = {"confirmed_by": edit["confirmed_by"]} if edit["confirmed_by"] else {}
+        item["field_provenance"][_field_key(edit["field_path"])] = {"origin": "manual", "author": edit["author"], **by}
         if edit["field_path"] == "/name" and edit["base"].get("present"):
             item["analysis_name"] = edit["base"]["value"]
+    for at, edits in confirmed.items():
+        then = state(db, at, [edit["object_id"] for edit in edits])
+        for edit in edits:
+            details[edit["object_id"]]["field_provenance"][_field_key(edit["field_path"])] = {
+                **_field_producer(then.get(edit["object_id"]), edit["field_path"]), "confirmed_by": edit["confirmed_by"]}
     return details
+
+
+def field_history(db: sqlite3.Connection, object_id: str, field_path: str) -> list[dict]:
+    """The history of one field of one object, oldest first: an entry for each revision in which its value, who
+    produced it or whether the object is there changed, and for each edit and each conflict on it. An entry is the
+    revision (`rev, kind, author, created_at, summary`), the field after it (`active`, `value` as `{"present": …}`,
+    `producer`: who wrote the value, a person's `{"origin": "manual", "author"}` or the analysis's producer, and
+    `confirmed_by` while a confirmation holds), the edit recorded in it (`action`) and the conflicts it opened or
+    settled (`conflicts`: `{conflict_id, incoming, provenance, state}`). Only what the file records is told."""
+    if db.execute("SELECT 1 FROM objects WHERE object_id = ?", (object_id,)).fetchone() is None:
+        raise ProjectError(f"nessun oggetto {object_id}")
+    spans = db.execute("SELECT from_rev, until_rev FROM versions WHERE object_id = ? ORDER BY from_rev", (object_id,)).fetchall()
+    actions = dict(db.execute("SELECT rev, action FROM manual_edits WHERE object_id = ? AND field_path = ?",
+                              (object_id, field_path)))
+    raised: dict[int, list[dict]] = {}
+    for conflict, detected, resolved, incoming_json, provenance in db.execute(
+            "SELECT c.conflict_id, c.detected_rev, c.resolved_rev, c.incoming_json, c.incoming_provenance FROM conflicts AS c"
+            " JOIN manual_edits AS e USING (edit_id) WHERE e.object_id = ? AND e.field_path = ? ORDER BY c.conflict_id",
+            (object_id, field_path)):
+        for at, what in ((detected, "opened"), (resolved, "settled")):
+            if at is not None:
+                raised.setdefault(at, []).append({"conflict_id": conflict, "incoming": json.loads(incoming_json),
+                                                  "provenance": json.loads(provenance), "state": what})
+    revs = sorted({start for start, _ in spans} | {end for _, end in spans if end is not None} | set(actions) | set(raised))
+    revisions = {rev: {"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary}
+                 for chunk in (revs[start:start + 500] for start in range(0, len(revs), 500))
+                 for rev, kind, author, created, summary in db.execute(
+                     f"SELECT rev, kind, author, created_at, summary FROM revisions WHERE rev IN ({', '.join('?' * len(chunk))})",
+                     chunk)}
+    out, last = [], None
+    for rev in revs:
+        row = state(db, rev, [object_id]).get(object_id)
+        choice = _choice(db, rev, object_id, field_path)
+        now = {"active": row is not None, "value": _lookup(row["fields"], field_path) if row else _ABSENT}
+        if choice is not None and choice["set_id"] is not None:
+            now["producer"] = {"origin": "manual", "author": choice["author"]}
+        elif choice is not None:  # a confirmed value of the analysis: the producer it had when it was confirmed
+            now["producer"] = _field_producer(state(db, choice["rev"], [object_id]).get(object_id), field_path)
+        else:
+            now["producer"] = _field_producer(row, field_path)
+        if choice is not None and choice["confirmed_by"]:
+            now["confirmed_by"] = choice["confirmed_by"]
+        if now != last or rev in actions or rev in raised:
+            out.append({**revisions[rev], **now, **({"action": actions[rev]} if rev in actions else {}),
+                        "conflicts": raised.get(rev, [])})
+        last = now
+    return out
 
 
 def mark_edits(item: dict, details: dict, label: str) -> None:
     """Overlay only the chosen fields on the live or reopened map."""
-    item["manual"] = True
+    if any(source.get("origin") == "manual" for source in (details.get("field_provenance") or {}).values()):
+        item["manual"] = True
     base = details.get("analysis_name")
     if isinstance(base, str) and base and base != item[label]:
         item["analysis_name"] = base
     if details.get("field_provenance"):
-        sources = {**field_sources(item), **details["field_provenance"]}
+        sources = {**(item.get("field_provenance") or {}), **details["field_provenance"]}
         if label != "name" and "name" in sources:
             sources[label] = sources.pop("name")
         item["field_provenance"] = sources
@@ -972,19 +1095,18 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
     rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
     edits = edit_details(db, rev)
-    sql = (
-        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN nodes AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
-        " UNION ALL "
-        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN flows AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
-    )
     chosen: dict[str, tuple[str, str, dict]] = {}
-    for object_id, name, attrs_json in db.execute(sql, (rev, rev, rev, rev)):
-        attrs = json.loads(attrs_json)
-        key = ((attrs or {}).get("identity") or {}).get("key")
-        if key is not None:
-            chosen[key] = (object_id, name, attrs or {})
+    held = sorted(edits)  # the objects a choice holds on: read alone, never the whole state
+    for chunk in (held[start:start + 500] for start in range(0, len(held), 500)):
+        for table in ("nodes", "flows"):
+            for object_id, name, attrs_json in db.execute(
+                    f"SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN {table} AS t USING (version_id)"
+                    f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+                    f" AND v.object_id IN ({', '.join('?' * len(chunk))})", (rev, rev, *chunk)):
+                attrs = json.loads(attrs_json)
+                key = (attrs.get("identity") or {}).get("key")
+                if key is not None:
+                    chosen[key] = (object_id, name, attrs)
 
     def marked(item: dict, label: str) -> dict:
         row = chosen.get(item["ref"])
@@ -1003,7 +1125,8 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
 
 def history(db: sqlite3.Connection) -> list[dict]:
     """The revisions in order: number, kind, author, date, summary, the versions opened and closed, and the edits
-    (`{object_id, key, field_path, action, base_rev, base, value}`: who changed what, from which revision)."""
+    (`{edit_id, object_id, key, field_path, action, base_rev, base, value, value_of}`: who changed or confirmed
+    what, from which revision; `value_of` is the `set` a `confirm` names)."""
     opened = dict(db.execute("SELECT from_rev, count(*) FROM versions GROUP BY from_rev"))
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
     keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
@@ -1011,11 +1134,12 @@ def history(db: sqlite3.Connection) -> list[dict]:
         " UNION ALL SELECT version_id, attributes_json FROM flows) AS t USING (version_id)"
         " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
     edits: dict[int, list] = {}
-    for rev, object_id, path, action, base_rev, base, value in db.execute(
-            "SELECT rev, object_id, field_path, action, base_rev, base_json, value_json FROM manual_edits ORDER BY edit_id"):
-        edits.setdefault(rev, []).append({"object_id": object_id, "key": keys.get(object_id), "field_path": path,
-                                          "action": action, "base_rev": base_rev, "base": json.loads(base),
-                                          "value": json.loads(value)})
+    for edit, rev, object_id, path, action, base_rev, base, value, value_of in db.execute(
+            "SELECT edit_id, rev, object_id, field_path, action, base_rev, base_json, value_json, value_of"
+            " FROM manual_edits ORDER BY edit_id"):
+        edits.setdefault(rev, []).append({"edit_id": edit, "object_id": object_id, "key": keys.get(object_id),
+                                          "field_path": path, "action": action, "base_rev": base_rev,
+                                          "base": json.loads(base), "value": json.loads(value), "value_of": value_of})
     return [{"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary,
              "opened": opened.get(rev, 0), "closed": closed.get(rev, 0), "edits": edits.get(rev, [])}
             for rev, kind, author, created, summary in db.execute(
@@ -1032,13 +1156,11 @@ def source_of(db: sqlite3.Connection) -> dict:
     return dict(zip(SOURCE, found))
 
 
-def copy(source: Path | str, target: Path | str, *, received_by: str | None = None) -> None:
+def copy(source: Path | str, target: Path | str) -> None:
     """A consistent copy of the project file at `source` at `target`, which it replaces: `Connection.backup` into a
-    file beside `target`, recognised by `open_project` before it takes `target`'s place.
-
-    On import, portable authorship cannot establish a local approval. Keep network answers and commands as
-    proposals, even where an imported author matches the local one, and start with no command selection.
-    """
+    file beside `target`, recognised by `open_project` before it takes `target`'s place. The copy is whole: its
+    network answers, commands and choice keep their authors, and none of them applies at the new place until the
+    person approves it there (`egress.approved` goes by the file's place)."""
     target = Path(target)
     _plain(target)
     staging = target.with_name(f".{target.name}.{uuid.uuid4().hex}.new")
@@ -1046,14 +1168,7 @@ def copy(source: Path | str, target: Path | str, *, received_by: str | None = No
         target.parent.mkdir(parents=True, exist_ok=True)
         with closing(open_project(source)) as db, closing(sqlite3.connect(staging)) as out:
             db.backup(out)
-        with closing(open_project(staging, write=received_by is not None)) as db:
-            if received_by is not None:
-                db.execute("BEGIN IMMEDIATE")
-                imported_author = f"{received_by} (imported)"
-                db.execute("UPDATE network_answers SET author = ? WHERE author = ?", (imported_author, received_by))
-                db.execute("UPDATE commands SET author = ? WHERE author = ?", (imported_author, received_by))
-                db.execute("DELETE FROM command_choice")
-                db.execute("COMMIT")
+        open_project(staging).close()
         os.replace(staging, target)
     except sqlite3.Error as error:
         raise ProjectError(f"cannot copy the project file: {error}") from error
@@ -1062,105 +1177,143 @@ def copy(source: Path | str, target: Path | str, *, received_by: str | None = No
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The network's answers that last (`egress`): the project's approved and blocked hosts, one row a host
+# The logs outside the revisions: network answers, commands and the choice of what runs. Rows are only added; what
+# holds is the last row of its key. Whether a row applies on this computer is the caller's (`egress.approved`), by
+# the row's `fingerprint`.
 
 NETWORK_ANSWERS = ("always", "block")
+_ANSWER = ("host", "answer", "author", "answered_at")
+COMMAND_COLUMNS = ("kind", "root", "runner", "argv", "port", "surface", "by", "proposed_by", "author", "stated_at")
+COMMAND_ACTIONS = ("set", "confirm", "remove")
 
 
-def answers(db: sqlite3.Connection, person: str) -> tuple[list[dict], list[dict]]:
-    """The network's answers the file keeps, each `{host, answer, author, answered_at}` in the order of the hosts:
-    `person`'s own, which apply, and the others', from a file received from someone, which apply only once `person`
-    confirms them (`adopt`)."""
-    rows = [dict(zip(("host", "answer", "author", "answered_at"), row)) for row in db.execute(
-        "SELECT host, answer, author, answered_at FROM network_answers ORDER BY host")]
-    return [row for row in rows if row["author"] == person], [row for row in rows if row["author"] != person]
+def path_of(db: sqlite3.Connection) -> Path:
+    """The file the connection reads: the place the person's approvals of its rows go by."""
+    (found,) = [file for _, name, file in db.execute("PRAGMA database_list") if name == "main"]
+    return Path(found)
 
 
-def keep_answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> None:
-    """`author`'s answer about `host` (one of `NETWORK_ANSWERS`), given now: it takes the place of the host's row."""
-    if answer not in NETWORK_ANSWERS:
-        raise ProjectError(f"una risposta che resta è una di {', '.join(NETWORK_ANSWERS)}: {answer!r}")
-    try:
-        db.execute("INSERT INTO network_answers VALUES (?, ?, ?, ?) ON CONFLICT (host) DO UPDATE SET"
-                   " answer = excluded.answer, author = excluded.author, answered_at = excluded.answered_at",
-                   (host.lower(), answer, author, _now()))
-    except sqlite3.IntegrityError as error:
-        raise ProjectError(f"risposta non valida per {host!r}: {error}") from error
+def fingerprint(area: str, row: dict) -> str:
+    """The digest that names one row of a log (`area`: `network`, `commands` or `choice`) by its whole content, its
+    author and its instant: the same in the file and in the person's approvals, and of no other row."""
+    return hashlib.sha256(json.dumps([area, row], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def adopt(db: sqlite3.Connection, hosts: list[str], person: str) -> None:
-    """`person` confirms the others' answers about `hosts`, which become `person`'s, given now; the others' answers
-    about any other host are dropped, and those hosts ask again. All or nothing."""
-    wanted = {host.lower() for host in hosts}
+@contextlib.contextmanager
+def _adding(db: sqlite3.Connection, what: str):
+    """One write transaction that adds rows to a log, all or nothing."""
     db.execute("BEGIN IMMEDIATE")
     try:
-        _, others = answers(db, person)
-        if unknown := sorted(wanted - {row["host"] for row in others}):
-            raise ProjectError(f"nessuna risposta da confermare per {', '.join(unknown)}")
-        for row in others:
-            if row["host"] in wanted:
-                db.execute("UPDATE network_answers SET author = ?, answered_at = ? WHERE host = ?",
-                           (person, _now(), row["host"]))
-            else:
-                db.execute("DELETE FROM network_answers WHERE host = ?", (row["host"],))
+        yield
         db.execute("COMMIT")
+    except sqlite3.IntegrityError as error:
+        db.execute("ROLLBACK")
+        raise ProjectError(f"{what}: {error}") from error
     except BaseException:
         db.execute("ROLLBACK")
         raise
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# The commands and the choice of what runs (`commands`): one row a command, one row the choice
+def answers(db: sqlite3.Connection) -> list[dict]:
+    """The network's answers that hold, each `{host, answer, author, answered_at}` in the order of the hosts: the last
+    row of each host, unless it forgets the host."""
+    return [dict(zip(_ANSWER, row)) for row in db.execute(
+        "SELECT host, answer, author, answered_at FROM network_answers AS a"
+        " WHERE entry_id = (SELECT max(entry_id) FROM network_answers WHERE host = a.host) AND answer <> 'forget'"
+        " ORDER BY host")]
 
-COMMAND_COLUMNS = ("kind", "root", "runner", "argv", "port", "surface", "by", "proposed_by", "author", "stated_at")
+
+def answer_log(db: sqlite3.Connection) -> list[dict]:
+    """Every answer ever given, oldest first, `forget` included: who said what about which host, and when."""
+    return [dict(zip(_ANSWER, row)) for row in db.execute(
+        "SELECT host, answer, author, answered_at FROM network_answers ORDER BY entry_id")]
+
+
+def _answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> dict:
+    row = dict(zip(_ANSWER, (host.lower(), answer, author, _now())))
+    db.execute("INSERT INTO network_answers (host, answer, author, answered_at) VALUES (?, ?, ?, ?)", tuple(row.values()))
+    return row
+
+
+def keep_answer(db: sqlite3.Connection, host: str, answer: str, author: str) -> dict:
+    """`author`'s answer about `host` (one of `NETWORK_ANSWERS`), given now, added to the log: it holds in place of
+    the host's earlier one, which stays in the log. The row."""
+    if answer not in NETWORK_ANSWERS:
+        raise ProjectError(f"una risposta che resta è una di {', '.join(NETWORK_ANSWERS)}: {answer!r}")
+    with _adding(db, f"risposta non valida per {host!r}"):
+        return _answer(db, host, answer, author)
+
+
+def adopt(db: sqlite3.Connection, hosts: list[str], author: str, waiting: list[str]) -> list[dict]:
+    """`author` confirms the answers that hold about `hosts`, among those of `waiting` (the hosts whose answer does
+    not apply yet): each is given again, by `author`, now, and the earlier one keeps its author in the log. The other
+    hosts of `waiting` are forgotten, by `author`, and ask again. All or nothing. The rows that confirm."""
+    wanted, waiting = {host.lower() for host in hosts}, set(waiting)
+    with _adding(db, "conferma non valida"):
+        held = {row["host"]: row for row in answers(db)}
+        if unknown := sorted(wanted - (waiting & set(held))):
+            raise ProjectError(f"nessuna risposta da confermare per {', '.join(unknown)}")
+        confirmed = [_answer(db, host, held[host]["answer"], author) for host in sorted(wanted)]
+        for host in sorted((waiting & set(held)) - wanted):
+            _answer(db, host, "forget", author)
+        return confirmed
+
+
+def _command(row: tuple) -> dict:
+    held = dict(zip(COMMAND_COLUMNS, row))
+    held["argv"] = json.loads(held["argv"])
+    return {key: value for key, value in held.items() if value not in (None, "")}
+
+
+_COMMAND_SELECT = "SELECT kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author, stated_at FROM commands"
 
 
 def commands_kept(db: sqlite3.Connection) -> list[dict]:
-    """The commands the file keeps, in the order they were kept, each `{kind, root, argv, by, author, stated_at}` with
-    `runner`, `port`, `surface` and `proposed_by` where it has them: the entries of `commands`, as written there."""
-    found = []
-    for row in db.execute("SELECT kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author,"
-                          " stated_at FROM commands ORDER BY rowid"):
-        held = dict(zip(COMMAND_COLUMNS, row))
-        held["argv"] = json.loads(held["argv"])
-        found.append({key: value for key, value in held.items() if value not in (None, "")})
-    return found
+    """The commands that hold, in the order they were kept, each `{kind, root, argv, by, author, stated_at}` with
+    `runner`, `port`, `surface` and `proposed_by` where it has them: the last row of each slot (kind, root, runner),
+    unless it removes the command. A confirmation leaves a command where it was in the order."""
+    slot = "FROM commands WHERE kind = c.kind AND root = c.root AND runner = c.runner"
+    return [_command(row) for row in db.execute(
+        _COMMAND_SELECT + f" AS c WHERE entry_id = (SELECT max(entry_id) {slot}) AND action <> 'remove'"
+        f" ORDER BY (SELECT max(entry_id) {slot} AND action <> 'confirm')")]
 
 
-def change_commands(db: sqlite3.Connection, change) -> list[dict]:
-    """The commands after `change(commands_kept) -> rows`, written whole in their place, all or nothing."""
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        rows = change(commands_kept(db))
-        db.execute("DELETE FROM commands")
-        db.executemany("INSERT INTO commands VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-            (row["kind"], row["root"], row.get("runner") or "", json.dumps(row["argv"]), row.get("port"),
-             row.get("surface"), row["by"], row.get("proposed_by"), row["author"], row["stated_at"]) for row in rows])
-        db.execute("COMMIT")
-    except sqlite3.IntegrityError as error:
-        db.execute("ROLLBACK")
-        raise ProjectError(f"comando non valido: {error}") from error
-    except BaseException:
-        db.execute("ROLLBACK")
-        raise
-    return rows
+def command_log(db: sqlite3.Connection) -> list[dict]:
+    """Every row of the commands' log, oldest first, each a command with its `action` (`set`, `confirm`, `remove`):
+    who stated, confirmed or removed what, and when."""
+    return [{"action": action, **_command(row)} for action, *row in db.execute(
+        "SELECT action, kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author, stated_at"
+        " FROM commands ORDER BY entry_id")]
+
+
+def add_command(db: sqlite3.Connection, decide) -> tuple[dict, list[dict]]:
+    """Add to the commands' log the row `decide(commands_kept) -> (action, row)` gives, read and written in one
+    transaction: `set` and `confirm` make `row` the command of its slot, `remove` ends it, and `row` says who did it
+    and when. The row and the commands that hold after it."""
+    with _adding(db, "comando non valido"):
+        action, row = decide(commands_kept(db))
+        if action not in COMMAND_ACTIONS:
+            raise ProjectError(f"azione sconosciuta su un comando: {action!r}")
+        db.execute("INSERT INTO commands (action, kind, root, runner, argv_json, port, surface, stated_by, proposed_by,"
+                   " author, stated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (action, row["kind"], row["root"], row.get("runner") or "", json.dumps(row["argv"]), row.get("port"),
+                    row.get("surface"), row["by"], row.get("proposed_by"), row["author"], row["stated_at"]))
+        return row, commands_kept(db)
 
 
 def choice_kept(db: sqlite3.Connection) -> dict | None:
-    """The choice of what runs the file keeps, `{choices, author, chosen_at}` (`choices` the list `commands.choose`
-    keeps); None where none is kept."""
-    found = db.execute("SELECT choices_json, author, chosen_at FROM command_choice").fetchone()
-    return None if found is None else {"choices": json.loads(found[0]), "author": found[1], "chosen_at": found[2]}
+    """The choice of what runs that holds, `{choices, author, chosen_at}` (`choices` the list `commands.choose`
+    keeps): the last row of its log; None where there is none or the last one forgets it."""
+    found = db.execute("SELECT choices_json, author, chosen_at FROM command_choice ORDER BY entry_id DESC LIMIT 1").fetchone()
+    if found is None or found[0] is None:
+        return None
+    return {"choices": json.loads(found[0]), "author": found[1], "chosen_at": found[2]}
 
 
-def keep_choice(db: sqlite3.Connection, choices: list | None, author: str) -> None:
-    """`author`'s choice of what runs, made now, in place of the one kept; None removes it."""
-    try:
-        if choices is None:
-            db.execute("DELETE FROM command_choice")
-        else:
-            db.execute("INSERT INTO command_choice VALUES (1, ?, ?, ?) ON CONFLICT (one) DO UPDATE SET choices_json ="
-                       " excluded.choices_json, author = excluded.author, chosen_at = excluded.chosen_at",
-                       (json.dumps(choices), author, _now()))
-    except sqlite3.IntegrityError as error:
-        raise ProjectError(f"scelta non valida: {error}") from error
+def keep_choice(db: sqlite3.Connection, choices: list | None, author: str) -> dict | None:
+    """`author`'s choice of what runs, made now, added to the log: it holds in place of the earlier one, which stays
+    in the log; None forgets the choice. The row that holds, or None."""
+    with _adding(db, "scelta non valida"):
+        db.execute("INSERT INTO command_choice (choices_json, author, chosen_at) VALUES (?, ?, ?)",
+                   (None if choices is None else json.dumps(choices), author, _now()))
+        return choice_kept(db)

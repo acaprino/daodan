@@ -160,7 +160,12 @@ class EnvelopeTests(unittest.TestCase):
 
         run = self.project / ".daodan/map/runs/r1"
         answer = {"id": "runner", "category": "module", "kind": "library", "surfaces": [], "runnable": False}
+        record = {"state": "ran", "version": 10, "model": "m1", "output": {"modules": [answer]}}
         with mock.patch.object(runnable, "recorded", return_value={"state": "ran", "output": {"modules": [answer]}}):
+            bare = visual.build_envelope(run, symbols=False)  # a record that names no version and no model: none is made up
+        self.assertEqual(next(e for e in bare["entities"] if e["ref"] == "component:runner")["field_provenance"]["runnable"],
+                         {"origin": "model", "producer": "runnable"})
+        with mock.patch.object(runnable, "recorded", return_value=record):
             envelope = visual.build_envelope(run, symbols=False)
         path = self.project / "classified.daodan"
         rows = project_rows.assign(project_rows.from_envelope(envelope), {})
@@ -168,7 +173,7 @@ class EnvelopeTests(unittest.TestCase):
                             analysis={"daodan_version": "test", "config": {}}, rows=rows)
         with closing(project_file.open_project(path)) as db:
             reopened = project_rows.to_envelope(db)
-        expected = {key: {"origin": "model", "producer": "runnable"}
+        expected = {key: {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
                     for key in ("module_category", "module_kind", "surfaces", "runnable")}
         for result in (envelope, reopened):
             items = {e["ref"]: e for e in result["entities"]}

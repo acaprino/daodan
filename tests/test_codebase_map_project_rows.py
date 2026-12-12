@@ -168,7 +168,7 @@ def test_a_received_copy_distinguishes_proposals_ui_registry_and_static_analysis
     project_file.create(path, name="demo", source={"git_commit": "a" * 40},
                         analysis={"daodan_version": "test", "config": {}},
                         rows=project_rows.assign(project_rows.from_envelope(env), {}))
-    project_file.copy(path, copy, received_by="ada")
+    project_file.copy(path, copy)
     with closing(project_file.open_project(copy)) as db:
         nodes = {item["ref"]: item for item in project_rows.to_envelope(db)["entities"]}
     assert (nodes["component:web"]["provenance"], nodes["component:web"]["status"]) == ("proposed", "inferred")
@@ -246,9 +246,9 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
     assert sorted(row["fields"]["attributes"]["control_name"] for row in presses.values()) == ["Open orders", "Orders"]
     assert {row["fields"]["grade"] for row in presses.values()} == {"observed"}
     assert len({project_rows._signature(row) for row in presses.values()}) == 2
-    # any other edge's signature is the one it had: ends, kind, profile, grade and its four attributes
+    # any other edge's signature: ends, kind, profile and its four attributes, never its grade
     calls = _by_key(rows)["calls:file:src/a.py->file:src/b.py"]
-    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None, "confirmed",
+    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None,
                                               "null", "null", "null", "null")
     path = tmp_path / "project.daodan"
     project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
