@@ -11,7 +11,7 @@ import { ctx, slug } from './snapshot.ts';
 import { useModel } from './use-model.ts';
 
 // What the run says it does not know: facts of the run, so they are not announced.
-function Gaps() {
+export function Gaps() {
   const gaps = planGaps(useModel());
   if (!gaps.length) return <Text as="p" variant="muted">Nessuna informazione mancante.</Text>;
   return <Column data-selectable=""><Note tone="warning" announce={false} title={plural(gaps.length, 'informazione mancante', 'informazioni mancanti')} items={gaps} /></Column>;

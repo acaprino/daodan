@@ -1,6 +1,6 @@
 // The overview's own reading of the run: how many things there are, how sure the relations are, what kinds they are of, and the
 // groups the most relations go through. Pure counts over the graph the server gives.
-import { LINK_LABEL } from '../src/words.ts';
+import { byKind, LINK_LABEL } from '../src/words.ts';
 import { isUncertain, nodeName } from './graph.ts';
 import type { PieSlice } from '@acaprino/sigrid/chart';
 import { LINES } from '../src/lines.ts';
@@ -9,23 +9,25 @@ import type { Premap } from './snapshot.ts';
 
 export type Share = { name: string; value: number; hue?: PieSlice['hue'] };
 
-// The relations by what proves them: the code alone, an execution that saw them, or not enough. Each in the colour its line has in
-// the graph's key (`LINES`): the muted ink, the accent's blue, the warning's amber; so one kind keeps one colour across the views.
+// Conflicts take precedence over a recorded proof, as they do in the graph.
 export function proofShares(graph: Graph): Share[] {
-  const uncertain = graph.edges.filter(isUncertain).length;
-  const observed = graph.edges.filter(edge => !isUncertain(edge) && edge.status === 'observed').length;
   const shares: Share[] = [
-    { name: 'Dal codice', value: graph.edges.length - uncertain - observed, hue: 'slate' },
-    { name: LINES.observed.label, value: observed, hue: 'blue' },
-    { name: LINES.uncertain.label, value: uncertain, hue: 'amber' },
+    { name: 'Dal codice', value: 0, hue: 'slate' },
+    { name: 'Dichiarata', value: 0, hue: 'teal' },
+    { name: LINES.observed.label, value: 0, hue: 'blue' },
+    { name: LINES.uncertain.label, value: 0, hue: 'amber' },
   ];
+  for (const edge of graph.edges) {
+    const index = isUncertain(edge) ? 3 : edge.status === 'observed' ? 2 : edge.status === 'declared' ? 1 : 0;
+    shares[index].value++;
+  }
   return shares.filter(share => share.value > 0);
 }
 
 // What the relations do, by how many times each kind is counted, the most first.
 export function kindShares(graph: Graph): Share[] {
   const counts = new Map<string, number>();
-  for (const edge of graph.edges) for (const [kind, count] of Object.entries(edge.counts)) counts.set(kind, (counts.get(kind) ?? 0) + count);
+  for (const edge of graph.edges) for (const [kind, count] of byKind(edge.counts)) counts.set(kind, (counts.get(kind) ?? 0) + count);
   return [...counts].map(([kind, value]) => ({ name: LINK_LABEL[kind] ?? kind, value })).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'it'));
 }
 

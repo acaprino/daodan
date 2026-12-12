@@ -88,13 +88,24 @@ export const LINK_LABEL: Record<string, string> = {
   'stessa informazione': 'stessa informazione', on: 'gira su', triggers: 'attiva',
   imports: 'importa', calls: 'chiama', uses: 'usa', declares: 'dichiara', reads: 'legge', writes: 'scrive', route: 'rotta',
 };
+// Imported maps use Italian verbs alongside the analyser's keys. Count each occurrence once, under a single kind.
+const KIND: Record<string, string> = { chiama: 'calls', usa: 'uses', legge: 'reads', scrive: 'writes', attiva: 'triggers' };
+export const relationKind = (kind: string) => KIND[kind] ?? kind;
+export function byKind(counts: Record<string, number>) {
+  const sums = new Map<string, number>();
+  for (const [kind, count] of Object.entries(counts)) {
+    const key = relationKind(kind);
+    sums.set(key, (sums.get(key) ?? 0) + count);
+  }
+  return sums;
+}
 // How many of each kind a relation counts: «2 chiamate, 1 import».
 const RELATIONS: Record<string, [string, string]> = {
   calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'], writes: ['scrittura', 'scritture'],
   route: ['rotta', 'rotte'],
   declares: ['dichiarazione', 'dichiarazioni'], on: ['esecuzione su', 'esecuzioni su'], triggers: ['attivazione', 'attivazioni'],
 };
-export const relationCounts = (counts: Record<string, number>) => Object.entries(counts).map(([kind, count]) =>
+export const relationCounts = (counts: Record<string, number>) => [...byKind(counts)].map(([kind, count]) =>
   (RELATIONS[kind] ? plural(count, ...RELATIONS[kind]) : `${kind}: ${number(count)}`)).join(', ');
 
 const PROOF: Record<string, string> = { observed: 'osservata in esecuzione', uncertain: 'incerta', declared: 'dichiarata' };

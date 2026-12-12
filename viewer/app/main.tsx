@@ -162,7 +162,7 @@ function App() {
   const state = statusOf(s), c = ctx(s);
   // The row is announced when it changes: the percent, which changes all the time, is not heard from it but from the bars.
   const status = <>
-    <Badge variant="secondary" tone={state.tone}>{state.state}</Badge>
+    <Badge variant="secondary" tone={state.tone}>{narrow && state.state === 'Contesto pronto' && state.tone === 'warning' ? 'Con lacune' : state.state}</Badge>
     {state.text && !(narrow && c) && <Text variant="soft">{state.text}</Text>}
     {state.percent !== null && <>
       {!narrow && <Progress aria-label="Passi completati della pipeline" value={state.percent} size="sm" inline />}

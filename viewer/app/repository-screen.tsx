@@ -63,14 +63,14 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
   const c = ctx(s), repo = accessible(s), same = sameChoice(s), busy = isPreparing(s) || s.selecting;
   const feedback = accessFeedback(s.checked), work = preparation(s.server?.job);
   const help = repo && `Viene proposto main, poi master, altrimenti il predefinito (${repo.default || '—'}). ${plural(repo.branches.length, 'branch letto', 'branch letti')} ora da GitHub.`;
-  return <Step stage="repository" line="Quale repository GitHub vuoi analizzare?" path={path}>
+  return <Step stage="repository" line={c ? "Quale repository GitHub vuoi analizzare?" : "Scegli una repository pubblica o apri un progetto salvato."} path={path}>
     <Column gap="xl">
       <Grid min="lg" gap="lg">
         <Card as="section" aria-label="Repository da analizzare">
-          <Section title="Repository da analizzare" level={3} icon={<Icon name="globe" />} gap="lg">
+          <Section title="Analizza una repository GitHub" level={3} icon={<Icon name="globe" />} gap="lg">
             <form id={STEP_FORM} noValidate onSubmit={event => { event.preventDefault(); goOn(); }}>
               <Column gap="lg">
-                <FormField label="URL GitHub" error={s.checkError} help="Solo repository pubbliche. Su questo computer non viene eseguito nulla del progetto.">
+                <FormField label="URL GitHub" error={s.checkError} help="Daodan legge il branch scelto in sola lettura. Il codice del progetto viene eseguito solo nel container.">
                   <Input type="url" placeholder="https://github.com/proprietario/repository" value={s.kept.repositoryUrl}
                     onChange={event => model.setRepositoryUrl(event.target.value)} />
                 </FormField>
@@ -84,7 +84,7 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
               <Button variant="outline" loading={s.checking} disabled={busy} onClick={() => { model.verifyRepositoryUrl(); }}>Cambia branch</Button>
             </Cluster>}
             {feedback && <Note tone={feedback.tone} title={feedback.title}>{feedback.message}</Note>}
-            {c && !same && <Note title="Che cosa riparte">{RESTART}</Note>}
+            {c && !same && s.kept.repositoryUrl.trim() && <Note title="Che cosa riparte">{RESTART}</Note>}
             {work?.state === 'preparing' && <Column aria-busy>
               <Text>Preparazione in corso: {[work.step, work.detail].filter(Boolean).join(' · ')}.</Text>
               <Progress aria-label="Preparazione in corso" value={null} />
@@ -93,23 +93,15 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
             {s.selectError && <Failed title="Selezione non riuscita." cause={s.selectError} />}
           </Section>
         </Card>
-        <ProjectInUse />
+        {(c || busy) && <ProjectInUse />}
+        <Card as="section" aria-label="Apri un file .daodan">
+          <Section title="Apri un file .daodan" level={3} icon={<Icon name="upload" />} gap="lg">
+            <Text as="p" variant="soft">Consulta il grafo e la cronologia senza avviare un’altra analisi.</Text>
+            <OpenProjectDrop />
+          </Section>
+        </Card>
       </Grid>
-      <Card as="section" aria-label="Apri un file .daodan">
-        <Section title="Apri un file .daodan" level={3} icon={<Icon name="upload" />} gap="lg">
-          <Text as="p" variant="soft">Apri un file di progetto già esistente per vederne il contenuto nell’app, senza avviare una nuova analisi.</Text>
-          <OpenProjectDrop />
-        </Section>
-      </Card>
       {c && <Permissions />}
-      <Grid min="lg" gap="lg">
-        <Section title="Come funziona" level={3} icon={<Icon name="info" />}>
-          <Text as="p" variant="soft">Daodan scarica il branch scelto in sola lettura e avvia l’analisi quando è pronto.</Text>
-        </Section>
-        <Section title="Accesso GitHub" level={3} icon={<Icon name="key" />} end={<Badge variant="secondary">Non connesso</Badge>}>
-          <Text as="p" variant="soft">L’accesso con account non è ancora disponibile: per ora si analizzano solo repository pubbliche. Un accesso negato non dimostra che la repository sia privata: può non esistere.</Text>
-        </Section>
-      </Grid>
     </Column>
   </Step>;
 }

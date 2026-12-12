@@ -198,7 +198,7 @@ test('uploading a .daodan file activates its context, switches to the graph and 
   for (let i = 0; i < 5; i++) await turn();
   const uploaded = calls.find(call => call.path === '/api/app/project/upload');
   assert.deepEqual(uploaded, { path: '/api/app/project/upload', search: '?name=shop.daodan', contentType: 'application/octet-stream' });
-  assert.equal(model.snapshot().kept.screen, 'graph');
+  assert.equal(model.snapshot().kept.screen, 'overview');
   assert.equal(model.snapshot().server?.context?.opened_file, 'shop.daodan');
   const graphsBefore = calls.filter(call => call.path === '/api/app/graph').length;
   const historiesBefore = calls.filter(call => call.path === '/api/app/project/history').length;
