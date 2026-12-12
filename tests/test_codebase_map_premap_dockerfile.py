@@ -25,7 +25,7 @@ FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
 
 
 def context(*files):
-    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files)), stated={})
+    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=lambda rel: ""), stated={})
 
 
 def command(rel, args="{}"):
