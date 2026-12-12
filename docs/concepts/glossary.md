@@ -335,7 +335,8 @@ is never `confirmed`. See [Declared and proposed modules](modules.md#declared-an
 `dedotto` (deduced by analysis), `dichiarato` (declared in a file) or `osservato` (observed in a run). An edge also
 has a status, weakest first: `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
 ([Candidate and proven links](flows-and-links.md#candidate-and-proven-links)). In the `.daodan` file every object
-version has a provenance too: `analysis`, `declared`, `manual`, `resolution` or `identity`
+version has a provenance too, such as `analysis`, `declared`, `proposed`, `resolution` or `identity`, and a field
+whose value has another producer names it (origin, tool, version, model) in `version_fields`
 ([project file](../specs/project-file.md#identity-and-versions)).
 
 **Published run, working run.** The published run is the latest run of a store whose delivery passed its checks;
