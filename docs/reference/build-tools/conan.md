@@ -84,7 +84,10 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
 3. An install that fails is `restore_failed` (with its `profile` where it is a profile's), and the configure runs
    without it.
 4. An install whose graph Daodan cannot read keeps the restore and states `model_partial`.
-5. Profiles are installed in step 4 only: steps 6 and 7 run the default install.
+5. Profiles are installed in step 4 only. The INI parser reads `CC` and `CXX` under `[buildenv]` and
+   the literal `tools.build:compiler_executables` dictionary under `[conf]` to select compilers before
+   installation. A computed dictionary leaves a `model_partial` gap. Conan evaluates the profile in the
+   container. Steps 6 and 7 run the default install.
 6. `-c tools.cmake.cmaketoolchain:user_presets=""` keeps Conan from writing `CMakeUserPresets.json` into the project.
 7. With `vcpkg.json` beside the conanfile, see [CMake](cmake.md#limits-and-known-gaps), item 8.
 

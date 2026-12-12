@@ -621,13 +621,6 @@ def _mix(inv, rel, text):
     return [unit]
 
 
-def _cmake(inv, rel, text):
-    name = re.search(r"\bproject\s*\(\s*([A-Za-z0-9_.-]+)", text)
-    unit = _unit(rel, "cmake-project", name.group(1) if name else None)
-    unit["members"] = re.findall(r"\badd_subdirectory\s*\(\s*([^\s)]+)", text)
-    return [unit]
-
-
 def _cabal(inv, rel, text):
     unit = _unit(rel, "cabal-package")
     _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
@@ -782,7 +775,7 @@ READERS: dict[str, tuple[str, object]] = {
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
-    "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
+    "mix.exs": ("mix", _mix), "stack.yaml": ("stack", _stack),
     "build.zig.zon": ("zig", _zig),
     "Project.toml": ("julia", _julia),
     "dune-project": ("dune", _dune), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
@@ -801,7 +794,8 @@ MODEL_MANIFESTS = {"deps.edn": "clojure",
                    ".sln": "dotnet", ".csproj": "dotnet", ".fsproj": "dotnet", ".vbproj": "dotnet",
                    "build.sbt": "sbt",
                    "build.gradle": "gradle", "build.gradle.kts": "gradle", "settings.gradle": "gradle", "settings.gradle.kts": "gradle",
-                   "pom.xml": "maven"}
+                   "pom.xml": "maven",
+                   "CMakeLists.txt": "cmake"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
 
 

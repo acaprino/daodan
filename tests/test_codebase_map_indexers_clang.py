@@ -1220,11 +1220,12 @@ def test_smoke_a_unit_that_configures_is_indexed_and_its_index_comes_back(tmp_pa
     fixture = HERE / "fixtures/code-graph" / language
     project = tmp_path / "project"
     shutil.copytree(fixture, project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
-    from daodan.core import premap
+    from daodan.core import container_runner, premap
     from daodan.core import snapshot
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    given = clang.structure(premap.ensure(manifest))  # the units the stage hands the indexer
+    model = premap.ensure(manifest, sources=(premap.cmake,), runner=container_runner.runner(manifest))
+    given = clang.structure(model)
     assert {unit["kind"] for unit in given["units"]} == {"cmake-target"}
     result = clang.index(project, tmp_path / "work", cpus=2, **given)
     assert "state" not in result, result

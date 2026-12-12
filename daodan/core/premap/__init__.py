@@ -84,6 +84,7 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "sbt-project": "sbt compiles and runs the build definition",
     "dotnet-project": "MSBuild evaluates the project files and runs their targets",
     "msbuild-project": "MSBuild evaluates the project files and runs their targets",
+    "cmake-project": "configuration evaluates the project’s CMake scripts",
     "cmake-target": "the compile commands come from cmake configure, which runs the project's CMake scripts",
     "meson-target": "the compile commands come from meson setup, which runs meson.build",
     "make-target": "the compile commands come from running make",
@@ -449,6 +450,8 @@ def _inputs(digest, root, sources) -> str:
         value.append("jvm-model-display-and-wrapper-v2")
     if maven in sources:
         value.append("maven-model-description-v2")
+    if cmake in sources:
+        value.append("cmake-file-api-projects-v2")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")

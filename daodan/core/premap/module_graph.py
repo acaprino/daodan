@@ -25,7 +25,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.19.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.unit-resolution.20.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
     "npm": "npm", "pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "deno": "npm",
@@ -60,7 +60,7 @@ def declared_image(reference: str) -> str:
 KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo-crate": "cargo-crate",
         "go-module": "go-module",
         "dotnet-project": "dotnet-project",
-        "cmake-project": "cmake-target", "composer-package": "composer-package", "ruby-gem": "gem",
+        "composer-package": "composer-package", "ruby-gem": "gem",
         "ruby-bundle": "bundler-project", "dart-package": "pub-package", "swift-package": "swift-package",
         "mix-project": "mix-project", "mix-umbrella": "mix-project", "deno-package": "deno-project",
         "nx-project": "nx-project", "cabal-package": "cabal-package",
@@ -75,7 +75,7 @@ JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",),
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
-            "swift-package": ("Package.swift",), "mix-project": ("mix.exs",), "cmake-target": ("CMakeLists.txt",),
+            "swift-package": ("Package.swift",), "mix-project": ("mix.exs",),
             "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
             "nx-project": ("project.json",), "angular-project": ("angular.json",)}
 
@@ -310,6 +310,8 @@ def missing_units(record: dict, inventory) -> list[dict]:
             continue
         source = labels.get(tool, {})
         state = source.get("state", "not selected")
+        if tool == "cmake" and state == "ran":
+            continue  # included scripts can configure without defining a project or target
         gaps.append({"kind": "model_unit_missing", "path": path, "source": source.get("source", tool),
                      "cause": source.get("reason") or f"{tool}: {state}",
                      "detail": f"{path}: {tool} supplied no unit or workspace ({state})",

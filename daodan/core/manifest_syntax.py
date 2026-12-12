@@ -11,7 +11,7 @@ from daodan.core.languages import _treesitter
 def tree(language: str, text: str, *, strict: bool = True):
     """Return a root, its node text reader and its query function. Command readers check their own subtrees."""
     loaded = _treesitter.get_parser(language)
-    if loaded is None and language in {"git_config", "ruby", "terraform", "zig", "groovy", "properties"}:
+    if loaded is None and language in {"cmake", "git_config", "ruby", "terraform", "zig", "groovy", "properties"}:
         # These manifest grammars are outside the source-language catalog. Use the same verified pack.
         try:
             import tree_sitter_language_pack as pack

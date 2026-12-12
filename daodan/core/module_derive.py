@@ -55,7 +55,7 @@ PREMAP_KIND_ECOSYSTEM: dict[str, str] = {
     "gradle-project": "gradle", "sbt-project": "sbt", "ant-project": "ant", "dotnet-project": "dotnet",
     "msbuild-project": "msbuild",
     "clojure-project": "clojure",
-    "cmake-target": "cmake", "meson-target": "meson", "bazel-target": "bazel", "bazel-module": "bazel",
+    "cmake-project": "cmake", "cmake-target": "cmake", "meson-target": "meson", "bazel-target": "bazel", "bazel-module": "bazel",
     "make-target": "make", "autotools-project": "autotools", "composer-package": "composer", "gem": "rubygems",
     "bundler-project": "bundler", "pub-package": "pub", "swift-package": "swiftpm", "mix-project": "mix",
     "cabal-package": "cabal", "dune-project": "dune", "zig-package": "zig", "julia-package": "julia",
@@ -777,7 +777,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         elif matched and matched["kind"] == "workspace-member":
             matched["kind"] = unit["kind"]
         elif unit["kind"].endswith("-target") or unit["kind"] == "dotnet-project":
-            if matched and (uname != matched["name"] or manifest_rel not in matched["manifests"]):
+            if matched and (matched["kind"] != unit["kind"] or uname != matched["name"]
+                            or manifest_rel not in matched["manifests"]):
                 matched = None  # independent targets and projects can share a directory
         if matched is not None:
             if uname and uname != matched["name"] and uname not in matched["aliases"]:
@@ -819,6 +820,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         modules.append(created)
         if solution:
             solutions[manifest_rel] = created
+        elif unit["kind"] == "cmake-target":
+            by_root_family.setdefault((root, fam), created)
         else:
             by_root_family[(root, fam)] = created
         added_dirs.add(root)
@@ -847,7 +850,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     for unit, ident in resolved_units:
         family = _family(by_id[ident]["ecosystems"][0])
         roots.setdefault((family, unit.get("root") or "."), set()).add(ident)
-        for reference in (unit.get("name"), unit.get("root") or "."):
+        references = (unit.get("name"), unit.get("root") or ".")
+        if family == "cmake":
+            references = (unit.get("name"),) if unit["kind"] == "cmake-target" else ()
+        for reference in references:
             if reference:
                 targets.setdefault((family, reference), set()).add(ident)
         if unit.get("manifest"):
@@ -865,6 +871,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             if children and ws.get("projects"):
                 children = {i for i in children if set(by_id[i]["manifests"]).intersection(ws["projects"])}
             if not children:
+                if family == "cmake":  # a configured directory need not declare a target or project
+                    continue
                 gaps.append({"kind": "member_missing", "path": path or ws["root"], "detail": f"No {family} unit at {member}",
                              "cause": "missing model unit", "remedy": "Check the member path and build tool output."})
                 continue

@@ -1720,8 +1720,15 @@ class IndexerStageTests(unittest.TestCase):
     def test_c_reads_from_scip_clang_with_the_units_the_pre_map_names(self):
         """C and C++ come from scip-clang in a container: the stage hands it the pre-map's native units and
         workspaces, and the graph of C is built from the index it returns."""
-        from daodan.core import container
+        from daodan.core import container, premap
         _project, manifest = self.project("c")
+        # A fast scan cannot supply CMake's targets. Seed the same model the container would return.
+        units = [{"kind": "cmake-project", "name": "cfixture", "root": ".", "manifest": "CMakeLists.txt"},
+                 *[{"kind": "cmake-target", "name": name, "root": ".", "manifest": "CMakeLists.txt"}
+                   for name in ("app", "app_shared")]]
+        with mock.patch.object(premap.cmake, "read", return_value={"facts": {"units": units}}):
+            premap.write(manifest, runner=lambda commands: [{"returncode": 0, "stdout": "", "stderr": ""}
+                                                            for _ in commands])
         seen = {}
 
         def index(project_dir, work_dir, files=None, **given):
@@ -1734,6 +1741,7 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertEqual(result["languages"]["c"], {"state": "fresh", "engine": "scip-clang@v0.4.1"})
         self.assertEqual({unit["kind"] for unit in seen["units"]}, {"cmake-target"})
+        self.assertEqual({unit["name"] for unit in seen["units"]}, {"app", "app_shared"})
         self.assertIn("workspace", seen)
         self.assertIsInstance(seen["engine"], container.Engine)
 
