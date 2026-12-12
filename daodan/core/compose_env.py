@@ -22,6 +22,10 @@ UNMASKED = re.compile(r"(?i:true|false|yes|no|on|off)|[0-9]{1,5}")
 ERROR = "Docker Compose could not resolve the .env files"
 
 
+class Rejected(RuntimeError):
+    """Compose refused the model. Never forward diagnostics containing file contents."""
+
+
 def read(binary: Path, files: dict[str, bytes]) -> dict[str, dict[str, str]]:
     """One config call for the batch. Neither the file names nor the contents become CLI options."""
     timed_out = False
@@ -42,6 +46,8 @@ def read(binary: Path, files: dict[str, bytes]) -> dict[str, dict[str, str]]:
                 [str(binary.absolute()), "--env-file", "empty", "-p", "daodan", "-f", "-", "config", "--format", "json"],
                 cwd=folder, env=env, input=json.dumps({"services": services}).encode(), stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, timeout=60)
+            if done.returncode > 0:
+                raise Rejected(ERROR)
             if done.returncode == 0:
                 # Compose cmd/compose/config.go doubles every dollar in interpolated output, even JSON.
                 model = json.loads(done.stdout.replace(b"$$", b"$"))["services"]
@@ -93,15 +99,29 @@ def public(found, seconds, patterns):
 
 def resolve(patterns) -> None:
     """In the reader container, with an absolute or run-relative executable supplied by Daodan."""
+    binary, count = Path(sys.argv[1]), int(sys.argv[2])
+    paths = sys.argv[3:]
     try:
-        found = read(Path(sys.argv[1]), {path: Path(path).read_bytes() for path in sys.argv[2:]})
+        files = {path: Path(path).read_bytes() for path in paths}
+        try:
+            found = read(binary, files)
+        except Rejected:
+            if count == len(paths):
+                raise
+            # Only published examples may fail independently. Private files must all resolve.
+            found = read(binary, {p: files[p] for p in paths[:count]}) if count else {}
+            for path in paths[count:]:
+                try:
+                    found.update(read(binary, {path: files[path]}))
+                except Rejected:
+                    continue
     except RuntimeError:
         sys.exit(2)
     except OSError:
         sys.exit(3)
     blind = os.environ.get("DAODAN_BLIND")
     print("@@daodan-dotenv " + json.dumps({} if blind else found))
-    print("@@daodan-named " + json.dumps({key: placeholder(key, row) for key, row in found.items()}))
+    print("@@daodan-named " + json.dumps({p: placeholder(p, found[p]) if p in found else None for p in paths}))
     if not blind and os.environ.get("DAODAN_PUBLIC"):
         held = public(found, float(os.environ["DAODAN_PUBLIC"]), patterns)
         print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in held)))

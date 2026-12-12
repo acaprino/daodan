@@ -65,8 +65,11 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
    environment. Compose can resolve its own project name (`daodan`), the isolated `DOCKER_CONFIG` directory
    (`docker`) and, on Windows, `SystemRoot` before variables in the file. No project Compose file is loaded.
    On the host, only published examples go to this reader.
-   A rejected example gets a gap in the plan. A rejected file in the container stops the run before project
-   commands start. Compose diagnostics may contain private values, so the gap gives a remedy without quoting them.
+   If Compose rejects the batch, the reader checks the private files together and retries published
+   examples individually. A rejected private file stops the run before project commands start. A rejected
+   example gets a gap naming its path and contributes no variables. Pre-map commands see an empty file
+   for that example. Ordinary runs keep its published contents. Gaps omit Compose diagnostics, which may
+   contain private values.
 3. **Placeholders.** `dotenv_copy` replaces non-example environment files in the private run archive before
    preparation, including Node restores and BuildKit image builds. Each resolved key gets
    `./daodan-dotenv-<file hex>-<name hex>`. Empty values, boolean words and numbers of up to five digits
