@@ -1,6 +1,6 @@
 # Classify build units on four orthogonal axes, with a deterministic unit key
 
-- **Status:** Accepted
+- **Status:** Accepted, partially superseded by [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md)
 - **Date:** 2026-12-08
 
 ## Context
@@ -64,6 +64,7 @@ verifiers each kept their own lists.
 
 ## Related
 
+- [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md)
 - [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)

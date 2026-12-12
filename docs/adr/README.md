@@ -102,7 +102,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-11-27 | [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md) | Accepted |
 | 2026-12-04 | [Pick syntax nodes by type with a tree-sitter query](2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md) | Accepted |
 | 2026-12-06 | [Bind extension evidence to inventoried files and read every inventoried manifest](2026-12-06-stack-and-manifests.md) | Accepted |
-| 2026-12-08 | [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted |
+| 2026-12-08 | [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted, partially superseded |
 | 2026-12-09 | [Leave Noir's lost Express mount prefixes to an upstream release](2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md) | Accepted |
 | 2026-12-09 | [Take Express, Hono, Django, FastAPI and Flask routes from Noir only](2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md) | Accepted |
 | 2026-12-09 | [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md) | Accepted |
@@ -116,6 +116,7 @@ superseded by this decision". Omit the section if none.)
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
 | 2026-12-12 | [Keep the service registry as Daodan's own authored data](2026-12-12-keep-the-service-registry-as-daodans-own-authored-data.md) | Accepted |
 | 2026-12-12 | [Mark each edge with its generators and keep it no more certain than its nodes](2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
+| 2026-12-12 | [Keep a lone Dockerfile a runtime file, and loose files in one virtual module](2026-12-12-keep-a-lone-dockerfile-a-runtime-file-and-loose-files-in-one-virtual-module.md) | Accepted |
 
 ### Build tools
 
