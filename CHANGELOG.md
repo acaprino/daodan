@@ -3,6 +3,19 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.0.3
+
+- Open the analysis plan and the code graph directly from Panoramica. Search the plan for an action, inspect its
+  dependencies and jump to its step. When a saved project has no plan, Panoramica explains how to get one.
+- Follow a relationship from the table to its endpoints in the graph. The overview separates internal and external
+  nodes, shows how relationships were established and links to missing information.
+- Navigate analysis steps on small screens and jump from a symbol to its source line. Motore shows which model
+  receives the question and keeps edits made while saving. The viewer uses Imago 0.0.7 and Sigrid 0.0.34.
+- Daodan uses build tools such as Go, Maven, CMake and Meson to identify modules and their dependencies. When a
+  build model is unavailable, the analysis reports what it could read from the project files and what is missing.
+- Follow test and startup progress for each module, including Python desktop applications. The analysis reports
+  blocked launches, missing system libraries and container memory limits alongside the affected step.
+
 ## 0.0.2
 
 - Integrated Vago and Mukade CLI engines with MCP tool filtering and desktop bundling, plus live plan preview and progress graph in Analysis.
