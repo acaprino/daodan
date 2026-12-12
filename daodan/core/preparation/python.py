@@ -106,6 +106,30 @@ RESTORES = {
 
 
 PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RUNNERS if runner != "tox"))
+# The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
+# `crates/uv/src/commands/python/list.rs`), which uv has already filtered by the specifier; none is said as
+# `DAODAN-MISSING` with its cause. uv lists pre-releases with every request, so a final release is one whose
+# version is its own major, minor and patch.
+NEWEST = (
+    "import json, sys\n"
+    "said, spec = sys.argv[1:]\n"
+    "final = [d['version_parts'] for d in json.loads(sys.stdin.read() or '[]') if d['implementation'] == 'cpython'"
+    " and d['variant'] == 'default' and d['version'] == '{major}.{minor}.{patch}'.format(**d['version_parts'])]\n"
+    "best = max(final, key=lambda p: (p['major'], p['minor'], p['patch']), default=None)\n"
+    "if best is None:\n"
+    f"    sys.exit('DAODAN-MISSING ' + said + ' uv {UV_VERSION} lists no CPython release for the request '"
+    " + spec)\n"
+    "print('{major}.{minor}.{patch}'.format(**best))\n"
+)
+
+
+def newest(_tool: str, ranges: list[str], said: str, _mise: str) -> tuple[list, str]:
+    """`(files, command)`: the command prints the newest CPython release that every PEP 440 specifier of `ranges`
+    admits, judged by the pinned uv over the download list built into it (`uv python list`; no network)."""
+    spec = ",".join(ranges)
+    return [UV], (f"{{ {UNPACK_UV}; }} >&2 && {T}/bin/uv python list --only-downloads --all-versions"
+                  f" --output-format json --no-config --offline {shlex.quote(spec)}"
+                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {shlex.quote(spec)}")
 
 
 def used(one: dict) -> bool:

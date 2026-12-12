@@ -206,7 +206,7 @@ def chains(planned: dict) -> dict:
         item for item in planned.get("toolchains") or ()
         if ("node_toolchains" not in planned or item.get("tool") not in TOOLCHAINS
             or any(one.get("family") == "mise" for one in planned["apps"]))
-        and (item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or "")))
+        and item.get("version")
     ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 

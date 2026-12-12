@@ -116,8 +116,7 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
         return restored["lines"], alone
-    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node"
-                                    and preparation.EXACT.match(str(t.get("version") or ""))])
+    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node" and t.get("version")])
     runtime = restored.get("runtime") or {}
     node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
     script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], *runtime.get("lines", ()),

@@ -19,13 +19,33 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
   mise, pinned at `preparation.mise.VERSION` with the binary checked by sha256 (`preparation.toolchains`), and wraps
   each executable in the container's tool folder so every step runs on the declared version.
 - The version installed is always the most specific one the project allows, at every level, major, minor and patch:
-  what the project states is kept, and each level it does not state takes the newest release.
+  what the project states is kept, and each level it does not state takes the newest release. A request is told
+  apart by its characters before its tool's own authority reads it (`preparation.is_range`, `EXACT`, `NAME`).
   - A whole version (`24.3.1`) is installed as it is.
   - A partial version (`24`, `24.3`) is installed as the newest release that starts with it, which mise resolves
     (`preparation.EXACT` admits it). `.nvmrc` `24` installs the newest `24.x.y`.
-  - Two declarations of one tool where one is the start of the other are one request, the more precise
-    (`preparation._fuzzy`: `.nvmrc` `24` beside `engines` `24.21.0` installs `24.21.0`). Two that ask for different
-    releases are one version per tool per run: the second is a `toolchain_unavailable` gap.
+  - A name (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`) is mise's to resolve, and is handed to it as written
+    (`preparation.NAME`); one mise refuses is its `DAODAN-MISSING` line, a `toolchain_unavailable` gap. nvm's `node`,
+    `stable` and `lts/*`, which mise does not take as requests (`lts/*` only in an `.nvmrc` it reads itself),
+    become mise's `latest` and `lts`
+    (`preparation.node.NVM`, with nvm's README and mise's source cited beside it). An image's tag that holds no
+    version (`alpine`, `lts-alpine`, in a Dockerfile, a Compose file or a dev container) names a variant, not a
+    release: a `toolchain_unavailable` gap (`preparation._imaged`).
+  - A range (`>=20`, `^20.1`, `20.x`, `>=3.10,<3.13`) is installed as the newest release that satisfies it, found in
+    the container by the ecosystem's own resolver (`preparation.RESOLVERS`), then installed by mise. For Node, Bun
+    and Deno, npm's own `semver`, in the npm of Daodan's pinned Node (`preparation.node.NODE`, sha256-checked),
+    judges the releases `mise ls-remote` lists (`preparation.node.newest`). For Python, the pinned uv judges the PEP
+    440 specifier over the CPython downloads built into it, with no network, and the newest final release is taken
+    (`preparation.python.newest`). When none satisfies it, the resolver writes `DAODAN-MISSING` with that cause: a
+    `toolchain_unavailable` gap. A range of a tool with no resolver wired is a `toolchain_unavailable` gap that says
+    so.
+  - Of the requests of one tool, a version is the most specific, then a name, then a range: one stated beside a more
+    specific one is no second version (`preparation._requests`: `.nvmrc` `24` beside `engines` `>=20` installs `24`;
+    `.nvmrc` `lts/*` beside it installs `lts`). Two versions where one is the start of the other are one request, the
+    more precise (`preparation._fuzzy`: `.nvmrc` `24` beside `engines` `24.21.0` installs `24.21.0`). Two versions, or
+    two names, that ask for different releases are one version per tool per run: the second is a
+    `toolchain_unavailable` gap. Several ranges of a tool with nothing beside them install the newest release that
+    satisfies them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it.
 - A tool with no installer in `preparation.MISE_HOSTS`, or a JDK vendor mise does not have, is a
@@ -34,11 +54,14 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
   `MISE_TASK_RUN_AUTO_INSTALL=false` (`preparation.mise.ENV`): a toolchain the preparation did not install is the
   task's error, never a download.
 - Not in code yet:
-  - A range (`>=20`, `^20.1`, `~3.11`, a `requires-python` specifier) or an alias (`lts/*`, `node`, `stable`) is a
-    `toolchain_unavailable` gap («a range, not a version to install»). Under the rule above it is the newest release
-    that satisfies it, resolved with mise's list of releases and the ecosystem's own resolver of ranges.
   - A tool the project needs and declares no version of runs at Daodan's own pinned version (`preparation.NEEDS`).
     Under the rule above it is the newest release.
+  - Three steps choose a toolchain themselves rather than handing every request to `preparation.toolchains`. The
+    TypeScript analyzer installs the project's Node only from a version, because it reads the major of
+    `@types/node` from it (`indexers/typescript.py`). The Python observer runs on the image's Python where the stated
+    range admits it, and on uv's choice in a folder uv restores; elsewhere it installs only a version, and a range
+    that excludes the image's Python is `python_unavailable` (`dynamic/python.py`, `_python`). The Python analyzer
+    hands the stated request to uv (`indexers/python_prep.py`).
 
 ## Alternatives considered
 
@@ -52,8 +75,11 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 
 ## Consequences
 
-- The newest release of a partial version is the one the network offers on the day of the analysis: two analyses
-  on different days can install different patch or minor releases.
+- The newest release of a partial version, a name or an npm range is the one the network offers on the day of the
+  analysis: two analyses on different days can install different patch or minor releases.
+- The newest CPython for a specifier is the newest in the pinned uv's built-in list: a later release is chosen only
+  once uv's pin moves. A Poetry constraint (`^3.10`) is not PEP 440: uv admits nothing for it, and it is a
+  `toolchain_unavailable` gap.
 - A Gradle build's Java version lives in build scripts only Gradle runs: without
   `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`) until Gradle's
   model configures the build in the container and states the targets it sets. A pom's Java release is read from the
@@ -63,8 +89,19 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 
 - [Pre-map tools survey](../research/stack-project-model-tools.md), §1.2 and §2.4
 - [Mise](../reference/build-tools/mise.md)
-- [`daodan/core/preparation/__init__.py`](../../daodan/core/preparation/__init__.py) (`EXACT`, `_fuzzy`,
-  `toolchains`, `MISE_HOSTS`)
+- [`daodan/core/preparation/__init__.py`](../../daodan/core/preparation/__init__.py) (`EXACT`, `NAME`, `is_range`,
+  `RESOLVERS`, `_requests`, `_fuzzy`, `toolchains`, `MISE_HOSTS`)
+- [`daodan/core/preparation/node.py`](../../daodan/core/preparation/node.py) (`NVM`, `SEMVER`, `newest`) and
+  [`daodan/core/preparation/python.py`](../../daodan/core/preparation/python.py) (`newest`)
+- [mise's Node page](https://mise.jdx.dev/lang/node.html): `lts`, `lts/<line>` and `latest`; mise reads no
+  `engines` range. Its source at v2026.11.8: `src/plugins/core/node.rs` (`get_aliases`; `_parse_idiomatic_file`,
+  `lts/*` as `lts`), `src/cli/ls_remote.rs` (one release per line)
+- [mise's Rust page](https://mise.jdx.dev/lang/rust.html) (`docs/lang/rust.md` at v2026.11.8): `stable`, `beta`,
+  `nightly` and a dated nightly are channels mise installs
+- [nvm's README at v0.40.4](https://github.com/nvm-sh/nvm/blob/v0.40.4/README.md), «Usage»: `node`, `stable`,
+  `lts/*`
+- uv at 0.11.28: `crates/uv/src/commands/python/list.rs` (the JSON fields; pre-releases listed with every request)
+  and `crates/uv-python/src/downloads.rs` (the download list built into the binary)
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py)
 
 ## Related

@@ -27,8 +27,8 @@ language's outcome.
 
 `observe` is one container run (`container.run_in_container`, the TypeScript analyzer's image). The preparation,
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),
-the Node and the Bun the project states at an exact version (mise, `preparation.toolchains`: a script that runs
-`bun run` or `bunx` runs, and what Bun starts on Node is recorded), then the project's own restore
+the Node and the Bun the project states, at the most specific release it allows (mise, `preparation.toolchains`:
+a script that runs `bun run` or `bunx` runs, and what Bun starts on Node is recorded), then the project's own restore
 and its lifecycle scripts, as the analyzer's (`preparation.node_prepare`). The execution, behind the run's proxy: each
 script under the recorder, preloaded through NODE_OPTIONS so it starts before any project code, in every process
 and thread the script starts, which writes its sites as it runs and at its exit, so a process killed with SIGKILL
@@ -252,8 +252,7 @@ def scripts(planned: dict, restores: list[str], cpus: int = container.CPUS, *, o
             install_bun: bool = True) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
     `restores` are the lines of the project's own restore, `cpus` the CPUs each run is pinned to."""
-    chains = preparation.toolchains([item for item in planned.get("toolchains") or ()
-                                     if preparation.EXACT.match(str(item.get("version") or ""))])
+    chains = preparation.toolchains([item for item in planned.get("toolchains") or () if item.get("version")])
     runs = planned["runs"]
     bun_needed = any(run["runner"] == "bun" for run in runs)
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"],
