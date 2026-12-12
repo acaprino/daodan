@@ -23,7 +23,7 @@ An intermediate stage and `scratch` supply no external package. A CI target that
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | container, `phase: "execute"`, tool `daodan-dockerfile` | BuildKit's frontend parses each Dockerfile (stages, instructions with their lines, words expanded with `ARG` and `ENV`, the ignore file); Buildx's `build` command reads a CI step's `docker` command. No instruction runs | `docker_builds`; `starts` with `mode: "image"` (port from the first TCP `EXPOSE` of the target stage and its parents); `tests` with runner `buildkit` for a CI build that names a stage (`--target`); `command_files` with `build:<service>` nodes |
+| 4 `find_modules` | container, `phase: "execute"`, tool `daodan-dockerfile` | BuildKit's frontend parses each Dockerfile (stages, instructions with their lines, words expanded with `ARG` and `ENV`, the ignore file); Buildx's `build` command reads a CI step's `docker` command. No instruction runs | `docker_builds`; `starts` with `mode: "image"` (port from the first TCP `EXPOSE` of the target stage and its parents, expanded as BuildKit expands it when it dispatches the instruction); `tests` with runner `buildkit` for a CI build that names a stage (`--target`); `command_files` with `build:<service>` nodes |
 | 6 `link_calls` | container | `docker_build.plan` reproduces a stage's instructions in the preparation, on the stage's base image by digest, where CMake or Go builds only inside a Dockerfile; the indexer then runs on what it leaves (`indexers/clang.py`, `indexers/go.py`; [ADR](../../adr/2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md)) | the index of that unit, with `docker` provenance |
 | 7 `run_and_observe` | container: a rootless `buildkitd` and a `buildctl` client on the run's internal network, behind its proxy | builds each `mode: "image"` start and loads the image, which then starts as a service in the pod ([Docker Compose](docker-compose.md)); builds the stage a CI names, whose `RUN` instructions are the check ([ADR](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)) | image `daodan-app-<token>`, removed with the run; `dynamic-runs/stages/stages.json` with each stage `passed`, `failed` (with the line) or `not_started` |
 
@@ -90,6 +90,12 @@ runs with Daodan's unprivileged flags.
 
 - **`model_failed`.** A Dockerfile BuildKit does not read, a Compose file Compose does not read (with the
   variables found unset), or a CI build Buildx does not read.
+- **`model_partial`, base image unresolved.** A `FROM` whose name uses an argument with no value (an `ARG` without
+  a default, or a platform argument such as `TARGETARCH`, which depends on the machine that builds): the gap names
+  the arguments and the stage gives no package. A shell default (`${REGISTRY:-docker.io}`) that gives the name a
+  valid image reference counts as a value.
+- **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
+  in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
 - **CI commands not read.** A command with a word the shell or the CI computes (`$`, a backtick, `${{ }}`) is not
   a `ci_builds` entry. A `docker` command that is no build states nothing.
 - **Values of environment files.** The helper alone sees the true values, kept beside the copy
