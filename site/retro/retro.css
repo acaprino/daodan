@@ -1,4 +1,4 @@
-/* Daodan landing, the alternative look: an instrument console. Warm ink ground, cream text, one amber phosphor
+/* Daodan landing, the alternative look: an instrument console. Deep blue ink ground, white text, one neon azure
    accent on the small working parts, IBM Plex for panels and readouts, one italic serif word per headline. */
 
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); }
@@ -8,25 +8,27 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
 
-html, body { margin: 0; background: #0c0a07; overflow-x: clip; }
+html, body { margin: 0; background: #050b1f; overflow-x: clip; }
 
 :root {
-  --ink: #0c0a07;
-  --panel: #15120c;
-  --line: #322c21;
-  --outline: #5a4f3b; /* the outlined numerals and wordmark */
-  --text: #efe6d3;
-  --muted: #a89e88;
-  --accent: #ffb000;
-  --accent-hover: #ffc440;
-  --accent-press: #e09a00;
-  --accent-on: #0c0a07;
-  --accent-faint: #ffb00040;
-  --paper: #e9e1d0;
-  --paper-card: #f4eee1;
-  --paper-line: #c9bfa9;
-  --paper-text: #17130c;
-  --paper-muted: #5a5243;
+  --ink: #050b1f;
+  --panel: #0a1430;
+  --line: #1c2c56;
+  --outline: #2f4a8c; /* the outlined numerals and wordmark */
+  --text: #f4f8ff;
+  --muted: #9db0d6;
+  --accent: #35d0ff;       /* neon azure: the one accent on the dark ground */
+  --accent-hover: #7be1ff;
+  --accent-press: #14b4e6;
+  --accent-on: #050b1f;
+  --accent-faint: #35d0ff55;
+  --glow: 0 0 12px #35d0ff99; /* the neon of the lit parts */
+  --paper: #f6f9ff;
+  --paper-card: #ffffff;
+  --paper-line: #c9d6f2;
+  --paper-text: #071236;
+  --paper-muted: #47557a;
+  --paper-accent: #0b5cff; /* the same hue, corporate blue, where the ground is white */
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
@@ -65,18 +67,18 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -
 .tab__t { color: var(--text); }
 .tab__rule { flex: 1; height: 1px; background: var(--line); }
 
-/* A panel: one hairline frame with two amber corner ticks. */
+/* A panel: one hairline frame with two accent corner ticks. */
 .plate { position: relative; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
 .plate::before, .plate::after { content: ""; position: absolute; width: 12px; height: 12px; border: 0 solid var(--accent); pointer-events: none; }
 .plate::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
 .plate::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
-.led { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.led { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: var(--glow); flex: none; }
 
 /* ------------------------------------------------------------ nav and the readout bar */
 
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: var(--gutter); background: var(--ink); border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 0.875rem/1 var(--mono); letter-spacing: 0.2em; text-decoration: none; }
-.brand__led { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
+.brand__led { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); box-shadow: var(--glow); }
 .nav__links { display: flex; align-items: center; gap: clamp(12px, 3vw, 32px); }
 .nav__links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 200ms; }
 .hud { position: fixed; inset: auto 0 0 0; z-index: 20; height: var(--hud-h); margin: 0; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--gutter); background: var(--ink); border-top: 1px solid var(--line); font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.16em; color: var(--muted); }
@@ -125,7 +127,7 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -
 .readout__n { color: var(--accent); font-variant-numeric: tabular-nums; margin-inline: -4px; }
 .bars { display: inline-flex; gap: 3px; }
 .bars i { width: 14px; height: 6px; border-radius: 1px; background: var(--line); }
-.bars i.on { background: var(--accent); }
+.bars i.on { background: var(--accent); box-shadow: var(--glow); }
 
 .circuit { width: 100%; height: auto; overflow: visible; }
 .js .circuit { flex: 1 1 0; min-height: 0; }
@@ -135,7 +137,7 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -
 .box__label { fill: var(--accent); }
 .trace { fill: none; stroke-linecap: round; }
 .trace--ghost { stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 7; }
-.trace--live { stroke: var(--accent); stroke-width: 2.5; }
+.trace--live { stroke: var(--accent); stroke-width: 2.5; filter: drop-shadow(0 0 5px #35d0ffcc); }
 .gate { fill: var(--ink); stroke: var(--accent); stroke-width: 1.5; }
 .stn__ring { fill: var(--ink); stroke: var(--line); stroke-width: 1.5; }
 .stn__dot { fill: var(--line); }
@@ -145,7 +147,7 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -
 .stn__note { font-size: 11.5px; letter-spacing: 0.04em; }
 .stn text.stn__n--side, .stn text.stn__name--side, .stn text.stn__note--side { text-anchor: start; }
 .stn.on .stn__ring { stroke: var(--accent); }
-.stn.on .stn__dot { fill: var(--accent); }
+.stn.on .stn__dot { fill: var(--accent); filter: drop-shadow(0 0 4px #35d0ffcc); }
 .stn.on .stn__n { fill: var(--accent); }
 .stn.on .stn__name { fill: var(--text); }
 .rider__halo { fill: var(--accent); opacity: 0.25; }
@@ -178,10 +180,11 @@ html:not(.js) .caption, html:not(.js) .readout, html:not(.js) .hud { display: no
 /* ------------------------------------------------------------ start: three cards on paper */
 
 .paper { background: var(--paper); color: var(--paper-text); padding-block: clamp(72px, 10vw, 144px); }
-.paper :focus-visible { outline-color: var(--paper-text); }
+.paper :focus-visible { outline-color: var(--paper-accent); }
 .paper .tab { color: var(--paper-muted); }
-.paper .tab__t, .paper .serif { color: var(--paper-text); }
-.paper .tab__n { background: var(--paper-text); color: var(--paper); }
+.paper .tab__t { color: var(--paper-text); }
+.paper .serif { color: var(--paper-accent); }
+.paper .tab__n, .paper .card__tag { background: var(--paper-accent); color: #fff; }
 .paper .tab__rule { background: var(--paper-line); }
 .cards { display: grid; gap: 16px; margin-top: clamp(32px, 5vw, 56px); }
 /* A punch card: one cut corner. */
@@ -201,7 +204,7 @@ html:not(.js) .caption, html:not(.js) .readout, html:not(.js) .hud { display: no
 .card .cta { flex-direction: column; align-items: flex-start; margin: 14px 0 16px; }
 .card .cta__cmd { order: -1; flex: auto; width: 100%; font-size: 0.9375rem; background: var(--paper); border-color: var(--paper-line); color: var(--paper-text); }
 .card .cta__status { flex: auto; color: var(--paper-text); }
-.card .btn { background: var(--paper-text); color: var(--paper); }
+.card .btn { background: var(--paper-accent); color: #fff; }
 
 /* ------------------------------------------------------------ proof, faq, final, closing */
 
@@ -235,7 +238,7 @@ html:not(.js) .caption, html:not(.js) .readout, html:not(.js) .hud { display: no
 
 @media (hover: hover) {
   .btn:hover { background: var(--accent-hover); }
-  .card .btn:hover { background: #2b251a; }
+  .card .btn:hover { background: #0047d6; }
   .nav__links a:hover, .closing__links a:hover { color: var(--text); }
   .prooflist__src:hover code { text-decoration: underline; text-underline-offset: 4px; }
 }
