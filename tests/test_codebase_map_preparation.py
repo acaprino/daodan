@@ -326,6 +326,42 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
+def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile():
+    """solid-hackernews, qwik-city-movies, next-subscriptions (`benchmarks/pnpm-version`): no `packageManager`, a
+    lockfile of format 6.0, which the newest pnpm, corepack's default, refuses (ERR_PNPM_BROKEN_LOCKFILE). pnpm 8
+    becomes corepack's default before the restore. A folder that names its pnpm, or under one that does, a lockfile
+    the default reads, and folders that would need two defaults change nothing. An exact `engines.pnpm` comes
+    before the lockfile's format: the one choice of `node_runtime.pnpm`, which the runner's folders take too."""
+    default = "corepack install -g pnpm@8 >&2 || echo 'DAODAN-MISSING pnpm@8' >&2; "
+
+    def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
+        return preparation.node_prepare(files, lambda rel: manifest if rel.endswith(".json") else (
+            "lockfileVersion: '6.0'\n\nimporters:\n  .: {}\n" if rel in old else "lockfileVersion: '9.0'\n"))["lines"]
+
+    [line] = lines(["package.json", "pnpm-lock.yaml"])
+    assert f"{preparation.COREPACK}; {default}{preparation.COREPACK}; for f in '.'; do" in line
+    assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
+    for others in (lines(["package.json", "pnpm-lock.yaml"], old=()),
+                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
+                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}'),
+                   lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])):
+        assert all("corepack install -g" not in line for line in others)
+    texts = {"package.json": '{"packageManager": "pnpm@8.6.0"}', "web/package.json": "{}",
+             "pnpm-lock.yaml": "lockfileVersion: '6.0'\n", "web/pnpm-lock.yaml": "lockfileVersion: '6.0'\n"}
+    assert all("corepack install -g" not in line  # Corepack reads the manifest above
+               for line in preparation.node_prepare(["web/package.json", "web/pnpm-lock.yaml", "package.json"], texts.get)["lines"])
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": "12.3.4"}}')
+    assert "corepack install -g pnpm@12.3.4 >&2 || echo 'DAODAN-MISSING pnpm@12.3.4' >&2; " in line
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range picks none
+    assert default in line
+    assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
+    assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
+    assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4
+    assert preparation.missing("DAODAN-MISSING pnpm@8") == [{
+        "kind": "toolchain_unavailable", "tool": "pnpm", "version": "8",
+        "detail": "pnpm 8: the preparation could not install it (its output is in the run's log)"}]
+
+
 def test_pnpm_and_yarn_run_a_corepack_with_npms_current_key_and_none_installed_is_a_gap(tmp_path):
     """mix-infra-gha on Node 20.18.1: the corepack a Node ships may predate npm's registry key of January 2025
     ("Cannot find matching keyid"), and from Node 25 none ships. The line installs one with the Node's own npm,
@@ -586,7 +622,7 @@ def test_one_python_folder_has_one_manager_its_lockfile_names():
 
 
 def test_the_tools_say_what_their_recipes_need_as_root_and_the_jdk_stays_in_the_state_volume():
-    """`T3.A.6b`, the capabilities measured by `benchmarks/egress/modal_hardening.py`: `tar` from root needs CHOWN
+    """`T3.A.6b`, the capabilities measured by `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`: `tar` from root needs CHOWN
     and FOWNER, Go's, Rust's and vcpkg's recipes none; apt's git installs into the image. Temurin's JDK is used
     where it is unpacked, in the state volume: the preparation, 65532, writes nothing at the container's root."""
     assert preparation.setup(["node", "go"])["caps"] == ["CHOWN", "FOWNER"]
@@ -836,6 +872,564 @@ def test_bun_lockb_and_unlocked_package_manager_restore():
     assert any("bun install --ignore-scripts" in line for line in plan["lines"])
 
 
+def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of_its_technology(tmp_path):
+    """`preparation.TECHNOLOGIES`: one file each, with the row of `NEEDS`, the restore line of the preparation and the
+    environment of the execution. The runner asks them and knows none by name."""
+    from daodan.core.dynamic import runner
+
+    def app(family, root, argv, build=None, **more):
+        return {"root": root, "mode": "start", "runner": argv[0], "argv": argv, "family": family, "port": None,
+                "declared_in": f"{root}/x", "needs_build": bool(build), **({"build": build} if build else {}), **more}
+
+    (tmp_path / "py").mkdir()
+    (tmp_path / "py" / "pyproject.toml").write_text('[project]\nname = "demo"\nversion = "0.1.0"\n', encoding="utf-8")
+    (tmp_path / "py" / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+    (tmp_path / "z").mkdir()
+    (tmp_path / "z" / "build.zig.zon").write_text(".{}", encoding="utf-8")
+    (tmp_path / "mk").mkdir()
+    for name in ("Makefile.in", "configure"):
+        (tmp_path / "mk" / name).write_text("", encoding="utf-8")
+    cmake_build = {"root": "cm", "runner": "cmake", "argv": ["cmake", "--build", "out"],
+                   "declared_in": "cm/CMakeLists.txt"}
+    auto_build = {"root": "at", "runner": "autotools", "argv": ["make", "-C", "/daodan/state/build/at"],
+                  "declared_in": "at/configure.ac"}
+    compile_ = {"root": "m", "runner": "meson", "argv": ["meson", "compile", "-C", "out"], "declared_in": "m/meson.build"}
+    cases = {
+        "python": (app("python", "py", ["python", "app.py"]), preparation.restore("uv", ["py"])),
+        "rust": (app("cargo", "rs", ["cargo", "run"]), preparation.restore("cargo", ["rs"])),
+        "go": (app("go", "g", ["go", "run", "."]), preparation.restore("go", ["g"])),
+        "dotnet": (app("dotnet", "dn", ["dotnet", "run"]), preparation.restore("dotnet", ["dn"])),
+        "jvm": (app("maven", "jv", ["mvn", "spring-boot:run"], jvm={"root": "jv", "jdk": None, "toolchains": []}), None),
+        "node": (app("node", "nd", ["npm", "start"]), None),
+        "cmake": (app("cmake", "cm", ["out/app"], cmake_build), "cmake -S . -B out -DCMAKE_BUILD_TYPE=Debug"),
+        "autotools": (app("autotools", "at", ["out/app"], auto_build),
+                      "autoreconf -fi && mkdir -p /daodan/state/build/at"
+                      " && ( cd /daodan/state/build/at && /work/at/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' )"),
+        "make": (app("make", "mk", ["make", "run"]),
+                 "if [ -x ./configure ]; then ./configure; else sh ./configure; fi"),
+        "ant": (app("ant", "an", ["ant", "run"]), None),
+        "mise": (app("mise", "mi", ["mise", "run", "serve"]), None),
+        "just": (app("just", "ju", ["just", "serve"]), None),
+        "task": (app("task", "tk", ["task", "serve"]), None),
+        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --buildtype=debug --wrap-mode nodownload out"),
+        "bazel": (app("bazel", "b", ["bazel", "run", "//app:server"]),
+                  f"USER=daodan bazel {preparation.bazel.ROOT} --batch fetch //app:server"),
+        "sbt": (app("sbt", "s", ["sbt", "run"]), "-Dsbt.supershell=false update compile"),
+        "zig": (app("zig", "z", ["zig", "build", "run"]), "zig build --list-steps"),
+        "clojure": (app("clojure", "c", ["clojure", "-M:dev", "-m", "core"]), "clojure -Srepro -P -M:dev"),
+        "tox": (app("tox", "t", ["tox", "run", "-e", "serve"]),
+                f"tox run --workdir {preparation.tox.workdir('t')} -e serve --notest"),
+        "display": (app("node", "ui", ["npm", "start"], pilot="electron"), None),
+    }
+    assert list(cases) == list(preparation.TECHNOLOGIES)
+    for name, (one, command) in cases.items():
+        technology = preparation.TECHNOLOGIES[name]
+        planned = {"apps": [one], "toolchains": []}
+        own = runner.restored(tmp_path, planned)
+        prepare, execute = runner.build_scripts(planned, [], own)
+        if name == "node":
+            assert preparation.NEEDS["node"] is technology.NEED
+            assert all(line in prepare for line in preparation.setup(["node"])["lines"])
+        elif name == "python":
+            assert own["setup"] == preparation.setup(["uv"])["lines"]
+        elif technology.NEED is not None:
+            assert preparation.NEEDS[name] is technology.NEED
+            expected_setup = [*preparation.setup([name])["lines"],
+                              *([preparation.rust.STD_SETUP] if name == "rust" else [])]
+            assert own["setup"] == expected_setup, name
+        else:
+            assert own["setup"] == [], name
+        if name == "python":
+            assert own["lines"] == [f"mkdir -p {preparation.VENVS}", command]
+        elif name == "jvm":
+            assert len(own["jvm"]) == 1 and "mvn" in own["jvm"][0]
+        elif command is not None:
+            [line] = own["lines"]
+            if hasattr(technology, "RESTORE"):
+                assert line == command, name
+            else:
+                assert line.startswith(f"( cd /work/{one['root']} && ") and f"{command} ) > {preparation.LOG}" in line, name
+                assert f"DAODAN-RESTORE-FAILED {name} %s\\n' {one['root']};" in line, name
+        else:
+            assert own["lines"] == [], name
+        assert (technology.ENV in execute.splitlines()) is bool(technology.ENV), name
+        if name == "display":
+            assert "xvfb" in prepare and "Xvfb :99" in execute
+    none = runner.restored(tmp_path, {"apps": [app("zig", "elsewhere", ["zig", "build", "run"])], "toolchains": []})
+    assert none["lines"] == [] and none["setup"] == preparation.setup(["zig"])["lines"]  # no `build.zig.zon`: no fetch
+
+
+def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_with_verification_guard(tmp_path):
+    from daodan.core.dynamic import runner
+    from daodan.core.preparation import base, bazel
+
+    one = {
+        "root": "srv",
+        "mode": "start",
+        "runner": "./bazel-bin/srv/bin",
+        "argv": ["./bazel-bin/srv/bin"],
+        "family": "bazel",
+        "port": 8080,
+        "declared_in": "srv/BUILD",
+        "needs_build": True,
+        "build": {"root": "srv", "runner": "bazel", "argv": ["bazel", "build", "//srv:bin"], "declared_in": "srv/BUILD"},
+        "verify": [{"root": "srv", "runner": "bazel", "argv": ["bazel", "test", "//srv:unit"], "path": "srv/BUILD"}],
+    }
+    planned = {"apps": [one], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    _prepare, execute = runner.build_scripts(planned, [], own)
+
+    marker = base.failure_marker("bazel", "srv")
+    assert len(own["lines"]) == 2
+    assert any(f"fetch //srv:bin" in line and f"touch {marker}" in line for line in own["lines"])
+    assert any(f"fetch //srv:unit" in line and f"touch {marker}" in line for line in own["lines"])
+    assert f"test ! -f {marker}" in execute
+    assert f"bazel {bazel.ROOT} --batch build --nofetch //srv:bin" in execute
+    assert f"bazel {bazel.ROOT} --batch test --nofetch //srv:unit" in execute
+    assert "'./bazel-bin/srv/bin'" in execute or "./bazel-bin/srv/bin" in execute
+
+
+def test_specialist_module_hooks_apply_only_to_matching_modules_without_named_branches_in_runner(tmp_path):
+    import ast
+    from daodan.core.dynamic import module_runtime, runner
+    from daodan.core.preparation import tox
+
+    web = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "start"], "family": "node",
+           "port": 3000, "declared_in": "web/package.json#scripts.start", "verify": []}
+    api = {"root": "api", "mode": "start", "runner": "python", "argv": ["python", "app.py"], "family": "python",
+           "port": 8000, "declared_in": "api/pyproject.toml",
+           "verify": [{"root": "api", "runner": "tox", "argv": ["tox", "run", "-e", "py312"], "path": "api/tox.ini"}]}
+    planned = {"apps": [web, api], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    _prepare, execute = runner.build_scripts(planned, [], own)
+
+    assert f"export TOX_WORK_DIR={tox.workdir('api')}" in execute
+    assert tox.workdir("web") not in execute
+
+    for mod in (runner, module_runtime):
+        tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+        named = {node.attr for node in ast.walk(tree)
+                 if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                 and node.value.id == "preparation" and node.attr in preparation.TECHNOLOGIES}
+        assert named == set(), (mod.__name__, named)
+
+
+def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner_from_clang_indexer(tmp_path):
+    import ast
+    from daodan.core.dynamic import runner
+    from daodan.core.preparation import base, display
+
+    (tmp_path / "conanfile.txt").write_text("[requires]\nfmt/10.2.1\n", encoding="utf-8")
+    cmake_app = {
+        "root": "app",
+        "mode": "run",
+        "runner": "cmake",
+        "argv": ["out/app"],
+        "family": "cmake",
+        "port": None,
+        "declared_in": "app/CMakeLists.txt",
+        "needs_build": True,
+        "build": {"root": "app", "runner": "cmake", "argv": ["cmake", "--build", "out"], "declared_in": "CMakeLists.txt"},
+        "verify": [],
+    }
+    electron_app = {
+        "root": "desk",
+        "mode": "start",
+        "runner": "npm",
+        "argv": ["npm", "exec", "electron", "."],
+        "family": "node",
+        "port": None,
+        "declared_in": "desk/package.json#main",
+        "surface": "webview",
+        "pilot": "electron",
+    }
+    planned = {"apps": [cmake_app, electron_app], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, ["RESTORE"], own)
+
+    marker = base.failure_marker("cmake", ".")
+    assert any(f"touch {marker}" in line and "cmake -C" in line for line in own["lines"])
+    assert f"test ! -f {marker}" in execute
+    assert own["keep_root"] is True
+    assert own["env"] == {"ELECTRON_GET_USE_PROXY": "1"}
+    assert set(display.ARCHIVES) <= set(own["hosts"])
+    assert prepare.index("RESTORE") < prepare.index("electron/install.js")
+
+    tree = ast.parse(Path(runner.__file__).read_text(encoding="utf-8"))
+    imported_indexers = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "daodan.core.indexers"
+        for alias in node.names
+    }
+    assert "clang" not in imported_indexers
+
+
+def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from_rust_observer(tmp_path):
+    import ast
+    from daodan.core.dynamic import app as dynamic_app, runner
+    from daodan.core.indexers import rust as rust_indexer
+    from daodan.core.preparation import base, rust
+
+    tauri_app = {
+        "root": "desk",
+        "mode": "dev",
+        "runner": "npm",
+        "argv": ["npm", "run", "tauri"],
+        "family": "node",
+        "port": None,
+        "declared_in": "desk/package.json#scripts.tauri",
+        "surface": "webview",
+        "pilot": "tauri",
+        "verify": [],
+    }
+    go_app = {
+        "root": "api",
+        "mode": "start",
+        "runner": "go",
+        "argv": ["go", "run", "."],
+        "family": "go",
+        "port": 8080,
+        "declared_in": "api/go.mod",
+        "verify": [],
+    }
+    dotnet_app = {
+        "root": "svc",
+        "mode": "start",
+        "runner": "dotnet",
+        "argv": ["dotnet", "run"],
+        "family": "dotnet",
+        "port": 5000,
+        "declared_in": "svc/Svc.csproj",
+        "verify": [],
+    }
+    planned = {
+        "apps": [tauri_app, go_app, dotnet_app],
+        "toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "svc/global.json"}],
+    }
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, [], own)
+
+    assert rust.RUST_STD in own["files"] and rust.STD_SETUP in own["setup"]
+    assert preparation.GO in own["files"]
+    assert not any(name == "dotnet.tar.gz" for _, _, name in own["files"])  # mise installs dotnet@8.0.404 instead
+    assert "libwebkit2gtk-4.1-dev" in prepare and "Xvfb :99" in execute
+    for manager, root in (("cargo", "desk/src-tauri"), ("go", "api"), ("dotnet", "svc")):
+        marker = base.failure_marker(manager, root)
+        assert any(f"DAODAN_RESTORE_FAILURE={marker}" in line for line in own["lines"])
+        assert f"test ! -f {marker}" in execute
+
+    for mod in (dynamic_app, runner, rust_indexer):
+        tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+        dynamic_imports = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module == "daodan.core.dynamic"
+            for alias in node.names
+        }
+        assert "rust" not in dynamic_imports, mod.__name__
+
+
+def test_preparation_package_has_no_top_level_imports_from_higher_pipeline_packages():
+    import ast
+
+    pkg_dir = Path(preparation.__file__).resolve().parent
+    higher = ("daodan.core.premap", "daodan.core.entry_points", "daodan.core.indexers", "daodan.core.dynamic")
+    specialists = {Path(mod.__file__).resolve() for mod in (*preparation.TECHNOLOGIES.values(), preparation.base)}
+    for path in sorted(pkg_dir.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module:
+                assert not node.module.startswith(higher), (path.name, node.module)
+                if path in specialists:
+                    assert node.module != "daodan.core.preparation", (path.name, node.module)
+                    assert not (node.module == "daodan.core" and any(a.name == "preparation" for a in node.names)), path.name
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert not alias.name.startswith(higher), (path.name, alias.name)
+                    if path in specialists:
+                        assert not alias.name.startswith("daodan.core.preparation"), (path.name, alias.name)
+
+
+def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_and_explore_cache(tmp_path):
+    from unittest import mock
+    from daodan.core.dynamic import app as dynamic_app, module_runtime, runner
+    from daodan.core.preparation import base, display, tox
+
+    # Fix 2: hybrid Node app built by mise and verified by just installs both tools and resolves mise.toml toolchains.
+    stated = [{"tool": "zig", "version": "0.16.0", "declared_in": "web/mise.toml"}]
+    hybrid = {
+        "root": "web",
+        "mode": "start",
+        "runner": "npm",
+        "argv": ["npm", "start"],
+        "family": "node",
+        "port": 3000,
+        "declared_in": "web/package.json#scripts.start",
+        "needs_build": True,
+        "build": {"root": "web", "runner": "mise", "argv": ["mise", "run", "build"], "declared_in": "web/mise.toml:4"},
+        "verify": [{"root": "web", "runner": "just", "argv": ["just", "test"], "path": "web/justfile:2"}],
+    }
+    assert runner.stated_toolchains({"toolchains": stated}, hybrid) == stated
+    hybrid_own = runner.restored(tmp_path, {"apps": [hybrid], "toolchains": stated})
+    hybrid_prepare, hybrid_execute = runner.build_scripts({"apps": [hybrid], "toolchains": stated}, [], hybrid_own)
+    assert preparation.JUST in hybrid_own["files"] and preparation.MISE in hybrid_own["files"]
+    assert "mise install zig@0.16.0" in hybrid_prepare and preparation.MISE_ENV in hybrid_execute
+
+    # Fix 3 & 4: --build <dir> / -C <dir> with trailing target, bazel flags after label, and "" vs "." root markers.
+    cmake_targeted = {
+        "root": "",
+        "mode": "run",
+        "runner": "cmake",
+        "argv": ["build/calc"],
+        "family": "cmake",
+        "port": None,
+        "declared_in": "CMakeLists.txt",
+        "needs_build": True,
+        "build": {"root": "", "runner": "cmake", "argv": ["cmake", "--build", "build", "--target", "calc"],
+                  "declared_in": "CMakeLists.txt"},
+        "verify": [],
+    }
+    meson_targeted = {
+        "root": "",
+        "mode": "run",
+        "runner": "meson",
+        "argv": ["build/calc"],
+        "family": "meson",
+        "port": None,
+        "declared_in": "meson.build",
+        "needs_build": True,
+        "build": {"root": "", "runner": "meson", "argv": ["meson", "compile", "-C", "build", "calc"],
+                  "declared_in": "meson.build"},
+        "verify": [],
+    }
+    bazel_flagged = {
+        "root": "",
+        "mode": "run",
+        "runner": "bazel",
+        "argv": ["bazel", "run", "//srv:bin", "--", "--port", "8080"],
+        "family": "bazel",
+        "port": 8080,
+        "declared_in": "BUILD",
+        "verify": [{"root": ".", "runner": "bazel", "argv": ["bazel", "test", "//srv:unit", "--test_output=errors"],
+                    "path": "BUILD"}],
+    }
+    tox_root = {
+        "root": "",
+        "mode": "start",
+        "runner": "python",
+        "argv": ["python", "app.py"],
+        "family": "python",
+        "port": 8000,
+        "declared_in": "pyproject.toml",
+        "verify": [{"root": ".", "runner": "tox", "argv": ["tox"], "path": "tox.ini"}],
+    }
+    planned = {"apps": [cmake_targeted, meson_targeted, bazel_flagged, tox_root], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, [], own)
+    assert "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug" in prepare
+    assert "meson setup --buildtype=debug --wrap-mode nodownload build" in prepare
+    assert "fetch //srv:bin" in prepare and "fetch //srv:unit" in prepare
+    for manager in ("cmake", "meson", "bazel", "tox"):
+        marker = base.failure_marker(manager, ".")
+        assert f"touch {marker}" in prepare and f"test ! -f {marker}" in execute
+    assert f"export TOX_WORK_DIR={tox.workdir('.')}" in execute
+
+    # Fix 5, 7 & 8: sbt deduplication + verify checks, full test metadata in rewrite_argv, and unknown pilot safety.
+    sbt_a = {"root": "jvm", "mode": "start", "runner": "sbt", "argv": ["sbt", "run"], "family": "sbt",
+             "port": 8080, "declared_in": "jvm/build.sbt", "verify": []}
+    sbt_b = {**sbt_a, "argv": ["sbt", "runMain Main"]}
+    sbt_own = runner.restored(tmp_path, {"apps": [sbt_a, sbt_b], "toolchains": []})
+    assert len(sbt_own["lines"]) == 1 and f"touch {base.failure_marker('sbt', 'jvm')}" in sbt_own["lines"][0]
+
+    seen_entries: list[dict] = []
+
+    class ProbeTech:
+        @staticmethod
+        def command_argv(entry: dict) -> list[str] | None:
+            seen_entries.append(entry)
+            return None
+
+    with mock.patch.dict(preparation.TECHNOLOGIES, {"probe": ProbeTech}):
+        module_runtime.test_lines(
+            {"root": "svc", "verify": [{"root": "svc", "runner": "pytest", "path": "svc/test_a.py", "argv": ["pytest"]}]},
+            0, {}, "/daodan/out",
+        )
+    assert seen_entries and seen_entries[0]["runner"] == "pytest" and seen_entries[0]["path"] == "svc/test_a.py"
+    assert display.used({"pilot": "custom"}) is False and display.after_prepare([{"root": ".", "pilot": "custom"}]) == []
+
+    # Fix 1: changing a specialist module in preparation/*.py invalidates app.explore's explore.json cache.
+    record = {"starts": [{"root": ".", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],
+                          "port": 3000, "needs_build": False, "declared_in": "package.json#scripts.dev"}], "builds": []}
+    calls: list[int] = []
+
+    def fake_observe(_project, plan_arg, _folder, _engine=None, **_kw):
+        calls.append(len(plan_arg["apps"]))
+        return {"state": "ran", "apps": [], "gaps": []}
+
+    manifest = tmp_path / "manifest.sqlite"
+    runs_dir = tmp_path / "runs"
+    cmake_file = Path(preparation.cmake.__file__).resolve()
+    real_read_bytes = Path.read_bytes
+    with mock.patch.object(dynamic_app, "observe", side_effect=fake_observe), \
+            mock.patch.object(dynamic_app, "record", return_value=1):
+        first = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+        cached = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+        with mock.patch.object(
+            Path, "read_bytes",
+            autospec=True,
+            side_effect=lambda self: real_read_bytes(self) + b"\n# pin bump\n" if self.resolve() == cmake_file else real_read_bytes(self),
+        ):
+            invalidated = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+    assert first.get("reused") is None and cached.get("reused") is True and invalidated.get("reused") is None
+    assert len(calls) == 2
+
+
+def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runner_completely(tmp_path):
+    import ast
+    from daodan.core.dynamic import runner
+    from daodan.core.preparation import base, jvm, node, python
+
+    # Python specialist: packaged editable install, verify checks, version probes, and fallback_family ordering.
+    (tmp_path / "svc").mkdir()
+    (tmp_path / "svc" / "pyproject.toml").write_text(
+        '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "svc"\nversion = "0.1.0"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "svc" / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+    record = {"units": [{"root": "svc", "kind": "python-project"}]}
+    assert runner.family({"runner": "uvicorn", "root": "svc"}, record) == "python"
+    assert runner.family({"runner": "uvicorn", "root": "other"}, record) is None
+    assert runner.family({"runner": "npm", "root": "svc"}, record) == "node"
+
+    # JVM specialist: regex-free properties parser (including `\` continuations), URL guard, pin overrides, and providers.
+    props_file = tmp_path / "gradle-wrapper.properties"
+    props_file.write_text(
+        "# comment ending with \\\n"
+        "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.10.2-bin.zip\n"
+        "wrappedUrl=https\\://services.gradle.org/\\\n"
+        "  distributions/gradle-8.10.2-all.zip\n"
+        "custom\\=key : val\\=1 \nignored line without separator\n",
+        encoding="utf-8",
+    )
+    parsed_props = jvm.properties(props_file)
+    assert parsed_props["distributionUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip"
+    assert parsed_props["wrappedUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-all.zip"
+    assert parsed_props["custom=key"] == "val=1"
+    assert "ignored line without separator" not in parsed_props
+    assert jvm.valid_distribution_url("gradle", parsed_props["distributionUrl"]) is True
+    assert jvm.valid_distribution_url("gradle", parsed_props["wrappedUrl"]) is True
+    assert jvm.valid_distribution_url("gradle", "https://evil.example/gradle-8.10.2-bin.zip") is False
+    assert jvm.valid_distribution_url(
+        "maven", "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip"
+    ) is True
+    assert jvm.valid_distribution_url(
+        "maven", "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.8-bin.zip"
+    ) is False
+
+    from unittest import mock
+    from daodan.core.indexers import jvm as indexers_jvm
+
+    jvm_proj = tmp_path / "jvm-pins"
+    jvm_proj.mkdir()
+    (jvm_proj / "pom.xml").write_text("<project/>", encoding="utf-8")
+    seen_urls: list[str] = []
+    with mock.patch.object(preparation, "TEMURIN", ("https://jdk.test/temurin.tar.gz", "aa" * 32)), \
+            mock.patch.object(indexers_jvm, "MAVEN", ("0.test", "bb" * 32)), \
+            mock.patch.object(preparation, "fetched", side_effect=lambda url, _sha, name: seen_urls.append(url) or Path(name)), \
+            mock.patch.object(indexers_jvm, "fetched", side_effect=lambda url, target, _sha, **_kw: seen_urls.append(url) or target):
+        built_inputs = indexers_jvm.builders(jvm_proj)
+    assert "https://jdk.test/temurin.tar.gz" in seen_urls
+    assert f"{indexers_jvm.MAVEN_SITE}0.test/apache-maven-0.test-bin.zip" in seen_urls
+    assert f"{indexers_jvm.TOOLS}/apache-maven-0.test-bin.zip" in built_inputs
+
+    # Node specialist: YAML-parsed inline pnpm workspaces, NX/Turbo env, Corepack, and version probes.
+    inline_ws = prepared({
+        "package.json": {"name": "root"},
+        "pnpm-lock.yaml": "",
+        "pnpm-workspace.yaml": "packages: [packages/*]\n",
+        **UI,
+    })
+    assert inline_ws["restores"] == {"pnpm": ["."]} and inline_ws["gaps"] == []
+    assert runner.unprepared({"runner": "bun"}, [], "node") is not None
+    assert runner.unprepared({"runner": "bun"}, [{"tool": "bun", "version": "1.2.0"}], "node") is None
+
+    py_app = {
+        "root": "svc", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "svc:app"],
+        "family": "python", "port": 8000, "declared_in": "svc/pyproject.toml",
+        "needs_build": True,
+        "build": {"root": "svc", "runner": "python", "argv": ["python", "manage.py", "collectstatic"],
+                  "declared_in": "svc/pyproject.toml"},
+        "verify": [],
+    }
+    mvn_app = {
+        "root": "api", "mode": "start", "runner": "mvn", "argv": ["mvn", "spring-boot:run"],
+        "family": "maven", "port": 8080, "declared_in": "api/pom.xml",
+        "jvm": {"root": "api", "jdk": None, "toolchains": []},
+        "verify": [{"root": "api", "runner": "mvn", "argv": ["mvn", "test"], "path": "api/pom.xml"}],
+    }
+    nx_app = {
+        "root": "web", "mode": "start", "runner": "node", "argv": ["node", "dist/server.js"],
+        "family": "node", "port": 4200, "declared_in": "web/package.json#scripts.start",
+        "verify": [{"root": "web", "runner": "pnpm", "argv": ["pnpm", "nx", "test", "web"], "path": "web/package.json"}],
+    }
+    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": []}
+    custom_log = "/tmp/custom-daodan-restore.log"
+    with mock.patch.object(preparation, "LOG", custom_log):
+        own = runner.restored(tmp_path, planned)
+        assert custom_log in preparation.restore("uv", ["svc"])
+        assert custom_log in preparation.rebuild("pnpm", ["web"])
+        assert custom_log in base.guarded("make", ".", "make")
+    prepare, execute = runner.build_scripts(planned, [], own)
+
+    py_marker = base.failure_marker("uv", "svc")
+    py_bin = python.python_interpreter("svc", "uv", "/work")
+    assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
+    assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
+    assert f'PATH="$(dirname {py_bin})":"$PATH" timeout -k 30 900 python manage.py collectstatic' in execute
+    assert "step providers" in own["jvm"][0]
+    assert node.NX_ENV in execute and "corepack enable" in prepare
+    assert "DAODAN-VERSION 0 python" in execute and "DAODAN-VERSION 0 pip" in execute
+    assert "DAODAN-VERSION 1 java" in execute and "DAODAN-VERSION 2 node" in execute
+
+    # Hybrid Make module verified with pytest gets Python venv + check; bound-method specialist hooks do not raise TypeError.
+    hybrid_make_py = {
+        "root": "svc", "mode": "start", "runner": "make", "argv": ["make", "run"],
+        "family": "make", "port": 8000, "declared_in": "svc/Makefile",
+        "verify": [{"root": "svc", "runner": "pytest", "argv": ["python3", "-m", "pytest"], "path": "svc/pyproject.toml"}],
+    }
+    hybrid_own = runner.restored(tmp_path, {"apps": [hybrid_make_py], "toolchains": []})
+    _hp_prep, hp_exec = runner.build_scripts({"apps": [hybrid_make_py], "toolchains": []}, [], hybrid_own)
+    assert f"test ! -f {py_marker} && test -x {py_bin}" in hp_exec
+
+    class BoundSpecialist:
+        def used(self, _one: dict) -> bool:
+            return True
+
+        def plan(self, _project: Path, _planned: dict) -> dict:
+            return {"lines": ["echo bound"]}
+
+        def checks(self, _one: dict) -> list[str]:
+            return ["test -f /ok"]
+
+    bound = BoundSpecialist()
+    assert base.plan_technology("bound", bound, tmp_path, {"apps": [py_app]}) == {"lines": ["echo bound"]}
+    assert base.verify_checks(bound, py_app, "bound", {}) == ["test -f /ok"]
+    assert preparation.lerna_major({"devDependencies": {"lerna": "^6.0.0"}}, ": : :\n- [bad", "pnpm-lock.yaml") == 6
+
+    # Architectural decoupling: runner.py imports zero indexers, zero premap modules at top level, and zero non-JS observers.
+    tree = ast.parse(Path(runner.__file__).read_text(encoding="utf-8"))
+    observers = {"clang", "dotnet", "go", "jvm", "python", "rust"}
+    for stmt in ast.walk(tree):
+        if isinstance(stmt, ast.ImportFrom) and stmt.module:
+            assert not stmt.module.startswith("daodan.core.indexers"), stmt.module
+            if stmt.module == "daodan.core.dynamic":
+                assert not ({alias.name for alias in stmt.names} & observers), [a.name for a in stmt.names]
+    for stmt in tree.body:
+        if isinstance(stmt, ast.ImportFrom) and stmt.module:
+            assert not stmt.module.startswith("daodan.core.premap"), stmt.module
+
+
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
@@ -850,3 +1444,79 @@ if __name__ == "__main__":  # recording a manager's answer, in Modal's container
     stored = {"versions": {"uv": version}, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
               "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
     (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
+
+
+# --- the version rules of an expert (AGENTS.md «Regole per versione degli esperti») ---------------------------------
+
+def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in_their_range(tmp_path):
+    """`node.VERSION_RULES`: Node resolves the package from the module's folder, npm's own semver judges its version,
+    and the step's variable is set for a version in the range alone (Next.js before 16.5.0 sizes its workers by the
+    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), unset for any other and where the package is not
+    there. The lines run here on this machine's Node over package.json files this test writes: no project code."""
+    import subprocess
+    from daodan.core.preparation import node
+    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))") in node.VERSION_RULES
+    assert node.module_lines({"root": ".", "family": "python"}) == []
+    lines = node.module_lines({"root": "apps/www", "family": "node"})
+    assert len(lines) == 2 * len(node.VERSION_RULES) and "cd /work/apps/www" in lines[0], lines
+    programs = shutil.which("node"), shutil.which("npm")
+    if not all(programs) or os.name == "nt":
+        pytest.skip("the lines need Node, npm and a POSIX shell on this machine")
+    semver = Path(programs[1]).resolve().parents[1] / "node_modules/semver"
+    if not (semver / "package.json").is_file():
+        pytest.skip("this machine's npm does not carry its semver where the container's does")
+    for name, version in (("old", "16.4.6"), ("new", "16.5.0"), ("none", None)):
+        (tmp_path / name / "node_modules/next").mkdir(parents=True)
+        if version:
+            (tmp_path / name / "node_modules/next/package.json").write_text(json.dumps({"version": version}), "utf-8")
+    seen = {}
+    for name in ("old", "new", "none"):
+        script = "\n".join(node.module_lines({"root": name, "family": "node"}))
+        for told, here in ((f"{preparation.T}/node/bin/node", programs[0]),
+                           (f"{preparation.T}/node/lib/node_modules/npm/node_modules/semver", str(semver)),
+                           ("/work/", f"{tmp_path}/")):
+            script = script.replace(told, here)
+        done = subprocess.run(["bash", "-c", f'export CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
+                              capture_output=True, text=True, timeout=60)
+        seen[name] = done.stdout.strip()
+    # what the rule's own `nproc` says here: it also follows OMP_NUM_THREADS, which Modal sets, so the affinity is
+    # not the number to compare with (5 against 21 in the suite's run 48748383883)
+    given = int(subprocess.run(["nproc"], capture_output=True, text=True, timeout=60).stdout)
+    assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen
+
+
+def test_a_jvm_step_on_a_declared_jdk_runs_the_mise_its_setup_installed_executable():
+    """Measured on six projects of the corpus at 117b77a4 (jhipster-sample, kotlinconf, quarkus-super-heroes,
+    robot-shop, spring-boot-admin, vaadin-crm): `/daodan/state/in/mise: Permission denied`, the input keeps the mode of
+    the download. The setup installs it in `T/bin` with mode 755 (`mise.NEED`)."""
+    from daodan.core.preparation import base, jvm, mise
+    build = {"root": ".", "jdk": {"vendor": "ADOPTIUM", "version": "21"}}
+    for bash in (jvm.script("prepare", "true", java=jvm.mise_version(build["jdk"])),
+                 jvm.jvm_started(build, "java -version")):
+        assert f"{base.T}/bin/mise where" in bash and f"{base.IN}/mise where" not in bash
+    assert f"install -m 755 {base.IN}/mise {base.T}/bin/mise" in mise.NEED["setup"]
+
+
+def test_a_fuzzy_version_and_a_precise_one_of_the_same_release_are_one_request_for_the_precise_one():
+    """Measured at 117b77a4 on beekeeper-studio (node 24 beside v24.21.0) and bluesky-social-app (24.22 beside 24.22.1):
+    `one version per tool per run`, and no module prepared. mise reads `node@24` as the newest 24.x (its fuzzy
+    versions): the two ask the same, the precise one is installed. Two releases apart stay a conflict."""
+    for order in ((("24", ".nvmrc"), ("v24.21.0", "package.json#engines")),
+                  (("v24.21.0", "package.json#engines"), ("24", ".nvmrc"))):
+        found = preparation.toolchains([{"tool": "node", "version": v, "declared_in": at} for v, at in order])
+        assert found["gaps"] == [] and any("node@24.21.0" in line for line in found["lines"]), found
+    found = preparation.toolchains([{"tool": "node", "version": "24.22", "declared_in": ".nvmrc"},
+                                    {"tool": "node", "version": "24.22.1", "declared_in": "package.json#engines"}])
+    assert found["gaps"] == [] and any("node@24.22.1" in line for line in found["lines"])
+    apart = preparation.toolchains([{"tool": "node", "version": "24.22", "declared_in": ".nvmrc"},
+                                    {"tool": "node", "version": "24.21.0", "declared_in": "package.json#engines"}])
+    assert [gap["kind"] for gap in apart["gaps"]] == ["toolchain_unavailable"]
+    assert preparation._fuzzy("temurin-21", "21") is None and preparation._fuzzy("1.2.3-rc1", "1.2") is None
+
+
+def test_a_turbo_task_keeps_the_run_s_proxy():
+    """Turborepo's strict mode drops HTTP(S)_PROXY from a task: measured at 117b77a4 on heroui, react-email and
+    karakeep (`EAI_AGAIN` under `turbo run`, no host asked). `loose` is its documented mode that passes them."""
+    from daodan.core.preparation import node
+    one = {"root": ".", "runner": "npx", "argv": ["npx", "--no", "turbo", "run", "dev"], "family": "node"}
+    assert node.TURBO_ENV in node.execute_lines([one]) and "TURBO_ENV_MODE=loose" in node.TURBO_ENV

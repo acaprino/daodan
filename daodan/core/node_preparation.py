@@ -118,15 +118,17 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
         return restored["lines"], alone
     chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node"
                                     and preparation.EXACT.match(str(t.get("version") or ""))])
+    runtime = restored.get("runtime") or {}
     node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
-    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], "cd /work || exit 70",
+    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], *runtime.get("lines", ()),
+                        "cd /work || exit 70",
                         *restored["lines"]])
     return [], {"node_restore": {"tools": {"lines": node["lines"], "caps": node["caps"]}, "script": script,
                                  "generate": "\n".join(["cd /work || exit 70", *restored.get("generate", ())]),
                                  "inputs": [f"{preparation.IN}/{name}" for _, _, name in
-                                                              (preparation.NODE, *chains["files"])],
+                                                              (preparation.NODE, *chains["files"], *runtime.get("files", ()))],
                                  "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
-                                                  *hosts})}}
+                                                  *runtime.get("hosts", ()), *hosts})}}
 
 
 def _volumes(token):

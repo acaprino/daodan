@@ -57,7 +57,7 @@ export type Source = { file: string; loading?: boolean; error?: string; text?: s
 
 export type EngineDraft = Partial<Engine> & { api_key: string };
 export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models';
-export type Asked = { run: string; question: string; state: string; text: string; tools: string[]; cause: string | null; ms?: number };
+export type Asked = { run: string; agent?: { id: string; name: string }; question: string; state: string; text: string; tools: string[]; cause: string | null; ms?: number };
 
 export type Snapshot = Readonly<{
   kept: Kept;
@@ -89,6 +89,7 @@ export type Snapshot = Readonly<{
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
+  memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
 }>;
 
 type Run = Pick<Snapshot, 'server'>;

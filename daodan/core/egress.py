@@ -26,6 +26,13 @@ each connection to a host that asks (`container.PROXY_SCRIPT`, `ASKED`), the req
 connection waits for the answer, with no time limit (`container.Asked`); a run that has not started waits for its
 tool's hosts the same way (`preflight`). Elsewhere (MCP, the command line) nobody answers: the proxy refuses at once and
 the request stays (`approval_required`).
+
+One analysis may run with every public host allowed (`analysis` with `allow_all_hosts`, set only by the command
+line's `--dangerously-allow-all-hosts`): each request is answered at once in the person's place, "once" for a public
+host and "no" for the user's own network, and each such answer is kept with its author (`FLAG`, `answered`) beside the
+analysis's answers and ends with them. Nothing is written to the project's lists or to the canonical hosts, and the
+proxy still connects to public addresses only (`egress_proxy.connect_public`). The App, MCP and the environment
+cannot turn it on.
 """
 from __future__ import annotations
 
@@ -76,6 +83,8 @@ REPLIES = ("always", "once", "no", "block")
 EMPTY = {"always": [], "block": []}  # the lists of a project with none (`load`): "always" and "block" are kept
 ASKER = contextvars.ContextVar("egress_asker", default="")  # the tool whose runs ask now (`asking`); "" none named
 PROJECT = contextvars.ContextVar("egress_project", default="")  # the analysed project's name (`within`); "" none
+FLAG = "flag"  # the author of the answers `--dangerously-allow-all-hosts` gives (`answered`)
+ALLOWS_ALL: set[str] = set()  # the projects this process analyses with the flag (`allowing_all`); its threads share it
 
 
 def project_of(manifest: Path) -> str:
@@ -102,12 +111,31 @@ def within(project: str):
 
 
 @contextlib.contextmanager
-def analysis(project: str):
+def allowing_all(project: str):
+    """Within it this process answers the project's requests in the person's place (`collect`): "once" for a public
+    host, "no" for the user's own network. `analysis` enters it for an analysis started with the flag, and a stage of
+    that analysis in its own process enters it alone (`resolve_edges`): the answers are the analysis's, not the stage's."""
+    entered = project not in ALLOWS_ALL  # entered again within itself, the outer one ends it
+    ALLOWS_ALL.add(project)
+    try:
+        yield
+    finally:
+        if entered:
+            ALLOWS_ALL.discard(project)
+
+
+@contextlib.contextmanager
+def analysis(project: str, *, allow_all_hosts: bool = False):
     """One analysis of the project, all its steps: the requests of the one before are gone when it starts (`begin`),
-    its "once" and "no" answers when it ends, however it ends (`end`); its runs ask under the project's name."""
+    its "once" and "no" answers when it ends, however it ends (`end`); its runs ask under the project's name.
+    `allow_all_hosts` is the command line's `--dangerously-allow-all-hosts`, the one way in (`allowing_all`): it says
+    so on stderr, and the answers it gave (`answered`) end with the analysis as every other."""
     begin(project)
     try:
-        with within(project):
+        if allow_all_hosts:
+            print(f"warning: --dangerously-allow-all-hosts: the analysis of {project} reaches every public host its "
+                  "code asks for, with no approval", file=sys.stderr, flush=True)
+        with within(project), allowing_all(project) if allow_all_hosts else contextlib.nullcontext():
             yield
     finally:
         end(project)
@@ -205,15 +233,24 @@ def session(project: str) -> dict:
     return _held(project) or new_session()
 
 
-def respond(host: str, project: str, reply: str) -> None:
+def respond(host: str, project: str, reply: str, *, by: str = "", request: dict | None = None) -> None:
     """The user's `reply` about `host`, kept: "always" and "block" in the project file (`keep`), "once" and "no" in
-    the analysis's answers, shared; the request is no longer pending. Called by whoever answers, in any process."""
+    the analysis's answers, shared; the request is no longer pending. Called by whoever answers, in any process. An
+    answer given in the person's place names its author (`by`: `FLAG`) and its `request`, kept beside the analysis's
+    answers (`answered`); the person's later answer about the host takes its place."""
     with locked():
         _, answers = answer(EMPTY, session(project), host, project, reply)
         if reply in ("always", "block"):
             keep(project, host, reply)
         shared = _read(SESSION_FILE)
-        shared[project] = {**_row(shared, project), **answers}
+        row = {**_row(shared, project), **answers}
+        said = [one for one in _answered(row) if one["host"] != host.lower()]
+        if by:
+            said.append({"host": host.lower(), "port": (request or {}).get("port", ""),
+                         "tool": (request or {}).get("tool", ""), "answer": reply, "by": by})
+        if said or "answered" in row:
+            row["answered"] = said
+        shared[project] = row
         _write(SESSION_FILE, shared)
         rows = _read(PENDING_FILE)
         rows[project] = [row for row in rows.get(project, []) if row.get("host") != host.lower()]
@@ -222,6 +259,19 @@ def respond(host: str, project: str, reply: str) -> None:
     if pending_map:
         for key in [k for k in pending_map if k[0] == host.lower()]:
             pending_map.pop(key, None)
+
+
+def _answered(row: dict) -> list[dict]:
+    said = row.get("answered")
+    return [one for one in said if isinstance(one, dict) and isinstance(one.get("host"), str)] \
+        if isinstance(said, list) else []
+
+
+def answered(project: str) -> list[dict]:
+    """The answers of the project's analysis that were given in the person's place, in the order given, each
+    `{"host", "port", "tool", "answer": "once" | "no", "by": FLAG}`: what `--dangerously-allow-all-hosts` opened and
+    what it refused. They end with the analysis (`end`)."""
+    return _answered(_row(_read(SESSION_FILE), project))
 
 
 def begin(project: str) -> None:
@@ -390,10 +440,12 @@ def answer(state: dict, session: dict, host: str, project: str, reply: str) -> t
     return {"always": always, "block": block}, {"allow": allow, "deny": deny}
 
 
-def answerable() -> bool:
-    """Whether a person answers this process's requests: the app's analyses (`ANSWERS`, set by the app for the processes
-    it starts). There a held connection waits for the answer; MCP and the command line have nobody, and refuse at once."""
-    return os.environ.get(ANSWERS) == "app"
+def answerable(project: str | None = None) -> bool:
+    """Whether the requests of `project` (default: the analysis's, `within`) are answered while a run waits: the
+    app's analyses, where a person answers (`ANSWERS`, set by the app for the processes it starts), and an analysis
+    started with the flag, answered at once (`allowing_all`). There a held connection waits for the answer; MCP and
+    the command line without the flag have nobody, and refuse at once."""
+    return os.environ.get(ANSWERS) == "app" or (project or PROJECT.get()) in ALLOWS_ALL
 
 
 def wait(project: str, hosts, stop=None) -> None:
@@ -510,6 +562,10 @@ def collect(project: str, refused: list[dict], where: dict | None = None,
                 shared = _read(SESSION_FILE)
                 shared[project] = {**_row(shared, project), "looked": _looked(project) + looked}
                 _write(SESSION_FILE, shared)
+        if project in ALLOWS_ALL:  # the flag answers each request once, as the person would, through `respond`
+            for row in asks:
+                respond(row["host"], project, "no" if row["network"] else "once", by=FLAG, request=row)
+            return requests(refused, project, state, session(project), WHERE.get(project) if where is None else where)
     return asks, gaps
 
 
@@ -527,8 +583,8 @@ def preflight(project: str, hosts: tuple[str, ...]) -> tuple[list[dict], list[di
     state, answers = load(project), session(project)
     ask = [{"host": host.removeprefix("http://"), "port": "80" if host.startswith("http://") else "443"}
            for host in dict.fromkeys(name.lower() for name in hosts) if decide(host, project, state, answers) == "ask"]
-    asked, _ = collect(project, ask, waits=answerable())
-    if asked and answerable():
+    asked, _ = collect(project, ask, waits=answerable(project))
+    if asked and answerable(project):
         wait(project, [row["host"] for row in asked])
         return [], []
     return asked, approval_gap(asked, "before")
@@ -573,7 +629,8 @@ def groups(projects: list[str]) -> list[dict]:
 
 def reply(project: str, hosts: list[str], said: str) -> None:
     """The user's answer `said` (one of `REPLIES`) to the requests of `project` for `hosts`, a group of them: the
-    app's action, the only one that answers (MCP and the command line only read `groups`). A host that does not wait
+    app's action, the only one a person answers with (MCP and the command line only read `groups`; the command line's
+    `--dangerously-allow-all-hosts` answers by itself, `allowing_all`). A host that does not wait
     for an answer is refused, so that a page answers what was asked and nothing else."""
     if said not in REPLIES:
         raise ValueError(f"the answer must be one of {', '.join(REPLIES)}")
@@ -587,8 +644,8 @@ def reply(project: str, hosts: list[str], said: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """`daodan egress PROJECT...`: the requests waiting for an answer, by tool, as JSON. It never answers one: only the
-    app does, where the user sees them."""
+    """`daodan egress PROJECT...`: the requests waiting for an answer, by tool, as JSON. It never answers one: the
+    person does in the app, where they are seen."""
     parser = argparse.ArgumentParser(description="The hosts an analysis waits for the user to approve in the app.")
     parser.add_argument("projects", nargs="+", type=Path, help="the analysed project's folder")
     args = parser.parse_args(argv)

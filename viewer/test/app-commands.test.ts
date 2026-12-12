@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError,
-  envOptionLabel, gradeOf, hasPreselection, isReady, KINDS, lineOf, NONE, offerNote, pickedCount, PRESELECTED, removeBody,
-  removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, workOf,
+  envOptionLabel, gradeOf, hasPreselection, isReady, KINDS, lineOf, memoryField, NONE, offerNote, pickedCount, PRESELECTED, removeBody,
+  removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, withMemory, workOf,
 } from '../app/commands.ts';
 import type { AppState, Command, Plan, SlotVariables } from '../app/server.ts';
 
@@ -231,4 +231,23 @@ test('command variables show every found source, hide tracked .env values, switc
   assert.equal(envNameError(''), 'Scrivi il nome della variabile.');
   assert.equal(envNameError('1BAD'), 'Usa lettere, cifre e underscore, iniziando con una lettera o underscore.');
   assert.equal(envNameError('MY_VAR_1'), '');
+});
+
+test('the memory of the project\'s containers: the field shows what is kept, and the button sends only what the person typed', () => {
+  const plan = (kept: number | null): Plan => ({ ...PLAN, policy: { ...PLAN.policy, memory_gb: { kept, default: 4 } } });
+  // Nothing typed: the kept value in view, nothing sent, so the server keeps what it has.
+  assert.deepEqual(memoryField(plan(null), null), { value: '', fallback: 4, error: '' });
+  assert.deepEqual(memoryField(plan(8), null), { value: '8', fallback: 4, error: '' });
+  assert.deepEqual(withMemory(PRESELECTED, memoryField(plan(8), null)), { preselected: true });
+  // A whole number of GB from 1 is sent as it is, with either button; an emptied field asks for the default again.
+  assert.deepEqual(withMemory(PRESELECTED, memoryField(plan(null), ' 16 ')), { preselected: true, memory_gb: 16 });
+  assert.deepEqual(withMemory({ choices: [] }, memoryField(plan(8), '')), { choices: [], memory_gb: null });
+  // Anything else is said in the field, and has nothing to send.
+  for (const wrong of ['0', '-2', '1.5', '8 GB', 'otto']) {
+    const field = memoryField(plan(8), wrong);
+    assert.deepEqual([field.value, field.error, 'send' in field], [wrong, 'Scrivi un numero intero di GB, da 1 in su.', false]);
+  }
+  // A server that says no memory (an older one): the runner's 4 GB as the default in view.
+  assert.equal(memoryField(PLAN, null).fallback, 4);
+  assert.equal(memoryField(null, null).value, '');
 });

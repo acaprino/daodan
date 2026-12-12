@@ -16,14 +16,13 @@ Neither creates virtual environments, installs packages, or runs project code.
 from __future__ import annotations
 
 import configparser
-import posixpath
 import tomllib
 from pathlib import PurePosixPath
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, python_tests
 
-NAME, VERSION, RANK = "tox", preparation.TOX_VERSION, "model"
+NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -125,10 +124,6 @@ def _env_rank(name: str, base_python: str) -> tuple[int, int, str] | None:
     return (2, 0, name)
 
 
-def _is_test_command(commands_text: str) -> bool:
-    return any(pattern.search(commands_text) for pattern in python_tests.RUNS.values())
-
-
 def _deps_block(rel: str, section: str, cfg) -> dict | None:
     reqs = [line.strip() for line in cfg.get("deps", "").splitlines() if line.strip()]
     extras = [w for w in cfg.get("extras", "").replace(",", " ").split() if w]
@@ -152,14 +147,16 @@ def read(context, commands, results):
             said = ((cfg_res or {}).get("stderr") or (cfg_res or {}).get("stdout") or "").strip()[-400:]
             rc = (cfg_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": rel,
-                         "detail": f"tox config failed (status {rc}): {said}"})
+                         "cause": "tox config failed", "detail": f"tox config failed (status {rc}): {said}",
+                         "remedy": "Check the tox configuration and diagnostics in the container."})
             continue
         parser = configparser.ConfigParser(interpolation=None, strict=False)
         try:
             parser.read_string(cfg_res["stdout"])
         except configparser.Error as exc:
             gaps.append({"kind": "model_failed", "path": rel,
-                         "detail": f"tox config output was not valid INI: {exc}"})
+                         "cause": "invalid tox output", "detail": f"tox config output was not valid INI: {exc}",
+                         "remedy": "Check the tox config output in the container."})
             continue
 
         list_res = answers.get("list")
@@ -170,7 +167,7 @@ def read(context, commands, results):
         ordered_envs = [*dict.fromkeys([*(e for e in listed_order if e in env_sections), *sorted(env_sections)])]
 
         nodes = []
-        test_candidates: list[tuple[tuple[int, int, str], str, str, dict | None]] = []
+        test_candidates = []
         for env in ordered_envs:
             section = env_sections[env]
             cfg = parser[section]
@@ -185,21 +182,35 @@ def read(context, commands, results):
             node["open"] = []
             node["root"] = folder
             nodes.append(node)
-            if _is_test_command(cmd_text):
-                rank = _env_rank(env, cfg.get("base_python", ""))
-                if rank is not None:
-                    test_candidates.append((rank, env, section, _deps_block(rel, section, cfg)))
+            try:
+                runners = {runner for words in python_tests.tox_commands(cmd_text)
+                           if (runner := python_tests.runner(words)[0])}
+            except ValueError as error:
+                gaps.append({"kind": "model_failed", "path": rel,
+                             "cause": "invalid tox command", "detail": f"{section}.commands: {error}",
+                             "remedy": "Check the command quoting in the tox config."})
+                continue
+            rank = _env_rank(env, cfg.get("base_python", ""))
+            if runners and rank is not None:
+                test_candidates.append((rank, env, section, _deps_block(rel, section, cfg), runners))
 
         if nodes:
             listings.append({"path": rel, "nodes": nodes, "partial": any(n["line"] is None for n in nodes)})
         if test_candidates:
             test_candidates.sort(key=lambda item: item[0])
-            _, best_env, best_section, deps = test_candidates[0]
+            _, best_env, best_section, deps, _ = test_candidates[0]
             entry = {"root": folder, "runner": NAME, "argv": ["tox", "run", "-e", best_env],
                      "declared_in": f"{rel}#{best_section}", "args": []}
             if deps:
                 entry["deps"] = deps
             tests.append(entry)
+            for direct in context.stated.get("tests", ()):
+                if direct["root"] != folder:
+                    continue
+                runner = direct["runner"]
+                deps = next((candidate[3] for candidate in test_candidates if runner in candidate[4]), None)
+                if deps:
+                    tests.append({"root": folder, "runner": runner, "deps": deps})
 
     facts = {k: v for k, v in (("command_files", listings), ("tests", tests)) if v}
     return {"facts": facts, "gaps": gaps}

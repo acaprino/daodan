@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from daodan.core import container_runner, premap, snapshot
-from daodan.core.boxes import commands, module_commands, module_graph, runnable
+from daodan.core.delegated_tasks import commands, module_commands, module_graph, runnable
 from daodan.core.premap import command_nodes, compose, dockerfile, make, task_commands
 from daodan.core.snapshot_store import open_snapshot
 

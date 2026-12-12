@@ -1,0 +1,157 @@
+# Delegated tasks (`daodan.core.delegated_tasks`)
+
+A delegated task is a question Daodan gives to a tool the person chose, an engine (a remote model API or a local coding
+agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
+answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
+facts, the model judges, and only a person confirms
+([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). Two tasks
+exist: `commands` and `runnable` (`TASKS`).
+
+## The record
+
+Every task answers with the same record, schema `daodan/box/v1`:
+
+| Field | Value |
+| --- | --- |
+| `schema` | `daodan/box/v1` |
+| `box` | the task's name: `commands` or `runnable` |
+| `version` | the task's `VERSION`; a record of another version is read as `missing` |
+| `state` | `ran`, `stub` or `failed` |
+| `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
+| `output` | the answer, valid for the task's schema and checked by the task's `check`; `null` unless `state` is `ran` |
+| `gaps` | what is missing or was dropped, each `kind`, `detail` and optional `remedy` |
+| `digest` | what the record answers (see «Freshness»); written by `ensure` |
+
+States:
+
+- `stub`: no engine is set. One gap, `box_engine_unavailable`.
+- `failed`: the setting cannot be read (`box_setting_invalid`), or calls were made and none was answered.
+- `ran`: at least one call was answered. `output` holds what passed the checks, and `gaps` holds the rest.
+
+Gaps of every task: `box_engine_failed` (a call failed, or the run was cancelled; after a provider fails a call as
+unreachable no further call is sent), `box_prompt_withheld` (masking could not run), `box_answer_malformed` (no JSON
+object, or one that breaks the schema) and `box_item_malformed` (one item of a list breaks the schema and is dropped).
+
+A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `check`), `given(manifest)` (the input),
+`project(root)`, and `path`, `recorded`, `state` and `ensure` for the record beside a manifest.
+
+## Engines and settings
+
+A task's engine is a JSON object with an `engine` field, read from `DAODAN_TASK_<NAME>` (for example
+`DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, which holds for every task. `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are
+accepted as alternative names, in the order `DAODAN_TASK_<NAME>`, `DAODAN_BOX_<NAME>`, `DAODAN_TASK`, `DAODAN_BOX`.
+The setting never holds a key: `api_key_env` names the variable that does.
+
+```sh
+# a remote or local API through Mukade
+DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'
+DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "gpt-5", "api_key_env": "OPENAI_API_KEY"}'
+# a profile named in MUKADE_DATA_DIR/endpoints.json
+DAODAN_TASK_COMMANDS='{"engine": "remote", "endpoint": "analysis"}'
+# a local harness through Mukade
+DAODAN_TASK='{"engine": "claude_code"}'
+```
+
+`engine` is `remote` or one of `daodan.core.engines.MUKADE_HARNESSES`
+([ADR](../../../docs/adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)).
+
+## Guarantees of a call
+
+- **Masking**: the text of each call passes through Secretlint (`daodan.core.secret_mask`) before it is sent. Where
+  masking cannot run nothing is sent.
+- **Empty folder**: each call runs in a temporary folder of its own, never in the project's.
+- **Schema**: the answer is the first JSON object in the engine's text, validated with JSON Schema; the schemas are
+  strict (every field required, `null` where it says nothing).
+- **Nothing runs**: a task reads records and files. It starts no command of the project.
+
+## Freshness
+
+`ensure` returns the record on disk while it is `fresh`, and otherwise asks again and replaces the file whole. The
+digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
+setting. A `failed` record is never fresh. A `stub` is kept and becomes stale once a setting is there.
+
+## The `commands` task
+
+For each module, how the dynamic step starts it live and runs its tests
+([ADR](../../../docs/adr/2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)). The
+pre-map already states the starts and tests each build tool declares; the model confirms them, corrects them, or adds
+the ones missing from the module's files. `VERSION` is 6 and the record is `commands-box.json`.
+
+- **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
+  `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
+  processes that start each module (at most 8 a module, then a count); `found`, the pre-map's starts and tests;
+  `evidence`, per unit (`""` is the whole system) the index of files that may write a command, each a path and a size
+  with no text; `evidence_partial`, why the index is incomplete, or `null`; optional `calls`, the invocations the
+  project's own tool lists; optional `gui_imports`, the desktop toolkit imports of a unit's sources.
+- **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
+  in 24,000 characters all are read; otherwise a first call picks from the index
+  ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)). File lines carry
+  their numbers. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
+- **Output**: `commands`, each with `kind` (`ASKED`: `starts` or `tests`), `status` (`confirmed`, `corrected`,
+  `added`), `root`, `argv`, `source` (the keys of `SOURCES`: `ci`, `project`, `convention`, `proposal`),
+  `declared_in`, `has`, `rests_on`, `why`, `surface`, `port`, `runner`, and the `unit` Daodan adds; `gaps`, each `kind`
+  and `why`, for a unit that does not start or has no tests. `SOURCES` maps the first three sources to the stored
+  grade `dichiarato` (declared) and `proposal` to `proposto` (proposed).
+- **Checks**: a command is dropped with `box_commands_dropped` when `argv` is empty or holds a control character,
+  `root` is no folder of the project, the port is out of range, the cited line (3 lines around it) does not hold
+  `has`, or a proposal rests on a place the project lacks. Other gaps: `box_evidence_partial`, and
+  `box_places_unchecked` when no project was given.
+- **In the pipeline**: `run_and_observe` asks the task before it runs anything (`RunAndObserve.discover_commands`,
+  `script_discovery.assist`), on every pass. `commands.merged` then offers the record's starts and tests to the plan
+  as `proposto`, by `assistant`, `proposed_by` `daodan.box.commands`, never preselected: none runs until the person
+  confirms it. A folder whose command the person set is left as it is. See
+  [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
+- **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
+  task should give.
+
+## The `runnable` task
+
+Which modules start and can be watched, of what type, and what each does
+([ADR](../../../docs/adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)). Its input
+holds the names of the commands the project's files declare, read and never run; an answer is checked against the
+input alone. `VERSION` is 10 and the record is `runnable-box.json`.
+
+- **Input** (`daodan/box/runnable-input/v1`): `modules`, one row per module under the same unit name `commands` uses:
+  graph id, folder, manifest, kind, the manifest's description (`says`), languages, source file count, tools,
+  frameworks, surfaces, entries, the pre-map's starts, the names of its declared commands, and the modules it uses and
+  is used by.
+- **Calls**: one JSON line per row, as many rows a call as 24,000 characters hold.
+- **Output**: `modules`, each `unit`, `category` (`module`, `support` or `null`), `kind` (`app`, `service`, `worker`,
+  `cli`, `library`, `plugin` for a module; `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`
+  for support; or `null`), `surfaces`, `runnable` (boolean), `description`, and the graph `id` Daodan adds. The
+  meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
+- **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
+  (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
+  words stay; modules without an answer are told (`box_modules_unanswered`).
+- **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
+  and each module without an answer. `runnable.registry` joins each row with the model's words by id.
+- **Who runs it**: only a request does, `daodan delegate runnable`; no pipeline step asks it. When the record exists
+  and its state is `ran`, the envelope builder (`daodan/core/visual.py`) reads its classifications; an unreadable
+  record there is a gap.
+
+## Commands
+
+```sh
+daodan delegate <commands|runnable> SOURCE [--root DIR] [--engine JSON] [--input | --prompt]
+
+daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
+daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
+daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first calls, nothing asked
+daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
+daodan delegate runnable <manifest.sqlite> --prompt
+```
+
+`SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
+record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
+JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting. `daodan box` is
+accepted as another name of the command, and `daodan.core.boxes` as another import name of the package.
+
+## Other modules, tests and limits
+
+- `module_commands.py` and `module_graph.py` hold a command discovery measured apart from the pipeline
+  ([ADR](../../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md));
+  `runnable` reads the project's command nodes through it.
+- Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
+  (`runnable`), `tests/test_module_commands.py` (`module_commands`).
+- Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
+  the evidence index holds the snapshot's files only (`box_evidence_partial`).

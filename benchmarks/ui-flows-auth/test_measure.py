@@ -1,0 +1,66 @@
+"""The counts of `modal_measure.py` on a hand-made `observed-controls.json`, without Modal.
+
+    python -m pytest benchmarks/ui-flows-auth/test_measure.py -q
+"""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("ui_flows_auth_measure", Path(__file__).with_name("modal_measure.py"))
+measure = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(measure)
+
+OBSERVED = {"apps": [{"root": ".", "pages": [
+    {"url": "http://localhost:5173/", "controls": [
+        {"role": "link", "name": "Sign in", "state": "pressed", "navigated": "http://localhost:5173/login"},
+        {"role": "button", "name": "Menu", "state": "pressed", "handler_id": "s1", "revealed": [
+            {"role": "menuitem", "name": "Settings", "state": "pressed", "navigated": "http://localhost:5173/settings",
+             "handler_id": "s2"},
+            {"role": "menuitem", "name": "Help", "state": "failed", "reason": "not_found_again"},
+        ]},
+        {"role": "button", "name": "Theme", "state": "pressed", "handler": {"name": "toggle"}},
+        {"role": "textbox", "name": "Search", "state": "skipped", "reason": "needs_value"},
+    ]},
+    {"url": "http://localhost:5173/login", "login": {"kind": "form", "marked": True}, "controls": [
+        {"role": "button", "name": "Log in", "state": "pressed"},
+    ]},
+    {"url": "http://localhost:5173/admin", "redirected": "http://localhost:5173/login", "controls": []},
+]}]}
+
+
+def test_presses_count_each_pressed_control_once_with_the_revealed():
+    assert measure.presses(OBSERVED) == {"pressed": 5, "navigated": 2, "handler_id": 2, "both": 1, "neither": 2}
+
+
+def test_screens_count_the_pages_reached_as_themselves():
+    assert measure.screens(OBSERVED) == {"reached": 2, "with_login": 1}
+
+
+def test_no_exploration_counts_nothing():
+    assert measure.presses({"apps": []})["pressed"] == 0
+    assert measure.screens({}) == {"reached": 0, "with_login": 0}
+
+
+def test_a_project_counts_as_its_most_pressed_app():
+    side = {"root": "mail", "pages": [{"url": "http://localhost:3000/", "controls": [
+        {"role": "link", "name": "Next", "state": "pressed"}]}]}
+    rows = measure.per_app({"apps": [side, *OBSERVED["apps"]]})
+    assert [row["root"] for row in rows] == [".", "mail"]
+    assert rows[0]["presses"] == measure.presses(OBSERVED) and rows[0]["screens"] == measure.screens(OBSERVED)
+    assert [row["root"] for row in measure.per_app({"apps": [side, *OBSERVED["apps"]]}, "mail")] == ["mail", "."]
+    assert measure.per_app({}) == []
+
+
+def test_the_evidence_is_the_end_of_each_log_and_the_flags_of_each_phase(tmp_path):
+    out = tmp_path / "dynamic" / "out"
+    out.mkdir(parents=True)
+    (out / "app-0.log").write_text("x" * (measure.EVIDENCE + 5) + "EACCES", encoding="utf-8")
+    (tmp_path / "dynamic" / "build-1.log").write_text("built", encoding="utf-8")
+    (tmp_path / "dynamic" / "container-runs.jsonl").write_text(
+        '{"phase": "execute", "flags": ["--cap-drop", "ALL"], "exit_code": 0}\n', encoding="utf-8")
+    found = measure.evidence(tmp_path)
+    assert found["phases"] == [{"phase": "execute", "flags": ["--cap-drop", "ALL"], "exit": 0}]
+    assert found["logs"]["dynamic/build-1.log"] == "built"
+    assert len(found["logs"]["dynamic/out/app-0.log"]) == measure.EVIDENCE
+    assert found["logs"]["dynamic/out/app-0.log"].endswith("EACCES")

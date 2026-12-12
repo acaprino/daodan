@@ -6,12 +6,14 @@ project and the dynamic reviews share. Its guarantees:
 
 1. The project's code runs only in the container, never on the host.
 2. The container gets a copy of the files the snapshot perimeter walks and of those Git
-   tracks, dot directories included, minus the files the snapshot never reads, as a tar
-   through `cp -`; what Git ignores stays out, and a link Git tracks is that link only when
-   it leads inside the project (`copy_perimeter`). The `.env` files Git tracks are in it, as
-   in the CI's checkout: their values are read only in a container of Daodan's
-   (`dotenv_values`) and masked in what the run keeps (`masker`); any other file the snapshot
-   never reads stays out, a `file_withheld` gap. The project is never mounted or written;
+   tracks, dot directories included, as a tar through `cp -`; what Git ignores stays out,
+   and a link Git tracks is that link only when it leads inside the project
+   (`copy_perimeter`). No file is left out for its name or its content (the owner's rule of
+   10 December 2026: what is in the project is in the copy; a secret is masked where a text
+   leaves for a model, `secret_mask`): a module named `secrets.rs`, a test's `*.pem`, an
+   `.npmrc` are what the build reads. The values of its `.env` files are read only in a
+   container of Daodan's (`dotenv_values`) and masked in what the run keeps (`masker`).
+   The project is never mounted or written;
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
 3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
    execution) is on the run's internal network, whose only way out is a proxy that opens
@@ -151,7 +153,7 @@ PROXY_PORT = egress_proxy.DEFAULT_PORT
 NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
 CAPLESS = ("--cap-drop", "ALL")
 UNPRIVILEGED = (*CAPLESS, "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
-# A preparation in three containers (`T3.A.6b`, capabilities measured by `benchmarks/egress/modal_hardening.py`): the
+# A preparation in three containers (`T3.A.6b`, capabilities measured by `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`): the
 # copy put in the volumes and given to `NOBODY` (`OWN`: Daodan's `chown` alone, no network); the tools of
 # `preparation.NEEDS` installed into the state volume as root, without /work, with only the capabilities their
 # recipes need (`tools`); the restore and the rest of the preparation as `NOBODY` with no capability (`RESTORE`).
@@ -175,7 +177,7 @@ BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETG
 BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
 # The run's network: no way out (`--internal`), no IPv6, and no address of the host on its bridge, an option Kiri has
 # from 0.3.0 (API 1.47, identified by its `Kiri` server component), so the network's gateway is no way to the host's
-# listeners (`benchmarks/egress`).
+# listeners (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/egress`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
 NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
 KIRI_ISOLATED = (0, 3, 0)
@@ -184,6 +186,17 @@ SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
 BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}))  # `beside`'s chosen `dotenv_env` and `secret_env`
 HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
+PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
+
+
+@contextlib.contextmanager
+def phase_reporting(report):
+    """Observe phase boundaries and output of the current run without changing the container's logs."""
+    token = PHASE_REPORT.set(report)
+    try:
+        yield
+    finally:
+        PHASE_REPORT.reset(token)
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # a variable a shell exports
 # A CI step's shell as GitHub's runner runs it: none named, `bash -e` where the image has bash, else `sh -e`
 STEP_SHELLS = {None: "$SH", "bash": "bash --noprofile --norc -eo pipefail", "sh": "sh -e"}
@@ -881,24 +894,11 @@ def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
     return out
 
 
-def _withheld(relative: str, hit: secrets.Classification, mode: int | None) -> dict:
-    """The gap of a file the copy leaves out because Daodan never reads it, with the rule its name or content
-    meets."""
-    rule = (f"its name matches {hit.pattern}" if hit.pattern and hit.kind != "secret_content"
-            else "its name speaks of secrets and it holds a generated value")
-    why = ("Git does not track it, so the CI's checkout has no such file" if mode is None and hit.env
-           else "only the .env files Git tracks reach the copy")
-    return {"kind": "file_withheld", "path": relative,
-            "detail": f"{relative} is a file Daodan never reads ({rule}) and {why}: the copy leaves it out, and what "
-                      "reads it there finds nothing"}
-
-
 def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]], list[tuple[str, Path, str]],
                                     list[dict]]:
     """What the copy of `project` carries (`copy_perimeter`), relative to it: the folders the snapshot perimeter
-    walks (`.` the root), the files `(relative, path, mode)`, the `.env` files Git tracks among them, the links Git
-    tracks inside it `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`, and
-    `file_withheld` for any other file the snapshot never reads."""
+    walks (`.` the root), the files `(relative, path, mode)`, whatever their name, the links Git tracks inside it
+    `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`."""
     modes = tracked(project)
     folders, files = {"."}, dict.fromkeys(modes)
     for directory, names in Perimeter(project).walk():
@@ -927,13 +927,6 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
                 confinement.reject_link(path)
             except confinement.ConfinementError:
                 plain = False
-        hit = secrets.classify(relative, path if plain else None)
-        if hit.forbidden:
-            if plain and mode not in (None, LINK) and hit.env:  # as the CI's checkout holds it
-                kept.append((relative, path, mode))
-            elif plain or path.is_symlink():
-                gaps.append(_withheld(relative, hit, mode))
-            continue
         link = _link(path, sha) if mode == LINK else None
         if link is not None and _within(relative, link):
             links.append((relative, path, link))
@@ -949,13 +942,13 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
 def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None = None,
                    readable: bool = False) -> dict:
     """A tar of what a build may need: under `work/`, the files the snapshot perimeter walks and the files Git
-    tracks (dot directories included), minus the files the snapshot never reads; `inputs` at their own paths.
+    tracks (dot directories included), none left out for its name; `inputs` at their own paths.
 
     What Git ignores stays out. A tracked file keeps the executable bit Git records, also where the disk has none.
     A link Git tracks whose target lies inside the project is that link in the copy, never followed; one whose
     target lies outside stays out, a `link_outside` gap of the returned `gaps`, which the run's result carries.
-    The `.env` files Git tracks are in it, `dotenv` naming them, and `published` the other files Git tracks, where
-    their values may stand (`dotenv_values`); any other file the snapshot never reads is a `file_withheld` gap.
+    `dotenv` names its `.env` files, and `published` the other files Git tracks, where their values may stand
+    (`dotenv_values`).
     """
     walked, files, tracked_links, gaps = carried(project)
     dotenv_files = [relative for relative, path, _ in files if secrets.is_env_file(path.name)]
@@ -1464,6 +1457,9 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
+    report = PHASE_REPORT.get()
+    if report:
+        report(name, None)
     try:
         hold("containers", box)
         checked(cli(engine, *args, image, *command), "create")
@@ -1474,7 +1470,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         row["log"] = str(path)
         with path.open("ab" if log else "wb") as handle:
             try:
-                row["exit_code"] = attached(engine, box, handle, timeout, paused)
+                row["exit_code"] = attached(engine, box, handle, timeout, paused,
+                                            **({"output": lambda chunk: report(name, chunk)} if report else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -1500,13 +1497,17 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     return row
 
 
-def logged(stream, handle, cap: int | None = None, tail: bytearray | None = None) -> None:
+def logged(stream, handle, cap: int | None = None, tail: bytearray | None = None, *, output=None) -> None:
     """What a container prints (`stream`), into its log (`handle`) up to `LOG_CAP` bytes, then `LOG_CUT` once: the
     rest is read and dropped, so a project that prints without end fills no disk and never waits on a full pipe."""
     written, cut = 0, False
     cap = LOG_CAP if cap is None else cap
     with stream:
         for chunk in iter(lambda: stream.read1(2**16), b""):
+            if output:
+                # Status callbacks must not close the pipe of a running container.
+                with contextlib.suppress(Exception):
+                    output(chunk)
             if tail is not None:
                 tail.extend(chunk)
                 del tail[:-BUILD_LOG_TAIL]
@@ -1530,7 +1531,8 @@ def _stop_cli(process) -> None:
             process.wait(timeout=5)
 
 
-def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
+def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None, *,
+             output=None) -> int:
     """`start -a` of the created `box`, what it prints into `handle` (`logged`), within `timeout` seconds: with
     `paused`, the seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so
     the person's time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process
@@ -1538,7 +1540,8 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
     engine.check()
     argv = [*engine.argv, "start", "-a", box]
     process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    reader = threading.Thread(target=logged, args=(process.stdout, handle), daemon=True)
+    reader = threading.Thread(target=logged, args=(process.stdout, handle),
+                              kwargs={"output": output} if output else {}, daemon=True)
     reader.start()
     spent, last = 0.0, time.monotonic()
     try:
@@ -2145,7 +2148,7 @@ def own(engine: Engine, image: str, copy: Path | None, mounts: list[str], limits
 
 def tool_script(tools: dict) -> str:
     """The script of `tool_phase`: the recipes (`tools`' `lines`) into the state volume, then the volume given to
-    `NOBODY`. Another engine runs it as the first part of its preparation (`benchmarks/project-model/modal_pipeline.py`)."""
+    `NOBODY`. Another engine runs it as the first part of its preparation (`tests/fixtures/benchmarks/project-model/modal_pipeline.py`)."""
     return "\n".join(["set -u", f'mkdir -p "$HOME" {STATE}/tools/bin', *tools["lines"], f"chown -R {NOBODY} {STATE}"])
 
 
@@ -2163,6 +2166,40 @@ def tool_phase(engine: Engine, image: str, tools: dict, network: str, env: dict[
                  paused=paused)
 
 
+# No container has a fixed memory: each takes what the host gives as it starts. A project's commands are written for the
+# runner GitHub hosts for a CI (ubuntu-latest, public repositories: 4 CPUs, 16 GB), and a tool starts its workers by the
+# CPUs it sees (Jest: all but one): a host with less memory free gets as many CPUs as it carries at WORKER each, what
+# one process took under the JavaScript recorder (tududi's Jest: 4 processes, 9.9 GB).
+CPUS, MEMORY, WORKER = 4, 16 * 2**30, 5 * 2**29
+LEAST, BUILD_LEAST = 2 * 2**30, 4 * 2**30  # what a run and an image's build start with, where their tool says no more
+
+
+def shape(free: int | None) -> tuple[int, int] | None:
+    """`(cpus, memory)` of a container on a host with `free` bytes of memory free (None: it does not say), None when
+    not even one process fits."""
+    if free is None or free >= MEMORY:
+        return CPUS, MEMORY
+    cpus = min(CPUS, free // WORKER)
+    return (cpus, cpus * WORKER) if cpus else None
+
+
+def granted(least: int) -> int:
+    """The memory limit of a container that starts now: what the host gives (`shape` of its free memory), and never
+    under `least`, what its tool starts with. Where the host has not `least` free, the run is the gap that says the
+    memory that is free (`run_once`)."""
+    fits = shape(free_memory())
+    return max(int(least), fits[1]) if fits else int(least)
+
+
+def _sized(options: dict, least: int) -> dict:
+    """`options` with the memory the container gets (`granted`, over the tool's own least): `memory_exact` keeps the
+    memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
+    options = dict(options)
+    memory = options.get("memory", least)
+    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)
+    return options
+
+
 def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
     """The result of a run that cannot happen, recorded."""
     append_record(record, {"phase": "execute", "image": image, "command": list(command), "outcome": "gap",
@@ -2176,7 +2213,10 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     """`run_once` (its arguments and its result), and once more when its tool gave up waiting for a host that the user
     then allowed (`Asked.settle`, the owner's decision of 28 November 2026): the second run opens it from the start,
     and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file.
-    Within `beside`, the hosts the one result asked go to its `Said` (`asked`)."""
+    Within `beside`, the hosts the one result asked go to its `Said` (`asked`). `memory` is the least the tool starts
+    with: the container gets what the host gives now over it (`granted`; `memory_exact` keeps it as passed), and the
+    result's `memory` is the limit it ran with."""
+    options = _sized(options, LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options
@@ -2201,6 +2241,7 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
             caller_engine.stop()
     if (beside := BESIDE.get()) and result.get("asked"):
         beside[3].asked.extend(result["asked"])
+    result["memory"] = options["memory"]  # the limit it ran with: what a gap of a killed process says
     return result
 
 
@@ -2223,7 +2264,7 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
 
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
-             prepare_timeout: float = 1800, memory: int = 2 * 2**30, pids: int = 1024,
+             prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
              cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
@@ -2456,8 +2497,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     else:
                         served, pinned = served + unstarted(failure), []
                 user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
-                if user == RESTORE:
-                    # Preserve the image identity: observers need its /daodan/out and the restore's files.
+                if split or node_restore:
+                    # The copy and the state are 65532's (`own`, the Node clone) whoever ran the preparation. The
+                    # execution keeps the image's identity (observers need its /daodan/out), so root writes them with
+                    # DAC_OVERRIDE: without it a build or an app cannot write its own checkout or its HOME (EACCES).
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
@@ -2729,7 +2772,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
 
 
 def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
-                      timeout: float = 900, memory: int = 4 * 2**30, pids: int = 1024,
+                      timeout: float = 900, memory: int = BUILD_LEAST, pids: int = 1024,
                       registries: tuple[str, ...] = REGISTRIES, keep_engine: bool = False,
                       log_name: str = "image-build.log") -> dict:
     """Build one project image via BuildKit rootless (`BUILDKIT_IMAGE`, `BUILDKIT_FLAGS`) on Daodan's `--internal`
@@ -3004,7 +3047,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
 def build_image(project: Path, spec: dict, **options) -> dict:
     """`_build_image_once` with the same one-retry-on-late-approval and engine-ownership contract as
-    `run_in_container`."""
+    `run_in_container`, its memory included (`granted`, `memory_exact`)."""
+    options = _sized(options, BUILD_LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options

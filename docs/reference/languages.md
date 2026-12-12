@@ -1,0 +1,235 @@
+# Languages and tools
+
+> **Level:** L4 reference. **Read first:** [How Daodan works](../overview/how-daodan-works.md).
+
+This page lists the languages Daodan reads, what each pipeline step does with them, and the external tools it runs,
+each with its pinned version and the place of the pin. It is the owner of "which version is in use". The mechanics
+are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
+[06 link calls](../architecture/steps/06-link-calls.md),
+[07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
+[register of upstream gaps](../upstream-gaps.md).
+
+## Supported languages
+
+The register of languages is data: `daodan/formats/data/file-formats.json`, read by `daodan/formats/register.py`
+(`SOURCES`) and exposed as `SUPPORTED_EXTENSIONS` in `daodan/core/languages/__init__.py`. It holds 17 canonical
+languages and 63 extensions
+([ADR: Linguist as pinned static data](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)).
+
+| Language (id) | Extensions | Step 2 reader | Step 6 analyzer | Step 7 observer |
+|---|---|---|---|---|
+| Python (`python`) | `.py` `.pyi` | standard library `ast` (`python.py`) | `scip-python` | `dynamic-record-python` |
+| Java (`java`) | `.java` | tree-sitter (`java.py`) | `scip-java` | `dynamic-record-jvm` |
+| Kotlin (`kotlin`) | `.kt` `.kts` | tree-sitter (`kotlin.py`) | `scip-kotlin` | `dynamic-record-jvm` |
+| JavaScript (`javascript`) | `.js` `.mjs` `.cjs` `.jsx` | tree-sitter (`javascript.py`) | `scip-typescript` | `dynamic-record-javascript` |
+| TypeScript (`typescript`) | `.ts` `.tsx` `.mts` `.cts` | tree-sitter, grammars `typescript` and `tsx` (`typescript.py`) | `scip-typescript` | `dynamic-record-javascript` |
+| Vue (`vue`) | `.vue` | `sfc.py`: script blocks and template | `scip-typescript`, `stylesheet` | none |
+| Svelte (`svelte`) | `.svelte` | `sfc.py`: script blocks and template | `scip-typescript`, `stylesheet` | none |
+| Astro (`astro`) | `.astro` | `sfc.py`: frontmatter and script blocks | `stylesheet` | none |
+| Rust (`rust`) | `.rs` | tree-sitter (`rust.py`) | `scip-rust` | `dynamic-callgrind-rust` |
+| Go (`go`) | `.go` | tree-sitter (`go.py`) | `scip-go` | `dynamic-record-go` |
+| C# (`csharp`) | `.cs` | tree-sitter (`csharp.py`) | `scip-dotnet` | `dynamic-record-dotnet` |
+| C (`c`) | `.c` `.h` | tree-sitter (`cfamily.py`) | `scip-clang` | `dynamic-callgrind-clang` |
+| C++ (`cpp`) | `.cc` `.cpp` `.cxx` `.hpp` `.hh` `.hxx` | tree-sitter (`cfamily.py`) | `scip-clang` | `dynamic-callgrind-clang` |
+| SQL (`sql`) | `.sql` `.ddl` `.dml` | regular expressions, plus `sqlglot` (`sql.py`) | none | none |
+| PL/SQL (`plsql`) | `.pks` `.pkb` `.plsql` `.pls` `.pck` `.prc` `.fnc` `.trg` | regular expressions (`plsql.py`) | none | none |
+| Stylesheets (`css`) | `.css` `.scss` `.sass` `.less` `.pcss` `.postcss` | tree-sitter `css`, `scss`, `less` (`stylesheet.py`) | `stylesheet` | none |
+| Markup (`markup`) | `.html` `.htm` `.xhtml` `.ejs` `.erb` `.hbs` `.handlebars` `.mustache` `.liquid` `.twig` `.j2` `.jinja` `.njk` `.jsp` `.jspx` `.cshtml` `.razor` `.ftl` `.vm` | `markup.py`: the rules of `<style>` blocks only | `stylesheet` for `.html`, `.htm`, `.ejs` | none |
+
+The reader modules are in `daodan/core/languages/`. The analyzer and observer names are the `NAME` constants of
+`daodan/core/indexers/*.py` and `daodan/core/dynamic/*.py`; each declares the languages it takes in `LANGUAGES`.
+The `stylesheet` analyzer names the languages whose files it reads in `SNAPSHOT_LANGUAGES` instead.
+
+Files outside the 17 languages:
+
+- `.pug`, `.jade`, `.styl`, `.stylus` (`presentation` in the register) are recorded as file-level entries, with no
+  symbols. In step 6 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
+- Swift, Elixir and PHP sources (`stack_sources`: `.swift`, `.ex`, `.exs`, `.php`) are known by language only.
+- The 47 `documents` extensions (configuration, build and text files) are recorded without symbols.
+
+### What step 2 extracts
+
+Every reader returns the same record (`ParseResult` in `languages/base.py`): classes or their equivalents, functions
+with parameters, imports, calls to external systems (database, network, filesystem, messaging, IPC), and the
+semantic facts the resolver uses (scopes, declarations, references). Language-specific shapes:
+
+| Language | What becomes a symbol |
+|---|---|
+| Python | classes, functions and methods, with decorators and keyword-only arguments |
+| Java, Kotlin, C# | types and their methods |
+| JavaScript | classes, function declarations, function expressions and arrow functions; ES and CommonJS imports |
+| TypeScript | as JavaScript, plus `interface`, `enum` and type alias declarations |
+| Go | package-level functions; types (struct, interface, alias, defined); a method is a function named `Receiver.Method` |
+| Rust | functions, `struct`, `enum`, `trait`, `mod`, `union`, `type`; the methods of an `impl` block belong to a synthetic entry named `Foo` or `Trait for Foo` |
+| C, C++ | function definitions, structs, unions, enums, typedefs; in C++ classes with the methods defined in their body, qualified by namespace. A prototype is not a symbol |
+| SQL | `CREATE TABLE`, `VIEW`, `INDEX`, `SEQUENCE`, `TYPE` as kinds of object; `FUNCTION`, `PROCEDURE`, `TRIGGER` as functions |
+| PL/SQL | as SQL, plus packages, package bodies, type bodies and triggers; cursors and exceptions as variables of the package |
+| Stylesheets | every applied rule, named by its flattened selector and the at-rules around it; top-level at-rules; Sass and LESS variables; mixins and Sass functions as functions |
+| Markup | the rules of each `<style>` block |
+
+### Special handling
+
+- **Shared extensions.** `.ts`, `.sql`, `.ddl`, `.dml` and `.h` are decided on the content
+  (`daodan/formats/detection.py`). A `.ts` file that starts as an XML document is not TypeScript; a SQL file with
+  Oracle-only words is PL/SQL (`data/language-rules.toml`). A `.h` file is Objective-C, C++ or C, read from the
+  syntax tree with the C and C++ grammars (`rules/header.py`).
+- **Python syntax newer than the host interpreter.** `ast` parses with the grammar of the interpreter Daodan runs on,
+  3.12 at least (`MINIMUM_PYTHON`). A file it rejects, in a folder that states a newer Python, is parsed by the
+  interpreter uv provides for that statement, started with `-I -S` outside the project; no source is imported or run
+  (`languages/python_newer.py`).
+- **SQL and PL/SQL** are the two readers written with regular expressions
+  ([ADR](../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). In SQL, `sqlglot` adds the
+  tables and common table expressions a statement references.
+- **Vue, Svelte, Astro.** `sfc.py` blanks everything outside the script blocks, keeping byte offsets and lines, and
+  gives the script to the TypeScript or JavaScript reader. A Vue or Svelte template is read with the framework's
+  grammar, and each expression in it with the script's grammar. An Astro template is not read.
+- **Embedded `<style>` blocks.** In markup, Vue, Svelte and Astro files each block is read by the stylesheet reader
+  in its dialect (`lang="scss"`, `sass`, `less`, `postcss`, else CSS). A Stylus block is named in the file's notes
+  and not read.
+- **Indented Sass.** `.sass` has no grammar in the pack: its indentation is translated to SCSS line for line, then
+  parsed as SCSS. PostCSS sheets are read as CSS.
+- **C and C++ macros.** A macro the grammar cannot read is blanked before parsing, positions unchanged, when the
+  sources of the translation unit define it as a decoration or a prototype wrapper (`cfamily.py`).
+- **A missing grammar.** The file is recorded unread with the reason; no other reader takes its place
+  (`languages/reading.py`).
+
+## Tools
+
+A tool runs either on the **host**, where it reads the project as data, or in **Daodan's container**, where the
+project's own code may run ([Container isolation and egress](../architecture/services/container-and-egress.md)).
+The licence column holds what the repository records beside the pin; a dash means the code records none.
+
+Everything Daodan downloads goes once into the shared folder, verified by checksum
+([`DAODAN_SHARED_DIR`](configuration.md#tools-folders-and-the-container)).
+
+### Reading code (step 2) and secrets
+
+| Tool | Version | Pin | Licence | Runs |
+|---|---|---|---|---|
+| tree-sitter | `0.26.0` | `pyproject.toml` (`dependencies`) | — | host, in Daodan's process |
+| tree-sitter-language-pack (the grammars) | `1.13.5` | `pyproject.toml`; `PACK_VERSION` and the sha256 of each platform bundle in `daodan/core/languages/_treesitter.py` | — | host, in Daodan's process |
+| sqlglot | `>=30`; `uv.lock` records `30.35.0` | `pyproject.toml`, `uv.lock` | — | host, in Daodan's process |
+| uv | `0.11.28` | `UV_VERSION`, `UV_ASSETS` in `daodan/core/engine_tools.py` | — | host: provides the interpreter that parses newer Python syntax |
+| Secretlint | `14.0.1` | `VERSION`, `ASSETS` in `daodan/core/secret_mask.py` | — | host, in a folder of its own outside the project |
+
+Secretlint masks secrets in a text that leaves the machine or goes to a model
+([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+
+### Recognizing the stack (step 3)
+
+| Tool | Version | Pin | Licence | Runs |
+|---|---|---|---|---|
+| stack-analyser, the owner's fork of Specfy's | `1.27.6-daodan.10` | `VERSION`, `URL`, `SHA256` in `daodan/core/stack_analyser.py` | MIT (`daodan/data/REGISTRY-NOTICES.md`) | host, on Daodan's Node, in a folder of its own outside the project |
+| Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
+
+Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
+tools) are in [step 04](../architecture/steps/04-find-modules.md) and in [Build tools](build-tools/README.md).
+
+### Finding entry points (step 5)
+
+| Tool | Version | Pin | Licence | Runs |
+|---|---|---|---|---|
+| OWASP Noir | `1.5.0` | `VERSION`, `DOWNLOAD` in `daodan/core/entry_points/noir.py` | — | container |
+
+Mechanics and the framework sources beside Noir: [step 05](../architecture/steps/05-find-entry-points.md).
+
+### Linking calls (step 6)
+
+Every analyzer declares `NEEDS_CONTAINER = True`: none runs on the host. `MIN_FREE` is the free memory its stage
+needs to start. All use the same image, `buildpack-deps:noble` pinned by digest (`IMAGE` in
+`daodan/core/preparation/__init__.py`; `container_runner.py`, `indexers/clang.py` and `indexers/csharp.py` state
+the same reference).
+
+| Analyzer (`NAME`) | Tool and version | Pin | Licence | `MIN_FREE` |
+|---|---|---|---|---|
+| `stylesheet` | `sass-parser` `0.5.6`, `less` `4.9.1`, `stylus` `0.64.0`, `@eslint/css-tree` `4.1.3`, `@vue/compiler-sfc` `3.5.45`, `svelte` `5.57.3`, `@astrojs/compiler` `4.0.0`; the project's own Tailwind; the TypeScript of `scip-typescript` | `daodan/core/indexers/css_engines/package.json` and its lockfile | — | 1536 MiB |
+| `scip-python` | `@sourcegraph/scip-python` `0.6.8`, then Pyright `1.1.414` for the checker's pass | `VERSION`, `PYRIGHT` in `indexers/python.py` | — | 1920 MiB |
+| `scip-clang` | scip-clang `v0.4.1`; clang builtin headers `21.1.8`; Bear `3.1.3` around Make and cgo builds | `VERSION`, `SHA256`, `CLANG_HEADERS`, `BEAR` in `indexers/clang.py` | headers: Apache-2.0 WITH LLVM-exception; Bear: GPL-3.0-or-later | 2 GiB |
+| `scip-java` | scip-java `0.14.2` on Temurin JDK `17.0.21+9` | `VERSION`, `CLASSPATH` in `indexers/jvm.py`; `TEMURIN` in `preparation/base.py` | — | 2 GiB |
+| `scip-typescript` | `@sourcegraph/scip-typescript` `0.6.2`; `@vue/language-core` `3.3.14` where a Vue project has none | `VERSION` in `indexers/typescript.py`; `PIN` in `indexers/components.py` | `@vue/language-core`: MIT | 3 GiB |
+| `scip-dotnet` | scip-dotnet `0.2.16` built from the owner's fork; the index states `0.2.16+daodan.35d118a0e6d3` | `VERSION`, `COMMIT`, `SOURCE` in `indexers/csharp.py` | Apache-2.0 | 4 GiB |
+| `scip-go` | scip-go `v0.2.9`, built with Go `1.27.3` | `VERSION` in `indexers/go.py`; `VERSION` in `preparation/go.py` | — | 4 GiB |
+| `scip-kotlin` | scip-java `0.14.2`, then the Kotlin Analysis API (`symbol-processing-aa` `2.3.13`) | `indexers/jvm.py`; `KOTLIN_ANALYSIS`, `KOTLIN_RUNTIME`, `KOTLIN_COMPILER` in `engine_tools.py` | — | 5 GiB |
+| `scip-rust` | rust-analyzer `2026-11-09` (`rust-analyzer scip`) with Rust `1.99.1` and its `rust-src` | `RUST_ANALYZER_RELEASE`, `RUST_ANALYZER_ASSETS` in `engine_tools.py`; `VERSION` in `preparation/rust.py`; `RUST_SRC` in `indexers/rust.py` | — | 8 GiB |
+
+A build without a wrapper uses Gradle `9.9.1` or Maven `3.10.0` (`GRADLE`, `MAVEN` in `preparation/jvm.py`). Why the
+fork of scip-dotnet: [ADR](../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md).
+
+### Running and observing (step 7)
+
+Every observer runs in the container. The resolver of its rows is `NAME@VERSION`.
+
+| Observer (`NAME`) | `VERSION` | Recorder and its pinned parts | Pin | Licence |
+|---|---|---|---|---|
+| `dynamic-record-python` | `1` | Daodan's recorder on `sys.monitoring`; needs Python 3.12 or later | `VERSION` in `dynamic/python_record.py`; `MONITORING` in `dynamic/python.py` | — |
+| `dynamic-record-javascript` | `3` | Daodan's Babel plugin, printed with `@babel/core` `7.29.7` | `BABEL` in `dynamic/javascript.py` | `@babel/core`: MIT |
+| `dynamic-record-go` | `1` | Daodan's rewrite of the copy's sources (`go_record.go`), built with Daodan's Go | `dynamic/go.py` | — |
+| `dynamic-record-jvm` | `1` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
+| `dynamic-record-dotnet` | `1` | Daodan's assembly rewriter on Mono.Cecil `0.11.6` and a startup hook | `CECIL` in `dynamic/dotnet.py` | Mono.Cecil: MIT |
+| `dynamic-callgrind-rust` | `3.22.0+1` | Valgrind Callgrind `3.22.0`; pyelftools `0.33` reads the line tables | `VALGRIND`, `PYELFTOOLS` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; pyelftools: public domain |
+| `dynamic-callgrind-clang` | `3.22.0+2` | as above | as above | as above |
+
+The exploration of a started app uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`). Why Daodan writes its
+own recorders:
+[ADR](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
+
+### Container engine and toolchains
+
+| Tool | Version | Pin | Runs |
+|---|---|---|---|
+| Kiri, the container engine | `0.3.2` | `KIRI_VERSION`, `KIRI_PACKAGES` in `daodan/core/container.py` | host |
+| Base image | `buildpack-deps:noble`, by digest | `IMAGE` in `daodan/core/preparation/__init__.py` | container |
+| Node.js for the container | `24.22.3` | `VERSION`, `NODE` in `preparation/node.py` | container |
+| Bun | `1.4.4` | `BUN` in `preparation/node.py` | container |
+| uv | `0.11.28` | `UV` in `preparation/base.py`, `UV_VERSION` in `preparation/python.py` | container |
+| Poetry | `2.5.0` | `POETRY_VERSION` in `preparation/python.py` | container |
+| Go | `1.27.3` | `VERSION` in `preparation/go.py` | container |
+| Rust | `1.99.1` | `VERSION` in `preparation/rust.py` | container |
+| .NET SDK | `10.0.404` | `VERSION` in `preparation/dotnet.py` | container |
+| Temurin JDK | `17.0.21+9` | `TEMURIN` in `preparation/base.py` | container |
+| mise, for a toolchain the project states at another version | `2026.11.8` | `VERSION`, `BINARY` in `preparation/mise.py` | container |
+
+A toolchain is carried into the container only where a command needs it (`NEEDS` in
+`daodan/core/preparation/__init__.py`). The engine is described in
+[Container isolation and egress](../architecture/services/container-and-egress.md#the-engine); the build tools in
+[Build tools](build-tools/README.md).
+
+## Cross-language bridges
+
+A link between two languages is made in step 8 from two ends read in step 2. The link types and the join are owned
+by [Flows and links](../concepts/flows-and-links.md#connection-points). Two bridges cross from a page to Rust:
+
+| Bridge | Page side | Rust side | Resolver | Code |
+|---|---|---|---|---|
+| Tauri command | `invoke('name')` with a literal name | a function with `#[tauri::command]`, registered in `tauri::generate_handler!` of the `src-tauri` crate of that frontend | `tauri-invoke` | `link_strategies.IpcCommandAdapter`, `import_resolution.tauri_command`, `languages/rust.py` (`_tauri_bridge`) |
+| Tauri event | `listen`, `once`, `emit`, `emitTo` | the emit and listen calls of `semantic.TAURI_RUST_EVENTS` | `tauri-event` | `flows.py` |
+
+Both links have the stored origin `dedotto` (deduced). A command whose name is not a string literal, or that has no
+unique registered destination, is a gap with that reason. An event joins each emitter to each listener of the same
+name on the other side; a name that is not a literal is a gap.
+
+## Known limits per language
+
+Limits that belong to a tool's defect are in the register of upstream gaps: [scip-clang](../upstream-gaps.md#scip-clang),
+[scip-dotnet](../upstream-gaps.md#scip-dotnet), [Noir](../upstream-gaps.md#noir). The gaps each step declares, with
+their identifiers, are in [Gap kinds](gap-kinds.md). The limits below have no other owner.
+
+- **No analyzer.** SQL and PL/SQL have no step 6 analyzer: the plan declares `no-analyzer` for a language no analyzer
+  lists. Astro scripts are in no SCIP index, so an Astro file whose script was read gets `no-analyzer` too; the
+  stylesheet graph reads its styles and class names.
+- **No observer.** Vue and Svelte are resolved by `scip-typescript` and no observer lists them: the plan declares
+  `no-observer`.
+- **Markup in step 6.** The stylesheet graph reads `.html`, `.htm` and `.ejs`. The other template suffixes and
+  `.xhtml` are listed as missing with the reason `no reader` (`UNREAD` in `indexers/css.py`).
+- **Go imports in step 2.** The Go reader does not read `go.mod`, so it records imports as not internal and step 2
+  resolves no cross-file import edge for Go; `scip-go` resolves them in step 6.
+- **C and C++ headers.** `rules/header.py` reads a bounded prefix of a `.h` file: a header whose first C++
+  declaration lies beyond it is read as C. Without the include context of a file, the C and C++ reader
+  (`cfamily.py`) takes an upper-case word where an annotation stands for a macro, which is wrong for a type named so.
+- **C and C++ builds.** An MSBuild build gives no compilation database: its units have no index.
+- **TypeScript declaration files.** Where an `include` matches both `x.ts` (or `x.tsx`) and `x.d.ts`, TypeScript
+  keeps the first; the `.d.ts` has no document and says why.
+- **Python 3.14 syntax in step 6.** The parser of `scip-python` `0.6.8` gives no occurrence to the types after the
+  first of an `except A, B:` without parentheses; the site carries that reason.
+- **Java and Kotlin below 17.** The compiler plugin of scip-java runs on javac 17 or newer (`OLDEST_JDK` in
+  `indexers/java.py`).

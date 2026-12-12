@@ -46,6 +46,14 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
+def surfaces(path: Path | None = None) -> dict[str, list[str]]:
+    """The surfaces of each technology whose entry declares some (`registry_build.SURFACES`), a single one as a list."""
+    return {
+        entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
+        for entry in load(path)["entries"] if entry.get("surface")
+    }
+
+
 def mark_file(entry: dict, data: Path | None = None) -> Path | None:
     """The SVG a page shows for an entry's mark, or None: the file shipped in `marks/`, or the one the owner's package
     holds (`mark_source`), taken out on first use into the folder of the shared download, clean (`clean_svg`).
@@ -157,9 +165,9 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
                 out.append(("docker", img, path, None, None))
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
-        for stage in build.get("stages") or ():
+        for stage in premap.dockerfile.external_stages(build):
             base = stage.get("base")
-            if dockerfile and base and base != "scratch":
+            if dockerfile and base:
                 img = declared_image(base)
                 if img and ("docker", img, dockerfile) not in seen:
                     seen.add(("docker", img, dockerfile))

@@ -86,10 +86,9 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
             raise ValueError("source is not inventoried in the snapshot")
         _source_path(rel, bound_root, bound_target, perimeter)
     else:
-        from daodan.core import snapshot
         from daodan.core.tree_scope import Perimeter
         graph_target, _ = _resolve_project_root_and_paths(file_path, project_root)
-        if snapshot.is_forbidden(file_path.name, file_path) or not Perimeter(graph_target).covers(file_path.resolve()):
+        if not Perimeter(graph_target).covers(file_path.resolve()):
             raise ValueError("source is outside the current perimeter")
     content = file_path.read_bytes().decode("utf-8")
 

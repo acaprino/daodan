@@ -7,7 +7,7 @@
     "units": [
       [
         "hub",
-        "npm-workspace",
+        "npm-package",
         ".",
         []
       ],
@@ -31,7 +31,47 @@
         "hub",
         "leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "package.json",
+      "lib/package.json"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        },
+        {
+          "name": "leaf",
+          "kind": "npm-package",
+          "root": "lib",
+          "manifest": "lib/package.json",
+          "depends_on": [
+            "hub"
+          ]
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "npm",
+          "root": ".",
+          "members": [
+            "lib"
+          ]
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "remote",
+          "declared_in": "lib/package.json"
+        }
+      ]
+    }
   },
   "_pnpm_workspace": {
     "files": {
@@ -46,8 +86,8 @@
         []
       ],
       [
-        "leaf",
-        "npm-package",
+        "lib",
+        "workspace-member",
         "lib",
         []
       ]
@@ -56,7 +96,7 @@
     "contains": [
       [
         "proj",
-        "leaf"
+        "lib"
       ]
     ]
   },
@@ -85,7 +125,31 @@
         "proj",
         "leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "lerna.json",
+      "lib/package.json"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "leaf",
+          "kind": "npm-package",
+          "root": "lib",
+          "manifest": "lib/package.json",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "lerna",
+          "root": ".",
+          "members": [
+            "lib"
+          ]
+        }
+      ]
+    }
   },
   "_deno": {
     "files": {
@@ -232,7 +296,38 @@
         "proj",
         "leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "Cargo.toml",
+      "lib/Cargo.toml"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "leaf",
+          "kind": "cargo-crate",
+          "root": "lib",
+          "manifest": "lib/Cargo.toml",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "cargo",
+          "root": ".",
+          "members": [
+            "lib"
+          ]
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "crates",
+          "name": "serde",
+          "declared_in": "lib/Cargo.toml"
+        }
+      ]
+    }
   },
   "_go_mod": {
     "files": {
@@ -261,7 +356,45 @@
         "example/core"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "model_manifests": [
+      "go.mod",
+      "lib/go.mod"
+    ],
+    "go_edit": {
+      ".": {
+        "Module": {
+          "Path": "example/app"
+        },
+        "Require": [
+          {
+            "Path": "example/core",
+            "Version": "v1.0.0"
+          },
+          {
+            "Path": "example/remote",
+            "Version": "v1.0.0"
+          }
+        ],
+        "Replace": [
+          {
+            "Old": {
+              "Path": "example/core"
+            },
+            "New": {
+              "Path": "./lib"
+            }
+          }
+        ]
+      },
+      "lib": {
+        "Module": {
+          "Path": "example/core"
+        },
+        "Require": [],
+        "Replace": []
+      }
+    }
   },
   "_go_work": {
     "files": {
@@ -288,6 +421,22 @@
         "proj",
         "example/core"
       ]
+    ],
+    "model_manifests": [
+      "go.work",
+      "lib/go.mod"
+    ],
+    "go_edit": {
+      "lib": {
+        "Module": {
+          "Path": "example/core"
+        },
+        "Require": [],
+        "Replace": []
+      }
+    },
+    "go_use": [
+      "./lib"
     ]
   },
   "_pom": {
@@ -298,7 +447,7 @@
     "units": [
       [
         "hub",
-        "maven-aggregator",
+        "maven-module",
         ".",
         []
       ],
@@ -317,7 +466,45 @@
         "hub",
         "leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "pom.xml",
+      "lib/pom.xml"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "maven-module",
+          "root": ".",
+          "manifest": "pom.xml",
+          "depends_on": []
+        },
+        {
+          "name": "leaf",
+          "kind": "maven-module",
+          "root": "lib",
+          "manifest": "lib/pom.xml",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "maven",
+          "root": ".",
+          "members": [
+            "lib"
+          ]
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "maven",
+          "name": "remote",
+          "declared_in": "lib/pom.xml"
+        }
+      ]
+    }
   },
   "_gradle_settings": {
     "files": {
@@ -327,7 +514,7 @@
     "units": [
       [
         "hub",
-        "gradle-build",
+        "gradle-project",
         ".",
         []
       ],
@@ -344,7 +531,41 @@
         "hub",
         "lib"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "settings.gradle",
+      "lib/build.gradle"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": ":",
+          "kind": "gradle-project",
+          "root": ".",
+          "manifest": null,
+          "depends_on": [],
+          "display_name": "hub"
+        },
+        {
+          "name": ":lib",
+          "kind": "gradle-project",
+          "root": "lib",
+          "manifest": "lib/build.gradle",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "gradle",
+          "root": ".",
+          "members": [
+            ".",
+            "lib"
+          ],
+          "manifest": "settings.gradle"
+        }
+      ]
+    }
   },
   "_gradle_build": {
     "files": {
@@ -371,7 +592,31 @@
         "lib"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "model_manifests": [
+      "build.gradle",
+      "lib/build.gradle"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": ":",
+          "kind": "gradle-project",
+          "root": ".",
+          "manifest": "build.gradle",
+          "depends_on": [
+            ":lib"
+          ]
+        },
+        {
+          "name": ":lib",
+          "kind": "gradle-project",
+          "root": "lib",
+          "manifest": "lib/build.gradle",
+          "depends_on": []
+        }
+      ]
+    }
   },
   "_sln": {
     "files": {
@@ -380,8 +625,8 @@
     },
     "units": [
       [
-        "Hub",
-        "dotnet-solution",
+        "proj",
+        "dotnet-workspace",
         ".",
         []
       ],
@@ -395,10 +640,35 @@
     "declares": [],
     "contains": [
       [
-        "Hub",
+        "proj",
         "Leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "Hub.sln",
+      "lib/Leaf.csproj"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "Leaf",
+          "kind": "dotnet-project",
+          "root": "lib",
+          "manifest": "lib/Leaf.csproj",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "dotnet",
+          "root": ".",
+          "members": [
+            "lib"
+          ],
+          "manifest": "Hub.sln"
+        }
+      ]
+    }
   },
   "_msbuild_project": {
     "files": {
@@ -427,7 +697,38 @@
         "Leaf"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "model_manifests": [
+      "Hub.csproj",
+      "lib/Leaf.csproj"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "Hub",
+          "kind": "dotnet-project",
+          "root": ".",
+          "manifest": "Hub.csproj",
+          "depends_on": [
+            "Leaf"
+          ]
+        },
+        {
+          "name": "Leaf",
+          "kind": "dotnet-project",
+          "root": "lib",
+          "manifest": "lib/Leaf.csproj",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "nuget",
+          "name": "Remote",
+          "declared_in": "Hub.csproj"
+        }
+      ]
+    }
   },
   "_composer": {
     "files": {
@@ -648,7 +949,37 @@
         "Hub",
         "Leaf"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "CMakeLists.txt",
+      "lib/CMakeLists.txt"
+    ],
+    "record": {
+      "units": [
+        {
+          "kind": "cmake-project",
+          "root": ".",
+          "name": "Hub",
+          "manifest": "CMakeLists.txt"
+        },
+        {
+          "kind": "cmake-project",
+          "root": "lib",
+          "name": "Leaf",
+          "manifest": "lib/CMakeLists.txt"
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "cmake",
+          "root": ".",
+          "members": [
+            "lib"
+          ],
+          "manifest": "CMakeLists.txt"
+        }
+      ]
+    }
   },
   "_cabal": {
     "files": {
@@ -657,27 +988,24 @@
     },
     "units": [
       [
-        "hub",
+        "proj",
         "cabal-package",
         ".",
-        [
-          "base"
-        ]
+        []
       ],
       [
-        "leaf",
+        "lib",
         "cabal-package",
         "lib",
         []
       ]
     ],
-    "declares": [
-      [
-        "hub",
-        "leaf"
-      ]
-    ],
-    "contains": []
+    "declares": [],
+    "contains": [],
+    "partial": [
+      "hub.cabal",
+      "lib/leaf.cabal"
+    ]
   },
   "_stack": {
     "files": {
@@ -692,7 +1020,7 @@
         []
       ],
       [
-        "leaf",
+        "lib",
         "cabal-package",
         "lib",
         []
@@ -702,8 +1030,11 @@
     "contains": [
       [
         "proj",
-        "leaf"
+        "lib"
       ]
+    ],
+    "partial": [
+      "lib/leaf.cabal"
     ]
   },
   "_sbt": {
@@ -732,7 +1063,30 @@
         "leaf"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "model_manifests": [
+      "build.sbt"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "sbt-project",
+          "root": "app",
+          "manifest": "build.sbt",
+          "depends_on": [
+            "leaf"
+          ]
+        },
+        {
+          "name": "leaf",
+          "kind": "sbt-project",
+          "root": "lib",
+          "manifest": "build.sbt",
+          "depends_on": []
+        }
+      ]
+    }
   },
   "_terraform": {
     "files": {
@@ -816,14 +1170,17 @@
     },
     "units": [
       [
-        "hub",
+        "proj",
         "dune-project",
         ".",
         []
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "partial": [
+      "dune-project"
+    ]
   },
   "_daodan_plugin": {
     "files": {
@@ -862,7 +1219,7 @@
     "units": [
       [
         "hub",
-        "angular-workspace+npm-package",
+        "npm-package",
         ".",
         []
       ],
@@ -874,7 +1231,7 @@
       ],
       [
         "kit",
-        "angular-project+npm-package",
+        "npm-package",
         "projects/kit",
         [
           "remote"
@@ -891,7 +1248,62 @@
         "hub",
         "shop"
       ]
-    ]
+    ],
+    "model_manifests": [
+      "angular.json",
+      "package.json",
+      "projects/kit/package.json"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        },
+        {
+          "name": "kit",
+          "kind": "npm-package",
+          "root": "projects/kit",
+          "manifest": "projects/kit/package.json",
+          "depends_on": []
+        },
+        {
+          "name": "shop",
+          "kind": "angular-project",
+          "root": "projects/shop",
+          "manifest": "angular.json",
+          "depends_on": []
+        },
+        {
+          "name": "kit",
+          "kind": "angular-project",
+          "root": "projects/kit",
+          "manifest": "angular.json",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "angular",
+          "root": ".",
+          "members": [
+            "projects/shop",
+            "projects/kit"
+          ],
+          "manifest": "angular.json"
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "remote",
+          "declared_in": "projects/kit/package.json"
+        }
+      ]
+    }
   },
   "_slnx": {
     "files": {
@@ -906,8 +1318,8 @@
         []
       ],
       [
-        "Leaf",
-        "dotnet-project",
+        "lib",
+        "workspace-member",
         "lib",
         []
       ]
@@ -916,7 +1328,7 @@
     "contains": [
       [
         "Hub",
-        "Leaf"
+        "lib"
       ]
     ]
   },
@@ -978,6 +1390,20 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "model_manifests": [
+      "deps.edn"
+    ],
+    "record": {
+      "units": [
+        {
+          "name": null,
+          "kind": "clojure-project",
+          "root": ".",
+          "manifest": "deps.edn",
+          "depends_on": []
+        }
+      ]
+    }
   }
 }

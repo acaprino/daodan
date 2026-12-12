@@ -1,0 +1,1487 @@
+{
+ "daodan": "8c57f8adc174a4c89f6be8edfe809f8897295f47",
+ "date": "2026-12-11",
+ "projects": {
+  "astro-paper": {
+   "sandbox": "sb-01M9HXK5Y9XDH0B8MMT1BRJZCW",
+   "repo": "https://github.com/satnaing/astro-paper",
+   "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.dev",
+     "presses": {
+      "pressed": 0,
+      "navigated": 0,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 0
+     },
+     "screens": {
+      "reached": 1,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 1,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "explore_page_failed",
+     "detail": "http://localhost:4321/ did not load: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4321/"
+    },
+    {
+     "analyzer": "app",
+     "kind": "call_tree_not_recorded",
+     "detail": "the app recorder did not answer 1 interval signal(s) (0 answered): the server call tree was not recorded"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "pnpm run dev in . was explored beside non-HTTP frontiers (dependabot, github.actions, nginx), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database,"
+    }
+   ],
+   "asked": [
+    {
+     "host": "telemetry.astro.build",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.google.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.googleapis.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 240.4,
+   "expected": [],
+   "missing": []
+  },
+  "auth0-go": {
+   "sandbox": "sb-01M9H2DVE549RC6NGGPDAQDKZT",
+   "repo": "https://github.com/auth0-samples/auth0-golang-web-app",
+   "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 2,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-go",
+     "kind": "no_tests",
+     "detail": "the Go module in 01-Login holds no _test.go file: no test runs its code"
+    },
+    {
+     "analyzer": "dynamic-record-go",
+     "kind": "no_tests",
+     "detail": "the Go module in 01-Login-Quickstart holds no _test.go file: no test runs its code"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.1 (Inject Auth0 test credentials): it reads `${{ matrix.env_file }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.2 (Build and start app): it reads `${{ matrix.sample }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.3 (Wait for app to be available): it reads `${{ secrets.AUTH0_TEST_DOMAIN }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.5 (Install Playwright): it reads `${{ secrets.AUTH0_TEST_DOMAIN }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_incomplete",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.6: the tests do not get AUTH0_TEST_CLIENT_ID, which the CI or the shell computes (${{ secrets.AUTH0_TEST_CLIENT_ID }}); the tests do not get AUTH0_TEST_CLIENT_SECRET, which the CI or the shell computes (${{ secrets.AUTH0_TEST_CLIENT_SECRET }}); the tests do n"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_failed",
+     "detail": "npm test in tests exited with code 1: some tests failed, and a test that fails may stop before its calls: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/ ...  | npx playwright show-trace test-results/login-Log-in-using-Universal-Login-firefox-retry1/trace.zip |  | ───────────"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ui_controls_partial",
+     "detail": "incomplete browser control observations: unfinished_document"
+    },
+    {
+     "analyzer": "app",
+     "kind": "toolchain_unavailable",
+     "detail": "go 1.19.3: go 1.25.0 runs these commands: one version per tool per run"
+    },
+    {
+     "analyzer": "app",
+     "kind": "app_not_started",
+     "detail": "go run . in 01-Login exited with code 1 before readiness was confirmed: 2026/12/10 22:58:06 Failed to load the env vars: open .env: no such file or directory | exit status 1"
+    },
+    {
+     "analyzer": "app",
+     "kind": "app_not_started",
+     "detail": "go run . in 01-Login-Quickstart exited with code 1 before readiness was confirmed: 2026/12/10 22:58:09 Failed to initialize the authenticator: failed to initialize authentication client: parse \"https://{DOMAIN}\": invalid character \"{\" in host name | exit status 1"
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
+    },
+    {
+     "host": "codeload.github.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
+    },
+    {
+     "host": "objects.githubusercontent.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
+    },
+    {
+     "host": "storage.googleapis.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
+    }
+   ],
+   "seconds": 440.6,
+   "expected": [
+    "secret_not_given"
+   ],
+   "missing": [
+    "secret_not_given"
+   ]
+  },
+  "convertx": {
+   "sandbox": "sb-01M9HXY8B2EZQ3B0E5C89185YY",
+   "repo": "https://github.com/C4illin/ConvertX",
+   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.dev",
+     "presses": {
+      "pressed": 1,
+      "navigated": 1,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 0
+     },
+     "screens": {
+      "reached": 1,
+      "with_login": 1
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 1,
+    "navigated": 1,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 1,
+    "with_login": 1
+   },
+   "login_pages": [
+    {
+     "url": "http://localhost:3000/setup",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "lifecycle_scripts_not_run",
+     "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "processes_killed",
+     "detail": "npm test in .: 1 process of the run ended with no exit handler (a SIGKILL, as Playwright stops its webServer, or a crash): what each ran after its last write is not recorded"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm test in .: 1 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): public/results.ts"
+    },
+    {
+     "analyzer": "app",
+     "kind": "lifecycle_scripts_not_run",
+     "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/run-bun-test.yml#jobs.test.steps.2 (Install dependencies): it exited with code 127: bash: line 1: bun: command not found; the app ran after it"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 1,
+     "of": 2,
+     "detail": "1 of the 2 pages reached show a login (0 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so nothing beyond the login is explored"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "bun run dev in . was explored beside non-HTTP frontiers (github.actions), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, cache, queue and se"
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    }
+   ],
+   "seconds": 701.3,
+   "expected": [],
+   "missing": []
+  },
+  "flower": {
+   "sandbox": "sb-01M9HY0PRWR2JYCNFZZ5A4D12J",
+   "repo": "https://github.com/mher/flower",
+   "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "docker-compose.yml#services.flower",
+     "presses": {
+      "pressed": 45,
+      "navigated": 12,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 33
+     },
+     "screens": {
+      "reached": 4,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 45,
+    "navigated": 12,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 33
+   },
+   "screens": {
+    "reached": 4,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "no_test_command",
+     "detail": "no file of the project declares how its Python tests run (a pytest configuration, a conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini or a makefile): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "9 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "image:flower in . was explored beside non-HTTP frontiers (dependabot, github.actions, grafana, prometheus, redis), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call "
+    }
+   ],
+   "asked": [
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "cdn.alpinelinux.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 353.1,
+   "expected": [],
+   "missing": []
+  },
+  "full-stack-fastapi": {
+   "sandbox": "sb-01M9H29XJYQ4H3XMEWN04P8XAX",
+   "repo": "https://github.com/fastapi/full-stack-fastapi-template",
+   "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": null,
+     "kind": "service_unavailable",
+     "detail": "backend (backend:latest), .github/workflows/test-docker-compose.yml#jobs.test-docker-compose.steps.4.services.backend: Compose builds its image from .: Daodan starts no image the project builds"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_in_ci",
+     "detail": "package.json#scripts.test: no workflow Daodan reads runs these tests (its CI runs backend/pyproject.toml#dependency-groups.dev, frontend/package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3 (Setup tmate session): it uses mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10: it runs `docker compose run --rm backend bash scripts/prestart.sh`, Docker Compose on the services it starts, which needs an engine beside the tests: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11 (Run Playwright tests): the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan do"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "lifecycle_scripts_not_run",
+     "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm test in . exited with code 1 and recorded no call: frontend test:         at /work/frontend/tests/auth.setup.ts:11:14 | frontend test: | frontend test:     Error Context: test-results/auth.setup.ts-authenticate-setup-retry2/error-context.md | frontend test: | frontend test:   1 failed | frontend"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm test in .: 26 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): frontend/playwright.config.ts, frontend/src/client/client.gen.ts, frontend/src/client/client/client.gen.ts, frontend/src/client/client/index.ts, fronte"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm test in frontend exited with code 1 and recorded no call: Error: page.waitForURL: Test timeout of 30000ms exceeded. ... 61 did not run | npm error Lifecycle script `test` failed with error: | npm error code 1 | npm error path /work/frontend | npm error workspace frontend@0.0.0 | npm error locati"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm test in frontend: 26 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): frontend/playwright.config.ts, frontend/src/client/client.gen.ts, frontend/src/client/client/client.gen.ts, frontend/src/client/client/index.ts,"
+    },
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/test-backend.yml#jobs.test-backend.steps.5 (Migrate DB): it exited with code 1: _parsing | EMAILS_FROM_EMAIL | value is not a valid email address: An email address must have an @-sign. [type=value_error, input_value='./daodan-dotenv-2e656e76...35f46524f4d5f454d41494c', input_type=s"
+    },
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "tests_not_started",
+     "detail": "python -m pytest --continue-on-collection-errors in backend: the run ended before the tests' exit (done)"
+    },
+    {
+     "analyzer": "app",
+     "kind": "start_runner_not_supported",
+     "detail": "package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
+    },
+    {
+     "analyzer": "app",
+     "kind": "start_runner_not_supported",
+     "detail": "frontend/package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
+    },
+    {
+     "analyzer": "app",
+     "kind": "start_runner_not_supported",
+     "detail": "packages/react-email/package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
+    },
+    {
+     "analyzer": "app",
+     "kind": "module_tests_need_image_runner",
+     "detail": "backend: the selected image cannot run the module's required tests before startup"
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "storage.googleapis.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    }
+   ],
+   "seconds": 451.7,
+   "expected": [
+    "login_not_passed"
+   ],
+   "missing": [
+    "login_not_passed"
+   ]
+  },
+  "healthchecks": {
+   "sandbox": "sb-01M9HXK5YEX9A0TV1F13D3V4A5",
+   "repo": "https://github.com/healthchecks/healthchecks",
+   "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "docker/docker-compose.yml#services.web",
+     "presses": {
+      "pressed": 300,
+      "navigated": 248,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 52
+     },
+     "screens": {
+      "reached": 24,
+      "with_login": 1
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 300,
+    "navigated": 248,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 52
+   },
+   "screens": {
+    "reached": 24,
+    "with_login": 1
+   },
+   "login_pages": [
+    {
+     "url": "http://localhost:8000/accounts/login/",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": false
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "no_test_command",
+     "detail": "no file of the project declares how its Python tests run (a pytest configuration, a conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini or a makefile): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "4 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "explore_cap",
+     "detail": "the exploration stopped at its cap (presses, pages): 25 pages, 300 presses, 900 s, 30 controls revealed by one press"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 1,
+     "of": 25,
+     "detail": "1 of the 25 pages reached show a login (1 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "image:web in . was explored beside non-HTTP frontiers (db, github.actions, postgresql), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, cache"
+    }
+   ],
+   "asked": [
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 512.9,
+   "expected": [],
+   "missing": []
+  },
+  "qwik-city-movies": {
+   "sandbox": "sb-01M9HXTJGF7MSJ8XJXERDMTHRA",
+   "repo": "https://github.com/wmalarski/qwik-city-movies",
+   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.start",
+     "presses": {
+      "pressed": 18,
+      "navigated": 7,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 11
+     },
+     "screens": {
+      "reached": 5,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 18,
+    "navigated": 7,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 11
+   },
+   "screens": {
+    "reached": 5,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/tv/ shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48 | Stack Trace "
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/movie/ shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48 | Stack Tra"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/search/?query=test shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "4 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "pnpm run start in . was explored beside non-HTTP frontiers (cloudflare, cloudflare.workers), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, "
+    }
+   ],
+   "asked": [
+    {
+     "host": "api.themoviedb.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 304.9,
+   "expected": [],
+   "missing": []
+  },
+  "saaskit-deno": {
+   "sandbox": "sb-01M9HY2VXFRP8ATTP8FTTMS4DJ",
+   "repo": "https://github.com/denoland/saaskit",
+   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "docker-compose.yml#services.web",
+     "presses": {
+      "pressed": 42,
+      "navigated": 25,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 17
+     },
+     "screens": {
+      "reached": 7,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 42,
+    "navigated": 25,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 17
+   },
+   "screens": {
+    "reached": 7,
+    "with_login": 0
+   },
+   "login_pages": [
+    {
+     "url": "http://localhost:8000/dashboard",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    },
+    {
+     "url": "http://localhost:8000/signin",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:8000/feed shows no control to press (title \"\"): no page error; it shows: - text: <?xml version=\"1.0\" encoding=\"utf-8\"?> <feed xmlns=\"http://www.w3.org/2005/Atom\"> <id>http://localhost:8000/blog</id> <title>Deno</title> <updated>2026-12-11T06:58:48.827Z</updated> <generator>Feed (htt"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "11 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 2,
+     "of": 9,
+     "detail": "2 of the 9 pages reached show a login (0 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "image:web in . was explored beside non-HTTP frontiers (codecov, denodeploy, dependabot, github.actions), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders)"
+    }
+   ],
+   "asked": [
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "deno.land",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "esm.sh",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "raw.githubusercontent.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "dl.deno.land",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "api.stripe.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "github.githubassets.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "collector.github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "api.github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 298.7,
+   "expected": [],
+   "missing": []
+  },
+  "solid-hackernews": {
+   "sandbox": "sb-01M9HXK5Y90B5FVN59TT0KT5EA",
+   "repo": "https://github.com/solidjs/solid-hackernews",
+   "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "test_script_placeholder",
+     "detail": "package.json: the test script calls POSIX test with no operands and runs no suite"
+    },
+    {
+     "analyzer": "app",
+     "kind": "app_not_started",
+     "detail": "pnpm run start in . exited with code 0 before readiness was confirmed: [!] RollupError: Node tried to load your configuration as an ES module even though it is likely CommonJS. To resolve this, change the extension of your configuration to \".cjs\" or pass the \"--bundleConfigAsCjs\" flag. | at reloadCo"
+    }
+   ],
+   "asked": [],
+   "seconds": 130.1,
+   "expected": [],
+   "missing": []
+  },
+  "spring-petclinic": {
+   "sandbox": "sb-01M9HXK5YCCMJQVCMTJZKM1MVN",
+   "repo": "https://github.com/spring-projects/spring-petclinic",
+   "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-jvm",
+     "kind": "sites_ambiguous",
+     "detail": "19 observed call sites share their line with another call of the same name, so the reference each answers is unknown and they are not placed: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:108 isNew, src/main/java/org/springframework/samples/petclinic/owner/PetController.java:1"
+    },
+    {
+     "analyzer": "app",
+     "kind": "port_not_declared",
+     "detail": "gradle :bootRun in .: no local address could be established in 90 s: ] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used. | 2026-12-11T06:51:31.972Z  INFO 691 --- [  restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 13 endpo"
+    }
+   ],
+   "asked": [
+    {
+     "host": "repository.apache.org",
+     "port": "443",
+     "tool": "maven",
+     "reply": "once"
+    },
+    {
+     "host": "oss.sonatype.org",
+     "port": "443",
+     "tool": "maven",
+     "reply": "once"
+    },
+    {
+     "host": "central.sonatype.com",
+     "port": "443",
+     "tool": "maven",
+     "reply": "once"
+    }
+   ],
+   "seconds": 442.1,
+   "expected": [],
+   "missing": []
+  },
+  "streamlit-llm-examples": {
+   "sandbox": "sb-01M9HY3XXVF88JP2V3557N7SX7",
+   "repo": "https://github.com/streamlit/llm-examples",
+   "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 0,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "tests_not_started",
+     "detail": "python -m pytest --continue-on-collection-errors in .: the run ended before the tests' exit (done)"
+    },
+    {
+     "analyzer": "app",
+     "kind": "no_start_command",
+     "detail": "Daodan found no start command. Module environment preparation has not begun."
+    }
+   ],
+   "asked": [],
+   "seconds": 64.0,
+   "expected": [],
+   "missing": []
+  },
+  "sveltekit-realworld": {
+   "sandbox": "sb-01M9HXQ68X5ME780PYD8SGKR02",
+   "repo": "https://github.com/sveltejs/realworld",
+   "commit": "ce36ca4f4c2484781514393de06d12502c4afd71",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "svelte: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "not_ready",
+     "detail": "pnpm run dev in .: readiness check failed on port 5173 after 90 s:  | [500] GET / | TypeError: fetch failed | at node:internal/deps/undici/undici:14976:13 | at process.processTicksAndRejections (node:internal/process/task_queues:95:5) | at async send (src/lib/api.js:17:14) | at async Promise.all (in"
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "npm",
+     "reply": "once"
+    },
+    {
+     "host": "codeload.github.com",
+     "port": "443",
+     "tool": "npm",
+     "reply": "once"
+    },
+    {
+     "host": "objects.githubusercontent.com",
+     "port": "443",
+     "tool": "npm",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "npm",
+     "reply": "once"
+    }
+   ],
+   "seconds": 230.1,
+   "expected": [
+    "login_not_passed"
+   ],
+   "missing": [
+    "login_not_passed"
+   ]
+  },
+  "umami": {
+   "sandbox": "sb-01M9H2BZ5W95C7Y37TS1PS2MEG",
+   "repo": "https://github.com/umami-software/umami",
+   "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 2,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_in_ci",
+     "detail": "package.json#scripts.test:e2e: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_in_ci",
+     "detail": "packages/api-client/package.json#scripts.test: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_in_ci",
+     "detail": "packages/mcp/package.json#scripts.test: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.3: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.4: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.5: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.6: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.7: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.8: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm test in . exited with code 127 and recorded no call: Debugger listening on ws://127.0.0.1:41113/85e45a24-d2ae-41a8-88a1-0e3457ce89ed | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > umami@3.5.0 pretest | > pnpm generate:db:client |  | sh: 1: pnpm: not found"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm run test:e2e in . exited with code 1 and recorded no call:  | > umami@3.5.0 test:e2e | > playwright test |  | Debugger listening on ws://127.0.0.1:46819/63f8cc51-b601-4604-a225-60cf7e3d8c2d | For help, see: https://nodejs.org/learn/getting-started/debugging | [WebServer] /bin/sh: 1: pnpm: not fo"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm run test:e2e in .: 1 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): playwright.config.ts"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ui_controls_unobserved",
+     "detail": "the Playwright run yielded no observed browser document"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "callee_unplaced",
+     "detail": "3 observed calls reach a project function the recorder could not place in its source (the source map of the code that defines it leads to no function's head in the file as written): the end is said without its declaration"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.3: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.4: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.5: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.6: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.7: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.8: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "memory_limit_reached",
+     "detail": ".: the kernel killed a process of the build at the container's memory limit (4 GB); see build-0.log"
+    },
+    {
+     "analyzer": "app",
+     "kind": "app_not_started",
+     "detail": "pnpm run start in packages/mcp exited with code 1 before readiness was confirmed: $ node dist/cli.js | Missing credentials. Set UMAMI_API_TOKEN (self-hosted API key or login token) or UMAMI_API_KEY (Umami Cloud). | [ELIFECYCLE] Command failed with exit code 1."
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "tsc",
+     "reply": "once"
+    },
+    {
+     "host": "codeload.github.com",
+     "port": "443",
+     "tool": "tsc",
+     "reply": "once"
+    },
+    {
+     "host": "objects.githubusercontent.com",
+     "port": "443",
+     "tool": "tsc",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "tsc",
+     "reply": "once"
+    },
+    {
+     "host": "binaries.prisma.sh",
+     "port": "443",
+     "tool": "tsc",
+     "reply": "once"
+    },
+    {
+     "host": "storage.googleapis.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "checkpoint.prisma.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "raw.githubusercontent.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "telemetry.nextjs.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.googleapis.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 521.0,
+   "expected": [
+    "secret_not_given"
+   ],
+   "missing": [
+    "secret_not_given"
+   ]
+  }
+ },
+ "decision": {
+  "ui": {
+   "explored": [
+    "flower",
+    "healthchecks",
+    "qwik-city-movies",
+    "saaskit-deno"
+   ],
+   "valid": true,
+   "navigated_edges": {
+    "projects": [
+     "flower",
+     "healthchecks",
+     "qwik-city-movies",
+     "saaskit-deno"
+    ],
+    "enters": true
+   },
+   "handler_edges": {
+    "projects": [],
+    "enters": false
+   }
+  },
+  "access": {
+   "behind_login": {
+    "projects": [],
+    "session_reuse_enters": false
+   },
+   "causes_missed": {
+    "login_not_passed": [
+     "full-stack-fastapi",
+     "sveltekit-realworld"
+    ],
+    "secret_not_given": [
+     "auth0-go",
+     "umami"
+    ]
+   }
+  }
+ }
+}

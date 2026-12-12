@@ -77,8 +77,7 @@ def measured(project: Path) -> dict:
     alike = {}
     for rel in sorted(tracked - set(files)):
         path = project / rel
-        if (source_files.is_forbidden(posixpath.basename(rel)) or path.is_symlink() or not path.is_file()
-                or path.stat().st_size > SHAPED_BYTES):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > SHAPED_BYTES:
             continue
         try:
             if shaped(path.read_text(encoding="utf-8")):

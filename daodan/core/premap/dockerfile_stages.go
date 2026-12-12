@@ -17,10 +17,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
+	"github.com/compose-spec/compose-go/v2/template"
 	"github.com/docker/buildx/commands"
 	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
@@ -132,8 +132,6 @@ func fail(err error) {
 // container.named, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
 const dotenvValues = "/daodan/state/dotenv-values.json"
 
-var reference = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`) // a variable Compose interpolates
-
 // Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the
 // default override beside it, which Compose merges by itself when no file is named (`_overrides` in
 // premap/compose.py). Several files are a secondary file layered over its primary (`_layer` there).
@@ -197,9 +195,10 @@ func models(files []string, root string) (real, raw composed, values map[string]
 // The tracked .env variables `text` names, added to `used` ({name: file}).
 func named(text string, values map[string]string, used map[string]string) bool {
 	found := false
-	for _, match := range reference.FindAllStringSubmatch(text, -1) {
-		if _, ok := values[match[1]]; ok {
-			used[match[1]], found = ".env", true
+	// Compose accounts for escaped dollars and references inside defaults without resolving any values.
+	for name := range template.ExtractVariables(map[string]any{"value": text}, nil) {
+		if _, ok := values[name]; ok {
+			used[name], found = ".env", true
 		}
 	}
 	return found

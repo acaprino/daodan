@@ -75,11 +75,11 @@ class RenderTests(unittest.TestCase):
         key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / ".env").write_text("TOKEN=hunter2hunter2\n", encoding="utf-8")
+            (root / ".env").write_text("PORT=8000\n", encoding="utf-8")
             (root / "signing.py").write_text(f"KEY = \'\'\'{key}\'\'\'\nprint(KEY)\n", encoding="utf-8")
+            # no file is withheld for its name (the owner's rule of 10 December 2026): Secretlint masks each one alike
             env = review_html.render([{**HIGH, "file": ".env", "line": 1}], [], root=root)
-            self.assertNotIn("hunter2", env)
-            self.assertIn("Not shown: .env is a credential file.", env)
+            self.assertIn("<mark>   1  PORT=8000</mark>", env)
             masked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
             self.assertNotIn("MIIB", masked)
             self.assertIn("<mark>   2  ****************</mark>", masked)

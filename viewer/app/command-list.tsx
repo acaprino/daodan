@@ -2,7 +2,8 @@
 // folder, each slot with its commands and where each comes from, the one it arrives with already picked, «Nessuno», its environment
 // variables with all found values/sources, whole-source profiles («CI», «Esempio»), per-variable choice and custom values (`T3.B.35`),
 // and the window that writes the person's own command (`command-form.tsx`); the button that starts what is picked, and the one that
-// starts the preselection as it is. Why the step ran nothing, while nothing was started, is said above them. The logic is `commands.ts`.
+// starts the preselection as it is, with the memory each container of the project may take (kept on this PC, sent with the button).
+// Why the step ran nothing, while nothing was started, is said above them. The logic is `commands.ts`.
 import { useState } from 'react';
 import {
   Badge, Button, Card, Cluster, Column, Grid, Icon, Input, RadioGroup, RadioGroupItem, Section, Select, Split, Switch, Text,
@@ -10,7 +11,7 @@ import {
 } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import {
-  commandList, ENV_USER, envNameError, FEW_PICKS, hasPreselection, NONE, offerNote, pickedCount, runOff,
+  commandList, ENV_USER, envNameError, FEW_PICKS, hasPreselection, memoryField, NONE, offerNote, pickedCount, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
 import { planSteps } from './plan.ts';
@@ -120,6 +121,7 @@ export function CommandsResult() {
   const groups = commandList(s.server?.run?.plan, s.commandPicks, s.envDrafts), busy = s.commandBusy, off = runOff(s.server);
   const step = planSteps(s).find(row => row.id === STEP), offer = offerNote(s.server);
   const why = off ? WHY : undefined, picked = pickedCount(groups);
+  const memory = memoryField(s.server?.run?.plan, s.memoryDraft), sending = busy === 'run' || busy === 'preselected';
   return <>
     {step?.why && step.status === 'skipped' && <Note tone="info" announce={false} title="Nessun comando è stato eseguito.">
       <Text pre data-selectable="">{step.why}</Text></Note>}
@@ -140,10 +142,15 @@ export function CommandsResult() {
             </Cluster>
           </Split>
           {off && <Text id={WHY} variant="note">{off}</Text>}
+          <FormField label="Memoria dei container (GB)" error={memory.error || undefined}
+            help={`Per ogni container che costruisce, prova e avvia il progetto. Vuoto: Daodan usa la memoria libera di questo PC, fino a quella di una CI (ora ${memory.fallback.toLocaleString('it-IT')} GB). Resta su questo PC e vale dal prossimo avvio.`}>
+            <Input short="xs" inputMode="numeric" autoComplete="off" disabled={sending} placeholder={memory.fallback.toLocaleString('it-IT')}
+              value={memory.value} onChange={event => model.editMemory(event.target.value)} />
+          </FormField>
           <Grid min="md" gap="lg">{groups.map(group => <Card key={group.key}>
             <Section title={group.title} level={4} icon={<Icon name="package" />} gap="lg">
               {group.slots.map(slot => <SlotPick key={slot.key} slot={slot} draft={s.envDrafts[slot.key]}
-                sending={busy === 'run' || busy === 'preselected'} />)}
+                sending={sending} />)}
             </Section>
           </Card>)}</Grid>
         </>}

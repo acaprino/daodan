@@ -72,7 +72,7 @@ from daodan.core import file_inventory  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
 from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
-from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_forbidden, iter_files,  # noqa: E402,F401
+from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, iter_files,  # noqa: E402,F401
                           MANIFEST_FILES, MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS, read_text,
                           relative_to_root, repo_root, scope_record)
 from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, PARSER_PACKAGES, parser_profile  # noqa: E402,F401
@@ -104,7 +104,6 @@ __all__ = [
     "compare_symbols",
     "file_entry",
     "hash_text",
-    "is_forbidden",
     "iter_files",
     "module_targets",
     "parser_fingerprint",
@@ -556,7 +555,7 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
         and hasattr(previous, "verified_reusable_headers")
         and previous._has_json_cache()
     )
-    # The plan's `read_code` nodes (spec 8.4; no entries exist yet, so no status): a file in none of them is not
+    # The plan's `read_code` nodes (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»; no entries exist yet, so no status): a file in none of them is not
     # read by a language adapter. It keeps its inventory row and a file-level entry that says so.
     from daodan.core.pipeline import plan as planning
     rows = dict(listed.iter_inventory())
@@ -1789,7 +1788,8 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME)
+        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME,
+                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             print(f"modules: {scanned['failed']}", file=sys.stderr)
@@ -1798,7 +1798,8 @@ def cmd_write(args: argparse.Namespace) -> int:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
     if not getattr(args, "no_engine", False):
-        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"))
+        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
+                                            allow_all_hosts=getattr(args, "allow_all_hosts", False))
         if engine["state"] in ("running", "fresh"):
             print(f"engine: {engine['state']} -> {engine['edges_store']}")
         else:
@@ -2045,6 +2046,12 @@ def _add_tree_commands(sub) -> None:
     write_parser.add_argument("--run-commands", choices=("none", "preselected"), default="none",
                               help="what the pass's dynamic step runs in Daodan's container: nothing (the default) "
                                    "or each folder's preselected test and start command, which costs time and memory")
+    write_parser.add_argument("--dangerously-allow-all-hosts", dest="allow_all_hosts", action="store_true",
+                              help="DANGEROUS: answer every request for a public host \"allow once\" for this one "
+                                   "analysis (the steps write runs and the pass it starts), with no approval: the "
+                                   "project's code reaches any public host. For corpora and benchmarks, never for a "
+                                   "repository that is not trusted. Private, loopback, link-local and cloud-metadata "
+                                   "addresses stay refused, and nothing is kept after the analysis")
     write_parser.set_defaults(func=cmd_write)
 
     index_parser = sub.add_parser("index", help="build or repair the lexical index beside a manifest")

@@ -11,6 +11,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan" / "core"
 
 from daodan.core import modules  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -32,10 +33,14 @@ def snap(project: Path, out: Path, previous: Path | None = None) -> Path:
     return out
 
 
-def build(tmp_path: Path, files: dict[str, str]) -> tuple[Path, dict]:
+def build(tmp_path: Path, files: dict[str, str], model: dict | None = None) -> tuple[Path, dict]:
     project = tmp_path / "proj"
     write_tree(project, files)
     manifest = snap(project, tmp_path / "out" / "manifest.sqlite")
+    if model is not None:
+        modules.sync_with_premap(manifest, model)
+        assert modules.ensure_graph(manifest)["state"] == "fresh"
+        return manifest, modules.load_graph(modules.graph_name(manifest))
     return manifest, modules.write_graph(manifest)
 
 
@@ -127,8 +132,8 @@ ECOSYSTEMS = {
         "app/src/main/kotlin/App.kt": "fun main() {}\n",
         "lib/core/build.gradle.kts": "plugins { kotlin(\"jvm\") }\n",
         "lib/core/src/main/kotlin/Core.kt": "class Core\n",
-    }, {"shop": (["."], ["app", "lib/core"]), "app": (["app"], []), "core": (["lib/core"], [])},
-        {("app", "core")}, {("shop", "app"), ("shop", "core")}),
+    }, {"shop": (["."], ["app", "lib/core"]), "app": (["app"], []), "lib-core": (["lib/core"], [])},
+        {("app", "lib-core")}, {("shop", "app"), ("shop", "lib-core")}),
     "dotnet": ({
         "Shop.sln": 'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shop.Web", "src\\Shop.Web\\Shop.Web.csproj", "{1}"\nEndProject\n'
                     'Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shop.Core", "src\\Shop.Core\\Shop.Core.csproj", "{2}"\nEndProject\n',
@@ -137,8 +142,8 @@ ECOSYSTEMS = {
         "src/Shop.Web/Program.cs": "class Program {}\n",
         "src/Shop.Core/Shop.Core.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><AssemblyName>Acme.Core</AssemblyName></PropertyGroup></Project>\n",
         "src/Shop.Core/Core.cs": "class Core {}\n",
-    }, {"shop": (["."], ["src/Shop.Core", "src/Shop.Web"]), "shop-web": (["src/Shop.Web"], []), "shop-core": (["src/Shop.Core"], [])},
-        {("shop-web", "shop-core")}, {("shop", "shop-web"), ("shop", "shop-core")}),
+    }, {"proj": (["."], ["src/Shop.Core", "src/Shop.Web"]), "shop-web": (["src/Shop.Web"], []), "acme-core": (["src/Shop.Core"], [])},
+        {("shop-web", "acme-core")}, {("proj", "shop-web"), ("proj", "acme-core")}),
     "composer": ({
         "composer.json": '{"name": "acme/shop", "require": {"acme/billing": "*", "monolog/monolog": "^3"}, "repositories": [{"type": "path", "url": "packages/billing"}]}\n',
         "packages/billing/composer.json": '{"name": "acme/billing"}\n',
@@ -183,8 +188,9 @@ ECOSYSTEMS = {
         "engine/engine.cpp": "int run() { return 1; }\n",
         "tools/CMakeLists.txt": "add_executable(tool tool.cpp)\n",
         "tools/tool.cpp": "int main() {}\n",
-    }, {"shop": (["."], ["engine", "tools"]), "engine": (["engine"], []), "tools": (["tools"], [])},
-        set(), {("shop", "engine"), ("shop", "tools")}),
+    }, {"shop": (["."], ["engine", "tools"]), "engine": (["engine"], []),
+        "engine@engine": (["engine"], []), "tool": (["tools"], [])},
+        set(), {("shop", "engine"), ("shop", "engine@engine"), ("shop", "tool")}),
     "haskell": ({
         "stack.yaml": "resolver: lts-22.0\npackages:\n  - ./core\n  - location: ./web\n",
         "core/core.cabal": "name: core\nversion: 0.1\nlibrary\n  build-depends: base, text\n",
@@ -192,14 +198,14 @@ ECOSYSTEMS = {
         "web/web.cabal": "name: web\nversion: 0.1\nexecutable web\n  build-depends: base, core\n",
         "web/app/Main.hs": "main = pure ()\n",
     }, {"proj": (["."], ["core", "web"]), "core": (["core"], []), "web": (["web"], [])},
-        {("web", "core")}, {("proj", "core"), ("proj", "web")}),
+        set(), {("proj", "core"), ("proj", "web")}),
     "sbt": ({
         "build.sbt": 'lazy val core = (project in file("core"))\nlazy val web = (project in file("web")).dependsOn(core)\n'
                      'lazy val gone = (project in file("gone"))\n',
         "core/README.md": "# core\n",
         "web/README.md": "# web\n",
-    }, {"core": (["core"], []), "web": (["web"], [])},
-        {("web", "core")}, set()),
+    }, {"proj": (["."], ["core", "web"]), "core": (["core"], []), "web": (["web"], [])},
+        {("web", "core")}, {("proj", "core"), ("proj", "web")}),
     "terraform": ({
         "main.tf": 'module "network" {\n  source = "./modules/network"\n}\n\nmodule "vpc" {\n  source = "terraform-aws-modules/vpc/aws"\n}\n',
         "modules/network/main.tf": 'resource "aws_vpc" "main" {}\n',
@@ -232,7 +238,7 @@ ECOSYSTEMS = {
         "plugins/map/plugin.toml": 'schema = "daodan/v1"\nname = "map"\ndescription = "Maps code"\n\n[dependencies]\nrequired = []\n',
         "plugins/review/plugin.toml": 'schema = "daodan/v1"\nname = "review"\n\n[dependencies]\nrequired = ["map"]\n',
     }, {"shop": (["."], ["deno", "legacy", "lerna", "nx", "nxlib", "ocaml", "plugins/map", "plugins/review"]),
-        "shop-ocaml": (["ocaml"], []), "nx-app": (["nx"], []), "nx-lib": (["nxlib"], []),
+        "ocaml": (["ocaml"], []), "nx-app": (["nx"], []), "nx-lib": (["nxlib"], []),
         "acme-deno": (["deno"], ["deno/tool"]), "acme-tool": (["deno/tool"], []),
         "lerna": (["lerna"], ["lerna/pkgs/a"]), "lerna-a": (["lerna/pkgs/a"], []), "legacy-lib": (["legacy"], []),
         "map": (["plugins/map"], []), "review": (["plugins/review"], [])},
@@ -240,10 +246,132 @@ ECOSYSTEMS = {
 }
 
 
+# Facts at the pre-map boundary. The adapter tests exercise the tools' output formats.
+MODELS = {
+    "npm": {
+        "units": [
+            {"kind": "npm-package", "root": ".", "name": "monorepo", "manifest": "package.json"},
+            {"kind": "npm-package", "root": "apps/web", "name": "@acme/web", "manifest": "apps/web/package.json",
+             "description": "Customer web app", "depends_on": ["@acme/core"]},
+            {"kind": "npm-package", "root": "packages/core", "name": "@acme/core", "manifest": "packages/core/package.json"},
+        ],
+        "workspace": [{"tool": "npm", "root": ".", "members": ["apps/web", "packages/core", "apps/legacy"]}],
+        "packages": [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L1"}],
+    },
+    "pnpm": {
+        "units": [
+            {"kind": "npm-package", "root": ".", "name": "root", "manifest": "package.json"},
+            {"kind": "npm-package", "root": "libs/ui", "name": "@acme/ui", "manifest": "libs/ui/package.json",
+             "depends_on": ["@acme/util"]},
+            {"kind": "npm-package", "root": "libs/util", "name": "@acme/util", "manifest": "libs/util/package.json"},
+        ],
+    },
+    "cargo": {
+        "units": [
+            {"kind": "cargo-crate", "root": "crates/engine", "name": "engine", "manifest": "crates/engine/Cargo.toml",
+             "depends_on": ["core-ffi"]},
+            {"kind": "cargo-crate", "root": "crates/core-ffi", "name": "core-ffi", "manifest": "crates/core-ffi/Cargo.toml"},
+        ],
+        "workspace": [{"tool": "cargo", "root": ".", "members": ["crates/engine", "crates/core-ffi"]}],
+    },
+    "go": {
+        "units": [
+            {"kind": "go-module", "root": "svc/api", "name": "example.com/api", "manifest": "svc/api/go.mod",
+             "depends_on": ["example.com/worker"]},
+            {"kind": "go-module", "root": "svc/worker", "name": "example.com/worker", "manifest": "svc/worker/go.mod"},
+        ],
+        "workspace": [{"tool": "go", "root": ".", "members": ["svc/api", "svc/worker"]}],
+    },
+    "maven": {
+        "units": [
+            {"kind": "maven-module", "root": ".", "name": "com.acme:parent", "manifest": "pom.xml", "display_name": "parent"},
+            {"kind": "maven-module", "root": "core", "name": "com.acme:core", "manifest": "core/pom.xml", "display_name": "core"},
+            {"kind": "maven-module", "root": "web", "name": "com.acme:web", "manifest": "web/pom.xml", "display_name": "web",
+             "depends_on": ["com.acme:core"]},
+        ],
+        "workspace": [{"tool": "maven", "root": ".", "members": ["core", "web"]}],
+    },
+    "gradle": {
+        "units": [
+            {"kind": "gradle-project", "root": ".", "name": ":", "manifest": "build.gradle.kts", "display_name": "shop"},
+            {"kind": "gradle-project", "root": "app", "name": ":app", "manifest": "app/build.gradle.kts",
+             "depends_on": [":lib:core"]},
+            {"kind": "gradle-project", "root": "lib/core", "name": ":lib:core", "manifest": "lib/core/build.gradle.kts"},
+        ],
+        "workspace": [{"tool": "gradle", "root": ".", "members": [".", "app", "lib/core"], "manifest": "settings.gradle.kts"}],
+    },
+    "dotnet": {
+        "units": [
+            {"kind": "dotnet-project", "root": "src/Shop.Web", "name": "Shop.Web", "manifest": "src/Shop.Web/Shop.Web.csproj",
+             "depends_on": ["Acme.Core"]},
+            {"kind": "dotnet-project", "root": "src/Shop.Core", "name": "Acme.Core", "manifest": "src/Shop.Core/Shop.Core.csproj"},
+        ],
+        "workspace": [{"tool": "dotnet", "root": ".", "manifest": "Shop.sln", "members": ["src/Shop.Web", "src/Shop.Core"],
+                       "projects": ["src/Shop.Web/Shop.Web.csproj", "src/Shop.Core/Shop.Core.csproj"]}],
+        "packages": [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "src/Shop.Web/Shop.Web.csproj"}],
+    },
+    "cmake": {
+        "units": [
+            {"kind": "cmake-project", "root": ".", "name": "Shop", "manifest": "CMakeLists.txt"},
+            {"kind": "cmake-project", "root": "engine", "name": "Engine", "manifest": "engine/CMakeLists.txt"},
+            {"kind": "cmake-target", "root": "engine", "name": "engine", "manifest": "engine/CMakeLists.txt"},
+            {"kind": "cmake-target", "root": "tools", "name": "tool", "manifest": "tools/CMakeLists.txt"},
+        ],
+        "workspace": [{"tool": "cmake", "root": ".", "manifest": "CMakeLists.txt", "members": ["engine", "tools"]}],
+    },
+    "sbt": {
+        "units": [
+            {"kind": "sbt-project", "root": "core", "name": "core", "manifest": None},
+            {"kind": "sbt-project", "root": "web", "name": "web", "manifest": None, "depends_on": ["core"]},
+            {"kind": "sbt-project", "root": "gone", "name": "gone", "manifest": None},
+        ],
+        "workspace": [{"tool": "sbt", "root": ".", "members": ["core", "web", "gone"]}],
+    },
+    "julia-dune-nx-deno-lerna-setup": {
+        "units": [{"kind": "npm-package", "root": "lerna/pkgs/a", "name": "lerna-a", "manifest": "lerna/pkgs/a/package.json"}],
+        "workspace": [{"tool": "lerna", "root": "lerna", "members": ["lerna/pkgs/a"]}],
+    },
+}
+
+
+MODEL_FILES = {
+    "deps.edn": '{:paths ["src"]}',
+    "go.mod": ECOSYSTEMS["go"][0]["svc/api/go.mod"],
+    "go.work": ECOSYSTEMS["go"][0]["go.work"],
+    "Cargo.toml": ECOSYSTEMS["cargo"][0]["crates/engine/Cargo.toml"],
+    "pom.xml": ECOSYSTEMS["maven"][0]["pom.xml"],
+    "settings.gradle": 'rootProject.name = "shop"',
+    "settings.gradle.kts": ECOSYSTEMS["gradle"][0]["settings.gradle.kts"],
+    "build.gradle": "apply plugin: 'java'",
+    "build.gradle.kts": ECOSYSTEMS["gradle"][0]["build.gradle.kts"],
+    "build.sbt": 'name := "shop"',
+    "Shop.sln": ECOSYSTEMS["dotnet"][0]["Shop.sln"],
+    "Web.csproj": ECOSYSTEMS["dotnet"][0]["src/Shop.Web/Shop.Web.csproj"],
+    "Core.fsproj": '<Project Sdk="Microsoft.NET.Sdk" />',
+    "Legacy.vbproj": '<Project Sdk="Microsoft.NET.Sdk" />',
+    "package.json": ECOSYSTEMS["npm"][0]["package.json"],
+    "lerna.json": '{"packages": ["lib/*"]}',
+    "nx.json": '{}',
+    "angular.json": '{"version": 1, "projects": {"web": {"root": ""}}}',
+}
+
+
+@pytest.mark.parametrize("path", sorted(MODEL_FILES))
+def test_unselected_model_leaves_a_gap_in_the_pre_map_and_modules(tmp_path, path):
+    manifest, fast = build(tmp_path, {path: MODEL_FILES[path], "main.py": "pass\n"})
+    assert not any(m["provenance"] == "build" for m in fast["modules"])
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    assert not record["units"]
+    graph = modules.sync_with_premap(manifest, record)
+    for report in (record, graph):
+        gap, = [g for g in report["gaps"] if g["kind"] == "model_unit_missing" and g["path"] == path]
+        assert gap["cause"] and gap["remedy"]
+
+
 @pytest.mark.parametrize("name", sorted(ECOSYSTEMS))
 def test_build_units_per_ecosystem(tmp_path, name):
     files, expected, declares, contains = ECOSYSTEMS[name]
-    manifest, graph = build(tmp_path, files)
+    manifest, graph = build(tmp_path, files, MODELS.get(name))
     found = {m["id"]: (m["paths"], m["excluded"]) for m in graph["modules"]}
     assert found == expected, json.dumps(found, indent=1)
     assert all(m["provenance"] == "build" and m["status"] == "confirmed" for m in graph["modules"])
@@ -251,10 +379,14 @@ def test_build_units_per_ecosystem(tmp_path, name):
     assert edges(graph, "contains") == contains
     assert all(e["evidence"] and e["evidence"][0]["path"] for e in graph["edges"])
     assert_no_invented_paths(graph, manifest)
+    if name in {"haskell", "julia-dune-nx-deno-lerna-setup"}:
+        missing = {path for path in files if path.endswith((".cabal", "dune-project"))}
+        assert {gap["path"] for gap in graph["gaps"] if gap["kind"] == "manifest_partial"
+                and gap["detail"] and gap["remedy"]} >= missing
 
 
 def test_build_unit_details(tmp_path):
-    manifest, graph = build(tmp_path, ECOSYSTEMS["npm"][0])
+    manifest, graph = build(tmp_path, ECOSYSTEMS["npm"][0], MODELS["npm"])
     web = by_id(graph)["acme-web"]
     assert web["description"] == "Customer web app" and "web" in web["aliases"]
     assert web["kind"] == "npm-package" and web["ecosystems"] == ["npm"]
@@ -267,14 +399,14 @@ def test_build_unit_details(tmp_path):
     assert edges(graph, "imports") == {("acme-web", "acme-core")}
     edge = next(e for e in graph["edges"] if e["kind"] == "imports")
     assert edge["evidence"][0] == {"path": "apps/web/src/index.ts", "line": 1, "imported": "packages/core/src/index.ts"}
-    maven = build(tmp_path / "m", ECOSYSTEMS["maven"][0])[1]
+    maven = build(tmp_path / "m", ECOSYSTEMS["maven"][0], MODELS["maven"])[1]
     assert "com.acme:core" in by_id(maven)["core"]["aliases"]
     assert modules.query(maven, "com.acme:core", state="fresh")["status"] == "resolved"
-    sbt = build(tmp_path / "s", ECOSYSTEMS["sbt"][0])[1]
-    assert any(g["kind"] == "directory_missing" and "gone" in g["detail"] for g in sbt["gaps"])
-    dotnet = build(tmp_path / "d", ECOSYSTEMS["dotnet"][0])[1]
-    assert by_id(dotnet)["shop-core"]["aliases"] == ["Acme.Core"] and by_id(dotnet)["shop-web"]["external"] == ["Serilog"]
-    assert modules.query(dotnet, "Acme.Core", state="fresh")["candidates"][0]["match"] == "alias"
+    sbt = build(tmp_path / "s", ECOSYSTEMS["sbt"][0], MODELS["sbt"])[1]
+    assert any(g["kind"] == "member_missing" and "gone" in g["detail"] for g in sbt["gaps"])
+    dotnet = build(tmp_path / "d", ECOSYSTEMS["dotnet"][0], MODELS["dotnet"])[1]
+    assert by_id(dotnet)["acme-core"]["aliases"] == ["Shop.Core"] and by_id(dotnet)["shop-web"]["external"] == ["Serilog"]
+    assert modules.query(dotnet, "Shop.Core", state="fresh")["candidates"][0]["match"] == "alias"
 
 
 # -------------------------------------------------------- responsibility
@@ -440,13 +572,17 @@ def test_absence_reasons_and_validation(tmp_path):
 
 def test_deterministic_and_bound_to_snapshot_bytes(tmp_path):
     project = tmp_path / "proj"
-    write_tree(project, {**ECOSYSTEMS["npm"][0], **{k: v for k, v in SESSIONS.items() if k != "pyproject.toml"}})
+    write_tree(project, {**ECOSYSTEMS["npm"][0], **SESSIONS})
     manifest = snap(project, tmp_path / "out" / "manifest.sqlite")
     with open_snapshot(manifest) as store:
         first, second = modules.derive(store, ledger=[]), modules.derive(store, ledger=[])
     assert json.dumps(first, sort_keys=True) == json.dumps(second, sort_keys=True)
     assert modules.render(first) == modules.render(second)
     (project / "package.json").write_text('{"name": "renamed"}\n', encoding="utf-8")
+    with open_snapshot(manifest) as store:
+        with pytest.raises(ValueError, match="source changed since the snapshot"):
+            premap.npm_lock.run(premap.Context(manifest, store))
+    (project / "pyproject.toml").write_text('[project]\nname = "renamed"\n', encoding="utf-8")
     with open_snapshot(manifest) as store:
         with pytest.raises(ValueError, match="source changed since the snapshot"):
             modules.derive(store, ledger=[])
@@ -486,16 +622,16 @@ def test_cli_and_service(tmp_path):
 
 
 def test_module_natures_languages_and_toolchains_across_concrete_logical_and_virtual(tmp_path):
-    _, cargo = build(tmp_path / "cargo", ECOSYSTEMS["cargo"][0])
+    _, cargo = build(tmp_path / "cargo", ECOSYSTEMS["cargo"][0], MODELS["cargo"])
     cargo_mods = by_id(cargo)
     assert cargo_mods["proj"]["nature"] == "virtual"
     assert cargo_mods["engine"]["nature"] == "concrete"
     assert cargo_mods["engine"]["languages"] == {"rust": 1}
     assert {t["tool"] for t in cargo_mods["engine"]["toolchains"]} >= {"cargo", "rust"}
 
-    _, dotnet = build(tmp_path / "dotnet", ECOSYSTEMS["dotnet"][0])
+    _, dotnet = build(tmp_path / "dotnet", ECOSYSTEMS["dotnet"][0], MODELS["dotnet"])
     dotnet_mods = by_id(dotnet)
-    assert dotnet_mods["shop"]["nature"] == "virtual"
+    assert dotnet_mods["proj"]["nature"] == "virtual"
     assert dotnet_mods["shop-web"]["nature"] == "concrete"
     assert dotnet_mods["shop-web"]["languages"] == {"csharp": 1}
 
@@ -536,7 +672,8 @@ def test_manifestless_source_and_runtime_files_form_a_virtual_source_tree_module
                            "<artifactId>api</artifactId></project>\n",
         "backend/src/Main.java": "class Main {}\n",
         "scripts/deploy.py": "def deploy():\n    return 0\n",
-    })
+    }, {"units": [{"name": "com.acme:api", "display_name": "api", "kind": "maven-module",
+                   "root": "backend", "manifest": "backend/pom.xml"}]})
     kinds = {(m["nature"], m["kind"], tuple(m["paths"]), tuple(m["excluded"])) for m in mixed["modules"]}
     assert kinds == {("concrete", "maven-module", ("backend",), ()),
                      ("virtual", "source-tree", (".",), ("backend",))}

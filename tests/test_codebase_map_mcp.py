@@ -288,11 +288,11 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(registry["active"][0]["run_id"], "example")
         self.assertFalse((self.run_dir / "01-structure.md").exists())
 
-    def test_scope_keeps_git_dot_and_forbidden_file_perimeter(self):
+    def test_scope_keeps_the_git_and_dot_perimeter_and_counts_an_environment_file(self):
         (self.source / ".private").mkdir()
         (self.source / ".private/hidden.py").write_text("raise RuntimeError()")
-        (self.source / ".env").write_text("sensitive=do-not-read")
-        self.assertEqual(self.service.scope("src")["files"], 1)
+        (self.source / ".env").write_text("PORT=8000")  # a file of the project as any other
+        self.assertEqual(self.service.scope("src")["files"], 2)
         self.assertIn(".private", str(self.service.scope("src")["scope"]))
 
     def test_output_root_spellings_and_resolved_aliases_are_refused(self):
@@ -890,12 +890,6 @@ class MapServiceTests(unittest.TestCase):
         self.service.stop("example", "Workers stopped")
         self.assertEqual(self.service.runs()["registry"]["active"], [])
 
-    def test_new_credential_files_are_forbidden(self):
-        for name in ("prod-service-account.json", "kubeconfig", "main.tfstate", "main.tfstate.backup",
-                     "release.keystore", "app.jks"):
-            with self.subTest(name=name):
-                self.assertTrue(snapshot.is_forbidden(name))
-
     def test_foreign_manifest_and_state_bindings_are_refused_even_for_outline(self):
         # Explicit JSON compatibility remains an upstream-only supported format.
         self.create(format="json")
@@ -1219,7 +1213,7 @@ class SystemMapServiceTests(unittest.TestCase):
 
 
 def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tmp_path, monkeypatch):
-    """Only the app approves a host (`docs/specs/architettura.md`, «Uscita di rete con approvazione»): a client of MCP
+    """Only the app approves a host (`container-and-egress.md`, «Network egress with approval»): a client of MCP
     may be an agent that reads the analysed project. The status lists the requests; no tool takes an answer."""
     import asyncio
     import importlib.util

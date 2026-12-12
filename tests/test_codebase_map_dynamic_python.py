@@ -201,7 +201,7 @@ def test_the_declared_vcs_requirements_bring_git_and_their_hosts_and_nothing_els
     assert planned["vcs"] == {"names": [], "hosts": []} and "apt-get" not in prepare
     assert f"> {preparation.WITHOUT}" not in prepare and "github.com" not in observer.scripts(planned)[2]["hosts"]
     # Without git, which apt installs into the image, uv installs as root before the preparation, which runs as
-    # 65532 (`T3.A`, `preparer:dynamic.python` of `benchmarks/egress/modal_hardening.py`); with it, all as root.
+    # 65532 (`T3.A`, `preparer:dynamic.python` of `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`); with it, all as root.
     uv = preparation.setup(["uv"])
     assert observer.scripts(planned)[2]["tools"] == {"lines": uv["lines"], "caps": uv["caps"]}
     assert uv["lines"][0] not in prepare

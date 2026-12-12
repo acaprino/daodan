@@ -9,6 +9,9 @@ outlines and file imports (`source_reader`), card freshness (`semantic_store`), 
 step's technologies (`technologies`: the list, and on each build unit its ids) and, when
 the run has link rules, its flows (`flows`). States keep the producers' values:
 `provenance`, `status` and card `freshness` are distinct fields, never promoted.
+A relation's status is the one asked, never more certain than the weaker of its two nodes, and
+every relation says who generated it (`generators`); both are set in `_finish_relations`, and
+`incoherent_relations` checks the finished map.
 
 Every node carries `location` (`internal`, `external`) and, when known, `node_type`
 from the closed list of the flow model: an external module is a service or API, a service
@@ -102,13 +105,46 @@ def _collector(entities: dict, relations: dict):
         found.update({key: value for key, value in fields.items() if value is not None})
         return found
 
-    def relation(kind: str, source: str, target: str, status: str = "confirmed", **fields) -> None:
-        ref = f"{kind}:{source}->{target}"
+    def relation(kind: str, source: str, target: str, status: str = "confirmed", *, named: str = "", **fields) -> None:
+        """`named` sets apart parallel relations of one kind between the same two ends (two controls of a screen)."""
+        ref = f"{kind}:{source}->{target}" + (f" {named}" if named else "")
         found = relations.setdefault(ref, {"ref": ref, "kind": kind, "source": source, "target": target,
                                            "status": status, "evidence": []})
         found.update(fields)
 
     return entity, relation
+
+
+def _finish_relations(entities: dict, relations: dict) -> None:
+    """Every relation of the map, whoever added it, gets here who generated it (`edge_view.generators`, from its own
+    facts, unless its producer said it) and its status: the one asked, or its weaker node's where that is weaker
+    (`node_model.relation_status`). Here and not where a relation is added: a node's status can come after."""
+    for found in relations.values():
+        found.setdefault("generators", edge_view.generators(found))
+        found["status"] = node_model.relation_status(
+            found.get("status"), *(entities[end].get("status") for end in (found["source"], found["target"]) if end in entities))
+
+
+def incoherent_relations(envelope: dict) -> list[dict]:
+    """The gaps (`incoherent_relation`) of the relations of a finished envelope that name a node the map does not
+    have, or are more certain than the weaker of their two nodes (`node_model.STATUSES`). Nothing is mended here: a
+    producer that gives such a relation is wrong, and the map says it."""
+    statuses = {item["ref"]: item.get("status") for item in envelope["entities"]}
+    gaps = []
+    for found in envelope["relations"]:
+        ends = (found["source"], found["target"])
+        status = found.get("status") or "confirmed"
+        if missing := [end for end in ends if end not in statuses]:
+            cause = f"it names no node of the map: {', '.join(missing)}"
+        elif node_model.relation_status(status, *(statuses[end] for end in ends)) != status:
+            weaker = min(ends, key=lambda end: node_model.certainty(statuses[end]))
+            cause = f"it is {status}, more certain than its node {weaker} ({statuses[weaker]})"
+        else:
+            continue
+        gaps.append({"kind": "incoherent_relation", "refs": [end for end in ends if end in statuses],
+                     "relation": found["ref"], "reason": f"incoherent_relation: {found['ref']}: {cause}",
+                     "remedy": "run the analysis again; if the gap stays, what produced the relation is wrong"})
+    return gaps
 
 
 def _call(relations: dict, source: str, target: str, call: dict) -> None:
@@ -184,10 +220,10 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     entity, relation = _collector(entities, relations)
 
     # Modules: components, features, external modules and build units, with their own states.
-    from daodan.core.boxes import runnable as runnable_box
-    runnable_rec = runnable_box.recorded(manifest)
-    if runnable_rec.get("state") == "missing" and runnable_box.path(manifest).exists():
-        gaps.append({"refs": [], "reason": f"{runnable_box.FILE}: unreadable or incompatible version"})
+    from daodan.core.delegated_tasks import runnable as runnable_task
+    runnable_rec = runnable_task.recorded(manifest)
+    if runnable_rec.get("state") == "missing" and runnable_task.path(manifest).exists():
+        gaps.append({"refs": [], "reason": f"{runnable_task.FILE}: unreadable or incompatible version"})
     classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
                    if isinstance(one, dict) and one.get("id")}
                   if runnable_rec.get("state") == "ran" else {})
@@ -324,6 +360,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
     _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest)
+    _finish_relations(entities, relations)
     for found in entities.values():
         if "address" in found:
             found["address"] = sanitize_address(found["address"])
@@ -331,7 +368,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         found.setdefault("concrete", node_model.concrete(found["species"]))
     from daodan.core import profile_flows
     declared_profiles = profile_flows.summary(manifest, graph.get("modules", []), by_id)
-    return {
+    envelope = {
         "schema": SCHEMA,
         "meta": {"project_root": root, "run_id": run_dir.name, "target": target,
                  "git": (graph.get("binding") or {}).get("git"), "snapshot_digest": snapshot_digest,
@@ -353,6 +390,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                                        if technologies.module_declaration(sign)]}
                          for item in stack["technologies"]],
     }
+    gaps += incoherent_relations(envelope)  # none from the relations finished above: it guards what is added after them
+    return envelope
 
 
 def file_symbols(run_dir: Path, path: str) -> dict:
@@ -385,7 +424,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.boxes import runnable as runnable_box
+    from daodan.core.delegated_tasks import runnable as runnable_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -399,7 +438,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     stamp = [flows._links_key([], inputs, languages)]
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
-            runnable_box.path(manifest), card_store.default_cards_path(manifest)]
+            runnable_task.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:
@@ -431,10 +470,10 @@ def _link_relations(links: dict) -> list[dict]:
     """The deduced links between two files, one relation per kind, files, key, profile and certainty: a route call
     `calls` the file whose route it reaches (`uncertain` when several do), a reader `reads` the file that writes
     the store key it reads. Evidence: the asking sites, then the offering ones, plus any profile config site.
-    A single side is no relation."""
+    A single side is no relation. A relation's `generators` are those of the links it sums (`edge_view.generators`)."""
     found: dict[tuple, dict] = {}
 
-    def add(kind, link_type, key, status, asking, offering, *, origin="dedotto", grades=None, observed=None,
+    def add(kind, link_type, key, status, asking, offering, *links, origin="dedotto", grades=None, observed=None,
             profile=None, profile_site=None, condition=None):
         source, target = _site(asking)["path"], _site(offering[0])["path"]
         if source == target:
@@ -445,6 +484,7 @@ def _link_relations(links: dict) -> list[dict]:
         item = found.setdefault(ref, {"ref": ref, "kind": kind, "source": f"file:{source}", "target": f"file:{target}",
                                       "status": status, "origin": origin, "link_type": link_type, "key": key,
                                       "counts": {kind: 0}, "asking": [], "offering": [], "profile_sites": [],
+                                      "generators": [],
                                       **({"profile": profile} if profile else {}),
                                       **({"condition": condition} if condition else {})})
         if grades and "grades" not in item:
@@ -455,6 +495,8 @@ def _link_relations(links: dict) -> list[dict]:
             item["profile_site"] = profile_site
         if profile_site and profile_site not in item["profile_sites"]:
             item["profile_sites"].append(profile_site)
+        made = {name for link in links for name in edge_view.generators(link)} | set(item["generators"])
+        item["generators"] = [name for name in edge_view.GENERATORS if name in made]
         item["counts"][kind] += 1
         item["asking"] += [asking] if asking not in item["asking"] else []
         item["offering"] += [site for site in offering if site not in item["offering"]]
@@ -469,7 +511,7 @@ def _link_relations(links: dict) -> list[dict]:
                 status, origin = "declared", edge.get("origin") or "dichiarato"
             else:
                 status, origin = "confirmed", edge.get("origin") or "dedotto"
-            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]],
+            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]], edge,
                 origin=origin, grades=edge.get("grades"), observed=edge.get("observed"),
                 profile=edge.get("profile"), profile_site=edge.get("profile_site"),
                 condition=edge.get("condition"))
@@ -478,7 +520,7 @@ def _link_relations(links: dict) -> list[dict]:
         for site in gap.get("offered", []):
             by_file[_site(site)["path"]].append(site)
         for sites in by_file.values():
-            add("calls", "rest", " ".join(gap["key"]), "uncertain", gap["site"], sites)
+            add("calls", "rest", " ".join(gap["key"]), "uncertain", gap["site"], sites, gap)
     writers = defaultdict(list)
     for edge in links["edges"]:
         if edge["type"] == "scrive":
@@ -491,9 +533,10 @@ def _link_relations(links: dict) -> list[dict]:
                     continue
                 prof = edge.get("profile") or write.get("profile")
                 status = "uncertain" if edge_view.uncertainty(edge) or edge_view.uncertainty(write) else "confirmed"
-                by_file[_site(write["site"])["path"], status, prof].append(write["site"])
-            for (_, status, prof), sites in by_file.items():
-                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], sites, profile=prof)
+                by_file[_site(write["site"])["path"], status, prof].append(write)
+            for (_, status, prof), writes in by_file.items():
+                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], [write["site"] for write in writes],
+                    edge, *writes, profile=prof)
     out = []
     for item in found.values():  # both sides (and any profile config site) in the 20 sites a relation keeps
         asking = item.pop("asking")[:10]
@@ -541,7 +584,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
 
     def step_row(edge: dict) -> dict:
         return {"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
-                "origin": edge["origin"], "site": edge["site"],
+                "origin": edge["origin"], "generators": edge_view.generators(edge), "site": edge["site"],
                 **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict", "grades", "observed",
                                               "profile", "profile_site", "condition")
                    if key in edge}}
@@ -575,8 +618,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
                 })
         if variants:
-            # Keep only steps reachable along profile-compatible paths (`architettura.md`, «Seguire un flusso
-            # attraverso i gruppi»): never cross from one profile's branch onto another profile's outgoing edge.
+            # Keep only steps reachable along profile-compatible paths (`map-model.md`, «Following a flow across
+            # groups»): never cross from one profile's branch onto another profile's outgoing edge.
             steps = []
             seen_keys: set[tuple] = set()
             nodes_set: set[str] = {ref(entry["symbol"])}
@@ -619,6 +662,11 @@ def _under_root(rel: str, root: str) -> bool:
     return root in ("", ".") or clean == root or clean.startswith(f"{root}/")
 
 
+def _page_key(url: str) -> str:
+    """The screen of a page the browser reached: its path, as a static route names it; no query (it may carry a token)."""
+    return f"route:{urlsplit(sanitize_address(url)).path or '/'}"
+
+
 def _module_for_root(graph: dict, by_id: dict, root: str) -> str | None:
     """Resolve the backing module entity ref for UI target folder `root`, preferring build/physical units."""
     internal = [
@@ -647,11 +695,14 @@ def _collect_screens(
     framework_pages: list[dict],
     observed_apps: list[dict],
 ) -> dict[str, dict]:
-    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes)."""
+    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
+    A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
+    the target's key and the control); a page reached only that way (the exploration's cap) is a screen all the same."""
     screens: dict[str, dict] = {}
 
     def bucket(key: str, name: str, status: str) -> dict:
-        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set()})
+        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set(),
+                                        "moves": []})
 
     def add_evidence(scr: dict, item: dict) -> None:
         if item.get("path") and item not in scr["evidence"]:
@@ -669,19 +720,27 @@ def _collect_screens(
             scr["handlers"].add(handler)
 
     from daodan.core import observed_entries
+    moves = []
     for obs in observed_apps:
         if posixpath.normpath(str(obs.get("root") or ".")) != root:
             continue
         for page in obs.get("pages") or ():
-            clean_url = sanitize_address(str(page.get("url") or "/"))
-            page_path = urlsplit(clean_url).path or "/"
-            scr = bucket(f"route:{page_path}", str(page.get("title") or page_path), "observed")
+            key = _page_key(str(page.get("url") or "/"))
+            page_path = key.removeprefix("route:")
+            scr = bucket(key, str(page.get("title") or page_path), "observed")
             for control in observed_entries._walk(page.get("controls") or []):
                 handler_id = control.get("handler_id")
                 if isinstance(handler_id, str) and handler_id:
                     sym_ref = handler_id if handler_id.startswith("symbol:") else f"symbol:{handler_id}"
                     if sym_ref in entities:
                         scr["handlers"].add(sym_ref)
+                # `navigated` is a page of the app's origin (`explore.cjs`); `left_the_app` has none: no screen
+                landed = control.get("navigated")
+                if isinstance(landed, str) and landed and (there := _page_key(landed)) != key:
+                    moves.append((scr, there, control))
+    for scr, there, control in moves:  # after the pages, so a page the browser opened keeps its own title
+        bucket(there, there.removeprefix("route:"), "observed")
+        scr["moves"].append((there, control))
 
     for flow in envelope_flows:
         entry_ref = flow.get("entry") or ""
@@ -722,63 +781,85 @@ def _ui_nodes(
     digest: str,
 ) -> None:
     """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
-    observed controls are those of the snapshot of `digest` (`observed_entries.apps`)."""
+    observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Without a `ui.json` that ran,
+    each folder the browser explored on that snapshot is an application all the same, with no device (the exploration
+    does not record its surface). A press that navigated is an `attiva` relation, `observed`, from its screen to the
+    page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»). What exists only
+    because a target names it (its device, the module it uses, a screen with no page behind it) is `inferred` and says
+    who gave the target (`generators`): the UI model, or the run that explored the folder."""
     from daodan.core import entry_points, observed_entries, ui_context
     ui_record = ui_context.recorded(manifest)
-    if ui_record.get("state") != "ran" or not ui_record.get("targets"):
+    observed_apps = observed_entries.apps(manifest, digest)
+    if ui_record.get("state") == "ran":
+        targets = [t for t in ui_record.get("targets") or ()
+                   if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")]
+    else:
+        targets = [{"root": one.get("root")} for one in observed_apps]
+    who = ["model"] if ui_record.get("state") == "ran" else ["run"]
+    if not targets:
         return
     try:
         framework_pages = entry_points.read_record(manifest).get("framework_entries") or []
     except (OSError, ValueError, KeyError, TypeError):
         framework_pages = []
-    observed_apps = observed_entries.apps(manifest, digest)
 
-    ordered = sorted(
-        (t for t in ui_record["targets"] if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")),
-        key=lambda t: (posixpath.normpath(str(t.get("root") or ".")), str(t["surface"]), str(t["kind"]), str(t["technology"]), str(t.get("name") or "")),
-    )
+    ordered = sorted(targets, key=lambda t: (posixpath.normpath(str(t.get("root") or ".")), *(
+        str(t.get(field) or "") for field in ("surface", "kind", "technology", "name"))))
     for target in ordered:
         root = posixpath.normpath(str(target.get("root") or "."))
-        surface, ui_kind, tech = str(target["surface"]), str(target["kind"]), str(target["technology"])
-        dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
-        entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
-               provenance="ui", status="inferred")
-
-        base_slug = modules.slug(f"{root if root != '.' else 'root'}-{surface}-{ui_kind}-{tech}") or "ui"
+        surface, ui_kind, tech = (str(target[field]) if target.get(field) else None
+                                  for field in ("surface", "kind", "technology"))
+        mod_ref = _module_for_root(graph, by_id, root)
+        base_slug = modules.slug("-".join([root if root != "." else "root", *filter(None, (surface, ui_kind, tech))])) or "ui"
         app_ref = f"applicazione:{base_slug}"
         suffix = 2
         while app_ref in entities:
             app_ref = f"applicazione:{base_slug}-{suffix}"
             suffix += 1
-        app_name = str(target.get("name") or (PurePosixPath(root).name if root != "." else f"{tech} ({surface})"))
+        app_name = str(target.get("name") or (PurePosixPath(root).name if root != "." else
+                                              f"{tech} ({surface})" if tech else
+                                              entities[mod_ref]["name"] if mod_ref else "applicazione"))
         entity(app_ref, "applicazione", app_name, location="internal", node_type="applicazione",
                provenance="ui", status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
-        memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
-        relation("contains", dev_ref, app_ref, "inferred")
-        relation("on", app_ref, dev_ref, "inferred")
-        if mod_ref := _module_for_root(graph, by_id, root):
-            relation("uses", app_ref, mod_ref, "confirmed")
+        if surface:
+            dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
+            entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
+                   provenance="ui", status="inferred")
+            memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
+            relation("contains", dev_ref, app_ref, "inferred", generators=who)
+            relation("on", app_ref, dev_ref, "inferred", generators=who)
+        if mod_ref:
+            relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
         screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps)
         if not screens:
-            screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred",
-                               "evidence": [], "flows": set(), "handlers": set()}
+            screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred", "generators": who,
+                               "evidence": [], "flows": set(), "handlers": set(), "moves": []}
         app_key = app_ref.split(":", 1)[1]
+        refs = {}
         for scr_key, scr in sorted(screens.items()):
             scr_slug = modules.slug(scr_key) or "main"
-            scr_ref = f"schermata:{app_key}/{scr_slug}"
+            scr_ref = refs[scr_key] = f"schermata:{app_key}/{scr_slug}"
             scr_n = 2
             while scr_ref in entities:
-                scr_ref = f"schermata:{app_key}/{scr_slug}-{scr_n}"
+                scr_ref = refs[scr_key] = f"schermata:{app_key}/{scr_slug}-{scr_n}"
                 scr_n += 1
+            # a page the browser opened is there: `observed` is the grade of its relations, no state of a node
             entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
-                   provenance="ui", status=scr["status"], root=root, evidence=scr["evidence"][:20],
-                   flows=sorted(scr["flows"]) if scr["flows"] else None)
+                   provenance="ui", status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
+                   evidence=scr["evidence"][:20], flows=sorted(scr["flows"]) if scr["flows"] else None)
             memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})
-            relation("contains", app_ref, scr_ref, scr["status"])
+            relation("contains", app_ref, scr_ref, scr["status"],
+                     **({"generators": scr["generators"]} if "generators" in scr else {}))
             for handler_ref in sorted(scr["handlers"]):
                 if handler_ref in entities:
                     relation("triggers", scr_ref, handler_ref, scr["status"])
+        for scr_key, scr in sorted(screens.items()):
+            for there, control in scr["moves"]:
+                name, event = str(control.get("name") or ""), "click"  # the press `explore.cjs` makes
+                relation("attiva", refs[scr_key], refs[there], "observed", named=f"{event}:{name}",
+                         control_name=name, control_role=control.get("role"), event=event,
+                         **({"opened_by": control["opened_by"]} if control.get("opened_by") else {}))
 
 
 def validate_envelope(envelope: dict) -> None:

@@ -1,45 +1,84 @@
-# Ricerca
+# Research
 
-Note di ricerca: letteratura letta, strumenti valutati, misure fatte in casa. Nessuna è una spec. Ciò che il prodotto fa oggi sta in [`docs/architecture/`](../architecture/README.md); ciò che resta da fare, nel [backlog](../backlog.md).
+Research notes: literature read and tools evaluated. They are the basis of the algorithms; none is a spec. What the
+product does is in [`docs/architecture/`](../architecture/README.md), the decisions are in [`docs/adr/`](../adr/README.md)
+and the measures are in `benchmarks/`.
 
-## Regole della cartella
+## Rules of the folder
 
-- **Nome del file:** `<tema>-<argomento>[-<tipo>].md`. Il tema ordina la cartella: `context`, `flow`, `graph`, `indexer`, `prompt`, `review`, `stack`. Il tipo dice che cosa c'è dentro: `literature` è una rassegna di lavori pubblicati, `experiments` un diario di misure nostre, `tools` un confronto di strumenti. La data non sta nel nome: sta nella prima riga della nota e nella tabella qui sotto.
-- **Una nota, una domanda.** Una rassegna nuova sullo stesso tema entra nella nota che c'è, con la data dell'aggiunta, non in un file accanto.
-- **Ogni nota separa tre cose:** ciò che una fonte misura, ciò che ne deduciamo, ciò che il prodotto fa. Un numero porta la sua fonte; ciò che non è stato riletto alla fonte è scritto «non verificato».
-- **Una nota non diventa codice da sola.** Un'ipotesi entra nel prodotto dopo una misura in `benchmarks/`, su più progetti, con la regola di decisione scritta prima ([`AGENTS.md`](../../AGENTS.md), «Niente overfitting»).
-- **Lingua:** quella in cui la nota è nata. Le due note di ottobre sul contesto e quella sui prompt sono in inglese, le altre in italiano.
+- **File name:** `<theme>-<topic>[-<type>].md`. The theme is one of `context`, `flow`, `graph`, `prompt`, `review`,
+  `stack`. The type says what is inside: `literature` is a survey of published works, `tools` a comparison of tools.
+- **One note, one question.** A new survey on the same theme enters the note that exists, not a file beside it.
+- **Each note starts by naming the algorithm or component of Daodan it founds**, with the code path and the ADR. A
+  note that founds nothing says so and names the component it would inform.
+- **Each note separates three things:** what a source measures, what Daodan deduces from it, what the product does.
+  A number carries its source; what was not re-read at the source is written «not verified».
+- **A note does not become code by itself.** A hypothesis enters the product after a measure in `benchmarks/`, on
+  several projects, with the decision rule written first ([`AGENTS.md`](../../AGENTS.md)).
 
-## Indice
+## Index by component
 
-| Tema | Nota | Che cosa contiene | Data | Stato |
-| --- | --- | --- | --- | --- |
-| Contesto | [`context-retrieval-literature.md`](context-retrieval-literature.md) | 12 lavori sul recupero di codice per una richiesta: riscrittura della domanda, unità da consegnare, un solo salto nel grafo | ottobre 2026; bibliografia ricontrollata il 9 dicembre | Alla base di `codebase_map_search` |
-| Contesto | [`context-retrieval-experiments.md`](context-retrieval-experiments.md) | Diario delle misure: packet statico, embedder, riscritture, prova end-to-end su 23 compiti privati | 23–28 ottobre 2026 | Chiuso: ricerca lessicale di default, embedding a richiesta, packet statico non adottato |
-| Contesto | [`context-graph-literature.md`](context-graph-literature.md) | 22 lavori su come un grafo del codice sceglie il contesto di un LLM: salti, tipi di arco, PageRank personalizzato, budget, riordino; quando grep basta | 9 dicembre 2026 | Ipotesi da misurare, nulla nel prodotto |
-| Contesto | [`context-cost-literature.md`](context-cost-literature.md) | Quanto costa il contesto di un agente e che cosa lo riduce: ricerca contro indice, file di contesto, gestione della cronologia, compressione, cache | 9 dicembre 2026 | Ipotesi da misurare, nulla nel prodotto |
-| Flussi | [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md) | Rassegna a 38 lavori su come si ricostruiscono i flussi di un sistema, più i 15 della prima rassegna in appendice | 11 novembre 2026; appendice del 9 novembre | Non normativa |
-| Flussi | [`flow-connection-points.md`](flow-connection-points.md) | Catalogo dei modi in cui due parti senza un simbolo in comune si collegano: tre coppie di ruoli, tipi, chiavi | 14 novembre 2026 | Catalogo valido; la sezione sullo stato è di quel giorno |
-| Grafo | [`graph-construction-literature.md`](graph-construction-literature.md) | 28 lavori: quanto sbagliano i grafi delle chiamate statici e osservati, recupero dei moduli, impatto di una modifica, centralità, raccordi fra componenti, aggiornamento per commit | 9 dicembre 2026 | Ipotesi da misurare, nulla nel prodotto |
-| Indicizzatori | [`indexer-upstream-gaps.md`](indexer-upstream-gaps.md) | Occorrenze che scip-clang e scip-dotnet non scrivono; stato a monte e testi pronti per contribuire | 16 novembre 2026; stato a monte del 9 dicembre | In uso: un buco dichiarato, una patch; due commenti a monte pubblicati, una PR pronta sul fork |
-| Prompt | [`prompt-design-literature.md`](prompt-design-literature.md) | 18 lavori su istruzioni, vincoli, autocorrezione e citazioni; cinque pratiche per riordinare le istruzioni | 28 ottobre 2026; bibliografia ricontrollata il 9 dicembre | Raccomandazioni, non validate su misure nostre |
-| Review | [`review-model-tiering.md`](review-model-tiering.md) | Come qualificare un modello per una famiglia di review: catalogo, probe, benchmark, livelli | 7 novembre 2026 | Proposta; nessun modello qualificato |
-| Review | [`review-model-routing.md`](review-model-routing.md) | Come scegliere modello ed effort per un job senza un altro LLM; segue la nota sul tiering | 7 novembre 2026 | Proposta; router non implementato |
-| Review | [`review-security-classes.md`](review-security-classes.md) | Le classi d'attacco di `cloudflare/security-audit-skill` nei ruoli di senior-review: che cosa è entrato e chi lo possiede | 28 novembre 2026 | In uso; otto ruoli senza misura (backlog) |
-| Stack | [`stack-project-model-tools.md`](stack-project-model-tools.md) | Strumenti esistenti che danno la pre-mappa di un progetto senza eseguirne il codice; cinque adozioni da misurare | 14 novembre 2026 | Storica nella sezione 1; il seguito è nel passo `find_modules` e in `benchmarks/project-model` |
-| Stack | [`stack-service-catalogs.md`](stack-service-catalogs.md) | Cataloghi pubblici di servizi e tecnologie per il registro; prova di stack-analyser su un caso reale | 12 novembre 2026 | Adottato: `registry_build.py` |
+| Component it founds | Note | What it contains | Status in the product |
+| --- | --- | --- | --- |
+| Service registry (`daodan/core/registry_build.py`, `daodan/data/service-registry.json`), read by [stack recognition](../architecture/steps/03-recognize-stack.md) | [`stack-service-catalogs.md`](stack-service-catalogs.md) | Public catalogs of services and technologies for the registry; a trial of stack-analyser on a real case | Adopted in `registry_build.py`: stack-analyser fork catalogue, Simple Icons, CNCF Landscape, plus Rune Icons Brands and curated additions. Recognition is the fork's; registry entries hold no signs |
+| Pre-map and module discovery (`daodan/core/premap/`), [step 4](../architecture/steps/04-find-modules.md); installation of the declared toolchains (`daodan/core/preparation/`) | [`stack-project-model-tools.md`](stack-project-model-tools.md) | Existing tools that give the pre-map of a project without running its code; five adoptions to measure | Adopted: the pre-map is read from the build tools' own models (`premap.SOURCES`, joined by `premap.join`), every model command in the container; declared versions are read by Renovate and installed with mise. No file scanner (Trivy, Syft) is used. Measures in [`benchmarks/project-model`](../../benchmarks/project-model/README.md) |
+| Call edges and their evidence (`daodan/core/code_graph.py`, `edge_store.py`), [step 6](../architecture/steps/06-link-calls.md); observed edges (`daodan/core/dynamic/`), [step 7](../architecture/steps/07-run-and-observe.md); modules from the build (`modules.py`) and import PageRank as a reading order (`dependency_graph.py`) | [`graph-construction-literature.md`](graph-construction-literature.md) | 28 works: how wrong static and observed call graphs are, module recovery, impact of a change, centrality, links between components, update per commit | Adopted as decisions: each edge carries its resolver and confidence; an observed edge is added and never removes a static one; modules come from the build and PageRank only orders the reading. Its hypotheses are not implemented and have no benchmark |
+| Flows and their steps (`daodan/core/flows.py`: `link_facts`, `trace`, `units`; `link_types.py`, `link_strategies.py`, `flow_paths.py`, `visual.py`), [step 8](../architecture/steps/08-assemble-graph.md) | [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md) | A survey of 38 works on how the flows of a system are reconstructed, plus 15 of an earlier survey in an appendix | Not normative: its design sections are proposals. Four of its conclusions are decisions of the product: a join needs a shared literal key; proven, lexical and observed call answers stay distinct; edges come only from analysis or observation, and a model labels and navigates the graph; a flow is a path over entities the map holds |
+| Links between parts with no common symbol (`daodan/core/link_types.py`, `flows.link_facts`, `link_strategies.py`) | [`flow-connection-points.md`](flow-connection-points.md) | A catalogue of the ways two parts without a common symbol connect: three pairs of roles, types, keys | Adopted in part: routes (`link_types.REST`), stores, Tauri commands and events. No other type of the catalogue is read |
+| `codebase_map_search` (`daodan/core/retrieval.py`) and the graph as a tool (`codebase_map_graph`) | [`context-retrieval-literature.md`](context-retrieval-literature.md) | 12 works on retrieving code for a request: rewriting the question, the unit to deliver, one hop in the graph | Adopted: lexical FTS5/BM25 search by default over whole entities; embeddings only when the caller passes an embedding result; no query rewriting in the product |
+| Graph tools and bounded traversals (`codebase_map_graph`, `flows._bfs_trace`, `graph_algorithms.pagerank`) | [`context-graph-literature.md`](context-graph-literature.md) | 22 works on how a code graph chooses an LLM's context: hops, edge types, Personalized PageRank, budget, reranking; when grep is enough | Founds no code: hypotheses to measure. Supports the explicit `hops`, the uncertain edge as a barrier and the fixed RRF fusion |
+| MCP tool surface (`daodan/core/mcp_server.py`), delegated tasks (`daodan/core/delegated_tasks/`), senior-review | [`context-cost-literature.md`](context-cost-literature.md) | What an agent's context costs and what reduces it: search against index, context files, history management, compression, cache | Founds no code: hypotheses to measure. Supports lexical search as the default and the index round of the commands task |
+| Security roles of senior-review (`daodan/review/roles/`, `daodan/review/catalog.toml`) | [`review-security-classes.md`](review-security-classes.md) | The attack classes of `cloudflare/security-audit-skill` in the roles of senior-review: what entered and who owns it | Adopted: eight roles in the catalogue, outside `security-auditor` and outside the automatic rosters; three checks added to existing roles. No measure |
+| Prompts and roles of senior-review (`daodan/review/roles/`, `reviewer-common.md`, `contracts/`), composed into jobs by `daodan/core/composition.py` | [`prompt-design-literature.md`](prompt-design-literature.md) | 18 works on instructions, constraints, self-correction and citations; five practices to reorder instructions | Recommendations, not validated on Daodan's own measures. Evidence of the decision to anchor findings to file and line and verify them in isolation. Of the five practices, `composition.py` implements two parts: the hash of every role body a job delivers and `estimate_tokens`; the inventory of obligations and the load graph are not implemented |
+| Qualification of a model configuration for a family of reviews in senior-review (no code; the jobs are those of `review_roster.compute` and `composition.bind`) | [`review-model-tiering.md`](review-model-tiering.md) | How to qualify a model for a family of reviews: catalogue, probe, benchmark, levels | Not implemented: no model is qualified, there is no probe or qualification table, `benchmarks/model-routing/` does not exist; every role declares `model: inherit`. The ADR is proposed |
+| Choice of the reviewer model and effort per job in senior-review (no code; same jobs) | [`review-model-routing.md`](review-model-routing.md) | How to choose model and effort for a job without another LLM; follows the note on tiering | Not implemented: no code selects a model or an effort; the ADR is proposed |
+| None: positioning of Codebase Map and senior-review; the explorer's exploration ideas | [`context-code-intelligence-tools.md`](context-code-intelligence-tools.md) | Daodan against seven alternatives: search, code maps and review of changes, with pros and cons per scenario | Founds no algorithm. Floorplan's exploration ideas, none of its code, are in the explorer |
 
-## Che cosa regge, in dieci righe
+The ADRs behind each row: [service registry](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md),
+[pre-map](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) and
+[declared toolchains](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md),
+[call evidence](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md) and
+[PageRank as a reading order](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md),
+[edges only from analysis or observation](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md),
+[flow links](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md) and
+[flows as references](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md),
+[lexical search](../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md),
+[index round of the commands task](../adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md),
+[security roles](../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md),
+[review findings](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
+[reviewer model routing](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md)
+(proposed), [codebase explorer](../adr/2026-11-07-codebase-explorer.md).
 
-Le conclusioni che più note condividono, ognuna con la nota che la sostiene. Sono letture della letteratura e di misure piccole, non garanzie.
+Measures of Daodan's own are benchmarks, not notes. The measures behind `codebase_map_search` (static packet,
+embedder, rewrites, end-to-end gate) are in the
+[context-retrieval benchmark](../../benchmarks/context-retrieval/README.md).
 
-1. **Prima cercare, poi leggere il codice intero.** Con un modello forte e richieste precise, la ricerca lessicale più la lettura dei file ha risolto quanto la ricerca ibrida e quanto un packet statico, costando meno ([experiments](context-retrieval-experiments.md#2026-10-27-end-to-end-gate-on-modal)).
-2. **Il codice si consegna com'è scritto.** Entità o file interi battono frammenti e compressione, perché la patch deve citare le righe ([retrieval](context-retrieval-literature.md), [cost](context-cost-literature.md)).
-3. **Il grafo filtra e ordina, non riempie.** Il segnale sta a uno o due salti sulle chiamate; gli import come espansione aggiungono quasi nulla e i vicini usati come riempitivo hanno tolto da 8 a 21 punti nelle nostre misure. Un budget alza il risultato, non solo il costo ([retrieval](context-retrieval-literature.md), [graph](context-graph-literature.md)).
-4. **La qualità degli archi pesa più dell'algoritmo sopra.** La stessa analisi dà grafi diversi fino a 23 volte secondo chi la implementa; una traccia è precisa ma parziale, e non cancella un arco statico; una centralità sul grafo statico non è una prova ([flow](flow-reconstruction-literature.md#appendice-a), [graph construction](graph-construction-literature.md)).
-5. **Un raccordo senza simbolo è un candidato, non una prova.** Stessa rotta, stesso topic o stessa tabella non dicono stesso dato né stesso momento ([flow](flow-reconstruction-literature.md#collegamenti-indiretti), [connection points](flow-connection-points.md)).
-6. **L'LLM etichetta e naviga il grafo; non lo sostituisce** ([flow](flow-reconstruction-literature.md#contributo-llm)).
-7. **Ogni istruzione in più costa obbedienza alle altre, e ogni token del contesto fisso si paga a ogni turno** ([prompt](prompt-design-literature.md), [cost](context-cost-literature.md)).
-8. **Senza una prova esterna un modello non si corregge da solo**: test, compilatore, un verificatore che non ha visto la traccia ([prompt](prompt-design-literature.md), [routing](review-model-routing.md)).
-9. **Si qualifica una configurazione, non un nome di modello**, e il prezzo sceglie solo fra le configurazioni idonee ([tiering](review-model-tiering.md)).
-10. **Uno strumento ufficiale prima di un lettore nostro**, e dove ha un buco il buco si dichiara ([project model](stack-project-model-tools.md), [indexer](indexer-upstream-gaps.md)).
+## What holds, in ten lines
+
+The conclusions several notes share, each with the note that supports it. They are readings of the literature and of
+small measures, not guarantees.
+
+1. **Search first, then read the whole code.** With a strong model and precise requests, lexical search plus reading
+   the files solves as much as hybrid search and as a static packet, at a lower cost
+   ([context-retrieval benchmark](../../benchmarks/context-retrieval/README.md)).
+2. **Code is delivered as it is written.** Whole entities or whole files beat fragments and compression, because the
+   patch must quote the lines ([retrieval](context-retrieval-literature.md), [cost](context-cost-literature.md)).
+3. **The graph filters and orders, it does not fill.** The signal is one or two hops away over calls; imports as
+   expansion add almost nothing, and neighbours used as filler take away 8 to 21 points in the
+   [context-retrieval benchmark](../../benchmarks/context-retrieval/README.md). A budget raises the result, not
+   only the cost ([retrieval](context-retrieval-literature.md), [graph](context-graph-literature.md)).
+4. **The quality of the edges weighs more than the algorithm above them.** The same analysis gives graphs that
+   differ up to 23 times depending on who implements it; a trace is precise but partial, and does not delete a
+   static edge; a centrality on the static graph is not a proof ([flow](flow-reconstruction-literature.md),
+   [graph construction](graph-construction-literature.md)).
+5. **A link without a symbol is a candidate, not a proof.** Same route, same topic or same table do not say same
+   datum nor same moment ([flow](flow-reconstruction-literature.md), [connection points](flow-connection-points.md)).
+6. **The LLM labels and navigates the graph; it does not replace it** ([flow](flow-reconstruction-literature.md)).
+7. **Every further instruction costs obedience to the others, and every token of the fixed context is paid at every
+   turn** ([prompt](prompt-design-literature.md), [cost](context-cost-literature.md)).
+8. **Without an external proof a model does not correct itself**: tests, a compiler, a verifier that has not seen the
+   trace ([prompt](prompt-design-literature.md), [routing](review-model-routing.md)).
+9. **A configuration is qualified, not a model name**, and price chooses only among the suitable configurations
+   ([tiering](review-model-tiering.md)).
+10. **An official tool before a reader of Daodan's own**, and where it has a gap the gap is declared
+    ([project model](stack-project-model-tools.md), [register of upstream gaps](../upstream-gaps.md)).

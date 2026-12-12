@@ -1,4 +1,4 @@
-"""score.py of benchmarks/system-map on two minimal maps."""
+"""score.py of tests/fixtures/benchmarks/system-map on two minimal maps."""
 
 import importlib.util
 import json

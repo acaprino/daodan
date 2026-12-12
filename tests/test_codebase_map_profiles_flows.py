@@ -39,7 +39,7 @@ def _write_files(root: Path, mapping: dict[str, str]) -> None:
 
 
 def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, int]]:
-    """Build a minimal multi-service repository mirroring `architettura.md`, «Seguire un flusso attraverso i gruppi»
+    """Build a minimal multi-service repository mirroring `map-model.md`, «Following a flow across groups»
     (Kubernetes standard vs monolith)."""
     project = tmp_path / "bank-style"
     project.mkdir()
@@ -179,7 +179,7 @@ def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, d
 
 
 def test_payment_to_contact_diverges_between_standard_and_monolith_profiles(tmp_path):
-    """Acceptance test (`architettura.md`, «Seguire un flusso attraverso i gruppi»): same commit, Kubernetes standard vs
+    """Acceptance test (`map-model.md`, «Following a flow across groups»): same commit, Kubernetes standard vs
     monolith profiles diverge cleanly."""
     project, run_dir, manifest, lines = _build_bank_of_anthos_style_run(tmp_path)
 
@@ -420,7 +420,7 @@ def test_compose_exclusive_unit_scopes_edges_to_active_profile(tmp_path):
 
 @pytest.mark.parametrize("mode", ["highlight", "hide"])
 def test_profile_view_is_order_invariant_under_open_and_nature_filter(tmp_path, mode):
-    """Acceptance criteria (`architettura.md`, «Aprire, chiudere e filtrare senza disorientare»): reversing groups/natures
+    """Acceptance criteria (`map-model.md`, «Depth: opening and closing»): reversing groups/natures
     yields identical view, grades, and evidence."""
     _project, run_dir, _manifest, _lines = _build_bank_of_anthos_style_run(tmp_path)
     envelope = visual.build_envelope(run_dir)

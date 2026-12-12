@@ -1,5 +1,5 @@
 """The pre-map's `starts` and `builds` facets for a Node package: the commands it declares, read from the syntax
-tree of each script (tree-sitter bash), never run (spec of the project's interfaces, section 5).
+tree of each script (tree-sitter bash), never run (`docs/reference/build-tools/families/node.md`, «Model (step 4)»).
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_premap_npm_start.py
 """
@@ -83,8 +83,8 @@ def test_a_start_that_runs_a_file_the_snapshot_does_not_hold_needs_the_build(tmp
 
 def test_a_start_that_needs_a_build_the_package_does_not_declare_is_a_gap(tmp_path):
     record = premapped(tmp_path, {"package.json": package(start="next start")})
-    assert [gap["kind"] for gap in record["gaps"]] == ["build_command_missing"]
-    assert record["gaps"][0]["path"] == "package.json"
+    [missing] = [gap for gap in record["gaps"] if gap["kind"] == "build_command_missing"]
+    assert missing["path"] == "package.json"
     assert "builds" not in record
 
 

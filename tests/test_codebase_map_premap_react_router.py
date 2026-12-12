@@ -2,8 +2,8 @@
 read from its output and bound to the snapshot.
 
 The container is a fake: the answers are the ones the real commands printed on Modal for the fixtures of
-`benchmarks/react-router-routes/` (`tests/fixtures/premap/react-router/answers.json`, recorded by that folder's
-`modal_probe.py --mode source`). The tool gives each route its `path`, its `index` and its `file` (relative to the app
+`tests/fixtures/benchmarks/react-router-routes/fixture` (`tests/fixtures/premap/react-router/answers.json`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/react-router-routes/modal_probe.py --mode source`). The tool gives each route its `path`, its `index` and its `file` (relative to the app
 directory, which it does not name), and nothing about the route module's exports: those are the snapshot's own export
 records, bound to the functions they name (`QUERIES["react-router"]` says which exports a route starts).
 """
@@ -742,7 +742,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_ro
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
-    """No source binds a row (spec 8.13, point 2): the pre-map row is the module with the exports its table says start a
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): the pre-map row is the module with the exports its table says start a
     function, and the links' binder puts each entry on the function the snapshot names."""
     from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT})

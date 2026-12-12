@@ -11,7 +11,6 @@ import json
 from pathlib import PurePosixPath
 from typing import Any
 
-from daodan import secrets
 
 from .context import ContextPacket, FileSnippet, ModuleEdge, ModuleNode
 
@@ -109,11 +108,6 @@ _XML_MARKERS = (
 )
 
 
-def is_secret_path(rel: str) -> bool:
-    """Return True when `rel` looks like a secret or non-example environment file that must never enter a ContextPacket."""
-    return secrets.is_secret_for_model(rel)
-
-
 def ui_module_roots(modules: Iterable[ModuleNode]) -> set[str]:
     """Identify module roots that carry UI technologies or libraries."""
     roots: set[str] = set()
@@ -141,8 +135,6 @@ def _is_ui_config_file(rel: str, name: str) -> bool:
 
 def path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:
     """Return priority tier 1..4 for a repo path, or None if not relevant for UI start detection."""
-    if is_secret_path(rel):
-        return None
     pure = PurePosixPath(rel)
     name = pure.name.lower()
     parts_l = tuple(part.lower() for part in pure.parts[:-1])

@@ -2,7 +2,7 @@
 SQL adapter (ANSI / vendor-neutral DDL/DML).
 
 Regex-based extraction, by owner's decision (27 November 2026) a derogation from the
-tree-sitter rule of AGENTS.md. Evaluated and not suited (benchmarks/sql-grammar, README
+tree-sitter rule of AGENTS.md. Evaluated and not suited (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/sql-grammar, README
 and results/): tree-sitter `sql` of the language pack (no `plsql`, no package / type
 body nodes; ERROR in 320 of 346 SQL and 140 of 140 PL/SQL files), sqlglot (already a
 product dependency: 1 of 22 annotated objects, 0 PL/SQL files), ANTLR grammars-v4 (not run).

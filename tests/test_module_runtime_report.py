@@ -1,0 +1,122 @@
+"""Partial Kiri runs at one revision can contribute to one corpus report."""
+import csv
+import json
+from pathlib import Path
+import runpy
+
+import pytest
+
+SUMMARY = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/summarize.py"))["summary"]
+
+
+def shard(folder, projects, **settings):
+    folder.mkdir(exist_ok=True)
+    data = {"daodan": "same-build", "automatic_approvals": True, **settings, "projects": projects}
+    (folder / "kiri-corpus-0.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+@pytest.fixture
+def runs(tmp_path):
+    for name in ("alpha", "beta"):
+        folder = tmp_path / "examples" / name
+        folder.mkdir(parents=True)
+        (folder / "source.json").write_text(json.dumps({"commit": name}), encoding="utf-8")
+        (folder / "commands.json").write_text('{"commands": []}', encoding="utf-8")
+    first, second = tmp_path / "first", tmp_path / "second"
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "seconds": 2}})
+    return first, second
+
+
+def test_supplement_fills_missing_projects_and_counts_repeated_measurements_once(tmp_path, runs):
+    first, second = runs
+    shard(second, {"alpha": {"commit": "alpha", "state": "ran", "seconds": 5},
+                   "beta": {"commit": "beta", "state": "ran", "seconds": 7}}, discovery=False)
+    report = SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+    assert (report["attesi"], report["misurati"], report["mancanti"]) == (2, 2, [])
+    assert report["presenti_in_entrambe_le_corse"] == ["alpha"]
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        assert [(r["progetto"], r["secondi"]) for r in csv.DictReader(stream)] == [("alpha", "2"), ("beta", "7")]
+
+
+def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path, runs):
+    first, _ = runs
+    assert "memoria_gb" not in SUMMARY(tmp_path, first, tmp_path / "report")  # Daodan's own limit
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "seconds": 2}}, memory_gb=12)
+    assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
+
+
+@pytest.mark.parametrize(("settings", "message"), [
+    ({"daodan": "other-build"}, "different Daodan commits"),
+    ({"automatic_approvals": False}, "different network approval policies"),
+    ({"discovery": True}, "different command discovery modes"),
+    ({"memory_gb": 12}, "different memory"),
+])
+def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, message):
+    first, second = runs
+    shard(second, {"beta": {"commit": "beta", "state": "ran"}}, **settings)
+    with pytest.raises(ValueError, match=message):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+
+
+def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts_unknown(tmp_path, runs):
+    first, _ = runs
+    error = {"kind": "box_engine_failed", "detail": "remote request did not finish in time"}
+    model = {"state": "ran", "output": {"commands": []}, "gaps": [error, error]}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery": model},
+                  "beta": {"commit": "beta", "state": "ran", "discovery":
+                           {**model, "gateway": {"calls": [{"answered": True, "attempts": 2},
+                                                          {"answered": False, "attempts": 2}]}}}})
+    result = SUMMARY(tmp_path, first, tmp_path / "report")
+    assert result["rilevamento_llm"]["progetti_con_risposte_parziali"] == 2
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8") as stream:
+        old, new = csv.DictReader(stream)
+    assert old["completezza_llm"] == "parziale" and old["errori_llm"] == error["detail"]
+    assert (old["chiamate_llm"], old["risposte_llm"]) == ("", "")
+    assert (new["chiamate_llm"], new["risposte_llm"]) == ("2", "1")
+    assert (old["retry_llm"], old["risposte_dopo_retry"]) == ("", "")
+    assert (new["retry_llm"], new["risposte_dopo_retry"]) == ("2", "1")
+    assert result["rilevamento_llm"]["risposte_dopo_retry"] == 1
+    assert result["rilevamento_llm"]["progetti_con_chiamate_misurate"] == 1
+    assert result["rilevamento_llm"]["chiamate_llm"] == 2
+    assert result["rilevamento_llm"]["risposte_llm"] == 1
+    assert result["progetti_per_errore_llm"] == {error["detail"]: 2}
+
+
+def test_reader_budget_is_partial_when_some_answers_were_kept(tmp_path, runs):
+    first, _ = runs
+    gap = {"kind": "inference_budget_exhausted", "detail": "the command reader reached its time budget"}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery":
+                            {"state": "ran", "gaps": [gap], "output": {"commands": []}}}}, discovery=True)
+    result = SUMMARY(tmp_path, first, tmp_path / "report", partial=True)
+    assert result["rilevamento_llm"]["progetti_con_risposte_parziali"] == 1
+    assert result["progetti_per_errore_llm"] == {"inference_budget_exhausted": 1}
+
+
+def test_the_report_counts_kept_commands_uncited_ones_and_an_unreachable_gateway_apart(tmp_path, runs):
+    first, _ = runs
+    command = {"kind": "tests", "root": ".", "argv": ["cargo", "test"]}
+    uncited = {"kind": "box_commands_dropped", "detail": "commands[1] (tests cargo test): 'Cargo.toml' does not hold 'line 1'"}
+    no_argv = {"kind": "box_commands_dropped", "detail": "commands[2] (starts ): no argv"}
+    down = {"kind": "box_engine_failed", "detail": "the provider could not be reached (connection failed), twice"}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery":
+                            {"state": "ran", "output": {"commands": [command]}, "gaps": [uncited, no_argv]}},
+                  "beta": {"commit": "beta", "state": "ran", "discovery":
+                           {"state": "failed", "output": None, "gaps": [down],
+                            "gateway": {"calls": [{"answered": False, "attempts": 2}],
+                                        "unreachable": "the provider could not be reached (connection failed)"}}}})
+    result = SUMMARY(tmp_path, first, tmp_path / "report")
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8") as stream:
+        alpha, beta = csv.DictReader(stream)
+    assert (alpha["comandi_llm"], alpha["citazioni_scartate"], alpha["gateway_irraggiungibile"]) == ("1", "1", "")
+    assert (beta["comandi_llm"], beta["citazioni_scartate"]) == ("0", "0")
+    assert beta["gateway_irraggiungibile"].startswith("the provider could not be reached")
+    measured = result["rilevamento_llm"]
+    assert (measured["comandi_llm"], measured["citazioni_scartate"], measured["progetti_gateway_irraggiungibile"]) == (1, 1, 1)
+
+
+def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
+    plan = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/plan.py"))["plan"]
+    assert plan(238, discovery=True, wide=True, bounded_reader=True) == (8, 30, 4)
+    assert plan(4, discovery=True, wide=True, bounded_reader=True) == (4, 1, 4)
+    assert plan(238, discovery=False, wide=True, bounded_reader=True) == (40, 6, 256)
+    assert plan(238, discovery=True, wide=True, bounded_reader=False) == (40, 1, 1)

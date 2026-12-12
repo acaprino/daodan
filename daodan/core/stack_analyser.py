@@ -22,9 +22,9 @@ from pathlib import Path
 
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.9"
+VERSION = "1.27.6-daodan.10"
 URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
-SHA256 = "758642d6fd39ed9e1ad51e0143d19d62a707d5c543e215e615f8fe7e875a519d"  # of the `.tgz` above
+SHA256 = "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 TIMEOUT = 300  # seconds for one project, start included; the real run time is not measured yet
 UNSET = "NODE_"  # what Node reads as its own options or module paths

@@ -1,5 +1,5 @@
 """The rows of a project file revision from the map's envelope (`daodan/visual@1`) and from the snapshot's
-inventory (`docs/specs/architettura.md`, «File di progetto»). No access to the project file: `project_file` writes
+inventory (`docs/specs/project-file.md`, «Project file»). No access to the project file: `project_file` writes
 what this module gives.
 
 A row here is a `project_file` row that names itself and the objects it points at by their identity key (`key`, the
@@ -28,8 +28,9 @@ GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "unce
 DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
-STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition")
+STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
+RELATION_ATTRS = ("counts", "link_type", "key", "origin", "generators", "conflict", "profile_site", "condition",
+                  "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
 def _site(site: str) -> dict:
@@ -125,6 +126,8 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                                     "profile": v_profile, "condition": vspec.get("condition")},
                          "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
             for order, step in enumerate(v_steps):
+                if step["type"] == "stessa informazione":  # an arrow of the map, never the verb of a step
+                    raise ValueError(f"{ref}: a step does not walk a stessa informazione arrow")
                 grade = step.get("confidence") or ("declared" if step.get("origin") == "dichiarato" else "confirmed")
                 s_profile = step.get("profile")
                 edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
@@ -160,7 +163,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             description = gap["reason"] if known or subject is None else f"{gap['reason']} ({subject})"
             rows.append({"key": f"gap:{number}", "kind": "gap", "provenance": "analysis",
                          "fields": {"subject_id": subject if known else None, "description": description,
-                                    "cause": gap["reason"], "remedy": None}})
+                                    "cause": gap["reason"], "remedy": gap.get("remedy")}})
             number += 1
     return rows
 
@@ -194,7 +197,7 @@ def assign(rows: list[dict], ids: dict[str, str]) -> list[dict]:
 
 
 def tree_sha256(hashes: dict[str, str]) -> str:
-    """The perimeter's digest of «Identità e storia»: in binary order of the UTF-8 relative paths, for each file the
+    """The perimeter's digest of `docs/specs/project-file.md`, «`source_snapshots`»: in binary order of the UTF-8 relative paths, for each file the
     path's length in bytes (unsigned 64-bit big endian), the path and the binary SHA-256 of its bytes; the lowercase
     hexadecimal SHA-256 of the whole."""
     digest = hashlib.sha256()
@@ -227,7 +230,7 @@ def source(manifest: Path, commit: str | None = None, committed_at: str | None =
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The same node at the next analysis («Riconoscere lo stesso nodo alla rianalisi»)
+# The same node at the next analysis (`docs/specs/project-file.md`, «Recognising the same node at re-analysis»)
 
 
 def _key(row: dict) -> str | None:
@@ -236,13 +239,16 @@ def _key(row: dict) -> str | None:
 
 def _signature(row: dict) -> tuple:
     """What identifies an object that is no node or flow once the objects it points at are reconciled: an edge by
-    its ends, kind, profile, grade and the attributes its key carries; a variant by flow and profile; a step by
-    variant, first edge and order among the steps of that variant on that edge; a gap by subject and text."""
+    its ends, kind, profile, grade and the attributes its key carries (a press's control name and event, which set
+    apart two controls between the same two screens); a variant by flow and profile; a step by variant, first edge and
+    order among the steps of that variant on that edge; a gap by subject and text."""
     fields = row["fields"]
     if row["kind"] == "edge":
         attributes = fields.get("attributes") or {}
         return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"), fields["grade"],
-                *(json.dumps(attributes.get(key), sort_keys=True) for key in ("link_type", "key", "conflict", "site")))
+                *(json.dumps(attributes.get(key), sort_keys=True)
+                  for key in ("link_type", "key", "conflict", "site",
+                              *(("control_name", "event") if fields["kind"] == "attiva" else ()))))
     if row["kind"] == "variant":
         return ("variant", fields["flow_id"], fields.get("profile"))
     if row["kind"] == "gap":
@@ -614,7 +620,7 @@ def to_envelope(db) -> dict:
                 **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
                 **({"profile": ef["profile"]} if ef.get("profile") is not None else {}),
             }
-            for extra in ("route", "resolver", "conflict", "profile_site", "condition"):
+            for extra in ("route", "generators", "resolver", "conflict", "profile_site", "condition"):
                 if extra in eattrs:
                     item[extra] = eattrs[extra]
             out_steps.append(item)

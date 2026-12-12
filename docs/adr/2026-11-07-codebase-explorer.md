@@ -1,103 +1,83 @@
-# ADR: visualizzazione originale per Codebase Map
+# Build the codebase explorer as an original read-only viewer on React Flow and ELK
 
-**Stato:** approvata l'8 novembre 2026. **Data:** 7 novembre 2026.
-**Requisiti:** [architettura](../specs/architettura.md) (FRD originale nella storia di git: `git show 2b8fe847a:docs/frd/2026-11-07-codebase-explorer.md`). **Proprietario:** `codebase-map`.
+- **Status:** Accepted, partially superseded by [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) and by [Compute every map view on the service, in one
+  place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)
+- **Date:** 2026-11-07 (approved 2026-11-08; renderer confirmed by measurement 2026-11-12)
 
-**Aggiornamento del 24 novembre 2026.** L'app di analisi e l'esploratore disegnano e navigano i grafi con `GraphCanvas` di `@acaprino/sigrid/graph`, che usa React Flow: i nodi sono componenti di Sigrid. Nell'esploratore ELK calcola posizioni e percorsi in un Web Worker, anche dei gruppi aperti sul posto; nell'app li dispone `GraphCanvas`. La valutazione di React Flow riportata qui documenta la scelta precedente.
+## Context
 
-## 1. Contesto e decisione proposta
+Codebase Map, Daodan's analysis, records each run as a snapshot, its modules and semantic cards (the model's
+explanations, each with a freshness state relative to the snapshot), with no way to explore them visually. The owner
+chose an original interface inspired by the exploration ideas of Floorplan, a tool that generates a navigable map of an
+app ([research note](../research/context-code-intelligence-tools.md)): progressive navigation, readable names, an
+inspector tied to the code, highlighted elements. Floorplan's source had been inspected, so "clean room" here means
+independent design and no copying, not a formally separated team.
 
-L'utente ha scelto una UI originale ispirata alle capacità esplorative di Floorplan, riusando librerie. Si riprendono idee generali: navigazione progressiva, nomi comprensibili, ispettore collegato al codice ed elementi evidenziati. Non si adottano codice, template, asset, schema `graph@1` o orchestratore Floorplan.
+The requirements ([original functional requirements](https://github.com/acaprino/daodan/blob/2b8fe847a/docs/frd/2026-11-07-codebase-explorer.md))
+asked for a logical and a physical view of the same entities; a file that belongs to several modules shown in all of
+them, without inventing a single owner; provenance, content status and freshness kept distinct; and no change to
+sources, relations or cards from the viewer.
 
-Il coordinatore ha già ispezionato Floorplan: «clean room» indica qui progettazione indipendente e assenza di copia, non un processo formalmente separato fra analista e implementatore mai esposti al sorgente. Questo documento è la base originale, ricavata dai requisiti Daodan e dalle API pubbliche delle librerie.
+## Decision
 
-**Raccomandazione:** React + TypeScript, React Flow per rendering/interazione ed ELK in Web Worker per layout; Radix Primitives, Lucide e react-resizable-panels per i controlli circostanti. Vite compila asset locali. Node serve allo sviluppo/build del viewer, non diventa requisito del motore Python né dell'utilizzo degli asset precompilati.
+- The explorer is Daodan's own interface. Nothing of Floorplan is reused: no code, templates, assets, `graph@1` schema
+  or orchestrator.
+- Codebase Map exports a run and the viewer consumes the export, never reanalyzing the codebase. The export is the
+  envelope `daodan/visual@1` (`visual.SCHEMA`) with `meta`, `entities`, `relations`, `memberships` and `gaps`, built
+  by `visual.build_envelope` from Daodan's public APIs (snapshot, modules, cards), with the producers' provenance,
+  status and freshness as distinct fields, never promoted. No second database and no AI service.
+- A file referenced by several groups becomes one view occurrence per group, all pointing at the same entity. Counts
+  and search deduplicate by canonical identity; a group organizes occurrences and does not define who owns the code.
+- React Flow (`@xyflow/react`) renders and handles interaction, in exploration mode (no edge creation or deletion).
+  ELK (`elkjs`) lays out the visible graph in a Web Worker, within a time budget after which the worker is terminated.
+  Radix Primitives, Lucide and react-resizable-panels provide the surrounding controls, with own CSS and system fonts.
+  React and TypeScript, built by Vite into local assets: Node builds the viewer, it is not needed to run Daodan or to
+  use the prebuilt assets.
+- The renderer is gated on a comparison with LikeC4 Model Builder on the same small fixture; LikeC4 would replace React
+  Flow if it met the same requirements with a simpler adaptation. The measurement of 2026-11-12 confirmed React Flow and
+  ELK.
+- A local read-only server: the Python command serves only the selected export and the prebuilt assets on
+  `127.0.0.1`, at a free port, with no install or download at run time. Exact file allowlist, no directory listing,
+  Host check, no permissive CORS, no link or traversal out of the allowed roots, no API to read arbitrary paths, run
+  commands or start agents (`visual.make_server`, `visual.py serve`). Each export is validated before it is published,
+  once per run and content digest, under `views/<run>/<digest>/` of the analysis store, and never rewritten
+  (`visual.export`).
+- Nothing is fetched from outside: no CDN fonts, images or workers. Text is shown as text, never raw HTML; addresses lose
+  credentials, query and fragment (`visual.sanitize_address`).
 
-Codebase Map produce l'export; il viewer lo consuma senza rianalizzare la codebase. Non si introduce un secondo database o un servizio AI. Il frontend ha stato di esplorazione locale, distinto dai dati canonici. React state/reducer e selettori memoizzati bastano inizialmente; nessuno state manager aggiuntivo è assunto.
+## Alternatives considered
 
-```mermaid
-flowchart LR
-  S[Snapshot del run e moduli] --> E[Export Codebase Map]
-  C[Schede e stati di freschezza] --> E
-  E --> J[Export immutabile con digest]
-  J --> P[Proiezione logica o fisica]
-  P --> W[ELK: worker locale]
-  W --> R[React Flow]
-  P --> I[Elenco, filtri e ispettore]
-  R <--> I
-```
+- LikeC4 (React renderer, Model Builder): ready navigation, details and dynamic views, but needs a `Layouted` model and
+  the Mantine stack. Rejected after measurement: a node's parent comes from its qualified name, so a file in two groups
+  has to be duplicated in the model, with every relation duplicated for each copy.
+- Cytoscape.js: graph model, algorithms and compound nodes; nodes with React controls and coordinated panels need a
+  different adaptation.
+- Sigma.js (WebGL): a candidate only for very dense networks; no second renderer is added in advance.
+- Dagre or D3: Dagre has a documented limit for subflows linked outside; D3 needs more composition of the interactions.
+  ELK is preferred for hierarchies and routing.
 
-I flussi sono stati riaperti il 9 novembre 2026 ([spec](../specs/2026-11-18-flussi-e-mappa-del-sistema.md)): `daodan/visual@1` li porterà come elenco `flows` di riferimenti a entità e relazioni esistenti, senza nuove entità; fino alla misura del modello nessun campo o vista di flusso è implementato.
+## Consequences
 
-**Estensione proposta il 18 novembre 2026.** Codebase Map scopre funzionalità e varianti prima dell’export. Il viewer proietta ciascuna funzionalità come nodo espandibile sui rami della mappa salvata. I rami che attraversano lo stesso servizio rimandano alla stessa entità. Cambi di prospettiva, espansioni e contrazioni usano i riferimenti del run e richiedono zero chiamate al modello. [Scoperta dei flussi](../specs/2026-11-18-flussi-e-mappa-del-sistema.md), sezione 7 e Principio 4
+- The prebuilt pages ship in the package (`daodan/assets/viewer`, and the App's in `daodan/assets/app`) with the
+  notices of the pinned libraries (`LICENSES.txt`); ELK is taken under its EPL-2.0 option and no React Flow Pro code is
+  used.
+- The renderer and the control libraries were replaced by Sigrid's `GraphCanvas` under the suite's one-look rule
+  ([Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md)). The projection moved from the page to the service, and the page receives only what is open ([Compute every
+  map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)).
+- The occurrence rule is not in force in the service's view: `app_view._top` puts a file under the smallest module
+  that holds it, so a shared file is drawn once. The envelope still keeps every membership.
+- `visual.make_server` also serves the App: it is read-only unless given `actions` or `uploads`, which accept only
+  same-origin POSTs; with a token, every route and action also needs the `X-Daodan-Token` header.
 
-## 2. Librerie, alternative e ricerca
+## Evidence
 
-**Renderer confermato: React Flow + ELK** (12 novembre 2026): LikeC4 perde le appartenenze multiple di un file; misure in [`benchmarks/codebase-explorer`](../../benchmarks/codebase-explorer/README.md).
+- Renderer probe of 2026-11-12, React Flow and ELK against LikeC4 Model Builder on one hand-written `daodan/visual@1`
+  fixture (no results file is kept; [benchmarks/codebase-explorer](../../benchmarks/codebase-explorer/README.md) holds
+  only the measures at scale): LikeC4 lost 2 of 2 multiple memberships (the shared file appears once); React Flow and
+  ELK showed one occurrence per group, distinct state fields, expandable compound groups (`INCLUDE_CHILDREN`), and a
+  first ELK layout in 227 ms.
 
-Documentazione ufficiale consultata il 7 novembre 2026; nessun pacchetto installato o benchmark eseguito. Le versioni dei rami sorgenti non sono trattate come release compatibili: versioni distribuite, peer dependencies e licenze transitive saranno fissate nel lockfile dopo la prova di integrazione.
+## Related
 
-| Componente | Riuso previsto | Lavoro che resta Daodan | Licenza verificata |
-| --- | --- | --- | --- |
-| [React Flow / @xyflow/react](https://reactflow.dev/) | Nodi React, pan/zoom, selezione, archi, controlli e minimappa | Proiezioni, semantica espansione/aggregazione ed evidenze; il layout non è incluso | MIT |
-| [ELK / elkjs](https://github.com/kieler/elkjs) | Disposizione direzionata, porte, gerarchie e routing; worker browser | Preparazione dimensioni/porte, invocazione e gestione risultati | Manifest attuale: EPL-2.0 OR GPL-3.0-or-later; proposta opzione EPL-2.0, verificata sul pacchetto fissato |
-| [Radix Primitives](https://www.radix-ui.com/primitives) | Tab, menu, dialoghi, tooltip e gestione del focus | Composizione, stile originale e accessibilità dell'esperienza complessiva | MIT ([repository](https://github.com/radix-ui/primitives)) |
-| [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels) | Pannelli ridimensionabili e collassabili, separatori da tastiera | Disposizione responsive e persistenza delle preferenze | MIT ([licenza](https://raw.githubusercontent.com/bvaughn/react-resizable-panels/main/LICENSE.md)) |
-| [Lucide](https://lucide.dev/license) | Icone per tipo e azione | Associazione semantica e etichette accessibili | ISC, mantenendo anche notice MIT per le icone derivate da Feather |
-
-CSS originale e font di sistema iniziali: nessun obbligo di Tailwind, shadcn o font remoti. Si importano i soli componenti necessari. Le funzioni avanzate mostrate negli esempi React Flow possono appartenere all'offerta Pro: non si presume che il loro codice sia incluso nella licenza core. Nessun acquisto è previsto; aggregazione e filtri sono logica originale Daodan.
-
-| Alternativa | Vantaggio reale | Motivo della preferenza attuale / condizione di rivalutazione |
-| --- | --- | --- |
-| [LikeC4 React](https://likec4.dev/tooling/react/) | Renderer architetturale, navigazione, dettagli, viste dinamiche e walkthrough già disponibili; Model Builder programmatico, metadata e nodi personalizzati | Richiede un modello `Layouted` e stack/stili Mantine. L'adattamento di identità, membership e stati va misurato. Potrebbe ridurre il lavoro più di React Flow: resta la principale alternativa, non è escluso perché «solo DSL» |
-| [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) | Modello di grafo, algoritmi e renderer con compound nodes; MIT | Interessante per esplorazione di reti; nodi con controlli React e pannelli coordinati richiedono un diverso adattamento. Nessuna inferiorità prestazionale assunta |
-| [Sigma.js](https://www.sigmajs.org/get-started/quickstart/) | Rendering WebGL e interazione con grafi Graphology; supporta anche layer custom | Candidato se emerge esigenza di reti molto dense. Non si aggiunge un secondo renderer preventivamente; nessuna capacità numerica dedotta dal solo uso di WebGL |
-| [Dagre / D3](https://reactflow.dev/learn/layouting/layouting) | Dagre semplice per grafi diretti; D3 offre algoritmi e primitive | Dagre ha un limite documentato per subflow collegati all'esterno; D3 richiederebbe più composizione delle interazioni. Si preferisce ELK per gerarchie e routing |
-
-LikeC4 dichiara MIT sia in [core/package.json](https://raw.githubusercontent.com/likec4/likec4/main/packages/core/package.json) sia in [diagram/package.json](https://raw.githubusercontent.com/likec4/likec4/main/packages/diagram/package.json). Le [viste dinamiche](https://likec4.dev/dsl/views/dynamic/) esistono: sono i blocchi di controllo del flusso a essere sperimentali; la variante sequence collega elementi foglia. Questi limiti non equivalgono a incompatibilità con Daodan.
-
-Prima di fissare il renderer, la stessa piccola fixture del FRD verrà proiettata in React Flow + ELK e in LikeC4 Model Builder, senza costruire due prodotti. Si confrontano fedeltà delle membership/stati, focus e ripristino filtri, gerarchie, estensioni necessarie e costo di adattamento misurato. LikeC4 può sostituire la scelta proposta se soddisfa gli stessi requisiti con un adattamento più semplice e sostenibile. Il minor numero di righe, da solo, non decide; nessuna soglia temporale o prestazione è già provata.
-
-## 3. Contratto dati e integrazione
-
-**Stato attuale:** Daodan ha snapshot, moduli e schede. L'export usa solo questi; non interpreta i report Markdown né i diagrammi Mermaid.
-
-L'exporter Python usa le API interne di snapshot/moduli/schede, senza leggere direttamente tabelle SQLite sparse nel frontend e senza richiedere un server MCP. Percorsi proposti: `plugins/codebase-map/skills/map/scripts/visual.py` per export/serve; `plugins/codebase-map/viewer/` per sorgenti frontend; asset distribuiti sotto `plugins/codebase-map/assets/viewer/`. Non sono file già implementati.
-
-Envelope proposto `daodan/visual@1`:
-
-| Campo | Contenuto minimo e regola |
-| --- | --- |
-| `meta` | Identità progetto/run, versione export e digest degli input consumati; export legato al run, non al mirror corrente |
-| `entities` | Riferimenti canonici tipizzati ai record originari, nome/tipo, descrizione quando presente, evidenze e stati originali; nessun source code completo incorporato |
-| `relations` | Estremi canonici, tipo/direzione, evidenze e stato; ID originale se esiste, altrimenti derivato deterministicamente dall'identità della relazione e della sorgente |
-| `memberships` | Appartenenze fisiche/logiche esplicite; non costringere le responsabilità in un singolo albero |
-| `gaps` | Lacune già dichiarate o introdotte dalla proiezione, con riferimenti interessati e ragione; nessuna lacuna sostituita da un arco certo |
-
-Non si crea una seconda tassonomia degli stati: i nomi e significati di provenienza, stato e freschezza sono quelli dei produttori Daodan, distinti fra loro. I riferimenti canonici riusano gli ID originari con namespace del tipo; la validità è nel run. Le sorgenti usano percorso relativo, righe e digest ove già disponibili. Una citazione senza digest non viene promossa a lettura verificata.
-
-I riferimenti multipli producono occorrenze visuali, non nuove entità. ID dell'occorrenza = funzione del riferimento canonico e del contenitore della vista; esiste solo nella UI. Counts e risultati di ricerca deduplicano per identità canonica. I parent React Flow organizzano le occorrenze, non definiscono i proprietari del codice. Gli archi aggregati conservano l'elenco dei riferimenti alle relazioni sottostanti; gli archi interni a un gruppo collassato diventano un conteggio consultabile, non false dipendenze esterne.
-
-L'export viene scritto in una directory derivata per run/digest, esterna agli input immutabili: destinazione proposta `.daodan/map/views/<run-id>/<export-digest>/`. Si valida prima di pubblicare la directory completa; errori non sovrascrivono l'export precedente. Il digest include anche le schede effettivamente lette: il loro store è aggiornabile separatamente, perciò la lettura deve acquisire una vista coerente o rifiutare un cambiamento concorrente.
-
-## 4. Esecuzione, UI e failure mode
-
-Il comando Python di apertura serve soltanto il singolo export selezionato e gli asset precompilati su `127.0.0.1`, porta libera, senza installazioni o download a runtime. Allowlist di file, nessun directory listing, controllo Host/origine per i dati, nessun CORS permissivo; collegamenti simbolici/traversal non possono uscire dalle radici consentite. Nessuna API per leggere percorsi arbitrari, eseguire comandi o avviare agenti. L'esportazione è una cache derivata; il viewer è sola lettura rispetto alle sorgenti e agli store.
-
-«Apri altro export» usa un file locale scelto dall'utente o un nuovo URL locale prodotto dal comando: non richiede un servizio di discovery dei progetti. Il caricamento verifica schema e riferimenti prima di sostituire il dataset. L'interfaccia non promette di rilevare da sola nuovi run; espone identità/data del run caricato. La generazione di un nuovo run resta il workflow Codebase Map esistente.
-
-Testo mostrato come testo, mai HTML grezzo. Indirizzi esterni sono attributi informativi: si rimuovono userinfo, query e frammenti, si preservano host/porta/path utili; stringhe riconosciute sensibili non si esportano. Niente immagini, font o worker da CDN. Link editor opzionali con integrazione host esplicita, senza concatenare comandi shell. Nessun codice Pro di esempi o asset Floorplan nella distribuzione; includere notice delle librerie effettivamente fissate.
-
-React Flow opera in modalità esplorazione: creazione/eliminazione/riconnessione degli archi disabilitate. Un eventuale trascinamento cambia soltanto la posizione locale. Stato per progetto/run: vista, selezione canonica, filtri, gruppi aperti e viewport. Si possono memorizzare preferenze UI; dati del progetto e sorgenti non vengono duplicati in localStorage.
-
-ELK riceve solo il grafo visibile con dimensioni e porte. Il worker è incluso negli asset e serve da URL locale. Ogni richiesta porta la generazione della proiezione; risultati superati vengono scartati. Le richieste ravvicinate si accorpano. Fallimento/timeout mantiene la vista precedente se riferita agli stessi dati; per un nuovo dataset offre vista elenco e riprova, senza presentare un vecchio grafo come nuovo. Budget iniziale del tentativo layout: 5 s, proposto e configurabile; terminazione del worker a scadenza.
-
-Selezione e hover non rilanciano il layout salvo espansioni necessarie. Apertura/chiusura di gruppi preserva per quanto possibile il punto osservato; «Riordina» e «Adatta» sono espliciti. Rendering progressivo e memoizzazione seguono le [raccomandazioni React Flow](https://reactflow.dev/learn/advanced-use/performance). Una vista troppo densa richiede restringimento del perimetro, con contatori e vista elenco: niente troncamenti silenziosi.
-
-## 5. Evidenze locali, verifiche e approvazione
-
-Fonti consultate: [README](../../README.md), [moduli](../../plugins/codebase-map/skills/map/references/modules.md), [run](../../plugins/codebase-map/skills/map/references/run.md), [schede](../../plugins/codebase-map/skills/map/scripts/card_store.py), [freschezza](../../plugins/codebase-map/skills/map/scripts/semantic_store.py), [MCP](../../plugins/codebase-map/skills/map/scripts/mcp_server.py). Non è stato trovato un `package.json` nel progetto durante questa ricognizione; il frontend aggiunge quindi una toolchain di sviluppo isolata.
-
-Test futuri: unitari del mapping/aggregazione e delle transizioni di stato; fixture export con digest discordanti; browser desktop e viewport stretta, tastiera e reduced motion; server confinato; caricamento offline senza richieste esterne; compatibilità della distribuzione precompilata e licenze del lock. I benchmark e i criteri osservabili sono nel FRD. Una libreria accessibile non rende automaticamente accessibile il grafo finito.
-
-**Approvati l'8 novembre 2026:** questo design e i target provvisori del FRD. Segue il piano di implementazione. **Da verificare durante la prima prova:** fedeltà/costo React Flow contro LikeC4, compatibilità delle versioni, effettiva disponibilità degli input e prestazioni. L'approvazione non dichiara integrazione completata né attribuisce i precedenti test di Floorplan a Daodan.
+- [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) (partially supersedes this decision)
+- [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) (partially supersedes this decision)

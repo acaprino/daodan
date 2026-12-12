@@ -48,7 +48,7 @@ def commands(context):
     files = context.inventory.files
     works = [_parent(rel) for rel in files if PurePosixPath(rel).name == "go.work"]
     mods = [_parent(rel) for rel in files if PurePosixPath(rel).name == "go.mod"]
-    if not mods:
+    if not mods and not works:
         return None
     out = [_command(["go", "env", "-json", "GOPROXY"], ".", ENV, "execute")]
     out += [_command(["go", "work", "edit", "-json"], work, ENV, "execute") for work in works]
@@ -80,7 +80,8 @@ def read(context, commands, results):
 
     proxy = answer(".", "go env -json GOPROXY", None)
     registries = None if proxy is None else         [entry for entry in json.loads(proxy).get("GOPROXY", "").replace("|", ",").split(",") if entry and entry != "off"]
-    used = set()
+    declarations = []
+    work_data = {}
     for cwd, argv, _mode in [k for k in answers if k[1] == "go work edit -json"]:
         text = answer(cwd, argv, None)
         if text is None:
@@ -88,12 +89,18 @@ def read(context, commands, results):
         data = json.loads(text)
         members = [posixpath.normpath(posixpath.join(cwd, use["DiskPath"])) if cwd != "." else
                    posixpath.normpath(use["DiskPath"]) for use in data.get("Use") or []]
-        used.update(members)
+        work_data[cwd] = data
         workspaces.append({"tool": "go", "root": cwd, "members": members})
         work = "go.work" if cwd == "." else f"{cwd}/go.work"
         toolchains += [{"tool": "go", "version": data[key], "declared_in": work} for key in ("Go", "Toolchain") if data.get(key)]
     mods = sorted({cwd for cwd, argv, _ in answers if argv == "go mod edit -json"})
-    mode_of = {mod: None if mod in used else "off" for mod in mods}
+    active = {}
+    for mod in mods:
+        nearest = max((w for w in workspaces if _inside(mod, w["root"])),
+                      key=lambda w: len(w["root"].split("/")) + (w["root"] != "."), default=None)
+        if nearest and mod in nearest["members"]:
+            active[mod] = nearest["root"]
+    mode_of = {mod: None if mod in active else "off" for mod in mods}
     mains = {}  # module path -> folder: from go.mod as written, else from the go command
     for mod in mods:
         edit = answer(mod, "go mod edit -json", "off", report=False)
@@ -132,13 +139,33 @@ def read(context, commands, results):
         requires = (written or {}).get("Require") or []
         # A module of the checkout is built from its folder only through a `replace` to a path, or when one
         # `go.work` lists both; otherwise Go takes the version it requires as published: no edge.
-        replaced = {r["Old"]["Path"] for r in (written or {}).get("Replace") or []
-                    if r["Old"]["Path"] in mains and not r["New"].get("Version")}
-        depends = sorted(replaced | {r["Path"] for r in requires
-                                     if r["Path"] in mains and mod in used and mains[r["Path"]] in used})
+        depends = set()
+        for requirement in requires:
+            if requirement.get("Indirect"):
+                continue
+            name = requirement["Path"]
+            local = None
+            for folder, data in [(mod, written), (active.get(mod), work_data.get(active.get(mod)))]:
+                matches = [r for r in (data or {}).get("Replace") or [] if r["Old"]["Path"] == name
+                           and (not r["Old"].get("Version") or r["Old"]["Version"] == requirement.get("Version"))]
+                if matches:
+                    new = max(matches, key=lambda r: bool(r["Old"].get("Version")))["New"]
+                    local = None if new.get("Version") else posixpath.normpath(posixpath.join(folder, new["Path"]))
+            if local is not None:
+                if local in mods:
+                    depends.add(name if mains.get(name) == local else local)
+                else:
+                    gaps.append({"kind": "model_partial", "path": manifest,
+                                 "detail": f"{name} is replaced by a folder outside the known modules: {local}",
+                                 "remedy": "Include the replacement module in the snapshot."})
+            elif name in mains and mod in active and active.get(mains[name]) == active[mod]:
+                depends.add(name)
+            else:
+                declarations.append({"ecosystem": "go", "name": name, "declared_in": manifest,
+                                     **({"version": requirement["Version"]} if requirement.get("Version") else {})})
         unit = {"name": module["Path"], "kind": "go-module", "root": mod, "manifest": manifest, "source_roots": [mod]}
         if written is not None and every_path_known:  # a module whose path is unknown may be one of its requirements
-            unit["depends_on"] = depends
+            unit["depends_on"] = sorted(depends)
         if config:
             unit["config"] = config
         if registries is not None and any(r["Path"] not in mains for r in requires):
@@ -153,4 +180,5 @@ def read(context, commands, results):
         toolchains += [{"tool": "go", "version": v, "declared_in": manifest}
                        for v in (module.get("GoVersion"), (written or {}).get("Toolchain")) if v]
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
+                      **({"packages": declarations} if declarations else {}),
                       **({"starts": starts} if starts else {})}, "gaps": gaps}

@@ -2,8 +2,8 @@
 
 `pyproject.toml`: `tool.setuptools.package-dir` and `tool.setuptools.packages.find.where`, hatch's wheel
 `packages`, poetry's `packages[].from`, `tool.pdm.build.package-dir`, `tool.uv.build-backend.module-root`;
-`setup.cfg`: `options.package_dir`; `setup.py`: a literal `package_dir={'': 'x'}`. General roots become
-`source_roots`; named setuptools mappings from TOML and INI stay attached to their package.
+`setup.cfg`: `options.package_dir`; `setup.py`: a literal `package_dir` passed to `setup()`. General roots become
+`source_roots`; named setuptools mappings stay attached to their package.
 A configuration that declares none states nothing: the build backend's default (`src` when it
 holds the package, else the root) is the backend's rule, and Pyright's, not a fact of the file. The unit's
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
@@ -18,13 +18,12 @@ from __future__ import annotations
 
 import configparser
 from pathlib import PurePosixPath
-import re
 import tomllib
 
+from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v4", "reader"
-SETUP_PY = re.compile(r"""package_dir\s*=\s*\{\s*['"]['"]\s*:\s*['"]([^'"]+)['"]""")
+NAME, VERSION, RANK = "python-build", "daodan/premap/v7", "reader"
 
 
 def _join(root: str, folder: str) -> str:
@@ -44,15 +43,16 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     find = (setuptools.get("packages") or {}).get("find") if isinstance(setuptools.get("packages"), dict) else None
     if isinstance(find, dict) and isinstance(find.get("where"), list):
         found += [w for w in find["where"] if isinstance(w, str)]
-    wheel = (((tool.get("hatch") or {}).get("build") or {}).get("targets") or {}).get("wheel") or {}
+    table = python_manifests.table
+    wheel = table(table(table(tool.get("hatch")).get("build")).get("targets")).get("wheel")
     if isinstance(wheel, dict) and isinstance(wheel.get("packages"), list):
         found += [PurePosixPath(p).parent.as_posix() for p in wheel["packages"] if isinstance(p, str)]
     poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    found += [p.get("from", ".") for p in poetry.get("packages") or [] if isinstance(p, dict)]
-    pdm = ((tool.get("pdm") or {}).get("build") or {}) if isinstance(tool.get("pdm"), dict) else {}
+    found += [p.get("from", ".") for p in _tables(poetry.get("packages")) if isinstance(p.get("from", "."), str)]
+    pdm = table(table(tool.get("pdm")).get("build"))
     if isinstance(pdm.get("package-dir"), str):
         found.append(pdm["package-dir"])
-    backend = ((tool.get("uv") or {}).get("build-backend") or {}) if isinstance(tool.get("uv"), dict) else {}
+    backend = table(table(tool.get("uv")).get("build-backend"))
     if isinstance(backend.get("module-root"), str):
         found.append(backend["module-root"])
     return found, package_dir
@@ -72,26 +72,30 @@ def _tables(value) -> list[dict]:
 
 
 def _origins(data: dict) -> set:
-    project = data.get("project") if isinstance(data.get("project"), dict) else {}
     tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
     uv = tool.get("uv") if isinstance(tool.get("uv"), dict) else {}
     poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    found = {requirement(s) for s in [*_strings(project.get("dependencies")),
-                                      *_strings(project.get("optional-dependencies")),
-                                      *_strings(data.get("dependency-groups"))]}
+    found = {requirement(s) for _where, items in python_manifests.lists(data) for s in _strings(items)}
     found |= {origin(url) for key in ("index-url", "extra-index-url", "find-links") for url in _strings(uv.get(key))}
     found |= {origin(t.get("url")) for t in [*_tables(uv.get("index")), *_tables(poetry.get("source"))]}
-    groups = [g.get("dependencies") for g in (poetry["group"].values() if isinstance(poetry.get("group"), dict)
-                                              else ()) if isinstance(g, dict)]
-    found |= {origin(t.get("git") or t.get("url")) for tables in (uv.get("sources"), poetry.get("dependencies"),
-                                                                  poetry.get("dev-dependencies"), *groups)
-              if isinstance(tables, dict) for value in tables.values() for t in _tables(value)}
+    tables = [uv.get("sources"), *(deps for _, deps in python_manifests.poetry_tables(data))]
+    found |= {origin(t.get("git") or t.get("url")) for deps in tables
+              if isinstance(deps, dict) for value in deps.values() for t in _tables(value)}
     return found - {None}
 
 
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
-    configs, gaps, starts = {}, [], []
+    configs, gaps, starts, packages = {}, [], [], []
+    locked = python_manifests.uv_manifests(inventory)
+
+    def declarations(rel, parsed):
+        deps, versions, unread = parsed
+        packages.extend({"ecosystem": "pypi", "name": dep, "declared_in": rel,
+                         **({"version": versions[dep]} if dep in versions else {})}
+                        for dep in sorted(deps))
+        gaps.extend({"path": rel, **gap} for gap in unread)
+
     for rel in inventory.files:
         name = PurePosixPath(rel).name
         if name not in ("pyproject.toml", "setup.cfg", "setup.py"):
@@ -102,6 +106,8 @@ def run(context):
             text = inventory.text(rel)
             if name == "pyproject.toml":
                 data = tomllib.loads(text)
+                if rel in locked:
+                    declarations(rel, build_units.python_dependencies(data))
                 found, mapping = _pyproject(data)
                 origins = _origins(data)
                 if mapping:
@@ -116,7 +122,8 @@ def run(context):
                                 "declared_in": f"{rel}#project.{key}.{script}", "port": None, "needs_build": False,
                                 **({"surface": "desktop"} if key == "gui-scripts" else {})}
                                for key, scripts in commands.items() for script in sorted(scripts)]
-                poetry = ((data.get("tool") or {}).get("poetry") or {}).get("scripts")
+                tool = python_manifests.table(data.get("tool"))
+                poetry = python_manifests.table(tool.get("poetry")).get("scripts")
                 poetry = {name: target for name, target in (poetry if isinstance(poetry, dict) else {}).items()
                           if isinstance(target, (str, dict)) and name not in commands.get("scripts", {})}
                 if poetry:  # Poetry's own table: the programs its install puts in the environment, as PEP 621's
@@ -125,8 +132,9 @@ def run(context):
                                 "declared_in": f"{rel}#tool.poetry.scripts.{script}", "port": None,
                                 "needs_build": False} for script in sorted(poetry)]
             elif name == "setup.cfg":
-                parser = configparser.ConfigParser(interpolation=None)
-                parser.read_string(text)
+                parser, groups = python_manifests.setup_cfg(text)
+                if _join(root, "pyproject.toml") in locked:
+                    declarations(rel, build_units._python_requirements(groups))
                 value = parser.get("options", "package_dir", fallback="")
                 chunks = value.splitlines() if "\n" in value else value.split(",")
                 mapping = {}
@@ -136,15 +144,24 @@ def run(context):
                 if mapping:
                     config.setdefault("package_dir", mapping)
                 found = [mapping[""]] if "" in mapping else []
-                extras = parser.items("options.extras_require") if parser.has_section("options.extras_require") else []
-                origins = {requirement(line) for requires in [parser.get("options", "install_requires", fallback=""),
-                                                              *(v for _key, v in extras)]
-                           for line in requires.splitlines()} - {None}
+                origins = {requirement(line) for _where, items in groups for line in items} - {None}
             else:
                 origins = set()
-                found = SETUP_PY.findall(text)
+                values = python_manifests.setup_keywords(text)
+                mapping = values.get("package_dir", {})
+                if not isinstance(mapping, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                            for k, v in mapping.items()):
+                    gaps.append({"kind": "not_executed", "path": rel, "cause": "computed package_dir",
+                                 "detail": "setup() computes its package_dir.",
+                                 "remedy": "Use a literal mapping or declare tool.setuptools.package-dir "
+                                           "in pyproject.toml."})
+                    continue
+                if mapping:
+                    config.setdefault("package_dir", mapping)
+                found = [mapping[""]] if "" in mapping else []
         except (ValueError, configparser.Error) as error:
-            gaps.append({"kind": "model_failed", "path": rel, "detail": str(error)})
+            gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                         "detail": str(error), "remedy": "Check the build configuration syntax and package paths."})
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
         registries.setdefault(root, set()).update(origins)
@@ -153,4 +170,5 @@ def run(context):
               **({"registries": sorted(registries[root])} if registries[root] else {})}
              for root, found in sorted(roots.items()) if found or registries[root] or configs[root]]
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
-    return {"facts": {"units": units, **({"starts": starts} if starts else {})}, "gaps": gaps} if units or gaps else None
+    facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages)) if items}
+    return {"facts": facts, "gaps": gaps} if facts or gaps else None

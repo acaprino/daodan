@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, service_registry, system_map  # noqa: E402
-from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+from daodan.core.delegated_tasks.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
                                          norm_root, unit_key, validate_module_classification)

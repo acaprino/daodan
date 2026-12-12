@@ -1,4 +1,4 @@
-"""The plan (spec 8.4): which adapter runs on which files, and what each needs first, as plain data.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): which adapter runs on which files, and what each needs first, as plain data.
 
 `plan(rows)` takes `(path, {"language": ...})` pairs, `stored` reads them from a store (every executor takes its rows
 from it); a row may carry the file's `status` and, when it stands for a group of files, their number (`files`).
@@ -207,7 +207,8 @@ def current(manifest, *, recorded=None) -> dict:
       `remedy` when failed, and `started_at` and `ended_at` where the journal has them): `list_files` and `read_code`
       from the store's header (`reading`), the others from the journal (`events.read`); `executes` is the step's
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
-    - `policy`: what a run may reach (`egress`) and the container engine (`container.unavailable`).
+    - `policy`: what a run may reach (`egress`), the container engine (`container.unavailable`) and the memory of
+      the project's containers (`commands.memory_gb`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
       of the plan of the store (`plan(stored(store))`, `target` their `on`, with `needs` when non-empty); those the
       steps 3–5 find in their fresh
@@ -408,7 +409,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core import stack_recognition
     from daodan.core import ui_context
     from daodan.core import dynamic
-    from daodan.core.boxes import commands as box_commands
+    from daodan.core import script_discovery
     from daodan.core.dynamic import APP, app
     found = {}
     try:
@@ -430,8 +431,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
             if kind == "model":
                 ui_record = ui_context.recorded(manifest)
                 record = commands.merged(record, project) if project else record
-                record = ui_context.merge_proposed_starts(record, ui_record)
-                record = box_commands.merged(record, box_commands.recorded(manifest))
+                record = script_discovery.proposed(manifest, record, ui_record=ui_record)
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
@@ -618,12 +618,19 @@ def _policy(project: str | None) -> dict:
     ones are open, one the project blocked is refused, every other asks (`egress.load`: the lists of its project file),
     and only the app answers (`egress.reply`); the container
     engine is Daodan's own, its Kiri, else off with the cause and remedy of `container.unavailable` (asked again by
-    `container.find_engine` when a run starts)."""
+    `container.find_engine` when a run starts). `memory_gb` is the memory of each container that builds, tests and
+    starts the project: `kept` what the person set for it on this machine (`commands.memory_gb`, None for none),
+    `default` the GB this host gives now without it (`dynamic.runner.automatic`: a CI runner's, or what the free memory
+    carries)."""
+    from daodan.core import commands
     from daodan.core import container
     from daodan.core import egress
+    from daodan.core.dynamic import runner
     state = egress.load(project)
     gap = container.unavailable()
     return {"network": {"canonical": list(container.REGISTRIES), "approved": state["always"],
                         "blocked": state["block"], "other": "ask", "answered_in": "app"},
             "container": ({"engine": "off", "cause": gap.cause, "remedy": gap.remedy} if gap else
-                          {"engine": "daodan"})}
+                          {"engine": "daodan"}),
+            "memory_gb": {"kept": commands.memory_gb(project) if project else None,
+                          "default": round(runner.automatic()[1] / 2**30, 1)}}

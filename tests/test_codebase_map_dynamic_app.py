@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import signal
 import socket
@@ -42,6 +43,327 @@ def start(root: str, mode: str, script: str | None = None, runner: str = "npm", 
 def build(root: str, runner: str = "npm") -> dict:
     return {"root": root, "runner": runner, "argv": [runner, "run", "build"],
             "declared_in": f"{root}/package.json#scripts.build" if root != "." else "package.json#scripts.build"}
+
+
+def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start():
+    from daodan.core.preparation import node_runtime
+
+    record = {
+        "starts": [start("web", "start", runner="pnpm", needs_build=True), start("docs", "start", runner="pnpm")],
+        "builds": [build("web", "pnpm")],
+        "toolchains": [
+            {"tool": "node", "version": "22.14.0", "declared_in": "web/.node-version"},
+            {"tool": "node", "version": "20.19.0", "declared_in": "docs/.node-version"},
+        ],
+        "tests": [
+            {"root": "web", "runner": "node:test", "declared_in": "web/package.json#scripts.test"},
+            {"root": "web", "runner": "node:test", "declared_in": "web/package.json#scripts.check",
+             "argv": ["pnpm", "run", "check"]},
+            {"root": "cli", "runner": "node:test", "declared_in": "cli/package.json#scripts.test"},
+        ],
+    }
+    planned = app.plan(record, verify=True)
+    manifests = {
+        "web/package.json": '{"engines":{"pnpm":"9.15.9"}}',
+        "web/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        "docs/package.json": "{}",
+        "docs/pnpm-lock.yaml": "lockfileVersion: '6.0'\n",
+    }
+    restored = preparation.node_prepare(manifests, manifests.__getitem__, runtime_roots=["web", "docs"],
+                                        toolchains=planned["node_toolchains"])
+    runtime = restored["runtime"]
+    docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
+    assert docs["bin"] != web["bin"]
+    assert docs["pnpm"] == {"version": "8", "declared_in": "docs/pnpm-lock.yaml"}
+    assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
+    assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
+               for scope in (docs, web) for key in ("lines", "generate"))
+    assert any("node@20.19.0" in line for line in runtime["lines"])
+    assert any("node@22.14.0" in line for line in runtime["lines"])
+    own = {"setup": [], "lines": [], "paths": {}, "jvm": [], "node": runtime}
+    _, execute = app.scripts(planned, restored["lines"], own)
+    assert execute.index("pnpm run build") < execute.index("pnpm run test") < execute.index("pnpm run check")
+    assert execute.index("pnpm run check") < execute.index("DAODAN-MODULE 1 start -")
+    assert f"{node_runtime.prefix(web)}timeout" in execute
+    assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
+
+
+def test_only_the_selected_model_test_gates_the_module_start():
+    from daodan.core import commands
+    proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",
+                "grade": commands.GRADES["assistant"], "declared_in": "commands-box.json#commands.1"}
+    record = {"starts": [start(".", "start")], "tests": [proposal]}
+    choice = {**proposal, "kind": "tests", "source": dynamic.source(proposal)}
+    assert app.plan(record, verify=True)["apps"][0]["verify"] == []
+    assert app.plan(record, choices=[dict(choice, argv=["node", "-v"])], verify=True)["apps"][0]["verify"] == []
+    [suite] = app.plan(record, choices=[choice], verify=True)["apps"][0]["verify"]
+    assert suite["argv"] == ["node", "--test"]
+
+
+def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tmp_path):
+    log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n"
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
+               {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    [one] = seen["apps"]
+    assert one["state"] == "not_started"
+    assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
+    held, gap = seen["gaps"]
+    assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
+    # the start says why it did not run, on its own place
+    assert held == {"kind": "app_not_started", "path": "package.json#scripts.start",
+                    "detail": "npm run start in . was not started: its required test package.json#scripts.test "
+                              "exited with code 1"}
+
+
+def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test_and_on_the_start(tmp_path):
+    from daodan.core.dynamic import module_runtime
+    log = f"DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 {module_runtime.TIMED_OUT}\n"
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    held, gap = seen["gaps"]
+    assert gap["kind"] == "module_test_failed" and gap["remedy"].startswith("choose a test command that ends")
+    assert f"did not end within {module_runtime.TEST_TIMEOUT} s" in gap["detail"]
+    assert held["kind"] == "app_not_started" and held["detail"].endswith(
+        f"package.json#scripts.test did not end within {module_runtime.TEST_TIMEOUT} s")
+    assert seen["apps"][0]["state"] == "not_started"
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
+    files, record = {}, {"starts": [], "tests": [], "units": []}
+    for root, version in (("older", "3.11"), ("newer", "3.12")):
+        files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "pip==24.3.1" if root == "newer" else "",
+                      f"{root}/check.py": "import subprocess, sys\n"
+                                         f"assert sys.version.startswith('{version}.')\n"
+                                         "subprocess.run([sys.executable, '-I', '-m', 'pip', '--version'], check=True)\n",
+                      f"{root}/test_version.py": "import sys, unittest\nclass TestVersion(unittest.TestCase):\n"
+                                                 "    def test_version(self):\n"
+                                                 f"        self.assertTrue(sys.version.startswith('{version}.'))\n"})
+        record["units"].append({"root": root, "kind": "python-project", "name": root})
+        record["starts"].append({**start(root, "start", runner="python"),
+                                 "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]})
+        record["tests"].append({"root": root, "runner": "python", "argv": ["python", "check.py"],
+                                "declared_in": f"{root}/check.py"})
+        record["tests"].append({"root": root, "runner": "unittest", "args": ["discover"],
+                                "declared_in": f"{root}/test_version.py"})
+    project = write(tmp_path / "proj", files)
+    seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    assert [row["root"] for row in seen["apps"]] == ["newer", "older"], seen
+    for row in seen["apps"]:
+        assert row["state"] == "ready" and row["port_source"] == "process", seen
+        assert len(row["tests"]) == 2 and all(test["state"] == "passed" for test in row["tests"]), row
+        assert row["versions"]["python"].startswith(files[f"{row['root']}/.python-version"] + ".")
+        assert row["versions"]["pip"]
+    assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path):
+    """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
+    without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
+    beside it stays passed, and it passes only on the CPUs of a CI's runner (the pin of `runner.build_scripts`)."""
+    from daodan.core import commands
+
+    project = write(tmp_path / "proj", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "eat.py": "held = []\nwhile True:\n    held.append(b'x' * 2**26)\n",
+        # the CPUs a step is given, as each way of counting sees them: the affinity (Python, Node's
+        # `availableParallelism`) follows the pin, the machine's count (`os.cpu_count`, Node's `os.cpus`) does not
+        "fine.py": "import os, subprocess\nown = len(os.sched_getaffinity(0))\nassert own <= 4, own\n"
+                   f"node = subprocess.run(['{preparation.T}/node/bin/node', '-p', "
+                   "'os.availableParallelism() + \" \" + os.cpus().length'], capture_output=True, text=True)\n"
+                   "print('COUNTS', own, os.cpu_count(), node.stdout.strip() or node.stderr.strip()[-200:])\n"})
+    commands.set_memory_gb(str(project.resolve()), 2)  # in the VM's own cache: Kiri takes no shared folder under /tmp
+    record = {"units": [{"root": ".", "kind": "python-project", "name": "proj"}],
+              "starts": [{**start(".", "start", runner="python"),
+                          "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}],
+              "tests": [{"root": ".", "runner": "python", "argv": ["python", name], "declared_in": name}
+                        for name in ("eat.py", "fine.py")]}
+    seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    marks = [line for log in (tmp_path / "runs").rglob("execute.log")
+             for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("DAODAN-")]
+    counts = [line for log in (tmp_path / "runs").rglob("verify-*.log")
+              for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("COUNTS")]
+    print("MEMORY_KILL_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
+                                            "marks": marks, "counts": counts}), flush=True)
+    assert len(seen["apps"]) == 1, seen
+    [row] = seen["apps"]
+    assert sorted((test["path"], test["state"]) for test in row["tests"]) == [("eat.py", "failed"), ("fine.py", "passed")], seen
+    [gap] = [gap for gap in seen["gaps"] if gap["path"] == "eat.py"]
+    assert gap["kind"] == "memory_limit_reached" and "(2 GB)" in gap["detail"], seen
+    [given, machine] = [int(word) for line in marks if line.startswith("DAODAN-CPUS") for word in line.split()[1:]]
+    assert given <= 4 and given <= machine, marks
+    assert ("CPUs this machine shows" in gap["detail"]) == (machine > given), seen
+    [own, python_machine, node_own, node_machine] = [int(word) for word in counts[0].split()[1:]]
+    assert (own, node_own) == (given, given) and node_machine >= given and python_machine >= given, counts
+
+
+def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
+    from daodan.core.dynamic.module_runtime import Progress
+
+    events = []
+    app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
+    progress = Progress([app_info], lambda phase, **data: events.append((phase, data)))
+    progress("prepare", None)
+    progress("prepare", b"actual prepare log\nDAODAN-PREPARE dependencies\n")
+    progress("execute", None)
+    progress("execute", b"unrelated log\nDAODAN-MODULE 0 te")
+    progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
+    progress("execute", b"DAODAN-VERSION 0 python 3.11.9\nDAODAN-ENVIRONMENT 0 fai")
+    progress("execute", b"led\n")
+    assert [phase for phase, _ in events] == [
+        "prepare", "dependencies", "execute", "test", "test", "start", "version", "environment_failed"]
+    assert events[-2][1] == {"root": "api", "tool": "python", "version": "3.11.9"}
+    path = "api/package.json#scripts.test"  # a phase and its data, no sentence: the words are the interface's
+    assert [data for phase, data in events if phase == "test"] == [
+        {"root": "api", "path": path, "outcome": "running"}, {"root": "api", "path": path, "outcome": "passed"}]
+    assert [data for phase, data in events if phase in ("prepare", "start")] == [{}, {"root": "api"}]
+
+
+def test_a_status_line_of_the_modules_is_believed_only_with_each_word_in_its_bounds():
+    """The script's status lines are read word by word, no regular expression: a module of at most five ASCII
+    digits, a known step or tool, an exit code of at most three digits, a version of at most sixty plain characters."""
+    from daodan.core.dynamic import module_runtime
+
+    assert module_runtime.module_mark("DAODAN-MODULE 3 test 2 137") == (3, "test", 2, 137)
+    assert module_runtime.module_mark("DAODAN-MODULE 3 test 2") == (3, "test", 2, None)
+    assert module_runtime.module_mark("DAODAN-MODULE 0 build -") == (0, "build", None, None)
+    for line in ("DAODAN-MODULE 3 test 2 1370", "DAODAN-MODULE 123456 test 2", "DAODAN-MODULE 3 run 2",
+                 "DAODAN-MODULE 3 test x", "DAODAN-MODULE 3 test 2 ", " DAODAN-MODULE 3 test 2",
+                 "DAODAN-MODULE \uff13 test 2"):
+        assert module_runtime.module_mark(line) is None, line
+    assert module_runtime.version_mark("DAODAN-VERSION 1 node 22.1.0+x-y") == (1, "node", "22.1.0+x-y")
+    for line in ("DAODAN-VERSION 1 ruby 3", "DAODAN-VERSION 1 node a/b", "DAODAN-VERSION 1 node ",
+                 "DAODAN-VERSION 1 node " + "1" * 61):
+        assert module_runtime.version_mark(line) is None, line
+    log = "x\nDAODAN-ENVIRONMENT 0 failed\nDAODAN-ENVIRONMENT 7 failed \nDAODAN-ENVIRONMENT 2 failed\n"
+    assert module_runtime.failed_environments(log) == {0, 2}
+    assert module_runtime.versions("DAODAN-VERSION 1 node 22\nDAODAN-VERSION 2 node 20\n", 1) == {"node": "22"}
+    assert module_runtime.results("DAODAN-MODULE 1 test 0\nDAODAN-MODULE 1 test 0 1\nDAODAN-MODULE 2 test 1 0\n", 1,
+                                  [{"path": "a"}, {"path": "b"}]) == [
+        {"path": "a", "state": "failed", "exit": 1}, {"path": "b", "state": "not_run"}]
+
+
+def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):
+    record = {"starts": [{**start("api", "start"), "runner": "mvn", "argv": ["mvn", "spring-boot:run"]}],
+              "units": [{"root": "api", "kind": "maven-module"}],
+              "toolchains": [{"tool": "java", "version": "17.0.14", "declared_in": "api/.java-version"},
+                             {"tool": "java", "version": "21", "declared_in": "worker/.java-version"}]}
+    planned = app.plan(record, verify=True)
+    [one] = planned["apps"]
+    assert one["jvm"]["jdk"] == record["toolchains"][0]
+    prepare, execute = app.scripts(planned, [], app._restored(tmp_path, planned))
+    assert "install java@17.0.14" in prepare
+    assert "DAODAN_JAVA=17.0.14" in execute and "java@21" not in prepare
+
+
+def test_maven_verification_keeps_failed_tests_visible_in_its_exit_code(tmp_path):
+    from daodan.core.dynamic import jvm, module_runtime
+
+    project = write(tmp_path / "proj", {"pom.xml": "<project/>"})
+    one = {"root": ".", "family": "maven", "jvm": {"root": "."}}
+    run = {"root": ".", "tool": "maven", "runner": "mvn", "argv": jvm.MAVEN_TEST}
+    with mock.patch.object(jvm, "plan", return_value={"runs": [run]}):
+        [selected] = module_runtime.tests({}, one, project)
+    assert selected["argv"][-1] == "test"
+    assert "-Dmaven.test.failure.ignore=true" not in selected["argv"]
+
+
+def test_source_starts_use_native_node_requirements_before_docker_image_tags():
+    from daodan.core.preparation import node_runtime
+
+    image = {"tool": "node", "version": "lts-alpine", "declared_in": "Containerfile"}
+    native = {"tool": "node", "version": ">=22", "declared_in": "package.json#engines.node"}
+    child = {"tool": "node", "version": "lts/*", "declared_in": "docs/.nvmrc"}
+    for declarations in ([image, native, child], [child, native, image]):
+        assert node_runtime.toolchains_at(declarations, ".") == [native]
+        assert node_runtime.toolchains_at(declarations, "docs/guide") == [child]
+    assert node_runtime.toolchains_at([image], ".") == [image]
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
+    files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
+    for root, node, pnpm, lock, port in [
+        ("legacy", "20.19.0", "8.15.9", "6.0", 5101),
+        ("current", "22.14.0", "9.15.9", "9.0", 5102),
+    ]:
+        files.update({
+            f"{root}/package.json": json.dumps({"name": root, "version": "1.0.0", "engines": {"pnpm": pnpm},
+                                                "scripts": {"test": "node verify.cjs", "start": "node server.cjs"}}),
+            f"{root}/pnpm-lock.yaml": f"lockfileVersion: '{lock}'\n"
+            "settings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n",
+            f"{root}/.node-version": f"{node}\n",
+            f"{root}/verify.cjs": (
+                f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
+                f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
+                "require('node:child_process').execFileSync('mise', ['--version']);\n"
+                "require('node:fs').writeFileSync('verified', 'yes');\n"
+            ),
+            f"{root}/server.cjs": (
+                "require('node:fs').accessSync('verified');\n"
+                f"require('node:http').createServer((req, res) => res.end('ok')).listen({port});\n"
+            ),
+        })
+        record["starts"].append(start(root, "start", runner="pnpm", port=port))
+        record["tests"].append({"root": root, "runner": "node:test", "declared_in": f"{root}/package.json#scripts.test"})
+        lts = "lts/iron" if root == "legacy" else "lts/*"
+        files[f"{root}/.nvmrc"] = lts
+        files[f"{root}/Dockerfile"] = "FROM node:lts-alpine\n"
+        record["toolchains"].extend([
+            {"tool": "node", "version": node, "declared_in": f"{root}/.node-version"},
+            {"tool": "node", "version": lts, "declared_in": f"{root}/.nvmrc"},
+            {"tool": "node", "version": "lts-alpine", "declared_in": f"{root}/Dockerfile"},
+        ])
+        record["units"].append({"root": root, "kind": "npm-package", "name": root})
+    project = write(tmp_path / "proj", files)
+    planned = app.plan(record, project=project, verify=True)
+    planned["roots"] = ["legacy", "current"]
+    seen = app.observe(project, planned, tmp_path / "runs")
+    assert seen["state"] == "ran", seen
+    assert [(row["root"], row["state"], row["versions"]) for row in seen["apps"]] == [
+        ("current", "ready", {"node": "v22.14.0", "npm": "10.9.2", "pnpm": "9.15.9"}),
+        ("legacy", "ready", {"node": "v20.19.0", "npm": "10.8.2", "pnpm": "8.15.9"}),
+    ], seen
+    assert all(row["tests"][0]["state"] == "passed" for row in seen["apps"]), seen
+    assert not any(gap["kind"] == "app_not_stopped" for gap in seen["gaps"]), seen
+    assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
+def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
+    from daodan.core import container_runner, premap, snapshot
+    from real_build_tools import checkout
+
+    source = json.loads((SCRIPTS.parents[1] / "examples" / name / "source.json").read_text(encoding="utf-8"))
+    project = tmp_path / "proj"
+    checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate)
+    if name == "spring-petclinic":
+        sources = (premap.jvm_files, premap.renovate, premap.maven)
+    record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    planned = app.plan(record, project=project, verify=True)
+    assert planned["apps"], planned["gaps"]
+    seen = app.observe(project, planned, tmp_path / "runs")
+    print("CATALOG_MODULE_RESULT", json.dumps({
+        "project": name, "commit": source["commit"], "state": seen["state"],
+        "apps": seen["apps"], "gaps": seen["gaps"],
+    }), flush=True)
+    assert seen["state"] == "ran" and seen["apps"], seen
+    assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
+    if name == "solid-hackernews":
+        # At this pinned commit the start backgrounds the HTTP server and Rollup fails to load its ESM config.
+        assert all(row["state"] == "not_started" for row in seen["apps"]), seen
+        assert any(gap["kind"] == "app_not_started" and "RollupError" in gap["detail"] for gap in seen["gaps"]), seen
+        assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
+    else:
+        assert all(row["state"] == "ready" and row["versions"].get("java") for row in seen["apps"]), seen
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
@@ -317,6 +639,31 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
 
+def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_the_host_gives_now(tmp_path, monkeypatch):
+    """`runner.shape`: the container that builds, tests and starts the project gets the memory the person kept for it
+    on this machine (`commands.set_memory_gb`) with the CPUs of a CI's runner; without one, what the host gives as the
+    run starts: a CI runner's shape, or as many CPUs as its free memory carries (`container.shape`). The script takes
+    its CPUs from the run (`runner.CPUS_ENV`)."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"py/pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "p"\n'
+                                                            'version = "1"\n[project.scripts]\nserve = "p.web:main"\n',
+                                        "py/uv.lock": "version = 1\n", "py/p/__init__.py": ""})
+    planned, given = app.plan({"starts": [SCRIPT], "units": [PYTHON]}), []
+    for kept, free in ((None, 64), (8, 64), (None, 9), (None, 1), (None, None)):
+        with mock.patch.object(container, "run_in_container", played), \
+                mock.patch.object(container, "free_memory", return_value=free and free * 2**30), \
+                mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+            commands.set_memory_gb(str(project), kept)
+            app.observe(project, planned, tmp_path / "runs")
+            given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
+    assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
+    assert played.given["memory_exact"] is True  # the run sized itself, memory with CPUs: the container adds nothing
+    execute = played.given["command"][2]
+    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
+
+
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
           "needs_build": False, "declared_in": "shop/api/build.gradle.kts#plugins.org.springframework.boot"}
 MAVEN = {"root": "billing", "mode": "start", "runner": "mvn", "argv": ["mvn", "-pl", "com.acme:billing", "spring-boot:run"],
@@ -375,6 +722,7 @@ def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
             mock.patch.object(jvm, "fetched", lambda url, target, digest, **more: target), \
+            mock.patch.object(preparation.jvm, "fetched", lambda url, target, digest, **more: target), \
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, app.plan(record), tmp_path / "runs")
         inputs = played.given["inputs"]()
@@ -403,6 +751,19 @@ def test_an_electron_app_is_launched_by_its_pilot_on_a_screen_of_its_own_and_the
     assert " electron >" in desk and " electron >" not in web
     alone = app.scripts(app.plan({"starts": [start("web", "start", port=3000)]}, explore=True), [])
     assert not any("Xvfb" in script or "electron" in script for script in alone)
+
+
+def test_a_window_with_no_exploration_still_installs_its_x_server_from_the_archives(tmp_path):
+    """The preparation installs Xvfb with apt whenever an app has a pilot, but the archives were open and the
+    preparation kept only with a browser: on actual and electron-fiddle (Kiri corpus, run 48558041954), started with
+    no exploration, apt had 403 from the proxy and the window had no screen. A web app alone opens neither."""
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played, apps=[{**ELECTRON, "family": "node"}], explore=False)
+    assert played.given["keep_root"] is True and "xvfb" in played.given["prepare"][2]
+    assert set(app.javascript.ARCHIVES) <= set(played.given["registries"])
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played, explore=False)
+    assert played.given["keep_root"] is False and not set(app.javascript.ARCHIVES) & set(played.given["registries"])
 
 
 TAURI = {"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"], "port": None,
@@ -472,10 +833,48 @@ def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
 
 def surfaced(deferred: bool) -> tuple[str, str]:
     """A technology whose registry entry decides a surface the exploration runs (`deferred` False) or does not run yet,
-    and that surface, its only one: read from the registry, never named here."""
+    and that surface, its only one: read from the registry, never named here. Not one a start must state (`STATED`)."""
     from daodan.core import service_registry
     return next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
-                if isinstance(entry.get("surface"), str) and (entry["surface"] not in app.ACTIVE) is deferred)
+                if isinstance(entry.get("surface"), str) and entry["surface"] not in app.STATED
+                and (entry["surface"] not in app.ACTIVE) is deferred)
+
+
+def test_a_desktop_toolkit_of_a_module_is_no_start_s_surface_until_a_start_states_it():
+    """A toolkit among a module's technologies (an import is enough) says its files use it: a start that states no
+    surface stays on `web`, with the gap that no start states `desktop`; one that states it runs there, with none.
+    The module still shows the surface to who asks what it shows."""
+    from daodan.core import service_registry
+    toolkit = next(ident for ident, held in service_registry.surfaces().items() if held == ["desktop"])
+    units = [module("app", toolkit)]
+    assert app.surfaces(units) == {"app": []} and app.surfaces(units, shown=True) == {"app": ["desktop"]}
+    planned = app.plan({"starts": [start("app", "dev")]}, units=units)
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("app", "web")]
+    [gap] = planned["gaps"]
+    assert (gap["kind"], gap["root"], gap["technology"], gap["remedy"]) == (
+        "ui_execution_deferred:desktop", "app", toolkit, app.STATED_REMEDY)
+    assert "no start of the folder states the desktop surface" in gap["detail"]
+    stated = app.plan({"starts": [{**start("app", "dev"), "surface": "desktop"}]}, units=units)
+    assert [(one["root"], one["surface"]) for one in stated["apps"]] == [("app", "desktop")] and stated["gaps"] == []
+    detected = {"state": "ran", "targets": [{"root": "app", "surface": "desktop"}]}
+    assert app.surfaces(units, ui_record=detected) == {"app": ["desktop"]}  # the UI detector states it for the folder
+
+
+def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_nothing_read_it(tmp_path):
+    one = {**start("app", "run", runner="python"), "surface": "desktop"}
+    (tmp_path / "app-0.json").write_text(json.dumps({
+        "state": "ready", "window": {"id": "0x200001", "title": "Shop"}, "seconds": 1, "stopped": "term", "left": []}),
+        encoding="utf-8")
+    entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
+    assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
+    assert gap["kind"] == app.WINDOW_GAP and "the window is not explored" in gap["detail"]
+    assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
+
+
+def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
+    entry = {**start("app", "image", runner="docker"), "surface": "desktop", "image": {"image": "shop"}}
+    assert runner_module.unprepared(entry, [], "image") == "the sibling image has no shared X11 display"
+    assert runner_module.unprepared({**entry, "surface": "web"}, [], "image") is None
 
 
 def module(root: str, *idents: str) -> dict:
@@ -488,6 +887,77 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
     from daodan.core import registry_build
     assert set(app.ACTIVE) < set(registry_build.SURFACES)
     assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the pinned release in Modal")
+@pytest.mark.parametrize(("script", "title"), [
+    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\nroot.mainloop()\n", "Daodan Tk test"),
+    ("from PyQt5.QtWidgets import QApplication, QWidget\napp = QApplication([])\nwindow = QWidget()\n"
+     "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
+])
+def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path, monkeypatch, script, title):
+    from daodan.core import delegated_tasks, premap, script_discovery, snapshot, stack_analyser, stack_recognition
+    from daodan.core.delegated_tasks import commands
+    from test_boxes import Said, answer, command
+
+    project = write(tmp_path / "project", {"main.py": script})
+    manifest = tmp_path / "scan" / "manifest.sqlite"
+    monkeypatch.setattr(stack_analyser, "cli", lambda: Path(os.environ["DAODAN_STACK_ANALYSER"]))
+    monkeypatch.setattr(stack_analyser, "node", lambda _project: Path(shutil.which("node")))
+    snapshot.read_project(project, manifest)
+    stack_recognition.ensure(manifest)
+    record = premap.write(manifest, sources=(premap.python_build,))
+    launch = command(argv=["python", "main.py"], runner="python", surface="desktop", port=None, source="proposal",
+                     declared_in=None, has=None, rests_on=["main.py:2"], why="The script creates a GUI at startup.")
+    delegate = Said(json.dumps(answer(launch)))
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    assert commands.ensure(manifest, premap_record=record, engine=delegate, environment={})["state"] == "ran"
+    assert any('GUI_IMPORT: {"path":"main.py"' in call["prompt"] for call in delegate.tasks)
+    record = script_discovery.proposed(manifest, record)
+    [choice] = dynamic.offered(None, record)
+    assert choice["grade"] == "proposto" and not dynamic.preselected([choice])
+    planned = app.plan(record, picked=[choice], explore=True)
+    [one] = planned["apps"]
+    assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
+    prepare, execute = app.scripts(planned, [])
+    assert "python3-tk" in prepare and "playwright" not in prepare
+    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 150 {preparation.display.PRIVATE_SCREEN} " in execute
+    out = tmp_path / "out"
+    subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
+                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]])],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=30)
+    result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
+    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP], gaps
+    assert result["state"] == "ready" and result["port"] is None, result
+    assert result["window"]["title"] == title and result["stopped"] == "term"
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")
+@pytest.mark.parametrize(("script", "detail"), [
+    ("import sys\nsys.exit(7)\n", "exited with code 7"),
+    ("import tkinter as tk\nr = tk.Tk()\nr.withdraw()\nr.mainloop()\n", "no visible window"),
+])
+def test_native_start_requires_a_visible_window(tmp_path, script, detail):
+    project = write(tmp_path / "project", {"main.py": script})
+    out = tmp_path / "out"
+    subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
+                    str(project), "-", "2", "/usr/bin/python3 main.py"],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=20)
+    result, [gap] = app._outcome(start(".", "run", runner="python"), 0, None, "0", out)
+    assert result["state"] == "not_started" and detail in gap["detail"], gap
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
+    project = write(tmp_path / "project", {"main.py": "import tkinter as tk\nr = tk.Tk()\n"
+                           "r.title('Kiri Tk test')\nr.mainloop()\n"})
+    entry = {**start(".", "run", runner="python"), "argv": ["python", "main.py"],
+             "surface": "desktop", "declared_in": "main.py#L2"}
+    planned = app.plan({"starts": [entry]}, project=project, explore=True, verify=True)
+    seen = app.observe(project, planned, tmp_path / "runs")
+    [row] = seen["apps"]
+    assert row["state"] == "ready" and row["window"]["title"] == "Kiri Tk test", seen
+    assert row["port"] is None and row["stopped"] == "term"
 
 
 def test_tauri_mobile_targets_emit_deferred_gaps_while_desktop_webview_still_runs():
@@ -729,6 +1199,83 @@ def test_a_port_that_never_answers_is_not_ready_and_one_never_told_is_not_declar
     assert "compiling..." in seen["gaps"][0]["detail"] and "5173" in seen["gaps"][0]["detail"]
 
 
+# --- a step killed at the container's memory limit says so, with what raises the limit ----------------------------
+
+def test_the_kernel_s_count_of_kills_names_the_steps_that_ran_out_of_memory():
+    """`module_runtime.memory_kills`: the script prints the kernel's count (cgroup v2 `memory.events`, `oom_kill`)
+    where it begins and after each step; a step that ends with a higher count had a process killed for memory. Where
+    the kernel gives no count (`-`), or the line is not the script's, nothing is said."""
+    from daodan.core.dynamic import module_runtime
+    log = ("DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 0\nDAODAN-MEMORY 0 test 0 2\nDAODAN-MEMORY 0 test 1 2\n"
+           "DAODAN-MEMORY 1 build - 3\nDAODAN-MEMORY 1 start - 3\nDAODAN-MEMORY 2 start - x\nDAODAN-MEMORY 2 run - 9\n")
+    assert module_runtime.memory_kills(log) == {(0, "test", 0), (1, "build", None)}
+    assert module_runtime.memory_kills("DAODAN-MEMORY - begin - -\nDAODAN-MEMORY 0 build - -\n") == set()  # cgroup v1
+    assert module_runtime.memory_kills("DAODAN-MEMORY 0 build - 4\n") == set()  # no count before it to compare with
+    assert module_runtime.memory_line(3, "test", 1) == "daodan_memory 3 test 1"
+    assert "/sys/fs/cgroup/memory.events" in module_runtime.MEMORY_FUNCTION
+
+
+def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_another_stays_a_failed_test(tmp_path):
+    log = ("DAODAN-MEMORY - begin - 0\nDAODAN-MODULE 0 test 0\nDAODAN-MEMORY 0 test 0 1\nDAODAN-MODULE 0 test 0 137\n"
+           "DAODAN-MODULE 0 test 1\nDAODAN-MEMORY 0 test 1 1\nDAODAN-MODULE 0 test 1 1\n")
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
+               {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    held, memory, failed = seen["gaps"]
+    assert held["kind"] == "app_not_started" and held["detail"].endswith(
+        "tests package.json#scripts.test was killed at the memory limit; package.json#scripts.check exited with code 1")
+    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
+                      "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
+                                "see verify-0-0.log",
+                      "remedy": "give the project's containers more memory, or free some on this machine, then run the "
+                                "commands again"}
+    assert failed["kind"] == "module_test_failed" and "exited with code 1" in failed["detail"]
+    assert seen["apps"][0]["state"] == "not_started"
+    execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
+    assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
+    assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
+    # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
+    pin = execute.index('taskset -cp "$cpus" $$')
+    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
+
+
+def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):
+    from daodan.core.dynamic import module_runtime
+    built = Played({"build-0.log": "Killed\n"},
+                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-CPUS 4 20\nDAODAN-MEMORY 0 build - 1\n"
+                                   "DAODAN-APP 0 build 137 7\n"})
+    seen = observe(tmp_path / "built", built, [{**start(".", "start", needs_build=True), "build": build(".")}])
+    [gap] = seen["gaps"]
+    assert gap["kind"] == "memory_limit_reached" and "of the build" in gap["detail"] and "build-0.log" in gap["detail"]
+    # the machine shows more CPUs than the step was given (chakra-ui's site: Next.js 16.4.6 counted the machine's)
+    assert gap["detail"].endswith("; the step had 4 of the 20 CPUs this machine shows, and a tool that counts the "
+                                  "machine's starts more workers than this memory holds")
+    assert module_runtime.CPUS_LINE in built.given["command"][2]
+    assert module_runtime.cpus_seen("x\nDAODAN-CPUS 4 20\nDAODAN-CPUS 2 8\n") == (4, 20)
+    assert [module_runtime.cpus_seen(log) for log in ("", "DAODAN-CPUS 4\n", "DAODAN-CPUS x 20\n", "DAODAN-CPUS 0 20\n")] == [None] * 4
+    started = Played({"app-0.json": result(state="exited", exit=None, signal="SIGKILL")},
+                     {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-APP 0 exit 0 9\nDAODAN-MEMORY 0 start - 1\n"})
+    seen = observe(tmp_path / "started", started)
+    [gap] = seen["gaps"]
+    assert (gap["kind"], gap["path"]) == ("memory_limit_reached", "package.json#scripts.dev") and "of the start" in gap["detail"]
+    ready = Played({"app-0.json": result()},
+                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-APP 0 exit 0 4\nDAODAN-MEMORY 0 start - 1\n"})
+    seen = observe(tmp_path / "ready", ready)  # a worker was killed and the app answered: the start is what it is
+    assert seen["gaps"] == [] and seen["apps"][0]["state"] == "ready"
+
+
+def test_module_progress_says_a_step_that_ran_out_of_memory_as_it_ends():
+    from daodan.core.dynamic.module_runtime import Progress
+    events = []
+    app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
+    progress = Progress([app_info], lambda phase, **data: events.append((phase, data)))
+    progress("execute", b"DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 0\nDAODAN-MEMORY 0 test 0 1\n"
+                        b"DAODAN-MEMORY 0 start - 2\nDAODAN-MEMORY 9 start - 3\n")
+    assert events == [("memory", {"root": "api", "during": "test", "path": "api/package.json#scripts.test"}),
+                      ("memory", {"root": "api", "during": "start"})]
+
+
 def test_a_process_that_survives_the_stop_is_a_gap(tmp_path):
     played = Played({"app-0.json": result(stopped="left", left=["4242 node server.js"])},
                     {"execute.log": "DAODAN-APP 0 exit 0 14\n"})
@@ -907,12 +1454,14 @@ LISTEN = ("const http = require('http');\n"
           "const server = http.createServer((q, r) => r.end('ok')).listen({port}, '127.0.0.1', () => {announce});\n")
 
 
-def drive(tmp_path, files: dict, port: int | None = None, limit: int = 20, command: str = "node server.js") -> dict:
+def drive(tmp_path, files: dict, port: int | None = None, limit: int = 20, command: str = "node server.js",
+          *, verify_http: bool = False) -> dict:
     project = write(tmp_path / "proj", files)
     out = tmp_path / "out"
     out.mkdir()
     done = subprocess.run(["node", str(SCRIPTS / "dynamic/app.cjs"), str(out), "0", str(project),
-                           str(port or "-"), str(limit), command], capture_output=True, text=True, timeout=limit + 60)
+                           str(port or "-"), str(limit), command], capture_output=True, text=True, timeout=limit + 60,
+                          env={**os.environ, "DAODAN_VERIFY_HTTP": "1" if verify_http else "0"})
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads((out / "app-0.json").read_text(encoding="utf-8"))
 
@@ -966,6 +1515,23 @@ def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_sc
 
 
 @MODAL
+def test_verified_web_module_uses_its_own_listener_when_no_url_is_declared(tmp_path):
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        found = drive(tmp_path, {"server.js": LISTEN.format(port=0, announce="{}")}, verify_http=True)
+        assert found["state"] == "ready" and found["port_source"] == "process"
+        assert found["port"] != other.getsockname()[1] and closed(found["port"])
+
+
+@MODAL
+def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_path):
+    server = LISTEN.format(port=0, announce="{}") + "http.createServer().listen(0, '127.0.0.1');"
+    found = drive(tmp_path, {"server.js": server}, limit=2, verify_http=True)
+    assert found["state"] == "no_address"
+
+
+@MODAL
 def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last_lines(tmp_path):
     found = drive(tmp_path, {"server.js": "console.error('Error: no config'); process.exit(3);\n"}, port=free_port())
     assert found["state"] == "exited" and found["exit"] == 3 and "Error: no config" in found["tail"]
@@ -977,6 +1543,29 @@ def test_on_modal_a_port_nobody_opens_is_not_ready_after_the_limit(tmp_path):
     found = drive(tmp_path, {"server.js": "console.log('compiling'); setInterval(() => {}, 1000);\n"},
                   port=free_port(), limit=5)
     assert found["state"] == "not_ready" and "compiling" in found["tail"] and time.monotonic() - started < 40
+
+
+@MODAL
+def test_on_modal_the_http_probe_requires_a_response_below_500(tmp_path):
+    port = free_port()
+    server = LISTEN.format(port=port, announce="{}")
+    found = drive(tmp_path / "healthy", {"server.js": server}, port=port, verify_http=True)
+    assert found["state"] == "ready" and closed(port)
+    found = drive(tmp_path / "unhealthy", {"server.js": server.replace("r.end('ok')", "r.writeHead(503).end('wait')")},
+                  port=port, limit=2, verify_http=True)
+    assert found["state"] == "not_ready" and closed(port)
+    found = drive(tmp_path / "discovered-unhealthy", {
+        "server.js": LISTEN.format(port=0, announce="{}").replace("r.end('ok')", "r.writeHead(503).end('wait')"),
+    }, limit=3, verify_http=True)
+    assert found["state"] == "not_ready" and found["port_source"] == "process" and closed(found["port"])
+
+
+@MODAL
+def test_a_web_server_that_exits_after_one_success_is_not_ready(tmp_path):
+    server = ("require('http').createServer((req, res) => { res.end('ok'); "
+              "setTimeout(() => process.exit(0), 150); }).listen(0, '127.0.0.1');")
+    found = drive(tmp_path, {"server.js": server}, limit=4, verify_http=True)
+    assert found["state"] == "exited" and found["exit"] == 0
 
 
 @MODAL
@@ -1042,6 +1631,16 @@ def explorer(calls: list):
         (back / "explore-0.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
         return {"state": "ran", "apps": [{"state": "ready"}], "gaps": [{"kind": "explore_cap", "detail": "stopped"}]}
     return observe
+
+
+def test_preselected_pipeline_start_verifies_native_suites(tmp_path):
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "declared_in": "package.json#scripts.test"}]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    calls = []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", picked=selected)
+    assert calls[0]["apps"][0]["verify"][0]["argv"] == ["node", "--test"]
 
 
 def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_and_the_plan_stay(tmp_path):
@@ -1119,6 +1718,20 @@ def test_a_run_without_a_service_or_a_step_of_the_ci_is_not_kept_so_the_next_ana
         first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
         again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+def test_a_run_kept_for_reuse_is_made_again_when_the_person_changes_the_memory_of_the_project(tmp_path, monkeypatch):
+    """The memory is in the key of the kept run: what was killed at one limit is tried again at another."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    record = {"starts": [start(".", "dev")], "builds": []}
+    manifest, calls = tmp_path / "manifest.sqlite", []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        commands.set_memory_gb(str(tmp_path), 8)
+        raised = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+    assert len(calls) == 2 and raised.get("reused") is None and again["reused"] is True
 
 
 def test_a_step_of_the_ci_the_plan_does_not_run_keeps_the_run_for_reuse(tmp_path):

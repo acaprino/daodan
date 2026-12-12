@@ -1,5 +1,5 @@
-"""`recognize_stack` and `find_modules` run on the inventory, before `link_calls` needs the files read (spec of the pipeline, 8.2
-and 8.11 step 5, piece D).
+"""`recognize_stack` and `find_modules` run on the inventory, before `link_calls` needs the files read (`docs/specs/pipeline-contract.md`,
+«Order and dependencies»).
 
 They read no symbol (pieces A, B and C), so on a store that holds only the inventory they write the same pre-map, module graph
 and technologies as on the store the reading has written (`snapshot.read_project`, the one reading); and since those are bound

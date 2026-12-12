@@ -1,26 +1,35 @@
-# Cataloghi pubblici di servizi e progetti esterni
+# Public catalogs of services and external projects
 
-**Verifica delle fonti:** 12 novembre 2026. **Natura del documento:** ricognizione mirata per il registro dei servizi, non esaustiva. I numeri sono contati alla fonte, salvo dove è scritto il contrario.
+This note founds the service registry: `daodan/core/registry_build.py` builds `daodan/data/service-registry.json` from
+the rule catalogue of the stack-analyser fork Daodan runs, Simple Icons, the CNCF Landscape, Rune Icons Brands and
+`daodan/data/registry-additions.json`, each at a fixed version. The decision is in the ADR
+[Build the service registry from pinned public catalogs](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md);
+recognition itself belongs to the fork
+([Recognize technologies only with the stack-analyser fork](../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md))
+and the step is described in [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
-**Stato al 9 dicembre 2026:** l'uso proposto è nel prodotto. `registry_build.py` genera `service-registry.json` dal catalogo del fork `acaprino/stack-analyzer-daodan`, dal CNCF Landscape e da Simple Icons; il passo è descritto in [03 · Stack recognition](../architecture/steps/03-recognize-stack.md). Il resto della nota è la ricognizione com'era il 12 novembre.
+**Nature of the document:** a targeted survey for the service registry, not exhaustive. The figures were counted at
+the source on 12 November 2026, except where the text says otherwise.
 
-## In breve
+## In short
 
-Nessun catalogo dà da solo ciò che serve al registro: nome, tipo, sito, marchio e i segni da cui riconoscere un servizio nel codice. Uno dà i segni, uno i marchi, due allargano la copertura. Insieme superano il migliaio di voci.
+No catalog gives alone what the registry needs: name, type, site, mark and the signs from which a service is
+recognized in code. One gives the signs, one the marks, two widen the coverage. Together they exceed a thousand
+entries.
 
-## Cataloghi
+## Catalogs
 
-| Catalogo | Cosa contiene | Quante voci | Licenza | Cosa manca |
+| Catalog | What it contains | How many entries | Licence | What is missing |
 | --- | --- | --- | --- | --- |
-| [specfy/stack-analyser](https://github.com/specfy/stack-analyser) | Regole che riconoscono una tecnologia dal codice: nome, tipo, pacchetti per ecosistema, prefissi delle variabili di configurazione | 798 regole in `src/rules`, divise per tipo: database 95, hosting 45, CI 33, SaaS 33, cloud 31, AI 30 e altri | MIT | Sito e marchio. La copertura fra ecosistemi è disuguale: la regola di Stripe elenca npm, PHP, Ruby e Go, non Python |
-| [Simple Icons](https://github.com/simple-icons/simple-icons) 16.37.0 | Marchi: nome, disegno, colore | 3.470 | CC0-1.0; i marchi restano dei loro titolari | Tipo, sito, segni nel codice |
-| [CNCF Landscape](https://github.com/cncf/landscape) | Prodotti e progetti di cloud e infrastruttura: nome, categoria, sito, logo | 2.447 voci in 15 categorie e 80 sottocategorie | Dati CC BY 4.0, repository Apache-2.0 | Segni nel codice |
-| [APIs.guru OpenAPI Directory](https://github.com/APIs-guru/openapi-directory) | API pubbliche raggruppate per fornitore | 2.529 API di 677 fornitori | CC0-1.0 per il repository secondo un indice terzo; ogni definizione ha la sua licenza; chiede un link di attribuzione | Tipo, segni nel codice |
-| [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer) | Tecnologie con categoria e sito, riconosciute da un sito in esecuzione; continua Wappalyzer | Non contate | GPL-3.0 | Riconosce siti, non codice; la licenza non permette di copiarne i dati in un plugin con altra licenza |
+| [specfy/stack-analyser](https://github.com/specfy/stack-analyser) | Rules that recognize a technology from code: name, type, packages per ecosystem, prefixes of configuration variables | 798 rules in `src/rules`, split by type: database 95, hosting 45, CI 33, SaaS 33, cloud 31, AI 30 and others | MIT | Site and mark. Coverage across ecosystems is uneven: the Stripe rule lists npm, PHP, Ruby and Go, not Python |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) 16.37.0 | Marks: name, drawing, colour | 3,470 | CC0-1.0; the marks stay their owners' | Type, site, signs in code |
+| [CNCF Landscape](https://github.com/cncf/landscape) | Cloud and infrastructure products and projects: name, category, site, logo | 2,447 entries in 15 categories and 80 subcategories | Data CC BY 4.0, repository Apache-2.0 | Signs in code |
+| [APIs.guru OpenAPI Directory](https://github.com/APIs-guru/openapi-directory) | Public APIs grouped by provider | 2,529 APIs of 677 providers | CC0-1.0 for the repository according to a third-party index; each definition has its own licence; asks for an attribution link | Type, signs in code |
+| [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer) | Technologies with category and site, recognized from a running site; continues Wappalyzer | Not counted | GPL-3.0 | Recognizes sites, not code; the licence does not allow copying its data into a plugin under another licence |
 
-Cercati e non confermati: i cataloghi di integrazioni di Pipedream, Nango e Airbyte.
+Searched and not confirmed: the integration catalogs of Pipedream, Nango and Airbyte.
 
-## Esempio di regola di stack-analyser
+## Example of a stack-analyser rule
 
 ```ts
 register({
@@ -30,41 +39,64 @@ register({
 });
 ```
 
-## Prova di stack-analyser su un caso reale
+## Trial of stack-analyser on a real case
 
-Versione 1.27.6 (pubblicata il 18 gennaio 2026, 12 dipendenze), eseguita il 12 novembre 2026 in un container Modal sull'archivio di un progetto privato (1.812 file, tre cartelle): 1,6 secondi, nessun modello. Legge manifest e configurazione, non esegue il progetto.
+Version 1.27.6 (published on 18 January 2026, 12 dependencies), run on 12 November 2026 in a Modal container on the
+archive of a private project (1,812 files, three folders): 1.6 seconds, no model. It reads manifests and
+configuration and does not run the project.
 
-- **Riconosce 25 tecnologie:** Docker, Firebase, Hugging Face, Resend, React, React Router, Tauri, Tailwind, Vite, Radix UI, shadcn, Zod, Phosphor Icons, Playwright, ESLint, più linguaggi e gestori di pacchetti (Python, TypeScript, JavaScript, Rust, Kotlin, npm, Cargo).
-- **Non riconosce**, pur dichiarati nei manifest: Stripe, MongoDB (Motor e PyMongo), FastAPI, Pydantic, Google Gen AI, Secret Manager di Google Cloud, Prometheus, Zustand, il modulo degli acquisti su Google Play. Dal lato Python riconosce 2 pacchetti su 22.
-- **Non può vedere** ciò che sta solo nella configurazione fuori dall'archivio: Cloud Run e Pub/Sub.
+- **It recognizes 25 technologies:** Docker, Firebase, Hugging Face, Resend, React, React Router, Tauri, Tailwind,
+  Vite, Radix UI, shadcn, Zod, Phosphor Icons, Playwright, ESLint, plus languages and package managers (Python,
+  TypeScript, JavaScript, Rust, Kotlin, npm, Cargo).
+- **It does not recognize**, although the manifests declare them: Stripe, MongoDB (Motor and PyMongo), FastAPI,
+  Pydantic, Google Gen AI, Google Cloud Secret Manager, Prometheus, Zustand, the Google Play purchases module. On the
+  Python side it recognizes 2 packages out of 22.
+- **It cannot see** what lives only in configuration outside the archive: Cloud Run and Pub/Sub.
 
-Conclusione: utile come fonte in più, forte su npm, insufficiente da sola.
+Conclusion: useful as one more source, strong on npm, insufficient alone.
 
-## Altre fonti programmatiche valutate
+## Other programmatic sources evaluated
 
-Criterio: una fonte entra se è pubblica, ha una licenza adatta e nel benchmark riconosce qualcosa che le altre non vedono.
+Criterion: a source enters if it is public, has a suitable licence and, in the benchmark, recognizes something the
+others do not see.
 
-| Fonte | Cosa aggiungerebbe | Esito |
+| Source | What it would add | Outcome |
 | --- | --- | --- |
-| Lettori di configurazione scritti da noi: docker-compose, Dockerfile, manifest di Kubernetes, hosting, CI, `catalog-info.yaml` di [Backstage](https://backstage.io/docs/features/software-catalog/descriptor-format) | Il livello infrastruttura e l'architettura che il progetto dichiara già | Da aggiungere: nessuno strumento esterno, nessun modello |
-| tech-stack-analyzer, riscrittura in Go di stack-analyser (MIT secondo [pkg.go.dev](https://pkg.go.dev/github.com/petrarca/tech-stack-analyzer)) | Provato su un progetto privato nella versione 0.7.1: 7,5 secondi, 29 tecnologie; in più rispetto a stack-analyser FastAPI, Pydantic e Android; nemmeno lui riconosce Stripe, MongoDB e Google Gen AI | Non adottabile oggi: il 12 novembre 2026 il repository su GitHub risponde 404, resta solo la copia nella cache del proxy di Go |
-| [InfraMap](https://github.com/cycloidio/inframap) (MIT) | Il grafo delle risorse da Terraform | Solo per progetti con Terraform; copertura migliore su AWS, manutenzione non chiara. Dopo |
-| [cdxgen](https://cyclonedx.github.io/cdxgen) (Apache-2.0), comandi `evinse` e `saasbom` | Servizi esterni ed endpoint chiamati dal codice | Richiede Java 21 e tempi lunghi con il flusso dei dati. Non ora |
-| [Syft](https://github.com/anchore/syft) (Apache-2.0) | Inventario dei pacchetti di molti ecosistemi | Daodan legge già i manifest: non aggiunge riconoscimenti. Utile più avanti per la review delle dipendenze |
+| Configuration readers written by Daodan: docker-compose, Dockerfile, Kubernetes manifests, hosting, CI, the `catalog-info.yaml` of [Backstage](https://backstage.io/docs/features/software-catalog/descriptor-format) | The infrastructure level and the architecture the project already declares | To add: no external tool, no model |
+| tech-stack-analyzer, a Go rewrite of stack-analyser (MIT according to [pkg.go.dev](https://pkg.go.dev/github.com/petrarca/tech-stack-analyzer)) | Tried on a private project in version 0.7.1: 7.5 seconds, 29 technologies; beyond stack-analyser it finds FastAPI, Pydantic and Android; it does not recognize Stripe, MongoDB and Google Gen AI either | Not adoptable: on 12 November 2026 the GitHub repository answers 404, only the copy in the Go proxy cache remains |
+| [InfraMap](https://github.com/cycloidio/inframap) (MIT) | The graph of resources from Terraform | Only for projects with Terraform; better coverage on AWS, unclear maintenance. Not adopted |
+| [cdxgen](https://cyclonedx.github.io/cdxgen) (Apache-2.0), commands `evinse` and `saasbom` | External services and endpoints called by the code | Needs Java 21 and long runs with data flow. Not adopted |
+| [Syft](https://github.com/anchore/syft) (Apache-2.0) | An inventory of the packages of many ecosystems | Daodan already reads the manifests: it adds no recognition. It could serve the review of dependencies |
 
-## Uso proposto
+## Proposed use
 
-- Base: le regole di stack-analyser, che hanno già tipo e segni. Lo strumento stesso gira come fonte in più nel passo statico: costa pochi secondi e nessun token.
-- Marchi: Simple Icons, agganciati per nome.
-- Allargamento: le voci del CNCF Landscape per l'infrastruttura.
-- Il modello propone solo ciò che manca: sito, tipo dove assente, pacchetti degli ecosistemi non coperti. Resta ciò che la macchina verifica.
-- Da rispettare: la nota di licenza MIT e l'attribuzione CC BY 4.0.
+- Base: the rules of stack-analyser, which already have type and signs. The tool itself runs as one more source in
+  the static step: it costs a few seconds and no token.
+- Marks: Simple Icons, joined by name.
+- Widening: the entries of the CNCF Landscape for infrastructure.
+- The model proposes only what is missing: site, type where absent, packages of the ecosystems not covered. Only what
+  the machine verifies stays.
+- To honour: the MIT licence notice and the CC BY 4.0 attribution.
 
-## Fonti
+## What the product adopted
 
-- [specfy/stack-analyser](https://github.com/specfy/stack-analyser), README e albero `src/rules` letti il 12 novembre 2026
-- [@specfy/stack-analyser su npm](https://www.npmjs.com/package/@specfy/stack-analyser)
-- [simple-icons 16.37.0 su jsDelivr](https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/package.json), `data/simple-icons.json`
+- The registry is built from the catalogs above, with the sources and their versions in `registry_build.SOURCES` and
+  in the `versions` field of the registry; Simple Icons is pinned at 16.37.0 (`SIMPLE_ICONS`) and the CNCF Landscape
+  at a commit (`CNCF_COMMIT`).
+- The base is the rule catalogue of the fork release Daodan runs (`stack_analyser.catalogue`), not the rules of
+  specfy/stack-analyser. A registry entry holds no signs: recognizing is the release's.
+- Rune Icons Brands is one more source of sites and marks, and `registry-additions.json` holds what the catalogs
+  lack.
+- The licence notices are in `daodan/data/REGISTRY-NOTICES.md`.
+
+## Sources
+
+- [specfy/stack-analyser](https://github.com/specfy/stack-analyser), README and `src/rules` tree read on 12 November
+  2026
+- [@specfy/stack-analyser on npm](https://www.npmjs.com/package/@specfy/stack-analyser)
+- [simple-icons 16.37.0 on jsDelivr](https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/package.json),
+  `data/simple-icons.json`
 - [cncf/landscape](https://github.com/cncf/landscape), `landscape.yml`
-- [APIs.guru, metriche](https://api.apis.guru/v2/metrics.json) e [README del repository](https://github.com/APIs-guru/openapi-directory/blob/main/README.md)
+- [APIs.guru, metrics](https://api.apis.guru/v2/metrics.json) and
+  [README of the repository](https://github.com/APIs-guru/openapi-directory/blob/main/README.md)
 - [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer)

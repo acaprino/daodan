@@ -1,4 +1,4 @@
-"""Flows of the fixture in benchmarks/flow-model: deduced links, traces and units against expected.json."""
+"""Flows of the fixture in tests/fixtures/benchmarks/flow-model: deduced links, traces and units against expected.json."""
 
 import json
 import shutil
@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
 BENCH = ROOT / "tests/fixtures/benchmarks/flow-model"
+from daodan.core import edge_view  # noqa: E402
 from daodan.core import flows  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
@@ -74,6 +75,20 @@ class FlowFixtureTests(unittest.TestCase):
             self.assertIn((node["reached_by"], f"module:{node['module']}"), self.deduced("usa"))
         self.assertEqual([(g["symbol"], "not a literal" in g["reason"]) for g in self.links["gaps"]],
                          [(g["symbol"], True) for g in self.expected["gaps"]])
+
+    def test_a_link_a_rule_of_the_file_gives_says_so_and_a_resolved_call_does_not(self):
+        edges = self.links["edges"]
+        stores = [edge for edge in edges if edge["type"] in ("scrive", "legge")]
+        routes = [edge for edge in edges if edge.get("route")]
+        self.assertTrue(stores and routes)
+        for edge in stores + routes:  # each exists only through a rule of `rules.json`
+            self.assertIs(edge.get("rule"), True, edge)
+            self.assertEqual(edge_view.generators(edge), ["model"], edge)
+        direct = [edge for edge in edges if edge["origin"] == "diretto"]
+        self.assertTrue(direct)
+        for edge in direct:
+            self.assertNotIn("rule", edge)
+            self.assertEqual(edge_view.generators(edge), ["analysis"], edge)
 
     def test_no_link_between_independent_fields_or_homonymous_routes(self):
         for source, target in self.expected["forbidden_links"]:
@@ -658,7 +673,7 @@ class TreeReadTests(unittest.TestCase):
 
 
 class RestSchemaTests(unittest.TestCase):
-    """REST links by method and path schema, on the fixture in benchmarks/connection-points/fixtures/pets."""
+    """REST links by method and path schema, on the fixture in tests/fixtures/benchmarks/connection-points/fixtures/pets."""
 
     CASE = ROOT / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
 

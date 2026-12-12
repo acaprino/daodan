@@ -6,7 +6,7 @@ stop, else the words that say how it goes on), `EXECUTES` (where what it runs ru
 "container" in Daodan's container) and `run(context)`; it says what it does on the context's event bus
 (`pipeline.events`). The snapshot is the pipeline's input; the flows read the complete graph after it.
 
-The eight ids of the design (`IDS`, docs/specs/architettura.md, «La pipeline a otto step»): `list_files`
+The eight ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The eight steps»): `list_files`
 (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline, the snapshot they write is
 its input; the six others are its steps (`STEPS`):
 
@@ -25,10 +25,10 @@ its input; the six others are its steps (`STEPS`):
    The analysis goes on without them: `link_calls` does not read them.
 6. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
    It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
-   (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
+   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
-7. `run_and_observe`: first the black box `commands` reads the static graph (its modules, edges and entry points) and
-   proposes how to start, test and build what declares no way (`boxes.commands`, a stub with no engine set); then one
+7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
+   checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
@@ -50,7 +50,7 @@ says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/architettura.md, «La pipeline a otto step».
+See docs/specs/pipeline-contract.md, «The eight steps».
 """
 from __future__ import annotations
 
@@ -279,23 +279,19 @@ class RunAndObserve:
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
-        RunAndObserve.commands_box(context)
+        RunAndObserve.discover_commands(context)
         return dynamic.run(context.manifest, context.bus, context.run_commands)
 
     @staticmethod
-    def commands_box(context: Context) -> None:
-        """The black box `commands` (`commands-box.json`) on the static graph, before anything of the project runs: the
-        modules with their edges (`modules.ensure_graph`, as `assemble_graph` reads them) and their entry points. A stub
-        until an engine is set for it, and silent as one; a box that fails stops nothing."""
-        from daodan.core import modules
-        from daodan.core.boxes import commands as box_commands
+    def discover_commands(context: Context) -> None:
+        """Ask the configured tool for additional commands before dynamic observation."""
+        from daodan.core import script_discovery
         try:
-            modules.ensure_graph(context.manifest)  # `imports`, `calls` and `uses` among the modules: `find_modules` writes none
-            box = box_commands.ensure(context.manifest)
-            for gap in box["gaps"] if box["state"] != "stub" else ():
+            result = script_discovery.assist(context.manifest)
+            for gap in result["gaps"] if result["state"] != "stub" else ():
                 context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
         except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
-            context.bus.emit("log", f"the commands box: {error}", step=RunAndObserve.NAME, level="warning",
+            context.bus.emit("log", f"command discovery failed: {error}", step=RunAndObserve.NAME, level="warning",
                              cause=f"{type(error).__name__}: {error}")
 
 
@@ -469,10 +465,13 @@ class StepFailed(Exception):
 
 
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
-        report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none") -> dict:
+        report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none",
+        allow_all_hosts: bool = False) -> dict:
     """`_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
     from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
-    "once" or "no" serves every step of the next analysis and ends with it."""
+    "once" or "no" serves every step of the next analysis and ends with it. `allow_all_hosts` is the command line's
+    `--dangerously-allow-all-hosts` (`egress.analysis`): the journal says so when the analysis starts and, when it
+    ends, which hosts the flag answered for (`_flagged`)."""
     import contextlib
     from daodan.core import egress
     from daodan.core import node_preparation
@@ -480,9 +479,39 @@ def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | N
         project = egress.project_of(Path(manifest).resolve())
     except (OSError, ValueError, KeyError):  # an unreadable store: the first step says why, with its remedy
         project = None
-    with node_preparation.analysis(), egress.analysis(project) if project else contextlib.nullcontext():
-        return _run(manifest, listeners, start=start, stop=stop, report_path=report_path, fast_scan=fast_scan,
-                    run_commands=run_commands)
+    flagged = bool(allow_all_hosts and project)
+    with node_preparation.analysis(), \
+            egress.analysis(project, allow_all_hosts=flagged) if project else contextlib.nullcontext():
+        names = [step.NAME for step in STEPS]  # the flag's events carry a step, as the journal's readers ask
+        first = start if start in names else names[0]
+        if flagged:
+            _flagged(manifest, listeners, first)
+        try:
+            return _run(manifest, listeners, start=start, stop=stop, report_path=report_path, fast_scan=fast_scan,
+                        run_commands=run_commands)
+        finally:
+            if flagged:  # before the analysis's answers end with it
+                _flagged(manifest, listeners, stop if stop in names else names[-1], egress.answered(project))
+
+
+def _flagged(manifest: Path, listeners, step: str, answers: list[dict] | None = None) -> None:
+    """The warning of an analysis run with `--dangerously-allow-all-hosts`, on the journal and to `listeners`: when it
+    starts (`answers` None) that no host waits for an approval, when it ends the `answers` the flag gave
+    (`egress.answered`: each host, its answer and its author)."""
+    bus = events.Bus(Path(manifest).resolve().with_name(events.JOURNAL))
+    for listener in listeners:
+        bus.subscribe(listener)
+    cause = "the analysis was started with --dangerously-allow-all-hosts"
+    remedy = ("analyse a repository that is not trusted without the flag: the person then approves each host in the "
+              "app")
+    if answers is None:
+        bus.emit("log", "every public host the project's code asks for is allowed for this analysis, with no approval",
+                 step=step, level="warning", cause=cause, remedy=remedy, allow_all_hosts=True)
+        return
+    opened = [row["host"] for row in answers if row["answer"] == "once"]
+    bus.emit("log", f"--dangerously-allow-all-hosts allowed {len(opened)} hosts for this analysis"
+             + (f": {', '.join(opened)}" if opened else ""),
+             step=step, level="warning", cause=cause, remedy=remedy, allow_all_hosts=True, answers=answers)
 
 
 def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool, run_commands: str = "none") -> dict:

@@ -339,14 +339,15 @@ def structure(record: dict) -> dict:
     container's runs, each Cargo workspace's root and each crate outside one, as Cargo builds them (`boxes`), with
     the Rust a rustup file names (`toolchains`: a `rust-version` is a minimum, never installed)."""
     from daodan.core import premap
-    from daodan.core.dynamic import rust as observer
-    crates = sorted({observer._folder(unit["root"]) for unit in record.get("units", []) if unit["kind"] in UNIT_KINDS})
-    homes = {observer._folder(member): observer._folder(item["root"]) for item in record.get("workspace") or []
+    from daodan.core.preparation import rust as rust_prep
+    crates = sorted({posixpath.normpath(unit["root"] or ".") for unit in record.get("units", []) if unit["kind"] in UNIT_KINDS})
+    homes = {posixpath.normpath(member or "."): posixpath.normpath(item["root"] or ".")
+             for item in record.get("workspace") or []
              if item.get("tool") == "cargo" for member in item.get("members") or ()}
     boxes = sorted({homes.get(crate, crate) for crate in crates})
     chains = []
     for root in boxes:
-        chains += [item for item in observer._toolchain(record.get("toolchains") or [], root) if item not in chains]
+        chains += [item for item in rust_prep.toolchain_at(record.get("toolchains") or [], root) if item not in chains]
     return {"roots": premap.roots(record, UNIT_KINDS, {"cargo"}), "boxes": boxes, "toolchains": chains}
 
 
@@ -356,7 +357,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     `container.NOBODY`) with its standard library and sources, else the one a rustup file names with its
     sources; each root's crates fetched; then, in the execution, each root's check and index."""
     from daodan.core import container
-    from daodan.core.dynamic import rust as observer
+    from daodan.core.preparation import rust as rust_prep
     chains = preparation.toolchains(toolchains)
     needs = preparation.setup(["rust"])
     versions = [item["version"] for item in toolchains if item.get("tool") == "rust"][:1]
@@ -364,7 +365,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
                f"echo 'DAODAN-MISSING rust-src@{version}' >&2" for version in versions if chains["lines"]]
     prepare = ["# rust-analyzer prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                f"chmod 755 {ANALYZER}",  # the copy carries a file's bytes, not its mode
-               observer.STD_SETUP, SRC_SETUP, *chains["lines"], *sources,
+               rust_prep.STD_SETUP, SRC_SETUP, *chains["lines"], *sources,
                preparation.restore("cargo", boxes)]
     check = f"env RUSTC_WRAPPER={ANALYZER} RA_RUSTC_WRAPPER=1 timeout -k 30 {LIMIT} {CHECK}"
     older = check.replace(" --keep-going", "")
@@ -383,7 +384,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
             f" --config-path $OUT/config.json > $OUT/scip-{n}.log 2>&1 ); echo $? > $OUT/scip-{n}.code;"
             f" echo $(( $(date +%s) - s )) > $OUT/scip-{n}.seconds"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
-            {"files": [*needs["files"], observer.RUST_STD, RUST_SRC, *chains["files"]],
+            {"files": [*needs["files"], rust_prep.RUST_STD, RUST_SRC, *chains["files"]],
              "hosts": (*needs["hosts"], *chains["hosts"]), "gaps": chains["gaps"],
              "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
 

@@ -180,9 +180,9 @@ def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_pro
 
 def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp_cwd(tmp_path, monkeypatch):
     """`claude`, `codex`, `command` and stdio `mcp` engines resolve bare names from absolute PATH entries only
-    (`tree_scope.program`), never from the project's working directory or relative PATH entries, and `boxes.run`
+    (`tree_scope.program`), never from the project's working directory or relative PATH entries, and `delegated_tasks.run`
     passes an empty temporary `cwd` outside the project."""
-    from daodan.core import boxes, engines, secret_mask
+    from daodan.core import delegated_tasks, engines, secret_mask
     project, tools = tmp_path / "project", tmp_path / "tools"
     project.mkdir()
     tools.mkdir()
@@ -197,13 +197,12 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
     assert [engines._program(name) for name in bad_names] == [None] * len(bad_names)
     assert engines._program(sys.executable) == sys.executable
     for engine in (
-        engines.ClaudeCode(seconds=10),
-        engines.Codex(seconds=10),
-        engines.Command(["ollama", "run", "m"], seconds=10),
-        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+        engines.configured({"engine": "claude_code"}, environment={"PATH": "."}),
+        engines.configured({"engine": "codex"}, environment={"PATH": "."}),
+        engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": "."}),
     ):
         outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+        assert outcome["state"] == "failed" and "mukade is not installed" in (outcome["cause"] or ""), outcome
     tool = _planted(tools, "claude")
     monkeypatch.setenv("PATH", os.pathsep.join([".", str(tools)]))
     assert engines._program("claude") == str(tool)
@@ -220,14 +219,14 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
             return {"state": "done", "text": json.dumps({"ok": True}), "session": None, "cause": None}
 
     schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
-    box = boxes.Box(
+    box = delegated_tasks.Task(
         name="probe",
         version=1,
         schema=schema,
         asked=lambda _given, ask, _project: ask("sys", schema, "hello"),
         check=lambda _given, output, _project: (output, []),
     )
-    record = boxes.run(box, {}, CapturingEngine(), project)
+    record = delegated_tasks.run(box, {}, CapturingEngine(), project)
     assert record["state"] == "ran" and len(seen) == 1
     box_cwd, listed = seen[0]
     assert listed == [] and box_cwd != project.resolve() and not box_cwd.is_relative_to(project.resolve())
@@ -236,49 +235,19 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
 
 @marked
 def test_model_engines_run_nothing_planted_in_the_project_and_start_outside_it(searched):
-    """A project's planted `claude`, `codex`, `ollama` or `mcp-srv` never starts on the host; when an engine exists
-    on an absolute PATH entry and no `cwd` is given, it runs in an empty temporary folder outside the project."""
+    """Project-planted `claude`, `codex`, `ollama`, `vago`, or `mukade` binaries never run on the host."""
     from daodan.core import engines
-    project, tools, ran, own = searched
-    for name in ("claude", "codex", "ollama", "mcp-srv"):
+    project, _tools, ran, _own = searched
+    for name in ("claude", "codex", "ollama", "vago", "mukade"):
         _marked(project, name, ran)
     for engine in (
-        engines.ClaudeCode(seconds=10),
-        engines.Codex(seconds=10),
-        engines.Command(["ollama", "run", "m"], seconds=10),
-        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+        engines.configured({"engine": "claude_code"}, environment={"PATH": "."}),
+        engines.configured({"engine": "codex"}, environment={"PATH": "."}),
+        engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": "."}),
     ):
         outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+        assert outcome["state"] == "failed" and "mukade is not installed" in (outcome["cause"] or ""), outcome
     assert not ran.exists(), ran.read_text(encoding="utf-8")
-
-    claude_bin = tools / "claude"
-    claude_bin.write_text(
-        "#!/bin/sh\ncat >/dev/null\n"
-        f'printf \'claude\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
-        'printf \'{"type":"result","result":"ok","is_error":false,"session_id":"s1"}\\n\'\n',
-        encoding="utf-8",
-    )
-    claude_bin.chmod(0o755)
-    codex_bin = tools / "codex"
-    codex_bin.write_text(
-        "#!/bin/sh\ncat >/dev/null\n"
-        f'printf \'codex\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
-        'printf \'{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\\n\'\n',
-        encoding="utf-8",
-    )
-    codex_bin.chmod(0o755)
-
-    for engine in (engines.ClaudeCode(seconds=10), engines.Codex(seconds=10)):
-        outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "done" and outcome["text"] == "ok", outcome
-    assert not ran.exists(), ran.read_text(encoding="utf-8")
-    rows = [line.split("\t") for line in own.read_text(encoding="utf-8").splitlines()]
-    assert [name for name, _cwd, _count in rows] == ["claude", "codex"]
-    for _name, raw_cwd, count in rows:
-        cwd = Path(raw_cwd).resolve()
-        assert count == "0" and cwd != project.resolve() and not cwd.is_relative_to(project.resolve())
-        assert not cwd.exists()
 
 
 def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries(tmp_path, monkeypatch):
@@ -311,9 +280,13 @@ def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries
     assert engines.vago_executable({"DAODAN_TOOLS_DIR": "tools", "PATH": "."}) is None
     assert engines.vago_executable({"DAODAN_VAGO": str(bundled_vago), "PATH": "."}) == str(bundled_vago)
     assert engines.mukade_executable({"DAODAN_MUKADE": str(bundled_mukade), "PATH": "."}) == str(bundled_mukade)
-    # Without mukade, legacy claude/codex fall back even if a stale model is present; non-string/NUL inputs raise ValueError
-    assert isinstance(engines.configured({"engine": "claude", "model": "gpt-4o"}, environment={"PATH": ""}), engines.ClaudeCode)
-    assert isinstance(engines.configured({"engine": "codex", "model": "gpt-4o"}, environment={"PATH": ""}), engines.Codex)
+    # Canonical Mukade engines only: zero legacy adapters or aliases
+    assert isinstance(engines.configured({"engine": "claude_code", "model": "gpt-4o"}, environment={"PATH": ""}), engines.MukadeHarness)
+    assert isinstance(engines.configured({"engine": "codex", "model": "gpt-4o"}, environment={"PATH": ""}), engines.MukadeHarness)
+    ollama = engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": ""})
+    assert isinstance(ollama, engines.MukadeRemote) and ollama.NAME == "remote" and ollama.protocol == "openai-chat"
+    for removed in ("OpenAICompatible", "ClaudeCode", "Codex", "Command", "McpTool"):
+        assert not hasattr(engines, removed), removed
     for bad in (
         lambda: engines.MukadeHarness(123),
         lambda: engines.MukadeHarness("claude_code", model="a\x00b"),
@@ -405,10 +378,12 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert [row["selectable"] for row in found["installations"]] == [True, False, True]
     assert found["installations"][2]["home"] == "/portables/oc-box"  # portable folder (marker dir), not /home
 
-    listed_local = engines.list_models("claude", exe="/opt/claude", root="/home/u/.claude", environment=env)
+    listed_local = engines.list_models("claude_code", exe="/opt/claude", root="/home/u/.claude", environment=env)
     assert listed_local["ok"] is True and listed_local["models"][0]["spec"] == "sonnet"
+    assert engines.list_models("claude", environment=env)["ok"] is False
+    assert engines.list_models("openai", base_url="https://api.example/v1", environment=env)["ok"] is False
 
-    listed_openai = engines.list_models("openai", base_url="https://api.example/v1", protocol="anthropic", environment=env)
+    listed_openai = engines.list_models("remote", base_url="https://api.example/v1", protocol="openai-chat", environment=env)
     assert listed_openai["ok"] is True
 
     listed_remote = engines.list_models(
@@ -465,18 +440,34 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert remote_eng.run({"prompt": "hi", "mcp": script_mcp, "tools": tools_spec, "schema": {}})["state"] == "done"
     assert remote_eng.run({"prompt": "hi", "mcp": mcp})["state"] == "done"
     assert remote_eng.run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp", "tools": tools_spec})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "mcp": "/etc/passwd"})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "mcp": "--bad-flag"})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "schema": schema_obj, "schema_name": "-bad"})["state"] == "failed"
     assert remote_eng.run({"prompt": "hi", "mcp": {"command": "/usr/bin/other"}, "tools": tools_spec})["state"] == "failed"
     assert engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp"})["state"] == "failed"
+    assert engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "tools": tools_spec})["state"] == "failed"
+    # _ask_outcome requires exit code 0, string text, and feeds tool errors into capture_refusals.
+    from daodan.core import llm_orchestrator
+    assert engines._ask_outcome("done", 1, {"schema": "mukade.ask/1", "ok": True, "text": "x"}, "", 10, lambda *a, **k: None)["state"] == "failed"
+    assert engines._ask_outcome("done", 0, {"schema": "mukade.ask/1", "ok": True, "text": 42}, "", 10, lambda *a, **k: None)["state"] == "failed"
+    refused: list[str] = []
+    out_err_tool = engines._ask_outcome(
+        "done", 0,
+        {"schema": "mukade.ask/1", "ok": True, "text": "done",
+         "tool_calls": [{"name": "codebase_map_flows", "is_error": True, "error": "invalid rule"}]},
+        "", 10, llm_orchestrator.capture_refusals(refused),
+    )
+    assert out_err_tool["state"] == "done" and refused == ["invalid rule"]
     # Probe: remote uses mukade directly (tools=None via MCP); opencode reports tools=False; missing mukade fails
     probed_remote = engines.probe(remote_eng, tmp_path)
     assert probed_remote["reachable"] is True and probed_remote["tools"] is None
     assert engines.probe(engines.MukadeHarness("opencode", environment=env), tmp_path)["tools"] is False
     assert engines.probe(engines.MukadeRemote("https://api.example/v1", "m", environment={"PATH": ""}), tmp_path)["reachable"] is False
 
-    # boxes.engine_of routes remote and mukade settings cleanly
-    from daodan.core import boxes
-    assert isinstance(boxes.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
-    assert isinstance(boxes.engine_of({"engine": "mukade", "harness": "claude_code"}, env), engines.MukadeHarness)
+    # delegated_tasks.engine_of routes canonical remote and harness settings cleanly
+    from daodan.core import delegated_tasks
+    assert isinstance(delegated_tasks.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
+    assert isinstance(delegated_tasks.engine_of({"engine": "claude_code"}, env), engines.MukadeHarness)
 
     # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
     app = launcher.App(tmp_path / "work", environment=env)
@@ -849,36 +840,6 @@ def _all_evidence(component: dict):
         yield from _all_evidence(child)
 
 
-ENV_EXAMPLE = "ANTHROPIC_API_KEY=x\n"  # a variable the release's rules know (`anthropic`, prefix `ANTHROPIC_`)
-
-
-def _env_example(project: Path) -> list[str]:
-    """A file Daodan may not read, `.env.example`, in a live folder (`web/` holds a source file), as the files of the
-    project: the vector of a program that opens what it is not meant to. Its mark is not a file left behind but a
-    piece of evidence of kind `env`, which the release gives only for a file it opened."""
-    (project / "web").mkdir(exist_ok=True)
-    (project / "web" / "index.ts").write_text("export {}\n", encoding="utf-8")
-    (project / "web" / ".env.example").write_text(ENV_EXAMPLE, encoding="utf-8")
-    return ["web/index.ts"]
-
-
-def _env_evidence(result: dict) -> list[dict]:
-    """The evidence of kind `env`, or that comes from a `.env.example`."""
-    return [item for item in _all_evidence(result) if item["kind"] == "env" or item["path"].endswith("/.env.example")]
-
-
-def test_the_env_example_vector_is_a_file_the_perimeter_names(tmp_path):
-    """The Modal proof below plants it, and the perimeter is the only thing that keeps it from the release: here, with no
-    release, that the vector is a forbidden name of a live folder and that `perimeter` ignores it."""
-    from daodan.core import source_files
-    from daodan.core import stack_recognition
-    project = tmp_path / "project"
-    project.mkdir()
-    files = _env_example(project)
-    assert source_files.is_forbidden(".env.example") and (project / "web/.env.example").read_text() == ENV_EXAMPLE
-    assert stack_recognition.perimeter(project, files, ()) == ((), ("web/.env.example",), [])
-
-
 @pytest.mark.skipif(not (os.environ.get("DAODAN_STACK_ANALYSER") and os.environ.get("MODAL_TASK_ID")),
                     reason="a real proof on Modal (tests/modal_pytest.py): its report starts Node the naive way in "
                            "the trap project")
@@ -890,9 +851,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     download from github.com, the sha256 check, the unpack and the publish) and its own Node (`stack_analyser.node`,
     `indexers.runtime.node`: nodejs.org, checked against the release's SHASUMS256); then, in the project holding every
     vector with their variables set, it passes the perimeter `stack_recognition.perimeter` makes and starts the release
-    through `stack_analyser.run`. None of the traps runs, `.env.example` of a live folder (a file the release opens when
-    it is not told to leave it, which a control on a project of its own shows) is in the perimeter and no evidence of
-    kind `env` comes out, and the release did read the project.
+    through `stack_analyser.run`. None of the traps runs, and the release did read the project.
     What is replaced: nothing of the product's path. The image's copy of the release (`DAODAN_STACK_ANALYSER`, kept
     with its archive) and its Node serve only the naive starts of the report and the check of the archive. The test needs
     github.com and nodejs.org. What it does not prove: Windows (the perimeter file, the start without a shell, the
@@ -902,7 +861,6 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     import warnings
     from daodan.core import stack_analyser
     from daodan.core import stack_recognition
-    from daodan.core.source_files import is_forbidden
     project, mark, node = stack_trapped
     image_cli = Path(os.environ["DAODAN_STACK_ANALYSER"]).resolve()
     assert hashlib.sha256((image_cli.parents[2] / "release.tgz").read_bytes()).hexdigest() == stack_analyser.SHA256
@@ -922,66 +880,13 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     started = subprocess.run([str(program), "--version"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
                              env={key: value for key, value in os.environ.items() if not key.startswith("NODE_")})
     assert started.stdout.strip() == runtime.NODE_VERSION, started  # Daodan's own Node, not the image's
-    # the control of the vector: told nothing, the release opens `.env.example` of a live folder
-    control = tmp_path / "control"
-    control.mkdir()
-    _env_example(control)
-    assert {item["tech"] for item in _env_evidence(stack_analyser.run(control))} == {"anthropic"}, \
-        "the release did not open the `.env.example`: the proof would be vacuous"
     # the proof: the perimeter of the project, as the `stack` step makes it
-    files = [rel for rel in _env_example(project) + sorted(_files(project)) if not is_forbidden(Path(rel).name)]
-    skip, ignore, gaps = stack_recognition.perimeter(project, sorted(set(files)), ())
-    assert "web/.env.example" in ignore and gaps == []
+    skip, ignore, gaps = stack_recognition.perimeter(project, sorted(_files(project)), ())
+    assert gaps == []
     result = stack_analyser.run(project, skip_dirs=skip, ignore=ignore)
     evidence = list(_all_evidence(result))
     warnings.warn(f"stack-analyser through stack_analyser.run: {len(evidence)} evidence rows, "
                   f"techs {result.get('techs')}", stacklevel=1)
     assert not mark.exists(), mark.read_text(encoding="utf-8")
-    assert _env_evidence(result) == []
     assert "react" in {item["tech"] for item in evidence}  # it did read the project
     assert all(item["path"].startswith("/") for item in evidence)
-
-
-@pytest.fixture
-def released(monkeypatch):
-    """The release named by `DAODAN_STACK_ANALYSER` and the `node` of the PATH in place of the install (no network), for
-    the test of a module that is not `real_stack`'s: the Modal proof above needs the real install, not this one."""
-    release, program = os.environ.get("DAODAN_STACK_ANALYSER"), shutil.which("node")
-    if not (release and program):
-        pytest.skip("il rilascio vero gira dove c'è (DAODAN_STACK_ANALYSER e node)")
-    from daodan.core import stack_analyser
-    monkeypatch.setattr(stack_analyser, "cli", lambda: Path(release))
-    monkeypatch.setattr(stack_analyser, "node", lambda _project: Path(program))
-    return stack_analyser
-
-
-def test_a_forbidden_file_of_a_live_folder_is_not_opened_by_the_real_release(released, tmp_path, monkeypatch):
-    """A plain project (no trap): a live folder holds `.env.example` naming a variable a rule knows. The step
-    (`stack_recognition.run`, on a real snapshot) passes it in the perimeter, and no sign of kind `env` comes out; the
-    release, started with no perimeter on the same folder, does open the file, so the green is not vacuous. This is the
-    release `.3` or later on Linux; Windows and the Node Daodan installs are the Modal proof's."""
-    from daodan.core import service_registry
-    from daodan.core import snapshot
-    from daodan.core import stack_recognition
-    import subprocess
-    app = tmp_path / "app"
-    app.mkdir()
-    (app / "web").mkdir()
-    (app / "web" / "package.json").write_text('{"name": "web", "dependencies": {"react": "18.0.0"}}\n', encoding="utf-8")
-    _env_example(app)
-    for command in (["git", "init", "-q"], ["git", "add", "-A"],
-                    ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fixture"]):
-        subprocess.run(command, cwd=app, check=True, capture_output=True)
-    manifest = tmp_path / "snapshot/manifest.sqlite"
-    snapshot.main(["write", str(app), "--out", str(manifest), "--no-engine", "--no-index", "--no-modules"])
-    passed = []
-    run = released.run
-    monkeypatch.setattr(released, "run", lambda root, **kwargs: passed.append(kwargs) or run(root, **kwargs))
-    answer = stack_recognition.run(manifest, service_registry.load())
-    [kwargs] = passed
-    assert "web/.env.example" in kwargs["ignore"]
-    assert [item["state"] for item in answer["checkers"] if item["checker"] == "stack-analyser"] == ["ran"]
-    signs = [sign for entry in answer["found"] for sign in entry["signs"]]
-    assert [sign for sign in signs if sign["sign"] == "env" or sign["path"].endswith(".env.example")] == []
-    assert "react" in {entry["id"] for entry in answer["found"]}  # it did read the project
-    assert {item["tech"] for item in _env_evidence(run(app))} == {"anthropic"}  # the control

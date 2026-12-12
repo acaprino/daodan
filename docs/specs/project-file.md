@@ -1,0 +1,668 @@
+# Project file: the SQLite format of `.daodan`
+
+> **Level:** L4 reference, normative.
+> **Owns:** the on-disk format of a project file: its tables, columns, allowed values, identity rules and integrity
+> rules.
+> **Code:** the schema [`daodan/core/project_schema.sql`](../../daodan/core/project_schema.sql) (the only place it
+> lives), the reader and writer [`daodan/core/project_file.py`](../../daodan/core/project_file.py), the rows of a
+> revision [`daodan/core/project_rows.py`](../../daodan/core/project_rows.py).
+> **Related:** what the map means is in [map model](../concepts/map-model.md); where the file sits among the other
+> artifacts is in [data model](../concepts/data-model.md); the envelope it stores is in
+> [visual envelope](visual-envelope.md).
+
+## Project file
+
+A `.daodan` file is one SQLite database. It holds:
+
+- what was analysed (repository, commit, digest of the files) and by which Daodan;
+- the map: nodes, edges, flows with variants and steps, each with its evidence, and the declared gaps;
+- the history: every analysis and every manual edit is a revision, and the state at any past revision can be read;
+- the person's choices that are not map: network answers and commands.
+
+It does not hold the project's sources, the raw results of the single tools (they stay in the run's snapshot, which
+`analyses.config_json` names), or the geometry of the map on screen. A symbol is stored only where a flow step ends on
+it. See [Version in the `.daodan` the envelope the App shows, without
+symbols](../adr/2026-11-28-version-the-envelope-the-app-shows-without-symbols.md).
+
+The App keeps one file per repository, `project.daodan`, beside the folders of that repository's commits and never
+inside a checkout (`repository.project_path`). See [Keep each repository's map and its history in one SQLite `.daodan`
+file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
+
+## Recognising and opening the file
+
+| Pragma | Value | Meaning |
+|---|---|---|
+| `application_id` | `0x44414F44` (the bytes `DAOD`, decimal `1145130820`) | a Daodan project file |
+| `user_version` | `1` | the version of the on-disk format |
+
+```bash
+sqlite3 -readonly examples/linkding/linkding.daodan "PRAGMA application_id; PRAGMA user_version;"
+```
+
+Requirements and rules of the reader (`project_file.open_project`):
+
+- SQLite 3.38 or later with the JSON functions: every table is `STRICT` and the constraints use `json_type` and
+  `json_valid`.
+- The path must be a regular file, not a link.
+- The reader checks, in order, `application_id`, `user_version`, and that the schema (`sqlite_schema`: every table and
+  index with its SQL text) equals the one the DDL creates in an empty database. A file that fails is refused with a
+  `ProjectError` that says which of the three differs.
+- The format has the single version 1 and the schema changes in place, with no migration: a file whose schema is not
+  the current DDL's is refused. See [Keep the `.daodan` format at version 1, without migrations, until the first
+  release](../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+- Every connection is read-only unless write is asked, has `foreign_keys` on, and has `trusted_schema` off where the
+  SQLite build still runs the JSON constraints without trust.
+- A new file is created in rollback-journal mode (`journal_mode=DELETE`): one file, with no `-wal` beside it.
+
+```python
+from contextlib import closing
+from daodan.core import project_file, project_rows
+
+with closing(project_file.open_project("examples/linkding/linkding.daodan")) as db:
+    rev = project_file.head(db)               # the current revision
+    project_file.check(db, rev)               # ProjectError with every cause, if the state is incoherent
+    rows = project_file.state(db)             # the objects active at the head, by object_id
+    envelope = project_rows.to_envelope(db)   # the `daodan/visual@1` map the App shows
+    history = project_file.history(db)        # the revisions, with versions opened and closed and the edits
+```
+
+## The tables in one page
+
+The schema has 24 tables.
+
+```text
+source_snapshots ──< analyses ──< revisions >── project (one row: the head)
+                                      │
+objects ──< versions [from_rev, until_rev)        ← stable identity and history
+               │
+               ├── nodes                          ← the map
+               ├── edges
+               ├── flows ──< variants ──< steps
+               │               │            ├──< step_edges        (edges walked)
+               │               │            └──< step_transitions  (following steps)
+               │               └──< variant_endpoints (entries and outcomes)
+               ├── gaps
+               ├── technical_records              ← `identity_match` proposals
+               └──< version_evidence >── evidence
+
+manual_edits ──< conflicts ──< conflict_evidence  ← manual edits
+network_answers, commands, command_choice         ← outside the revisions
+```
+
+| Group | Tables |
+|---|---|
+| [Metadata](#metadata-tables) | `project`, `source_snapshots`, `analyses`, `revisions` |
+| [Identity and versions](#identity-and-versions) | `objects`, `versions` |
+| [Content](#content-tables) | `nodes`, `edges`, `flows`, `variants`, `variant_endpoints`, `steps`, `step_edges`, `step_transitions`, `evidence`, `version_evidence`, `gaps`, `technical_records` |
+| [Manual edits](#manual-edits-and-conflicts) | `manual_edits`, `conflicts`, `conflict_evidence` |
+| [Outside the revisions](#outside-the-revisions) | `network_answers`, `commands`, `command_choice` |
+
+Conventions: every table is `STRICT`; every date is a UTC instant in RFC 3339 text (`2026-12-08T17:22:53+00:00`); a
+column ending in `_json` holds JSON text; a column that references `objects` holds an `object_id`, never a row id.
+
+The schema has 11 named indexes. They are part of the schema the reader compares.
+
+| Index | On | Note |
+|---|---|---|
+| `one_open_version` | `versions(object_id)` where `until_rev IS NULL` | unique |
+| `versions_ending` | `versions(until_rev)` where `until_rev IS NOT NULL` | |
+| `versions_starting` | `versions(from_rev)` | |
+| `node_children` | `nodes(parent_id)` | |
+| `edge_out`, `edge_in` | `edges(source_id, kind)`, `edges(target_id, kind)` | |
+| `variants_by_flow` | `variants(flow_id, profile)` | |
+| `steps_by_variant` | `steps(variant_id, display_order)` | |
+| `steps_using_edge` | `step_edges(edge_id)` | |
+| `versions_by_evidence` | `version_evidence(evidence_id)` | |
+| `edits_by_field` | `manual_edits(object_id, field_path, rev)` | |
+
+## Metadata tables
+
+### `project`
+
+One row.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `singleton` | INTEGER, always `1` | forces the single row |
+| `project_uuid` | TEXT, unique | the project's identity, the same in every copy |
+| `name` | TEXT | the displayed name; the App writes `<owner>/<repo>` or the folder's name |
+| `head_rev` | INTEGER → `revisions` | the current revision |
+
+### `source_snapshots`
+
+What was analysed.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `source_id` | INTEGER, key | |
+| `repository_uri` | TEXT, optional | where the sources come from |
+| `git_commit` | TEXT, optional | the full commit |
+| `git_committed_at` | TEXT, optional | its date; allowed only with `git_commit` |
+| `tree_sha256` | TEXT, optional | digest of the files analysed: 64 lowercase hexadecimal digits |
+| `inventory_policy` | TEXT, optional | how the perimeter was chosen; required with `tree_sha256` |
+
+At least one of `git_commit` and `tree_sha256` is present. An analysis whose snapshot equals a stored one reuses its
+row.
+
+`tree_sha256` (`project_rows.tree_sha256`): take the relative paths as UTF-8 with `/` as separator, in binary order;
+for each file concatenate the path's length in bytes (unsigned 64-bit, big endian), the path, and the binary SHA-256
+of the bytes read; the value is the lowercase hexadecimal SHA-256 of the whole.
+
+The App always writes `tree_sha256`, with `inventory_policy` set to the JSON object
+`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when the checkout has them
+(`project_rows.source`).
+
+### `analyses`
+
+Which Daodan, with which configuration.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `analysis_id` | INTEGER, key | |
+| `source_id` | INTEGER → `source_snapshots` | the snapshot analysed; several analyses may share one |
+| `daodan_version` | TEXT | the analyser's version |
+| `config_json` | TEXT, a JSON object | how the analysis was made |
+| `started_at` | TEXT | UTC instant |
+
+The App writes in `config_json` the run and the digests of its results: `run_id`, `snapshot_digest`,
+`modules_digest`, `cards_digest`.
+
+### `revisions`
+
+The history, one row per change.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `rev` | INTEGER, key | progressive number, valid inside this copy only |
+| `revision_uuid` | TEXT, unique | the revision's identity, comparable across copies |
+| `parent_rev` | INTEGER → `revisions` | empty for revision 1, otherwise always `rev - 1`: the history is linear |
+| `analysis_id` | INTEGER → `analyses` | the analysis the revision stands on; a revision that brings no analysis takes its parent's |
+| `kind` | TEXT | `analysis`, `manual`, `resolution` or `import` |
+| `author` | TEXT | who made it (`daodan` for an analysis recorded by the App) |
+| `created_at` | TEXT | UTC instant |
+| `summary` | TEXT | the reason, in one line |
+
+A `resolution` revision settles a conflict or an identity proposal. The schema admits `import`; no function of
+`project_file.py` writes it.
+
+Four version numbers are distinct: `user_version` is the on-disk format, `analyses.daodan_version` the analyser,
+`source_snapshots` the version of the sources, `revision_uuid` the revision of the map. To compare two copies use
+`project_uuid` and `revision_uuid`: numeric ids are valid inside one copy.
+
+## Identity and versions
+
+Every thing of the map is an **object** with an identity that never changes, and has one or more **versions** over
+time.
+
+| Table | Column | Meaning |
+|---|---|---|
+| `objects` | `object_id` | TEXT key. Every writer in the repository gives a UUID. Never reused |
+| | `kind` | `node`, `edge`, `flow`, `variant`, `step`, `gap` or `record`. An object never changes kind |
+| `versions` | `version_id` | INTEGER key |
+| | `object_id` | → `objects` |
+| | `from_rev`, `until_rev` | → `revisions`. The version holds in `[from_rev, until_rev)`; an empty `until_rev` means still valid. `from_rev < until_rev` |
+| | `provenance` | where the version comes from (below) |
+
+An object has at most one open version (`one_open_version`) and at most one version starting at a given revision. The
+content of a version is the row with the same `version_id` in the table of its kind: `nodes`, `edges`, `flows`,
+`variants`, `steps`, `gaps`, `technical_records` (for `record`).
+
+- **Create** opens an interval.
+- **Change** closes the active version and opens a new one. Only changed objects are written.
+- **Delete** closes the active version and opens none.
+
+The state at revision `R` is the set of versions with `from_rev <= R AND (until_rev IS NULL OR R < until_rev)`.
+Evidence, endpoints, the edges of a step and its transitions belong to the version of their owner (they are keyed by
+`version_id`): changing them opens a new version. `project_file.changes` gives the difference between two revisions
+by object id: added, removed, changed.
+
+`provenance` is free text. The values Daodan writes:
+
+| Value | When |
+|---|---|
+| `analysis` | the version comes from the analysis |
+| `declared` | a value the project declares (`codebase-modules.json`), arrived with the analysis |
+| `manual` | the version carries a manual edit |
+| `resolution` | the version comes from the confirmation that two observations are the same object |
+| `identity` | an `identity_match` proposal and its gap |
+| `reference` | only in the files of the reference corpus |
+
+## Content tables
+
+### `nodes`
+
+| Column | Type and values | Meaning |
+|---|---|---|
+| `parent_id` | → `objects`, optional | the **physical** membership: the folder that holds the node, or the technologies group |
+| `name` | TEXT | the displayed name |
+| `species` | one of 24 values (below) | what the node is |
+| `position` | `interno` (internal), `esterno` (external), `non visto` (not seen) | inside or outside the project; the App writes only the first two |
+| `status` | `confermato` (confirmed), `dedotto` (inferred), `incompleto` (incomplete) | how certain it is |
+| `abstraction` | `concreto` (concrete), `astratto` (abstract) | a thing that exists in the code, or a concept |
+| `catalog_id` | TEXT, optional | the registry entry of a technology or an external (`python`, `postgresql`) |
+| `attributes_json` | a JSON object, default `{}` | everything else, starting with `identity` |
+
+The 24 species, as stored: `attore` (actor), `applicazione` (application), `schermata` (screen), `funzionalità`
+(feature), `servizio o API` (service or API), `gateway`, `autenticazione` (authentication), `lavoro a orario`
+(scheduled job), `altro` (other), `entità` (entity), `store`, `modulo` (module), `cartella` (folder), `file`,
+`simbolo` (symbol), `database`, `coda` (queue), `filesystem`, `dispositivo` (device), `container`,
+`servizio in esecuzione` (running service), `rete` (network), `tecnologia` (technology), `gruppo` (group). The list is
+`node_model.SPECIES`; their meaning is in the [map model](../concepts/map-model.md).
+
+Logical memberships are not the parent: the module that holds a file is an edge of kind `member` from the file to the
+module.
+
+`attributes_json.identity` is what recognises the node at the next analysis:
+
+| Key | Meaning |
+|---|---|
+| `producer` | who gave the key: `daodan/visual@1` in the App's files |
+| `key` | the identity key: the node's `ref` in the envelope. Examples: `file:<path>`, `directory:<path>`, `symbol:<path>::<name>`, `technology:<id>`, `external:<id>`, `group:technologies` |
+| `path` | for a file, its relative path |
+| `sha256` | for a file, the SHA-256 of the bytes the inventory read |
+
+Beside `identity` the App stores, where the envelope has them, `description`, `languages`, `technologies`,
+`libraries` and the module classification `module_category`, `module_kind`, `surfaces`, `runnable` (see
+[modules](../concepts/modules.md)).
+
+```json
+{"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
+ "abstraction": "concreto", "catalog_id": null,
+ "parent_id": "6a6dcd14-1461-55b1-8b04-52bdba7e0233",
+ "attributes_json": {"identity": {"key": "file:bookmarks/forms.py", "path": "bookmarks/forms.py", "producer": "reference"}}}
+```
+
+### `edges`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `source_id`, `target_id` | → `objects` | the two ends; the direction counts |
+| `kind` | TEXT, free | the kind of relation |
+| `grade` | TEXT, not empty | how well it is proven |
+| `profile` | TEXT, optional | the profile it holds for; empty means for all |
+| `attributes_json` | a JSON object, default `{}` | `identity` and the details |
+
+Every edge has its own object id even between the same ends: two calls between the same nodes are two edges. The
+grade is part of what identifies an edge, so an edge whose grade changes is a new edge.
+
+The App writes three sorts of edges (`project_rows.from_envelope`):
+
+| Sort | `kind` | `identity.key` | `grade` |
+|---|---|---|---|
+| a relation of the envelope | the relation's kind | the relation's `ref` | the relation's status, `confirmed` when it has none |
+| a logical membership | `member` | `member:<member>-><group>` | `confirmed` |
+| the edge a flow step walks | the step's `type` in the envelope: `chiama`, `attiva`, `scrive`, `legge` or `usa` | `step:<verb>:<grade>:<source>-><target>@<site>`, plus `#<profile>` when the step has a profile | the step's confidence; else `declared` for a declared step, else `confirmed` |
+
+Beside `identity`, the edge of a relation keeps in `attributes_json` the relation's `counts`, `link_type`, `key`,
+`origin`, `generators`, `conflict`, `profile_site`, `condition`, `control_name`, `control_role`, `event` and
+`opened_by`, where it has them; the edge of a step keeps the step's `site`, `route`, `origin`, `generators`,
+`resolver`, `conflict`, `profile_site` and `condition`. A relation and a step read back from the file
+(`project_rows.to_envelope`) have their `origin` and `generators` again. The fields are those of the [visual envelope](visual-envelope.md#relations).
+
+A relation of kind `contains` that only repeats the parent is not stored. The verbs are defined in the
+[map model](../concepts/map-model.md); `stessa informazione` (same information) is an arrow of the map and never the
+verb of a step.
+
+### Flows: `flows`, `variants`, `variant_endpoints`, `steps`, `step_edges`, `step_transitions`
+
+A flow is a path across the map, in three levels.
+
+| Table | Column | Meaning |
+|---|---|---|
+| `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
+| | `feature_id` | → `objects`, optional: the feature node it belongs to |
+| | `attributes_json` | a JSON object: `identity` and, in the App's files, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` where the envelope has them |
+| `variants` | `flow_id` | → `objects`: its flow |
+| | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
+| `variant_endpoints` | `variant_version` | → `variants(version_id)` |
+| | `role` | `entry` or `outcome` |
+| | `ordinal` | position within the role, from 0 |
+| | `node_id` | → `objects`: a node |
+| | `description` | TEXT, optional |
+| `steps` | `variant_id` | → `objects`: its variant |
+| | `display_order` | the order of presentation, from 0 |
+| | `label` | TEXT |
+| `step_edges` | `step_version`, `ordinal`, `edge_id` | the edges the step walks, in order |
+| `step_transitions` | `from_step_version`, `ordinal`, `to_step_id`, `condition` | the steps that may follow, with an optional condition |
+
+`display_order` is presentation, `step_transitions` is causality: they are distinct, so branches, joins and cycles can
+be read. Two steps may cite the same edge.
+
+In the App's files a flow without profile variants has one variant named `predefinita` (default), with no profile;
+a flow whose envelope carries variants has one per entry, keyed `<flow>#variant:<profile>`. Each variant has one
+`entry` endpoint, each step walks one edge, its `label` is the step's verb, and each step has one transition to the
+next. A gap of an envelope flow is a row of `gaps` with the flow as `subject_id` and the reason as both
+`description` and `cause`.
+
+### `evidence`, `version_evidence`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `evidence_id` | INTEGER, key | |
+| `analysis_id` | → `analyses` | the analysis that produced it: historical evidence keeps pointing at its source |
+| `kind` | `source` or `artifact` | a place of the project, or a place inside a technical record |
+| `locator` | TEXT | the relative path in the project |
+| `start_line`, `end_line` | INTEGER, optional | lines from 1; `end_line` only with `start_line` and not before it |
+| `symbol` | TEXT, optional | the symbol cited |
+| `blob_ref` | TEXT, optional | the Git object |
+| `record_version` | → `technical_records(version_id)` | required for `artifact`: the record version cited |
+
+`version_evidence` (`version_id`, `evidence_id`) links evidence to versions, many to many.
+
+### `gaps`
+
+A gap is something Daodan states it does not know or did not look at. Its meaning and classes are in
+[gaps](../concepts/gaps.md).
+
+| Column | Type | Meaning |
+|---|---|---|
+| `subject_id` | → `objects`, optional | the object it is about (a node, a flow, a record); empty for the whole project |
+| `description` | TEXT | what is missing |
+| `cause` | TEXT | why: required |
+| `remedy` | TEXT, optional | how it can be filled |
+
+### `technical_records`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `kind` | TEXT | the record's kind |
+| `payload_json` | TEXT, valid JSON | its content |
+
+The only kind Daodan writes is `identity_match`, the proposal described in
+[the next section](#recognising-the-same-node-at-re-analysis). Its payload:
+`{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.
+
+## Recognising the same node at re-analysis
+
+The persistent identity is `objects.object_id`. Each analysis reconciles its rows with the state at the head
+**before** computing the difference or re-applying the edits (`project_rows.reconcile`). The comparison uses
+`attributes_json.identity`, not the name or the parent chosen by hand.
+
+| Case | Rule |
+|---|---|
+| Same key and kind (node or flow) | Keeps the id, also when the content changed |
+| File renamed or moved, same content | One old path gone and one new path come, with a digest equal and unique in both inventories: keeps the id. Git is not consulted. The symbols of the file (`symbol:<path>::…`) follow it |
+| Copy | The original keeps its id; the copy gets a new one |
+| One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |
+| File renamed and changed | No automatic match: the new file gets a new id. A person can pair the two (`project_file.pair`) |
+| File a partial analysis did not read | Its node stays as it is, with what it needs, and a gap with cause `analisi parziale` (partial analysis) |
+| Anything with no candidate | A new UUID |
+
+Edges, variants, steps and gaps are reconciled after the nodes and flows, by signature read through the reconciled
+ids:
+
+| Kind | Signature |
+|---|---|
+| edge | ends, `kind`, `profile`, `grade`, and the attributes `link_type`, `key`, `conflict`, `site`; for an `attiva` edge also `control_name` and `event` |
+| variant | flow and profile |
+| step | variant, first edge, and its occurrence among the steps of that variant on that edge |
+| gap | subject, description and cause |
+
+Open identity proposals are carried to the next revision until a person settles them:
+
+- `project_file.confirm(match, same)` writes a `resolution` revision. With `same` (one of the candidates) the new node
+  takes the original id back, the provisional identity ends, and every active row that pointed at it points at the
+  original; the choices kept on the original apply to it, and a value they disagree with is a conflict. With no
+  `same` the two are distinct and the new id stays. The proposal and its gap end either way.
+- `project_file.pair(new, same)` does the same for two nodes no proposal names.
+
+Earlier revisions keep the ids they contained.
+
+## Integrity at save
+
+One revision is written in one `BEGIN IMMEDIATE` transaction (`project_file.commit`): the writer compares the head it
+expects with `project.head_rev`, inserts the revision and the changes, checks the resulting state, and moves the head.
+Any error rolls everything back. When the head has changed the writer is refused and must read the project again.
+Creating a project writes snapshot, analysis, revision 1 and the row of `project` together.
+
+In the stored history a revision changes only three things: the `until_rev` of an open version, the `resolved_rev` of
+an open conflict, and `project.head_rev`. Everything else is added.
+
+Beyond the SQL constraints, `project_file.check` refuses a revision that leaves any of these true:
+
+1. A foreign key points at nothing.
+2. The head is not the last revision.
+3. Two validity intervals of one object overlap.
+4. A version has no row in the table of its object's kind, or a row sits in the table of another kind.
+5. A node's parent is not an active node, or the parents form a cycle.
+6. An end of an edge is not an active node.
+7. An entry or an outcome of a variant is not an active node; a flow's `feature_id` is not an active node.
+8. A variant does not belong to an active flow; a step does not belong to an active variant.
+9. An edge of a step is not active for the profile of the step's variant (an edge with no profile holds for all).
+10. A transition goes to a step that is not active in the same variant.
+
+The species of a node is checked by the schema itself, in every revision.
+
+## Manual edits and conflicts
+
+The `.daodan` is the only place the App writes a manual edit; an edit never touches the analysed project. See
+[Write manual edits only to the `.daodan`, never to the analysed
+project](../adr/2026-11-28-write-manual-edits-only-to-the-daodan-file.md).
+
+### `manual_edits`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `edit_id` | INTEGER, key | |
+| `rev` | → `revisions` | the revision that records the edit |
+| `base_rev` | → `revisions` | the revision it started from; `base_rev < rev` |
+| `object_id` | → `objects` | the object edited |
+| `field_path` | TEXT | a JSON Pointer relative to the object |
+| `action` | `set` or `release` | fix a value, or follow the analysis again |
+| `base_json` | JSON | the value the analysis gave the field |
+| `value_json` | JSON | the value chosen |
+
+One edit per revision, object and field. Rules of the writer (`project_file.edit`, `release`):
+
+- The pointer reads the columns of the object's table, with `attributes` for `attributes_json`: `/name`,
+  `/attributes/description`. These two are the fields the App lets a person change (`project_file.FIELDS`).
+- The empty pointer (the whole object) is refused. A table column can be set but not removed. A field is a whole
+  object or list: a pointer into a list is refused, because an index names no element after a reorder.
+- Values are envelopes that tell an absent field from JSON `null`: `{"present": true, "value": …}` or
+  `{"present": false}`.
+- `base_rev` must be the head. The edit closes the object's version and opens one with the value and the provenance
+  `manual`.
+- For each field the last edit holds, when it is a `set`. `release` gives the field back the base of the choice.
+
+### `conflicts`, `conflict_evidence`
+
+At each analysis every choice that holds is merged on the incoming row (three-way): an incoming value equal to the
+edit's base or to the choice keeps the choice silently; any other value keeps the choice too and records a conflict,
+unless an open conflict of that edit already holds the same value. An edited object the incoming analysis lacks stays
+active, with the rows it needs, and each of its choices is a conflict with an absent incoming value. A declared
+value (provenance `declared`) is treated as every other value of the analysis.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `conflict_id` | INTEGER, key | |
+| `detected_rev` | → `revisions` | the analysis that brought the other value |
+| `edit_id` | → `manual_edits` | the choice it disagrees with |
+| `incoming_json` | JSON | the incoming value, as an envelope |
+| `incoming_provenance` | TEXT | a JSON object: `analysis` (the analysis id), `origin` (the incoming version's provenance), `producer`, and `"object": "removed"` when the analysis took the object away |
+| `resolved_rev` | → `revisions`, optional | the revision that settled it; later than `detected_rev` |
+
+One conflict per `detected_rev` and `edit_id`. `conflict_evidence` (`conflict_id`, `evidence_id`) holds the evidence
+of the incoming value.
+
+`project_file.resolve(conflict_id, keep)` writes a `resolution` revision with a new edit and sets `resolved_rev`.
+`keep` is `manual` (keep the choice), `incoming` (take the incoming value as the choice) or `analysis` (follow the
+analysis again). When the object was removed and the person does not keep the choice, the object and every active row
+that depends on it close in the same revision. Read at a revision before `resolved_rev`, the conflict is still open.
+
+Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
+provenance `manual` opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
+is a new analysis: if only an edge changed, the flow keeps the chosen name; if the analysis brings a third name,
+`conflicts` links it to the edit. Revision 4 resolves it.
+
+## Outside the revisions
+
+Three tables hold choices that are not map. They have no versions and may have rows before the first analysis
+(`project_file.ensure` creates the file with the schema alone).
+
+### `network_answers`
+
+The lasting answers about network hosts. See [Keep network answers in the project's `.daodan`, applied only from
+their author](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md).
+
+| Column | Type | Meaning |
+|---|---|---|
+| `host` | TEXT, key, lowercase, not empty | the host |
+| `answer` | `always` or `block` | the answer |
+| `author` | TEXT, not empty | who gave it |
+| `answered_at` | TEXT | UTC instant |
+
+An answer applies only when its author is the person who opens the file; the others wait for that person's
+confirmation (`project_file.answers`, `adopt`).
+
+### `commands`
+
+The commands a person or the assistant stated. See [Keep each stated command with its author and trust only the
+person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md).
+
+| Column | Type | Meaning |
+|---|---|---|
+| `kind` | `tests`, `starts` or `builds` | what the command does |
+| `root` | TEXT, not empty | the folder it runs in |
+| `runner` | TEXT | not empty for `tests`, empty for the other kinds |
+| `argv_json` | a JSON array, not empty | the command |
+| `port` | INTEGER 1–65535, optional | the port it listens on |
+| `surface` | TEXT, optional, not empty | the surface a start opens; the writer (`commands`) admits the values of `registry_build.SURFACES` |
+| `stated_by` | `user` or `assistant` | who stated it |
+| `proposed_by` | `assistant`, optional | set when the assistant proposed it |
+| `author` | TEXT, not empty | who kept the row |
+| `stated_at` | TEXT | UTC instant |
+
+The key is (`kind`, `root`, `runner`).
+
+### `command_choice`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `one` | INTEGER, always `1` | forces the single row |
+| `choices_json` | a JSON array | what runs, chosen among the commands |
+| `author` | TEXT, not empty | who chose |
+| `chosen_at` | TEXT | UTC instant |
+
+### Copies
+
+`project_file.copy` makes a consistent copy with SQLite's backup API and recognises it before it takes the target's
+place. A copy received from someone (`received_by`) carries no local approval: its network answers and commands
+become proposals to confirm, also where the author's name equals the receiver's, and it starts with no command
+choice.
+
+## The App's file and a corpus case's file
+
+The files `examples/<case>/<case>.daodan` of the reference corpus have the same format but are written from the
+reference JSON files by [`tests/references/project_files.py`](../../tests/references/project_files.py), not by an
+analysis.
+
+| | App's file | Corpus file |
+|---|---|---|
+| `analyses.daodan_version` | the package version | `reference` |
+| `analyses.config_json` | `run_id` and the run's digests | `reference: true`, `case`, `from`, `state`, `written`, `made` |
+| `revisions.author` of revision 1 | `daodan` | `reference` |
+| `versions.provenance` | `analysis`, `declared`, `manual`, … | `reference` |
+| `identity.producer` | `daodan/visual@1` | `reference` |
+| `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
+| `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |
+| `source_snapshots` | `tree_sha256` always | the commit and its date, no `tree_sha256` |
+| Module attributes | `module_category`, `module_kind` | `category`, `kind`, with `root`, `tool`, `manifest`, `start`, `test` |
+| Flows | one `entry` per variant; a step's `label` is its verb | entries and outcomes with descriptions; a step's `label` describes the data |
+| Revisions | one per analysis and per edit | one |
+
+How the corpus files are generated and verified is in [08 ·
+`assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l4-verification).
+
+## Reading recipes
+
+All read-only; `:rev` is the revision to read. A reference is an `object_id`: to reach its row, go through `versions`
+and choose the valid version. `until_rev IS NULL` is the short form of "valid at the head".
+
+Project, head and sources:
+
+```sql
+SELECT p.name, p.head_rev, r.kind, r.author, r.created_at, s.repository_uri, s.git_commit, a.daodan_version
+FROM project AS p
+JOIN revisions AS r ON r.rev = p.head_rev
+JOIN analyses AS a USING (analysis_id)
+JOIN source_snapshots AS s USING (source_id);
+```
+
+The children of a group at a past revision:
+
+```sql
+SELECT v.object_id, n.name
+FROM nodes AS n
+JOIN versions AS v ON v.version_id = n.version_id
+WHERE n.parent_id = :group_id
+  AND v.from_rev <= :rev AND (v.until_rev IS NULL OR :rev < v.until_rev)
+ORDER BY n.name, v.object_id;
+```
+
+The files of a module (the `member` edges), at the head:
+
+```sql
+SELECT json_extract(f.attributes_json, '$.identity.path') AS path
+FROM edges AS e
+JOIN versions AS ve ON ve.version_id = e.version_id AND ve.until_rev IS NULL
+JOIN versions AS vm ON vm.object_id = e.target_id AND vm.until_rev IS NULL
+JOIN nodes    AS m  ON m.version_id = vm.version_id
+JOIN versions AS vf ON vf.object_id = e.source_id AND vf.until_rev IS NULL
+JOIN nodes    AS f  ON f.version_id = vf.version_id
+WHERE e.kind = 'member' AND m.species = 'modulo' AND m.name = :module
+ORDER BY path;
+```
+
+The steps of a flow, with the edge each walks:
+
+```sql
+SELECT s.display_order, s.label, e.kind, a.name AS source, b.name AS target
+FROM flows AS f
+JOIN versions AS vf ON vf.version_id = f.version_id AND vf.until_rev IS NULL
+JOIN variants AS x  ON x.flow_id = vf.object_id
+JOIN versions AS vx ON vx.version_id = x.version_id AND vx.until_rev IS NULL
+JOIN steps    AS s  ON s.variant_id = vx.object_id
+JOIN versions AS vs ON vs.version_id = s.version_id AND vs.until_rev IS NULL
+JOIN step_edges AS se ON se.step_version = s.version_id
+JOIN versions AS ve ON ve.object_id = se.edge_id AND ve.until_rev IS NULL
+JOIN edges    AS e  ON e.version_id = ve.version_id
+JOIN versions AS va ON va.object_id = e.source_id AND va.until_rev IS NULL
+JOIN nodes    AS a  ON a.version_id = va.version_id
+JOIN versions AS vb ON vb.object_id = e.target_id AND vb.until_rev IS NULL
+JOIN nodes    AS b  ON b.version_id = vb.version_id
+WHERE f.name = :flow
+ORDER BY s.display_order, se.ordinal;
+```
+
+The evidence of an object:
+
+```sql
+SELECT e.kind, e.locator, e.start_line, e.symbol
+FROM versions AS v
+JOIN version_evidence AS ve USING (version_id)
+JOIN evidence AS e USING (evidence_id)
+WHERE v.object_id = :object_id AND v.until_rev IS NULL
+ORDER BY e.evidence_id;
+```
+
+The history, with the versions each revision opens and closes:
+
+```sql
+SELECT r.rev, r.kind, r.author, r.summary,
+       (SELECT count(*) FROM versions WHERE from_rev  = r.rev) AS opened,
+       (SELECT count(*) FROM versions WHERE until_rev = r.rev) AS closed
+FROM revisions AS r ORDER BY r.rev;
+```
+
+Do not write with hand-made SQL: `project_file.create`, `analyse`, `edit`, `release`, `resolve`, `confirm` and `pair`
+write revision, versions and head in one transaction and check the state before the commit.
+
+## Acceptance tests of the format
+
+| Test file | What it proves |
+|---|---|
+| [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 24 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. Network answers, commands and the choice |
+| [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py) | The rows of a revision from the envelope: every entity a node of an admitted species, one parent and `member` edges, a flow's edges, steps and transitions, the digest rule of `tree_sha256`. Re-analysis: a rename with the same content keeps the id and its symbols follow, a copy gets a new id, two equal candidates ask for a confirmation, distinct candidates keep the new id, an unread file stays with a gap. Reading the file back into the envelope |
+| [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
+
+Each file's header gives the Modal command that runs it.

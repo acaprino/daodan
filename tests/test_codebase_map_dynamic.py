@@ -474,13 +474,13 @@ APP_FILES = {"package.json": '{"scripts": {"dev": "vite --port 5173"}}', "src/ma
 def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_not(tmp_path):
     from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)
-    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1,
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{"state": "ready"}, {"state": "not_started"}], "kept": 1,
                                        "gaps": [{"kind": "explore_cap", "detail": "stopped at 300 presses"}]})
     with mock.patch.object(app, "explore", explored):
         result, seen, _asked = step(manifest)
     [call] = explored.call_args_list
     assert call.args[0] == manifest and call.args[4] == manifest.parent / dynamic.RUNS / dynamic.APP
-    assert result["app"] == {"state": "ran", "apps": 1, "kept": 1}
+    assert result["app"] == {"state": "ran", "apps": 2, "kept": 1}
     assert len(gaps(seen, "explore_cap")) == 1
     [done] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
     assert "1 apps started, 1 explored" in done["message"]
@@ -543,6 +543,31 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
         step(manifest, run_commands="chosen")
     [call] = explored.call_args_list
     assert call.kwargs["picked"] == [offered[1]]
+
+
+def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of_the_interface(tmp_path):
+    """The core is independent of the interface: the run of the modules says each phase and its data on the bus,
+    with a technical line as every other step's; the words a person reads are the App's (`viewer/app/notices.ts`)."""
+    from daodan.core import premap
+    from daodan.core.dynamic import app
+    _project, manifest = write_project(tmp_path, APP_FILES)
+    start = {"root": "web", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+             "declared_in": "web/package.json#scripts.dev", "port": None, "needs_build": False}
+    test = {"root": "web", "path": "web/package.json#scripts.test", "outcome": "passed"}
+
+    def explored(*_args, report, **_options):
+        report("prepare")
+        report("test", **test)
+        return {"state": "ran", "apps": [{}], "kept": 1, "gaps": []}
+
+    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+            mock.patch.object(app, "explore", explored):
+        _result, seen, _asked = step(manifest)
+    said = [(event["kind"], event["message"], event["data"]) for event in seen
+            if event.get("analyzer") == dynamic.APP and event["data"].get("phase")]
+    assert said == [("analyzer.started", "app: the plan of the starts in Kiri", {"phase": "planning"}),
+                    ("log", "prepare", {"phase": "prepare"}),
+                    ("log", "test web", {"phase": "test", **test})]
 
 
 def test_the_union_says_what_was_observed_and_what_stayed_unobserved(case):
@@ -1200,7 +1225,7 @@ SCRIPTING = ("python", "javascript", "go", "rust", "clang", "maven", "gradle")
 
 @pytest.mark.parametrize("name", SCRIPTING)
 def test_an_arbitrary_command_goes_to_the_observer_of_its_unit_with_its_source_and_its_grade(name):
-    """`benchmarks/any-command`: the languages whose recorder gives a script's rows as the direct command's. The run
+    """`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`: the languages whose recorder gives a script's rows as the direct command's. The run
     keeps the entry's slot, so its alternative keeps who stated it and its grade: one that is `proposto`, the
     assistant's or another author's, is offered and never preselected. A folder no unit holds has none."""
     module, record, files = scripting(name)
@@ -1239,7 +1264,7 @@ def test_a_command_of_a_folder_of_two_languages_is_one_choice_that_runs_once_per
 
 
 def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environment():
-    """What the measure ran (`benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
+    """What the measure ran (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
     rewritten sources, Cargo's runner variable, CMake's emulator on the script's own configure, the JVM's agent; the
     words are the command's own, with none of the options the convention adds."""
     from daodan.core.dynamic import callgrind, clang, go, javascript, jvm, rust

@@ -610,7 +610,7 @@ def smallest_target(targets, file, line):
 
 
 def outcome_row(base, job_id, finding_id, member, target, place, verdict, source):
-    """One ledger row (section 4.1); a missing target gives a null symbol id, which never forms a fact."""
+    """One ledger row (`docs/architecture/services/review.md`, «Learned facts (`review_experience.py`)»); a missing target gives a null symbol id, which never forms a fact."""
     file, line, premise = place
     return {**base, "job_id": job_id, "finding_id": finding_id, "specialist_id": member,
             "symbol_id": target["symbol_id"] if target else None,

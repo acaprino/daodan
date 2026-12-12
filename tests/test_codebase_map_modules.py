@@ -3,15 +3,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import sys
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-
-from daodan.core import modules  # noqa: E402
-from daodan.core import snapshot  # noqa: E402
-from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import modules, premap, snapshot
+from daodan.core.premap import go
+from daodan.core.snapshot_store import open_snapshot
 
 FIXTURES = Path(__file__).with_name("fixtures") / "modules"
 READERS = json.loads((FIXTURES / "readers.json").read_text(encoding="utf-8"))
@@ -44,29 +41,73 @@ def assert_case(graph, case):
     assert relations(graph, "contains") == sorted(case["contains"])
 
 
+def go_record(manifest, edit, use=()):
+    """Replay the JSON contracts of go mod/work edit and go list. No Go command runs in the test."""
+    def runner(commands):
+        results = []
+        for command in commands:
+            folder, argv = command["cwd"], command["argv"]
+            if argv[1] == "mod":
+                row = edit[folder]
+            elif argv[1] == "work":
+                row = {"Use": [{"DiskPath": path} for path in use]}
+            elif argv[1:3] == ["list", "-m"]:
+                row = {"Dir": str(Path("/project") / folder), "Path": edit[folder]["Module"]["Path"]}
+            else:
+                row = {} if argv[1] == "env" else None
+            results.append({"returncode": 0, "root": "/project", "stderr": "",
+                            "stdout": json.dumps(row) if row is not None else ""})
+        return results
+
+    return premap.write(manifest, sources=(go,), runner=runner)
+
+
+def check_case(tmp_path, case):
+    for directory in case.get("empty_dirs", ()):
+        (tmp_path / "proj" / directory).mkdir(parents=True)
+    _, manifest, graph = build(tmp_path, case["files"])
+    if "model_manifests" in case:
+        assert not any(m["provenance"] == "build" for m in graph["modules"])
+        fast = premap.write(manifest, sources=(premap.module_graph,))
+        gaps = [g for g in fast.get("gaps", []) if g["kind"] == "model_unit_missing"]
+        assert sorted(g["path"] for g in gaps) == sorted(case["model_manifests"])
+        assert all(g["cause"] and g["remedy"] for g in gaps)
+    # Model fixtures are the input to the graph consumer, separate from the expected modules and edges.
+    if "go_edit" in case:
+        record = go_record(manifest, case["go_edit"], case.get("go_use", ()))
+        assert all(premap.label(go) in unit["sources"] for unit in record["units"])
+        graph = modules.sync_with_premap(manifest, record)
+    elif "record" in case:
+        graph = modules.sync_with_premap(manifest, case["record"])
+    assert_case(graph, case)
+    for directory in case.get("empty_dirs", ()):
+        [unit] = [m for m in graph["modules"] if m["paths"] == [directory]]
+        assert unit["files"] == []
+    return graph
+
+
 def test_every_registered_reader_has_a_case():
     readers = {*modules.READERS.values(), *modules.SUFFIX_READERS.values()}
-    assert {reader.__name__ for _, reader in readers} == set(READERS)
+    static = {key for key, case in READERS.items() if "model_manifests" not in case}
+    assert {reader.__name__ for _, reader in readers} == static
 
 
 @pytest.mark.parametrize("reader", sorted(READERS))
 def test_reader_manifest_units_dependencies_and_workspace(tmp_path, reader):
     case = READERS[reader]
-    _, _, graph = build(tmp_path, case["files"])
-    assert_case(graph, case)
+    graph = check_case(tmp_path, case)
     assert all(m["status"] == "confirmed" for m in graph["modules"])
-    assert graph["gaps"] == []
+    assert sorted(g["path"] for g in graph["gaps"]) == sorted(case.get("partial", ()))
+    assert all(g["kind"] == "manifest_partial" and g["detail"] and g["remedy"] for g in graph["gaps"])
 
 
 @pytest.mark.parametrize("cause", sorted(REGRESSIONS))
 def test_regression(tmp_path, cause):
-    case = REGRESSIONS[cause]
-    _, _, graph = build(tmp_path, case["files"])
-    assert_case(graph, case)
+    check_case(tmp_path, REGRESSIONS[cause])
 
 
 def test_contract_record_and_evidence_are_bound_to_snapshot(tmp_path):
-    _, manifest, graph = build(tmp_path, READERS["_package_json"]["files"])
+    _, manifest, graph = build(tmp_path, READERS["_composer"]["files"])
     assert graph["schema"] == modules.SCHEMA
     assert graph["binding"]["manifest"] == str(manifest.resolve())
     assert len(graph["binding"]["logical_digest"]) == 64
@@ -94,7 +135,7 @@ def test_contract_provenances_stay_distinct(tmp_path):
     declared = {"name": "Declared", "kind": "component", "members": ["README.md"], "evidence": ["README.md"]}
     proposed = {**declared, "name": "Proposed"}
     _, manifest, graph = build(tmp_path, {
-        "package.json": '{"name":"Build"}', "README.md": "# Design\n",
+        "composer.json": '{"name":"Build"}', "README.md": "# Design\n",
         "codebase-modules.json": json.dumps({"schema": modules.DECLARED_SCHEMA, "modules": [declared]}),
     }, ledger=modules.validate_modules([proposed], source="test"))
     assert {m["name"]: (m["provenance"], m["status"]) for m in graph["modules"]} == {
@@ -105,7 +146,7 @@ def test_contract_provenances_stay_distinct(tmp_path):
 
 def test_contract_directory_and_source_do_not_declare_module(tmp_path):
     """No folder becomes a module by its name or its README: code outside every build unit is the one implicit
-    `source-tree` at the root (pipeline spec of 15 November 2026, section 1, «Scansione»)."""
+    `source-tree` at the root (`docs/concepts/modules.md`, «What is not a module»)."""
     _, _, graph = build(tmp_path, {"feature/logic.py": "def run():\n    return 1\n", "README.md": "# A component\n"})
     [tree] = graph["modules"]
     assert (tree["provenance"], tree["kind"], tree["nature"], tree["named"]) == ("virtual", "source-tree", "virtual", False)
@@ -123,24 +164,25 @@ def test_contract_unknown_member_is_an_explicit_gap(tmp_path):
     assert record["gaps"] == [{"kind": "member_missing", "detail": "missing.py: absent from the tree"}]
 
 
-@pytest.mark.parametrize("name,text", [("package.json", "{"), ("pyproject.toml", "[project"), ("pom.xml", "<project>")])
+@pytest.mark.parametrize("name,text", [("composer.json", "{"), ("pyproject.toml", "[project"), ("App.slnx", "<Solution>")])
 def test_contract_unreadable_manifest_is_a_gap(tmp_path, name, text):
     _, _, graph = build(tmp_path, {name: text})
     assert graph["modules"] == []
     gap, = graph["gaps"]
     assert gap["kind"] == "manifest_unreadable" and gap["path"] == name and gap["detail"]
+    assert gap["cause"] and gap["remedy"]
 
 
 def test_contract_missing_workspace_path_is_a_gap(tmp_path):
-    _, _, graph = build(tmp_path, {"package.json": '{"name":"hub","workspaces":["absent"]}'})
+    _, _, graph = build(tmp_path, {"deno.json": '{"name":"hub","workspace":["absent"]}'})
     assert [m["name"] for m in graph["modules"]] == ["hub"]
-    assert graph["gaps"] == [{"kind": "member_missing", "path": "package.json",
+    assert graph["gaps"] == [{"kind": "member_missing", "path": "deno.json",
                                "detail": "workspace member absent: absent from the tree"}]
 
 
 def test_contract_stale_manifest_is_rejected(tmp_path):
-    project, manifest, _ = build(tmp_path, {"package.json": '{"name":"before"}'})
-    (project / "package.json").write_text('{"name":"after"}', encoding="utf-8")
+    project, manifest, _ = build(tmp_path, {"composer.json": '{"name":"before"}'})
+    (project / "composer.json").write_text('{"name":"after"}', encoding="utf-8")
     with open_snapshot(manifest) as store, pytest.raises(modules.StaleSource, match="source changed"):
         modules.derive(store, ledger=[])
 
@@ -154,22 +196,27 @@ def test_contract_setup_py_is_read_without_execution(tmp_path):
 
 
 def test_contract_a_unit_says_whether_a_file_names_it(tmp_path):
-    _, _, graph = build(tmp_path, {"Gemfile": 'gem "rails"\n', "web/package.json": '{"name":"web"}'})
+    _, _, graph = build(tmp_path, {"Gemfile": 'gem "rails"\n', "web/composer.json": '{"name":"web"}'})
     assert {m["name"]: m["named"] for m in graph["modules"]} == {"proj": False, "web": True}
 
 
 def test_gradle_include_is_not_include_group(tmp_path):
-    _, _, graph = build(tmp_path, {
+    _, manifest, graph = build(tmp_path, {
         "settings.gradle.kts": 'pluginManagement { repositories { google { content { includeGroup("com.android") } } } }\n'
                                'include(":lib")\n',
         "lib/build.gradle.kts": ""})
+    assert not relations(graph, "contains")
+    graph = modules.sync_with_premap(manifest, {
+        "units": [{"name": ":", "kind": "gradle-project", "root": ".", "manifest": None},
+                  {"name": ":lib", "kind": "gradle-project", "root": "lib", "manifest": "lib/build.gradle.kts"}],
+        "workspace": [{"tool": "gradle", "root": ".", "members": [".", "lib"], "manifest": "settings.gradle.kts"}]})
     assert relations(graph, "contains") == [["proj", "lib"]]
     assert graph["gaps"] == []
 
 
 def test_regression_ambiguous_dependency_is_a_gap(tmp_path):
-    _, _, graph = build(tmp_path, {"package.json": '{"name":"app","dependencies":{"core":"1"}}',
-        "left/package.json": '{"name":"core"}', "right/package.json": '{"name":"core"}'})
+    _, _, graph = build(tmp_path, {"composer.json": '{"name":"app","require":{"acme/core":"1"}}',
+        "left/composer.json": '{"name":"acme/core"}', "right/composer.json": '{"name":"acme/core"}'})
     app = next(m for m in graph["modules"] if m["name"] == "app")
     assert relations(graph, "declares") == []
     assert any(g["kind"] == "dependency_ambiguous" and "core" in g["detail"] for g in app["gaps"])
@@ -194,7 +241,7 @@ def test_only_the_perimeter_leaves_a_manifest_unread(tmp_path):
 
 
 def test_colocated_builds_do_not_claim_exclusive_import_ownership(tmp_path):
-    files = {"package.json": '{"name":"web"}',
+    files = {"composer.json": '{"name":"web"}',
              "pyproject.toml": '[project]\nname="api"\n',
              "main.py": "from lib import run\n",
              "lib/pyproject.toml": '[project]\nname="library"\n',
@@ -205,18 +252,25 @@ def test_colocated_builds_do_not_claim_exclusive_import_ownership(tmp_path):
 
 
 def test_nx_project_file_beside_package_json_is_one_unit(tmp_path):
-    _, _, graph = build(tmp_path, {
+    _, manifest, graph = build(tmp_path, {
         "libs/a/package.json": '{"name":"@acme/a"}', "libs/a/project.json": '{"name":"a"}',
         "libs/a/index.ts": 'import { b } from "../b/index";\nexport const a = b;\n',
         "libs/b/package.json": '{"name":"@acme/b"}', "libs/b/index.ts": "export const b = 1;\n"})
-    assert sorted(m["kind"] for m in graph["modules"]) == ["npm-package", "npm-package+nx-project"]
-    assert relations(graph, "imports") == [["@acme/a", "@acme/b"]]
+    assert [m["name"] for m in graph["modules"] if m["provenance"] == "build"] == ["a"]
+    modules.sync_with_premap(manifest, {"units": [
+        {"root": f"libs/{key}", "name": f"@acme/{key}", "kind": "npm-package", "manifest": f"libs/{key}/package.json"}
+        for key in ("a", "b")]})
+    assert modules.ensure_graph(manifest)["action"] == "completed"
+    graph = modules.load_graph(modules.graph_name(manifest))
+    left, = [m for m in graph["modules"] if m["members"][0]["path"] == "libs/a"]
+    assert {"a", "@acme/a"} <= {left["name"], *left["aliases"]}
+    assert relations(graph, "imports") == [[left["name"], "@acme/b"]]
     assert graph["gaps"] == []
 
 
 def test_colocated_builds_remain_available_as_review_scope(tmp_path):
     proposal = {"name": "Feature", "kind": "component", "members": ["README.md"], "evidence": ["README.md"]}
-    _, _, graph = build(tmp_path, {"package.json": '{"name":"web"}',
+    _, _, graph = build(tmp_path, {"composer.json": '{"name":"web"}',
         "pyproject.toml": '[project]\nname="api"\n', "README.md": "# Feature\n"},
         ledger=modules.validate_modules([proposal], source="test"))
     result = modules.query(graph, "Feature", state="fresh")
@@ -226,50 +280,65 @@ def test_colocated_builds_remain_available_as_review_scope(tmp_path):
 @pytest.mark.parametrize("root_use", [".", "./", None], ids=["dot", "dot-slash", "not-included"])
 def test_go_root_workspace_membership_is_explicit(tmp_path, root_use):
     members = f" {root_use}\n ./lib\n" if root_use else " ./lib\n"
-    _, _, graph = build(tmp_path, {
+    _, manifest, _ = build(tmp_path, {
         "go.work": f"go 1.22\nuse (\n{members})\n",
         "go.mod": "module example/app\nrequire (\n example/core v1.0.0\n)\n",
         "lib/go.mod": "module example/core\n",
     })
+    response = go_record(manifest, {
+        ".": {"Module": {"Path": "example/app"}, "Require": [{"Path": "example/core", "Version": "v1.0.0"}]},
+        "lib": {"Module": {"Path": "example/core"}}}, [root_use, "./lib"] if root_use else ["./lib"])
+    graph = modules.sync_with_premap(manifest, response)
     app = next(m for m in graph["modules"] if m["name"] == "example/app")
     assert relations(graph, "declares") == ([["example/app", "example/core"]] if root_use else [])
     assert app["external"] == ([] if root_use else ["example/core"])
     assert not any(e["source"] == e["target"] for e in graph["edges"])
 
 
-def test_go_require_block_accepts_tab_whitespace(tmp_path):
-    _, _, graph = build(tmp_path, {
+def test_go_edit_supplies_requirements_independent_of_manifest_whitespace(tmp_path):
+    _, manifest, _ = build(tmp_path, {
         "go.mod": "module example/app\nrequire\t(\n example/core v1.0.0\n)\n",
     })
-    app, = graph["modules"]
+    record = go_record(manifest, {".": {"Module": {"Path": "example/app"},
+                                       "Require": [{"Path": "example/core", "Version": "v1.0.0"}]}})
+    app, = modules.sync_with_premap(manifest, record)["modules"]
     assert app["external"] == ["example/core"]
 
 
 def test_maven_dependency_uses_declared_project_group(tmp_path):
-    _, _, graph = build(tmp_path, {
+    _, manifest, _ = build(tmp_path, {
         "pom.xml": "<project><groupId>org.example</groupId><artifactId>app</artifactId>"
                    "<modules><module>core</module></modules><dependencies><dependency>"
                    "<groupId>${project.groupId}</groupId><artifactId>core</artifactId>"
                    "</dependency></dependencies></project>",
         "core/pom.xml": "<project><groupId>org.example</groupId><artifactId>core</artifactId></project>",
     })
-    app = next(m for m in graph["modules"] if m["name"] == "app")
-    assert relations(graph, "declares") == [["app", "core"]]
+    graph = modules.sync_with_premap(manifest, {"units": [
+        {"name": "org.example:app", "kind": "maven-module", "root": ".", "manifest": "pom.xml",
+         "depends_on": ["org.example:core"]},
+        {"name": "org.example:core", "kind": "maven-module", "root": "core", "manifest": "core/pom.xml"}]})
+    app = next(m for m in graph["modules"] if "pom.xml" in m["manifests"])
+    assert relations(graph, "declares") == [["org.example-app", "org.example-core"]]
     assert app["external"] == []
 
 
-def test_maven_profiles_are_a_declared_gap(tmp_path):
-    _, _, graph = build(tmp_path, REGRESSIONS["maven_inactive_profile"]["files"])
-    assert [g for g in graph["gaps"] if g["kind"] == "profiles_not_evaluated"] == [{
-        "kind": "profiles_not_evaluated", "path": "pom.xml",
-        "detail": "Only unconditional Maven modules and dependencies are read; profiles are not evaluated"}]
+def test_maven_profiles_require_the_effective_model(tmp_path):
+    _, manifest, graph = build(tmp_path, REGRESSIONS["maven_inactive_profile"]["files"])
+    assert not relations(graph, "contains")
+    record = premap.write(manifest, sources=(premap.module_graph,))
+    assert any(g["kind"] == "model_unit_missing" and g["path"] == "pom.xml" and g["remedy"]
+               for g in record["gaps"])
 
 
 def test_package_name_and_directory_alias_are_one_dependency_target(tmp_path):
-    _, _, graph = build(tmp_path, {
+    _, manifest, _ = build(tmp_path, {
         "package.json": '{"name":"app","dependencies":{"@acme/data":"workspace:*"},"workspaces":["acme-data"]}',
         "acme-data/package.json": '{"name":"@acme/data"}',
     })
+    graph = modules.sync_with_premap(manifest, {"units": [
+        {"name": "app", "kind": "npm-package", "root": ".", "manifest": "package.json",
+         "depends_on": ["@acme/data", "acme-data"]},
+        {"name": "@acme/data", "kind": "npm-package", "root": "acme-data", "manifest": "acme-data/package.json"}]})
     app = next(m for m in graph["modules"] if m["name"] == "app")
     assert relations(graph, "declares") == [["app", "@acme/data"]]
     assert app["external"] == []
@@ -278,10 +347,9 @@ def test_package_name_and_directory_alias_are_one_dependency_target(tmp_path):
 
 def test_workspace_registration_cites_its_declaring_manifest(tmp_path):
     _, _, graph = build(tmp_path, {
-        "package.json": '{"name":"hub"}',
         "pnpm-workspace.yaml": "packages:\n  - 'libs/*'\n",
-        "libs/core/package.json": '{"name":"core"}',
+        "libs/core/project.json": '{"name":"core"}',
     })
-    assert relations(graph, "contains") == [["hub", "core"]]
+    assert relations(graph, "contains") == [["proj", "core"]]
     registration, = [e for e in graph["edges"] if e["kind"] == "contains"]
     assert registration["evidence"] == [{"path": "pnpm-workspace.yaml", "line": 2}]

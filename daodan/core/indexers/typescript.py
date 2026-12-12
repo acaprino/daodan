@@ -1,8 +1,8 @@
 """scip-typescript, for JavaScript and TypeScript: how it runs, and the aliases its index states its own way.
 
-`index` is one container run over a copy of the project (`container.run_in_container`, spec
-`docs/specs/2026-11-12-passo-dinamico.md`, sections 2-4), never on the host: without a container the languages
-are `unavailable`, with the gap's cause and remedy.
+`index` is one container run over a copy of the project (`container.run_in_container`,
+`docs/architecture/services/container-and-egress.md`, «Contract»), never on the host: without a container
+the languages are `unavailable`, with the gap's cause and remedy.
 
 - Preparation, on a network that reaches only npm's registry (`preparation.NODE_REGISTRIES`), the hosts a
   manager names and, for a Node the pre-map states at an exact version, mise's: Daodan's Node
@@ -14,8 +14,8 @@ are `unavailable`, with the gap's cause and remedy.
   says so). The install runs without
   its lifecycle scripts; the manager's own `rebuild` runs them after (`preparation.rebuild`), as a
   CI's install does: there a framework generates what the compiler reads (SvelteKit's
-  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (spec,
-  section 4); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
+  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (`docs/specs/pipeline-contract.md`,
+  «Principles», 6); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
   packages the project lacks (`typescript_types.py`): `@types/node` at the major of the Node the project runs on,
   and `@types/<package>` for a declared package that ships no types, each installed apart and linked where
   TypeScript looks last, Node's named in a file the generated tsconfig includes (`REFERENCES`); the indexer's
@@ -78,11 +78,10 @@ VERSION = "0.6.2"
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
                                                  frozenset({"npm-package", "nx-project"}), True)
-# The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
+# The container's memory: on the host the run peaked at 2,264 MB on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
-IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # git, for
-# a package a manifest takes from a repository (`indexers/clang.py` IMAGE)
+IMAGE = preparation.IMAGE
 WORK, OUT = "/work", "/daodan/out"  # the copy (`container.WORKDIR`), and where the index is brought back from
 CONFIG = f"{preparation.STATE}/scip-typescript/tsconfig.json"  # the generated tsconfig, carried with the copy
 TYPES = f"{preparation.STATE}/scip-typescript/typescript_types.py"  # carried with the copy; installs into `TYPES_DIR`
@@ -522,16 +521,14 @@ def structure(record: dict) -> dict:
     return {key: value for key, value in found.items() if value or key == "roots"}
 
 
-def _prepared(project_dir: Path, roots, refused=()) -> dict:
+def _prepared(project_dir: Path, roots, refused=(), *, runtime_roots=None, toolchains=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
     lockfile and workspace declarations beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
-    names = ("package.json", "pnpm-workspace.yaml", "lerna.json",
-             *(lock for spec in preparation.RESTORES.values() if spec.get("family") == "node"
-               for lock in spec.get("locks", ())))
-    files = [posixpath.join(root, name) for root in sorted(roots) for name in names
-             if (project_dir / root / name).is_file()]
-    restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",
-                                                                                       errors="replace"), refused)
+    restored = preparation.node.prepared_roots(
+        project_dir, roots, refused, runtime_roots=runtime_roots, toolchains=toolchains
+    )
+    if runtime_roots is not None:
+        return restored  # the dynamic runner uses the project's own linker
     return node_modules(project_dir, restored, "TypeScript's resolver reads no .pnp.cjs")
 
 

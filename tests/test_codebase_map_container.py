@@ -209,7 +209,6 @@ class FakeEngineTest(unittest.TestCase):
             "data/fixture.csv": "a,b\n1,2\n",
             "ignored.txt": "ignored by git\n",
             "build-out/bundle.js": "built\n",
-            ".env": "TOKEN=abc\n",
             "src/secrets.json": '{"key": "value"}\n',
             "node_modules/lib/index.js": "module.exports = 1;\n",
             ".cache/entry": "cached\n",
@@ -422,20 +421,25 @@ class FakeEngineTest(unittest.TestCase):
                                            out_dir=canonical, engine=self.engine)
 
     # Guarantee 2: only the snapshot perimeter enters the copy.
-    def test_copy_holds_the_perimeter_without_ignored_or_forbidden_files(self):
+    def test_copy_holds_the_perimeter_without_what_git_ignores_and_no_file_is_left_out_for_its_name(self):
         if not self.git:
             self.skipTest("git is needed to ask what Git ignores")
         self.run_operation(["exit", "0"])
         name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = sorted(member.name for member in bundle.getmembers() if member.isfile())
-        self.assertEqual(names, ["work/.gitignore", "work/data/fixture.csv", "work/package.json", "work/src/app.js"])
+        self.assertEqual(names, ["work/.gitignore", "work/data/fixture.csv", "work/package.json", "work/src/app.js",
+                                 "work/src/secrets.json"])
 
-    def test_credential_files_stay_out_of_the_copy_in_every_folder_tracked_or_not(self):
-        written = [".npmrc", "packages/app/.npmrc", ".pypirc", "tools/.netrc"]
+    def test_a_file_named_as_a_secret_is_in_the_copy_in_every_folder_tracked_or_not(self):
+        """The owner's rule of 10 December 2026: what is in the project is in the copy. In the Kiri corpus (run
+        48558041954) the copy left out by name what the build reads: atuin's `secrets.rs`, pocket-id's `secrets.go`,
+        dex's test `*.pem`, the `.npmrc` with `legacy-peer-deps=true` of spring-boot-admin (`npm ci` failed)."""
+        written = [".npmrc", "packages/app/.npmrc", ".pypirc", "tools/.netrc", "src/secrets.rs", "certs/test.pem",
+                   "internal/credentials.go", ".aws/credentials"]
         for name in written:
             (self.project / name).parent.mkdir(parents=True, exist_ok=True)
-            (self.project / name).write_text("//registry.npmjs.org/:_authToken=secret\n", encoding="utf-8")
+            (self.project / name).write_text("legacy-peer-deps=true\n", encoding="utf-8")
         if self.git:
             git = [self.git, "-C", str(self.project)]
             subprocess.run([*git, "add", "-f", *written], check=True, capture_output=True)
@@ -443,14 +447,14 @@ class FakeEngineTest(unittest.TestCase):
         name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = [member.name for member in bundle.getmembers()]
-        for secret in written:
-            self.assertNotIn(f"work/{secret}", names)
+        for one in written:
+            self.assertIn(f"work/{one}", names)
 
     def test_copy_holds_what_git_tracks_in_dot_directories_with_the_mode_git_records(self):
         if not self.git:
             self.skipTest("git is needed to ask what Git tracks")
         written = {".mvn/wrapper/maven-wrapper.properties": "distributionUrl=x\n", ".mvn/jvm.config": "-Xmx1g\n",
-                   "mvnw": "#!/bin/sh\n", ".mvn/cache/entry": "ignored by git\n"}
+                   "mvnw": "#!/bin/sh\n", ".mvn/cache/entry": "ignored by git\n", ".env": "TOKEN=abc\n"}
         for name, text in written.items():
             path = self.project / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -468,9 +472,9 @@ class FakeEngineTest(unittest.TestCase):
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             files = {member.name: member.mode for member in bundle.getmembers() if member.isfile()}
             env_body = bundle.extractfile("work/.env").read().decode("utf-8")
-        self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",  # .env: tracked
+        self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",
                                          "work/.mvn/wrapper/maven-wrapper.properties", "work/data/fixture.csv",
-                                         "work/mvnw", "work/package.json", "work/src/app.js"])
+                                         "work/mvnw", "work/package.json", "work/src/app.js", "work/src/secrets.json"])
         self.assertEqual(env_body, f"TOKEN=./daodan-dotenv-{b'.env'.hex()}-{b'TOKEN'.hex()}\n")
         self.assertEqual(files["work/mvnw"], 0o755)
         self.assertEqual(files["work/.mvn/jvm.config"], 0o644)
@@ -509,8 +513,6 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(members["work/docs/advanced/coerce.py"].isfile() and members["work/tests"].isdir())
         self.assertNotIn("work/tests/up.py", members)
         self.assertNotIn("work/tests/root.py", members)
-        self.assertEqual({gap["path"] for gap in result["gaps"] if gap["kind"] == "file_withheld"},
-                         {".env", "src/secrets.json"})  # files Daodan never reads, which Git does not track
         self.assertEqual([(gap["kind"], gap["path"], gap["target"]) for gap in result["gaps"]
                           if gap["kind"] == "link_outside"], [
             ("link_outside", "tests/root.py", "/etc/passwd"), ("link_outside", "tests/up.py", "../../outside.py")])
@@ -740,6 +742,31 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
         self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
         self.assertIn("started " + prepare[2], (self.out / "prepare.log").read_text())
+
+    def test_the_execution_writes_a_copy_given_to_nobody_whoever_ran_the_preparation(self):
+        """umami, sveltekit-realworld, astro-paper (`benchmarks/ui-flows-auth`): the copy and the state are 65532's
+        after `own` or the Node clone, also when the preparation runs as root (a kept image, the CI's steps, no
+        tools). The execution is root: without DAC_OVERRIDE its build or app cannot write its checkout or its HOME
+        (EACCES). A copy that stays root's needs none."""
+        from daodan.core import node_preparation
+        writes = ["--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE"]
+        result = self.run_operation(["exit", "0"], prepare=["exit", "0"], tools={"lines": [], "caps": []},
+                                    keep_root=True)
+        self.assertEqual(result["state"], "done", result)
+        owned, _proxy, prepare, execute = self.created()
+        self.assertEqual(owned[3:7], ["--cap-drop", "ALL", "--cap-add", "CHOWN"])
+        self.assertNotIn("--user", prepare)  # root: the image it installs into is kept
+        self.assertEqual(execute[3:7], writes)
+        with mock.patch.object(node_preparation, "clone", return_value=(None, [])) as cloned:
+            result = self.run_operation(["exit", "0"], prepare=["exit", "0"], node_restore={"script": "restore"})
+        self.assertEqual(result["state"], "done", result)
+        cloned.assert_called_once()
+        prepare, execute = self.created()[-2:]
+        self.assertNotIn("--user", prepare)
+        self.assertEqual(execute[3:7], writes)
+        result = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        self.assertNotIn("DAC_OVERRIDE", self.created()[-1])  # root's own copy
 
     def test_a_restore_whose_tools_fail_stops_before_it_runs(self):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
@@ -993,10 +1020,10 @@ class FakeEngineTest(unittest.TestCase):
         done = self.run_operation(["exit", "0"], prepare=["exit", "0"])
         self.assertEqual(done["state"], "done")  # a step that succeeds keeps its result, the request stays visible
         self.assertEqual([row["host"] for row in done["asked"]], ["git.example.com"])
-        self.assertEqual([gap["kind"] for gap in done["gaps"] if gap["kind"] != "file_withheld"], ["host_denied"])
+        self.assertEqual([gap["kind"] for gap in done["gaps"]], ["host_denied"])
         self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
         failed = self.run_operation(["exit", "0"], prepare=["exit", "3"])
-        gaps = [gap for gap in failed["gaps"] if gap["kind"] != "file_withheld"]
+        gaps = failed["gaps"]
         self.assertEqual([gap["kind"] for gap in gaps], ["host_denied", "approval_required"])
         self.assertEqual(gaps[1]["hosts"], ["git.example.com"])
         self.assertEqual(len(egress.pending(str(self.project))), 1)  # once, however many runs asked
@@ -1060,8 +1087,7 @@ class FakeEngineTest(unittest.TestCase):
             failed = self.run_operation(["exit", "0"], prepare=["exit", "0"])
         self.assertEqual(failed["state"], "failed")
         self.assertEqual(failed["refused"], [{"host": "git.example.com", "port": "443"}])
-        self.assertEqual([gap["kind"] for gap in failed["gaps"] if gap["kind"] != "file_withheld"],
-                         ["approval_required"])
+        self.assertEqual([gap["kind"] for gap in failed["gaps"]], ["approval_required"])
         self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
         calls = self.calls()
         logs = max(index for index, call in enumerate(calls) if call[0] == "logs")
@@ -1076,7 +1102,7 @@ class FakeEngineTest(unittest.TestCase):
         [proxy] = [call for call in self.created() if "3128" in call]
         self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org", "git.example.com"])
         self.assertEqual(done.get("asked"), [])
-        [gap] = [gap for gap in done["gaps"] if gap["kind"] != "file_withheld"]
+        [gap] = done["gaps"]
         self.assertEqual((gap["kind"], gap["host"], gap["port"]), ("host_denied", "git.example.com", "8443"))
         self.assertIn("port 443 only", gap["detail"])
 
@@ -1149,7 +1175,7 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
-        (Gradle then leaves the repository out for the whole build: `benchmarks/gradle-restore`)."""
+        (Gradle then leaves the repository out for the whole build: `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`)."""
         none = "import threading\ndef start(self):\n    raise RuntimeError\nthreading.Thread.start = start\n"
         server = subprocess.Popen([sys.executable, "-I", "-c", none + container.PROXY_SCRIPT, "0"],
                                   stdout=subprocess.PIPE, text=True)
@@ -1162,7 +1188,7 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(server.stdout.read(), "@@daodan-full\n")
 
     def test_the_proxy_holds_the_connections_of_a_parallel_build_within_what_select_reads(self):
-        """Gradle's `dependencies` of spring-petclinic opened up to 82 at once (`benchmarks/gradle-restore`); a tunnel is two
+        """Gradle's `dependencies` of spring-petclinic opened up to 82 at once (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`); a tunnel is two
         descriptors, and `select` reads none above 1023."""
         self.run_operation(["exit", "0"])
         [proxy] = [call for call in self.created() if "3128" in call]
@@ -1397,8 +1423,8 @@ class FakeEngineTest(unittest.TestCase):
 
     # Guarantee 3: limits.
     def test_limits_are_passed_and_a_timed_out_container_is_removed(self):
-        result = self.run_operation(["sleep", "30"], timeout=2, memory=512 * 2**20, pids=64, cpus=1.5)
-        self.assertEqual(result["state"], "timeout")
+        result = self.run_operation(["sleep", "30"], timeout=2, memory=512 * 2**20, memory_exact=True, pids=64, cpus=1.5)
+        self.assertEqual((result["state"], result["memory"]), ("timeout", 512 * 2**20))
         [execute] = self.ran()
         name = execute[execute.index("--name") + 1]
         self.assertEqual(execute[execute.index("--memory") + 1], str(512 * 2**20))
@@ -1408,6 +1434,29 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(execute[execute.index("--security-opt") + 1], "no-new-privileges")
         self.assertIn(["kill", name], self.calls())
         self.assertIn(["rm", "-f", name], self.calls())
+
+    def test_a_container_takes_its_memory_from_the_host_as_it_starts_and_never_under_what_its_tool_starts_with(self):
+        """No fixed limit (`container.granted`): a CI runner's 16 GB where the host has them free, else what its free
+        memory carries at one process a CPU, and the tool's own least where that is more; the result says the limit.
+        A host without the least free is the gap that says the memory that is free."""
+        self.assertEqual([container.shape(free and free * 2**30) for free in (64, None, 12, 6, 3, 2)],
+                         [(4, 16 * 2**30), (4, 16 * 2**30), (4, 10 * 2**30), (2, 5 * 2**30), (1, 5 * 2**29), None])
+        limits = []
+        for free, least in ((64, 2), (9, 2), (9, 8), (2, 2)):
+            self.engine_calls = None
+            with mock.patch.object(container, "free_memory", return_value=free * 2**30):
+                result = container.run_in_container(self.project, ["emit", "/out/a.txt", "a"], image="fake/runtime:1",
+                                                    out_dir=self.out, engine=self.engine, memory=least * 2**30)
+            self.assertEqual(result["state"], "done", result)
+            execute = self.ran()[-1]
+            self.assertEqual(execute[execute.index("--memory") + 1], str(result["memory"]))
+            limits.append(result["memory"] / 2**30)
+        self.assertEqual(limits, [16, 7.5, 8, 2])
+        with mock.patch.object(container, "free_memory", return_value=2**30):
+            result = container.run_in_container(self.project, ["emit", "/out/a.txt", "a"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, memory=2 * 2**30)
+        self.assertEqual(result["state"], "gap")
+        self.assertIn("1.0 GB of memory free; the container's limit is 2.0 GB", result["cause"])
 
     def test_a_stalled_artifact_copy_fails_and_releases_the_run(self):
         (self.state / "slow-output").touch()

@@ -15,6 +15,8 @@ Rebuild a fixture's index after changing its sources (the snapshot is written by
       python benchmarks/inference-audit/fixture_indexes.py spawn --languages go,python,java,kotlin,c,cpp,ts
       python benchmarks/inference-audit/fixture_indexes.py fetch --languages go,python,java,kotlin,c,cpp,ts
 
+  (the script is not in the tree: https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/inference-audit/fixture_indexes.py)
+
   `fetch`, once the calls end, writes `index.scip` (and Kotlin's `kotlin-configs/`) into each fixture.
 """
 from __future__ import annotations

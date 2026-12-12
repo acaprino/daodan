@@ -343,19 +343,22 @@ def test_apt_s_plain_http_archives_are_opened_for_its_paths_and_apk_s_are_a_gap(
 
 def test_the_build_context_is_what_the_copy_carries_less_what_its_dockerignore_leaves_out(tmp_path):
     """BuildKit sends the context less what .dockerignore leaves out (the pre-map's `excluded`, a folder ending in
-    /); Daodan's copy carries what Git tracks (a tracked .env too) and what the snapshot reads, never a file
-    Daodan never reads that Git does not track (an untracked .env.local). A folder COPY brings what the copy
-    carries; a COPY of a file .dockerignore leaves out fails in BuildKit and is a gap here, as is one of a file the
-    copy does not carry."""
+    /); Daodan's copy carries what Git tracks and what the snapshot reads, whatever its name (an .env, an
+    untracked .env.local), never a file Git ignores (.env.prod). A folder COPY brings what the copy carries; a COPY
+    of a file .dockerignore leaves out fails in BuildKit and is a gap here, as is one of a file the copy does not
+    carry."""
     work = project(tmp_path, {**CURRENCY_FILES, "src/currency/src/tracer_common.h": "", "src/currency/src/.env": "A=1\n"})
     (work / "src/currency/src/.env.local").write_text("B=2\n", encoding="utf-8")  # untracked
+    (work / "src/currency/src/.env.prod").write_text("C=3\n", encoding="utf-8")
+    (work / ".git/info/exclude").write_text(".env.prod\n", encoding="utf-8")  # Git ignores it
     build = {**fact("otel-demo-currency.json", "src/currency/Dockerfile", ".", {"OPENTELEMETRY_CPP_VERSION": "1.28.0"}),
              "dockerignore": ".dockerignore", "excluded": ["src/currency/README.md", "src/currency/src/tracer_common.h"]}
     root = tmp_path / "root"
     plan = docker_build.plan(build, work, ["src/currency/src/main.cpp"], CMAKE_BUILD, work=str(work), root=str(root))
     assert not plan["gaps"] and plan["copies"]["/currency/src/main.cpp"] == "src/currency/src/main.cpp"
-    assert "/currency/src/tracer_common.h" not in plan["copies"] and "/currency/src/.env.local" not in plan["copies"]
+    assert "/currency/src/tracer_common.h" not in plan["copies"] and "/currency/src/.env.prod" not in plan["copies"]
     assert plan["copies"]["/currency/src/.env"] == "src/currency/src/.env"
+    assert plan["copies"]["/currency/src/.env.local"] == "src/currency/src/.env.local"
     done = run(plan["lines"], tmp_path, work, BUILDING)
     assert done.returncode == 0, done.stderr
     assert (root / "currency/src/main.cpp").is_file() and not (root / "currency/src/tracer_common.h").exists()
@@ -364,12 +367,12 @@ def test_the_build_context_is_what_the_copy_carries_less_what_its_dockerignore_l
         {"kind": "not_reproduced", "path": "src/currency/Dockerfile:45", "detail":
          "COPY ./src/currency/CMakeLists.txt CMakeLists.txt: ./src/currency/CMakeLists.txt: .dockerignore leaves it "
          "out of the build context ."}]
-    secret = stage(copy("COPY src/currency/src/.env.local ./", ["src/currency/src/.env.local"], "./"),
+    ignored = stage(copy("COPY src/currency/src/.env.prod ./", ["src/currency/src/.env.prod"], "./"),
                    copy("COPY src/currency/src/ ./", ["src/currency/src/"], "./"), shell("RUN cmake ."))
-    assert docker_build.plan(secret, work, ["src/currency/src/main.cpp"], CMAKE_BUILD)["gaps"] == [
+    assert docker_build.plan(ignored, work, ["src/currency/src/main.cpp"], CMAKE_BUILD)["gaps"] == [
         {"kind": "not_reproduced", "path": "Dockerfile:3", "detail":
-         "COPY src/currency/src/.env.local ./: src/currency/src/.env.local: not in Daodan's copy of the checkout (a "
-         "file it never reads, or one Git does not track in a folder the snapshot leaves out)"}]
+         "COPY src/currency/src/.env.prod ./: src/currency/src/.env.prod: not in Daodan's copy of the checkout (Git "
+         "ignores it, or does not track it in a folder the snapshot leaves out)"}]
 
 
 def test_on_the_host_only_git_lists_the_checkout_and_no_project_file_or_run_instruction_runs(tmp_path, monkeypatch):

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
 from daodan.core import flows  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
-from daodan.core import entries  # noqa: E402  (by its package: benchmarks/system-map has an entries.py too)
+from daodan.core import entries  # noqa: E402  (by its package: tests/fixtures/benchmarks/system-map has an entries.py too)
 from daodan.core.entry_points import noir  # noqa: E402
 
 
@@ -69,7 +69,7 @@ def snapshot_of(work: Path, sources: dict[str, str] | Path) -> Path:
 
 
 class FixtureTests(unittest.TestCase):
-    """On benchmarks/flow-model, without rules: the job that nothing calls is a candidate, what it calls is not."""
+    """On tests/fixtures/benchmarks/flow-model, without rules: the job that nothing calls is a candidate, what it calls is not."""
 
     @classmethod
     def setUpClass(cls):

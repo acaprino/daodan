@@ -2,10 +2,11 @@
 own `@nuxt/kit` resolves (`entry_points/nuxt_pages.mjs`), read from their output and bound to the snapshot.
 
 The container is a fake: the answers are the ones the real commands gave on Modal for the fixtures of
-`benchmarks/nuxt-routes/` (`tests/fixtures/premap/nuxt/answers.json`, recorded by that folder's `modal_probe.py --mode source`):
+`tests/fixtures/benchmarks/nuxt-routes/fixture` (`tests/fixtures/premap/nuxt/answers.json`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/nuxt-routes/modal_probe.py --mode source`):
 for each variant, the answer of `nuxt prepare`, of the `cat` of the file and of Daodan's script. The file ties each server route
 to its HTTP method (the key of a handler with no method in its file name is `default`) and to the import of its handler's file; no
-file `nuxt prepare` writes by default names the pages (`benchmarks/nuxt-routes/README.md`), and the script gives them with the
+file `nuxt prepare` writes by default names the pages (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/nuxt-routes/README.md`), and the script gives them with the
 file each one is made from: Nuxt's own `loadNuxt` and its hook `pages:resolved`.
 """
 from __future__ import annotations
@@ -457,7 +458,7 @@ def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_in
     with open_snapshot(manifest) as store:
         asked = entry_points.nuxt.commands(premap.Context(manifest, store))
     # `npm_config_offline`: without `nuxt` installed `npx --no-install` still asks the registry and fails after 70 seconds with a network
-    # error (measured: 70.6 s, `benchmarks/nuxt-routes/`); offline it fails at once, saying what is missing (0.45 s)
+    # error (measured: 70.6 s, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/nuxt-routes/`); offline it fails at once, saying what is missing (0.45 s)
     assert asked == [
         {"tool": "nuxt", "argv": ["npx", "--no-install", "nuxt", "prepare"], "cwd": ".", "env": {"npm_config_offline": "true"},
          "phase": "execute"},
@@ -620,7 +621,7 @@ def test_the_shape_of_the_source_is_in_the_registry_so_no_question_is_asked_for_
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_report_the_call_default_as_a_gap(tmp_path):
-    """No source binds a row (spec 8.13, point 2): a server route's row is the handler file with the `default` export, and the
+    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): a server route's row is the handler file with the `default` export, and the
     links' binder reads the snapshot's export record: a `defineEventHandler(...)` call is no function, so the links' gap says so."""
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project("nuxt3"))

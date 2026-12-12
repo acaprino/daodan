@@ -26,7 +26,7 @@ MAX_FILE_BYTES = 20_000_000
 # application config (`.properties`, `.config`) are inventoried as file-level
 # entries: a claim can cite them and a diff notices their edits, with no symbols
 # invented for them. Outbound reads and reviews pass through Secretlint
-# (`secret_mask` / `review_guard`) alongside the name-based `FORBIDDEN_GLOBS`.
+# (`secret_mask` / `review_guard`).
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 
 # Build manifests without an extension of their own. They declare the modules
@@ -57,34 +57,26 @@ PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name befor
 # File-level sources whose explicit module references are read by the stack checker.
 STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
-# Secret and environment file identification lives in one standalone module (`daodan.secrets`).
-# Kept as thin aliases here so existing `source_files` / `snapshot` callers use that single source of truth.
-FORBIDDEN_GLOBS = secrets.FORBIDDEN_PATTERNS
-SECRET_NAME_GLOBS = secrets.SUSPECT_PATTERNS
-is_forbidden = secrets.is_forbidden
 
 
 def is_inventory_path(path: PurePath) -> bool:
-    """Whether the snapshot records this kind of file, independent of its contents and perimeter."""
+    """Whether the snapshot records this kind of file, independent of its contents and perimeter. An environment
+    file is one by its name (`secrets.is_env_file`: `.env.local` has no extension of a kind): a file of the project as
+    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds."""
     suffix = path.suffix.lower()
     return (suffix in SUPPORTED_EXTENSIONS or suffix in DOC_EXTENSIONS or suffix in PRESENTATION_EXTENSIONS
             or suffix in STACK_SOURCE_LANGUAGES or is_build_file(path.name)
-            or not suffix and path.parent.name in BUILD_FOLDERS)
+            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name))
 
 
-def iter_walked(target: Path, perimeter: Perimeter | None = None,
-                forbidden: list[Path] | None = None) -> Iterator[Path]:
-    """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order. A
-    file `is_forbidden` forbids is never yielded: its path alone goes to `forbidden`, when given."""
+def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
+    """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order:
+    none is left out for its name (the owner's rule of 10 December 2026, `daodan.secrets`)."""
     perimeter = perimeter or Perimeter(target)
     for directory, filenames in perimeter.walk():
         for name in filenames:
             path = directory / name
             if target.is_file() and path != target:
-                continue
-            if is_forbidden(name, path):
-                if forbidden is not None:
-                    forbidden.append(path)
                 continue
             yield path
 

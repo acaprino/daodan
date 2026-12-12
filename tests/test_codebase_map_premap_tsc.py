@@ -6,9 +6,14 @@ them as written, whatever file they come from: the answers here are what tsc pri
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,12 +132,31 @@ def test_tsc_read_emits_composite_builds_cross_unit_references_and_command_files
     assert units["."]["config"]["references"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
     assert units["packages/app"]["config"]["references"] == ["packages/core/tsconfig.json"]
     assert [(b["root"], b["argv"]) for b in read["facts"]["builds"]] == [
-        (".", ["npx", "--no", "tsc", "-b"]),
-        ("packages/app", ["npx", "--no", "tsc", "-b"]),
+        (".", ["npx", "--no", "--", "tsc", "-b"]),
+        ("packages/app", ["npx", "--no", "--", "tsc", "-b"]),
     ]
     nodes = {cf["path"]: cf["nodes"][0] for cf in read["facts"]["command_files"]}
-    assert nodes["tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-b"]
+    assert nodes["tsconfig.json"]["call"] == ["npx", "--no", "--", "tsc", "-b"]
     assert nodes["tsconfig.json"]["needs"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
-    assert nodes["packages/core/tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-p", "tsconfig.json"]
-    assert nodes["packages/app/tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-b"]
+    assert nodes["packages/core/tsconfig.json"]["call"] == ["npx", "--no", "--", "tsc", "-p", "tsconfig.json"]
+    assert nodes["packages/app/tsconfig.json"]["call"] == ["npx", "--no", "--", "tsc", "-b"]
 
+
+NODE_BIN = Path(os.path.realpath(shutil.which("node"))).parent if shutil.which("node") else Path("/nowhere")
+
+
+@pytest.mark.skipif(not (NODE_BIN / "npx").is_file(), reason="npm's npx, beside Node, runs the line")
+@pytest.mark.parametrize("flags", (["-b"], ["-b", "tsconfig.lib.json"], ["--noEmit", "-p", "tsconfig.json"]))
+def test_the_flags_of_a_build_line_reach_tsc_not_npx(tmp_path, flags):
+    """Without `--` npx kept `-b` for itself (`Unknown cli config "--b"`) and read `-p <file>` as a package to
+    install: `npx --no tsc -b` built nothing on actual and electron-fiddle (Kiri corpus, run 48558041954). The `tsc`
+    here is a stand-in in the project's `node_modules/.bin` that writes what it is given."""
+    stand_in = tmp_path / "node_modules/.bin/tsc"
+    stand_in.parent.mkdir(parents=True)
+    stand_in.write_text('#!/bin/sh\necho "$@"\n', encoding="utf-8")
+    stand_in.chmod(0o755)
+    (tmp_path / "package.json").write_text('{"name": "probe", "private": true}', encoding="utf-8")
+    done = subprocess.run([*tsc.CLI, *flags], cwd=tmp_path, capture_output=True, text=True, timeout=120,
+                          env={**os.environ, "npm_config_cache": str(tmp_path / "npm-cache"),
+                               "PATH": f"{NODE_BIN}{os.pathsep}{os.environ['PATH']}"})
+    assert (done.returncode, done.stdout.split()) == (0, flags), done.stderr

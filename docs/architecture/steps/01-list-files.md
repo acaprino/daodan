@@ -1,70 +1,107 @@
 # Step 01 · `list_files` — File inventory
 
 > **Pipeline position:** Step 1 (`list_files`, runs before `pipeline.STEPS` via `snapshot.read_project`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-1-of-8--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-8--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
 
 ## Responsibility
 
-Walk the target repository once on the host, enforce the project perimeter and secret quarantine, classify each file's language and exclusion reason, and write an inventory-only SQLite store. Downstream modules read this inventory instead of walking the filesystem or guessing languages again.
+Walk the target once on the host, inside the project [perimeter](../../concepts/glossary.md), and write the
+inventory: one row per file with its size, hash and language, and a header that says what the walk left out and
+which files are not the project's own code. Every later step reads this inventory instead of walking the tree or
+detecting a language again. What the inventory is and who reads it is in the
+[data model](../../concepts/data-model.md).
 
 ## Contract
 
 | Aspect | Value |
 |---|---|
-| **Step ID** | `list_files` |
-| **Inputs** | Target directory (or single file) path; optionally `parse_results` (content the caller supplies) and the `progress` and `capture` callbacks |
-| **Outputs** | Inventory rows `{path, size, mtime, raw_hash, language}` in SQLite (`reading: "not-started"`), plus header fields `schema`, `target`, `root`, `git`, `metrics`, `scope`, `unread`, `excluded` and, when there is something to say, `excluded_unknown` and `gaps`. Inside `snapshot.read_project` this inventory is a staged temporary file: Step 2 copies its header fields, `gaps` included, and (in a SQLite snapshot) its rows into the published snapshot (`snapshot._reading_of`, `snapshot._read_into`) |
-| **Executes project code** | Never (host only; Git runs with `core.fsmonitor=false` and `core.hooksPath=/dev/null`) |
-| **Failure policy** | Fatal: stops the run |
-| **Downstream fingerprint** | `snapshot_store.inventory_digest`, computed on demand: the header's `schema`, `root`, `target` and `scope` plus every file's path, `raw_hash` and `language` (not `excluded`). A record that binds to it stores it (`premap.json`, the entry points record, the stack record) or folds it into its own inputs digest (`modules.json`: `modules._inputs_digest`) |
+| **Step ID** | `list_files` (`file_inventory.write`) |
+| **Reads** | The target directory, or a single file; optionally `parse_results` (content the caller supplies) and the `progress` and `capture` callbacks |
+| **Writes** | A SQLite store with inventory rows `{path, size, mtime, raw_hash, language}` in walk order and no file entries. Header: `schema` (`file_inventory.SCHEMA = 1`), `target`, `root`, `git`, `metrics`, `scope`, `unread`, `excluded`, `reading: "not-started"` and, when there is something to say, `excluded_unknown` and `gaps` |
+| **Executes project code** | Never. Git runs on the host with `tree_scope.GIT_OPTIONS` ([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)) |
+| **Failure policy** | Fatal: a target that does not exist, or a store that cannot be written, stops the run. One file that cannot be read is a gap, not a failure |
+| **Atomicity** | The store is written beside `out` and published with `os.replace`. Inside `snapshot.read_project` the inventory is a staged temporary file, removed at the end: only the reading publishes ([ADR](../../adr/2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md)) |
+| **Fingerprint** | `snapshot_store.inventory_digest`, computed on demand: the header's `schema`, `root`, `target` and `scope`, and each file's path, `raw_hash` and `language`. `excluded` is not part of it |
 
-## Source modules and catalogs
+### Contract departures
 
-| File | Role | Status |
-|---|---|---|
-| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | Orchestrates the single walk (`write`), groups exclusions (`grouped`, `excluded`), expands collapsed forbidden folders (`forbidden_paths`), writes the inventory header (`SCHEMA = 1`) | In `daodan/core/` |
-| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | Single owner of the walk perimeter (`Perimeter`, `GIT_OPTIONS`, `DEPENDENCY_DIRS`, `READ_DOT_DIRECTORIES`, `program()`) | In `daodan/core/` |
-| [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | Walk iterator (`iter_walked`), thin aliases to `daodan.secrets` (`is_forbidden`, `SECRET_NAME_GLOBS`), `MAX_FILE_BYTES`, Git attribute/binary queries (`git_attributes`, `git_binary`, `git_info`) | In `daodan/core/` |
-| [`daodan/formats/`](../../../daodan/formats/README.md) | Format registry (`file-formats.json`), static YAML-only GitHub Linguist catalog (`linguist-catalog.json`), content-based disambiguation (`language-rules.toml`, `rules/header.py`, `rules/sql_rowtype.py`) | Standalone module (zero imports from `daodan.core`) |
-| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Single secret and environment file classifier (`secret-files.json`, Linguist `Dotenv`, entropy check for suspect names, optional content scanner hook) | Standalone module (zero imports from `daodan.core`) |
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
 
 ## Mechanics
 
-1. `tree_scope.program()` resolves executables (`git`, `docker`, `uv`) only from absolute `PATH` entries, never from bare names or the current working directory (on Windows, `CreateProcess` searches the analyzed repo's CWD first). Every `git` invocation prepends `GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")` so repo-local Git configs cannot execute hooks or monitors on the host.
-2. Below the target root, `tree_scope.Perimeter` never descends into:
-   - paths ignored by Git (when inside a work tree that does not ignore the target itself);
-   - dot-directories except project config folders listed in `READ_DOT_DIRECTORIES` of `daodan.formats` (`.config`, `.github`, `.maestro`, `.mise`);
-   - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`: the whole list, owned by `daodan/formats/data/file-formats.json`);
-   - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. Secret and environment quarantine delegates exclusively to [`daodan.secrets`](../../../daodan/secrets/README.md) (full classification rules, limits, and holes are in [Secrets & Masking](../services/secrets-and-masking.md)):
-   - Files matching `.env`/credential patterns are classified as `forbidden` from their path alone and are never opened on the host.
-   - Suspect names (`SECRET_NAME_GLOBS`: `*secret*`, `*credential*`) have their first 2 MiB (`secrets.MAX_SCAN_BYTES`) checked for high-entropy runs (≥ 20 chars) and become `forbidden` on hit or read error.
-   - `file_inventory.forbidden_paths(store, root)` expands collapsed `folder/` forbidden entries (names only, no symlink crossed) for downstream readers such as Compose and profile discovery.
-4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../../daodan/formats/README.md):
-   - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
-   - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
-   - extension fallback across 17 parsed languages and 63 extensions: the extension's own language (`SOURCES` of `daodan.formats`, from the `languages` of `file-formats.json`).
-5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`.
+| Module | Role |
+|---|---|
+| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
+| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `GIT_OPTIONS`, `program()` |
+| [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
+| [`daodan/formats/`](../../../daodan/formats/README.md) | The format register (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
+| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
-   `file_inventory.excluded` combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`).
-6. `unread` counts, by Linguist name and type, two groups of walked files no language reader reads:
-   - files of a kind the snapshot does not record (`git grep -I` opens them to tell binary files, `source_files.git_binary`; Daodan itself reads only the first 2 MiB of one whose name speaks of secrets, `SECRET_NAME_GLOBS`);
-   - inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed).
+1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
+   from a bare name or the working directory. Every Git command line starts with
+   `GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")`.
+2. **Perimeter.** `Perimeter.walk` never descends into:
+   - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
+     imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
+     `scope.git_ignore` is `unavailable` and no ignore rule applies;
+   - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
+     `.maestro`, `.mise`);
+   - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
+     `vendor`, `venv`). Both lists are data of `daodan/formats/data/file-formats.json`;
+   - a symbolic link or a Windows junction, whether or not its target exists.
 
-   A file of a recorded kind that is left out as a gap is listed in `gaps` and is not counted in `unread`.
-7. An inventory row is written only for the kinds `source_files.is_inventory_path` accepts.
+   `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the links and the
+   count of ignored paths.
+3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
+   document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
+   folder, and an environment file by its name (`.env`, `.env.*`, `*.env`). No file is left out because its name
+   speaks of secrets
+   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md),
+   [ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
+   hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
+5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a
+   `.ts` file that starts as XML is a Qt translation, not TypeScript; Oracle keywords make a `.sql` file PL/SQL), the
+   structured rules of `formats/rules/` (`sql_rowtype.py` for `%TYPE` and `%ROWTYPE`; `header.py`, which reads a `.h`
+   file with the C and C++ tree-sitter grammars and Objective-C directives), then the extension's own language:
+   63 extensions over 17 languages (`SOURCES`). A row with `language: null` is hashed and never parsed.
+6. **`excluded`.** `file_inventory.excluded` gives each walked path the first reason that holds of `vendored`,
+   `generated`, `documentation`, else `binary`. A reason holds when `.gitattributes` sets `linguist-vendored`,
+   `linguist-generated` or `linguist-documentation` (`git check-attr`), or when Linguist's static path expressions
+   match; an attribute can also unset a reason. Expressions that match a folder of `READ_DOT_DIRECTORIES` are left
+   out, so CI files under `.github/` stay the project's own. A generated file is known only from `.gitattributes`
+   ([ADR](../../adr/2026-11-27-detect-generated-files-only-from-gitattributes.md),
+   [ADR](../../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). `binary` is what `git grep -I`
+   tells. A dependency folder the walk pruned and Git does not ignore is named by the same rules. A folder whose
+   files all share one reason collapses into one `folder/` entry (`grouped`).
+7. **`unread`.** The header counts, by Linguist name and type, the walked files no language reader reads: files of a
+   kind the snapshot does not record, and inventoried files with `language: null`. A suffix that several languages
+   list stays under the suffix with its `candidates`.
+8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
+   or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
 
-## Explicit gaps and edge cases
+`excluded` is metadata for later steps and the map: Step 2 reads every inventoried file, excluded or not.
 
-- Oversized (`> MAX_FILE_BYTES`, 20,000,000 bytes) or unreadable files get no inventory row; `file_inventory.write` lists them as `file_too_large` / `file_unreadable` under `gaps` in the inventory header, which Step 2 copies into the published snapshot.
-- If `git` cannot read `.gitattributes` or identify binary files, `excluded_unknown` explains why.
-- A generated file is detected only via `.gitattributes` (`linguist-generated`): Linguist's Ruby `generated.rb` code is never executed.
-- `excluded` is metadata for downstream consumers (such as `recognize_stack` and the UI): Step 2 still reads files in the inventory unless forbidden.
+## Gaps
+
+The gaps are in the header's `gaps`; the record of a gap is described in [Gaps](../../concepts/gaps.md).
+
+| Kind | Cause |
+|---|---|
+| `file_too_large` | The file exceeds `MAX_FILE_BYTES` (20,000,000 bytes): no row |
+| `file_unreadable` | The file could not be read, or is not a regular file: no row |
+| `file_name_not_utf8` | The file's name is not UTF-8: no row, the name is written with escapes |
+| `directory_unreadable` | A directory could not be listed: its files are not inventoried |
+
+Not a gap record, but said in the header: `excluded_unknown` gives the cause when Git could not read the attributes or
+tell binary files apart.
 
 ## Handoffs
 
-- **Upstream:** Local repository path from CLI (`daodan snapshot write`), MCP (`codebase_map_create_run`), or App (`App._prepare`).
-- **Downstream:**
-  - [02 · `read_code`](02-read-code.md) reads the inventory's files in its order and language (C and C++ files are deferred until the others are read, for their include context: `_SnapshotPass.c_family`).
-  - [03 · `recognize_stack`](03-recognize-stack.md) reads the inventory and exclusion perimeter (`stack_recognition.perimeter`).
-  - [04 · `find_modules`](04-find-modules.md) binds `premap.json` and `modules.json` to `inventory_digest`.
+- [02 · `read_code`](02-read-code.md) reads the inventory's files in its order and language, and copies its header
+  fields, `gaps` included, into the snapshot.
+- [03 · `recognize_stack`](03-recognize-stack.md) reads the rows and `excluded` to build the scanner's perimeter.
+- [04 · `find_modules`](04-find-modules.md) binds `premap.json` to `inventory_digest`, folds it into the inputs digest
+  of `modules.json`, and restates the header's `excluded`, `excluded_unknown` and `gaps` in the pre-map.
+- The callers are the CLI (`daodan snapshot write`), MCP and the App: see
+  [Pipeline orchestration](../services/pipeline-orchestration.md).

@@ -54,14 +54,18 @@ def _folder(rel: str) -> str:
 def commands(context):
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
-    return [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
+    queries = [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
                                         *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in ITEMS)],
-             "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects] or None
+             "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
+    queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
+                    "cwd": _folder(path), "env": ENV, "phase": "execute"}
+                   for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() == ".sln")
+    return queries or None
 
 
 def read(context, commands, results):
     root = next((r["root"] for r in results if r.get("root")), "/")
-    evaluated, gaps = {}, []
+    evaluated, gaps, workspaces = {}, [], []
 
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
@@ -70,11 +74,30 @@ def read(context, commands, results):
     for command, result in zip(commands, results):
         manifest = posixpath.join(command["cwd"], command["argv"][2]).removeprefix("./")
         text = (result["stdout"] or "").strip()
+        if command["argv"][1] == "sln":
+            # The SDK prints a localized heading, a dashed rule and one solution-relative path per row.
+            lines = text.splitlines()
+            start = next((i + 1 for i, line in enumerate(lines) if line and set(line.strip()) == {"-"}), None)
+            if result["returncode"] or start is None:
+                gaps.append({"kind": "model_failed", "path": manifest,
+                             "detail": f"dotnet sln list: {(result['stderr'] or text or 'no project list')[-300:]}",
+                             "remedy": "Check the solution with dotnet sln list in the container."})
+                continue
+            projects = [posixpath.normpath(posixpath.join(command["cwd"], line.strip().replace("\\", "/")))
+                        for line in lines[start:] if PurePosixPath(line.strip()).suffix.lower() in PROJECTS]
+            workspaces.append({"tool": NAME, "root": command["cwd"], "manifest": manifest,
+                               "projects": projects, "members": sorted({_folder(p) for p in projects})})
+            continue
         if result["returncode"] != 0 or not text.startswith("{"):
             gaps.append({"kind": "model_failed", "path": manifest,
-                         "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}",
+                         "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
             continue
-        evaluated[manifest] = json.loads(text)
+        try:
+            evaluated[manifest] = json.loads(text)
+        except ValueError as error:
+            gaps.append({"kind": "model_failed", "path": manifest, "detail": f"MSBuild JSON: {error}",
+                         "remedy": "Check the MSBuild output for this project."})
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
     solutions: dict[str, list[str]] = {}
     for file in sorted(context.inventory.files):
@@ -94,8 +117,16 @@ def read(context, commands, results):
                            "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name], "declared_in": manifest,
                            "port": None, "needs_build": False})
         sources = {p for item in items.get("Compile", []) for p in [rel(item["FullPath"])] if p}
-        edges = {names[p] for item in items.get("ProjectReference", []) for p in [rel(item["FullPath"])]
-                 if p in names}
+        edges = set()
+        for item in items.get("ProjectReference", []):
+            path = rel(item["FullPath"])
+            if path in names:
+                edges.add(names[path])
+            else:
+                gaps.append({"kind": "dependency_unresolved", "path": manifest,
+                             "detail": f"MSBuild reference to {path or item.get('Identity', 'an external project')}",
+                             "cause": "referenced project was outside the snapshot or could not be evaluated",
+                             "remedy": "Include the referenced project and resolve its MSBuild diagnostics."})
         frameworks = [f for f in (properties.get("TargetFrameworks") or properties.get("TargetFramework") or
                                   "").split(";") if f]
         config = {key: value for key, value in (("type", properties.get("OutputType")),
@@ -119,7 +150,7 @@ def read(context, commands, results):
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
     packages = [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
-    facts = {**({"units": units} if units else {}), **({"packages": packages} if packages else {}),
+    facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
              **({"starts": starts} if starts else {}), **({"tests": sorted(tests.values(), key=lambda t: t["root"])}
                                                          if tests else {})}
     return {"facts": facts, "gaps": gaps}

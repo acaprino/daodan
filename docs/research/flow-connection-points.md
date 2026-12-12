@@ -1,80 +1,101 @@
-# Punti di connessione: guida ai tipi
+# Connection points: a guide to the types
 
-**Natura del documento:** guida del 14 novembre 2026, non esaustiva e non una spec. La letteratura sui raccordi senza simbolo in comune è in [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md#collegamenti-indiretti). Elenca i modi in cui due parti di un sistema senza un simbolo in comune si collegano, con la chiave da leggere e un esempio per lato. La sezione «Stato» dice cosa il prodotto leggeva quel giorno; il catalogo è materiale per le regole di collegamento, non comportamento. Le misure erano nel benchmark `connection-points`, che il 9 dicembre 2026 non è più nel repository.
+This note founds the links that join two parts of a system with no symbol in common, written to `flow-links.json` in
+step 8: the `REST` link type of `daodan/core/link_types.py`, the store nodes `store:<store>/<key>` of
+`flows.link_facts` (`daodan/core/flows.py`) and the Tauri command adapter of `daodan/core/link_strategies.py`. The
+decision is in the ADR
+[Join flow links only on a shared literal key](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md).
+What the terms mean is in [Flows and links](../concepts/flows-and-links.md), the mechanics in
+[08 · Graph assembly](../architecture/steps/08-assemble-graph.md).
 
-## Regola
+**Nature of the document:** a guide, not exhaustive and not a spec. The literature on links without a common symbol
+is in [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md). The guide lists the ways two parts of
+a system with no symbol in common connect, with the key to read and one example per side. The catalogue is material
+for the link rules, not behaviour: section «What the product reads» says which part of it the code implements.
 
-- Un punto di connessione è un nodo con un tipo e una chiave. I siti del codice vi si attaccano con un ruolo; due ruoli complementari sulla stessa chiave si uniscono.
-- I ruoli sono tre coppie, e l'elenco è chiuso: **chiama / offre** (uno si rivolge a un indirizzo, l'altro risponde), **scrive / legge** (uno lascia un dato, l'altro lo trova dopo), **emette / ascolta** (uno manda a un nome, ascoltano in zero o in molti).
-- I tipi sono aperti: un tipo è un nome, una coppia e la forma della sua chiave.
-- La chiave è la risorsa più il nome (`mongo` + `orders`, `POST` + `/api/tasks/{}`). Conta solo un letterale o una costante: una chiave calcolata è una lacuna, una chiave a schema che incontra più candidati è un collegamento incerto.
+## Rule
 
-## Stato al 14 novembre 2026
+- A connection point is a node with a type and a key. The sites of the code attach to it with a role; two
+  complementary roles on the same key are joined.
+- The roles are three pairs, and the list is closed: **calls / offers** (one addresses an address, the other
+  answers), **writes / reads** (one leaves a datum, the other finds it later), **emits / listens** (one sends to a
+  name, zero or many listen).
+- The types are open: a type is a name, a pair and the shape of its key.
+- The key is the resource plus the name (`mongo` + `orders`, `POST` + `/api/tasks/{}`). Only a literal or a constant
+  counts: a computed key is a gap, a schema key that meets several candidates is an uncertain link.
 
-Non riletto sul codice dopo quella data; i file nominati stanno in `daodan/core/`. Il collegamento com'è oggi è in [08 · Graph assembly](../architecture/steps/08-assemble-graph.md).
+## What the product reads
 
-- `flows.py` unisce le rotte (`rotta` / `offre`) per servizio, metodo e schema del percorso (tipo `REST`: parametri come `{}`, query e URL di base fuori dalla chiave; più candidati sono una lacuna con i candidati), e gli store (`scrive` / `legge`) per store e chiave uguali. Uno store è «dove un dato vive: stato globale, tabella o collezione, file, cache» (fase 2 della spec dei flussi, poi confluita nell'architettura), e una regola di store può dichiararlo `coda`.
-- `snapshot.py` unisce `invoke` di Tauri al suo `#[tauri::command]`.
-- Il benchmark `connection-points` unisce le rotte HTTP per schema, con collegamenti incerti e lati singoli; il prodotto ne riprende il confronto per segmenti, provato sulla fixture `pets`.
-- Prova del 14 novembre 2026, due file Python e tre regole di store: `basic_publish("orders", "order.created", …)` e `basic_consume("order.created", on_order)` si uniscono in `store:amqp/order.created`. Due limiti:
-  - chi legge è la funzione che registra il consumatore, non `on_order`: una regola `legge` non ha il campo `handler`;
-  - `open(p, "w")` e `open(p)` non si distinguono: una regola riconosce la chiamata, non il valore di un altro argomento.
-- Nessun tipo oltre rotte, store di stato e di database e comandi Tauri è misurato su un caso reale.
+- **Routes.** `link_types.REST` joins a route reached (`rotta`) and a route declared (`offre`) by service, method and
+  path schema: parameters are `{}`, and the query, the fragment and the base URL stay out of the key, except the
+  literal host of a public machine. Several best candidates are an uncertain link, none a single side
+  (`link_types.join`).
+- **Stores.** Who writes (`scrive`) and who reads (`legge`) meet on the same node `store:<store>/<key>`. Tables,
+  queues and events have no link type of their own; a store rule can declare the node's type (`database`, `coda`
+  «queue», and the others of `flows.NODE_TYPES`).
+- **Tauri.** `invoke` in the page is joined to its Rust command by name (`link_strategies.IpcCommandAdapter`), and a
+  Tauri event to its listeners by name (`flows.link_facts`).
+- **Handlers.** A rule names the function a registration belongs to with `handler` only on an `offre` or `attiva` («triggers»)
+  rule; a `scrive` or `legge` rule has no such field.
+- No other type of the catalogue has a link type in the product.
 
-## Catalogo
+## Catalogue
 
-### Chiama / offre
+### Calls / offers
 
-| Tipo | Chiave | Chi chiama ↔ chi offre | Attenzione |
+| Type | Key | Who calls ↔ who offers | Watch out |
 | --- | --- | --- | --- |
-| REST | metodo e schema del percorso | `fetch('/api/tasks/' + id)` ↔ `router.get('/tasks/:id', h)` | il prefisso di mount e l'URL di base stanno altrove; un handler sotto due versioni |
-| GraphQL | tipo di operazione e campo | `query { order(id: 1) }` ↔ resolver `Query.order` | l'endpoint HTTP è uno solo: la rotta non distingue nulla |
-| gRPC, RPC | servizio e metodo | `stub.GetOrder(req)` ↔ `OrderService.GetOrder` | il client è generato: l'indice lo vede come simbolo, il servizio no |
-| Comando IPC | nome del comando o del canale | `invoke('save')` ↔ `#[tauri::command] fn save`; `ipcRenderer.invoke('x')` ↔ `ipcMain.handle('x')` | |
-| Sottoprocesso, CLI | eseguibile e sottocomando | `subprocess.run(['tool', 'sync'])` ↔ punto d'ingresso `tool sync` | l'eseguibile può essere di altri |
-| Funzione o job remoto | nome della funzione | `lambda.invoke(FunctionName='resize')` ↔ handler nel manifest di deploy | il nome sta nella configurazione |
-| Navigazione, deep link | schema dell'URL | `<a href="/checkout">`, `app://plan/{}` ↔ rotta del router, filtro di intent | unisce sito e app; non c'è risposta |
-| Webhook | metodo e percorso | servizio esterno ↔ `POST /webhooks/payments` | chi chiama non ha codice: freccia dichiarata; l'URL è registrato in una console esterna |
-| Stored procedure | database e nome | `CALL close_month()` ↔ `CREATE PROCEDURE close_month` | |
+| REST | method and path schema | `fetch('/api/tasks/' + id)` ↔ `router.get('/tasks/:id', h)` | the mount prefix and the base URL live elsewhere; one handler under two versions |
+| GraphQL | operation type and field | `query { order(id: 1) }` ↔ resolver `Query.order` | there is one HTTP endpoint: the route distinguishes nothing |
+| gRPC, RPC | service and method | `stub.GetOrder(req)` ↔ `OrderService.GetOrder` | the client is generated: the index sees it as a symbol, the service does not |
+| IPC command | name of the command or of the channel | `invoke('save')` ↔ `#[tauri::command] fn save`; `ipcRenderer.invoke('x')` ↔ `ipcMain.handle('x')` | |
+| Subprocess, CLI | executable and subcommand | `subprocess.run(['tool', 'sync'])` ↔ entry point `tool sync` | the executable may be someone else's |
+| Remote function or job | name of the function | `lambda.invoke(FunctionName='resize')` ↔ handler in the deployment manifest | the name lives in configuration |
+| Navigation, deep link | URL schema | `<a href="/checkout">`, `app://plan/{}` ↔ route of the router, intent filter | joins site and app; there is no response |
+| Webhook | method and path | external service ↔ `POST /webhooks/payments` | the caller has no code: a declared arrow; the URL is registered in an external console |
+| Stored procedure | database and name | `CALL close_month()` ↔ `CREATE PROCEDURE close_month` | |
 
-### Scrive / legge
+### Writes / reads
 
-| Tipo | Chiave | Chi scrive ↔ chi legge | Attenzione |
+| Type | Key | Who writes ↔ who reads | Watch out |
 | --- | --- | --- | --- |
-| Tabella, collezione | database e nome | `INSERT INTO orders` ↔ `SELECT … FROM orders` | con un ORM il nome sta nel modello; lo stesso nome in due database |
-| Stato dell'app | store e campo | `set({ plan })` ↔ `useStore(s => s.plan)` | |
-| Cache, chiave-valore | istanza e chiave o prefisso | `redis.set('user:' + id, v)` ↔ `redis.get('user:' + id)` | chiavi quasi sempre composte: schema; il dato scade |
-| File | percorso normalizzato | `open('out/report.csv', 'w')` ↔ `read_csv('out/report.csv')` | percorsi relativi alla cartella di lavoro; stessa macchina o stesso volume |
-| Object storage | bucket e chiave o prefisso | `put_object(Bucket=b, Key=k)` ↔ `get_object(Bucket=b, Key=k)` | |
-| Storage del browser, cookie | origine e nome | `localStorage.setItem('token', t)` ↔ `getItem('token')`; `Set-Cookie: sid` ↔ `req.cookies.sid` | un cookie passa fra client e server |
-| Configurazione, variabili, flag | nome | `API_URL=` in `.env` o compose ↔ `process.env.API_URL` | chi scrive è un file, non codice; dice anche quale risorsa sta dietro le altre chiavi |
-| Contesto della richiesta | nome del campo | `req.user = u` ↔ `req.user` | dentro lo stesso processo, fra middleware e handler |
+| Table, collection | database and name | `INSERT INTO orders` ↔ `SELECT … FROM orders` | with an ORM the name lives in the model; the same name in two databases |
+| App state | store and field | `set({ plan })` ↔ `useStore(s => s.plan)` | |
+| Cache, key-value | instance and key or prefix | `redis.set('user:' + id, v)` ↔ `redis.get('user:' + id)` | keys are almost always composite: a schema; the datum expires |
+| File | normalized path | `open('out/report.csv', 'w')` ↔ `read_csv('out/report.csv')` | paths relative to the working folder; same machine or same volume |
+| Object storage | bucket and key or prefix | `put_object(Bucket=b, Key=k)` ↔ `get_object(Bucket=b, Key=k)` | |
+| Browser storage, cookie | origin and name | `localStorage.setItem('token', t)` ↔ `getItem('token')`; `Set-Cookie: sid` ↔ `req.cookies.sid` | a cookie travels between client and server |
+| Configuration, variables, flags | name | `API_URL=` in `.env` or compose ↔ `process.env.API_URL` | the writer is a file, not code; it also says which resource stands behind the other keys |
+| Request context | name of the field | `req.user = u` ↔ `req.user` | inside the same process, between middleware and handler |
 
-### Emette / ascolta
+### Emits / listens
 
-| Tipo | Chiave | Chi emette ↔ chi ascolta | Attenzione |
+| Type | Key | Who emits ↔ who listens | Watch out |
 | --- | --- | --- | --- |
-| Coda AMQP | broker, exchange, routing key | `basic_publish('orders', 'order.created', b)` ↔ `queue_bind(q, 'orders', 'order.*')` | il binding con jolly è uno schema, e può stare in configurazione |
-| Log di eventi | cluster e topic | `producer.send('orders', v)` ↔ `consumer.subscribe(['orders'])` | più gruppi di consumo: ognuno riceve tutto |
-| Coda di lavori | nome del lavoro | `send_email.delay(id)` ↔ `@task def send_email` | spesso c'è il simbolo e l'indice lo collega già, come chiamata: è asincrona |
-| Canale in tempo reale | canale o nome dell'evento | `socket.emit('typing')` ↔ `socket.on('typing', h)` | due versi sulla stessa connessione |
-| Evento nel processo | emettitore e nome | `bus.emit('saved')` ↔ `bus.on('saved', h)` | |
-| Notifica push | argomento o tipo di messaggio | `messaging.send({ topic })` ↔ handler nell'app | passa da un servizio esterno |
-| Cambiamento di un dato | database e tabella | scrittura della tabella ↔ trigger, change stream, listener | chi emette è una scrittura: il punto è lo stesso dello store |
-| Orario | nome del lavoro | cron, scheduler ↔ funzione pianificata | chi emette è il tempo: è un punto d'ingresso |
-| Hook del ciclo di vita | nome dell'hook | framework o strumento ↔ `beforeSave`, `postinstall`, `pre-commit` | chi emette non ha codice nel progetto |
+| AMQP queue | broker, exchange, routing key | `basic_publish('orders', 'order.created', b)` ↔ `queue_bind(q, 'orders', 'order.*')` | a binding with wildcards is a schema, and may live in configuration |
+| Event log | cluster and topic | `producer.send('orders', v)` ↔ `consumer.subscribe(['orders'])` | several consumer groups: each receives everything |
+| Job queue | name of the job | `send_email.delay(id)` ↔ `@task def send_email` | often there is a symbol and the index already links it, as a call: it is asynchronous |
+| Real-time channel | channel or name of the event | `socket.emit('typing')` ↔ `socket.on('typing', h)` | two directions on the same connection |
+| In-process event | emitter and name | `bus.emit('saved')` ↔ `bus.on('saved', h)` | |
+| Push notification | topic or message type | `messaging.send({ topic })` ↔ handler in the app | goes through an external service |
+| Change of a datum | database and table | write of the table ↔ trigger, change stream, listener | the emitter is a write: the point is the same as the store |
+| Schedule | name of the job | cron, scheduler ↔ scheduled function | the emitter is time: it is an entry point |
+| Lifecycle hook | name of the hook | framework or tool ↔ `beforeSave`, `postinstall`, `pre-commit` | the emitter has no code in the project |
 
-## Fuori dalle tre coppie
+## Outside the three pairs
 
-- **Contratti a tempo di build:** schemi condivisi, client generati, pacchetti comuni. Sono dipendenze fra unità, nel grafo dei moduli.
-- **Infrastruttura:** nomi dei servizi in compose, DNS, proxy, volumi. Non è un ruolo: dice quale risorsa sta dietro una chiave.
+- **Build-time contracts:** shared schemas, generated clients, common packages. They are dependencies between units,
+  in the module graph.
+- **Infrastructure:** service names in compose, DNS, proxies, volumes. It is not a role: it says which resource
+  stands behind a key.
 
-## Cosa un collegamento non prova
+## What a link does not prove
 
-1. Stessa chiave non è stesso momento: scrive / legge dice «stessa informazione», non che la copia sia aggiornata.
-2. Chi emette non sa chi ascolta: zero ascoltatori è lecito, e un lato solo va spiegato, non corretto.
-3. Un nodo che tutti toccano (log, configurazione) collega senza informare: si conta a parte.
+1. Same key is not same moment: writes / reads says «same information», not that the copy is up to date.
+2. Who emits does not know who listens: zero listeners is legitimate, and a single side is explained, not corrected.
+3. A node everyone touches (log, configuration) connects without informing: it is counted apart.
 
-## Quando un tipo entra nel prodotto
+## When a type enters the product
 
-Con un caso reale in `benchmarks/`, attese scritte prima del codice, in cui il tipo unisce isole che altrimenti restano separate e spiega i suoi lati singoli.
+With a real case in `benchmarks/`, expectations written before the code, in which the type joins islands that
+otherwise stay apart and explains its single sides.

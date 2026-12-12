@@ -2,8 +2,8 @@
 
 `parseTemplate` of the project's `@angular/compiler` runs in Daodan's container (`entry_points/angular_templates.mjs`); the
 container is a fake here: the answers are the ones the real script printed on Modal for
-`benchmarks/angular-compiler/fixture` (`tests/fixtures/premap/angular/`, recorded by
-`benchmarks/angular-compiler/modal_probe.py`). The components, their templates and where an inline template lies are read
+`tests/fixtures/benchmarks/angular-compiler/fixture` (`tests/fixtures/premap/angular/`, recorded by
+`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/modal_probe.py`). The components, their templates and where an inline template lies are read
 from the files' syntax trees (`QUERIES["components"]`), and each position is checked against the text itself.
 """
 from __future__ import annotations
@@ -168,7 +168,7 @@ APP = "src/app/app.component.ts"
 
 
 def recorded(name: str) -> list[dict]:
-    """The answers of the real script on Modal (`benchmarks/angular-compiler/modal_probe.py --mode source`), as the container
+    """The answers of the real script on Modal (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/modal_probe.py --mode source`), as the container
     runner returns them for each command."""
     return [{"root": "/work", **answer} for answer in json.loads((RECORDED / name).read_text(encoding="utf-8"))]
 
@@ -424,7 +424,7 @@ def test_a_file_belongs_to_the_nearest_package_json_that_declares_angular_even_w
 
 
 def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_recorded_answer(tmp_path):
-    """`benchmarks/angular-compiler/results/pipeline-scan.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on the
+    """`tests/fixtures/benchmarks/angular-compiler/results/pipeline-scan.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on the
     fixture, in Daodan's container (the packages restored from the lockfile, the script with no network): its state for the source,
     its rows and its gaps are what the script's recorded answer gives here."""
     scan = json.loads((FIXTURE.parent / "results/pipeline-scan.json").read_text(encoding="utf-8"))
@@ -705,7 +705,7 @@ def test_the_script_gives_in_angular_20_the_events_and_the_rows_it_gives_in_22(t
 
 # ---------------------------------------------------------------- the workspace: how each project starts and builds
 WORKSPACE = json.loads((Path(__file__).parent / "fixtures/premap/projects.json").read_text(encoding="utf-8"))["angular_workspace"]
-WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v2"
+WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v3"
 # What `angular_workspace.mjs` prints for the case: `readWorkspace` gives each project of `angular.json` in the file's order with
 # its `root` as written and each target (written under `architect` or `targets`) with its `builder` and `options`; the script
 # keeps an integer `options.port`. Written from the script and the reader's documented model, not recorded:
@@ -736,6 +736,12 @@ def test_each_folder_with_a_workspace_file_is_one_command_of_daodans_script_and_
 
 def test_the_serve_and_build_targets_of_each_project_are_its_start_and_its_build_in_its_root(tmp_path):
     record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(ANSWER) + "\n", "stderr": "", "root": "/work"})
+    assert [(u["root"], u["kind"], u["name"], u["manifest"]) for u in record["units"]] == [
+        ("projects/kit", "angular-project", "kit", "angular.json"),
+        ("projects/shop", "angular-project", "shop", "angular.json")]
+    assert record["workspace"] == [{"root": ".", "tool": "angular", "manifest": "angular.json",
+                                    "members": ["projects/kit", "projects/shop"],
+                                    "sources": [WORKSPACE_SOURCE]}]
     assert [{k: v for k, v in s.items() if k != "sources"} for s in record["starts"]] == [
         {"root": "projects/shop", "mode": "dev", "runner": "npx", "argv": ["npx", "--no", "ng", "serve", "--project", "shop"],
          "declared_in": "angular.json#projects.shop.targets.serve", "port": 4300, "needs_build": False}]

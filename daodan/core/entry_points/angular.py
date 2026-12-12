@@ -93,7 +93,7 @@ def _components(context, file: str, gaps: list[dict]) -> list[dict]:
 
     Read from the syntax tree, a hand-written reader of the decorator (`entries.QUERIES["components"]`), for want of a
     tool the project is sure to have. Evaluated: the Angular language service's `getComponentLocationsForTemplate` and
-    `getTemplateLocationForComponent` (`benchmarks/angular-compiler/results/07_ls_join.txt`, `11_inline_more.txt`) give the
+    `getTemplateLocationForComponent` (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/angular-compiler/results/07_ls_join.txt`, `11_inline_more.txt`) give the
     same link, and the exact range of an inline template, from a loaded TypeScript program: they need `typescript`, a
     `tsconfig.json` that reaches the component and `@angular/language-service` installed (a project's own packages do not
     always have it; 2.8 to 4.3 seconds to load the fixture), where `@angular/compiler` is what `parseTemplate` already needs. The
@@ -242,7 +242,7 @@ def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> 
     elif result["returncode"] == 124:  # `timeout` ended the command
         cause = f"the type-checker did not end in {seconds} seconds"
     elif result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({MEMORY_GB} GB)")
+        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({frameworks.memory_gb(result, MEMORY_GB)} GB)")
     elif result["returncode"] != 0:
         cause = f"{SCRIPT} --types exited with {result['returncode']}: {_tail(result)}"
     else:

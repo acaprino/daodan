@@ -1,0 +1,230 @@
+# Safety model
+
+Daodan analyses code it does not trust. This page says what is untrusted, what Daodan guarantees, how each guarantee
+is kept, and which limits are accepted. The detail lives in the architecture pages
+[Container & Egress](../architecture/services/container-and-egress.md),
+[Secrets & Masking](../architecture/services/secrets-and-masking.md) and
+[AI touchpoints](../architecture/services/ai-touchpoints.md). Each guarantee links the decision record (ADR) that gives
+its reason. Terms are defined in the [glossary](../concepts/glossary.md).
+
+## Threat model
+
+**What is protected**
+
+- The host: the user's files and programs outside the analysed project.
+- The user's credentials and secrets, on the host and in the project's own environment files.
+- The network: the local network of the machine, and the hosts a run could send data to.
+
+**What is untrusted**
+
+- The analysed project. The adversary is a hostile repository: one whose build scripts, install scripts, tests,
+  configuration files or Git settings are written to run code on the analyst's machine, read its secrets or send data
+  out.
+- The project's content as input to a model. A file can contain text written to steer the model that reads it.
+- The network a project's code asks for: any host that is not a known package registry or toolchain download.
+
+## Host and container
+
+Project code runs only in Daodan's container, never on the host: builds, build scripts, macros, generators, plugins,
+configuration that is code, installs with scripts, tests and the app. The rule has no exception and no fallback
+([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+
+### On the host
+
+The host reads the project's files and runs only Daodan's own code and its pinned tools, started so that they execute
+nothing of the project. The main ones:
+
+| Tool on the host | What it does | Why it cannot run project code |
+|---|---|---|
+| tree-sitter grammars | Parse source files into syntax trees | A parser reads text and executes nothing |
+| Git | Says which files are tracked and ignored | Every command starts with the file-system monitor and the hooks turned off, and Daodan runs no Git command that reads a file through a filter the project declares |
+| The pinned `stack-analyser` fork | Recognises technologies from the inventory | It runs on Daodan's own pinned Node, in a folder of its own |
+| Secretlint | Finds secrets in a text that leaves Daodan | It runs in a folder of its own, outside every project, with Daodan's configuration and the text on standard input |
+| Model engine CLIs, when configured | Call a model | They start by default in an empty temporary folder |
+
+A host program is found only through an absolute `PATH` entry, never in the working directory, so a project cannot
+supply its own `git` or `node` ([ADR](../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)).
+Daodan refuses symbolic links along the paths it reads and writes in a project (`daodan/core/confinement.py`).
+
+### In the container
+
+Everything that executes the project runs through Daodan's container module (`container.run_in_container`, and
+`container.build_image` for a project's Dockerfile): the build tools' own commands, dependency restores, route
+scanners, the SCIP indexers, and the project's tests and app.
+
+- **Daodan's own engine.** The engine is always Daodan's pinned Kiri, never the user's Docker, Podman or Kiri
+  ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
+- **A copy, no host folder.** The container gets a copy of the files Git tracks and the perimeter walks. The project
+  is never mounted. The only volumes are ones Daodan creates and removes: two for each run, and two more that hold a
+  Node dependency restore for one analysis. A tracked link that leads outside the project stays out, as a
+  `link_outside` gap. Declared outputs are copied back into a folder outside the project, or into Daodan's own
+  untracked store inside it.
+- **Disposable.** Each phase runs in its own container with limits on memory, processes and time. Containers,
+  networks and volumes are registered by name before they exist and removed when the run ends. The next run removes
+  what a killed run left.
+- **No host environment.** Daodan passes a container only the variables it sets explicitly.
+
+| Platform | Container |
+|---|---|
+| Windows | Kiri in a WSL 2 distribution of Daodan's own, with the Windows drive mounts and Windows program interop turned off |
+| Linux, Daodan running as root | Kiri in namespaces of Daodan's own ([ADR](../adr/2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)). None where AppArmor is enabled or SELinux is enforcing |
+| Linux, not as root | None |
+| macOS | None |
+
+Where the container cannot start, every step that needs it ends in a gap that states the cause and the remedy. Reading
+on the host still works. The full list of such cases is in
+[Platforms without a container](../architecture/services/container-and-egress.md#platforms-without-a-container).
+
+## Network
+
+Every phase that runs project code sits on an internal network whose only way out is Daodan's egress proxy
+([ADR](../adr/2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)). The proxy opens TLS tunnels on port 443 to
+allowed hosts, and only when the host resolves to a public address, so a name cannot lead to the local network. A
+refused request gets `403 Forbidden` and its host name is not resolved.
+
+**Open without asking.** One catalogue, [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json),
+is the only fixed allowlist ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)):
+
+- `managers`: the registries of the package managers, for example `registry.npmjs.org`, `pypi.org`,
+  `repo1.maven.org`, `index.crates.io` and `api.nuget.org`;
+- `toolchains`: the download hosts of language toolchains, for example `nodejs.org`, `go.dev` and
+  `static.rust-lang.org`.
+
+An `http://` entry is an `apt` archive, open on port 80 for its archive paths only. GitHub and container registries
+are not in the catalogue. They ask like any other host.
+
+**Any other host needs an answer.** The four answers are `always` and `block`, kept for the project, and `once` and
+`no`, which last for one analysis.
+
+| Surface | Who answers | An unanswered host |
+|---|---|---|
+| The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)) | Waits |
+| The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
+| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) | Does not occur: each request is answered at once |
+
+The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
+argument or environment variable sets it. It writes nothing to the kept answers or to the open list, its answers end
+with the analysis, and each is recorded with the author `flag` in the analysis's journal.
+
+A blocked or refused host that a run still tries to reach gives a `host_denied` gap. Kept answers live in the
+project's `.daodan` file, beside the App's own checkout and never inside the analysed project. Only the answers whose
+recorded author is the person running Daodan apply
+([ADR](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+
+## What runs only when asked
+
+An analysis itself runs the project's build tools, restores and indexers, always in the container.
+
+- **Tests and apps.** The project's tests and app run only when the caller asks. The default, `run_commands="none"`,
+  plans those commands and runs none of them
+  ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
+  an assistant proposed keeps the grade `proposto` (proposed) and is never preselected. It runs only after a person
+  ticks or confirms it in the App
+  ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+- **Models.** With no engine configured, Daodan's own code calls no language model. An `OPENAI_API_KEY` in the
+  environment alone selects nothing
+  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+
+## Secrets
+
+No project file is left out of the analysis or of the container copy for its name. Secrets are masked where a text
+leaves Daodan
+([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+
+- **Secretlint at the boundary.** A pinned Secretlint, with its recommended preset, scans and masks the prompts and
+  tool answers the pipeline and the App send to a model, every result and error of the MCP server, the context packets
+  Daodan saves, and the output of the source reader's command line. It fails closed: when the scan cannot run, the
+  text is withheld.
+- **Environment files in the container.** Before any project container starts, a reader container with the network off
+  reads the tracked `.env` files, and the copy carries placeholders in place of their values
+  ([ADR](../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)). Example
+  files such as `.env.example` stay as written. The known values are masked, as exact strings, in the logs and outputs
+  a run keeps, and an output that still holds one is discarded.
+
+What this does not cover:
+
+- Secretlint masks only the formats its preset recognises. A password the project chose, such as
+  `POSTGRES_PASSWORD=changethis`, passes unmasked.
+- File contents are indexed in full on disk. The scan runs when a text leaves, not when it is read.
+- The values a Dockerfile stage or a CI service takes from a tracked `.env` file reach those containers as real
+  environment variables.
+- Some channels are not masked: the local embedding model, the standalone `daodan ui detect` command, the explorer
+  page's HTTP routes, a few command-line outputs, the on-disk journals and an exported `.daodan` file.
+- A coding assistant's own file tools are outside Daodan.
+
+The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
+
+## Models
+
+Every model call goes through one adapter, the Mukade CLI
+([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)).
+
+- **A model writes no edge directly.** It writes link rules, module proposals, names, descriptions and proposed
+  commands, and Daodan checks the form of each before storing it
+  ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)). Two kinds of model
+  output still decide edges of the map, and each such edge says so in its `generators`
+  ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)):
+  - a link rule says which calls are a store access or a route. Daodan's code applies it to the syntax trees, and the
+    links it yields have the origin `dedotto` (deduced) and the status `confirmed` unless the match is ambiguous,
+    with `generators: ["model"]`;
+  - each target the UI detection model names becomes an application node with the status `inferred`, joined to the
+    module of its folder by a `uses` edge that is `inferred` too, with `generators: ["model"]`.
+- **What a model receives.** Prompts built from the map (module summaries, manifests, selected source lines) and the
+  answers of the tools it calls, masked by Secretlint for the formats it recognises. In the App, a model reaches
+  Daodan only through the tools the task names. Daodan's MCP server enforces that list on its side, so the model
+  cannot start an analysis or run a command.
+- **Prompt injection.** Daodan does not try to detect instructions hidden in project text. It limits what a model's
+  output can do instead: output is checked against a schema and cannot run a command without a person. It can still
+  shape the map, as above. [AI touchpoints](../architecture/services/ai-touchpoints.md) lists every place where model
+  output reaches the map without a mark of its origin.
+
+A model endpoint is the user's choice and is outside the egress proxy. Where a local engine CLI or an external MCP
+client sends the text it receives is outside Daodan's control.
+
+## Downloads
+
+Daodan downloads its own tools on first use. The ones that run on the host are pinned to a version and checked by
+SHA-256 before use: the Kiri engine and the base of its WSL distribution, Secretlint, the stack-analyser fork, Node
+and uv. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
+come only from verified official distributions
+([ADR](../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)), and long command
+scripts enter the container as SHA-256-verified files
+([ADR](../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)).
+
+Not everything is hash-checked. Inside the container, the indexers and tools that `npm` or `uv pip` install
+(`scip-typescript`, `conan`, `poetry`, `tox`) are pinned by version only, the `vcpkg` repository is cloned without a pin (its tool binary is hash-checked), and
+`passt` comes from the distribution's package manager. A project's service images are pulled by the name the project
+gives and pinned by digest after the pull.
+
+## Accepted limits
+
+The host boundary is never an accepted limit: a case that reaches the host is fixed. A missing hardening inside the
+container is a gap, recorded with its smallest fix and reopened on a concrete case
+([ADR](../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)). The main ones:
+
+- **TLS is relayed blind.** The proxy does not look inside a tunnel, and a registry such as `registry.npmjs.org` also
+  accepts uploads. Project code in the container can send what it reads there to an allowed host
+  ([ADR](../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
+- **Image pulls bypass the proxy.** The engine pulls service images, base images and the BuildKit image with its own
+  network, without approval.
+- **Restores run build logic.** Only Node restores turn lifecycle scripts off
+  ([ADR](../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)). Gradle, Maven, uv,
+  Poetry, pip and dotnet restores execute project code, inside the container.
+- **Root inside the container.** Execution runs as the image's default user, which is root on Daodan's images, with
+  capabilities dropped. A preparation that is not split into steps runs as root with seven capabilities. The BuildKit
+  daemon runs with seccomp and AppArmor unconfined
+  ([ADR](../adr/2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)).
+- **The flag opens every public host.** The proxy is what stops analysed code from sending data out. With
+  `--dangerously-allow-all-hosts` a malicious install script, build or test reaches any public host for that analysis.
+  The flag is for corpora and benchmarks of known projects, not for a repository that is not trusted
+  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+- **Approvals are plain files** writable by any process of the same user. The author of a kept answer is a label,
+  not a signature.
+- **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for
+  the preselected tests and starts. Daodan does not check that a person was asked.
+- **Not measured.** DNS, UDP and ICMP from inside a run, Linux without root, and Linux with AppArmor enabled or SELinux
+  enforcing.
+
+The complete tables, with severity and the smallest fix for each gap, are
+[Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits) and
+[Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).

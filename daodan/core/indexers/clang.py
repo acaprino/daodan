@@ -349,7 +349,7 @@ UNDEFINED = ("a name a conditional directive tests, read as code because the dir
              "expression: the index names no symbol there")
 # scip-clang v0.4.1 names no symbol declared in a `LinkageSpecDecl` (SymbolFormatter.cc, getContextSymbol: "Pending:
 # LinkageSpecDecl"), and the C library's headers declare theirs in one under C++ (`__BEGIN_DECLS`). Upstream's
-# issue #544 and its fix, PR #548 (docs/research/indexer-upstream-gaps.md): take the release that has it.
+# issue #544 and its fix, PR #548 (docs/upstream-gaps.md): take the release that has it.
 EXTERN_C = ("`{}`, declared for C++ only in an `extern \"C\"` block (the C library's, or the project's C): "
             "scip-clang v0.4.1 names no symbol declared there (scip-clang issue #544; its fix, PR #548, is not "
             "released)")
@@ -927,38 +927,9 @@ def builds(units, workspace, top) -> list[dict]:
 
 
 def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, dict]:
-    """Per configure root that declares vcpkg or Conan, the restore the pre-map's configure of it has
-    (`premap.cmake`; both declared, the one a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg):
-    `{manager, line, init}`, the preparation's line installing the root's dependencies, its failure printed as
-    `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file.
-    `consumer` is the build type the root's own configure takes (Conan's, `premap.cmake.conan`; vcpkg installs
-    both)."""
-    from daodan.core import container
-    from types import SimpleNamespace
-    from daodan.core.premap import cmake as premap_cmake
-    project_dir = Path(project_dir)
-    names = [*(mark for _name, marks, _line in premap_cmake.MANAGERS for mark in marks), premap_cmake.PRESETS]
-    held = {posixpath.join(root, name).removeprefix("./") for root in roots for name in names
-            if (project_dir / root / name).is_file()}
-    read = SimpleNamespace(inventory=SimpleNamespace(  # what `premap.cmake` reads of the snapshot, from the copy
-        headers=held, text=lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace")))
-    out = {}
-    for root in roots:
-        try:
-            manager = premap_cmake._manager(read, root)[0]
-        except ValueError:  # a CMakePresets.json that is no JSON: the pre-map prepares no configure either
-            manager = None
-        if manager is None:
-            continue
-        name, _marks, script = manager
-        script = premap_cmake.conan(consumer) if name == "conan" else script
-        key, folder = premap_cmake._key(root), shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}"))
-        line = (f"( cd {folder} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
-                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
-                f" {{ grep -Ei '^error|error:' {preparation.LOG} || tail -n 30 {preparation.LOG}; }} | head -n 30;"
-                " echo DAODAN-RESTORE-END; } >&2")
-        out[root] = {"manager": name, "line": line, "init": f"{premap_cmake.PREP}/{key}/init.cmake"}
-    return out
+    """Per configure root that declares vcpkg or Conan, delegate to the CMake preparation specialist."""
+    from daodan.core.preparation import cmake
+    return cmake.managed_restores(project_dir, roots, consumer)
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, units: list[dict] | None = None,

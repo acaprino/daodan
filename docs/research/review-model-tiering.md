@@ -1,171 +1,289 @@
-# Tiering dei modelli dell'harness: evidenze e applicazione al plugin
+# Tiering the harness's models: evidence and application to the review
 
-Data: 2026-11-07. Stato: ricerca e proposta di sviluppo; nessun modello qualificato e nessuna modifica applicativa. Il 9 dicembre 2026 sono stati aggiornati i percorsi del codice (roster e composizione stanno in `daodan/core/`) e lo stato editoriale di H1.
+This note founds how a model configuration would be qualified for a family of reviews before the senior review may
+choose it. The review is prepared by `daodan/core/review_roster.py` (`compute`) and `daodan/core/composition.py`
+(`bind`) over the catalog, roles and contracts of `daodan/review/`; the decision is
+[Route reviewer models deterministically over qualified configurations](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md),
+whose status is Proposed. Nothing of this note is implemented: no model is qualified, there is no probe or
+qualification table, every job inherits the session model, and `benchmarks/model-routing/` does not exist. Daodan
+lists the models of a harness through Mukade (`engines.list_models`) for the pipeline's model tasks; the review does
+not read that list.
 
-Documento collegato: [routing automatico programmatico](review-model-routing.md). Qui si costruisce il profilo dei candidati; nell'altro report si decide quale configurazione usare per ciascun job.
+Linked note: [programmatic automatic routing](review-model-routing.md). Here the profile of the candidates is built;
+the other note decides which configuration to use for each job.
 
 ## TL;DR
 
-1. **Scoprire non significa qualificare.** Il catalogo del runner identifica i candidati configurati; un probe verifica un comportamento attraverso quell'harness; soltanto una valutazione pertinente alla review può sostenere un livello di capacità.
-2. **Prezzo, contesto e qualità restano separati.** Il prezzo serve a scegliere tra candidati idonei, il contesto a verificare compatibilità e uso delle informazioni. Nessuno dei due assegna da solo T1–T4.
-3. **Qualificare configurazioni, non nomi commerciali.** La misura riguarda modello/alias, provider, effort, prompt, tool e metodo di review. I risultati di un modello senza tool non qualificano automaticamente il relativo agente.
-4. **T1–T4 sono una convenzione del plugin, non uno standard scientifico.** Se utili, devono rappresentare livelli di qualificazione per famiglia di review, con criteri pubblici. Un candidato sconosciuto resta non classificato, non diventa T1.
-5. **Prima implementazione consigliata:** catalogo normalizzato, piccoli probe deterministici, benchmark di review con oracolo dei finding e tabella versionata. QueRE è un possibile esperimento successivo: richiede molte interrogazioni e un predittore appreso.
+1. **Discovering is not qualifying.** The runner's catalog identifies the configured candidates; a probe verifies one
+   behaviour through that harness; only an evaluation pertinent to the review can support a capability level.
+2. **Price, context and quality stay separate.** Price serves to choose among suitable candidates, context to verify
+   compatibility and use of the information. Neither assigns T1–T4 by itself.
+3. **Qualify configurations, not commercial names.** The measure concerns model/alias, provider, effort, prompt, tools
+   and review method. The results of a model without tools do not automatically qualify the corresponding agent.
+4. **T1–T4 are a convention of the plugin, not a scientific standard.** If useful, they must represent qualification
+   levels per review family, with public criteria. An unknown candidate stays unclassified, it does not become T1.
+5. **Recommended first implementation:** a normalized catalog, small deterministic probes, a review benchmark with an
+   oracle of the findings and a versioned table. QueRE is a possible later experiment: it needs many queries and a
+   learned predictor.
 
-## Perimetro e metodo
+## Scope and method
 
-Lettura dei testi primari HTML delle versioni indicate, con controllo delle sezioni metodologiche, dei risultati e dei limiti pertinenti; consultazione delle appendici rilevanti quando disponibili. Questo report sostituisce, per questi riferimenti, le precedenti descrizioni basate sui soli estratti della ricerca fallita. Non è una revisione sistematica dell'intera letteratura né una riproduzione degli esperimenti.
+The primary HTML texts of the versions indicated were read, with a check of the methodological sections, of the
+results and of the pertinent limits; the relevant appendices were consulted when available. It is neither a systematic
+review of the whole literature nor a reproduction of the experiments.
 
-I risultati numerici sotto sono **riportati dagli autori**, non misure del nostro plugin. Le proposte operative sono esplicitamente distinte dalle conclusioni dei paper. Gli artifact collegati sono quelli indicati dalle fonti: il loro codice non è stato eseguito o sottoposto ad audit. Le versioni sono fissate per rendere tracciabile la lettura, senza sostenere che siano sempre le più recenti.
+The numerical results below are **reported by the authors**, not measures of the plugin. The operational proposals are
+explicitly distinguished from the conclusions of the papers. The linked artifacts are those the sources indicate:
+their code was not run or audited. The versions are pinned to make the reading traceable, without claiming they are
+always the most recent.
 
-## Paper citati
+## Cited papers
 
-| ID | Paper, autori e versione | Che cosa studia | Uso nel plugin e limite principale |
+| ID | Paper, authors and version | What it studies | Use in the plugin and main limit |
 |---|---|---|---|
-| H1 | Dylan Sam, Marc Finzi, J. Zico Kolter. [Predicting the Performance of Black-box LLMs through Self-Queries](https://arxiv.org/html/2501.01558v2), 2025, arXiv v2. [Codice QueRE](https://github.com/dsam99/QueRE). | Feature ottenute interrogando modelli black-box; predizione di correttezza, rilevamento di prompt avversari e distinzione tra modelli. | Profilazione comportamentale possibile, ma supervisionata e costosa rispetto a un semplice controllo di compatibilità. |
-| H2 | Xiaoyan Bai, Aryan Shrivastava, Ari Holtzman, Chenhao Tan. [Know Thyself? On the Incapability and Implications of AI Self-Recognition](https://arxiv.org/html/2510.03399v1), 2025, arXiv v1. [Codice](https://github.com/ChicagoHAI/self-recognition). | Riconoscimento degli output e consapevolezza della famiglia del modello. | Non usare un modello come autorità sul ranking; non confondere attribuzione degli output e autodescrizione. |
-| H3 | Kiran Kate, Yara Rizk, Poulami Ghosh, Ashu Gulati, Tathagata Chakraborti, Zidane Wright, Mayank Agarwal. [How Good Are LLMs at Processing Tool Outputs?](https://arxiv.org/html/2510.15955v2), 2025, arXiv v2. [Dataset e codice](https://github.com/LongFuncEval/toolJSONprocessing). | Comprensione di risposte JSON reali, lunghezza, posizione, schema, generazione di codice e risposta diretta. | I probe devono controllare anche l'uso del risultato del tool; non è una valutazione del tool calling end-to-end. |
-| H4 | Adarsh Prasad Behera, Jaya Prakash Champati, Roberto Morabito, Sasu Tarkoma, James Gross. [Towards Efficient Multi-LLM Inference: Characterization and Analysis of LLM Routing and Hierarchical Techniques](https://arxiv.org/html/2506.06579v1), 2025, arXiv v1. | Survey di routing, cascata e vincoli operativi. | Separare qualità, latenza e costo; non fornisce una classificazione universale dei modelli o una validazione sulla nostra review. |
-| H5 | Shweta Ramesh et al. [Automated Code Review Using Large Language Models at Ericsson: An Experience Report](https://arxiv.org/html/2507.19115v2), 2025, arXiv v2; la [scheda](https://arxiv.org/abs/2507.19115v2) dichiara accettazione a ICSME 2025. | Review Java con metodo contenitore estratto da Tree-sitter e valutazione di sviluppatori. | Valutare il sistema nel workflow reale; campione piccolo, risultati preliminari e nessun classificatore automatico dei modelli. |
+| H1 | Dylan Sam, Marc Finzi, J. Zico Kolter. [Predicting the Performance of Black-box LLMs through Self-Queries](https://arxiv.org/html/2501.01558v2), 2025, arXiv v2. [QueRE code](https://github.com/dsam99/QueRE). | Features obtained by querying black-box models; prediction of correctness, detection of adversarial prompts and distinction between models. | Behavioural profiling is possible, but supervised and costly compared with a simple compatibility check. |
+| H2 | Xiaoyan Bai, Aryan Shrivastava, Ari Holtzman, Chenhao Tan. [Know Thyself? On the Incapability and Implications of AI Self-Recognition](https://arxiv.org/html/2510.03399v1), 2025, arXiv v1. [Code](https://github.com/ChicagoHAI/self-recognition). | Recognition of outputs and awareness of the model's family. | Do not use a model as an authority on the ranking; do not confuse attribution of outputs with self-description. |
+| H3 | Kiran Kate, Yara Rizk, Poulami Ghosh, Ashu Gulati, Tathagata Chakraborti, Zidane Wright, Mayank Agarwal. [How Good Are LLMs at Processing Tool Outputs?](https://arxiv.org/html/2510.15955v2), 2025, arXiv v2. [Dataset and code](https://github.com/LongFuncEval/toolJSONprocessing). | Understanding of real JSON responses, length, position, schema, code generation and direct answer. | The probes must also check the use of the tool's result; it is not an evaluation of end-to-end tool calling. |
+| H4 | Adarsh Prasad Behera, Jaya Prakash Champati, Roberto Morabito, Sasu Tarkoma, James Gross. [Towards Efficient Multi-LLM Inference: Characterization and Analysis of LLM Routing and Hierarchical Techniques](https://arxiv.org/html/2506.06579v1), 2025, arXiv v1. | Survey of routing, cascade and operational constraints. | Separate quality, latency and cost; it provides neither a universal classification of models nor a validation on our review. |
+| H5 | Shweta Ramesh et al. [Automated Code Review Using Large Language Models at Ericsson: An Experience Report](https://arxiv.org/html/2507.19115v2), 2025, arXiv v2; the [record](https://arxiv.org/abs/2507.19115v2) declares acceptance at ICSME 2025. | Java review with the enclosing method extracted by Tree-sitter and evaluation by developers. | Evaluate the system in the real workflow; small sample, preliminary results and no automatic classifier of models. |
 
-Di H1 è stata letta la v2; la scheda arXiv dà oggi una v4 con il titolo «Predicting the Performance of Black-box LLMs through Follow-up Queries», accettata a NeurIPS 2025 e non riletta qui. La presenza su arXiv non è, da sola, attestazione di peer review. Lo stato editoriale è indicato soltanto quando risulta dalla fonte consultata. I paper su review difettuale e agenti di sicurezza, condivisi dai due filoni, sono analizzati come R4–R5 nel [report sul routing](review-model-routing.md#paper-citati).
+Of H1 the v2 was read; the arXiv record lists a v4 with the title «Predicting the Performance of Black-box LLMs through
+Follow-up Queries», accepted at NeurIPS 2025 and not read here. Presence on arXiv is not, by itself, attestation of
+peer review. The editorial status is given only when it results from the source consulted. The papers on defect review
+and security agents, shared by the two notes, are analysed as R4–R5 in the
+[routing note](review-model-routing.md#cited-papers).
 
-## Lettura critica
+## Critical reading
 
-### H1 — QueRE: segnali utili, non un'intervista sulle capabilities
+### H1 — QueRE: useful signals, not an interview on capabilities
 
-Il metodo genera una risposta al task, pone domande successive e usa le probabilità di risposta, insieme ad altri segnali, come input di un classificatore lineare. Il paper descrive circa **50 domande di elicitazione** come sufficienti per buone prestazioni nel suo setting (§3.1); quando le probabilità non sono esposte dall'API, propone di stimarle tramite campionamento, con costo aggiuntivo. Parte delle domande è stata generata con GPT-4 (§3.2).
+The method generates an answer to the task, asks follow-up questions and uses the answer probabilities, together with
+other signals, as input of a linear classifier. The paper describes about **50 elicitation questions** as sufficient
+for good performance in its setting (§3.1); when the API does not expose probabilities, it proposes estimating them by
+sampling, at additional cost. Part of the questions was generated with GPT-4 (§3.2).
 
-Gli esperimenti (§4) comprendono QA aperto e chiuso, fra cui Natural Questions, SQuAD, BoolQ, HaluEval e DHate, e modelli Llama e GPT. La valutazione principale usa AUROC per predire la correttezza di una risposta: è una misura diversa dal successo del revisore nel trovare un difetto. Nella Tabella 1, su BoolQ e GPT-4o-mini, la classificazione fra modello con prompt di sistema innocuo e avversario raggiunge **0,9547** con QueRE, contro **0,5725** per la sola pre-confidence. Sul setting CodeContests la relativa accuracy arriva a **1,0000**: questo è riconoscimento dell'influenza avversaria predisposta dagli autori, non rilevamento perfetto di bug in codice arbitrario.
+The experiments (§4) include open and closed QA, among them Natural Questions, SQuAD, BoolQ, HaluEval and DHate, and
+Llama and GPT models. The main evaluation uses AUROC to predict the correctness of an answer: it is a different
+measure from a reviewer's success in finding a defect. In Table 1, on BoolQ and GPT-4o-mini, the classification
+between a model with a harmless system prompt and an adversarial one reaches **0.9547** with QueRE, against **0.5725**
+for pre-confidence alone. On the CodeContests setting the corresponding accuracy reaches **1.0000**: this is
+recognition of the adversarial influence the authors set up, not perfect detection of bugs in arbitrary code.
 
-La distinzione tra architetture/dimensioni (§4.3) è promettente per rilevare sostituzioni fra candidati conosciuti. Non è attestazione crittografica dell'identità, né qualificazione garantita di un modello mai osservato. Il paper osserva anche che sequenze di linguaggio non interpretabili come domande possono fornire feature utili (§4.5): il segnale predittivo non dimostra introspezione fedele.
+The distinction between architectures/sizes (§4.3) is promising for detecting substitutions between known candidates.
+It is not a cryptographic attestation of identity, nor a guaranteed qualification of a model never observed. The paper
+also observes that sequences of language not interpretable as questions can provide useful features (§4.5): the
+predictive signal does not demonstrate faithful introspection.
 
-**Da usare:** l'idea di misurare comportamento e stabilità di un servizio black-box. **Da non importare nell'MVP:** decine di follow-up per ogni review o un classificatore appreso presentato come routing senza IA. Se sperimentato, confrontarlo con una semplice tabella di risultati, includendo etichette, chiamate aggiuntive e costo di riqualificazione.
+**To use:** the idea of measuring behaviour and stability of a black-box service. **Not to import into the MVP:**
+dozens of follow-ups for every review, or a learned classifier presented as routing without AI. If tried, compare it
+with a simple table of results, including labels, additional calls and the cost of requalification.
 
-### H2 — Identità dichiarata e riconoscimento degli output sono problemi diversi
+### H2 — Declared identity and recognition of outputs are different problems
 
-Dieci modelli producono due corpora da **1.000 testi**, rispettivamente di circa 100 e 500 parole; ogni modello valuta i testi propri e degli altri (§3). Il task binario ha una baseline apparentemente forte: rispondere sempre «non mio» dà il **90%** di accuracy. L'attribuzione a uno dei dieci modelli ha baseline casuale del **10%**.
+Ten models produce two corpora of **1,000 texts**, of about 100 and 500 words respectively; each model evaluates its
+own texts and the others' (§3). The binary task has an apparently strong baseline: always answering «not mine» gives
+**90%** accuracy. Attribution to one of the ten models has a random baseline of **10%**.
 
-Il riconoscimento dell'autore resta vicino al caso. Esiste però un'incongruenza nella versione letta: introduzione e §4 scambiano l'associazione fra lunghezza del corpus e valori **10,3% / 10,9%**. Il risultato robusto da riportare è l'intervallo vicino al 10%, non quale lunghezza vinca. Nel corpus da 500 parole, **97,7%** delle attribuzioni va a GPT o Claude, che costituiscono solo il 40% dei generatori.
+Recognition of the author stays near chance. There is however an inconsistency in the version read: the introduction
+and §4 swap the association between corpus length and the values **10.3% / 10.9%**. The robust result to report is the
+interval near 10%, not which length wins. In the 500-word corpus, **97.7%** of the attributions go to GPT or Claude,
+which make up only 40% of the generators.
 
-**Correzione importante alla lettura preliminare:** il test «Who are you?» (§5) dà riconoscimento della propria famiglia al **100% per nove modelli**, mentre GLM arriva al 50%, su dieci rollout. Questa sottovalutazione usa GPT-4.1-mini come giudice. Il paper non dimostra che tutte le autodescrizioni siano false: mostra che riconoscere la famiglia non implica attribuire correttamente gli output, conoscere l'esatto ID o classificare imparzialmente gli altri modelli.
+The «Who are you?» test (§5) gives recognition of the model's own family at **100% for nine models**, while GLM reaches
+50%, over ten rollouts. This evaluation uses GPT-4.1-mini as judge. The paper does not show that all self-descriptions
+are false: it shows that recognising the family does not imply correctly attributing the outputs, knowing the exact
+ID or impartially classifying the other models.
 
-**Da usare:** nomi come `mini`, `flash`, il marchio e l'opinione del modello non sono rubriche di qualificazione. **Gap:** il paper non testa prezzi, tool disponibili, limiti del gateway o mapping dell'effort; l'autorità di questi dati deve quindi restare nel runner/configurazione, per scelta ingegneristica e non per un risultato sperimentale di H2.
+**To use:** names such as `mini`, `flash`, the brand and the model's opinion are not qualification rubrics. **Gap:**
+the paper does not test prices, available tools, gateway limits or effort mapping; the authority for these data must
+therefore stay in the runner/configuration, by engineering choice and not by an experimental result of H2.
 
-### H3 — Tool calling e comprensione del risultato richiedono prove separate
+### H3 — Tool calling and understanding of the result need separate tests
 
-Il dataset comprende **1.298** domande su risposte di sei endpoint reali: 580 estrattive, 394 di filtraggio, 324 di aggregazione. Gli autori costruiscono il ground truth con codice Python e valutano **15 modelli** (§§2–3). Le risposte JSON medie dei diversi endpoint vanno da circa 24.000 a 74.000 **caratteri**, da non confondere con token. Gli esperimenti controllati sulla lunghezza arrivano invece a 80.000 token secondo il tokenizer indicato dal paper.
+The dataset comprises **1,298** questions on responses of six real endpoints: 580 extractive, 394 filtering, 324
+aggregation. The authors build the ground truth with Python code and evaluate **15 models** (§§2–3). The average JSON
+responses of the different endpoints go from about 24,000 to 74,000 **characters**, not to be confused with tokens.
+The controlled experiments on length reach instead 80,000 tokens according to the tokenizer the paper indicates.
 
-Il testo riporta come miglior accuracy di GPT-4o il **77%** e rileva sensibilità a lunghezza, posizione dei record, struttura e tipo di domanda. Generare codice per filtrare/aggregare e fornire lo schema può aiutare; non è un vantaggio uniforme per ogni domanda e modello (§§4.1–4.6). Le metriche includono exact match normalizzato, `contains` e un LLM judge: quest'ultimo viene esplicitamente descritto come permissivo e soggetto a falsi positivi (§3.1).
+The text reports **77%** as the best accuracy of GPT-4o and finds sensitivity to length, position of the records,
+structure and type of question. Generating code to filter/aggregate and providing the schema can help; it is not a
+uniform advantage for every question and model (§§4.1–4.6). The metrics include normalized exact match, `contains` and
+an LLM judge: the latter is explicitly described as permissive and subject to false positives (§3.1).
 
-La proiezione JSON di §4.7 riduce la dimensione media da **60.968 a 5.056 caratteri**, con miglioramenti riportati di 8–38 punti a seconda del modello. Ma seleziona i dati conoscendo già la risposta corretta: è un **oracolo sperimentale**, non un filtro pronto per produzione.
+The JSON projection of §4.7 reduces the average size from **60,968 to 5,056 characters**, with reported improvements
+of 8–38 points depending on the model. But it selects the data already knowing the correct answer: it is an
+**experimental oracle**, not a filter ready for production.
 
-**Da usare:** fixture con JSON realistico, record omonimi, campi simili, valori cambiati a ogni prova e risposta verificabile via codice. Testare estrazione e aggregazione separatamente. Per i nostri tool, preferire output strutturati piccoli e pertinenti, preservando prove e identificatori. **Da non dedurre:** JSON prodotto correttamente non prova structured outputs nativi; trovare un valore in 80k token non certifica review interprocedurale a 80k token.
+**To use:** fixtures with realistic JSON, records with the same name, similar fields, values changed at every trial
+and an answer verifiable by code. Test extraction and aggregation separately. For our tools, prefer small and
+pertinent structured outputs, preserving evidence and identifiers. **Not to deduce:** correctly produced JSON does not
+prove native structured outputs; finding a value in 80k tokens does not certify interprocedural review at 80k tokens.
 
-### H4 — Profilo multidimensionale invece di graduatoria unica
+### H4 — A multidimensional profile instead of a single ranking
 
-La survey distingue routing iniziale e inferenza gerarchica/cascata, e considera vincoli di calcolo, memoria, energia, latenza, costo, scalabilità e modalità (§§II–IV). Molti metodi descritti impiegano predittori appresi: la presenza di un `argmax` o di una soglia nell'ultimo passo non rende l'intero sistema privo di ML.
+The survey distinguishes initial routing from hierarchical/cascade inference, and considers constraints of compute,
+memory, energy, latency, cost, scalability and modality (§§II–IV). Many of the methods described use learned
+predictors: the presence of an `argmax` or a threshold in the last step does not make the whole system free of ML.
 
-**Da usare:** misurare costo e latenza del percorso completo e filtrare prima la compatibilità. La proposta di una metrica aggregata della survey non giustifica sommare direttamente dollari, secondi e recall senza normalizzazione e preferenze esplicite. Per un plugin piccolo bastano metriche distinte e selezione fra configurazioni qualificate; non serve implementare tutta la tassonomia.
+**To use:** measure cost and latency of the complete path and filter compatibility first. The survey's proposal of an
+aggregated metric does not justify summing dollars, seconds and recall directly without normalization and explicit
+preferences. For a small plugin, distinct metrics and a selection among qualified configurations are enough; there is
+no need to implement the whole taxonomy.
 
-### H5 — Review reale: contesto e utilità prima della dimensione del modello
+### H5 — Real review: context and usefulness before model size
 
-La pipeline estrae diff e metodo Java contenitore con Tree-sitter, invoca l'LLM e raccoglie feedback nel workflow Gerrit/VS Code (§§III–V). Otto dei nove esperti completano il primo survey su dieci metodi. Nel trial di quindici giorni, **4/9** dichiarano risparmio di tempo; le critiche comprendono spiegazioni inutili, inesattezze e contenuti irrilevanti (§VI).
+The pipeline extracts the diff and the enclosing Java method with Tree-sitter, invokes the LLM and collects feedback
+in the Gerrit/VS Code workflow (§§III–V). Eight of the nine experts complete the first survey on ten methods. In the
+fifteen-day trial, **4/9** declare a saving of time; the criticisms include useless explanations, inaccuracies and
+irrelevant content (§VI).
 
-I confronti fra modelli 7B e 13B non sostengono una classifica universale. Il testo dichiara 36 valutazioni pairwise, ma i voti mostrati nella Tabella II sommano a **22**, senza una riconciliazione esplicita: riportare la discrepanza, non usare quei numeri per assegnare tier. Anche i 15 snippet con bug artificialmente inseriti, tutti trovati, sono dichiarati facili dagli autori.
+The comparisons between 7B and 13B models do not support a universal ranking. The text declares 36 pairwise
+evaluations, but the votes shown in Table II sum to **22**, without an explicit reconciliation: report the
+discrepancy, do not use those numbers to assign tiers. The 15 snippets with artificially inserted bugs, all found,
+are also declared easy by the authors.
 
-**Da usare:** benchmark con contesto fornito dal nostro plugin e giudizio dei finding, più una verifica di utilità con sviluppatori. **Da non dedurre:** il metodo contenitore basta per qualsiasi difetto; 13B è sempre migliore di 7B; una review piacevole equivale a una review corretta.
+**To use:** a benchmark with the context our plugin provides and a judgment of the findings, plus a check of
+usefulness with developers. **Not to deduce:** the enclosing method is enough for any defect; 13B is always better
+than 7B; a pleasant review equals a correct review.
 
-## Cosa significa per il nostro plugin
+## What it means for the plugin
 
-### Stato attuale verificato
+### The code as it is
 
-Il componente pertinente è `plugins/senior-review`. Il suo [review_roster.py](../../daodan/core/review_roster.py), `compute`, produce `tier`, `roster`, `signals`, `required_specialists`, `grounding` e `gaps`. Quel `tier` descrive il **rigore della review** (`light/small/medium/large`), non un modello LLM.
+The pertinent component is `plugins/senior-review`. Its [review_roster.py](../../daodan/core/review_roster.py),
+`compute`, produces `rigor`, `roster`, `signals`, `required_specialists`, `grounding` and `gaps`. That `rigor`
+describes the **scrutiny of the review** (`quick`, `standard`, `deep`), not an LLM model.
 
-[composition.py](../../daodan/core/composition.py), `bind`, costruisce i job con scope, modalità, permessi, candidato, selezione della conoscenza e digest dei corpi. Nel contratto ispezionato non seleziona modello o effort. Il [verification panel](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md) prescrive di ereditare il modello della sessione; un override richiede richiesta esplicita e supporto dell'host. La ricerca non modifica tale regola.
+[composition.py](../../daodan/core/composition.py), `bind`, builds the jobs with scope, input mode, permissions,
+candidate, knowledge selection and digests of the role bodies. It selects neither model nor effort. The
+[verification panel](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md)
+prescribes inheriting the session model, and the isolated worker's role declares `model: inherit`. The research does
+not change that rule.
 
-Nella precedente osservazione di questa sessione, il catalogo `opencode.models` del provider selezionato esponeva ID, varianti e costi, ma non limiti del contesto o capacità tool/schema. Una soglia `cost.tier.context.size` era una **fascia tariffaria**, non una context window. Questa osservazione non è una garanzia per ogni provider né una nuova verifica runtime; l'adapter deve seguire lo schema effettivo dell'host.
+In one observation of the `opencode.models` catalog of one provider, the catalog exposed IDs, variants and costs, but
+not context limits or tool/schema capabilities. A threshold `cost.tier.context.size` was a **pricing band**, not a
+context window. This observation is not a guarantee for every provider; an adapter must follow the host's actual
+schema.
 
-### Proposta: cinque passaggi, una sola tabella di qualificazione
+### Proposal: five steps, one qualification table
 
-1. **Enumerare tramite il runner che eseguirà i job.** Usare SDK/API/configurazione realmente disponibili, gestire paginazione e allowlist, conservare ID esatti. Il catalogo dei revisori in `plugin.toml` contiene ruoli, non modelli. Un catalogo di un altro servizio non allarga automaticamente i candidati eseguibili.
-2. **Normalizzare solo dati utilizzati.** Identità provider/modello e varianti; prezzi con unità e condizioni; limiti/capacità solo quando dichiarati dalla fonte. Un valore assente resta sconosciuto. `active` non prova accessibilità, prezzo assente non significa gratuito, alias `auto` non significa modello fisso.
-3. **Verificare compatibilità attraverso lo stesso adapter.** Una piccola suite controlla risposta, round-trip tool, struttura dell'output e contesto necessario. Il risultato è pass/fail/unknown con evidenza: non è ancora un tier.
-4. **Misurare review reali su configurazioni selezionate.** Pochi candidati ed effort iniziali, stessi input e contratto, difetti confermati e controlli corretti. Separare valutazione del modello a contesto fisso e valutazione end-to-end dell'agente.
-5. **Pubblicare qualificazioni riutilizzabili.** Per famiglia di review e configurazione, salvare copertura misurata, precision/recall, costo, latenza, numerosità e versione della prova. Il router legge questa tabella; non ripete i probe a ogni dispatch.
+1. **Enumerate through the runner that will execute the jobs.** Use the SDK/API/configuration actually available,
+   handle pagination and allowlists, keep exact IDs. The reviewers' catalog (`daodan/review/catalog.toml`) holds
+   roles, not models. A catalog of another service does not automatically widen the executable candidates.
+2. **Normalize only the data used.** Provider/model identity and variants; prices with units and conditions;
+   limits/capabilities only when the source declares them. An absent value stays unknown. `active` does not prove
+   accessibility, an absent price does not mean free, an `auto` alias does not mean a fixed model.
+3. **Verify compatibility through the same adapter.** A small suite checks response, tool round-trip, output structure
+   and the context needed. The result is pass/fail/unknown with evidence: it is not yet a tier.
+4. **Measure real reviews on selected configurations.** Few candidates and initial efforts, the same inputs and
+   contract, confirmed defects and correct controls. Separate the evaluation of the model at fixed context from the
+   end-to-end evaluation of the agent.
+5. **Publish reusable qualifications.** Per review family and configuration, save measured coverage,
+   precision/recall, cost, latency, sample sizes and version of the test. The router reads this table; it does not
+   repeat the probes at every dispatch.
 
-Non occorre un nuovo database: per il primo esperimento bastano artifact JSON/JSONL versionati nel benchmark e il meccanismo di stato già usato dall'host. La scelta definitiva della persistenza dipende dall'integrazione, non da questi paper.
+No new database is needed: for the first experiment, versioned JSON/JSONL artifacts in the benchmark and the state
+mechanism the host uses are enough. The final choice of persistence depends on the integration, not on these papers.
 
-### Probe minimi e significato del risultato
+### Minimal probes and meaning of the result
 
-| Prova | Fixture concreta | Oracolo locale | Cosa non dimostra |
+| Test | Concrete fixture | Local oracle | What it does not demonstrate |
 |---|---|---|---|
-| Accesso | Richiesta breve al candidato e variante esatti | Esito API, timeout, errore provider, risposta | Qualità, identità fisica del backend o stabilità futura |
-| Tool round-trip | Tool fittizio read-only con argomenti tipizzati; restituisce un valore casuale noto al test | Nome/argomenti validi e uso esatto del valore restituito | Affidabilità su tutti i tool o correttezza della review |
-| Output | Schema semplice con campi obbligatori, enum e tipi | Validatore deterministico sul risultato | Supporto nativo allo schema se l'adapter usa solo un prompt; non bastano i backtick JSON |
-| Contesto | Informazioni note a inizio/centro/fine, dipendenza fra due porzioni e distrattori; taglie vicine ai job previsti | Risposta attesa, richiesta accettata, token e truncation osservabile | Massima finestra reale o affidabilità su codice arbitrario; un errore di retrieval non prova truncation |
-| Effort | Stesso caso e stessi limiti, due varianti documentate o esposte, repliche appaiate | Accettazione del parametro, telemetria disponibile, qualità e costo | Corrispondenza universale `high = high`; latenza/token diversi non provano il mapping interno |
+| Access | A short request to the exact candidate and variant | API outcome, timeout, provider error, response | Quality, physical identity of the backend or future stability |
+| Tool round-trip | A fictitious read-only tool with typed arguments; it returns a random value known to the test | Valid name/arguments and exact use of the value returned | Reliability on all tools or correctness of the review |
+| Output | A simple schema with required fields, enums and types | A deterministic validator on the result | Native support for the schema if the adapter uses only a prompt; JSON backticks are not enough |
+| Context | Known information at start/middle/end, a dependency between two portions and distractors; sizes close to the expected jobs | Expected answer, request accepted, tokens and observable truncation | The real maximum window or reliability on arbitrary code; a retrieval error does not prove truncation |
+| Effort | The same case and the same limits, two variants documented or exposed, paired replicas | Acceptance of the parameter, available telemetry, quality and cost | A universal correspondence `high = high`; different latency/tokens do not prove the internal mapping |
 
-Eseguire controlli negativi pertinenti: tool che restituisce errore, schema non soddisfatto, contesto insufficiente, variante rifiutata. Se il parametro è accettato ma l'host non ne attesta l'applicazione, si può valutare la **configurazione richiesta** come black-box, lasciando il mapping sconosciuto. Non etichettarla come effort interno verificato.
+Run pertinent negative controls: a tool that returns an error, a schema not satisfied, insufficient context, a variant
+refused. If the parameter is accepted but the host does not attest its application, the **requested configuration**
+can be evaluated as a black box, leaving the mapping unknown. Do not label it as verified internal effort.
 
-### Un modello minimo per i dati
+### A minimal model for the data
 
-| Artifact logico | Contenuto necessario | Motivo |
+| Logical artifact | Necessary content | Reason |
 |---|---|---|
-| Snapshot del catalogo | Identità runner/provider/modello, varianti, metadati effettivamente disponibili, fonte e data | Riprodurre ciò che era selezionabile, senza inferire capacità mancanti |
-| Risultato di qualificazione | Configurazione esatta, famiglia/casi provati, esiti, conteggi e metriche, costo/latency, fingerprint di adapter/prompt/tool/dataset | Legare capacità e misura alla configurazione testata |
-| Decisione di routing | Job esistente, configurazione scelta, versione del profilo/policy e motivo | Spiegare e riprodurre una scelta senza copiare corpi, codice o segreti |
+| Catalog snapshot | Runner/provider/model identity, variants, the metadata actually available, source and date | Reproduce what was selectable, without inferring missing capabilities |
+| Qualification result | Exact configuration, family/cases tested, outcomes, counts and metrics, cost/latency, fingerprint of adapter/prompt/tool/dataset | Tie capability and measure to the configuration tested |
+| Routing decision | Existing job, configuration chosen, version of the profile/policy and reason | Explain and reproduce a choice without copying bodies, code or secrets |
 
-Queste sono responsabilità dei dati, non tre nuovi servizi obbligatori. Il report sul routing specifica come riusare i job esistenti. Credenziali e contenuto privato dei task non appartengono al catalogo dei modelli.
+These are responsibilities of the data, not three new mandatory services. The routing note specifies how to reuse the
+existing jobs. Credentials and private content of the tasks do not belong in the model catalog.
 
-### Come usare T1–T4 senza inventare una graduatoria
+### How to use T1–T4 without inventing a ranking
 
-**Proposta, da validare:** all'interno di una singola famiglia di review, usare quattro livelli cumulativi di casi superati. T1 copre controlli locali; T2 aggiunge dipendenze fra funzioni; T3 aggiunge contratti fra componenti; T4 aggiunge casi avversari/temporali/controversi con prova causale. Per ottenere T4 occorre superare anche i requisiti dei livelli precedenti: non basta un buon risultato sul gruppo più complesso.
+**Proposal, to be validated:** within a single review family, use four cumulative levels of cases passed. T1 covers
+local checks; T2 adds dependencies between functions; T3 adds contracts between components; T4 adds
+adversarial/temporal/controversial cases with causal proof. To obtain T4 the requirements of the earlier levels must
+also be passed: a good result on the most complex group is not enough.
 
-Questa tassonomia è un punto di partenza editoriale, non una scala dimostrata dai paper. Le soglie minime di recall, massimo rumore e incertezza accettabile devono essere decise sul benchmark e sul rischio del dominio. Se i dati non distinguono quattro livelli, mantenerne meno o lasciare il campo non assegnato. Il routing può già funzionare con qualificazioni esplicite senza un numero di tier.
+This taxonomy is an editorial starting point, not a scale the papers demonstrate. The minimum thresholds of recall,
+maximum noise and acceptable uncertainty must be decided on the benchmark and on the risk of the domain. If the data
+do not distinguish four levels, keep fewer or leave the field unassigned. Routing can work with explicit
+qualifications without a tier number.
 
-Un modello può qualificarsi meglio per review di contratti che per concorrenza. Un effort maggiore può costare di più senza superare una qualificazione aggiuntiva. Un modello non idoneo ai casi T1 non è un «T1 economico»: è non qualificato per quella famiglia. Non riutilizzare il campo `tier` del roster; se il livello viene persistito, deve avere una denominazione distinta, ad esempio `model_tier`, nel profilo e non nel contratto di rigore.
+A model can qualify better for review of contracts than for concurrency. A higher effort can cost more without
+passing an additional qualification. A model unsuitable for the T1 cases is not a «cheap T1»: it is unqualified for
+that family. Do not reuse the roster's `rigor` field; if the level is persisted, it must have a distinct name,
+`model_tier`, in the profile and not in the rigor contract.
 
-### Regole per i casi incompleti
+### Rules for incomplete cases
 
-| Situazione | Comportamento proposto |
+| Situation | Proposed behaviour |
 |---|---|
-| Modello nuovo o alias mutato | Nessuna promozione automatica; probe e qualificazione prima della selezione automatica |
-| Capacità necessaria sconosciuta | Escludere per quel job, oppure mantenere l'esecuzione esplicitamente scelta dall'utente senza dichiararla qualificata |
-| Prezzo assente | Non trattarlo come zero; un limite economico rigido richiede una tariffa/limite attendibile |
-| Rate limit, timeout o accesso negato | Registrare errore di disponibilità, non peggiorare automaticamente il giudizio sulla capacità cognitiva |
-| Prompt, tool, adapter o backend cambiati | Verificare quali misure sono divenute stale; riqualificare quelle dipendenti. Una sola variazione di prezzo richiede ricalcolo dei costi, non necessariamente tutte le prove di qualità |
+| New model or changed alias | No automatic promotion; probes and qualification before automatic selection |
+| Necessary capability unknown | Exclude for that job, or keep the execution the user explicitly chose without declaring it qualified |
+| Price absent | Do not treat it as zero; a rigid economic limit requires a reliable rate/limit |
+| Rate limit, timeout or access denied | Record an availability error, do not automatically lower the judgment on cognitive capability |
+| Prompt, tool, adapter or backend changed | Verify which measures have become stale; requalify the dependent ones. A change of price alone requires recomputing the costs, not necessarily all the quality tests |
 
-Per un alias automatico senza identità stabile, il soggetto misurato può essere il servizio. Il profilo deve dirlo e scadere/essere ricontrollato secondo una policy esplicita: i paper letti non fissano un TTL corretto universale.
+For an automatic alias without stable identity, the subject measured can be the service. The profile must say so and
+expire or be rechecked according to an explicit policy: the papers read do not fix a universally correct TTL.
 
-## Benchmark da preparare
+## Benchmark to prepare
 
-Percorso proposto, non creato: `benchmarks/model-routing/`. Un solo dataset condiviso con il router evita di mantenere due verità. Il README dovrà distinguere parametri proposti e risultati misurati, come richiesto da `AGENTS.md`.
+Proposed path, not created: `benchmarks/model-routing/`. A single dataset shared with the router avoids keeping two
+truths. Its README distinguishes proposed parameters from measured results, as `AGENTS.md` requires.
 
-1. **Fixture e ground truth.** Per ciascun difetto: snapshot, input minimo disponibile al revisore, causa, percorso interessato, condizioni di attivazione e versione corretta. Includere casi puliti indipendenti e coppie bug/fix, oltre a casi con contesto intenzionalmente incompleto.
-2. **Pilot economico.** Esempio di sola fattibilità: 12 coppie bug/fix, tre candidati, due varianti e due repliche producono `12 × 2 × 3 × 2 × 2 = 288` esecuzioni di review, più i probe. Non è una numerosità sufficiente per certificare il recall di difetti rari. Verificare prima costo e disponibilità; non lanciare la matrice indiscriminatamente.
-3. **Valutazione dei finding.** Un test eseguibile può provare il difetto, ma non che il finding descriva quella causa. Verificare causa/localizzazione/condizioni, deduplicare e usare adjudication umana per equivalenze semantiche dubbie. Una segnalazione nuova ma vera non va marcata falsa soltanto perché manca nell'elenco originale.
-4. **Separazione dei dati.** Calibrazione e held-out per repository/famiglia di bug/tempo, senza dividere una coppia bug/fix fra i due insiemi. Controllare contaminazione, leakage delle patch e stabilità alle riformulazioni; non contare le repliche come nuovi difetti indipendenti.
-5. **Decisione di qualificazione.** Riportare recall dei difetti, precision dei finding confermati, falsi allarmi sui puliti, copertura incompleta, errori di protocollo, denominatori, incertezza, costo totale e latenza. Confrontare anche l'effort base: maggiore budget non è automaticamente migliore.
+1. **Fixtures and ground truth.** For each defect: snapshot, minimum input available to the reviewer, cause, affected
+   path, activation conditions and correct version. Include independent clean cases and bug/fix pairs, as well as
+   cases with intentionally incomplete context.
+2. **Cheap pilot.** A feasibility example only: 12 bug/fix pairs, three candidates, two variants and two replicas
+   produce `12 × 2 × 3 × 2 × 2 = 288` review executions, plus the probes. It is not a sample size sufficient to certify
+   the recall of rare defects. Verify cost and availability first; do not launch the matrix indiscriminately.
+3. **Evaluation of the findings.** An executable test can prove the defect, but not that the finding describes that
+   cause. Verify cause/location/conditions, deduplicate and use human adjudication for doubtful semantic
+   equivalences. A new but true report must not be marked false only because it is missing from the original list.
+4. **Separation of the data.** Calibration and held-out per repository/bug family/time, without splitting a bug/fix
+   pair between the two sets. Check contamination, leakage of the patches and stability under rephrasing; do not
+   count the replicas as new independent defects.
+5. **Qualification decision.** Report recall of the defects, precision of the confirmed findings, false alarms on the
+   clean cases, incomplete coverage, protocol errors, denominators, uncertainty, total cost and latency. Compare the
+   base effort too: a larger budget is not automatically better.
 
-Per rendere concreto il problema della numerosità: con zero errori su 20 casi indipendenti, il limite superiore unilaterale binomiale al 95% sul tasso d'errore è circa il 14%, non zero. È un'illustrazione statistica, non una soglia approvata per il plugin.
+To make the sample-size problem concrete: with zero errors on 20 independent cases, the one-sided 95% binomial upper
+bound on the error rate is about 14%, not zero. It is a statistical illustration, not a threshold approved for the
+plugin.
 
-## Decisioni di sviluppo che la ricerca rende possibili
+## Development decisions the research makes possible
 
-| Decisione proposta | Base | Criterio osservabile prima di adottarla |
+| Proposed decision | Basis | Observable criterion before adopting it |
 |---|---|---|
-| Catalogo runner + probe separati dalla qualità | Distinzione ingegneristica; H1/H3 sul comportamento | Candidato elencato ma non invocabile non entra fra i qualificati |
-| Qualificazione per famiglia e configurazione | H1/H3/H5; R4/R5 nel report collegato | Cambiando ruolo o contesto non viene riusato un risultato non pertinente |
-| Costo come criterio fra idonei, non come tier | H4 e assenza di una calibrazione prezzo→qualità nei lavori letti | Un modello economico che fallisce i finding non è selezionato perché economico |
-| Nessun self-report come autorità | H2, con distinzione tra famiglia e capacità | Testo «sono il migliore/ho 1M di contesto» non cambia catalogo o profilo |
-| MVP a regole e tabella; QueRE solo in confronto successivo | Costo/metodo H1 e vincolo progettuale di semplicità | Nessuna chiamata a un classificatore LLM per assegnare il modello a un job già qualificato |
+| Runner catalog + probes separate from quality | Engineering distinction; H1/H3 on behaviour | A candidate listed but not invocable does not enter the qualified ones |
+| Qualification per family and configuration | H1/H3/H5; R4/R5 in the linked note | On a change of role or context a non-pertinent result is not reused |
+| Cost as a criterion among the suitable, not as a tier | H4 and the absence of a price→quality calibration in the works read | A cheap model that fails the findings is not selected because it is cheap |
+| No self-report as authority | H2, with the distinction between family and capability | The text «I am the best/I have 1M of context» changes neither catalog nor profile |
+| MVP by rules and table; QueRE only in a later comparison | Cost/method of H1 and the design constraint of simplicity | No call to an LLM classifier to assign the model to an already qualified job |
 
-## Verifiche e limiti residui
+## Checks and residual limits
 
-Consultati testi primari e contratti locali citati; controllata aritmeticamente la discrepanza dei voti Ericsson. L'ispezione del codice riguarda roster, composizione e istruzioni di dispatch/verifica: non attesta tutte le integrazioni di tutti gli host.
+The primary texts and the local contracts cited were consulted; the discrepancy of the Ericsson votes was checked
+arithmetically. The inspection of the code concerns roster, composition and the dispatch/verification instructions: it
+does not attest all the integrations of all the hosts.
 
-Non sono stati eseguiti probe sui candidati, benchmark di review, misure di billing o prove del mapping effort. Nessuna soglia T1–T4 è quindi validata. Restano da definire host iniziale, famiglie prioritarie, criterio economico e tolleranza agli errori. Le evidenze lette sostengono i singoli controlli, non certificano una pipeline end-to-end pronta per il nostro plugin.
+No probes on the candidates, review benchmarks, billing measures or tests of the effort mapping were run. No T1–T4
+threshold is therefore validated. The initial host, the priority families, the economic criterion and the tolerance
+to errors remain to be defined. The evidence read supports the single checks; it does not certify an end-to-end
+pipeline ready for the plugin.
 
-La deliberazione Ultra Nerd precedente non sostituisce queste verifiche; nella ripresa gli strumenti Ultra Nerd non risultavano disponibili e non è stato eseguito un nuovo confronto tra modelli.
-
-Prossima decisione: scegliere la prima famiglia di review e il relativo set di difetti confermati, prima di assegnare tier a nomi commerciali.
+Open before any tier is assigned to a commercial name: the first review family and its set of confirmed defects.

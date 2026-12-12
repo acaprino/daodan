@@ -30,7 +30,7 @@ EVIDENCE = 20  # sites kept per relation, as the envelope keeps
 BUILT = ("codice", "fisico")  # default natures when none are asked and the envelope has no UI nodes
 SUPPORTED_LEVELS = ("persone", "codice", "fisico")  # natures the app builds (`logico` and `dati` wait for the system map)
 MODES = ("highlight", "hide")  # what the filter by nature does to the other nodes: dims them, or hides them
-GRADES = ("uncertain", "declared", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
+GRADES = node_model.STATUSES  # a relation's statuses, weakest first
 BLOCK = 300  # the children a view shows of an open group at once, the view of the spec's measure
 
 
@@ -1051,7 +1051,10 @@ def _match_step_edge(
             matched = by_conflict
     if len({item["edge_id"] for item in matched}) > 1:
         expected_status = _step_status(step)
-        by_status = [item for item in matched if item["status"] == expected_status]
+        # A relation is no more certain than its nodes (`visual._finish_relations`): a proven step's arrow towards
+        # an inferred node is `inferred`.
+        wanted = {expected_status, "inferred"} if expected_status == "confirmed" else {expected_status}
+        by_status = [item for item in matched if item["status"] in wanted]
         if by_status:
             matched = by_status
     ids = sorted({item["edge_id"] for item in matched})

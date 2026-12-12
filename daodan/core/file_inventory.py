@@ -1,4 +1,4 @@
-"""The file inventory, the first write of a snapshot (spec 8.6): every file of the perimeter, once, as read.
+"""The file inventory, the first write of a snapshot (`docs/architecture/steps/01-list-files.md`): every file of the perimeter, once, as read.
 
 One row per file, `{size, mtime, raw_hash, language}`, in walk order, in a SQLite store with no file entries.
 `snapshot.write_reading` reads the files it lists, in this order and language. The header counts, by Linguist's name
@@ -8,8 +8,8 @@ expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), 
 (`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`); else binary, as Git
 tells it (`source_files.git_binary`). A dependency folder the walk never enters (`vendor/`, `node_modules/`, a
 committed `dist/`) is named by the same expressions and attributes. A generated file is known only from
-`.gitattributes`: Linguist's `generated.rb` is code, not data. A file whose name `file-formats.json` forbids is
-`forbidden`, named by its path alone: nothing opens it (`source_files.iter_walked`, `source_files.git_binary`). Where
+`.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out for its name (the owner's rule of
+10 December 2026, `daodan.secrets`); an environment file is recorded by its name. Where
 Git cannot read the attributes the project declares, or tell binary files apart, `excluded_unknown` says why.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import catalog as format_catalog, linguist_name, linguist_type
 from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
                           relative_to_root, repo_root, scope_record)
-from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter, _is_link
+from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
 WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason
@@ -82,50 +82,10 @@ def grouped(reasons: dict[str, str | None]) -> list[dict]:
     return [{"path": path, "why": why} for path, why in excluded.items()]
 
 
-def forbidden_paths(store, root: Path | str | None = None) -> list[str]:
-    """Relative paths of `forbidden` entries in `store["excluded"]`, expanding collapsed `folder/` entries
-    via `Perimeter.walk()` (names only, no file opened, no symlink crossed) when `root` is present."""
-    if store is None or not hasattr(store, "get"):
-        return []
-    out: set[str] = set()
-    root_path = Path(root) if root is not None else None
-    resolved_root = root_path.resolve() if root_path is not None and root_path.is_dir() else None
-    for entry in store.get("excluded") or ():
-        if not isinstance(entry, dict) or entry.get("why") != "forbidden":
-            continue
-        rel = entry.get("path")
-        if not isinstance(rel, str) or not rel:
-            continue
-        if not rel.endswith("/"):
-            out.add(rel)
-            continue
-        if resolved_root is None or root_path is None:
-            continue
-        folder_rel = rel.rstrip("/")
-        if not folder_rel or folder_rel.startswith("/") or ".." in folder_rel.split("/"):
-            continue
-        parts = Path(folder_rel).parts
-        if any(_is_link(root_path.joinpath(*parts[:depth])) for depth in range(1, len(parts) + 1)):
-            continue
-        candidate = root_path / folder_rel
-        try:
-            resolved_dir = candidate.resolve()
-        except OSError:
-            continue
-        if not resolved_dir.is_dir() or not resolved_dir.is_relative_to(resolved_root):
-            continue
-        for here, filenames in Perimeter(candidate).walk():
-            for name in filenames:
-                out.add((here / name).relative_to(root_path).as_posix())
-    return sorted(out)
-
-
-def excluded(root: Path, paths: list[str], folders: list[str] = (),
-             forbidden: list[str] = ()) -> tuple[list[dict], str | None]:
+def excluded(root: Path, paths: list[str], folders: list[str] = ()) -> tuple[list[dict], str | None]:
     """The files of `paths` and the folders of `folders` the walk did not enter (relative to `root`) that are not the
-    project's own code, and the files of `forbidden` (the names the walk forbids, by their paths alone), grouped by
-    folder, and why the attributes the project declares were not read, or binary files not told apart, if they were
-    not."""
+    project's own code, grouped by folder, and why the attributes the project declares were not read, or binary files
+    not told apart, if they were not."""
     said, unknown = git_attributes(root, [*paths, *folders], ATTRIBUTES.values())
     binary, untold = git_binary(root, paths)
 
@@ -134,7 +94,6 @@ def excluded(root: Path, paths: list[str], folders: list[str] = (),
 
     reasons = {rel: reason(rel, rel) or ("binary" if rel in binary else None) for rel in paths}
     reasons.update({f"{rel}/": reason(rel, f"{rel}/") for rel in folders})  # Linguist's expressions end a folder in `/`
-    reasons.update(dict.fromkeys(forbidden, "forbidden"))
     return grouped(reasons), "; ".join(filter(None, (unknown, untold))) or None
 
 
@@ -209,9 +168,8 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             count = 0
             counts: dict[str, list] = {}
             walked: list[str] = []
-            forbidden: list[Path] = []
             gaps: list[dict] = []
-            for path in iter_walked(target, perimeter, forbidden):
+            for path in iter_walked(target, perimeter):
                 rel = relative_to_root(path, root)
                 named = _shown(rel) == rel
                 if named:
@@ -253,8 +211,7 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                              "detail": f"{rel} could not be listed: its files were not inventoried"})
             left_out, unknown = excluded(root, walked, [relative_to_root(path, root)
                                                         for path in perimeter.dependency_directories
-                                                        if target.is_dir()],
-                                         [relative_to_root(path, root) for path in forbidden])
+                                                        if target.is_dir()])
             header = {"schema": SCHEMA, "target": relative_to_root(target, root) or ".", "root": root.as_posix(),
                       "scope": scope_record(perimeter, root), "git": git_info(root), "metrics": metrics,
                       "unread": _unread(counts),

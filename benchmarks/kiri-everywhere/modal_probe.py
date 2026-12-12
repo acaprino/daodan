@@ -33,8 +33,8 @@ try:
 except ImportError:  # inside the sandbox, where only the probe runs
     modal = None
 
-VARIANTS = ("leaf", "plan")  # `--cgroup`, README «Parametri»
-ROOT_MODES = ("pivot", "chroot")  # `--root-mode`, README «Parametri»
+VARIANTS = ("leaf", "plan")  # `--cgroup`, README «Method»
+ROOT_MODES = ("pivot", "chroot")  # `--root-mode`, README «Method»
 OLD_ROOT = ".daodan-old-root"  # where `pivot_root` puts the host's root, unmounted at once
 MARKER = "DAODAN_KIRI_PROBE"  # set only by the entrypoint's exec in the sandbox
 PROBE_PATH = "/repo/kiri_probe.py"
@@ -352,7 +352,7 @@ def measure(results: dict, key: str, title: str, needs: tuple[str, ...], body) -
 
 
 def entries(state: dict) -> dict[str, list[str]]:
-    """The two ways into the engine (README «Forme d'ingresso»): the plan's, with the root folder as `nsenter` opens
+    """The two ways into the engine (README «Method», entry forms): the plan's, with the root folder as `nsenter` opens
     it before it enters, and the root of the engine's first process as that process sees it. After `pivot_root` the
     launcher's own root is the root folder (pivot_root(2) moves it), so the plan's form takes `--root` without a value."""
     docker = ["/usr/bin/env", "-i", "HOME=/root", "/usr/bin/docker", "-H", state["container"].SOCKET]

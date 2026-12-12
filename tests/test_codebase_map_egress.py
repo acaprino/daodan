@@ -332,6 +332,86 @@ def test_preflight_asks_for_the_hosts_nobody_decided_and_names_the_files_that_de
     assert egress.preflight("/work/other", ("github.com",))[0][0]["declared_in"] == []  # declared for another project
 
 
+def test_without_the_flag_an_analysis_answers_nothing_and_the_request_waits_for_the_person(monkeypatch):
+    monkeypatch.delenv(egress.ANSWERS, raising=False)
+    with egress.analysis(PROJECT):
+        assert not egress.answerable() and not egress.ALLOWS_ALL
+        asked, gaps = egress.preflight(PROJECT, ("download.example.org",))
+        assert [row["host"] for row in asked] == ["download.example.org"]
+        assert gaps[0]["kind"] == "approval_required"
+        assert [row["host"] for row in egress.pending(PROJECT)] == ["download.example.org"]
+        assert egress.session(PROJECT) == egress.new_session() and egress.answered(PROJECT) == []
+
+
+def test_the_flag_allows_each_public_host_once_for_its_analysis_and_names_itself_as_the_author(monkeypatch, capsys):
+    monkeypatch.delenv(egress.ANSWERS, raising=False)
+    with egress.analysis(PROJECT, allow_all_hosts=True):
+        assert egress.answerable()  # the proxy holds the connection for the answer, given at once
+        assert "--dangerously-allow-all-hosts" in capsys.readouterr().err  # said when the analysis starts
+        assert egress.preflight(PROJECT, ("download.example.org",)) == ([], [])
+        with egress.asking("gradle"):
+            assert egress.collect(PROJECT, [{"host": "files.example.org", "port": "443"}], waits=True) == ([], [])
+        assert not egress.pending(PROJECT)
+        assert egress.session(PROJECT) == {"allow": ["download.example.org", "files.example.org"], "deny": []}
+        assert egress.answered(PROJECT) == [
+            {"host": "download.example.org", "port": "443", "tool": "", "answer": "once", "by": egress.FLAG},
+            {"host": "files.example.org", "port": "443", "tool": "gradle", "answer": "once", "by": egress.FLAG}]
+        assert egress.preflight("/work/other", ("files.example.org",))[0]  # another project's analysis has no flag
+        egress.respond("files.example.org", PROJECT, "no")  # the person's later answer stands, as theirs
+        assert [row["host"] for row in egress.answered(PROJECT)] == ["download.example.org"]
+    assert not egress.ALLOWS_ALL and not egress.answerable()
+    assert egress.answered(PROJECT) == [] and egress.session(PROJECT) == egress.new_session()  # ended with it
+    assert egress.preflight(PROJECT, ("files.example.org",))[0]  # the next analysis asks again
+
+
+@pytest.mark.parametrize("host", ["10.1.1.1", "127.0.0.1", "169.254.169.254", "localhost", "db.localhost"])
+def test_the_flag_refuses_the_user_s_own_network_and_the_cloud_metadata_address(host):
+    with egress.analysis(PROJECT, allow_all_hosts=True):
+        asked, denied = egress.collect(PROJECT, [{"host": host, "port": "443"}])
+        assert not asked and [gap["kind"] for gap in denied] == ["host_denied"]
+        assert egress.session(PROJECT) == {"allow": [], "deny": [host]}
+        assert [(row["answer"], row["by"]) for row in egress.answered(PROJECT)] == [("no", egress.FLAG)]
+
+
+def test_a_name_the_flag_allowed_still_reaches_public_addresses_only(monkeypatch):
+    """The answer opens a name; the proxy resolves it and connects to a public address or to none
+    (`egress_proxy.connect_public`), whoever allowed the host."""
+    from daodan.core import egress_proxy
+    for address in ("169.254.169.254", "127.0.0.1", "10.0.0.7", "fd00:ec2::254"):
+        monkeypatch.setattr(egress_proxy.socket, "getaddrinfo",
+                            lambda *_, address=address, **__: [(0, 0, 0, "", (address, 443))])
+        monkeypatch.setattr(egress_proxy.socket, "create_connection",
+                            lambda *_, **__: pytest.fail("a non-public address was connected to"))
+        assert egress_proxy.connect_public("metadata.example.org", 443) is None
+
+
+def test_the_flag_writes_nothing_to_the_project_s_lists_or_the_canonical_hosts(checkout):
+    host, canonical = "storage.googleapis.com", egress.REGISTRIES
+    for _ in range(2):  # each analysis asks again: the answer of the one before ended with it
+        with egress.analysis(checkout, allow_all_hosts=True):
+            assert egress.decide(host, checkout, egress.load(checkout), egress.session(checkout)) == "ask"
+            for _download in range(2):
+                assert egress.collect(checkout, [{"host": host, "port": "443"}], waits=True) == ([], [])
+            assert egress.decide(host, checkout, egress.load(checkout), egress.session(checkout)) == "allow"
+            assert [row["host"] for row in egress.answered(checkout)] == [host]
+        assert egress.load(checkout) == EMPTY and not egress.project_file_of(checkout).exists()  # no file written
+    assert egress.REGISTRIES == canonical and host not in egress.POLICY.canonical
+
+
+def test_only_the_command_line_can_set_the_flag():
+    """No setting of the App, no argument of an MCP tool and no environment variable turns it on: the App's server and
+    the MCP service and server name neither the flag nor the entry it sets, and `analysis` reads no environment."""
+    import inspect
+    from daodan.core import app, app_view, mcp_server, mcp_service, resolve_edges, snapshot
+    for module in (app, app_view, mcp_server, mcp_service):
+        source = inspect.getsource(module)
+        assert "allow_all" not in source and "dangerously" not in source and "ALLOWS_ALL" not in source, module.__name__
+    assert "environ" not in inspect.getsource(egress.analysis) + inspect.getsource(egress.allowing_all)
+    assert "on_request" not in inspect.signature(egress.analysis).parameters  # the callable that answered is gone
+    assert "allow_all_hosts=args.allow_all_hosts" in inspect.getsource(resolve_edges.main)
+    assert inspect.getsource(snapshot.cmd_write).count("allow_all_hosts=") == 2  # its steps and the pass it starts
+
+
 def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_person(monkeypatch):
     """`T1.F.3`: as a PC's firewall, where a person answers (`DAODAN_ANSWERS=app`, set by the app for the analyses it
     starts) a run does not start without its tool's hosts and does not stop either: it waits, with no time limit,

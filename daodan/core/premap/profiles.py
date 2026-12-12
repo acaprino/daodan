@@ -1,7 +1,7 @@
 """Source: deployment and runtime profiles read by their official tools (Skaffold, Kustomize, Helm) and
 multi-directory Kubernetes ConfigMap overlays.
 
-Measured on Modal in `benchmarks/project-model/README.md` (`T2.F.1`–`T2.F.2`):
+Measured on Modal in `benchmarks/project-model/profile-mechanisms.md` and `profile-tools.md`:
 - `profiles` (rank `model`): runs pinned static Linux amd64 binaries (`kustomize` 5.8.3, `skaffold` 2.25.0,
   `helm` 4.3.2) inside Daodan's container with no network (`phase: "execute"`) and parses their YAML output into
   `profiles` facts `{profile, declared_in, tool, units, config}`. Every command failure becomes a `model_failed` gap.
@@ -23,7 +23,7 @@ from typing import Any
 
 NAME, VERSION, RANK = "profiles", "daodan/premap/v1", "model"
 
-# Official static Linux amd64 releases verified in `T2.F.2` (`benchmarks/project-model/results/profile-tools-probe.json`).
+# Official static Linux amd64 releases verified in `benchmarks/project-model/profile-tools.md` (`results/profile-tools-probe.json`).
 KUSTOMIZE = (
     "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz",
     "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61",
@@ -509,16 +509,11 @@ def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dir
 
 def read_files(context) -> dict[str, Any] | None:
     """Reader source (`profiles-files`): multi-directory Kubernetes ConfigMap overlays and unsupported-mechanism gaps."""
-    from daodan.core import file_inventory
-
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     store = getattr(context, "store", None) or {}
-    root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
     excluded_paths = sorted({
-        *(entry["path"] for entry in (store.get("excluded") or ())
-          if isinstance(entry, dict) and isinstance(entry.get("path"), str) and not entry["path"].endswith("/")),
-        *file_inventory.forbidden_paths(store, root),
-    })
+        entry["path"] for entry in (store.get("excluded") or ())
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str) and not entry["path"].endswith("/")})
     if not files and not excluded_paths:
         return None
     read_text = getattr(getattr(context, "inventory", None), "text", None)

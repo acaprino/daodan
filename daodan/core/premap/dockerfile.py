@@ -2,7 +2,8 @@
 
 `commands` describes, in the execution of Daodan's container, `daodan-dockerfile`: `dockerfile_stages.go` beside
 this file, built with BuildKit's Dockerfile frontend at `VERSION` (its parser, `instructions.Parse` and the shell
-lexer BuildKit expands words with), which prints each stage with its base and each instruction with its lines,
+lexer BuildKit expands words with; the `go.mod` and `go.sum` beside it lock the modules, which Daodan downloads on
+the host and carries in, `preparation.go_modules`: the build has no network), which prints each stage with its base and each instruction with its lines,
 its words expanded with the Dockerfile's ARG and ENV values and its flags. A build is declared where Compose
 declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Compose picks it), Compose itself
 (`docker-compose config --format json`, the static binary `compose` pins, which the helper runs) resolves each
@@ -45,6 +46,7 @@ COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
 COMMAND_MANIFESTS = COMPOSE_FILES
+# Compose prints unstructured diagnostics on stderr. These patterns read diagnostics only.
 WARNING = re.compile(r"level=warning")  # Compose's warnings, printed after its error
 UNSET = re.compile(r'The \\?"(\w+)\\?" variable is not set')  # a variable Compose interpolates blank
 
@@ -139,6 +141,13 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
                     if head.isdigit() and 1 <= int(head) <= 65535:
                         return int(head)
     return None
+
+
+def external_stages(build: dict):
+    """BuildKit uses an index, including zero, for a stage that inherits another stage."""
+    for stage in build.get("stages") or ():
+        if stage.get("base_stage") is None and (stage.get("base") or "").lower() != "scratch":
+            yield stage
 
 
 def read(context, commands, results):
@@ -245,7 +254,22 @@ def read(context, commands, results):
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
-    out_facts = {**({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
+    from daodan.core.premap.module_graph import declared_image
+
+    packages = {}
+    for build in facts:
+        path = build["dockerfile"]
+        for stage in external_stages(build):
+            base = stage.get("base") or ""
+            image = declared_image(base)
+            if image:
+                where = f"{path}#L{stage['line']}" if stage.get("line") else path
+                packages.setdefault((path, image), {"ecosystem": "docker", "name": image, "declared_in": where})
+            else:
+                gaps.append({"kind": "model_partial", "path": path, "detail": "BuildKit left the base image unresolved",
+                             "remedy": "Supply the missing build arguments in the build configuration."})
+    out_facts = {**({"packages": list(packages.values())} if packages else {}),
+                 **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),
                  **({"command_files": [{"path": path, "nodes": nodes, "partial": False}
                                        for path, nodes in listings.items()]} if listings else {})}

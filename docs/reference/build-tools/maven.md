@@ -1,0 +1,110 @@
+# Apache Maven
+
+Maven is the JVM build tool and dependency manager that builds a reactor of modules from `pom.xml` files.
+Family: [JVM build tools](families/jvm.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | static read, container model, start commands, restore, step 6 index (Java, Kotlin), step 7 observed tests and starts |
+| Official site | [maven.apache.org](https://maven.apache.org/) |
+| Pinned version | Maven `3.10.0`: `MAVEN` in `daodan/core/preparation/jvm.py` (steps 6 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/maven.py` (step 4) |
+| Pinned plugins | `maven-help-plugin:3.5.1` (`HELP` in `premap/maven.py`), `maven-dependency-plugin:3.8.1` (`RESTORES["maven"]` in `preparation/jvm.py`) |
+| Trigger files | `pom.xml`; `.mvn/wrapper/maven-wrapper.properties` for the version of steps 6 and 7 |
+| `build-tools.json` gate | `"maven": ["maven"]` |
+
+## In the pipeline
+
+POM and MSBuild XML share one Expat reader for element locations. A comment that mentions a coordinate cannot supply its line.
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `maven` source is enabled |
+| 4 `find_modules` | host (`jvm-files`), container (`maven`, phase `prepare`) | the effective POM of each top folder that holds a `pom.xml`: inheritance and interpolation resolved, profiles activated as their `activation` says | `units` of kind `maven-module` named `groupId:artifactId` (source folders, reactor dependencies, repositories' origins, `compile_excludes`), a `maven` `workspace`, `packages`, `starts` |
+| 6 `link_calls` | container | as the [family](families/jvm.md#step-6-analyzers); Maven's Kotlin is indexed after the build by the Kotlin Analysis API indexer scip-java ships, module by module | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-answers.jsonl` |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run` or `exec:java` | observed call sites, test counts, running apps |
+
+A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `exec-maven-plugin` with a
+`mainClass` in its configuration (`STARTS`; the first wins). The entry has no port and needs no build first.
+
+## Fast scan
+
+The XML parser reads the POM's direct toolchain declarations, package versions, parent and plugin coordinates
+and their source lines. Invalid XML leaves a `manifest_unreadable` gap for that POM. Correct the XML and repeat
+the scan. Values that depend on an undeclared compiler property leave a `toolchain_undeclared` gap.
+
+The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
+artifact name, description, source folders, workspace membership and edges to the other modules.
+
+## Commands Daodan runs
+
+Step 4 (`MAVEN_OPTS=-Xmx512m`):
+
+```sh
+o=$(mktemp) && mvn -B -ntp -q org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Dverbose -Doutput="$o" >&2 && cat "$o"
+```
+
+Restore:
+
+```sh
+mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline
+```
+
+Step 6:
+
+```sh
+"$SCIP_JAVA" index --output "$OUT/index.scip" --build-tool=maven --targetroot "$WORK/.daodan-scip-targetroot"
+mvn -q --batch-mode dependency:build-classpath -Dmdep.outputFile=target/daodan-classpath.txt -Dmdep.includeScope=test
+"$SCIP_JAVA" aggregate --output "$OUT/index.scip" "$MAVEN_TARGETROOT"
+"$SCIP_JAVA" aggregate --no-emit-inverse-relationships --output "$OUT/index-forward.scip" "$TARGETROOT"
+javap -p -v <classes>
+```
+
+Step 7, observed tests (preparation, then execution under the agent):
+
+```sh
+mvn -B test-compile
+mvn -B -fae -Dmaven.test.failure.ignore=true test -DforkCount=1 -Djvm=/tmp/daodan-no-jvm/bin/java
+timeout -k 30 3600 mvn -B -o -fae -Dmaven.test.failure.ignore=true test
+```
+
+The second command resolves Surefire's test provider with a `java` that exits at once, so no test runs there.
+
+Step 7, starts (`argv` of the `starts` entry; `-f` only when the reactor is not the module's folder):
+
+```sh
+mvn -B test-compile
+mvn [-f <reactor>] -pl <groupId:artifactId> spring-boot:run
+mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
+```
+
+## Code
+
+- `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`
+- `daodan/core/preparation/jvm.py`, `daodan/core/container_runner.py` (`TOOLS["maven"]`)
+- `daodan/core/indexers/jvm.py` (`MAVEN_KOTLIN`, `SCIP_INDEX`), `java.py`, `kotlin.py`
+- `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/runner.py`
+
+## Limits and known gaps
+
+- A failed or empty `effective-pom` answer is `model_failed`. Maven supplies no unit for a POM outside the reactor.
+- Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 6, and its `distributionUrl` must be
+  on Maven Central, as the [family](families/jvm.md#official-distributions-and-wrappers) says.
+- scip-java's index is written to `.daodan-scip-targetroot`, outside every module's `target/`, so the build's `clean`
+  does not delete it.
+- A build that gives no index is built once more with the root pom's compiler plugin reduced to the plain javac and
+  each level under 8 raised to 8: `build_edited`. A build that states a Java under 17 is indexed on the image's JDK:
+  `jdk_unsupported`.
+- The effective POM gives packages without a version; the version a pom writes is read by `jvm-files`.
+- `starts` carry no port.
+- A build that clears its test JVMs' environment (Surefire's `excludedEnvironmentVariables`) is `not_observed`.
+
+## Tests
+
+- `tests/test_codebase_map_premap_maven.py`
+- `tests/test_codebase_map_indexers_jvm.py`
+- `tests/test_codebase_map_dynamic_jvm.py`
+- `tests/test_real_jvm_build_tools.py`
+- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

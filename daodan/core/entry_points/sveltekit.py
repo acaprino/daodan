@@ -3,7 +3,7 @@
 `commands` describes, in each folder whose `package.json` declares `@sveltejs/kit`, the project's own `svelte-kit sync` (`npx
 --no-install`: the runner's setup restores the project's packages first, `container_runner.TOOLS`, and installs nothing else;
 `npm_config_offline` makes a command that is not installed fail at once with npm's own words and not after its retries,
-measured 0.6 s against 70.6 s, `benchmarks/sveltekit-routes/`) under `timeout` (the folders share `SYNC_TOTAL` seconds, and the
+measured 0.6 s against 70.6 s, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/sveltekit-routes/`) under `timeout` (the folders share `SYNC_TOTAL` seconds, and the
 cause of 124 and 137 is the gap's) and the print of `.svelte-kit/types/route_meta_data.json`. The command loads `svelte.config.js`
 and `vite.config.ts`, which is code of the project, so it runs only there, and it writes `.svelte-kit/` (58 files on the benchmark's
 fixture) into the container's copy.
@@ -50,7 +50,7 @@ ENV = {"npm_config_offline": "true"}
 # met, read the option from the generated `tsconfig.json`, whose `extends` the tool prints, or take the types the tool documents
 META = ".svelte-kit/types/route_meta_data.json"
 SYNC_TOTAL = 900  # seconds `svelte-kit sync` may take in all the folders together: a run lasts 1800, the restore of the packages in it
-# measured: `svelte-kit sync` took 1.0-2.4 s on the fixture (`benchmarks/sveltekit-routes/README.md`); the memory is Next.js's, 3 GB
+# measured: `svelte-kit sync` took 1.0-2.4 s on the fixture (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/sveltekit-routes/README.md`); the memory is Next.js's, 3 GB
 # (`container_runner.TOOLS`, a test keeps the two equal): a project with many routes may need more, and it is not measured
 MEMORY_GB = 3
 
@@ -77,7 +77,7 @@ def _failed(command: dict, result: dict) -> str:
     if result["returncode"] == 124:  # `timeout` ended the command
         return f"svelte-kit sync did not end in {seconds} seconds"
     if result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        return f"svelte-kit sync was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({MEMORY_GB} GB)"
+        return f"svelte-kit sync was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({frameworks.memory_gb(result, MEMORY_GB)} GB)"
     return f"svelte-kit sync exited with {result['returncode']}: {frameworks.excerpt(result)}"
 
 
@@ -98,7 +98,7 @@ def _files(listed) -> dict[str, str]:
 def _schema(route: str) -> str | None:
     """The route id as `REST` reads a path (`flows.path_schema`: `[id]` and `[id=matcher]` are `{}`), or None for an id that stands
     for no single schema: a rest (`[...rest]`), an optional segment (`[[opt]]`) or a group (`(shop)`). No file `svelte-kit sync`
-    writes ties an id to its URL (`Pathname()` of `non-ambient.d.ts` is a union with no id, `benchmarks/sveltekit-routes/README.md`),
+    writes ties an id to its URL (`Pathname()` of `non-ambient.d.ts` is a union with no id, `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/sveltekit-routes/README.md`),
     so a group is not taken out by a rule of ours: its route has no schema. The segments are read as the framework writes them: a
     text with no grammar, read with string operations, as `nextjs._next_path` does."""
     # shortcut: a route under a group has no schema, so Noir's `/cart` and the row of `/(shop)/cart` stay two, when a SvelteKit writes each id's URL: read it there

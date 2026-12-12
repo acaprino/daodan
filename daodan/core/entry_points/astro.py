@@ -8,7 +8,7 @@ prints, for each attribute that starts so on an element of the page, where it is
 declarations. Nothing of the project's runs on this machine: the script needs the project's restored packages
 (`container_runner.TOOLS`) and runs in the execution, behind the run's proxy.
 
-What `parse` gives is the event and where it is, to the line and the column (`benchmarks/astro-compiler/`: every attribute start is
+What `parse` gives is the event and where it is, to the line and the column (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/astro-compiler/`: every attribute start is
 exact, on both compilers; the script checks each one against the text before it prints it). Which attributes are events is Astro's
 own: the members of `DOMAttributes` in `astro-jsx.d.ts`, the declarations `astro` ships for its JSX, read from the syntax tree of
 TypeScript (`QUERIES["astro_events"]`); `one="two()"` starts with `on` and is no event. `lib.dom.d.ts` (`GlobalEventHandlers`) was

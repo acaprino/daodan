@@ -2,6 +2,7 @@
 
     python tests/modal_pytest.py tests/test_codebase_map_premap.py -q -k toolchains
     python tests/modal_pytest.py --shards 32 -q -n 2     # every suite under tests/, in 32 containers at once
+    python tests/modal_pytest.py --live-llm              # opt-in live tests against .mukade/endpoints.json (Modal secret daodan-llm)
 
 Behind a proxy (a cloud session): `pip install 'modal[api-proxy-support]'`, and `modal run tests/modal_pytest.py --args "<tests> -q"`
 instead of the launcher, which drops the proxy variables of the shell.
@@ -57,8 +58,14 @@ PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY"
 if __name__ == "__main__":  # the launcher: Modal's client does not go through a proxy of this shell
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    raw_args = sys.argv[1:]
+    if "--live-llm" in raw_args:
+        forwarded = [arg for arg in raw_args if arg != "--live-llm"]
+        script = str(HERE / "modal_live_llm.py")
+        cmd = ["modal", "run", script, *(["--args", shlex.join(forwarded)] if forwarded else [])]
+        raise SystemExit(subprocess.run(cmd, env=environment, cwd=REPO).returncode)
     raise SystemExit(subprocess.run(["modal", "run", str(Path(__file__).resolve()), "--args",
-                                     shlex.join(sys.argv[1:])], env=environment, cwd=REPO).returncode)
+                                     shlex.join(raw_args)], env=environment, cwd=REPO).returncode)
 
 import modal  # noqa: E402
 
@@ -91,9 +98,9 @@ FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.r
 # again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
 # folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
 # serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.9/"
-                  "stack-analyzer-daodan-1.27.6-daodan.9.tgz",
-                  "758642d6fd39ed9e1ad51e0143d19d62a707d5c543e215e615f8fe7e875a519d", "/opt/stack-analyser")
+STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.10/"
+                  "stack-analyzer-daodan-1.27.6-daodan.10.tgz",
+                  "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d", "/opt/stack-analyser")
 FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                         "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
                         % STACK_ANALYSER)
@@ -101,7 +108,8 @@ FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urll
 # its package wants the manual folder the slim image leaves out.
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
-         .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless")
+         .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
+                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/node /usr/local/bin/node",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/npm /usr/local/bin/npm",
@@ -129,7 +137,8 @@ if LOCAL:
     for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
-    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):
+    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
+                 ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)
 DURATIONS = "tests/.test_durations"  # pytest-split's seconds per test id: in git, loaded by the image, refreshed by --store-durations

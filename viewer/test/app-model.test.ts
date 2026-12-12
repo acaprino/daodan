@@ -64,8 +64,8 @@ const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', c
 // The plan of a run that is over, in the server's form: its steps are the path.
 const PLAN = JSON.parse(readFileSync(new URL('./plan.json', import.meta.url), 'utf8'));
 const DONE = { ...PLAN, steps: PLAN.steps.map((step: object) => ({ ...step, state: 'done' })) };
-const ready = { context, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: DONE }, engine: { engine: 'claude', engines: ['claude'] }, links: { state: 'idle' } };
-const none = { context: null, job: { state: 'idle' }, engine: { engine: null, engines: ['claude'] } };
+const ready = { context, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: DONE }, engine: { engine: 'claude_code', engines: ['claude_code'] }, links: { state: 'idle' } };
+const none = { context: null, job: { state: 'idle' }, engine: { engine: null, engines: ['claude_code'] } };
 const node = (id: string, more = {}) => ({ id, name: id, kind: 'directory', files: [`${id}/a.ts`], location: 'internal', group: null, ...more });
 const graph = (more = {}) => ({
   grouping: 'directories', nodes: [node('a'), node('b')], open: [], edges: [], files: 2, levels: ['codice'], gaps: [], meta: {}, unassigned: { count: 0 }, ...more,
@@ -89,7 +89,7 @@ test('the stream is asked with the token and the cursors, and a frame of the sta
   const leave = model.subscribe(() => { told += 1; });
   sources[0].send('app', none);
   assert.notEqual(now(), before);
-  assert.deepEqual([now().server, now().engineDraft, told > 0], [none, { engine: null, engines: ['claude'], api_key: '' }, true]);
+  assert.deepEqual([now().server, now().engineDraft, told > 0], [none, { engine: null, engines: ['claude_code'], api_key: '' }, true]);
   leave();
   told = 0;
   sources[0].send('app', none);
@@ -275,6 +275,23 @@ test('the commands picked in the list are started once, with the token; the pres
   sources[0].send('app', { ...ready, run: { ...ready.run, plan: PLAN } });
   await model.runCommands(false);
   assert.equal(asked('/api/app/run').length, 2);
+});
+
+test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
+  model.start();
+  sources[0].send('app', ready);
+  model.editMemory('molta');
+  await model.runCommands(true);
+  assert.deepEqual([asked('/api/app/run').length, now().memoryDraft], [0, 'molta']);  // the field says what is wrong
+  model.editMemory('8');
+  await model.runCommands(true);
+  assert.deepEqual([asked('/api/app/run').at(-1)?.body, now().memoryDraft], [{ preselected: true, memory_gb: 8 }, null]);
+  await model.runCommands(true);  // nothing typed since: the server keeps what it has
+  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
+  model.editMemory('');
+  await model.runCommands(false);
+  assert.equal(asked('/api/app/run').at(-1)?.body.memory_gb, null);  // emptied: the default again
 });
 
 test('a run in view again, after none or chosen anew, is read again', async () => {
@@ -821,21 +838,26 @@ test('a busy server is asked again for the symbols, unless the file is left or a
 });
 
 test('the setting of the engine is saved without a key left empty; the key is forgotten, the engine tried', async () => {
-  const described = { engine: 'openai', engines: ['openai'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' };
-  let found: unknown = { engine: 'openai', reachable: true, tools: true };
+  const described = { engine: 'remote', engines: ['remote'], protocol: 'openai-chat', api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' };
+  let found: unknown = { engine: 'remote', reachable: true, tools: null };
   const { model, sources, now, asked } = setup({ '/api/app/engine': () => described, '/api/app/probe': () => found });
   model.start();
   sources[0].send('app', none);
-  model.editEngine({ engine: 'openai', base_url: ' https://api.test/v1 ', model: 'm' });
+  model.editEngine({ engine: 'remote', base_url: ' https://api.test/v1 ', model: 'm' });
   await model.saveEngine();
-  assert.deepEqual(asked('/api/app/engine')[0].body, { engine: 'openai', base_url: 'https://api.test/v1', model: 'm' });
+  assert.deepEqual(asked('/api/app/engine')[0].body, { engine: 'remote', base_url: 'https://api.test/v1', model: 'm' });
   assert.deepEqual([now().engineSaid, now().engineTone, now().server!.engine, now().engineDraft!.api_key], ['Motore salvato.', 'good', described, '']);
   model.editEngine({ api_key: 'k' });
   await model.probeEngine();
-  assert.deepEqual([asked('/api/app/probe')[0].body.api_key, now().engineSaid, now().engineTone], ['k', 'openai: risponde, chiama gli strumenti.', 'good']);
-  found = { engine: 'openai', reachable: false, detail: 'rifiutato' };
+  assert.deepEqual([asked('/api/app/probe')[0].body.api_key, now().engineSaid, now().engineTone], ['k', 'remote: risponde, strumenti tramite MCP.', 'good']);
+  found = { engine: 'remote', reachable: true, tools: false, detail: 'pi does not support isolated Daodan MCP tools yet' };
   await model.probeEngine();
-  assert.deepEqual([now().engineSaid, now().engineTone], ['openai: non risponde. rifiutato', 'bad']);
+  assert.deepEqual([now().engineSaid, now().engineTone], [
+    'remote: risponde, strumenti MCP non supportati. pi does not support isolated Daodan MCP tools yet', 'bad',
+  ]);
+  found = { engine: 'remote', reachable: false, detail: 'rifiutato' };
+  await model.probeEngine();
+  assert.deepEqual([now().engineSaid, now().engineTone], ['remote: non risponde. rifiutato', 'bad']);
   await model.forgetKey();
   assert.deepEqual([asked('/api/app/engine')[1].body, now().engineSaid], [{ api_key: '' }, 'Chiave rimossa.']);
 });
@@ -844,7 +866,7 @@ test('the engine is asked each thing once at a time, and is busy with it until i
   let refuse = (_error: Error) => {};
   const { model, now, asked } = setup({
     '/api/app/probe': () => new Promise((_resolve, reject) => { refuse = reject; }),
-    '/api/app/engine': () => ({ engine: 'claude', engines: ['claude'] }),
+    '/api/app/engine': () => ({ engine: 'claude_code', engines: ['claude_code'] }),
   });
   const tried = model.probeEngine();
   await model.probeEngine();
@@ -882,12 +904,12 @@ test('Vago harnesses and Mukade models load through the engine actions, stay qui
   const settles: ((value: unknown) => void)[] = [];
   const { model: racing, now: racingNow, asked: racingAsked } = setup({
     '/api/app/engine/models': () => new Promise(resolve => { settles.push(resolve); }),
-    '/api/app/engine': () => ({ engine: 'claude', engines: ['claude', 'openai'] }),
+    '/api/app/engine': () => ({ engine: 'claude_code', engines: ['claude_code', 'remote'] }),
   });
   racing.editEngine({ engine: 'remote', base_url: 'https://a.test/v1', protocol: 'anthropic', model: 'm' });
   const first = racing.loadModels();
   assert.deepEqual(racingNow().engineBusy, ['models']);
-  racing.editEngine({ engine: 'openai', base_url: 'https://b.test/v1' });
+  racing.editEngine({ engine: 'remote', base_url: 'https://b.test/v1', protocol: 'openai-chat' });
   assert.deepEqual([racingNow().models, racingNow().engineBusy], [null, []]);
   const second = racing.loadModels();
   assert.deepEqual(racingNow().engineBusy, ['models']);
@@ -898,10 +920,17 @@ test('Vago harnesses and Mukade models load through the engine actions, stay qui
   settles[1](secondModels);
   await second;
   assert.deepEqual([racingNow().models, racingNow().engineBusy], [secondModels, []]);
-  // Non-endpoint engine never sends hidden base_url or api_key on save
-  racing.editEngine({ engine: 'claude', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
+  // Editing api_key also invalidates cached models and unlocks loadModels; saving default protocol never sends empty protocol
+  racing.editEngine({ engine: 'remote', base_url: 'https://b.test/v1', protocol: '', api_key: 'sk-new', model: 'm' });
+  assert.deepEqual([racingNow().models, racingNow().engineBusy], [null, []]);
   await racing.saveEngine();
-  assert.deepEqual(racingAsked('/api/app/engine')[0].body, { engine: 'claude', model: '' });
+  assert.deepEqual(racingAsked('/api/app/engine')[0].body, {
+    engine: 'remote', base_url: 'https://b.test/v1', model: 'm', api_key: 'sk-new',
+  });
+  // Non-endpoint engine never sends hidden base_url or api_key on save
+  racing.editEngine({ engine: 'claude_code', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
+  await racing.saveEngine();
+  assert.deepEqual(racingAsked('/api/app/engine')[1].body, { engine: 'claude_code', model: '' });
 });
 
 test('a question is asked once and its answer read to the end', async t => {
@@ -1073,4 +1102,24 @@ test('the graph screen loads flows, fetches step detail with open groups and tra
   assert.equal(asked('/api/app/flow').at(-1)?.query.get('open'), '["a"]');
   model.selectFlow(null);
   assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
+});
+
+test('edits made during save survive and a later setting never changes the author of an answer', async () => {
+  const saved = { engine: 'remote', engines: ['remote'], model: 'B', base_url: 'https://api.test/v1?key=private' };
+  const { model, sources, now } = setup({
+    '/api/app/engine': () => saved, '/api/app/ask': () => ({}),
+    '/api/app/answer': () => ({ events: [], next: 1, state: 'done', text: 'Risposta', cause: null }),
+  });
+  model.start();
+  sources[0].send('app', none);
+  model.editEngine({ ...saved, api_key: 'secret' });
+  const saving = model.saveEngine();
+  model.editEngine({ model: 'C' });
+  await saving;
+  assert.equal(now().engineDraft?.model, 'C');
+  assert.equal(now().engineDraft?.api_key, '');
+  assert.equal(now().server?.engine?.model, 'B');
+  await model.ask('Domanda');
+  sources[0].send('app', { ...none, engine: { engine: 'claude_code', engines: ['claude_code'] } });
+  assert.deepEqual(now().asked[0].agent, { id: 'remote', name: 'Servizio API · B · api.test' });
 });

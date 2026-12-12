@@ -28,11 +28,8 @@ def _manifest_signature(manifest: dict) -> str:
 
 
 def _allowed(path: Path, rel: str, root: Path, target: Path, perimeter: Perimeter) -> bool:
-    from daodan.core.snapshot import is_forbidden
-
     return (target.is_relative_to(root) and path.is_relative_to(target if target.is_dir() else target.parent)
-            and (target.is_dir() or path == target) and perimeter.covers(path)
-            and not is_forbidden(Path(rel).name, path))
+            and (target.is_dir() or path == target) and perimeter.covers(path))
 
 
 def _index_reusable(index: dict | None, manifest: dict, observations: dict | None) -> bool:

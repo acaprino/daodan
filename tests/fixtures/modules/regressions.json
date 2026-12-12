@@ -2,8 +2,8 @@
   "pnpm_explicit_exclusion": {
     "files": {
       "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n  - '!packages/skip'\n",
-      "packages/kept/package.json": "{\"name\":\"kept\"}",
-      "packages/skip/package.json": "{\"name\":\"skip\"}"
+      "packages/kept/project.json": "{\"name\":\"kept\"}",
+      "packages/skip/project.json": "{\"name\":\"skip\"}"
     },
     "units": [
       [
@@ -14,13 +14,13 @@
       ],
       [
         "kept",
-        "npm-package",
+        "nx-project",
         "packages/kept",
         []
       ],
       [
         "skip",
-        "npm-package",
+        "nx-project",
         "packages/skip",
         []
       ]
@@ -99,7 +99,34 @@
         "proj",
         "kept"
       ]
-    ]
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "kept",
+          "kind": "cargo-crate",
+          "root": "packages/kept",
+          "manifest": "packages/kept/Cargo.toml",
+          "depends_on": []
+        },
+        {
+          "name": "skip",
+          "kind": "cargo-crate",
+          "root": "packages/skip",
+          "manifest": "packages/skip/Cargo.toml",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "cargo",
+          "root": ".",
+          "members": [
+            "packages/kept"
+          ]
+        }
+      ]
+    }
   },
   "maven_inactive_profile": {
     "files": {
@@ -110,7 +137,7 @@
     "units": [
       [
         "hub",
-        "maven-aggregator",
+        "maven-module",
         ".",
         []
       ],
@@ -118,12 +145,6 @@
         "base",
         "maven-module",
         "base",
-        []
-      ],
-      [
-        "extra",
-        "maven-module",
-        "extra",
         []
       ]
     ],
@@ -133,7 +154,34 @@
         "hub",
         "base"
       ]
-    ]
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "maven-module",
+          "root": ".",
+          "manifest": "pom.xml",
+          "depends_on": []
+        },
+        {
+          "name": "base",
+          "kind": "maven-module",
+          "root": "base",
+          "manifest": "base/pom.xml",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "maven",
+          "root": ".",
+          "members": [
+            "base"
+          ]
+        }
+      ]
+    }
   },
   "maven_management_is_not_dependency": {
     "files": {
@@ -150,7 +198,25 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "maven-module",
+          "root": ".",
+          "manifest": "pom.xml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "maven",
+          "name": "live",
+          "declared_in": "pom.xml"
+        }
+      ]
+    }
   },
   "go_single_require": {
     "files": {
@@ -167,7 +233,21 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "go_edit": {
+      ".": {
+        "Module": {
+          "Path": "example/app"
+        },
+        "Require": [
+          {
+            "Path": "example/remote",
+            "Version": "v1.0.0"
+          }
+        ],
+        "Replace": []
+      }
+    }
   },
   "go_indirect_is_not_direct": {
     "files": {
@@ -184,7 +264,26 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "go_edit": {
+      ".": {
+        "Module": {
+          "Path": "example/app"
+        },
+        "Require": [
+          {
+            "Path": "example/direct",
+            "Version": "v1.0.0"
+          },
+          {
+            "Path": "example/transitive",
+            "Version": "v1.0.0",
+            "Indirect": true
+          }
+        ],
+        "Replace": []
+      }
+    }
   },
   "go_directives_are_not_dependencies": {
     "files": {
@@ -199,7 +298,16 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "go_edit": {
+      ".": {
+        "Module": {
+          "Path": "versions"
+        },
+        "Require": [],
+        "Replace": []
+      }
+    }
   },
   "independent_builds_share_directory": {
     "files": {
@@ -225,7 +333,25 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "frontend",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "react",
+          "declared_in": "package.json"
+        }
+      ]
+    }
   },
   "renamed_path_dependency_is_internal": {
     "files": {
@@ -252,7 +378,27 @@
         "core"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "cargo-crate",
+          "root": ".",
+          "manifest": "Cargo.toml",
+          "depends_on": [
+            "core"
+          ]
+        },
+        {
+          "name": "core",
+          "kind": "cargo-crate",
+          "root": "lib",
+          "manifest": "lib/Cargo.toml",
+          "depends_on": []
+        }
+      ]
+    }
   },
   "slug_is_not_package_identity": {
     "files": {
@@ -276,7 +422,32 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        },
+        {
+          "name": "a_b",
+          "kind": "npm-package",
+          "root": "lib",
+          "manifest": "lib/package.json",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "a-b",
+          "declared_in": "package.json"
+        }
+      ]
+    }
   },
   "dependencies_do_not_cross_ecosystems": {
     "files": {
@@ -300,7 +471,32 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        },
+        {
+          "name": "serde",
+          "kind": "cargo-crate",
+          "root": "rust",
+          "manifest": "rust/Cargo.toml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "serde",
+          "declared_in": "package.json"
+        }
+      ]
+    }
   },
   "python_build_requirements": {
     "files": {
@@ -335,7 +531,25 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "maven-module",
+          "root": ".",
+          "manifest": "pom.xml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "maven",
+          "name": "org.acme:remote",
+          "declared_in": "pom.xml"
+        }
+      ]
+    }
   },
   "go_unrelated_module_is_not_a_local_dependency": {
     "files": {
@@ -359,7 +573,28 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "go_edit": {
+      ".": {
+        "Module": {
+          "Path": "example/app"
+        },
+        "Require": [
+          {
+            "Path": "example/core",
+            "Version": "v1.0.0"
+          }
+        ],
+        "Replace": []
+      },
+      "lib": {
+        "Module": {
+          "Path": "example/core"
+        },
+        "Require": [],
+        "Replace": []
+      }
+    }
   },
   "directory_basename_is_not_package_name": {
     "files": {
@@ -383,7 +618,32 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "npm-package",
+          "root": ".",
+          "manifest": "package.json",
+          "depends_on": []
+        },
+        {
+          "name": null,
+          "kind": "npm-package",
+          "root": "lib/react",
+          "manifest": "lib/react/package.json",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "react",
+          "declared_in": "package.json"
+        }
+      ]
+    }
   },
   "git_dependency_is_not_the_local_unit": {
     "files": {
@@ -407,14 +667,39 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "cargo-crate",
+          "root": ".",
+          "manifest": "Cargo.toml",
+          "depends_on": []
+        },
+        {
+          "name": "relay",
+          "kind": "cargo-crate",
+          "root": "lib",
+          "manifest": "lib/Cargo.toml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "crates",
+          "name": "relay",
+          "declared_in": "Cargo.toml"
+        }
+      ]
+    }
   },
   "workspace_glob_selects_units_of_its_build_system": {
     "files": {
       "pnpm-workspace.yaml": "packages:\n  - 'packages/**'\n",
-      "packages/web/package.json": "{\"name\":\"web\"}",
+      "packages/web/project.json": "{\"name\":\"web\"}",
       "packages/web/src/index.ts": "export const a = 1;\n",
-      "packages/core/Cargo.toml": "[package]\nname=\"core\"\n"
+      "packages/core/Project.toml": "name = \"core\"\n"
     },
     "units": [
       [
@@ -425,13 +710,13 @@
       ],
       [
         "web",
-        "npm-package",
+        "nx-project",
         "packages/web",
         []
       ],
       [
         "core",
-        "cargo-crate",
+        "julia-package",
         "packages/core",
         []
       ]
@@ -451,8 +736,8 @@
     },
     "units": [
       [
-        "Hub",
-        "dotnet-solution",
+        "apps",
+        "dotnet-workspace",
         "apps",
         []
       ],
@@ -466,17 +751,37 @@
     "declares": [],
     "contains": [
       [
-        "Hub",
+        "apps",
         "Leaf"
       ]
-    ]
+    ],
+    "record": {
+      "units": [
+        {
+          "name": "Leaf",
+          "kind": "dotnet-project",
+          "root": "apps/lib",
+          "manifest": "apps/lib/Leaf.csproj",
+          "depends_on": []
+        }
+      ],
+      "workspace": [
+        {
+          "tool": "dotnet",
+          "root": "apps",
+          "members": [
+            "apps/lib"
+          ],
+          "manifest": "apps/Hub.sln"
+        }
+      ]
+    }
   },
   "unit_folder_without_inventoried_files_is_still_a_unit": {
     "files": {
-      "build.sbt": "lazy val leaf = (project in file(\"lib\"))\nlazy val hub = (project in file(\"app\"))\n  .dependsOn(leaf)\n",
-      "lib/Leaf.scala": "object Leaf\n",
-      "app/Hub.scala": "object Hub\n"
+      "build.sbt": "lazy val leaf = (project in file(\"lib\"))\nlazy val hub = (project in file(\"app\"))\n  .dependsOn(leaf)\n"
     },
+    "empty_dirs": ["lib", "app"],
     "units": [
       [
         "hub",
@@ -497,7 +802,27 @@
         "leaf"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "hub",
+          "kind": "sbt-project",
+          "root": "app",
+          "manifest": "build.sbt",
+          "depends_on": [
+            "leaf"
+          ]
+        },
+        {
+          "name": "leaf",
+          "kind": "sbt-project",
+          "root": "lib",
+          "manifest": "build.sbt",
+          "depends_on": []
+        }
+      ]
+    }
   },
   "mix_umbrella_sibling_is_internal": {
     "files": {
@@ -571,7 +896,34 @@
         "@acme/lib"
       ]
     ],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "npm-package",
+          "root": "app",
+          "manifest": "app/package.json",
+          "depends_on": [
+            "lib"
+          ]
+        },
+        {
+          "name": "@acme/lib",
+          "kind": "npm-package",
+          "root": "lib",
+          "manifest": "lib/package.json",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "npm",
+          "name": "remote",
+          "declared_in": "app/package.json"
+        }
+      ]
+    }
   },
   "composer_platform_requirement_is_not_a_package": {
     "files": {
@@ -624,7 +976,30 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "cargo-crate",
+          "root": ".",
+          "manifest": "Cargo.toml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "crates",
+          "name": "real_name",
+          "declared_in": "Cargo.toml"
+        },
+        {
+          "ecosystem": "crates",
+          "name": "bench",
+          "declared_in": "Cargo.toml"
+        }
+      ]
+    }
   },
   "python_development_groups": {
     "files": {
@@ -702,7 +1077,35 @@
       ]
     ],
     "declares": [],
-    "contains": []
+    "contains": [],
+    "record": {
+      "units": [
+        {
+          "name": "app",
+          "kind": "maven-module",
+          "root": ".",
+          "manifest": "pom.xml",
+          "depends_on": []
+        }
+      ],
+      "packages": [
+        {
+          "ecosystem": "maven",
+          "name": "org.apache.maven.plugins:maven-compiler-plugin",
+          "declared_in": "pom.xml"
+        },
+        {
+          "ecosystem": "maven",
+          "name": "org.apt:processor",
+          "declared_in": "pom.xml"
+        },
+        {
+          "ecosystem": "maven",
+          "name": "org.tool:helper",
+          "declared_in": "pom.xml"
+        }
+      ]
+    }
   },
   "projects_sharing_a_folder_stay_separate_units": {
     "files": {

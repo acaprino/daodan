@@ -19,6 +19,19 @@ import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
 // `key` is the name of what is laid out: the canvas fits its view again when it changes.
 export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[]; key: string; steps?: ReadonlyMap<string, readonly number[]> };
 
+// At a readable scale only part of a large drawing fits. Start on the node nearest the centroid of the top-level
+// boxes so zooming out reveals the rest on every side. A nested box has coordinates relative to its parent.
+export function centralNode(nodes: readonly Drawn[]): string | null {
+  const boxes = nodes.flatMap(n => n.group || n.x == null || n.y == null ? [] : [
+    { id: n.id, x: n.x + (n.width ?? 0) / 2, y: n.y + (n.height ?? 0) / 2 },
+  ]);
+  if (!boxes.length) return null;
+  const x = boxes.reduce((sum, b) => sum + b.x, 0) / boxes.length;
+  const y = boxes.reduce((sum, b) => sum + b.y, 0) / boxes.length;
+  const distance = (b: typeof boxes[number]) => Math.hypot(b.x - x, b.y - y);
+  return boxes.reduce((best, b) => distance(b) < distance(best) ? b : best).id;
+}
+
 // Same node sizes as the map's ELK layout: full for group name + facts, compact matching Sigrid's `GraphCanvas compact`.
 const SIZE = { width: 256, height: 64 };
 const COMPACT_SIZE = { width: 144, height: 32 };

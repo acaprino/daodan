@@ -1,16 +1,8 @@
-"""The black boxes (`daodan.core.boxes`) and the box `commands`: one contract, any engine behind it.
-
-Covers the record of a box (stub, failed, ran), the masking of every call before any engine reads it, the answer read
-out of a harness's words and checked against its schema item by item, the engines a box takes (an OpenAI-compatible
-endpoint decoding to the schema, any local harness by its words, a tool of an MCP server in this process and over
-stdio), the box `commands` (its calls a unit at a time on the index of the evidence, the files Git tracks outside
-the snapshot, its schema against every label of the corpus, its checks against the project, its proposals in the
-dynamic step as `proposto`) and its record in the pipeline.
-"""
+"""The delegated command discovery task, its configured engines and the records consumed by the pipeline."""
 from __future__ import annotations
 
-import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,8 +10,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import boxes, engines, mcp_service, secret_mask  # noqa: E402
-from daodan.core.boxes import commands as box  # noqa: E402
+from daodan.core import delegated_tasks, engines, mcp_service, secret_mask  # noqa: E402
+from daodan.core.delegated_tasks import commands as box  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
@@ -78,21 +70,60 @@ def test_every_reference_of_the_corpus_is_a_label_the_box_s_schema_takes():
     assert len(references) >= 100
     for reference in references:
         labelled = box.label(json.loads(reference.read_text(encoding="utf-8")))
-        output, gaps = boxes.well_formed(labelled, box.OUTPUT)
+        output, gaps = delegated_tasks.well_formed(labelled, box.OUTPUT)
         assert gaps == [] and output == labelled, reference.parent.name
 
 
 def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
-    record = boxes.run(box.BOX, given())
+    record = delegated_tasks.run(box.TASK, given())
     assert record["state"] == "stub" and record["output"] is None
-    assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_BOX_COMMANDS" in record["gaps"][0]["remedy"]
+    assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_TASK_COMMANDS" in record["gaps"][0]["remedy"]
+
+
+def test_delegate_and_legacy_box_cli_share_the_python_contract(tmp_path, monkeypatch, capsys):
+    from daodan.__main__ import main
+    from daodan.core import boxes as legacy
+    from daodan.core.boxes.commands import BOX
+
+    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_BOX_COMMANDS", "DAODAN_TASK", "DAODAN_BOX"):
+        monkeypatch.delenv(key, raising=False)
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps(given()), encoding="utf-8")
+    assert legacy.Box is delegated_tasks.Task and BOX is box.TASK
+    record = legacy.run(box=BOX, given=given())
+    assert (record["schema"], record["box"], record["state"]) == ("daodan/box/v1", "commands", "stub")
+    for verb in ("delegate", "box"):
+        with pytest.raises(SystemExit) as exited:
+            main([verb, "commands", str(source)])
+        assert exited.value.code == 0
+        assert json.loads(capsys.readouterr().out) == record
+
+
+def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
+    import hashlib
+
+    raw = '{"engine":"codex"}'
+    old = {"DAODAN_BOX_COMMANDS": raw}
+    new = {"DAODAN_TASK_COMMANDS": raw}
+    assert delegated_tasks.setting("commands", {"DAODAN_BOX": raw}) == {"engine": "codex"}
+    assert delegated_tasks.raw_setting("commands", {**old, "DAODAN_TASK": "default"}) == raw
+    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_BOX_COMMANDS": "old"}) == raw
+    assert delegated_tasks.raw_setting("runnable", {"DAODAN_BOX": "old", "DAODAN_TASK": raw}) == raw
+
+    path = tmp_path / "commands-box.json"
+    key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", box.VERSION, "sources", raw]).encode()).hexdigest()
+    saved = {"schema": "daodan/box/v1", "box": "commands", "version": box.VERSION, "state": "ran",
+             "engine": "codex", "digest": key, "output": answer(), "gaps": []}
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    assert delegated_tasks.state(box.TASK, path, "sources", new) == "fresh"
+    assert delegated_tasks.recorded(path, box.TASK) == saved
 
 
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
     write(tmp_path, {"package.json": PACKAGE, "README.md": f"token {SECRET}\n"})
     engine = Said("Here it is:\n```json\n" + json.dumps(answer(command())) + "\n```\nDone.", picked=("package.json", "README.md"))
     asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 30_000}})  # more than a unit reads
-    record = boxes.run(box.BOX, asked, engine, box.project(tmp_path))
+    record = delegated_tasks.run(box.TASK, asked, engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "said" and record["gaps"] == []
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     pick, read = engine.tasks
@@ -102,11 +133,11 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("SO FAR: -\nLAST")
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
     # an engine that does not decode to the schema reads it after the call's instruction
-    assert read["system"] == f"{box.SYSTEM}\n{boxes.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
-    assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{boxes.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
-    assert boxes.first(box.BOX, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
+    assert read["system"] == f"{box.SYSTEM}\n{delegated_tasks.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
+    assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{delegated_tasks.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
+    assert delegated_tasks.first(box.TASK, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
     small = Said(json.dumps(answer(command())))
-    assert boxes.run(box.BOX, given(), small, box.project(tmp_path))["state"] == "ran"
+    assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"
     assert [task["schema"] for task in small.tasks] == [box.OUTPUT]  # files that fit are all read: no choice asked
 
 
@@ -116,24 +147,24 @@ def test_nothing_is_sent_where_masking_cannot_run(monkeypatch, tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
     monkeypatch.setattr(secret_mask, "masked", broken)
     engine = Said("{}")
-    record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_prompt_withheld" and engine.tasks == []
 
 
 def test_an_answer_that_breaks_the_schema_fails_and_a_broken_item_is_dropped_alone(tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
     there = box.project(tmp_path)
-    record = boxes.run(box.BOX, given(), Said("no json here"), there)
+    record = delegated_tasks.run(box.TASK, given(), Said("no json here"), there)
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"  # no call answered
-    record = boxes.run(box.BOX, given(), Said(json.dumps({"commands": "npm run dev"})), there)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps({"commands": "npm run dev"})), there)
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"
     broken = {k: v for k, v in command(argv=["npm", "test"]).items() if k != "runner"}
-    record = boxes.run(box.BOX, given(), Said(json.dumps(answer(command(), broken))), there)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps(answer(command(), broken))), there)
     assert record["state"] == "ran" and len(record["output"]["commands"]) == 1
     assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed"] and "commands[1]" in record["gaps"][0]["detail"]
-    record = boxes.run(box.BOX, given(), Said("", state="failed"), there)
+    record = delegated_tasks.run(box.TASK, given(), Said("", state="failed"), there)
     assert record["state"] == "failed" and "500" in record["gaps"][0]["detail"]
-    record = boxes.run(box.BOX, given(), Said(json.dumps(answer(command()))), there, cancelled=lambda: True)
+    record = delegated_tasks.run(box.TASK, given(), Said(json.dumps(answer(command()))), there, cancelled=lambda: True)
     assert record["state"] == "failed" and "cancelled" in record["gaps"][0]["detail"]
 
 
@@ -256,36 +287,43 @@ def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monk
 
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
-    sent = []
-
-    def transport(request, timeout):
-        sent.append(json.loads(request.data))
-        text = said_to({"prompt": sent[-1]["messages"][-1]["content"]}, json.dumps(answer(command())))
-        chunk = {"choices": [{"delta": {"content": text}}]}
-        return io.BytesIO(("data: " + json.dumps(chunk) + "\n\ndata: [DONE]\n").encode("utf-8"))
-    monkeypatch.setattr(engines.urllib.request, "urlopen", transport)
-    engine = boxes.engine_of({"engine": "openai", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
-                              "api_key_env": "BOX_KEY"}, {"BOX_KEY": "sk-local"})
-    assert engine.api_key == "sk-local"
-    record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
-    assert record["state"] == "ran" and record["engine"] == "openai"
-    assert [one["response_format"]["json_schema"] for one in sent] == [
-        {"name": "answer", "strict": True, "schema": box.OUTPUT}]
-    assert [message["role"] for message in sent[0]["messages"]] == ["system", "user"]
-    # each call's schema is decoded to, never read twice
-    assert [one["messages"][0]["content"] for one in sent] == [box.SYSTEM]
-
-
-def harness(tmp_path: Path, answered: dict, picked=("package.json",)) -> list[str]:
-    """A local harness's words: a script that reads the prompt and answers `picked` to a pick and `answered` to a
-    read, with what it saw."""
-    script = tmp_path / "harness" / "answer.py"
-    script.parent.mkdir()
-    script.write_text("import json, os, sys\nprompt = sys.stdin.read()\nprint('thinking...')\n"
-                      f"print(json.dumps({{'files': {list(picked)!r}}} if 'FILES:\\n' in prompt else {answered!r}))\n"
-                      "print(json.dumps({'cwd': os.getcwd(), 'listed': os.listdir('.'), 'read': len(prompt)}),"
-                      " file=sys.stderr)\n", encoding="utf-8")
-    return [sys.executable, "-I", str(script)]
+    log_path = tmp_path / "mukade-calls.jsonl"
+    py_script = tmp_path / "fake_mukade.py"
+    py_script.write_text(
+        "import json, os, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "schema_path = args[args.index('--schema') + 1] if '--schema' in args else None\n"
+        "schema = json.loads(pathlib.Path(schema_path).read_text(encoding='utf-8')) if schema_path else None\n"
+        "key_env = args[args.index('--key-env') + 1] if '--key-env' in args else None\n"
+        "rec = {'argv': args, 'prompt': prompt, 'schema': schema, 'key': os.environ.get(key_env) if key_env else None}\n"
+        f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f: f.write(json.dumps(rec) + '\\n')\n"
+        f"text = json.dumps({answer(command())!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_bin = tmp_path / "mukade.cmd"
+        mukade_bin.write_text(f'@"{sys.executable}" "{py_script}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_bin = tmp_path / "mukade"
+        mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_bin.chmod(0o755)
+    env = {"BOX_KEY": "sk-local", "DAODAN_MUKADE": str(mukade_bin)}
+    engine = delegated_tasks.engine_of({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
+                              "api_key_env": "BOX_KEY"}, env)
+    assert isinstance(engine, engines.MukadeRemote) and engine.api_key == "sk-local"
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
+    assert record["state"] == "ran" and record["engine"] == "remote"
+    sent = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(sent) == 1
+    assert sent[0]["schema"] == box.OUTPUT
+    assert sent[0]["key"] == "sk-local" and "sk-local" not in sent[0]["argv"]
+    assert "--base-url" in sent[0]["argv"] and "http://127.0.0.1:8080/v1" in sent[0]["argv"]
+    assert "--protocol" in sent[0]["argv"] and "openai-chat" in sent[0]["argv"]
+    assert "--no-tools" in sent[0]["argv"]
+    # each call's schema is passed via --schema, never duplicated as text in the prompt
+    assert delegated_tasks.ANSWER not in sent[0]["prompt"]
 
 
 def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_project(tmp_path):
@@ -294,80 +332,51 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
     marker = tmp_path / "ran.txt"
     write(project, {"package.json": PACKAGE, "setup.py": f"open({str(marker)!r}, 'w').write('ran')\n",
                     "run.sh": f"echo ran > {marker}\n"})
-    argv = harness(tmp_path, answer(command()))
-    engine = boxes.engine_of({"engine": "command", "argv": argv})
-    seen = []
-    record = boxes.run(box.BOX, given(), engine, box.project(project), say=lambda kind, **data: seen.append(data))
-    assert record["state"] == "ran" and record["engine"] == "command" and len(record["output"]["commands"]) == 1
+    cwd_log = tmp_path / "cwd.json"
+    py_script = tmp_path / "fake_mukade_harness.py"
+    py_script.write_text(
+        "import json, os, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "cwd = args[args.index('--cwd') + 1]\n"
+        f"open({str(cwd_log)!r}, 'w', encoding='utf-8').write(json.dumps([cwd, os.listdir(cwd)]))\n"
+        f"text = json.dumps({{'files': ['package.json']}} if 'FILES:\\n' in prompt else {answer(command())!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'claude_code', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_bin = tmp_path / "mukade_h.cmd"
+        mukade_bin.write_text(f'@"{sys.executable}" "{py_script}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_bin = tmp_path / "mukade_h"
+        mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_bin.chmod(0o755)
+    engine = delegated_tasks.engine_of({"engine": "claude_code"}, {"DAODAN_MUKADE": str(mukade_bin), "PATH": ""})
+    assert isinstance(engine, engines.MukadeHarness)
+    record = delegated_tasks.run(box.TASK, given(), engine, box.project(project))
+    assert record["state"] == "ran" and record["engine"] == "claude_code" and len(record["output"]["commands"]) == 1
     assert not marker.exists()
-    outcome = engines.Command(argv).run({"prompt": "p"})
-    assert outcome["state"] == "done" and "thinking" in outcome["text"]
-    failed = engines.Command([sys.executable, "-I", "-c", "import sys; sys.exit(3)"]).run({"prompt": "p"})
-    assert failed["state"] == "failed" and "code 3" in failed["cause"]
-    with pytest.raises(ValueError):
-        engines.Command([])
-
-
-def test_the_harness_s_folder_is_its_own_and_empty(tmp_path):
-    script = tmp_path / "where.py"
-    script.write_text("import json, os, sys\nsys.stdin.read()\nprint(json.dumps([os.getcwd(), os.listdir('.')]))\n",
-                      encoding="utf-8")
-    outcome = engines.Command([sys.executable, "-I", str(script)]).run({"prompt": "p", "cwd": str(tmp_path)})
-    folder, listed = json.loads(outcome["text"])
-    assert Path(folder) != tmp_path and listed == [] and not Path(folder).exists()
-
-
-def test_a_tool_of_an_mcp_server_answers_with_what_its_schema_takes(tmp_path):
-    from mcp.server import MCPServer
-    write(tmp_path, {"package.json": PACKAGE})
-    server, asked = MCPServer("box-host"), []
-
-    @server.tool()
-    def find_commands(prompt: str, schema: dict) -> str:
-        """Answers the box."""
-        asked.append({"prompt": prompt, "schema": schema})
-        return said_to({"prompt": prompt}, json.dumps(answer(command())))
-
-    @server.tool()
-    def structured(prompt: str) -> dict:
-        """Answers with structured content."""
-        return json.loads(said_to({"prompt": prompt}, json.dumps(answer(command(port=None, surface=None)))))
-
-    record = boxes.run(box.BOX, given(), engines.McpTool(server, "find_commands"), box.project(tmp_path))
-    assert record["state"] == "ran" and record["engine"] == "mcp" and len(record["output"]["commands"]) == 1, record["gaps"]
-    assert [one["schema"] for one in asked] == [box.OUTPUT] and asked[0]["prompt"].startswith("UNIT: shop")
-    record = boxes.run(box.BOX, given(), engines.McpTool(server, "structured"), box.project(tmp_path))
-    assert record["state"] == "ran" and record["output"]["commands"][0]["port"] is None
-    missing = engines.McpTool(server, "absent").run({"prompt": "p"})
-    assert missing["state"] == "failed" and "no tool 'absent'" in missing["cause"]
-    with pytest.raises(ValueError):
-        engines.McpTool({"args": []}, "x")
-
-
-def test_an_mcp_server_started_by_its_words_answers_over_stdio(tmp_path):
-    script = tmp_path / "server.py"
-    script.write_text("import json\nfrom mcp.server import MCPServer\nserver = MCPServer('box-host')\n\n"
-                      "@server.tool()\ndef complete(prompt: str) -> str:\n"
-                      "    \"\"\"Answers.\"\"\"\n    return json.dumps({'read': len(prompt)})\n\n"
-                      "server.run('stdio')\n", encoding="utf-8")
-    engine = boxes.engine_of({"engine": "mcp", "server": {"command": sys.executable, "args": ["-I", str(script)]},
-                              "tool": "complete"})
-    outcome = engine.run({"prompt": "four", "system": "s", "schema": {}})
-    assert outcome["state"] == "done" and json.loads(outcome["text"]) == {"read": 4}
+    folder, listed = json.loads(cwd_log.read_text(encoding="utf-8"))
+    assert Path(folder) != project.resolve() and listed == [] and not Path(folder).exists()
 
 
 def test_the_setting_of_a_box_comes_from_its_variable_else_every_box_s():
-    assert boxes.setting("commands", {}) is None
-    every = {"DAODAN_BOX": '{"engine": "codex"}'}
-    assert boxes.setting("commands", every) == {"engine": "codex"}
-    own = {**every, "DAODAN_BOX_COMMANDS": '{"engine": "command", "argv": ["ollama", "run", "qwen3"]}'}
-    assert boxes.setting("commands", own)["engine"] == "command"
-    assert isinstance(boxes.engine_of(boxes.setting("commands", own)), engines.Command)
+    assert delegated_tasks.setting("commands", {}) is None
+    every = {"DAODAN_TASK": '{"engine": "codex"}'}
+    assert delegated_tasks.setting("commands", every) == {"engine": "codex"}
+    own = {**every, "DAODAN_TASK_COMMANDS": '{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'}
+    assert delegated_tasks.setting("commands", own)["engine"] == "remote"
+    assert isinstance(delegated_tasks.engine_of(delegated_tasks.setting("commands", own)), engines.MukadeRemote)
     for wrong in ('["codex"]', "{", '{"engine": 1}'):
         with pytest.raises(ValueError):
-            boxes.setting("commands", {"DAODAN_BOX": wrong})
-    with pytest.raises(ValueError):
-        boxes.engine_of({"engine": "gpt"})
+            delegated_tasks.setting("commands", {"DAODAN_TASK": wrong})
+    for legacy in ({"engine": "gpt"}, {"engine": "openai", "base_url": "https://a.test/v1", "model": "m"},
+                   {"engine": "claude"}, {"engine": "command", "argv": ["x"]},
+                   {"engine": "mcp", "server": {"url": "http://127.0.0.1:1"}, "tool": "t"},
+                   {"engine": "remote", "base_url": "https://a.test/v1", "model": "m", "api_key_env": 123},
+                   {"engine": "remote", "base_url": "https://a.test/v1", "model": "-bad"}):
+        with pytest.raises(ValueError):
+            delegated_tasks.engine_of(legacy)
 
 
 def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replace_the_user_s():
@@ -385,13 +394,29 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
     assert box.merged(record, {"state": "stub", "output": None}) is record
 
 
+def test_model_can_complete_a_native_start_without_changing_its_preselection():
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app
+
+    native = {"root": "web", "runner": "npm", "mode": "dev", "argv": ["npm", "run", "dev"],
+              "declared_in": "web/package.json#scripts.dev", "needs_build": True, "port": None}
+    record = {"starts": [native], "builds": [{"root": "web", "runner": "npm", "argv": ["npm", "run", "build"],
+                                            "declared_in": "web/package.json#scripts.build"}]}
+    model = command(root="web", port=5173, surface="web")
+    combined = box.merged(record, {"state": "ran", "output": answer(model, model)})
+    options = dynamic.offered(None, combined)
+    assert len(options) == 2 and app.chosen(combined) == {"web": native}
+    [selected] = app.plan(combined, picked=[options[1]], verify=True)["apps"]
+    assert selected["port"] == 5173 and selected["build"] == record["builds"][0]
+
+
 def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setting_changes(tmp_path):
     """The record in the pipeline, on a Git checkout: the evidence holds the text files Git tracks that the snapshot
     does not record. The checkout's Git configuration names its own programs (an fsmonitor hook, a hooks folder, a
     filter on every file), each of which, run, leaves a mark: listing what Git tracks and telling binary files apart
     run nothing of the project (AGENTS.md)."""
     import subprocess
-    from daodan.core import dynamic, pipeline
+    from daodan.core import pipeline, script_discovery
     project, marks = tmp_path / "shop", tmp_path / "marks"
     marker = tmp_path / "ran.txt"
     marks.mkdir()
@@ -421,14 +446,32 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"
     asked = box.given(manifest)
     files = {rel for found in asked["evidence"].values() for rel in found}
-    assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile"} <= files
-    assert not files & {".env", "logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
+    # `.env`: a tracked file as any other (the owner's rule of 10 December 2026); Secretlint masks each text of a call
+    assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile", ".env"} <= files
+    assert not files & {"logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
 
     proposed = command(source="proposal", declared_in=None, has=None, rests_on=["src/main.js:1"], why="Node runs it.",
                        argv=["node", "src/main.js"], surface=None, port=None)
     written = command(argv=["just", "dev"], declared_in="justfile:2", has="node src/main.js", surface=None, port=None)
-    setting = {"DAODAN_BOX_COMMANDS": json.dumps({"engine": "command", "argv": harness(
-        tmp_path, answer(proposed, written), picked=("package.json", "justfile"))})}
+    fake_py = tmp_path / "fake_mukade_pipe.py"
+    fake_py.write_text(
+        "import json, sys\n"
+        "prompt = sys.stdin.read()\n"
+        f"text = json.dumps({{'files': ['package.json', 'justfile']}} if 'FILES:\\n' in prompt else {answer(proposed, written)!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_pipe = tmp_path / "mukade_pipe.cmd"
+        mukade_pipe.write_text(f'@"{sys.executable}" "{fake_py}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_pipe = tmp_path / "mukade_pipe"
+        mukade_pipe.write_text(f"#!{sys.executable}\n" + fake_py.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_pipe.chmod(0o755)
+    setting = {
+        "DAODAN_MUKADE": str(mukade_pipe),
+        "DAODAN_TASK_COMMANDS": json.dumps({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "m"}),
+    }
     assert box.state(manifest, environment=setting) == "stale"
     record = box.ensure(manifest, environment=setting)
     assert record["state"] == "ran", record["gaps"]
@@ -438,14 +481,14 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     (project / ".devcontainer/devcontainer.json").write_text('{"postCreateCommand": "npm ci && npm test"}\n', encoding="utf-8")
     assert box.state(manifest, environment=setting) == "stale"  # a file of the evidence outside the snapshot changed
     assert not marker.exists() and list(marks.iterdir()) == []
-    offered = dynamic._proposed(manifest, {})
+    offered = script_discovery.proposed(manifest, {})
     assert offered["starts"] == box.merged({}, record)["starts"] and len(offered["starts"]) == 2
     assert offered["starts"][0]["grade"] == "proposto"
 
 
-def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(tmp_path):
+def test_commands_units_and_header_disambiguate_ecosystems_and_reject_an_older_version_s_cache(tmp_path):
     """Same-root cross-ecosystem modules (`ecosystems` from `module_derive`) get distinct unit_keys in `_units`,
-    `header()` matches them cleanly, and `commands.VERSION == 5` invalidates/drops v4 records."""
+    `header()` matches them cleanly, and a record of an older `commands.VERSION` is dropped."""
     graph = {"modules": [
         {"id": "m-php", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["composer.json"],
          "ecosystems": ["composer"], "toolchains": [{"tool": "php"}]},
@@ -462,10 +505,9 @@ def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(t
     assert hdr.startswith("UNIT: demo@.@composer\nroot=.")
     assert "UNIT: the whole system" not in hdr
 
-    assert box.VERSION == 5
     manifest = tmp_path / "manifest.sqlite"
     manifest.write_bytes(b"")
-    old = {"schema": boxes.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
+    old = {"schema": delegated_tasks.SCHEMA, "box": box.NAME, "version": box.VERSION - 1, "state": "ran",
            "output": {"commands": [], "gaps": []}, "gaps": [], "digest": "stale"}
     box.path(manifest).write_text(json.dumps(old), encoding="utf-8")
     assert box.recorded(manifest)["state"] == "missing"

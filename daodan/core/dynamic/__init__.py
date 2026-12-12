@@ -12,7 +12,7 @@ a runner, an entry with an `argv` (`declared`: the user's and the assistant's fr
 `PRECEDENCE`) comes before
 the tool's convention (`go test ./...`); with nothing to run it says why, and no container starts. A command whose
 runner no observer declares (`arbitrary`) goes to the observers of the units of its folder (`scripted`), where the
-recorder enters it from its environment and gives the same rows (`benchmarks/any-command`); one none of them takes is
+recorder enters it from its environment and gives the same rows (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`); one none of them takes is
 a `runner_not_observed` gap. `offered` lists
 every run `plan` could make per slot (`slot`: folder and runner) and source (`SOURCES`), `preselected` the one each
 slot arrives with, never the assistant's proposal. `observe` runs
@@ -71,7 +71,7 @@ no container engine, an app that did not start and an exploration that failed ar
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
 
 Non-HTTP runtime frontiers (database queries, caches, queues, server-side HTTP clients) are not instrumented via
-OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, plan steps `T3.B.18`–`T3.B.19`): measured on
+OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, «Result»): measured on
 Docker in Modal (`ap-urBkoEXkE43SBNwNqOYPqN`) on `js-vue-pnpm`, `py-fastapi-compose`, `node-pg-pnpm` and
 `py-fastapi-active`, official OTel auto-instrumentation produced 0 new frontiers on the primary pair, 0/50 spans with
 snapshot code locations (`code.filepath`/`code.lineno`) even on active DB/Redis/HTTP apps, omitted `db.sql.table` and
@@ -79,7 +79,7 @@ redacted Redis keys, shadowed `python_record.py` via its `sitecustomize.py`, pol
 via monkey-patching, and weighed 70.9 MiB on Node. When an explored app runs beside configured or declared non-HTTP
 services, `app.observe` emits the explicit gap `frontiers_not_observed` instead of staying silent.
 
-See docs/specs/2026-11-12-passo-dinamico.md, sections 5 and 7.
+See docs/architecture/steps/07-run-and-observe.md, sections "Mechanics" and "Explicit gaps and edge cases".
 """
 from __future__ import annotations
 
@@ -92,6 +92,8 @@ import shlex
 from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
+
+from daodan.core import script_discovery
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -216,7 +218,7 @@ def declared(record: dict, runner: str, root: str) -> dict | None:
 def arbitrary(record: dict) -> list[dict]:
     """The `tests` entries whose command (`argv`) starts no runner an observer declares (`RUNNERS`, `RUNNER`,
     `NOT_OBSERVED`): `./scripts/check.sh`. Daodan does not read such a command: it runs as written, under the recorder
-    that enters it from its environment (`benchmarks/any-command`)."""
+    that enters it from its environment (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`)."""
     known = {name for module in _modules()
              for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
                           getattr(module, "RUNNER", None))}
@@ -332,15 +334,6 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
                    and test.get("declared_in") == one["declared_in"] and one != kept.get(slot(one))
                    for one in alternatives)
     return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
-
-
-def _proposed(manifest: Path, record: dict) -> dict:
-    """`record` (the pre-map with the user's and the assistant's commands) with the proposals of the models after
-    its own: `ui.json`'s starts, then the commands box's starts, tests and builds, all `proposto`."""
-    from daodan.core import ui_context
-    from daodan.core.boxes import commands as box_commands
-    record = ui_context.merge_proposed_starts(record, ui_context.recorded(manifest))
-    return box_commands.merged(record, box_commands.recorded(manifest))
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
@@ -766,7 +759,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     if project is None:
         return []
     from daodan import secrets
-    from daodan.core import confinement, container
+    from daodan.core import confinement, container, source_files
     base = Path(project)
     if tracked is None:
         try:
@@ -778,7 +771,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     for rel in sorted(tracked):
         if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
-                read = confinement.read_source(base.absolute(), base / rel, secrets.MAX_SCAN_BYTES)
+                read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
             except (OSError, ValueError):
                 continue
             if read is not None:
@@ -1192,7 +1185,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+                record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
                 # the user's and the assistant's first, then validated ui.json and commands-box proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
@@ -1367,7 +1360,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+            record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
         found[APP] = offered(None, record)
         found[STAGES] = stage_alternatives(record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
@@ -1459,11 +1452,18 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     except (OSError, KeyError, TypeError, ValueError):
         pages = []
     if record.get("starts"):
-        bus.emit("analyzer.started", f"{APP}: the app started and explored", step=STEP, analyzer=APP)
+        bus.emit("analyzer.started", f"{APP}: the plan of the starts in Kiri", step=STEP, analyzer=APP, phase="planning")
+
+    def report(phase, **data):
+        """A phase of the modules' run with its data (`module_runtime.Progress`, `runner.run_and_observe`): the
+        interface writes the words."""
+        bus.emit("log", " ".join((phase, *([data["root"]] if data.get("root") else ()))), step=STEP, analyzer=APP,
+                 phase=phase, **data)
+
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks, choices=choices)
+                               picked=picks, choices=choices, report=report)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,
@@ -1476,7 +1476,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
                    ("analyzer.unavailable", f"{APP} cannot run here")), step=STEP, analyzer=APP,
                  level="error" if seen["state"] == "failed" else "warning", cause=seen["cause"], remedy=seen["remedy"])
     elif seen["apps"]:
-        bus.emit("analyzer.finished", f"{APP}: {len(seen['apps'])} apps started, {seen['kept']} explored", step=STEP,
+        ready = sum(one.get("state") == "ready" for one in seen["apps"])
+        bus.emit("analyzer.finished", f"{APP}: {ready} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))
     return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if key in seen} | {
         "apps": len(seen["apps"]), "kept": seen["kept"]}

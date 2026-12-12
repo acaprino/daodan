@@ -66,7 +66,7 @@ PLUGIN = "senior-review"
 COMMON = Path("reviewer-common.md")
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "review"  # the catalog, its roles and contracts
 AUTOMATIC_SOURCES = {"computed-roster", "code-review-floor"}
-# Source bytes per group job, calibrated by benchmarks/whole-source-coverage. It
+# Source bytes per group job, calibrated by https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/whole-source-coverage. It
 # sizes the groups; it neither bounds token cost nor sets the host's parallelism.
 GROUP_BYTES = 120_000
 # Token-only estimation constants (model-agnostic; never price USD).

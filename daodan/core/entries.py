@@ -1,6 +1,6 @@
 """Entry candidates: where a flow may start, read by the machine from what the snapshot has, without rules.
 
-A reader is one way an entry is written (spec of 18 November 2026, section 6 point 5), one function each. A candidate
+A reader is one way an entry is written (`docs/concepts/flows-and-links.md`, «Entry points»), one function each. A candidate
 is `{reader, shape, site, symbol}`: the reader that found it, the shape it is written in, which is classified once
 with one of the entry kinds or as no entry, the file and line, and the symbol the flow starts from. The model
 classifies the shapes; it does not look for entries.

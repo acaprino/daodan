@@ -31,6 +31,7 @@ os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engines  # noqa: E402
 from daodan.core import flows  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
@@ -389,22 +390,106 @@ def _build_mapper_prompt(has_rules: bool) -> str:
     )
 
 
-def _run_model(project: Path, prepared_run: Path, model: str, session_timeout: int) -> dict[str, Any]:
+BLIND_MCP_TOOLS = (
+    "codebase_map_flows",
+    "codebase_map_search",
+    "codebase_map_read",
+    "codebase_map_modules",
+    "codebase_map_stack",
+    "codebase_map_graph",
+)
+
+
+def _run_remote_session(
+    project: Path,
+    endpoint: str,
+    model: str,
+    prompt: str,
+    label: str,
+    timeout_s: int,
+) -> dict[str, Any]:
+    """Run one isolated stateless session via `MukadeRemote` against the portable `.mukade/endpoints.json`."""
+    started = time.monotonic()
+    tool_counts: Counter[str] = Counter()
+
+    def say(kind: str, **data: Any) -> None:
+        if kind == "tool" and isinstance(data.get("name"), str):
+            tool_counts[data["name"]] += 1
+
+    mukade_data = Path(os.environ.get("MUKADE_DATA_DIR") or "/tmp/daodan-mukade-data")
+    mukade_data.mkdir(parents=True, exist_ok=True)
+    source_endpoints = Path("/daodan/.mukade/endpoints.json")
+    if source_endpoints.is_file():
+        (mukade_data / "endpoints.json").write_bytes(source_endpoints.read_bytes())
+    env = {
+        **os.environ,
+        "DAODAN_SHARED_DIR": str(SHARED_DIR),
+        "MUKADE_DATA_DIR": str(mukade_data),
+    }
+    engine = engines.MukadeRemote(endpoint=endpoint, model=model, seconds=timeout_s, environment=env)
+    task = {
+        "prompt": prompt,
+        "mcp": {
+            "command": "/usr/local/bin/daodan",
+            "args": ["mcp", "--project", str(project)],
+            "env": {"DAODAN_SHARED_DIR": str(SHARED_DIR)},
+        },
+        "tools": [{"name": name} for name in BLIND_MCP_TOOLS],
+    }
+    print(f"SESSION start label={label} endpoint={endpoint} model={model or '<profile>'} timeout={timeout_s}s", flush=True)
+    outcome = engine.run(task, say=say)
+    elapsed = round(time.monotonic() - started, 1)
+    status = "success" if outcome["state"] == "done" else outcome["state"]
+    print(f"SESSION end label={label} status={status} seconds={elapsed} tools={dict(tool_counts)}", flush=True)
+    return {
+        "label": label,
+        "endpoint": endpoint,
+        "model": model or endpoint,
+        "returncode": 0 if outcome["state"] == "done" else 1,
+        "timed_out": "timed out" in str(outcome.get("cause") or ""),
+        "seconds": elapsed,
+        "stderr_tail": str(outcome.get("cause") or "")[-2000:],
+        "events_count": sum(tool_counts.values()),
+        "status": status,
+        "stats": {},
+        "tool_counts": dict(tool_counts),
+        "refused_arrows": None,
+        "errors": [outcome["cause"]] if outcome.get("cause") else [],
+        "final_text": str(outcome.get("text") or "")[-2000:],
+    }
+
+
+def _run_model(
+    project: Path,
+    prepared_run: Path,
+    model: str,
+    session_timeout: int,
+    *,
+    engine_kind: str = "remote",
+    endpoint: str = "janura-bench",
+) -> dict[str, Any]:
     run_dir = project / f".daodan/map/runs/{RUN_ID}"
     if run_dir.exists():
         shutil.rmtree(run_dir)
     shutil.copytree(prepared_run, run_dir)
     manifest = run_dir / "snapshot/manifest.sqlite"
 
-    _configure_gemini(project)
-    subprocess.run([*AS_RUNNER, "/usr/local/bin/daodan", "mcp", "--help"], cwd=SESSION_DIR, check=True)
+    if engine_kind == "gemini":
+        _configure_gemini(project)
+        subprocess.run([*AS_RUNNER, "/usr/local/bin/daodan", "mcp", "--help"], cwd=SESSION_DIR, check=True)
+    else:
+        subprocess.run(["/usr/local/bin/daodan", "mcp", "--help"], check=True)
 
     service = mcp_service.MapService(project)
     needs = service.flows(RUN_ID)
     sessions: dict[str, Any] = {}
     if needs.get("status") == "needs_rules":
         rules_prompt = _build_rules_prompt(needs)
-        sessions["rules"] = _run_gemini_session(model, rules_prompt, f"{model}:rules", session_timeout)
+        sessions["rules"] = (
+            _run_gemini_session(model, rules_prompt, f"{model}:rules", session_timeout)
+            if engine_kind == "gemini"
+            else _run_remote_session(project, endpoint, model, rules_prompt, f"{endpoint}:rules", session_timeout)
+        )
 
     recorded_rules_file = manifest.with_name("flow-rules.json")
     has_rules = recorded_rules_file.is_file()
@@ -412,25 +497,32 @@ def _run_model(project: Path, prepared_run: Path, model: str, session_timeout: i
     if has_rules:
         # Pre-compute cached links so the mapper session's first brief call answers immediately.
         flows.cached_links(manifest, flows.load_rules(recorded_rules_file))
-        subprocess.run(["chown", "-R", "runner:runner", str(project / ".daodan")], check=True)
+        if engine_kind == "gemini":
+            subprocess.run(["chown", "-R", "runner:runner", str(project / ".daodan")], check=True)
 
     # Start a completely fresh session directory for Session 2 (mapper)
-    _configure_gemini(project)
+    if engine_kind == "gemini":
+        _configure_gemini(project)
     mapper_prompt = _build_mapper_prompt(has_rules)
-    sessions["mapper"] = _run_gemini_session(model, mapper_prompt, f"{model}:mapper", session_timeout)
+    sessions["mapper"] = (
+        _run_gemini_session(model, mapper_prompt, f"{model}:mapper", session_timeout)
+        if engine_kind == "gemini"
+        else _run_remote_session(project, endpoint, model, mapper_prompt, f"{endpoint}:mapper", session_timeout)
+    )
 
     loaded_rules = flows.load_rules(recorded_rules_file) if has_rules else []
     recorded_map = system_map.load(manifest, loaded_rules) or {"nodes": [], "flows": []}
     if sessions["mapper"].get("refused_arrows") is not None:
         recorded_map["refused_arrows"] = sessions["mapper"]["refused_arrows"]
 
+    label = model or endpoint
     print(
-        f"MODEL_DONE model={model} rules_recorded={has_rules} "
+        f"MODEL_DONE model={label} rules_recorded={has_rules} "
         f"nodes={len(recorded_map.get('nodes', []))} flows={len(recorded_map.get('flows', []))}",
         flush=True,
     )
     return {
-        "model": model,
+        "model": label,
         "rules_recorded": has_rules,
         "rules_count": len(loaded_rules),
         "rules": recorded_rules,
@@ -442,7 +534,9 @@ def _run_model(project: Path, prepared_run: Path, model: str, session_timeout: i
 def main() -> int:
     started = time.monotonic()
     payload = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
-    models = payload.get("models") or ["gemini-4-hydrogen"]
+    engine_kind = str(payload.get("engine") or "remote")
+    endpoint = str(payload.get("endpoint") or "janura-bench")
+    models = payload.get("models") or ([""] if engine_kind == "remote" else ["gemini-4-hydrogen"])
     run_commands = payload.get("run_commands") or "preselected"
     session_timeout = int(payload.get("session_timeout") or 1200)
     commit_override = str(payload.get("commit") or "")
@@ -457,7 +551,14 @@ def main() -> int:
     shutil.copytree(project / f".daodan/map/runs/{RUN_ID}", prepared_run)
 
     model_runs = [
-        _run_model(project, prepared_run, model, session_timeout=session_timeout)
+        _run_model(
+            project,
+            prepared_run,
+            model,
+            session_timeout=session_timeout,
+            engine_kind=engine_kind,
+            endpoint=endpoint,
+        )
         for model in models
     ]
 

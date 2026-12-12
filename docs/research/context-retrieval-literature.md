@@ -2,22 +2,34 @@
 
 # Code-context retrieval: scientific research and findings
 
-> Research notes behind the context-building work. Embeddings stay opt-in because the end-to-end gate of 2026-10-27 showed no gain in solved tasks over lexical search. Titles, authors and venues were checked against arXiv and the ACL Anthology on 2026-12-09; the numbers quoted from the papers were re-read only for rows 9 and 12.
+This note founds `codebase_map_search`: the lexical index of `daodan/core/retrieval.py` (SQLite FTS5 ranked by BM25, one
+document per syntactic entity plus the rest of each file), the optional fusion with an embedding rank by Reciprocal
+Rank Fusion in the same module, and the graph offered as a tool with an explicit radius (`codebase_map_graph`, `hops`)
+instead of neighbours added to a delivery. The decision is in the ADR
+[Search lexically by default; keep embeddings opt-in and the static context packet out of the default](../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md);
+the embedder is chosen in
+[Use EmbeddingGemma 2 Q4 as the local embedder](../adr/2026-10-26-use-embeddinggemma-2-q4-as-the-local-embedder.md).
 
-[Used by Codebase Map](../plugins/codebase-map.md) · [Test diary](context-retrieval-experiments.md) · [Graphs for context](context-graph-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
+Embeddings stay opt-in because the end-to-end gate of the [context-retrieval benchmark](../../benchmarks/context-retrieval/README.md)
+shows no gain in solved tasks over lexical search. Titles, authors and venues are checked against arXiv and the ACL
+Anthology; the numbers quoted from the papers are re-read only for rows 9 and 12.
+
+[Used by Codebase Map](../reference/plugins/codebase-map.md) · [Benchmark](../../benchmarks/context-retrieval/README.md) · [Graphs for context](context-graph-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
 
 ## TL;DR
 
 - **Problem:** Providing a coding agent with the context needed to resolve a request without consuming hundreds of thousands of tokens and without hallucinating identifiers.
 - **Tested approach:** Hybrid retrieval (lexical FTS5 + dense EmbeddingGemma 2) with grounded query rewriting based on discovered symbols, delivering whole entities in rank order under budget constraints (6k / 12k / 24k characters).
 - **Scientific findings:** Literature and empirical tests converge on a few stable principles: (1) keep the original question in the representation; (2) rewrite using only real codebase identifiers; (3) avoid indiscriminate graph expansion beyond 1 hop; (4) do not replace the query with fabricated code stubs.
-- **Reference to local tests:** Experimental measurements, C1-C4 comparisons on private code, costs and rejected approaches are tracked in the [test diary](context-retrieval-experiments.md).
+- **Reference to local tests:** Experimental measurements, C1-C4 comparisons on private code, costs and rejected approaches are tracked in the [context-retrieval benchmark](../../benchmarks/context-retrieval/README.md).
 
-## Why we conducted the research
+## The problem the research addresses
 
-1. **Failure of the static-packet approach:** The earlier Codebase Map context path (scope planner + static packet) yielded 72 refusals out of 72 attempts. Even after two redesign phases, it delivered only 21/38/46% of required code on Starlette compared to 31/47/52% for plain BM25 lexical search.
-2. **Unsustainable cost of unguided autonomous exploration:** A generalist Sonnet agent exploring the codebase independently achieves 92% at 24k characters but consumes roughly 825,000 tokens per single request. A targeted pipeline was needed to supply relevant code using under 11,000 total tokens.
-3. **Risk of hallucination and drift:** Naive query expansion or hypothetical code generation (stubs) invents non-existent symbols (up to 134 hallucinated names on private codebases), degrading correct rankings. Literature verification was required to identify repository-level code search architectures backed by empirical evidence.
+The figures below are measures of the [context-retrieval benchmark](../../benchmarks/context-retrieval/README.md).
+
+1. **Failure of the static-packet approach:** A context path made of a scope planner and a static packet yields 72 refusals out of 72 attempts. After two redesigns it delivers only 21/38/46% of the required code on Starlette, compared to 31/47/52% for plain BM25 lexical search.
+2. **Unsustainable cost of unguided autonomous exploration:** A generalist Sonnet agent exploring the codebase independently achieves 92% at 24k characters but consumes roughly 825,000 tokens per single request. A targeted pipeline has to supply relevant code using under 11,000 total tokens.
+3. **Risk of hallucination and drift:** Naive query expansion or hypothetical code generation (stubs) invents non-existent symbols (up to 134 hallucinated names on private codebases), degrading correct rankings. The literature is read to identify repository-level code search architectures backed by empirical evidence.
 
 ## Links to cited papers
 
@@ -51,6 +63,6 @@
 - **Heavy rerankers on local CPU:** Cross-encoders (such as gte, sno or Qwen) achieve high recall but demand dozens of CPU seconds per query, making them unviable for interactive local execution without a GPU.
 - **Unfiltered expansion for all queries:** For requests that directly name an exact symbol, any rewriting or expansion is redundant or counterproductive (MadAppGang, Song & Zheng).
 
-### 3. Connection to the experimental diary
+### 3. Connection to the benchmark
 
-For quantitative benchmark breakdowns (C1–C4 comparisons on public and private datasets, recall@5/@20 tables, measured token consumption and dollar costs), see the [context-retrieval test diary](context-retrieval-experiments.md).
+For quantitative breakdowns (C1–C4 comparisons on public and private datasets, recall@5/@20 tables, measured token consumption and dollar costs), see the [context-retrieval benchmark](../../benchmarks/context-retrieval/README.md).

@@ -1,0 +1,92 @@
+# Yarn
+
+Yarn is a Node.js package manager in two generations: Classic (1.x) and Berry (2 and later, with `.yarnrc.yml` and
+Plug'n'Play).
+Family: [Node.js](families/node.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | [5/5](README.md#support-scale) |
+| Capabilities | `yarn.lock` checked in the container with Yarn's own parser; model through `npm query`; command nodes `yarn run <script>`; restore and rebuild for Classic and Berry through Corepack; step 6 index; step 7 recorded tests, builds and starts |
+| Official site | [yarnpkg.com](https://yarnpkg.com/) |
+| Pinned version | the CLI is the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); the lockfile parser is `@yarnpkg/parsers` `3.1.0` (`YARN_PARSERS` in `daodan/core/premap/renovate.py`), the one Daodan's Renovate `44.239.1` ships |
+| Trigger files | `yarn.lock`, `.yarnrc.yml`, a `packageManager` field that names `yarn` |
+| `build-tools.json` gate | `yarn` enables `npm`, `npm-files`, `npm-tests`, `npm-start` |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
+| 4 `find_modules` | container | Yarn's parser beside Renovate reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins, `local_dependency_refused` gaps and Renovate's catalog entries |
+| 4 `find_modules` | container | as [npm](npm.md): `npm query`, whose lockfile answer needs npm's own lockfile | units from the manifests |
+| 5 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
+| 6 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |
+| 7 `run_and_observe` | container | builds and starts run with `yarn`, on the project's own linker; recorded test scripts start with `npm run` | observed call sites, run logs |
+
+**Classic or Berry.** The restore tells them apart by the `.yarnrc.yml` in the folder.
+
+**Plug'n'Play.** A Berry folder whose `.yarnrc.yml` sets no `nodeLinker` of `node-modules` or `pnpm` is on
+Plug'n'Play. TypeScript's resolver reads no `.pnp.cjs`, so the index's restore and rebuild lines are prefixed with
+`export YARN_NODE_LINKER=node-modules;`, in the container's copy only
+(`typescript.node_modules`,
+[ADR](../../adr/2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md)).
+
+## Commands Daodan runs
+
+Step 4, the lockfile check (the script is written to `/tmp/daodan-yarn-locks.cjs` in the container; it stops if
+the parser beside Renovate is not `3.1.0`):
+
+```sh
+node /tmp/daodan-yarn-locks.cjs "<renovate's node_modules>/@yarnpkg/parsers" <yarn.lock ...>
+```
+
+Restore and lifecycle scripts (`RESTORES["yarn"]`), after the family's Corepack setup and with
+`YARN_HTTPS_PROXY` and `YARN_HTTP_PROXY` set from `HTTPS_PROXY` (`YARN_PROXY`):
+
+```sh
+# with a lockfile
+if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build; else corepack yarn install --frozen-lockfile --ignore-scripts; fi
+# without a lockfile
+if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build; else corepack yarn install --ignore-scripts; fi
+# lifecycle scripts
+timeout 600 sh -c 'if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi'
+```
+
+Step 7, after the family's [Corepack](families/node.md#corepack) lines:
+
+```sh
+yarn run build
+yarn run dev
+yarn run start
+yarn exec electron .
+yarn run tauri dev --no-watch
+```
+
+## Code
+
+- `daodan/core/premap/renovate.py`: `YARN_PARSERS`, `YARN_READ`, `YARN_LOCKS`, `_yarn_locks`, `_yarn_refused`.
+- `daodan/core/preparation/node.py`: `RESTORES["yarn"]`, `YARN_PROXY`, `SCRIPTS_PROXY`.
+- `daodan/core/indexers/typescript.py`: `node_modules` (the Plug'n'Play layout).
+- `daodan/core/premap/npm_lock.py`, `npm_start.py`: registries and the runner.
+
+## Limits and known gaps
+
+- `local_dependency_refused`: a `yarn.lock` descriptor whose path leaves the copy; the folder is not restored.
+- `model_failed` (path `.`, detail `yarn.lock: …`): the lockfile check did not run or the parser is not the
+  pinned one.
+- `build_edited`: the index ran on a `node_modules` layout the project does not declare.
+- Classic has no `rebuild`: its lifecycle scripts run with `npm rebuild`.
+- Berry reads only its own proxy variables, which is why `YARN_PROXY` exists. Corepack fetches Berry from
+  `repo.yarnpkg.com`, the one extra host of the row.
+- On Plug'n'Play there is no `node_modules/.bin`: `npx --no ng` finds no CLI in step 7
+  ([Angular CLI](angular-cli.md)).
+
+## Tests
+
+- `tests/test_codebase_map_local_deps.py`, `tests/test_codebase_map_preparation.py`,
+  `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_container_runner.py`.
+- `tests/test_real_package_build_tools.py`.
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

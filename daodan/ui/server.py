@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from .llama import DEFAULT_MODEL_NAME, DEFAULT_TIMEOUT, LlamaServerModel
+from .remote_model import DEFAULT_MODEL_NAME, DEFAULT_TIMEOUT, RemoteModel
 
 ENV_LLAMA_BIN = "DAODAN_UI_LLAMA_BIN"
 ENV_LLAMA_URL = "DAODAN_UI_LLAMA_URL"
@@ -242,7 +242,7 @@ class ManagedLlamaServer:
         self._lock = threading.Lock()
         self._proc: subprocess.Popen[bytes] | None = None
         self._port: int | None = None
-        self._client: LlamaServerModel | None = None
+        self._client: RemoteModel | None = None
         self._logs: deque[str] = deque(maxlen=80)
         self._log_thread: threading.Thread | None = None
         self._atexit_registered = False
@@ -256,7 +256,7 @@ class ManagedLlamaServer:
         return None if self._port is None else f"http://127.0.0.1:{self._port}"
 
     @property
-    def client(self) -> LlamaServerModel:
+    def client(self) -> RemoteModel:
         if self._client is None:
             raise RuntimeError("llama-server is not running; call start() first")
         return self._client
@@ -301,7 +301,7 @@ class ManagedLlamaServer:
             except OSError:
                 pass
 
-    def start(self) -> LlamaServerModel:
+    def start(self) -> RemoteModel:
         """Spawn `llama-server` on a free loopback port and block until `/health` returns 200."""
         with self._lock:
             if self._proc is not None and self._proc.poll() is None and self._client is not None:
@@ -320,7 +320,7 @@ class ManagedLlamaServer:
             )
             self._proc = proc
             self._port = port
-            self._client = LlamaServerModel(
+            self._client = RemoteModel(
                 endpoint=f"http://127.0.0.1:{port}",
                 model_name=self.model_name,
                 timeout=self.request_timeout,
@@ -392,7 +392,7 @@ class ManagedLlamaServer:
         if log_thread is not None:
             log_thread.join(timeout=1.0)
 
-    def __enter__(self) -> LlamaServerModel:
+    def __enter__(self) -> RemoteModel:
         return self.start()
 
     def __exit__(self, _exc_type, _exc, _tb) -> None:

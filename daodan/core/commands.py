@@ -49,6 +49,7 @@ KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
 ENV_PROFILES = ("ci", "example")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
 ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
+MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
 _HELD_LOCK = threading.Lock()
 
@@ -259,23 +260,19 @@ def env_slot_key(kind: str, root: str, runner: str | None = None) -> str:
     return f"{kind}:{norm}:{runner or '' if kind == 'tests' else ''}"
 
 
-def _env_store_path() -> Path:
-    return shared_cache_dir() / ENV_VALUES_FILE
-
-
-def _read_env_store() -> dict:
-    path = _env_store_path()
+def _read_store(name: str) -> dict:
+    """A file of this user's machine cache (`shared_cache_dir`), `{<project>: value}`; `{}` where it is not there."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads((shared_cache_dir() / name).read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
-def _write_env_store(data: dict) -> None:
-    path = _env_store_path()
+def _write_store(name: str, data: dict) -> None:
+    path = shared_cache_dir() / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".env-values-", dir=path.parent)
+    fd, tmp = tempfile.mkstemp(prefix=f".{name}-", dir=path.parent)
     try:
         if os.name != "nt":
             os.fchmod(fd, 0o600)
@@ -289,12 +286,37 @@ def _write_env_store(data: dict) -> None:
             pass
 
 
+def memory_gb(project: str) -> int | None:
+    """The memory, in GB, the person gave the containers that build, test and start `project` on this machine
+    (`set_memory_gb`), None where they set none: the runner's own limit holds (`dynamic.runner.memory`). It is in
+    this user's machine cache, never in `.daodan`: it says what this machine can give, not what the project is."""
+    with egress.locked():
+        held = _read_store(MEMORY_FILE).get(str(Path(project).resolve()))
+    return held if isinstance(held, int) and not isinstance(held, bool) and held >= 1 else None
+
+
+def set_memory_gb(project: str, value: int | None) -> int | None:
+    """Keep `value` GB as the memory of `project`'s runs (`memory_gb`); None forgets it. A whole number from 1: the
+    run that starts says when the machine has less free (`container.run_once`)."""
+    if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 1):
+        raise ValueError(f"memory_gb is a whole number of GB from 1, or null: {value!r}")
+    key = str(Path(project).resolve())
+    with egress.locked():
+        store = _read_store(MEMORY_FILE)
+        if value is None:
+            store.pop(key, None)
+        else:
+            store[key] = value
+        _write_store(MEMORY_FILE, store)
+    return value
+
+
 def env_values(project: str) -> dict[str, dict[str, str]]:
     """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in this user's local
     machine cache (`shared_cache_dir`), never in `.daodan` (which can be shared with others)."""
     key = str(Path(project).resolve())
     with egress.locked():
-        held = _read_env_store().get(key)
+        held = _read_store(ENV_VALUES_FILE).get(key)
     if not isinstance(held, dict):
         return {}
     return {slot: {k: v for k, v in vals.items() if isinstance(k, str) and isinstance(v, str)}
@@ -330,7 +352,7 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
         cleaned.append((env_slot_key(kind, root, runner), slot_vals))
     key = str(Path(project).resolve())
     with egress.locked():
-        store = _read_env_store()
+        store = _read_store(ENV_VALUES_FILE)
         proj = dict(store.get(key) or {}) if isinstance(store.get(key), dict) else {}
         for slot, slot_vals in cleaned:
             cur = dict(proj.get(slot) or {}) if isinstance(proj.get(slot), dict) else {}
@@ -347,7 +369,7 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
             store[key] = proj
         else:
             store.pop(key, None)
-        _write_env_store(store)
+        _write_store(ENV_VALUES_FILE, store)
     return env_values(project)
 
 

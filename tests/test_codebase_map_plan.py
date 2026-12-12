@@ -1,4 +1,4 @@
-"""The plan (spec 8.4, 8.10 proofs 3 and 4, 8.11 step 4): the choice of adapters in one function, executed by the steps.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_plan.py
 """
@@ -345,6 +345,19 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
     assert network == {"canonical": list(container.REGISTRIES), "approved": [], "blocked": [], "other": "ask",
                        "answered_in": "app"}
     assert planned["policy"]["container"]["engine"] == "off" and planned["policy"]["container"]["remedy"]
+    memory = planned["policy"]["memory_gb"]  # no project yet: what this host gives now, a CI runner's at most
+    assert memory["kept"] is None and 2.5 <= memory["default"] <= 16
+
+
+def test_the_policy_says_the_memory_the_person_set_for_the_project_s_containers_and_what_the_host_gives(tmp_path, shared):
+    from daodan.core import commands, container
+    planning = _planning()
+    commands.set_memory_gb(str(tmp_path), 8)
+    with mock.patch.object(container, "free_memory", return_value=9 * 2**30):  # three processes fit: 7.5 GB
+        assert planning._policy(str(tmp_path))["memory_gb"] == {"kept": 8, "default": 7.5}
+        assert planning._policy(str(tmp_path / "other"))["memory_gb"] == {"kept": None, "default": 7.5}
+    with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+        assert planning._policy(str(tmp_path))["memory_gb"]["default"] == 16
 
 
 def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_cause_elsewhere(monkeypatch):
@@ -358,7 +371,8 @@ def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_caus
         ("linux-user", "posix", "linux", 1000),
         ("macos", "posix", "darwin", 0),
     )
-    with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")):
+    with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")), \
+            mock.patch.object(container, "free_memory", return_value=None):  # the host's, not the played system's
         _planning()._policy(None)  # imports plan, egress and project_file first: no Path is made under the patch
         for label, system, platform_name, euid in cases:
             with mock.patch.object(container.os, "name", system), \
@@ -532,7 +546,7 @@ def test_a_request_of_the_exploration_waits_for_its_explore_action_alone(tmp_pat
     premap.write(manifest)  # no runner: the readers' facts, the `starts` among them; no command runs
     project = egress.project_of(manifest)
 
-    def observe(folder, planned, out_dir, engine=None):  # the run's end, as `container.run_in_container` collects it
+    def observe(folder, planned, out_dir, engine=None, *, report=None):  # the run's end, as `container.run_in_container` collects it
         asked, _ = egress.collect(egress.name(folder), [{"host": "storage.googleapis.com", "port": "443"}])
         return {"state": "ran", "apps": [{"state": "ready"}], "gaps": egress.approval_gap(asked, "ran")}
     looked = lambda rows, *args, **kwargs: [{**row, "address": None, "network": False} for row in rows]  # noqa: E731
@@ -690,7 +704,8 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     entries = service_registry.load()["entries"]
     deferred, surface = next((e["id"], e["surface"]) for e in entries
                              if isinstance(e.get("surface"), str) and e["surface"] not in app.ACTIVE)
-    active, on = next((e["id"], e["surface"]) for e in entries if e.get("surface") in app.ACTIVE)
+    active, on = next((e["id"], e["surface"]) for e in entries
+                      if e.get("surface") in app.ACTIVE and e["surface"] not in app.STATED)  # one no start must state
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"
     record.write_text(json.dumps({"sources": [], "starts": [

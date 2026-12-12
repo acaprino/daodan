@@ -13,7 +13,7 @@ never a guessed command.
 A runner the package's other scripts start in a folder (a `cd` before it) where `test` starts none, as the
 frontend's Jest at the root beside a `test` that runs the backend's (`cd backend && jest`), is declared by those
 scripts: one entry, the script with the fewest arguments after the runner's name (those it passes to a script it
-runs included) that does not watch (`ENDLESS`). Where every one watches, they are a `tests_not_declared` gap
+runs included) that does not watch (`_endless`). Where every one watches, they are a `tests_not_declared` gap
 `{path, runner, scripts}`, and none runs. Arguments are not compared otherwise (`jest --selectProjects e2e` beside
 a `test` that runs `jest` adds nothing), and a CI workflow is not read.
 """
@@ -22,76 +22,120 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 import posixpath
-import re
 
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "npm-tests", "daodan/premap/v6", "reader"  # v3: Turborepo; v4, v5: other scripts; v6: Playwright
-WORD = r"(?<![\w.@-]){}(?![\w.-])"  # a program's name alone or at the end of its path, not a part of another's
-RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-scripts\s+test"))),
-           ("vitest", re.compile(WORD.format("vitest"))),
-           ("mocha", re.compile(WORD.format("mocha"))),
-           ("node:test", re.compile(WORD.format(r"node\s(?:[^&|;]*\s)?--test"))),
-           ("bun", re.compile(WORD.format(r"bun\s+test"))),
-           ("turbo", re.compile(WORD.format(r"turbo(?:\s+[^\s&|;]+)*?\s+test"))),  # turbo runs a `test` task
-           ("playwright", re.compile(WORD.format(r"playwright\s+test"))))
-THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
-ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])") for runner, pattern in {
-    # a runner's watch mode, from its documentation, or Node waiting for a debugger: a run that never ends
-    "jest": r"--watch(?:All)?(?:=true)?(?=\s|$)|(?<![\w.@-])react-scripts\s+test(?!.*--watchAll=false)",
-    "vitest": r"(?<![\w.@-])vitest(?![\w.-])(?!.*(?<![\w-])(?:run|--run)(?![\w-]))",  # no `run`: it watches
-    "mocha": r"(?<![\w-])(?:--watch|-w)(?![\w-])",
-    "node:test": r"--watch(?:-path)?(?![\w-])",
-    "bun": r"--watch(?![\w-])",
-    "turbo": r"(?<![\w.@-])turbo\s+watch(?![\w-])",
-    "lerna": r"--watch(?![\w-])",
-    "playwright": r"(?<![\w-])--(?:ui(?:-host|-port)?|debug)(?![\w-])"}.items()}  # its UI mode, its Inspector
+NAME, VERSION, RANK = "npm-tests", "daodan/premap/v8", "reader"
+WATCH = {"jest": {"--watch", "--watchAll"}, "vitest": {"--watch"}, "mocha": {"--watch", "-w"},
+         "node:test": {"--watch", "--watch-path"}, "bun": {"--watch"}, "lerna": {"--watch"},
+         "playwright": {"--ui", "--ui-host", "--ui-port", "--debug"}}
+SUBCOMMANDS = {"react-scripts": "jest", "bun": "bun", "playwright": "playwright"}
+WRAPPERS = {"cross-env", "env", "c8", "nyc", "npx", "bunx"}
 
 
-def _starts(script: str, scripts: dict, folder: str = ".", depth: int = 0) -> list[tuple[str, str, str, int]]:
-    """The runners the script starts, in order: `(folder, runner, command, arguments)`, the folder from the
-    package's through each `cd`, the command that starts it and the number of arguments after its name. Through the
-    package's scripts it runs, read while it is in the package's folder, with the arguments it passes them."""
-    found = []
-    parsed = shell.commands(script)
-    steps = [words for _assigned, words in parsed] if parsed is not None else [script.split()]
-    for words in steps:
-        if not words:
-            continue
+def dispatched(words: list[str], scripts: dict) -> tuple[str | None, list[str]]:
+    """The package script invoked by these shell words and its arguments, shared with the CI reader."""
+    tool, rest = posixpath.basename(words[0]), words[1:]
+    if tool not in ("npm", "pnpm", "yarn", "bun"):
+        return None, []
+    while rest and rest[0].startswith("-"):
+        rest = rest[1:]
+    if rest[:1] in (["run"], ["run-script"]):
+        rest = rest[1:]
+    elif tool != "bun" and rest and rest[0] in ("t", "tst", "test"):
+        rest = ["test", *rest[1:]]
+    elif tool not in ("yarn", "pnpm") or not rest or rest[0] not in scripts:
+        return None, []
+    if not rest:
+        return None, []
+    return rest[0], rest[2:] if rest[1:2] == ["--"] else rest[1:]
+
+
+def _program(words: list[str]) -> list[str]:
+    """The executable after a launcher, keeping shell arguments whole. Never search arbitrary command arguments."""
+    while words and posixpath.basename(words[0]) in WRAPPERS:
+        wrapper, words = posixpath.basename(words[0]), words[1:]
+        if wrapper in ("cross-env", "env"):
+            while words and "=" in words[0]:
+                words = words[1:]
+        elif wrapper in ("npx", "bunx"):
+            while words and words[0] in ("--no", "--yes", "--no-install", "-y", "--"):
+                words = words[1:]
+    return words
+
+
+def _runner(words: list[str]) -> tuple[str, int] | None:
+    """The runner and the first word after its name or test subcommand."""
+    program, tail = posixpath.basename(words[0]), words[1:]
+    if program in ("jest", "vitest", "mocha"):
+        return program, 1
+    if program in SUBCOMMANDS and tail[:1] == ["test"]:
+        return SUBCOMMANDS[program], 2
+    if program == "node":
+        for index, word in enumerate(tail, 1):
+            if word == "--test":
+                return "node:test", index + 1
+            if word in ("--", "-e", "--eval", "-p", "--print"):
+                break
+            if not word.startswith("-"):
+                if posixpath.basename(word) in ("jest", "vitest", "mocha"):
+                    return posixpath.basename(word), index + 1
+                break
+    if program in ("turbo", "lerna") and "test" in tail:
+        at = tail.index("test")
+        if program == "turbo" or "run" in tail[:at]:
+            return program, at + 2
+    return None
+
+
+def _endless(runner: str, words: list[str]) -> bool:
+    """A runner's watch or interactive mode, or Node waiting for a debugger, on complete argv tokens."""
+    flags = {word.partition("=")[0] for word in words if word.startswith("-") and not word.endswith("=false")}
+    if flags & {"--inspect-brk", "--inspect-wait"} or flags & WATCH.get(runner, set()):
+        return True
+    if runner == "vitest":
+        return not {"run", "--run"} & set(words)
+    if runner == "turbo":
+        return words[1:2] == ["watch"]
+    return posixpath.basename(words[0]) == "react-scripts" and "--watchAll=false" not in words
+
+
+def _runners(steps, scripts, depth=0):
+    """The runners started in order, as (folder, runner, argv, argument count). Follow local script dispatches."""
+    folder, found = ".", []
+    for _, words in steps:
         if words[0] == "cd" and len(words) == 2:
             folder = posixpath.normpath(posixpath.join(folder, words[1]))
             continue
-        command = " ".join(words)
-        hits = [(match.start(), [(folder, name, command.strip(), len(command[match.end():].split()))])
-                for name, pattern in RUNNERS for match in [pattern.search(command)] if match]
-        for idx, word in enumerate(words):
-            if posixpath.basename(word) == "lerna":
-                tail = words[idx + 1:]
-                if "run" in tail and "test" in tail[tail.index("run") + 1:]:
-                    test_pos = tail.index("test", tail.index("run") + 1)
-                    pos = sum(len(w) + 1 for w in words[:idx])
-                    hits.append((pos, [(folder, "lerna", command.strip(), len(tail) - test_pos - 1)]))
-                break
-        for match in THROUGH.finditer(command) if depth < 3 and folder == "." else ():
-            inner = scripts.get(match.group(1)) if match.group(1) != "test" else None
-            if isinstance(inner, str):
-                passed = [word for word in command[match.end():].split() if word != "--"]
-                hits.append((match.start(), [(where, runner, " ".join([text, *passed]), count + len(passed))
-                                             for where, runner, text, count in _starts(inner, scripts, folder,
-                                                                                       depth + 1)]))
-        found += [item for _, items in sorted(hits, key=lambda hit: hit[0]) for item in items]
+        argv = _program(words)
+        if not argv:
+            continue
+        if hit := _runner(argv):
+            runner, offset = hit
+            found.append((folder, runner, argv, len(argv) - offset))
+        elif depth < 3 and folder == ".":
+            name, passed = dispatched(argv, scripts)
+            if name != "test" and name in scripts:
+                found.extend((where, runner, [*args, *passed], count + len(passed))
+                             for where, runner, args, count in _runners(scripts[name], scripts, depth + 1))
     return found
 
 
-def _others(rel: str, root: str, scripts: dict, test: str | None) -> tuple[list[dict], list[dict]]:
-    """The `tests` entries and the `tests_not_declared` gaps of a package's other scripts: see the module's
-    docstring."""
+def _starts(script: str, scripts: dict):
+    """CI matches a step against the same runners as the package reader, which reports any parsing gaps."""
+    parsed = {text: shell.package_script(text, "", []) or [] for text in [script, *scripts.values()]
+              if isinstance(text, str)}
+    return _runners(parsed[script], {key: parsed[text] for key, text in scripts.items() if isinstance(text, str)})
+
+
+def _others(rel: str, root: str, scripts: dict, test: bool) -> tuple[list[dict], list[dict]]:
+    """Test commands that the package's regular test script does not invoke."""
     declared = [(where, runner) for name in (("pretest", "test", "posttest") if test else ())
-                if isinstance(scripts.get(name), str) for where, runner, _, _ in _starts(scripts[name], scripts)]
-    named: dict[tuple[str, str], dict[str, tuple[str, int]]] = {}
+                for where, runner, _, _ in _runners(scripts.get(name, ()), scripts)]
+    named: dict[tuple[str, str], dict[str, tuple[list[str], int]]] = {}
     for name, script in sorted(scripts.items()):
-        if name not in ("pretest", "test", "posttest") and isinstance(script, str):
-            for where, runner, command, count in _starts(script, scripts):
+        if name not in ("pretest", "test", "posttest"):
+            for where, runner, command, count in _runners(script, scripts):
                 if (where, runner) not in declared:
                     named.setdefault((where, runner), {}).setdefault(name, (command, count))
     started = ", ".join(f"{runner} in {posixpath.normpath(posixpath.join(root, where))}"
@@ -100,7 +144,7 @@ def _others(rel: str, root: str, scripts: dict, test: str | None) -> tuple[list[
            "its `test` script names no runner" if test else "the package declares no `test` script")
     tests, gaps = [], []
     for (where, runner), found in sorted(named.items()):
-        plain = sorted((count, name) for name, (command, count) in found.items() if not ENDLESS[runner].search(command))
+        plain = sorted((count, name) for name, (words, count) in found.items() if not _endless(runner, words))
         if plain:
             tests.append({"root": root, "runner": runner, "declared_in": f"{rel}#scripts.{plain[0][1]}", "args": []})
             continue
@@ -108,8 +152,8 @@ def _others(rel: str, root: str, scripts: dict, test: str | None) -> tuple[list[
         shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
         gaps.append({"kind": "tests_not_declared", "path": rel, "runner": runner, "scripts": names,
                      "detail": f"{rel}: {shown} start{'s' if len(names) == 1 else ''} {runner} in {where} only in a "
-                               f"watch mode or waiting for a debugger, a run that never ends, and {why}: the tests "
-                               f"{runner} finds in {where} do not run"})
+                               f"watch mode or waiting for a debugger, a run that never ends, and {why}. "
+                               "Declare a script that runs the suite once."})
     return tests, gaps
 
 
@@ -121,18 +165,25 @@ def run(context):
         try:
             scripts = json.loads(context.inventory.text(rel)).get("scripts")
         except (ValueError, AttributeError):
-            continue  # an unreadable manifest is the module graph's gap
+            continue  # npm-files reports an unreadable manifest
         if not isinstance(scripts, dict):
             continue
-        root = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-        script = scripts.get("test")
-        if not isinstance(script, str) or not script.strip() or "no test specified" in script:
-            script = None
-        else:
-            tests.append({"root": root, "runner": (_starts(script, scripts) or [(".", "npm", "", 0)])[0][1],
+        root = str(PurePosixPath(rel).parent)
+        parsed = {name: steps for name, script in scripts.items() if isinstance(script, str) and script.strip()
+                  if (steps := shell.package_script(script, f"{rel}#scripts.{name}", gaps)) is not None}
+        script = parsed.get("test") or []
+        commands = [words for _, words in script]
+        if commands in ([["test"]], [["echo", "Error: no test specified"], ["exit", "1"]]):
+            gaps.append({"kind": "test_script_placeholder", "path": f"{rel}#scripts.test",
+                         "detail": f"{rel}: the test script runs no suite. Set scripts.test to the suite command."})
+            script = []
+        if script:
+            started = _runners(script, parsed)
+            tests.append({"root": root, "runner": started[0][1] if started else "npm",
                           "declared_in": f"{rel}#scripts.test", "args": []})
-        others, unrun = _others(rel, root, scripts, script)
-        tests, gaps = [*tests, *others], [*gaps, *unrun]
+        others, unrun = _others(rel, root, parsed, bool(script))
+        tests.extend(others)
+        gaps.extend(unrun)
     if not tests and not gaps:
         return None
     return {"facts": {"tests": sorted(tests, key=lambda test: test["root"])} if tests else {}, "gaps": gaps}

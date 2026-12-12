@@ -33,8 +33,9 @@ MAP = ("Map the system of run `{run}`: the machine checks every proposal against
 def capture_refusals(kept: list[str]) -> Callable[..., None]:
     """Return an engine callback recording any error payload returned by `codebase_map_flows`."""
     def said(kind, name=None, answer=None, **data):
-        if kind == "tool" and str(name).endswith("codebase_map_flows") and str(answer).startswith('{"error"'):
-            kept.append(answer)
+        if kind == "tool" and str(name).endswith("codebase_map_flows"):
+            if data.get("is_error") or str(answer).startswith('{"error"') or answer == "error":
+                kept.append(str(answer) if answer is not None else "error")
     return said
 
 

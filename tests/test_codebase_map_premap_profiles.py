@@ -284,9 +284,8 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
     assert any("spring_profiles" in g["detail"] for g in unsupported)
 
 
-def test_collapsed_forbidden_folders_still_report_tfvars_and_compose_env_examples(tmp_path):
+def test_tfvars_and_the_environment_files_of_any_folder_are_read_as_files_of_the_project(tmp_path):
     from types import SimpleNamespace
-    from daodan.core import file_inventory
     from daodan.core.premap import compose
 
     manifest = _manifest_of(tmp_path, {
@@ -301,14 +300,11 @@ def test_collapsed_forbidden_folders_still_report_tfvars_and_compose_env_example
     unsupported = [g for g in record["gaps"] if g["kind"] == "profile_mechanism_not_supported"]
     assert any("terraform_tfvars" in g["detail"] and "envs/prod.tfvars" in g["detail"] for g in unsupported)
     # `profiles.read_files` must not crash when `inventory` is None and `excluded` has entries.
-    none_inv = profiles.read_files(SimpleNamespace(inventory=None, store={"excluded": [{"path": "a.tfvars", "why": "forbidden"}]}))
+    none_inv = profiles.read_files(SimpleNamespace(inventory=None, store={"excluded": [{"path": "a.tfvars", "why": "generated"}]}))
     assert none_inv is not None and any("terraform_tfvars" in g["detail"] for g in none_inv["gaps"])
-    # Collapsed `envs/` and `secret_env/` expand safely via `forbidden_paths`, and `compose.env_examples` sees both.
+    # No file is left out for its name: `secret_env/.env` exists for `compose.env_examples`, `env/.env` does not.
     with open_snapshot(manifest) as store:
-        assert {"path": "envs/", "why": "forbidden"} in store["excluded"]
-        assert {"path": "secret_env/", "why": "forbidden"} in store["excluded"]
-        expanded = file_inventory.forbidden_paths(store, store["root"])
-        assert {"envs/prod.tfvars", "envs/staging.tfvars", "secret_env/.env"} <= set(expanded)
+        assert [entry for entry in store["excluded"] if entry["why"] == "forbidden"] == []
         cmds = compose.env_examples(premap.Context(manifest, store))
     assert cmds == [{
         "tool": compose.NAME, "argv": ["cp", "env/.env.example", "env/.env"], "cwd": ".", "env": {},

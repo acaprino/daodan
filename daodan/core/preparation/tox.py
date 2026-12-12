@@ -1,0 +1,68 @@
+"""tox in a container run: its pin, the environment of its commands and the restore of a project."""
+from __future__ import annotations
+
+import hashlib
+import posixpath
+import shlex
+from pathlib import Path
+
+from .base import STATE, T, TAR, UNPACK_UV, UV, failure_marker, guarded, invocations
+
+VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
+NEED = {"files": [UV], "setup": [
+    f"{UNPACK_UV} && UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 {T}/tox"
+    f" && uv pip install -q --python {T}/tox tox=={VERSION} && ln -sf {T}/tox/bin/tox {T}/bin/tox"],
+    "registries": True, "version": VERSION,
+    "caps": TAR}
+WORK = f"{STATE}/tox-work"  # the environments, outside the copy: made in the preparation, run offline in the execution
+ENV = "export TOX_SKIP_PKG_INSTALL=1"
+
+
+def _run_root(one: dict, run: dict) -> str:
+    return posixpath.normpath(run.get("root") or one.get("root") or ".")
+
+
+def runs(one: dict) -> list[dict]:
+    """The start, build and selected functional suites that use tox."""
+    return invocations(one, "tox")
+
+
+def workdir(root: str) -> str:
+    """Separate identically named tox environments belonging to different modules."""
+    key = hashlib.sha256(posixpath.normpath(root or ".").encode()).hexdigest()
+    return f"{WORK}/{key}"
+
+
+def used(one: dict) -> bool:
+    return bool(runs(one))
+
+
+def restores(project: Path, apps: list[dict]) -> list[str]:
+    """`tox run --notest` for the environment each run names (`-e`), or for the default ones: it makes the
+    environments and installs their dependencies without running the tests."""
+    targets: dict[tuple[str, tuple[str, ...]], bool] = {}
+    for one in apps:
+        scoped = "verify" in one
+        for run in runs(one):
+            root = _run_root(one, run)
+            argv = list(run.get("argv") or [])
+            named = tuple(next((["-e", argv[at + 1]] for at, word in enumerate(argv[:-1]) if word in ("-e", "--env")), ()))
+            targets[(root, named)] = targets.get((root, named), False) or scoped
+    return [
+        guarded("tox", root, f"tox run --workdir {workdir(root)} {shlex.join([*named, '--notest'])}", scoped=scoped)
+        for (root, named), scoped in targets.items()
+    ]
+
+
+def module_lines(one: dict) -> list[str]:
+    """Point `tox` at the module's isolated work directory created during preparation."""
+    if not used(one):
+        return []
+    hit = next(iter(runs(one)), one)
+    return [f"export TOX_WORK_DIR={workdir(_run_root(one, hit))}"]
+
+
+def checks(one: dict) -> list[str]:
+    """Require every tox environment prepared for `one` to have succeeded before running tests or startup."""
+    return [f"test ! -f {failure_marker('tox', root)}"
+            for root in dict.fromkeys(_run_root(one, run) for run in runs(one))]

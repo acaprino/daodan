@@ -46,6 +46,8 @@ from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
+from daodan.core.preparation.base import inside as _inside
+from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
@@ -55,12 +57,6 @@ ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-RUST_STD = ("https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-            "109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958", "rust-std.tar.xz")  # of `preparation.RUST`
-STD_SETUP = (f"{{ mkdir -p {preparation.T}/x && tar -xJf {preparation.IN}/rust-std.tar.xz -C {preparation.T}/x"
-             f" && cp -R {preparation.T}/x/rust-std-*/rust-std-*/. {preparation.T}/rust/ && rm -rf {preparation.T}/x"
-             f" ; }} >&2 || echo 'DAODAN-MISSING rust-std@{preparation.NEEDS['rust']['version']}' >&2")
-RUSTUP_FILES = ("rust-toolchain", "rust-toolchain.toml")  # rustup reads the first where both are
 TEST = re.compile(r"#\[[\w:]*test\b")
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
@@ -69,20 +65,6 @@ OUT, WORK = "/daodan/out/dynamic-rust", callgrind.WORK
 RESULT = re.compile(r"^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;", re.M)
 STARTED = "\nrunning "  # what a test executable prints first
 external = callgrind.external
-
-
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
-def _toolchain(stated: list[dict], root: str) -> list[dict]:
-    """The Rust a rustup file names for `root`: the nearest folder's, `rust-toolchain` before its `.toml`."""
-    found = [item for item in stated if item.get("tool") == "rust"
-             and posixpath.basename(item.get("declared_in") or "") in RUSTUP_FILES
-             and _inside(root, posixpath.dirname(item["declared_in"]) or ".")]
-    found.sort(key=lambda item: (-item["declared_in"].count("/"),
-                                 RUSTUP_FILES.index(posixpath.basename(item["declared_in"]))))
-    return found[:1]
 
 
 def _folder(root: str | None) -> str:
@@ -153,14 +135,14 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One root's entry and its gaps, from its exit code and its log: each test executable ends with a
     `test result:` line; none where the build failed."""
     results = RESULT.findall(log)
     tests = {"passed": sum(int(passed) for passed, _ in results), "failed": sum(int(failed) for _, failed in results)}
     entry = {"root": run["root"], "runner": run["runner"], "argv": run["argv"], "state": "not_started",
              "tests": tests}
-    stop = callgrind.stopped(entry, code, LIMIT, MEMORY)
+    stop = callgrind.stopped(entry, code, LIMIT, memory)
     command = f"{' '.join(run['argv'])} in {run['root']}"
     tail = " | ".join(line.strip() for line in log.strip().splitlines()
                       if line.strip() and not line.startswith(("test ", "running ", "   Compiling")))[-600:]
@@ -230,7 +212,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     entries = []
     for number, run in enumerate(runs):
         entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)

@@ -37,6 +37,7 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
+from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
 from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt  # noqa: E402
 
@@ -66,11 +67,18 @@ def _jar(name: str, folder: str, program: str) -> str:
             f" && ln -sf {T}/{folder}/bin/{program} {T}/bin/{program}")
 
 
-DOCKERFILE = (f"mkdir -p {STATE}/dockerfile && cp {IN}/dockerfile_stages.go {STATE}/dockerfile/main.go"
-              f" && cd {STATE}/dockerfile && go mod init daodan-dockerfile"
-              f" && GOFLAGS=-mod=mod go get github.com/moby/buildkit@{dockerfile.VERSION}"
-              f" github.com/docker/buildx@{dockerfile.BUILDX}"
-              f" && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o {T}/bin/daodan-dockerfile .")
+def _modules() -> Path:
+    """The Go modules of Daodan's helper, by the lock beside its source, downloaded on the host (`go_modules`)."""
+    return go_modules.archive(BUILD_SCRIPTS / "go.sum")
+
+
+# Daodan's helper, built with no network: its modules are carried and Go checks each against `go.sum`
+MODULES = f"{STATE}/dockerfile-modules"
+DOCKERFILE = (f"mkdir -p {STATE}/dockerfile {MODULES} && tar -xf {IN}/{go_modules.NAME} -C {MODULES}"
+              f" && rm -f {IN}/{go_modules.NAME} && cp {IN}/dockerfile_stages.go {STATE}/dockerfile/main.go"
+              f" && cp {IN}/go.mod {IN}/go.sum {STATE}/dockerfile/ && cd {STATE}/dockerfile"
+              f" && CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOPROXY=file://{MODULES}"
+              f" go build -o {T}/bin/daodan-dockerfile . && rm -rf {MODULES}")
 # Prefer the project's own restored TypeScript binary (searching upward to /work) before falling back to Daodan's pin.
 TSC_WRAPPER = (
     f"printf '%s\\n' '#!/bin/sh' 'd=\"$PWD\"' 'while [ \"$d\" != \"/\" ]; do'"
@@ -78,7 +86,8 @@ TSC_WRAPPER = (
     f" '  [ \"$d\" = \"/work\" ] && break' '  d=$(dirname \"$d\")' 'done'"
     f" 'exec {T}/npm/bin/tsc \"$@\"' > {T}/bin/tsc && chmod 755 {T}/bin/tsc"
 )
-TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the registries, extra hosts, memory GB
+TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function: what Daodan makes), the setup,
+    # whether it needs the registries, extra hosts, memory GB
     "noir": {"files": [noir.DOWNLOAD], "setup": [f"install -m 755 {IN}/noir {T}/bin/noir"]},
     "go": {"files": [GO], "setup": [UNPACK["go"]], "runs_on": ("go",)},
     "zig": {"files": preparation.NEEDS["zig"]["files"], "setup": preparation.NEEDS["zig"]["setup"],
@@ -87,10 +96,12 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     # `values`: the true values of the tracked .env files beside the copy (`container.run_commands`), which Daodan's
     # helper alone reads, for Compose: it builds Daodan's own Go and runs BuildKit's parser and Compose's `config`,
     # no code of the project (D-311)
-    "daodan-dockerfile": {"files": [GO, (None, None, "dockerfile_stages.go"), (*compose.DOWNLOAD, "docker-compose")],
+    "daodan-dockerfile": {"files": [GO, *((None, None, name) for name in ("dockerfile_stages.go", "go.mod", "go.sum")),
+                                    (_modules, None, go_modules.NAME),
+                                    (*compose.DOWNLOAD, "docker-compose")],
                           "setup": [UNPACK["go"], DOCKERFILE, f"cp {IN}/docker-compose {T}/bin/docker-compose"
                                                               f" && chmod 755 {T}/bin/docker-compose"],
-                          "registries": True, "values": True},
+                          "values": True},
     "cargo": {"files": preparation.NEEDS["rust"]["files"], "setup": preparation.NEEDS["rust"]["setup"],
               "runs_on": ("rust",)},
     # uv reads the lock with no interpreter (`premap.uv`): it runs on no Python of the project
@@ -127,7 +138,7 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     # the project's own `nuxt` is in the packages the setup restores (its `postinstall`, `nuxt prepare`, ran there too, on the
     # whole project): no install of its own, and a preparation, where an analysis' shared restore is taken; Daodan's script (beside
     # this module) calls `loadNuxt` of the project's `@nuxt/kit`, run as `daodan-nuxt` (`entry_points/nuxt.py`). measured: the peak
-    # memory of either command on the two fixtures is 0.4 GB at most (`benchmarks/nuxt-routes/README.md`); `memory` is Next.js's, not
+    # memory of either command on the two fixtures is 0.4 GB at most (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/nuxt-routes/README.md`); `memory` is Next.js's, not
     # measured on a project with many modules
     "nuxt": {"files": [NODE, (None, None, "nuxt_pages.mjs")],
              "setup": [UNPACK["node"], f"cp {IN}/nuxt_pages.mjs {T}/nuxt_pages.mjs"
@@ -161,11 +172,6 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                                         f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/astro_templates.mjs \"$@\"' > {T}/bin/daodan-astro"
                                         f" && chmod 755 {T}/bin/daodan-astro"],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
-    # Daodan's script (beside this module) loads the application with the project's own Flask, run by the Python of the environment
-    # the setup restores for each folder (`_python`, `entry_points/flask_app.py`); measured on Modal, `benchmarks/flask-routes/README.md`, which
-    # says why the source is not in `entry_points.SOURCES`
-    "flask": {"files": [(None, None, "flask_routes.py")], "setup": [f"cp {IN}/flask_routes.py {T}/flask_routes.py"],
-              "registries": True, "restores": "python", "memory": 3},
     # `named`: the hosts an answer names that its run did not reach (`reach`): a preset the project's config extends
     "renovate": {"files": [NODE], "setup": [UNPACK["node"], _npm("renovate@44.239.1")], "registries": True,
                  "named": renovate.asked},
@@ -220,8 +226,10 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
 }
 
 
-def fetched(url: str | None, sha256: str | None, name: str) -> Path:
+def fetched(url, sha256: str | None, name: str) -> Path:
     """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`SCRIPTS`, `BUILD_SCRIPTS`)."""
+    if callable(url):  # a file Daodan makes itself (`_modules`)
+        return url()
     if url is None:
         return next((folder / name for folder in (SCRIPTS, BUILD_SCRIPTS) if (folder / name).is_file()), SCRIPTS / name)
     return preparation.fetched(url, sha256, name)
@@ -246,8 +254,9 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
     lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *spec["setup"], *chains["lines"],
              *(needs["lines"] if tools is None else ()), *restores]
+    # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
-             "env": ENV, "phase": phase}
+             "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
     return (first, [*spec["files"], *chains["files"], *needs["files"]],
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
 
@@ -258,25 +267,6 @@ def _node(project: Path, refused=()) -> dict:
     pre-map `refused` (`preparation.refusals`: a `yarn.lock` entry outside the copy) does not restore."""
     return preparation.node_prepare(preparation.perimeter_files(project),
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
-
-
-def _python(project: Path) -> dict:
-    """The restore of the Python environments the copy of the project holds, one per folder (`preparation.restores`, the
-    family `python`: uv, Poetry or pip by the folder's lockfile), as the Node packages are restored: `{lines, needs, hosts, gaps}`,
-    the lines that make each folder's environment under `preparation.VENVS`, the tools they need, the hosts beside the registries."""
-    files = preparation.perimeter_files(project)
-    # shortcut: no VCS requirement is overridden (`preparation.python_vcs`, `without`) and no host a project declares is added
-    # (`preparation.declared`), which ask the user (`egress`): a folder whose install needs them is a `restore_failed` gap; when one is met, take them as the analyzers do
-    # a folder whose restore would install a local dependency outside the copy does not restore: a gap
-    planned = preparation.python_restores(files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
-    managers = planned["restores"]
-    # measured on Modal (`benchmarks/flask-routes/results/venv-dir.json`): `uv venv "<venvs>/."`, the root folder's environment, fails
-    # when `<venvs>` is not there (`uv venv <venvs>/api` makes it): the setup makes `tools/bin` and `home`, not `venvs`
-    return {"lines": [f"mkdir -p {preparation.VENVS}", *(preparation.restore(manager, folders) for manager, folders in managers.items())]
-            if managers else [],
-            "needs": [n for manager in managers for n in preparation.RESTORES[manager].get("needs", ())],
-            "hosts": tuple(dict.fromkeys(h for manager in managers for h in preparation.RESTORES[manager]["hosts"])),
-            "gaps": planned["gaps"]}
 
 
 def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
@@ -303,8 +293,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         if any("/" in name or name in ("", ".", "..") for name in carried):
             raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
         commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
-        restored = (_node(project, refused) if spec.get("restores") == "node" else _python(project)
-                    if spec.get("restores") == "python" else {"lines": [], "hosts": (), "gaps": []})
+        restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
         restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
                                  else (restored["lines"], {}))
         first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
@@ -344,6 +333,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         if result["state"] == "gap":
             raise container.Gap(result["cause"], result["remedy"], result.get("gaps") or ())
         answers = result.get("results") or []
+        if result.get("memory"):  # the run's limit, on each answer: what the gap of a killed command says
+            answers = [{**answer, "memory": result["memory"]} for answer in answers]
         if result["state"] != "done":
             raise RuntimeError(f"the {tool} container run ended {result['state']}: {result.get('cause')}")
         if not answers or answers[0]["returncode"] != 0:

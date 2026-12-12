@@ -1,5 +1,5 @@
 """The rows of a project file revision from the map's envelope and from the snapshot's inventory
-(`docs/specs/architettura.md`, «File di progetto»), and how a node is recognised at the next analysis.
+(`docs/specs/project-file.md`, «Project file»), and how a node is recognised at the next analysis.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_rows.py tests/test_codebase_map_project_file.py -q"
 """
@@ -11,6 +11,8 @@ import struct
 import sys
 from contextlib import closing
 from pathlib import Path
+
+import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import node_model
@@ -126,6 +128,16 @@ def test_a_flow_of_two_steps_has_two_edges_two_steps_and_one_transition():
     assert edges[0]["evidence"] == [{"kind": "source", "locator": "src/a.py", "start_line": 2}]
 
 
+def test_a_step_takes_every_verb_but_never_walks_a_stessa_informazione_arrow():
+    given = envelope()
+    given["flows"][0]["steps"][1]["type"] = "invia"
+    labels = [row["fields"]["label"] for row in project_rows.from_envelope(given) if row["kind"] == "step"]
+    assert labels == ["chiama", "invia"]
+    given["flows"][0]["steps"][1]["type"] = "stessa informazione"
+    with pytest.raises(ValueError, match="stessa informazione"):
+        project_rows.from_envelope(given)
+
+
 def test_the_rows_make_a_coherent_project(tmp_path):
     rows = project_rows.assign(project_rows.from_envelope(envelope()), {})
     assert len({row["id"] for row in rows}) == len(rows)
@@ -140,6 +152,37 @@ def test_the_rows_make_a_coherent_project(tmp_path):
     assert gap["fields"]["subject_id"] == web and gap["fields"]["cause"] == "external module without resolved evidence"
 
 
+def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_path):
+    """How a link was found (`origin`) and who generated it (`generators`) are attributes of its edge: a relation
+    and a step read back from the `.daodan` file have them. The remedy of a gap of the envelope is kept too."""
+    given = envelope()
+    link = "calls:file:src/a.py->file:src/b.py rest api GET /x"
+    given["relations"].append({"ref": link, "kind": "calls", "source": "file:src/a.py", "target": "file:src/b.py",
+                               "status": "confirmed", "origin": "dedotto", "generators": ["model"], "link_type": "rest",
+                               "key": "api GET /x", "counts": {"calls": 1}, "evidence": [{"path": "src/a.py", "line": 2}]})
+    given["flows"][0]["steps"][0]["generators"] = ["analysis", "run"]
+    given["gaps"].append({"kind": "incoherent_relation", "refs": ["module:core"], "relation": link,
+                          "reason": f"incoherent_relation: {link}: it names no node of the map: file:gone.py",
+                          "remedy": "run the analysis again"})
+    rows = project_rows.assign(project_rows.from_envelope(given), {})
+    edge = next(row for row in rows if row["key"] == link)
+    assert {key: edge["fields"]["attributes"][key] for key in ("origin", "generators")} == {
+        "origin": "dedotto", "generators": ["model"]}
+    assert [row["fields"]["remedy"] for row in rows if row["kind"] == "gap"] == [None, "run the analysis again"]
+    path = tmp_path / "generators.daodan"
+    project_file.create(path, name="demo", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}}, rows=rows)
+    with closing(project_file.open_project(path)) as db:
+        rebuilt = project_rows.to_envelope(db)
+    relation = next(item for item in rebuilt["relations"] if item["ref"] == link)
+    assert (relation["status"], relation["origin"], relation["generators"]) == ("confirmed", "dedotto", ["model"])
+    plain = next(item for item in rebuilt["relations"] if item["ref"] == "calls:file:src/a.py->file:src/b.py")
+    assert "origin" not in plain and "generators" not in plain  # only what the envelope said
+    first = rebuilt["flows"][0]["steps"][0]
+    assert (first["origin"], first["generators"]) == ("statico", ["analysis", "run"])
+    assert "generators" not in rebuilt["flows"][0]["steps"][1]
+
+
 def test_the_tree_digest_is_the_rule_of_the_spec_and_ignores_the_order_of_the_inventory():
     hashes = {"src/b.py": B, "src/a.py": A}
     by_hand = hashlib.sha256()
@@ -150,6 +193,42 @@ def test_the_tree_digest_is_the_rule_of_the_spec_and_ignores_the_order_of_the_in
     random.Random(1).shuffle(shuffled)
     assert project_rows.tree_sha256(dict(reversed(shuffled))) == project_rows.tree_sha256(dict(shuffled)) == by_hand.hexdigest()
     assert project_rows.tree_sha256({"é": A, "z": B}) != project_rows.tree_sha256({"é": B, "z": A})
+
+
+def _presses():
+    """The envelope with two screens and two controls of the first that both lead to the second (`visual._ui_nodes`)."""
+    given = envelope()
+    given["entities"] += [_entity(f"schermata:web/route-{name}", "schermata", f"/{name}", location="internal",
+                                  node_type="schermata", status="confirmed") for name in ("home", "orders")]
+    given["relations"] += [{"ref": f"attiva:schermata:web/route-home->schermata:web/route-orders click:{name}",
+                            "kind": "attiva", "source": "schermata:web/route-home", "target": "schermata:web/route-orders",
+                            "status": "observed", "evidence": [], "control_name": name, "control_role": role,
+                            "event": "click"} for name, role in (("Orders", "link"), ("Open orders", "button"))]
+    return given
+
+
+def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(tmp_path):
+    hashes = {"src/a.py": A, "src/b.py": B}
+    rows = project_rows.from_envelope(_presses(), hashes)
+    presses = {row["key"]: row for row in rows if row["kind"] == "edge" and row["fields"]["kind"] == "attiva"}
+    assert sorted(row["fields"]["attributes"]["control_name"] for row in presses.values()) == ["Open orders", "Orders"]
+    assert {row["fields"]["grade"] for row in presses.values()} == {"observed"}
+    assert len({project_rows._signature(row) for row in presses.values()}) == 2
+    # any other edge's signature is the one it had: ends, kind, profile, grade and its four attributes
+    calls = _by_key(rows)["calls:file:src/a.py->file:src/b.py"]
+    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None, "confirmed",
+                                              "null", "null", "null", "null")
+    path = tmp_path / "project.daodan"
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(rows, {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        before = {key: _id(db, key) for key in presses}
+        again = _presses()  # the same presses in the other order: each keeps its own id, not the other's
+        again["relations"][-2:] = reversed(again["relations"][-2:])
+        project_file.analyse(db, rows=project_rows.from_envelope(again, hashes), hashes=hashes, source=_source(hashes),
+                             analysis={"daodan_version": "test", "config": {}}, author="daodan")
+        assert {key: _id(db, key) for key in presses} == before
+    assert len(set(before.values())) == 2
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -424,7 +503,7 @@ def test_visual_inputs_stamp_invalidates_when_runnable_box_changes(tmp_path):
     """Important #1: ViewCache stamp includes runnable-box.json so module classification updates are never stale."""
     import json
     from daodan.core import visual
-    from daodan.core.boxes import runnable
+    from daodan.core.delegated_tasks import runnable
 
     run_dir = tmp_path / "run1"
     snap = run_dir / "snapshot"

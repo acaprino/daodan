@@ -1,0 +1,732 @@
+"""JVM builds (`gradle`, `maven`), JDK vendor/version resolution, Android SDK, and wrapper/container scripts."""
+from __future__ import annotations
+
+from collections.abc import Callable
+import hashlib
+from itertools import takewhile
+from pathlib import Path
+import posixpath
+import shlex
+
+from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
+
+from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
+from .mise import TOOL_VERSIONS
+
+JDK = 17  # `TEMURIN`
+DAEMON = "gradle/gradle-daemon-jvm.properties"
+PROGRAMS_MAP = {program: tool for tool, programs in PROGRAMS.items() for program in programs}
+GRADLE = ("9.9.1", "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228")
+MAVEN = ("3.10.0", "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff")
+GRADLE_SITE = "https://services.gradle.org/distributions/"
+MAVEN_SITE = "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/"
+READ_ONLY = ("repo1.maven.org", "repo.maven.apache.org", "dl.google.com", "maven.google.com", "jcenter.bintray.com")
+PLUGIN_PORTAL = ("plugins.gradle.org", "plugins-artifacts.gradle.org")
+TOOLS, KEPT = "/daodan/state/tools", "/daodan/state/out"
+PIDS = 4096
+BUILDS = ({"gradle-project"}, {"maven-module"})
+BUILD_KINDS = frozenset().union(*BUILDS)
+BUILD_TOOLS = ("gradle", "maven")
+NO_JVM = "/tmp/daodan-no-jvm"
+MAVEN_TEST = ["mvn", "-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true", "test"]
+APP_COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": "mvn -B test-compile"}
+
+ANDROID_HOME = f"{T}/android"
+SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+ANDROID = {"android-sdk": "platforms;android-{}", "android-build-tools": "build-tools;{}"}
+SDK_LOG = "/tmp/daodan-sdkmanager.log"
+CMDLINE_TOOLS_NEED = {
+    "files": [(
+        "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip",
+        "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583",
+        "cmdline-tools.zip",
+    )],
+    "setup": [
+        f"mkdir -p {ANDROID_HOME}/cmdline-tools && (cd {ANDROID_HOME}/cmdline-tools && jar xf"
+        f" {IN}/cmdline-tools.zip && mv cmdline-tools latest && chmod 755 latest/bin/*)"
+        f" && yes | {SDKMANAGER} --licenses > /dev/null"
+    ],
+    "registries": True,
+    "hosts": ("dl.google.com",),
+    "version": "15859902",
+}
+NEED = None
+ENV = None
+
+JDK_VENDORS = {
+    "ADOPTIUM": {"display": "Eclipse Temurin", "mise": "temurin", "hosts": ()},
+    "ADOPTOPENJDK": {"display": "AdoptOpenJDK", "mise": None, "hosts": ()},
+    "AMAZON": {"display": "Amazon Corretto", "mise": "corretto", "hosts": ("corretto.aws",)},
+    "APPLE": {"display": "Apple", "mise": None, "hosts": ()},
+    "AZUL": {"display": "Azul Zulu", "mise": "zulu", "hosts": ("cdn.azul.com",)},
+    "BELLSOFT": {"display": "BellSoft Liberica", "mise": "liberica", "hosts": ()},
+    "GRAAL_VM": {"display": "GraalVM Community", "mise": "graalvm-community", "hosts": ()},
+    "HEWLETT_PACKARD": {"display": "HP-UX", "mise": None, "hosts": ()},
+    "IBM": {"display": "IBM", "mise": "semeru-openj9", "hosts": ()},
+    "JETBRAINS": {
+        "display": "JetBrains",
+        "mise": "jetbrains",
+        "hosts": ("cache-redirector.jetbrains.com", "d2xrhe97vsfxuc.cloudfront.net"),
+    },
+    "MICROSOFT": {
+        "display": "Microsoft",
+        "mise": "microsoft",
+        "hosts": ("aka.ms", "download.visualstudio.microsoft.com"),
+    },
+    "ORACLE": {"display": "Oracle", "mise": "oracle", "hosts": ("download.oracle.com",)},
+    "SAP": {"display": "SAP SapMachine", "mise": "sapmachine", "hosts": ()},
+    "TENCENT": {"display": "Tencent", "mise": "kona", "hosts": ()},
+}
+
+RESTORES = {
+    "gradle": {
+        "marks": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
+        "line": "gradle --no-daemon --console=plain -q dependencies",
+        "failed": " FAILED$",
+        "error": " FAILED$|What went wrong|Could not ",
+        "before": JAVA_PROXY,
+        "hosts": (
+            "plugins.gradle.org",
+            "plugins-artifacts.gradle.org",
+            "services.gradle.org",
+            "dl.google.com",
+            "maven.google.com",
+        ),
+    },
+    "maven": {
+        "marks": ("pom.xml",),
+        "error": r"^\[ERROR\]",
+        "before": JAVA_PROXY,
+        "hosts": (),
+        "line": "mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline",
+    },
+    "clojure": {
+        "marks": ("deps.edn",),
+        "error": "Error building classpath|Execution error",
+        "before": JAVA_PROXY,
+        "hosts": ("repo.clojars.org",),
+        "line": "clojure -Srepro -P",
+    },
+}
+
+HEAD = r'''set -u
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
+WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
+OUT=${DAODAN_OUT:-$PHASE_OUT}
+SCIP_JAVA=/app/scip-java/bin/scip-java
+MAVEN_TARGETROOT="$WORK/.daodan-scip-targetroot"  # `SCIP_INDEX`: outside every module's target/
+mkdir -p "$OUT" /app/scip-java/bin "$HOME"
+cd "$WORK" || exit 70
+step() {
+  local name=$1 code
+  shift
+  echo "DAODAN_STEP begin $name $(date +%s.%N)"
+  "$@"
+  code=$?
+  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
+  return $code
+}
+trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
+export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
+JDK=17
+if [ "${DAODAN_JAVA_EXACT:-}" = 1 ]; then
+  JDK=$DAODAN_JDK
+else
+  for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
+    [ -x "$java" ] && "$java" -version 2>&1 | grep -q "version \"\(1\.\)\?$DAODAN_JDK[.\"]" \
+      && JAVA_HOME=${java%/bin/java} && JDK=$DAODAN_JDK
+  done
+fi
+export JAVA_HOME
+export PATH="$JAVA_HOME/bin:$PATH"
+# The Android SDK the preparation installed (`preparation.android`), for the Android plugin in either phase.
+[ -d /daodan/state/tools/android/cmdline-tools ] && export ANDROID_HOME=/daodan/state/tools/android
+if ! "$JAVA_HOME/bin/java" -version 2>&1 | grep -q "version \"\(1\.\)\?$JDK[.\"]"; then  # JDK 8 is 1.8.0_N
+  step jdk sh -c "echo 'no JDK $JDK at $JAVA_HOME'; exit 70"
+  exit 70
+fi
+# The options scip-java's own image gives its JVM, for the compiler classes it reads.
+JAVA_OPTS=--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
+for package in code model tree util; do
+  JAVA_OPTS="$JAVA_OPTS --add-exports=jdk.compiler/com.sun.tools.javac.$package=ALL-UNNAMED"
+done
+export JAVA_OPTS
+printf '#!/bin/sh\nexec java $JAVA_OPTS -classpath "%s/*" org.scip_code.scip_java.ScipJava "$@"\n' \
+  /daodan/state/scip-java/lib > "$SCIP_JAVA"
+chmod +x "$SCIP_JAVA"
+# The JVM reads user.home from the account, not HOME: Maven's repository and Gradle's home follow HOME.
+JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"
+export GRADLE_USER_HOME="$HOME/.gradle"
+# A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
+# none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
+paths=/daodan/state/jdk
+for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
+  [ -x "$java" ] && paths="$paths,${java%/bin/java}"
+done
+mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
+  > "$GRADLE_USER_HOME/gradle.properties"
+'''
+
+ON_PATH = (
+    "for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
+    '  [ -f "$tool" ] && PATH="${tool%/*}:$PATH"\ndone\nexport PATH'
+)
+PREPARE = JAVA_PROXY + "\n" + r'''export JAVA_TOOL_OPTIONS
+for zip in /daodan/state/tools/*.zip; do
+  [ -f "$zip" ] || continue
+  mkdir -p "${zip%.zip}" && (cd "${zip%.zip}" && jar xf "$zip") && rm -f "$zip" || exit 70
+done
+for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do
+  [ -f "$tool" ] || continue
+  chmod +x "${tool%/*}"/*
+  PATH="${tool%/*}:$PATH"
+  wrapper=gradlew
+  [ "${tool##*/}" = mvn ] && wrapper=mvnw
+  # scip-java finds a Gradle build by settings.gradle, gradlew, build.gradle or build.gradle.kts, never by
+  # settings.gradle.kts alone (a composite build's root): there it finds the wrapper.
+  if [ -e "$wrapper" ] || { [ "$wrapper" = gradlew ] && [ -f settings.gradle.kts ]; }; then
+    printf '#!/bin/sh\nexec %s "$@"\n' "$tool" > "$wrapper"
+    chmod +x "$wrapper"
+  fi
+done
+export PATH
+'''
+
+
+def _is_word_version(text: str) -> bool:
+    return bool(text) and all(ch.isascii() and (ch.isalnum() or ch in "_.-") for ch in text)
+
+
+def valid_distribution_url(tool: str, url: str) -> bool:
+    """Whether `url` points at an official Gradle or Maven binary archive URL."""
+    if tool == "gradle":
+        prefix = f"{GRADLE_SITE}gradle-"
+        if not url.startswith(prefix):
+            return False
+        tail = url.removeprefix(prefix)
+        for suffix in ("-bin.zip", "-all.zip"):
+            if tail.endswith(suffix):
+                return _is_word_version(tail[: -len(suffix)])
+        return False
+    if tool == "maven":
+        for host in ("repo.maven.apache.org", "repo1.maven.org"):
+            prefix = f"https://{host}/maven2/org/apache/maven/apache-maven/"
+            if url.startswith(prefix):
+                ver, sep, filename = url.removeprefix(prefix).partition("/")
+                return bool(sep) and _is_word_version(ver) and filename == f"apache-maven-{ver}-bin.zip"
+    return False
+
+
+def jdk_vendor(name) -> str | None:
+    text = str(name or "").strip().casefold()
+    return next((key for key, row in JDK_VENDORS.items() if text in (key.casefold(), row["display"].casefold())), None)
+
+
+def vendor_label(name) -> str:
+    key = jdk_vendor(name)
+    return JDK_VENDORS[key]["display"] if key else str(name)
+
+
+def asked_vendor(words) -> str | None:
+    text = str(words or "").strip()
+    return None if not text or text.casefold().startswith("any") else text
+
+
+def vendor_key(name) -> str:
+    key = jdk_vendor(name)
+    return (JDK_VENDORS[key]["mise"] or key) if key else str(name or "temurin").strip().casefold()
+
+
+def mise_version(item: dict) -> str:
+    row = JDK_VENDORS.get(jdk_vendor(item.get("vendor")) or "") if item.get("tool") == "java" else None
+    return f"{row['mise']}-{item['version']}" if row and row["mise"] else str(item.get("version") or "")
+
+
+def jdk_major(version) -> int | None:
+    """Major version of a project-stated JDK (`21`, `21.0.2`, `21-ea`, `1.8` -> 8), or None."""
+    head = str(version or "").strip().removeprefix("1.")
+    digits = "".join(takewhile(str.isdigit, head))
+    return int(digits) if digits else None
+
+
+def jdk_named(least: int, said: str, stated=(), who: str = "the build", vendor=None) -> tuple[dict, dict | None]:
+    asked = asked_vendor(vendor)
+    newer = [
+        t for t in stated or ()
+        if t.get("tool") == "java"
+        and (jdk_major(t.get("version")) or 0) >= least
+        and (not asked or vendor_key(t.get("vendor")) == vendor_key(asked))
+    ]
+    if newer:
+        return max(newer, key=lambda t: jdk_major(t["version"])), None
+    key = jdk_vendor(asked)
+    kind = f"{vendor_label(asked)} JDK" if asked else "JDK"
+    return (
+        {"tool": "java", "version": str(least), **({"vendor": key or asked} if asked else {}), "declared_in": f"{who}'s error"},
+        {
+            "kind": "jdk_from_build_error",
+            "detail": (
+                f"{who} said `{said}` and the project states no {kind} at or above {least}: "
+                f"the build ran again on {kind} {least}, the version {who}'s error names"
+            ),
+        },
+    )
+
+
+def android(stated: list[dict]) -> dict:
+    """`{files, lines, hosts, gaps}` installing stated Android SDK packages via `sdkmanager`."""
+    from daodan.core import preparation as _prep
+
+    wanted_pkgs: list[tuple[str, str]] = []
+    gaps: list[dict] = []
+    for item in stated:
+        tool, version = item.get("tool"), str(item.get("version") or "")
+        if tool not in ANDROID:
+            continue
+        if not _is_word_version(version):
+            gaps.append({
+                "kind": "toolchain_unavailable",
+                "tool": tool,
+                "version": version,
+                "path": item.get("declared_in"),
+                "detail": f"{tool} {version}: no SDK package has that name",
+            })
+        elif (tool, version) not in wanted_pkgs:
+            wanted_pkgs.append((tool, version))
+    if not wanted_pkgs:
+        return {"files": [], "lines": [], "hosts": (), "gaps": gaps}
+    tools = _prep.setup(["cmdline-tools"])
+    said = (
+        f"tr '\\r' '\\n' < {SDK_LOG} > {SDK_LOG}.txt; {{ grep -oE '(Error|Warning): .*|[^ ]*Exception.*|.*not"
+        f" found.*' {SDK_LOG}.txt || tail -n 3 {SDK_LOG}.txt; }} | uniq | head -n 3 | tr -s '\\n' ' '"
+    )
+    lines = list(tools["lines"])
+    for tool, version in wanted_pkgs:
+        package = ANDROID[tool].format(version)
+        lines.append(
+            f"{{ {SDKMANAGER} '{package}' > {SDK_LOG} 2>&1 && [ -d {ANDROID_HOME}/{package.replace(';', '/')} ]; }}"
+            f' || echo "DAODAN-MISSING {tool}@{version} {package}: $({said})" >&2'
+        )
+    return {"files": tools["files"], "lines": lines, "hosts": tools["hosts"], "gaps": gaps}
+
+
+def _unescape_property(text: str) -> str:
+    chars: list[str] = []
+    escaped = False
+    for ch in text:
+        if escaped:
+            chars.append(ch)
+            escaped = False
+        elif ch == "\\":
+            escaped = True
+        else:
+            chars.append(ch)
+    if escaped:
+        chars.append("\\")
+    return "".join(chars)
+
+
+def _has_odd_trailing_backslashes(line: str) -> bool:
+    return (len(line) - len(line.rstrip("\\"))) % 2 == 1
+
+
+def parse_properties(text: str) -> dict[str, str]:
+    """Parse `key=value` / `key:value` entries of a Java `.properties` text, joining `\\` continuations."""
+    logical: list[str] = []
+    continuing = False
+    for raw in text.splitlines():
+        if continuing:
+            piece = raw.lstrip()
+            continuing = _has_odd_trailing_backslashes(piece)
+            logical[-1] += piece[:-1] if continuing else piece
+            continue
+        line = raw.lstrip()
+        if not line or line[0] in "#!":
+            continue
+        continuing = _has_odd_trailing_backslashes(line)
+        logical.append(line[:-1] if continuing else line)
+
+    out: dict[str, str] = {}
+    for line in logical:
+        sep = -1
+        escaped = False
+        for idx, ch in enumerate(line):
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch in "=:" or ch.isspace():
+                sep = idx
+                break
+        if sep <= 0:
+            continue
+        key = _unescape_property(line[:sep].strip())
+        rest = line[sep:].lstrip()
+        if not rest or rest[0] not in "=:":
+            continue
+        out[key] = _unescape_property(rest[1:].lstrip().rstrip())
+    return out
+
+
+def properties(path: Path) -> dict[str, str]:
+    """Read `key=value` / `key:value` lines of a Java `.properties` file with `\\:` and `\\=` unescaped."""
+    return parse_properties(path.read_text(encoding="utf-8", errors="replace"))
+
+
+def wanted(
+    project_dir: Path,
+    *,
+    gradle: tuple[str, str] = GRADLE,
+    maven: tuple[str, str] = MAVEN,
+) -> list[tuple[str, str, str | None, str]]:
+    """`(tool, url, sha256, where)` of each Gradle or Maven build tool `project_dir` asks for."""
+    project_dir, out = Path(project_dir), []
+    builds = {
+        "gradle": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
+        "maven": ("pom.xml",),
+    }
+    wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
+    defaults = {
+        "gradle": (f"{GRADLE_SITE}gradle-{gradle[0]}-bin.zip", gradle[1]),
+        "maven": (f"{MAVEN_SITE}{maven[0]}/apache-maven-{maven[0]}-bin.zip", maven[1]),
+    }
+    for tool, files in builds.items():
+        if not any((project_dir / name).is_file() for name in files):
+            continue
+        wrapper = project_dir / wrappers[tool]
+        values = properties(wrapper) if wrapper.is_file() else {}
+        if values.get("distributionUrl"):
+            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
+        else:
+            out.append((tool, *defaults[tool], "Daodan's default"))
+    return out
+
+
+def registries(project_dir: Path) -> tuple[str, ...]:
+    gradle = any(tool == "gradle" for tool, *_ in wanted(project_dir))
+    return READ_ONLY + (PLUGIN_PORTAL if gradle else ())
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def fetched(
+    url: str,
+    target: Path,
+    digest: str | None,
+    *,
+    published: str | None = None,
+    sha1_url: str | None = None,
+) -> Path:
+    """Download `url` once into the shared directory and verify against `digest`, `published` sha256, or `sha1_url`."""
+    from daodan.core import container
+    from daodan.core.resolve_edges import download, open_url
+
+    try:
+        if target.is_file():
+            if digest is None or sha256(target) == digest:
+                return target
+            raise ValueError(f"checksum mismatch for {url}")
+        if digest is None and published:
+            with open_url(published, timeout=60) as response:
+                digest = response.read().decode("ascii", "replace").split()[0].lower()
+        return download(url, target, sha256=digest, sha1_url=None if digest else sha1_url)
+    except (OSError, ValueError, IndexError) as error:
+        raise container.Gap(
+            f"{url} could not be downloaded and verified: {error}",
+            "check the connection; with a mismatch, check the wrapper's distributionSha256Sum",
+        ) from error
+
+
+def builders(
+    project_dir: Path,
+    only: str | None = None,
+    *,
+    fetch_tool: Callable[..., Path] | None = None,
+    gradle: tuple[str, str] = GRADLE,
+    maven: tuple[str, str] = MAVEN,
+) -> dict[str, Path]:
+    """Container input paths and host files for Temurin's JDK and the build tools `project_dir` asks for."""
+    from daodan.core import container, preparation as _prep
+    from daodan.core.resolve_edges import shared_engine_dir
+
+    inputs = {JDK_IN: _prep.fetched(*_prep.TEMURIN, JDK_IN.rsplit("/", 1)[1])}
+    downloader = fetch_tool or fetched
+    for tool, url, digest, where in wanted(project_dir, gradle=gradle, maven=maven):
+        if only not in (None, tool):
+            continue
+        if not valid_distribution_url(tool, url):
+            site = GRADLE_SITE if tool == "gradle" else "Maven Central"
+            raise container.Gap(
+                f"the {tool} wrapper ({where}) asks for {url}, which is not {site}; nothing is fetched from it",
+                f"point distributionUrl in {where} at {site}",
+            )
+        name = url.rsplit("/", 1)[1]
+        inputs[f"{TOOLS}/{name}"] = downloader(
+            url,
+            shared_engine_dir(tool) / name,
+            digest,
+            published=url + ".sha256" if tool == "gradle" else None,
+            sha1_url=url + ".sha1" if tool == "maven" else None,
+        )
+    return inputs
+
+
+def script(
+    phase: str,
+    body: str,
+    *,
+    setup: str = "",
+    jdk: int = JDK,
+    root: str = "",
+    java: str = "",
+    prepare_head: str = PREPARE,
+) -> str:
+    """Bash script for `prepare` or `execute` of a Gradle/Maven build in `root` on `jdk` (`java` mise spec)."""
+    first = (
+        f"# daodan {phase}\nPHASE_OUT={KEPT if phase == 'prepare' else OUT}\nDAODAN_JDK={jdk}\n"
+        + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else "")
+    )
+    selected = ""
+    if java:
+        selected = f"DAODAN_JAVA={shlex.quote(java)}\nDAODAN_JAVA_EXACT=1\n"
+        selected += (
+            f"export JAVA_HOME={JDK_HOME}\n"
+            if java == "bundled"
+            else (
+                # the binary the toolchains' setup installed executable (`mise.NEED`): the input in IN keeps the
+                # mode of the download, not executable
+                f'JAVA_HOME=$(MISE_DATA_DIR={T}/mise {T}/bin/mise where "java@$DAODAN_JAVA") || exit 70\n'
+                "export JAVA_HOME\n"
+            )
+        )
+    if phase == "prepare":
+        return f"{first}{UNPACK_JDK}{setup}{selected}{HEAD}{prepare_head}{body}"
+    carry = f'if [ -z "${{DAODAN_OUT:-}}" ] && [ -d {KEPT} ]; then cp -a {KEPT}/. "$OUT"/ || exit 70; fi\n'
+    return f"{first}{UNPACK_JDK}{selected}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
+
+
+# Not the specialists' `toolchains(record, one)` hook: a JVM start takes its JDK from `jvm_build` below (the app's
+# `jvm` key), so the specialist states no toolchains of its own to the runner.
+def record_toolchains(record: dict) -> list[dict]:
+    return [item for item in record.get("toolchains", []) if item.get("tool") in ("java", *ANDROID)]
+
+
+def daemon_jdk(item: dict) -> bool:
+    return item.get("declared_in", "").split("#")[0].endswith(DAEMON)
+
+
+def for_tool(stated, tool: str | None) -> list[dict]:
+    return [item for item in stated or () if tool in (None, "gradle") or not daemon_jdk(item)]
+
+
+def wanted_jdk(stated) -> dict | None:
+    java = [item for item in stated or () if item.get("tool") == "java"]
+    java = [item for item in java if daemon_jdk(item)] or java
+    default_vendor = vendor_key(None)
+    other = lambda item: vendor_key(item.get("vendor")) != default_vendor  # noqa: E731
+    above = [
+        item for item in java
+        if (jdk_major(item.get("version")) or 0) > JDK or (jdk_major(item.get("version")) == JDK and other(item))
+    ]
+    return max(above, key=lambda item: (jdk_major(item["version"]), other(item))) if above else None
+
+
+def applying(stated, root: str) -> list[dict]:
+    return [
+        item for item in stated or ()
+        for file in [item.get("declared_in", "").split("#")[0]]
+        if inside(file, root) or inside(root, file.rpartition("/")[0])
+    ]
+
+
+def build_jdk(run: dict, stated) -> dict | None:
+    filtered = [item for item in applying(for_tool(stated, run["tool"]), run["root"]) if item.get("tool") == "java"]
+    above = wanted_jdk(filtered)
+    if above or run["tool"] != "maven":
+        return above
+    poms = [
+        item for item in filtered
+        if item.get("declared_in", "").split("#")[0].rsplit("/", 1)[-1] == "pom.xml"
+        and inside(item["declared_in"].split("#")[0], run["root"])
+    ]
+    if not poms or any(item["declared_in"].endswith("release") for item in poms):
+        return None
+    newest = max(poms, key=lambda item: jdk_major(item["version"]) or 0)
+    level = jdk_major(newest["version"]) or JDK
+    return {**newest, "version": str(max(level, 8)), "stated": newest["version"]} if level < JDK else None
+
+
+def jdks(jdk: dict | None, stated_toolchains) -> dict:
+    from daodan.core import preparation as _prep
+
+    others, runs_on = {}, jdk_major(jdk["version"]) if jdk else JDK
+    for item in stated_toolchains:
+        major = jdk_major(item.get("version")) if item.get("tool") == "java" else None
+        if major and major >= 8 and ".gradle" in item.get("declared_in", "") and major not in (JDK, runs_on):
+            others.setdefault(major, {**item, "version": str(major)})
+    parts = [_prep.toolchains([item]) for item in [*([jdk] if jdk else []), *others.values()]]
+    return {
+        "files": list(dict.fromkeys(file for part in parts for file in part["files"])),
+        "lines": ([f"mkdir -p {T}/bin"] if parts else []) + [line for part in parts for line in part["lines"]],
+        "hosts": tuple(dict.fromkeys(host for part in parts for host in part["hosts"])),
+        "gaps": [gap for part in parts for gap in part["gaps"]],
+    }
+
+
+def build_tools(record: dict) -> dict[str, list[str]]:
+    from daodan.core import premap
+
+    found: dict[str, list[str]] = {}
+    for kinds, tool in zip(BUILDS, BUILD_TOOLS):
+        roots = premap.roots(record, kinds)
+        for root in sorted(roots):
+            if not any(other != root and (other == "" or root.startswith(f"{other}/")) for other in roots):
+                found.setdefault(root, []).append(tool)
+    return found
+
+
+def restore_lines(project_dir: Path) -> str:
+    marks = {mark for manager in ("gradle", "maven") for mark in RESTORES[manager]["marks"]}
+    skipped = {"build", "target", "node_modules"}
+    files = [
+        path.relative_to(project_dir).as_posix()
+        for path in Path(project_dir).rglob("*")
+        if path.name in marks
+        and path.is_file()
+        and not any(part.startswith(".") or part in skipped for part in path.relative_to(project_dir).parts[:-1])
+    ]
+    return "".join(
+        restore_line(RESTORES, manager, folders) + "\n"
+        for manager, folders in restores_for(RESTORES, files).items()
+        if manager in ("gradle", "maven")
+    )
+
+
+def maven_providers(words: list[str]) -> list[str]:
+    """Fetch Maven Surefire/Failsafe test providers in preparation without executing test JVMs."""
+    online = shlex.join(word for word in words if word not in ("-o", "--offline"))
+    return [
+        f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java && chmod +x {NO_JVM}/bin/java",
+        f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
+        f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java",
+    ]
+
+
+def jvm_build(record: dict, root: str, tool: str) -> dict:
+    """Resolve the enclosing Gradle or Maven build folder and declared JDK for a JVM start."""
+    from daodan.core import preparation as _prep
+
+    norm = posixpath.normpath(root or ".")
+    build = next(
+        (held for held, tools in build_tools(record).items() if tool in tools and inside(norm, held)),
+        "" if norm == "." else norm,
+    )
+    stated = applying(for_tool(record_toolchains(record), tool), build)
+    runtime_files = {
+        posixpath.join(build, name)
+        for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
+    }
+    runtime_jdks = [
+        item for item in stated
+        if item["tool"] == "java"
+        and item["declared_in"].partition("#")[0] in runtime_files
+        and _prep.EXACT.fullmatch(str(item.get("version") or ""))
+    ]
+    pinned = max(runtime_jdks, key=lambda item: (daemon_jdk(item), item["declared_in"].count("/")), default=None)
+    return {"root": build, "jdk": pinned or build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
+
+
+def build_jdk_major(build: dict) -> int:
+    return jdk_major(build["jdk"]["version"]) if build["jdk"] else JDK
+
+
+def jvm_prepared(
+    root: str,
+    tool: str,
+    build: dict,
+    chain: dict,
+    *,
+    providers: bool = False,
+    restore_fn: Callable[..., str] | None = None,
+) -> str:
+    """Build the preparation bash command for one Gradle/Maven project."""
+    build_restore = restore_fn or (lambda mgr, folders: restore_line(RESTORES, mgr, folders))
+    body = f"{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
+    if providers:
+        body += "\n".join(maven_providers(MAVEN_TEST)) + "\n"
+    bash = script(
+        "prepare",
+        body,
+        setup="".join(f"{line}\n" for line in chain["lines"]),
+        jdk=build_jdk_major(build),
+        root=root,
+        java=mise_version(build["jdk"]) if build["jdk"] else "bundled",
+    )
+    return f"bash -c {shlex.quote(bash)}"
+
+
+def jvm_started(build: dict, line: str, *, number: int | None = None) -> str:
+    """Wrap a JVM start/build/test command under `script` with proxy properties and Gradle daemon off."""
+    version = "" if number is None else (
+        f"""v=$(java -version 2>&1 | awk -F '"' '$1 ~ /version $/ && $2 {{print $2; exit}}')
+printf 'DAODAN-VERSION {number} java %s\\n' "$v"
+"""
+    )
+    body = (
+        f"{ON_PATH}\n{JAVA_PROXY}\nexport JAVA_TOOL_OPTIONS"
+        f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{version}{line}\n'
+    )
+    bash = script(
+        "execute",
+        body,
+        jdk=build_jdk_major(build),
+        root=build["root"],
+        java=mise_version(build["jdk"]) if build["jdk"] else "bundled",
+    )
+    return f"DAODAN_OUT={OUT} bash -c {shlex.quote(bash)}"
+
+
+def used(one: dict) -> bool:
+    return "jvm" in one or one.get("family") in BUILD_TOOLS
+
+
+def family(entry: dict, _record: dict) -> str | None:
+    return PROGRAMS_MAP.get(posixpath.basename(entry["runner"]))
+
+
+def plan(
+    project: Path,
+    planned: dict,
+    *,
+    mised: set[str] | frozenset[str] = frozenset(),
+    restore_fn: Callable[..., str] | None = None,
+) -> dict:
+    """Plan JDK installations, wrapper inputs, registries, and preparation scripts for Gradle/Maven modules."""
+    apps = planned.get("apps") or ()
+    builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in apps if "jvm" in one}
+    if not builds:
+        return {}
+    maven_tests = {one["jvm"]["root"] for one in apps if one.get("family") == "maven" and one.get("verify")}
+    jvm_chains = [jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
+    hosts = tuple(
+        host
+        for (root, tool), chain in zip(builds, jvm_chains)
+        for host in (*registries(Path(project) / root), *RESTORES[tool]["hosts"], *chain["hosts"])
+    )
+    return {
+        "hosts": hosts,
+        "gaps": [gap for chain in jvm_chains for gap in chain["gaps"]],
+        "jvm": [
+            jvm_prepared(
+                root, tool, build, chain,
+                providers=tool == "maven" and root in maven_tests,
+                restore_fn=restore_fn,
+            )
+            for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
+        ],
+        "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
+        "builds": list(builds),
+    }

@@ -3,7 +3,7 @@
 Verifies the committed measurement in `benchmarks/project-model/results/profile-mechanisms.json` (produced by
 `modal run benchmarks/project-model/modal_profiles.py --mode corpus`):
 - All 66 real projects in `examples/` scanned with zero clone/parse errors.
-- Adoption rule (`T1.C.14` + `architettura.md`, «Seguire un flusso attraverso i gruppi»):
+- Adoption rule (`T1.C.14` + `map-model.md`, «Following a flow across groups»):
   - Mandatory from spec: `kustomize`, `skaffold` (and Kubernetes manifests).
   - Adopted by corpus threshold (`>= 3` real projects among deployment/runtime profile mechanisms):
     `compose_profiles` (4), `compose_multi_files` (13), `k8s_multi_dir_manifests` (4), `helm_chart` (4).

@@ -23,7 +23,9 @@ from daodan.core.premap import command_nodes
 NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "builds")
-CLI = ("npx", "--no", "tsc")
+# `--`: without it npx takes `tsc` as the value of `--no` and keeps `-b` and `-p <file>` for itself
+# (`Unknown cli config "--b"`, the build never runs); the same line as `indexers/typescript.py`
+CLI = ("npx", "--no", "--", "tsc")
 OWNERS = (("project.json", "nx-project"), ("deno.json", "deno-project"), ("deno.jsonc", "deno-project"),
           ("package.json", "npm-package"))
 

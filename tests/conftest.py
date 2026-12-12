@@ -108,3 +108,29 @@ def real_stack():
         patch.setattr(stack_analyser, "cli", cli)
         patch.setattr(stack_analyser, "node", lambda project: Path(program))
         yield
+
+
+@pytest.fixture
+def live_llm_env(tmp_path):
+    """Isolated environment wired to `.mukade/endpoints.json` for opt-in `@pytest.mark.live_llm` tests."""
+    import llm_gateway
+
+    if not llm_gateway.live_enabled():
+        pytest.skip(f"set {llm_gateway.LIVE_FLAG_ENV}=1 and {llm_gateway.KEY_ENV} to run live LLM tests")
+    mukade = llm_gateway.find_mukade()
+    if not mukade:
+        pytest.skip("mukade CLI not found (run `python tests/llm_gateway.py setup` or use `modal_pytest.py --live-llm`)")
+    staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
+    return llm_gateway.mukade_env(mukade_path=mukade, data_dir=staged)
+
+
+@pytest.fixture
+def live_llm_engine(live_llm_env):
+    """`MukadeRemote` engine bound to the fast portable profile (`janura-fast`) for opt-in live tests."""
+    import llm_gateway
+
+    return llm_gateway.remote_engine(
+        llm_gateway.FAST_PROFILE,
+        environment=live_llm_env,
+        data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]),
+    )

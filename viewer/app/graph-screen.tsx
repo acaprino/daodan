@@ -15,7 +15,7 @@ import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from '../s
 import { absentLabel, toggleNature } from '../src/natures.ts';
 import { focusIdsFor } from '../src/projection.ts';
 import type { FlowDetail, FlowSummary } from '../src/projection.ts';
-import { onceDrawn } from '../src/sight.ts';
+import { inSight, onceDrawn } from '../src/sight.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { useLayout } from '../src/useLayout.ts';
 import { plural } from '../src/words.ts';
@@ -28,7 +28,7 @@ import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './
 import { PROJECT_HISTORY } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
-import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
+import { centralNode, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import { ctx } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
@@ -92,10 +92,10 @@ function Filters({ ready, compactFlows, onPickFlow }: {
   const activeFlowName = activeFlowRef ? flows.find(item => item.ref === activeFlowRef)?.name ?? null : null;
   const { search } = useFrame();
   const clear = useClear();
-  const narrow = useMedia('(width < 620px)');  // on a phone the mode of the natures joins the popover
-  // On a phone the search comes last, on a row of its own as wide as the screen.
-  const find = <Cell grow><SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
-    onValueChange={graphSearch => model.keep({ graphSearch })} /></Cell>;
+  const narrow = useMedia('(width < 860px)');  // make room for the search beside the flow menu
+  // Panel sizes its direct SearchField child and wraps it before other controls can cover it.
+  const find = <SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
+    onValueChange={graphSearch => model.keep({ graphSearch })} />;
   const mode = <NatureModeToggle mode={kept.natureMode} disabled={!ready} onMode={natureMode => model.keep({ natureMode })} />;
   const scoped = Number(kept.graphDirection !== 'both') + Number(kept.graphDepth !== 'all') + Number(kept.graphKind !== 'all');  // how many of the perimeter's choices narrow the graph
   return <>
@@ -176,7 +176,7 @@ type Visible = Pick<Graph, 'nodes' | 'edges'>;
 // What is in view, or that another graph is being read while this one stays.
 function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
   const loading = useModelSlice(s => s.graphLoading), levels = levelsName(graph);
-  return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}</Text></>;
+  return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione nel grafo', 'relazioni nel grafo')}</Text></>;
 }
 
 // Drawn again when the graph, what is in view of it, the active flow, compact face or the choice is another: an event of the run does not touch the canvas.
@@ -185,15 +185,30 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   onSelect: (id: string | null) => void; onSelectEdge: (id: string | null) => void;
 }) {
   const narrow = useNarrow();  // a phone has no foot for the key
+  // The graph scales the touch controls along with their nodes.
+  const touch = useMedia('(pointer: coarse)');
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow, compact }), [visible, graph.open, graph.natures, flow, compact]);
   const key = `${direction}|${layoutKeyOf(drawing)}`;
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
-  // A group just opened or closed is brought into the view once ELK finishes its layout.
   const canvas = useRef<GraphCanvasHandle>(null), before = useRef(graph), pending = useRef<string | null>(null);
-  // The details that open with the graph slide in beside it: the whole graph is brought into the view they leave.
-  useEffect(() => onceDrawn(CANVAS, () => canvas.current?.fit()), []);
+  // Keep the requested relation or group in sight. For an overview that does not fit, start in the middle.
+  const root = useModelSlice(s => s.kept.graphDepth === 'all' ? null : s.kept.graphRoot);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!laid.drawn || !scene || started.current) return;
+    return onceDrawn(CANVAS, () => {
+      started.current = true;
+      const edge = selectedEdge && scene.edges.find(item => item.id === selectedEdge);
+      if (edge) canvas.current?.focus([edge.from, edge.to]);
+      else if (!flow && !inSight(CANVAS, scene.nodes.map(n => n.id))) {
+        const anchor = selected ?? (root && visible.nodes.some(n => n.id === root) ? root : centralNode(scene.nodes));
+        if (anchor) canvas.current?.focus([anchor]);
+      } else if (!flow) canvas.current?.fit();
+    });
+  }, [laid.drawn, scene, root, flow, visible, selected, selectedEdge]);
+  // A group just opened or closed is brought into the view once ELK finishes its layout.
   useEffect(() => {
     const toggled = toggledGroup(before.current, graph);
     before.current = graph;
@@ -216,7 +231,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow} minFitZoom={narrow ? 0.4 : undefined}
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow} minFitZoom={touch ? 0.92 : undefined}
       onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
@@ -347,7 +362,7 @@ export function GraphScreen() {
                 <Cell grow>
                   <SplitPane start={<FlowsPane flows={flows} activeRef={activeFlowRef} onPick={pickFlow} />}
                     startLabel="Flussi" endLabel="Grafo" label="Ridimensiona: flussi"
-                    defaultSize={220} minStart={180} minEnd={280} show="end" storageKey="daodan.split.graph.flows">
+                    defaultSize={280} minStart={180} minEnd={280} show="end" storageKey="daodan.split.graph.flows">
                     <Column fill>{graphContent}</Column>
                   </SplitPane>
                 </Cell>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accessFeedback, preferredBranch, preparation, repositoryContext, repositorySlug } from '../app/repository.ts';
 import { askReason } from '../app/engine.ts';
-import { buildStatus, linksNote, logItems, mapNotice, passAlert, passWord, serviceLine } from '../app/notices.ts';
+import { buildStatus, linksNote, logItems, mapNotice, memoryKills, modulePhase, passAlert, passWord, phaseWords, serviceLine } from '../app/notices.ts';
 import { statusOf } from '../app/plan.ts';
 import type { RunEvent } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
@@ -13,6 +13,56 @@ const of = (server: object | null, more: object = {}) => ({
   server, serverError: '', events: [], premapError: '', checked: null, checking: false, graph: null, graphLoading: false, ...more,
 }) as unknown as Snapshot;
 const run = (state: string | undefined, events: Partial<RunEvent>[] = [], more: object = {}) => of({ context, job: { state: 'ready' }, run: { pass: { state, reason: null }, ...more } }, { events });
+
+test('execution shows the current Kiri phase and leaves out events from an earlier attempt', () => {
+  const started_at = '2026-12-10T09:00:00Z';
+  const plan = { steps: [{ id: 'run_and_observe', started_at }] };
+  const phase = { kind: 'log', step: 'run_and_observe', analyzer: 'app', data: { phase: 'prepare' } };
+  const old = { ...phase, at: '2026-12-10T08:59:59Z', message: 'prepare' };
+  const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'dependencies', data: { phase: 'dependencies' } };
+  assert.equal(modulePhase(run('running', [old], { plan })), undefined);
+  assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), 'Installazione delle dipendenze in Kiri');
+});
+
+test('a step that ran out of the container’s memory is said as it ends and stays said for that run, each once', () => {
+  const plan = { steps: [{ id: 'run_and_observe', started_at: '2026-12-10T09:00:00Z' }] };
+  const phase = { kind: 'log', step: 'run_and_observe', analyzer: 'app', message: 'memory', at: '2026-12-10T09:00:04Z' };
+  const test_ = { ...phase, data: { phase: 'memory', root: 'web', during: 'test', path: 'web/package.json#scripts.test' } };
+  const build = { ...phase, data: { phase: 'memory', root: 'api', during: 'build' } };
+  const s = run('running', [{ ...build, at: '2026-12-10T08:00:00Z' }, test_, test_, { ...phase, data: { phase: 'memory', root: '.', during: 'start' } },
+    { ...phase, data: { phase: 'build', root: 'api' } }], { plan });
+  assert.deepEqual(memoryKills(s), [
+    'web · Memoria esaurita durante il test: il kernel ha chiuso un processo al limite del container · web/package.json#scripts.test',
+    '. · Memoria esaurita durante l’avvio: il kernel ha chiuso un processo al limite del container']);
+  assert.equal(phaseWords(build.data), 'api · Memoria esaurita durante la build: il kernel ha chiuso un processo al limite del container');
+  assert.equal(modulePhase(s), 'api · Build del modulo in Kiri');
+  assert.deepEqual(memoryKills(run('running', [{ ...phase, data: { phase: 'build', root: 'api' } }], { plan })), []);
+});
+
+test('a phase of the modules’ run is said in the App’s words from the data the core gives, and an unknown one keeps its line', () => {
+  const words = (data: object) => phaseWords(data as never);
+  assert.equal(words({ phase: 'prepare' }), 'Preparazione di toolchain, dipendenze e prerequisiti in Kiri');
+  assert.equal(words({ phase: 'build', root: 'api' }), 'api · Build del modulo in Kiri');
+  assert.equal(words({ phase: 'environment_failed', root: 'api' }), 'api · Preparazione dell’ambiente fallita');
+  assert.equal(words({ phase: 'version', root: 'api', tool: 'python', version: '3.11.9' }), 'api · python 3.11.9');
+  assert.deepEqual(['running', 'passed', 'failed'].map(outcome => words({ phase: 'test', root: 'web', path: 'web/package.json#scripts.test', outcome })), [
+    'web · Test in corso · web/package.json#scripts.test', 'web · Test riuscito · web/package.json#scripts.test',
+    'web · Test fallito · web/package.json#scripts.test']);
+  assert.equal(words({ phase: 'plan', root: '.', technologies: ['React', 'Vite'], services: ['db'], dependency_manager: 'pnpm',
+    toolchains: [{ tool: 'node', version: '22', declared_in: '.nvmrc' }, { tool: 'pnpm', declared_in: 'package.json' }] }),
+  '. · Tecnologie: React, Vite · Toolchain: node 22 (.nvmrc), pnpm ? (package.json) · Dipendenze tramite pnpm · Servizi: db');
+  assert.equal(words({ phase: 'plan', root: 'api', technologies: ['python'], toolchains: [], services: [], dependency_manager: null }), 'api · Tecnologie: python');
+  assert.equal(words({ phase: 'result', root: 'api', state: 'ready', versions: { node: '22.1.0', npm: '10.9.0' } }), 'api · Modulo disponibile · node 22.1.0, npm 10.9.0');
+  assert.equal(words({ phase: 'result', root: 'api', state: 'not_ready', versions: {} }), 'api · Avvio non riuscito');
+  assert.equal(words({ phase: 'altro', root: 'api' }), undefined);
+  const event = { kind: 'log', step: 'run_and_observe', analyzer: 'app', at: '2026-12-10T09:00:04Z' };
+  const details = logItems({ events: [
+    { ...event, kind: 'analyzer.started', message: 'app: the plan of the starts in Kiri', data: { phase: 'planning' } },
+    { ...event, message: 'start api', data: { phase: 'start', root: 'api' } },
+    { ...event, message: 'altro api', data: { phase: 'altro', root: 'api' } },
+    { ...event, analyzer: 'coverage.py', message: 'plan', data: { phase: 'plan' } }] }).map(item => item.detail);
+  assert.deepEqual(details, ['Preparazione del piano di avvio in Kiri', 'api · Avvio del modulo e verifica della disponibilità', 'altro api', 'plan']);
+});
 
 test('a GitHub address is read with or without its scheme, and nothing else is one', () => {
   for (const url of ['https://github.com/demo/shop', ' github.com/demo/shop/ ', 'https://github.com/demo/shop.git']) assert.equal(repositorySlug(url), 'demo/shop');
@@ -53,7 +103,7 @@ test('the status row and the foot say the server that is read, lost, idle or at 
   assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
   // A step under way is the plan's, not an event's: the events alone say none.
   assert.equal(statusOf(run('running', [{ kind: 'step.started', step: 'link_calls' }])).text, 'In attesa del passaggio del grafo');
-  assert.equal(serviceLine(of({ engine: { engine: 'claude' } })), 'App locale: il codice resta sul tuo disco · Motore: claude');
+  assert.equal(serviceLine(of({ engine: { engine: 'claude_code' } })), 'App locale · Motore: Claude Code');
   assert.equal(serviceLine(of({}, { serverError: 'caduto' })), 'Server non raggiungibile · Motore non scelto');
 });
 
@@ -72,15 +122,15 @@ test('the pass, the map and the links say what is missing and why', () => {
   });
   assert.deepEqual([mapped({ state: 'done' }), mapped({ state: 'failed', cause: 'interrotto' })!.tone],
     [{ tone: 'info', title: 'Mappa del sistema registrata', message: '' }, 'error']);
-  const links = (state: object | undefined, engine: string | null = 'claude') => linksNote(of({ links: state, engine: { engine } }));
+  const links = (state: object | undefined, engine: string | null = 'claude_code') => linksNote(of({ links: state, engine: { engine } }));
   assert.match(links(undefined).message, /^Non ancora collegate/);
   assert.deepEqual([links({ state: 'idle' }, null).reason, links({ state: 'running' }).running], ['Scegli e salva prima un motore.', true]);
   assert.match(links({ state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0, stores: 1 }).message, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti, 1 archivio\.$/);
   assert.deepEqual([links({ state: 'failed', cause: 'nessuna regola' }).tone, links({ state: 'failed', cause: 'nessuna regola' }).message], ['error', 'Non collegate. nessuna regola']);
-  assert.equal(linksNote(of({ context: { ...context, opened_file: 'shop.daodan' }, engine: { engine: 'claude' } })).reason, 'File .daodan aperto senza analisi attiva.');
-  assert.equal(linksNote(of({ engine: { engine: 'claude' }, run: { plan: { steps: [{ id: 'link_calls', state: 'running' }], actions: [], gaps: [] } } })).reason,
+  assert.equal(linksNote(of({ context: { ...context, opened_file: 'shop.daodan' }, engine: { engine: 'claude_code' } })).reason, 'File .daodan aperto senza analisi attiva.');
+  assert.equal(linksNote(of({ engine: { engine: 'claude_code' }, run: { plan: { steps: [{ id: 'link_calls', state: 'running' }], actions: [], gaps: [] } } })).reason,
     'L’analisi è in corso: puoi collegare le chiamate quando finisce.');
-  assert.deepEqual([askReason(of({})), askReason(of({ context })), askReason(of({ context, engine: { engine: 'claude' } })), askReason(of({ context, engine: { engine: 'claude' } }, { question: '' }))],
+  assert.deepEqual([askReason(of({})), askReason(of({ context })), askReason(of({ context, engine: { engine: 'claude_code' } })), askReason(of({ context, engine: { engine: 'claude_code' } }, { question: '' }))],
     ['Seleziona prima una repository.', 'Scegli e salva prima un motore.', '', 'Scrivi una domanda.']);
 });
 

@@ -2,36 +2,34 @@
 // time.
 import { useEffect, useRef, useState } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Cell, Column } from '@acaprino/sigrid/primitives';
+import { Cell, Column, ScrollArea } from '@acaprino/sigrid/primitives';
 import { Steps } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
+import { Fold } from '../src/listed.tsx';
 import { Loading } from '../src/states.tsx';
 import { ScreenPanel } from './frame.tsx';
 import { pathRows, REPOSITORY } from './path.ts';
-import { againOff } from './plan.ts';
 import { PlanGraphScreen } from './plan-graph-screen.tsx';
 import { PlanStepScreen } from './plan-step.tsx';
 import { RepositoryScreen } from './repository-screen.tsx';
+import type { Snapshot } from './snapshot.ts';
 import { focusStep, StepFoot } from './step.tsx';
-import { again } from './step-tools.tsx';
 import { model, useModel } from './use-model.ts';
 import { wholeGraph } from './whole.ts';
 
 // In the window's action bar. The notices sit above the bar, never over the action.
-export const analysisActions = () => <StepFoot />;
+export const analysisActions = (s: Snapshot) => s.planGraph ? null : <StepFoot />;
 
-// Beside the step (vertical), or as a single row above it where the two do not fit side by side (horizontal).
-function Path({ orientation = 'vertical' }: { orientation?: 'vertical' | 'horizontal' }) {
+// The same reachable list beside the step or inside the compact disclosure.
+function Path() {
   const s = useModel();
   const list = pathRows(s);
-  const canRetry = againOff(s) === '';
-  return <Steps aria-label="Percorso di analisi" orientation={orientation}
+  return <Steps aria-label="Percorso di analisi" orientation="vertical"
     steps={list.map(({ label, detail, state, meta, progress }) => ({
       label, description: detail || undefined, status: state, meta: meta || undefined, progress,
     }))}
     current={s.planGraph ? -1 : list.findIndex(step => step.id === s.kept.analysisStage)}
-    onStepSelect={index => model.selectStage(list[index].id)}
-    onStepRetry={canRetry ? () => again() : undefined} />;
+    onStepSelect={index => model.selectStage(list[index].id)} />;
 }
 
 export function AnalysisScreen() {
@@ -50,7 +48,12 @@ export function AnalysisScreen() {
       {!s.serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>}
     </ScreenPanel>;
   }
-  const path = panes === 1 && <Cell grow><Path orientation="horizontal" /></Cell>;
+  const rows = pathRows(s);
+  if (rows.length === 1 && stage === REPOSITORY && !s.planGraph) return <RepositoryScreen path={null} />;
+  const at = rows.findIndex(row => row.id === stage);
+  const path = panes === 1 && rows.length > 1 && <Cell grow><Fold key={view} label="Percorso di analisi" summary={at >= 0 ? `Passo ${at + 1} di ${rows.length}` : undefined}>
+    <ScrollArea bounded aria-label="Passi dell’analisi" pad="sm"><Path /></ScrollArea>
+  </Fold></Cell>;
   if (!s.planGraph && wholeGraph(s)) return <PlanStepScreen path={false} />;
   return <SplitPane start={<Column pad="md" gap="md"><Path /></Column>}
       startLabel="Percorso" endLabel="Passo attivo" label="Ridimensiona: percorso"

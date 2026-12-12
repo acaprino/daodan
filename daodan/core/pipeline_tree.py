@@ -13,7 +13,7 @@ pins of the tools. What each one is for is a line of Italian written here, by it
 not there, and a page's data that is not what `build` writes. The page is `viewer/pipeline/` (Sigrid's `Steps` and `ItemList`),
 built by the Viewer workflow into `docs/pipeline/`.
 
-Today's order is the code's; the plan's is `docs/specs/architettura.md` («La pipeline a otto step»). The tie
+Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The eight steps»). The tie
 between a language and its build tools, and between a framework and its languages, is this file's own (`CHOICES`).
 
     python pipeline_tree.py build
@@ -206,9 +206,6 @@ def tree(decl: dict) -> dict:
     for name, file, tool, does, fw, langs in F:
         row("s5", "p5", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
     row("s5", "p5", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
-    row("s5", "p5", "express", "entry_points/express.py", "lettore", "host", "Albero sintattico (tree-sitter, metodo GitNexus) per Express e Hono", "Rotte e handler di Express e Hono senza container. Sulle app misurate Noir ne lega di più.", langs=JS, fam=["npm"], fw=["backend"], status="scritto, non collegato")
-    for name, tool in (("django", "L'URLconf caricato da Django"), ("fastapi", "Il loader e gli oggetti rotta di FastAPI"), ("flask", "La url_map dell'applicazione Flask")):
-        row("s5", "p5", name, f"entry_points/{name}_app.py", "comando", "container", tool, "Le rotte con la funzione che le serve. Sulle app misurate Noir dava lo stesso.", langs=["python"], fw=["backend"], status="scritto, non collegato")
     row("after", "p5", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
     row("s5", "p5", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
 
@@ -247,7 +244,7 @@ def tree(decl: dict) -> dict:
     for o in decl["observers"]:
         tool, does = O.get(o["name"], ("", ""))
         row("s7", "p7", o["name"], f"dynamic/{o['module']}.py", "osservatore", "container", tool, does, langs=o["languages"])
-    row("s7", "p7", "avvio dell'app", "dynamic/app.py, dynamic/app.cjs", "osservatore", "container", "Container per Node (npm, pnpm, Yarn, Bun), Cargo, Go, .NET, Python, Gradle, Maven, Angular e immagini Docker/Compose (BuildKit)", "Avvia l'app scelta (web o webview: Electron e Tauri) con servizi/passi CI, variabili scelte e registratori; le superfici differite emettono ui_execution_deferred.", langs=APP_LANGS, fam=APP_FAMS, fw=APP_FWS)
+    row("s7", "p7", "avvio dell'app", "dynamic/app.py, dynamic/app.cjs", "osservatore", "container", "Container per Node (npm, pnpm, Yarn, Bun), Cargo, Go, .NET, Python, Gradle, Maven, Angular e immagini Docker/Compose (BuildKit)", "Avvia l'app scelta (web, webview Electron e Tauri, desktop Linux su Xvfb) con servizi/passi CI, variabili scelte e registratori; le superfici differite emettono ui_execution_deferred.", langs=APP_LANGS, fam=APP_FAMS, fw=APP_FWS)
     row("s7", "p7", "esplorazione", "dynamic/explore.cjs, dynamic/webkit.cjs, dynamic/login_wall.cjs", "osservatore", "container", "Chromium con Playwright (web/Electron CDP), WebKitGTK Web Inspector (Tauri su Xvfb), login_wall.cjs", "Legge i controlli di ogni pagina o finestra, rileva muri di login (login_not_passed), li preme uno per uno e registra funzioni e chiamate partite.", langs=APP_LANGS, fam=APP_FAMS, fw=APP_FWS)
 
     row("s7", "p7", "test Playwright del progetto", "dynamic/playwright_prepare.cjs", "osservatore", "container", "La CLI Playwright del progetto stesso", "Legge la configurazione dei test Playwright che il progetto dichiara e installa il browser della revisione giusta.", langs=NPM, fam=["npm"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw"])
@@ -260,7 +257,7 @@ def tree(decl: dict) -> dict:
     row("s8", "p8", "lacune", "pipeline/__init__.py", "regola", "host", "Codice nostro", "Dice cosa manca: file fuori dall'indice, linguaggi senza analizzatore, chiamate fra linguaggi separati, copertura osservata e controlli UI.", all=True)
 
     # dopo la pipeline
-    row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta: API compatibile OpenAI, Claude (CLI) o Codex (CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
+    row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
     row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint", "Trova e maschera i segreti in ogni testo che lascia la macchina o va a un modello.", all=True)
     row("after", "pafter", "flussi", "flows.py", "regola", "host", "Codice nostro", "Collega chi scrive, chi legge e le azioni dell'utente lungo il grafo.", all=True)
     row("after", "pafter", "file di progetto .daodan", "project_file.py, project_schema.sql", "dato", "host", "SQLite (schema versionato project_schema.sql)", "Salva grafo, flussi, storia delle revisioni, edit manuali, risposte di rete e comandi del progetto.", all=True)
@@ -268,16 +265,16 @@ def tree(decl: dict) -> dict:
 
     # servizi comuni
     C = [("motore di container", "container.py", "Kiri di Daodan (oggi su Windows; altrove una lacuna)", "Dove gira ogni comando che esegue codice del progetto. Senza motore il passo è una lacuna."),
-         ("immagine di base", "preparation.py", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
+         ("immagine di base", "preparation/", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
          ("proxy e firewall di rete", "container.py, egress.py", "Proxy HTTP/HTTPS nostro su python:3.13-alpine (porta 443, solo IP pubblici)", "Ogni fase (preparazione ed esecuzione) esce solo da qui: registri in data/package-managers.json e host approvati nel .daodan passano, gli altri chiedono nell'App o si bloccano."),
          ("piano unico", "pipeline/plan.py", "Codice nostro su store, giornale ed egress", "Espone passi, azioni, alternative dei comandi, politiche e lacune per App, MCP e riga di comando."),
          ("comandi del progetto", "commands.py", "Tabella commands e command_choice nel file .daodan", "Conserva comandi di test, avvio e build confermati dalla persona o proposti dall'assistente, e le scelte di esecuzione."),
-         ("toolchain del progetto", "preparation.py", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
-         ("ambienti Python", "preparation.py, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
+         ("toolchain del progetto", "preparation/", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
+         ("ambienti Python", "preparation/, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
          ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare stack-analyser, scip-python e i motori dei fogli di stile sull'host."),
-         ("JDK", "preparation.py", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
-         ("SDK Android", "preparation.py", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
-         ("dipendenze native", "preparation.py", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
+         ("JDK", "preparation/", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
+         ("SDK Android", "preparation/", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
+         ("dipendenze native", "preparation/", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
          ("lanciatore dei comandi", "container_runner.py", "Codice nostro sopra il motore di container", "Esegue i comandi delle sorgenti in un container e ne riporta l'uscita, fuori dalla pre-mappa; analizzatori e osservatori passano da container.run_in_container.")]
     HOST_COMMON = {"Node di Daodan", "motore di container", "piano unico", "comandi del progetto"}
     for name, file, tool, does in C:
@@ -309,8 +306,8 @@ def tree(decl: dict) -> dict:
             "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
-            "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container", "express": "mai: non è collegato",
-            "django": "mai: non è collegato", "fastapi": "mai: non è collegato", "flask": "mai: non è collegato", "lettori degli ingressi": "per ogni file letto",
+            "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
+            "lettori degli ingressi": "per ogni file letto",
             "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS, "menzioni di host": "per ogni URL nei sorgenti",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",

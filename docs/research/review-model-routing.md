@@ -1,220 +1,358 @@
-# Routing automatico programmatico delle review: ricerca e specifica operativa proposta
+# Programmatic automatic routing of reviews: research and proposed operational specification
 
-Data: 2026-11-07. Stato: report di ricerca con indicazioni di sviluppo; router non implementato e benchmark non eseguito. Il 9 dicembre 2026 sono stati aggiornati i percorsi del codice (roster e composizione stanno in `daodan/core/`) e lo stato editoriale di R1; il comportamento descritto nel «Confine nel codice» è quello letto il 7 novembre e non è stato riletto.
+This note founds the rule by which the senior review would choose a model and an effort for each job without asking
+another model. The jobs it would route are those `daodan/core/composition.py` (`bind`) builds from the roster of
+`daodan/core/review_roster.py` (`compute`), over the catalog and roles of `daodan/review/`; the decision is
+[Route reviewer models deterministically over qualified configurations](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md),
+whose status is Proposed. The router is not implemented: no code selects a model or an effort, every job inherits the
+session model, and the benchmark `benchmarks/model-routing/` does not exist.
 
-Prerequisito: [profilazione e tiering dei modelli dell'harness](review-model-tiering.md). Quel documento produce candidati qualificati; questo definisce come usarli per un job senza affidare la selezione a un altro LLM.
+Prerequisite: [profiling and tiering of the harness's models](review-model-tiering.md). That note produces qualified
+candidates; this one defines how to use them for a job without entrusting the selection to another LLM.
 
 ## TL;DR
 
-1. **Un router senza IA è realizzabile:** filtri di compatibilità e autorizzazione, lookup di qualificazioni empiriche, scelta del costo stimato minimo con tie-break stabile. La qualità della scelta dipende dalla tabella e dalle regole, non dalla loro deterministica esecuzione.
-2. **Separare tre decisioni:** quali controlli servono, quali modelli sono qualificati, quale configurazione costa meno per il job. Il roster esistente governa la prima; non va sostituito da una classifica di modelli.
-3. **Selezionare modello ed effort insieme**, usando etichette native dell'host. Numero di campioni, limite token, tool budget e reasoning effort sono controlli diversi: i paper non offrono una conversione universale.
-4. **La cascata non è gratis:** una seconda review costa anche quando la prima non basta. La mancanza di contesto richiede contesto; zero finding non è un certificato di correttezza; errori di protocollo non sono automaticamente limiti di ragionamento.
-5. **Partire da regole e misurare sul nostro task.** Le survey includono ML, LLM judge e bandit; RADAR usa ML e review LLM. Non sono dimostrazioni che una policy a regex o quattro tier universali mantengano la qualità.
+1. **A router without AI is feasible:** filters of compatibility and authorization, lookup of empirical
+   qualifications, choice of the minimum estimated cost with a stable tie-break. The quality of the choice depends on
+   the table and on the rules, not on their deterministic execution.
+2. **Separate three decisions:** which checks are needed, which models are qualified, which configuration costs least
+   for the job. The existing roster governs the first; it is not to be replaced by a ranking of models.
+3. **Select model and effort together**, using the host's native labels. Number of samples, token limit, tool budget
+   and reasoning effort are different controls: the papers offer no universal conversion.
+4. **The cascade is not free:** a second review costs even when the first is not enough. Missing context requires
+   context; zero findings is not a certificate of correctness; protocol errors are not automatically limits of
+   reasoning.
+5. **Start from rules and measure on our task.** The surveys include ML, LLM judges and bandits; RADAR uses ML and LLM
+   review. They are not demonstrations that a regex policy or four universal tiers keep the quality.
 
-## Perimetro e attendibilità
+## Scope and reliability
 
-Sono stati consultati i testi primari delle versioni sotto, le sezioni metodologiche e i risultati pertinenti, con appendici mirate. Per R5 è stato letto il PDF di 21 pagine. Per le due survey si distinguono tassonomia e risultati riportati di altri lavori: questi ultimi non diventano repliche indipendenti. Le metriche sono attribuite agli autori; non sono risultati Daodan.
+The primary texts of the versions below, the methodological sections and the pertinent results were consulted, with
+targeted appendices. For R5 the 21-page PDF was read. For the two surveys, taxonomy and reported results of other
+works are distinguished: the latter do not become independent replications. The metrics are attributed to the
+authors; they are not Daodan results.
 
-Il documento collega la letteratura al codice presente, ma non costituisce approvazione di una nuova architettura, autorizzazione a cambiare modello o autorizzazione ad automatizzare merge. Le proposte sono un punto di partenza per sviluppo e benchmark, non requisiti già validati dal cliente. Le versioni sono fissate: la scheda di R1 segnala anche una v3, accettata da TMLR nel 2026, e quella di R3 una v2, non analizzate qui.
+The note connects the literature to the code, but it is neither approval of a new architecture, nor authorization to
+change model, nor authorization to automate merges. The proposals are a starting point for development and
+benchmarks, not validated requirements. The versions are pinned: the record of R1 also lists a v3, accepted by TMLR
+in 2026, and that of R3 a v2, not analysed here.
 
-## Paper citati
+## Cited papers
 
-| ID | Paper e versione | Tipo di evidenza | Rilevanza pratica |
+| ID | Paper and version | Type of evidence | Practical relevance |
 |---|---|---|---|
-| R1 | Yasmin Moslem, John D. Kelleher. [Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey](https://arxiv.org/html/2603.04445v2), 2026, arXiv v2. | Survey su selezione fra LLM distinti, non MoE interno a un modello. | Distingue quando si decide, quali segnali si usano e come si calcola la scelta. |
-| R2 | Zhiyuan Zhai, Bingcong Li, Bingnan Xiao, Ming Li, Xin Wang. [Adaptive Test-Time Compute Allocation for Reasoning LLMs via Constrained Policy Optimization](https://arxiv.org/html/2604.14853v1), 2026, arXiv v1. | Metodo Solve-then-Learn e benchmark matematici. | Utilità marginale del compute; limiti importanti per una trasposizione deterministica, descritti sotto. |
-| R3 | Chris Adams et al. [Automating Low-Risk Code Review at Meta: RADAR, Risk Calibration, and Review Efficiency](https://arxiv.org/html/2605.30208v1), 2026, arXiv v1. | Studio industriale osservazionale di una pipeline di review e landing. | Separare ammissibilità, rischio, review semantica e validazione; non è un router di modelli senza ML. |
-| R4 | Junyi Lu, Lili Jiang, Xiaojia Li, Jianbing Fang, Fengjun Zhang, Li Yang, Chun Zuo. [Towards Practical Defect-Focused Automated Code Review](https://arxiv.org/html/2505.17928v2), 2025; [scheda](https://arxiv.org/abs/2505.17928v2) con accettazione Spotlight ICML 2025. [Artifact](https://zenodo.org/records/14779175). | Review C++ su fault report reali, contesto, reviewer multipli e validatore. | Misurare finding e falsi allarmi; qualificare ruoli/configurazioni, non soltanto il modello base. |
-| R5 | Ziyu Chen, Qiangpu Chen, Yuwei Li, Taiyan Wang, Shiwen Ou, Qingsong Xie, Lu Zhang, Zulie Pan. [Do LLM Vulnerability-Detection Agents Reason Better? An Empirical Decomposition of Robustness, Resistance, and Grounding](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.28), ESEM 2026, pp. 28:1–28:21. [Replication package dichiarato](https://github.com/cielverse/llm-vuln-agent-reasoning-eval). | Confronti controllati fra contesto, agente, verifica e multi-ruolo su sei modelli. | Non attribuire all'orchestrazione i guadagni del retrieval; valutare robustezza, grounding e costo. |
+| R1 | Yasmin Moslem, John D. Kelleher. [Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey](https://arxiv.org/html/2603.04445v2), 2026, arXiv v2. | Survey on selection among distinct LLMs, not MoE inside one model. | Distinguishes when the decision is taken, which signals are used and how the choice is computed. |
+| R2 | Zhiyuan Zhai, Bingcong Li, Bingnan Xiao, Ming Li, Xin Wang. [Adaptive Test-Time Compute Allocation for Reasoning LLMs via Constrained Policy Optimization](https://arxiv.org/html/2604.14853v1), 2026, arXiv v1. | Solve-then-Learn method and mathematical benchmarks. | Marginal utility of compute; important limits for a deterministic transposition, described below. |
+| R3 | Chris Adams et al. [Automating Low-Risk Code Review at Meta: RADAR, Risk Calibration, and Review Efficiency](https://arxiv.org/html/2605.30208v1), 2026, arXiv v1. | Observational industrial study of a review and landing pipeline. | Separate admissibility, risk, semantic review and validation; it is not a router of models without ML. |
+| R4 | Junyi Lu, Lili Jiang, Xiaojia Li, Jianbing Fang, Fengjun Zhang, Li Yang, Chun Zuo. [Towards Practical Defect-Focused Automated Code Review](https://arxiv.org/html/2505.17928v2), 2025; [record](https://arxiv.org/abs/2505.17928v2) with Spotlight acceptance at ICML 2025. [Artifact](https://zenodo.org/records/14779175). | C++ review on real fault reports, context, multiple reviewers and validator. | Measure findings and false alarms; qualify roles/configurations, not only the base model. |
+| R5 | Ziyu Chen, Qiangpu Chen, Yuwei Li, Taiyan Wang, Shiwen Ou, Qingsong Xie, Lu Zhang, Zulie Pan. [Do LLM Vulnerability-Detection Agents Reason Better? An Empirical Decomposition of Robustness, Resistance, and Grounding](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.28), ESEM 2026, pp. 28:1–28:21. [Declared replication package](https://github.com/cielverse/llm-vuln-agent-reasoning-eval). | Controlled comparisons between context, agent, verification and multi-role on six models. | Do not attribute to orchestration the gains of retrieval; evaluate robustness, grounding and cost. |
 
-H4, la survey di Behera et al., e H5, l'esperienza Ericsson, sono letti nel [report sul tiering](review-model-tiering.md#paper-citati): completano rispettivamente la valutazione dei vincoli operativi e l'integrazione nel workflow. Per R1–R3 non si assume peer review dalla sola disponibilità arXiv. Gli artifact citati non sono stati eseguiti.
+H4, the survey of Behera et al., and H5, the Ericsson experience, are read in the
+[tiering note](review-model-tiering.md#cited-papers): they complete respectively the evaluation of the operational
+constraints and the integration into the workflow. For R1–R3 no peer review is assumed from availability on arXiv
+alone. The artifacts cited were not run.
 
-## Lettura critica dei paper
+## Critical reading of the papers
 
-### R1 — Una soglia finale non rende l'intero router privo di ML
+### R1 — A final threshold does not make the whole router free of ML
 
-La tassonomia (§1.4) distingue tre assi: decisione prima/dopo la generazione o multistadio; segnali della query, metadati dei modelli, risposta e feedback; regole, classificatori, bandit o reinforcement learning. È la distinzione più utile per il nostro requisito.
+The taxonomy (§1.4) distinguishes three axes: decision before/after generation or multi-stage; signals of the query,
+metadata of the models, response and feedback; rules, classifiers, bandits or reinforcement learning. It is the most
+useful distinction for our requirement.
 
-Un router può essere deterministico in esecuzione e dipendere comunque da embedding o predittori appresi. Ad esempio, la survey descrive SCOPE come stima appresa di correttezza/costo seguita da selezione a regole (§5.1). UniRoute aggiunge nuovi modelli valutandoli su cluster esistenti, ma usa rappresentazioni e clustering (§4). Questi non sono equivalenti a una lookup table costruita su famiglie di review dichiarate.
+A router can be deterministic in execution and still depend on embeddings or learned predictors. For example, the
+survey describes SCOPE as a learned estimate of correctness/cost followed by a selection by rules (§5.1). UniRoute
+adds new models by evaluating them on existing clusters, but uses representations and clustering (§4). These are not
+equivalent to a lookup table built on declared review families.
 
-La cascata (§7) decide dopo una prima risposta e deve stimarne l'affidabilità. La confidence verbalizzata non è automaticamente calibrata (§6); la survey riporta anche approcci supervisionati che la migliorano. Nessuna percentuale di risparmio dei metodi citati viene trasferita al nostro plugin.
+The cascade (§7) decides after a first response and must estimate its reliability. Verbalized confidence is not
+automatically calibrated (§6); the survey also reports supervised approaches that improve it. No percentage of saving
+of the methods cited is transferred to the plugin.
 
-**Applicazione:** classificazione del job da dati già disponibili, vincoli espliciti, tabella empirica e tie-break stabile. Valutare separatamente la cascata: non aggiungerla solo perché esiste in letteratura.
+**Application:** classification of the job from data already available, explicit constraints, an empirical table and
+a stable tie-break. Evaluate the cascade separately: do not add it only because it exists in the literature.
 
-### R2 — Allocazione del compute: idea utile, controlli e garanzie da non sovrainterpretare
+### R2 — Allocation of compute: a useful idea, controls and guarantees not to over-interpret
 
-Il paper massimizza l'accuracy attesa sotto un vincolo di costo medio. La fase offline stima utilità per input/budget; una penalità lagrangiana produce azioni-oracolo; un classificatore apprende a predirle. Negli esperimenti (§5.1), il budget è il **numero di risposte campionate** in `{1, 2, 4, 8, 16}`, aggregate per self-consistency, non il parametro API `reasoning_effort`.
+The paper maximizes expected accuracy under a constraint of average cost. The offline phase estimates utility per
+input/budget; a Lagrangian penalty produces oracle actions; a classifier learns to predict them. In the experiments
+(§5.1), the budget is the **number of sampled responses** in `{1, 2, 4, 8, 16}`, aggregated by self-consistency, not
+the API parameter `reasoning_effort`.
 
-Il dataset usa 200 domande MATH e 200 GSM8K; tre backbone e quattro combinazioni modello/dataset. Gli autori raccolgono 48 risposte per domanda, riportando **38.400 chiamate** complessive (Appendice E.4). XGBoost usa 16 feature, inclusa l'entropia ottenuta con una chiamata LLM: quindi non soddisfa il nostro requisito di selezione senza inferenza aggiuntiva.
+The dataset uses 200 MATH questions and 200 GSM8K; three backbones and four model/dataset combinations. The authors
+collect 48 responses per question, reporting **38,400 calls** overall (Appendix E.4). XGBoost uses 16 features,
+including the entropy obtained with an LLM call: so it does not satisfy our requirement of selection without
+additional inference.
 
-La Tabella 1 riporta, per DeepSeek-V3 su MATH a budget medio massimo 3, accuracy **0,575** e costo medio **2,73**, contro **0,517** e costo **2,00** di Fixed-b. È un confronto sotto lo stesso tetto, non a identico consumo effettivo. I guadagni non diventano un risparmio garantito in dollari; il costo della feature di entropia va contabilizzato nel nostro eventuale confronto. Le repliche del paper sono su tre seed; l'ablazione pooled di Tabella 2 usa un diverso setting e non va fusa con la tabella principale.
+Table 1 reports, for DeepSeek-V3 on MATH at maximum average budget 3, accuracy **0.575** and average cost **2.73**,
+against **0.517** and cost **2.00** for Fixed-b. It is a comparison under the same ceiling, not at identical actual
+consumption. The gains do not become a guaranteed saving in dollars; the cost of the entropy feature is to be
+accounted in any comparison of ours. The paper's replicas are on three seeds; the pooled ablation of Table 2 uses a
+different setting and is not to be merged with the main table.
 
-**Limite teorico individuato nella lettura.** L'Appendice C.4 afferma che la rilassazione sulle policy stocastiche ha soltanto vertici deterministici anche dopo l'intersezione con il vincolo di budget. Questo passaggio non vale in generale. Controesempio: un input, costi `1, 2`, utilità `0, 1`, budget `1,5`. La policy deterministica ammissibile ha utilità 0; una miscela al 50% ha costo medio 1,5 e utilità 0,5. L'intersezione introduce un vertice frazionario. Il calcolo è stato verificato localmente con aritmetica razionale, non mediante replica del paper. Inoltre l'Appendice E.3 dichiara esplicitamente mixing stocastico per raggiungere budget esatti.
+**A theoretical limit found in the reading.** Appendix C.4 states that the relaxation over stochastic policies has
+only deterministic vertices even after the intersection with the budget constraint. This step does not hold in
+general. Counterexample: one input, costs `1, 2`, utilities `0, 1`, budget `1.5`. The admissible deterministic policy
+has utility 0; a 50% mixture has average cost 1.5 and utility 0.5. The intersection introduces a fractional vertex.
+The computation was verified locally with rational arithmetic, not by replicating the paper. Moreover Appendix E.3
+explicitly declares stochastic mixing to reach exact budgets.
 
-Questo rilievo limita l'uso della garanzia per il nostro caso discreto deterministico; non dimostra che tutte le misure empiriche siano false. La bisezione su una funzione a gradini non garantisce da sola un'allocazione deterministica che saturi esattamente ogni budget.
+This remark limits the use of the guarantee for our discrete deterministic case; it does not show that all the
+empirical measures are false. Bisection on a step function does not by itself guarantee a deterministic allocation
+that saturates every budget exactly.
 
-**Applicazione:** misurare il beneficio marginale di ogni configurazione; non assumere che più compute aiuti sempre. **Non adottare senza nuova verifica:** la garanzia di ottimalità deterministica, la feature LLM o la conversione campioni→effort. Per pochi candidati è sufficiente enumerare le scelte ammissibili.
+**Application:** measure the marginal benefit of every configuration; do not assume more compute always helps. **Not
+to adopt without a new check:** the guarantee of deterministic optimality, the LLM feature or the samples→effort
+conversion. For few candidates it is enough to enumerate the admissible choices.
 
-### R3 — RADAR: ammissibilità deterministica intorno a componenti appresi
+### R3 — RADAR: deterministic admissibility around learned components
 
-RADAR combina classificazione della sorgente del diff, regole di ammissibilità, Diff Risk Score appreso, review semantica LLM e controlli di validazione (§2). Il DRS è un predittore di esiti negativi, principalmente incidenti in produzione; non è una semplice funzione del numero di righe. La soglia percentile regola quali diff entrano nel flusso, non quale modello LLM viene assegnato.
+RADAR combines classification of the source of the diff, admissibility rules, a learned Diff Risk Score, LLM semantic
+review and validation checks (§2). The DRS is a predictor of negative outcomes, mainly production incidents; it is
+not a simple function of the number of lines. The percentile threshold governs which diffs enter the flow, not which
+LLM model is assigned.
 
-Il paper riporta oltre **535.000 diff revisionati** e **331.000 landed**, con approve rate del **60,31%** dopo l'ampliamento della soglia. Revert e incident rate sono riportati rispettivamente come 1/3 e 1/50 dei non-RADAR. Questi rapporti non sono effetti causali isolati della review automatica: i diff sono selezionati per rischio, l'assegnazione non è casuale e infrastruttura/policy possono cambiare (§6). La specifica completa del modello difference-in-differences e i dati diff-level non sono pubblicati nel testo.
+The paper reports over **535,000 diffs reviewed** and **331,000 landed**, with an approve rate of **60.31%** after
+the widening of the threshold. Revert and incident rates are reported respectively as 1/3 and 1/50 of the non-RADAR
+ones. These ratios are not isolated causal effects of the automatic review: the diffs are selected by risk, the
+assignment is not random and infrastructure/policy can change (§6). The full specification of the
+difference-in-differences model and the diff-level data are not published in the text.
 
-Il lavoro usa l'espressione «riduzione di oltre 330%» del tempo mediano di chiusura: non è interpretabile come una normale riduzione percentuale di un tempo non negativo. Non viene quindi riutilizzata come misura di efficacia. Servirebbero definizione e denominatore riconciliati.
+The work uses the expression «reduction of over 330%» of the median time to close: it cannot be interpreted as a
+normal percentage reduction of a non-negative time. It is therefore not reused as a measure of effectiveness. A
+reconciled definition and denominator would be needed.
 
-**Applicazione:** regole chiare di ammissibilità, motivazioni registrate, soglie calibrate per dominio e monitoraggio dei risultati. **Non trasferire:** percentili Meta, confidence LLM ≥8/10 come soglia universale o auto-landing nel nostro plugin. RADAR non prova un tiering automatico dei modelli e non autorizza a saltare controlli obbligatori.
+**Application:** clear admissibility rules, recorded reasons, thresholds calibrated per domain and monitoring of the
+results. **Not to transfer:** Meta's percentiles, LLM confidence ≥8/10 as a universal threshold, or auto-landing in
+the plugin. RADAR does not prove an automatic tiering of models and does not authorize skipping mandatory checks.
 
-### R4 — Una configurazione di review può cambiare il compromesso precision/recall
+### R4 — A review configuration can change the precision/recall trade-off
 
-Valutazione su **45 fault report reali** di quattro repository C++, con 12 errori logici, 31 di sicurezza e due prestazionali (Appendice K). Si confrontano slicing del contesto, numero e ruoli dei reviewer, meta-reviewer, validatore e prompting. I modelli principali sono open-weight da 70B a 405B; le condizioni di precisione/quantizzazione non sono tutte identiche (Appendici L–N).
+Evaluation on **45 real fault reports** of four C++ repositories, with 12 logic errors, 31 security ones and two
+performance ones (Appendix K). Context slicing, number and roles of the reviewers, meta-reviewer, validator and
+prompting are compared. The main models are open-weight from 70B to 405B; the precision/quantization conditions are
+not all identical (Appendices L–N).
 
-Il KBI misura il recupero dei bug chiave. Il FAR conta come rumore i commenti non riferiti al bug del fault report: non coincide con la normale probabilità di falso positivo su codice pulito. Gli stessi autori riconoscono che alcuni commenti così penalizzati potrebbero indicare problemi veri (Appendice V). Il CPI armonizza KBI e complemento del FAR: non sostituisce l'analisi separata di entrambi.
+KBI measures the recovery of the key bugs. FAR counts as noise the comments not referred to the bug of the fault
+report: it does not coincide with the normal probability of a false positive on clean code. The authors themselves
+acknowledge that some comments so penalized could indicate true problems (Appendix V). CPI harmonizes KBI and the
+complement of FAR: it does not replace the separate analysis of both.
 
-Un confronto pratico (Appendice O, Tabella 10, slicing Left Flow): reviewer Llama-3.1-70B e validatore 405B producono **KBI 17,78, FAR1 55,74, CPI1 25,37**; 405B in entrambi i ruoli produce **20,00, 75,37, 22,07**. Il mix migliora il CPI e riduce il FAR, ma perde recall. Non è un miglioramento su ogni asse e non dimostra un risparmio economico misurato. Il setup inverso non conserva gli stessi risultati.
+A practical comparison (Appendix O, Table 10, Left Flow slicing): a Llama-3.1-70B reviewer and a 405B validator
+produce **KBI 17.78, FAR1 55.74, CPI1 25.37**; 405B in both roles produces **20.00, 75.37, 22.07**. The mix improves
+CPI and reduces FAR, but loses recall. It is not an improvement on every axis and does not demonstrate a measured
+economic saving. The inverse setup does not keep the same results.
 
-**Applicazione:** scegliere per job/ruolo, poi verificare anche la combinazione end-to-end. Non assegnare automaticamente lo stesso modello a discovery e verifica per simmetria; non promuovere una combinazione perché massimizza soltanto una metrica aggregata. La numerazione di righe valida agevola la verifica, ma una riga esistente non prova il finding.
+**Application:** choose per job/role, then verify the end-to-end combination too. Do not automatically assign the
+same model to discovery and verification for symmetry; do not promote a combination because it maximizes only an
+aggregated metric. The numbering of valid lines eases verification, but an existing line does not prove the finding.
 
-### R5 — Prima attribuire il beneficio al contesto, poi all'agente
+### R5 — First attribute the benefit to the context, then to the agent
 
-Il disegno separa prompt singolo (C1), replay delle osservazioni scelte dall'agente (L1), ReAct (C2), self-review (C3), verificatore isolato dalla traccia (C4) e composizione multi-ruolo (C5). Il benchmark principale comprende **150 coppie vulnerabile/corretto**, 300 funzioni, con tre strati di difficoltà e sei modelli. SecVulEval e SV-TrustEval-C forniscono controlli complementari (§§3–4).
+The design separates a single prompt (C1), replay of the observations the agent chose (L1), ReAct (C2), self-review
+(C3), a verifier isolated from the trace (C4) and multi-role composition (C5). The main benchmark comprises **150
+vulnerable/fixed pairs**, 300 functions, with three strata of difficulty and six models. SecVulEval and
+SV-TrustEval-C provide complementary controls (§§3–4).
 
-Per DeepSeek-V3.2 (Tabella 5), da C1 a C2 l'F1 sale da **0,351 a 0,630**, ma l'accuracy di coppia sale soltanto da **0,068 a 0,122**; L1 è già a **0,116**. Il tasso di predizioni «vulnerabile» sale da **0,270 a 0,805**. Il guadagno aggregato non dimostra quindi un corrispondente miglioramento nel distinguere bug e fix. Per altri modelli la direzione cambia: non è una regola «gli agenti peggiorano sempre».
+For DeepSeek-V3.2 (Table 5), from C1 to C2 F1 rises from **0.351 to 0.630**, but pair accuracy rises only from
+**0.068 to 0.122**; L1 is already at **0.116**. The rate of «vulnerable» predictions rises from **0.270 to 0.805**.
+The aggregated gain therefore does not demonstrate a corresponding improvement in distinguishing bug and fix. For
+other models the direction changes: it is not a rule «agents always get worse».
 
-Le perturbazioni senza cambiamento semantico aumentano il flip rate C1→C2 su cinque modelli su sei (§5.2). Le citazioni di evidenze restano deboli; metriche e denominatori del grounding dipendono dai sottoinsiemi eleggibili (§5.4). L'audit causale di 50 tracce, valutato da un autore, classifica il 30% come causale: supporto esplorativo, non ground truth universale.
+Perturbations without semantic change increase the C1→C2 flip rate on five models out of six (§5.2). The citations of
+evidence stay weak; metrics and denominators of grounding depend on the eligible subsets (§5.4). The causal audit of
+50 traces, evaluated by one author, classifies 30% as causal: exploratory support, not universal ground truth.
 
-La verifica cieca rispetto all'indizio fuorviante riduce il danno nel particolare stress test D2; non significa che qualunque secondo passaggio o modello diverso sia indipendente. Il replay L1 usa contesto selezionato da C2: l'attribuzione è condizionata a quella policy di retrieval. Il suo costo di sola replay **non include il costo necessario a produrre la traccia**. La Tabella 9 mostra per DeepSeek-V3.2 costi medi C1/C2/C4 di **0,003 / 0,026 / 0,044 USD** a campione; confronti trasferibili solo a quello specifico setup.
+Verification blind to the misleading hint reduces the damage in the particular stress test D2; it does not mean that
+any second pass or different model is independent. The L1 replay uses context selected by C2: the attribution is
+conditional on that retrieval policy. Its cost of replay alone **does not include the cost needed to produce the
+trace**. Table 9 shows for DeepSeek-V3.2 average C1/C2/C4 costs of **0.003 / 0.026 / 0.044 USD** per sample;
+comparisons transferable only to that specific setup.
 
-**Applicazione:** benchmark appaiato, casi corretti, perturbazioni realistiche, prove causali, input indipendenti quando il metodo li richiede e costo dell'intero workflow. Cambiare modello non compensa il passaggio al verificatore della medesima premessa contaminata.
+**Application:** a paired benchmark, correct cases, realistic perturbations, causal proofs, independent inputs when
+the method requires them and the cost of the whole workflow. Changing model does not compensate for passing the
+verifier the same contaminated premise.
 
-## Confine nel codice del plugin
+## Boundary in the plugin's code
 
-| Punto attuale | Comportamento verificato | Conseguenza per lo sviluppo |
+| Point | Behaviour in the code | Consequence for development |
 |---|---|---|
-| [review_roster.py](../../daodan/core/review_roster.py), `compute` | Calcola rigore, ruoli, obblighi, segnali, grounding e gap. Soglie per chiamanti/file/moduli e segnali sensibili, non qualità dei modelli. | Riutilizzare segnali e obblighi; non duplicare un secondo analizzatore del diff per assegnare il modello. |
-| [composition.py](../../daodan/core/composition.py), `bind` | Produce job con membri, scope, input mode, permessi, candidato e digest. `light` richiede un solo discovery job. | La selezione avviene dopo che il job e il suo contenuto sono noti, prima del dispatch; non cambia numero o membri del roster. |
-| [composition.md](../../plugins/senior-review/skills/review-preparation/references/composition.md), sezioni Execute and account | Dispatch attraverso binding isolato dell'host; report e provenienza legati al job; record preparati immutabili. | Collocare la scelta nell'adapter/record del dispatch senza mutare retroattivamente `PREPARED-REVIEW`. |
-| [verification-panel.md](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md), «Adversarial Verification» | Modello di sessione ereditato; override soltanto esplicito e supportato dal binding. | Prima dell'automazione serve un'estensione opt-in del contratto host. Oggi una funzione di selezione potrebbe solo consigliare, non imporre l'override. |
-| [review_roster.py](../../daodan/core/review_roster.py), `check` | Controlla ruolo/obblighi di dispatch e schema, non compatibilità modello/effort. | Aggiungere il controllo della selezione nel punto che governa il dispatch, senza presumere che il check corrente lo faccia già. |
+| [review_roster.py](../../daodan/core/review_roster.py), `compute` | Computes rigor, roles, obligations, signals, grounding and gaps. A threshold on the callers of a changed symbol and sensitive signals raise the rigor; size alone (files, modules) does not. None of it measures the quality of a model. | Reuse signals and obligations; do not duplicate a second analyser of the diff to assign the model. |
+| [composition.py](../../daodan/core/composition.py), `bind` | Produces jobs with members, scope, input mode, permissions, candidate and digests. `light` requires exactly one discovery job. | The selection happens after the job and its content are known, before dispatch; it changes neither the number nor the members of the roster. |
+| [composition.md](../../plugins/senior-review/skills/review-preparation/references/composition.md), section «Execute and account» | Dispatch through the host's isolated binding; report and provenance tied to the job; prepared records immutable. | Place the choice in the dispatch adapter/record without retroactively mutating the prepared review. |
+| [verification-panel.md](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md), «Adversarial Verification» | The verifier inherits the session model. | Before automation an opt-in extension of the host contract is needed. Without it a selection function could only advise, not impose the override. |
+| [review_roster.py](../../daodan/core/review_roster.py), `check` | Checks the dispatched roles, the critic and the schema, not model/effort compatibility. | Add the check of the selection at the point that governs dispatch, without presuming that `check` does it. |
 
-Questi sono punti d'integrazione candidati, non un audit completo dei consumer. Prima di implementare vanno individuati nell'host scelto invocazione effettiva, validatori del record, accounting dei token/costi e comportamento di retry. Il codice host non è stato ispezionato in questo incarico.
+These are candidate integration points, not a complete audit of the consumers. Before implementing, the actual
+invocation, the validators of the record, the accounting of tokens/costs and the retry behaviour must be located in
+the chosen host. The host's code is outside this note.
 
-## Procedura minima proposta
+## Proposed minimal procedure
 
-### Ingressi e uscita
+### Inputs and output
 
-Il router riceve il **job preparato** e i suoi obblighi, i segnali già calcolati, il profilo dei candidati dell'harness, la policy autorizzata e il budget residuo. Per classificare la richiesta usa identificatori di ruolo/membri e dati strutturati, non un LLM che interpreta nuovamente il prompt.
+The router receives the **prepared job** and its obligations, the signals already computed, the profile of the
+harness's candidates, the authorized policy and the residual budget. To classify the request it uses identifiers of
+role/members and structured data, not an LLM that interprets the prompt again.
 
-La configurazione è la coppia `(model_id, effort)` nel relativo provider/adapter. La qualifica è legata anche al contratto del job: un profilo di security review non viene applicato automaticamente al premise auditor. Per un job composto occorre coprire tutti i membri richiesti o una composizione specificamente valutata; non basta la specialità più semplice.
+The configuration is the pair `(model_id, effort)` in the corresponding provider/adapter. The qualification is tied
+to the job's contract too: a security-review profile is not automatically applied to the premise auditor. For a
+composed job all the required members must be covered, or a specifically evaluated composition; the simplest
+specialty is not enough.
 
-L'uscita logica minima è configurazione scelta, riferimento al profilo/policy e motivo, associati al `job_id` già esistente. Se nessuna scelta è possibile, restituisce una ragione distinguibile: incompatibilità, qualità non qualificata, dati insufficienti, vincolo economico o override non autorizzato. Questi sono esiti proposti, non nuovi campi già presenti nello schema.
+The minimal logical output is the configuration chosen, a reference to the profile/policy and the reason, associated
+with the existing `job_id`. If no choice is possible, it returns a distinguishable reason: incompatibility,
+unqualified quality, insufficient data, economic constraint or unauthorized override. These are proposed outcomes,
+not fields present in the schema.
 
-### Regola di selezione
+### Selection rule
 
-Per un job `j`, formare l'insieme `A(j)` delle configurazioni che:
+For a job `j`, form the set `A(j)` of the configurations that:
 
-1. sono ammesse dalla policy e selezionabili tramite il binding corrente;
-2. supportano i requisiti tecnici del job, incluso il contesto necessario;
-3. sono qualificate per gli obblighi e la classe di casi del job, con profilo non stale;
-4. rispettano i vincoli operativi/economici definiti;
-5. conservano isolamento, permessi e obblighi del metodo di review.
+1. are admitted by the policy and selectable through the current binding;
+2. support the technical requirements of the job, including the context needed;
+3. are qualified for the obligations and the class of cases of the job, with a profile that is not stale;
+4. respect the operational/economic constraints defined;
+5. keep isolation, permissions and obligations of the review method.
 
-Fra queste scegliere il costo totale stimato minimo; a parità usare latenza stimata e infine ID stabili. In forma dichiarativa:
+Among these choose the minimum total estimated cost; on a tie use estimated latency and finally stable IDs. In
+declarative form:
 
 ```text
-se l'utente ha scelto esplicitamente una configurazione:
-    verificare compatibilità e contratto; non sostituirla silenziosamente
-altrimenti, se il routing automatico non è autorizzato:
-    mantenere l'eredità di sessione prevista dal contratto corrente
-altrimenti:
-    calcolare A(job) con filtri puramente programmatici
-    se A(job) è vuoto: restituire causa e gap, senza dispatch automatico
-    scegliere min(A(job), chiave=(costo_stimato, latenza_stimata, provider, modello, variante))
-    fissare la decisione nel record di dispatch prima dell'invocazione
+if the user explicitly chose a configuration:
+    verify compatibility and contract; do not silently replace it
+otherwise, if automatic routing is not authorized:
+    keep the session inheritance the current contract prescribes
+otherwise:
+    compute A(job) with purely programmatic filters
+    if A(job) is empty: return cause and gap, without automatic dispatch
+    choose min(A(job), key=(estimated_cost, estimated_latency, provider, model, variant))
+    fix the decision in the dispatch record before the invocation
 ```
 
-È pseudocodice di proposta, non implementazione eseguita. L'ereditarietà attuale non va descritta come «modello qualificato» se non esistono misure. Un override esplicito resta una scelta dell'utente e deve mantenere visibili eventuali gap.
+It is proposal pseudocode, not an executed implementation. The inheritance in use is not to be described as a
+«qualified model» while no measures exist. An explicit override stays a choice of the user and must keep any gaps
+visible.
 
-La deterministica riproducibilità vale a parità di job, snapshot dei profili, policy, budget e stato disponibile. Se prezzi o disponibilità cambiano, può cambiare la scelta: registrare lo snapshot evita una falsa promessa di output sempre identico.
+Deterministic reproducibility holds for the same job, snapshot of the profiles, policy, budget and available state.
+If prices or availability change, the choice can change: recording the snapshot avoids a false promise of an always
+identical output.
 
-### Segnali da riusare senza trasformarli in qualità
+### Signals to reuse without turning them into quality
 
-| Segnale | Uso proposto | Inferenza da evitare |
+| Signal | Proposed use | Inference to avoid |
 |---|---|---|
-| Ruolo, membri, scope, kind | Identificare le qualificazioni richieste | Un tier globale è adatto a ogni revisore |
-| Interfacce, effetti, dipendenze, path sensibili | Selezionare classi di benchmark e requisiti più pertinenti | Una regex dimostra presenza/assenza di un difetto |
-| Numero file/moduli/chiamanti | Descrivere il contesto e attivare regole già calibrate | Un diff lungo è necessariamente difficile; un diff corto è sicuro |
-| Gap del contesto | Richiedere evidenza o mantenere review incompleta | Aumentare effort crea le informazioni mancanti |
-| Input stimato, prezzi, latenza | Filtrare compatibilità e ordinare gli idonei | Modello costoso o contesto grande implica migliore recall |
+| Role, members, scope, kind | Identify the qualifications required | A global tier suits every reviewer |
+| Interfaces, effects, dependencies, sensitive paths | Select the most pertinent benchmark classes and requirements | A regex demonstrates presence/absence of a defect |
+| Number of files/modules/callers | Describe the context and activate rules already calibrated | A long diff is necessarily hard; a short diff is safe |
+| Gaps of the context | Request evidence or keep the review incomplete | Raising the effort creates the missing information |
+| Estimated input, prices, latency | Filter compatibility and order the suitable ones | A costly model or a large context implies better recall |
 
-Non servono tutti i segnali in ogni job. Partire dai campi già disponibili e aggiungere una feature soltanto se un benchmark mostra un errore di routing che risolve.
+Not all the signals are needed in every job. Start from the fields already available and add a feature only if a
+benchmark shows a routing error it resolves.
 
-### Costo, budget e concorrenza
+### Cost, budget and concurrency
 
-Stimare input/output, cache solo se effettivamente applicabile, reasoning fatturato secondo il provider, tool e retry. Registrare poi il consumo osservato separatamente dalla stima. L'effort non è un moltiplicatore di costo universale.
+Estimate input/output, cache only if actually applicable, reasoning billed according to the provider, tools and
+retries. Then record the observed consumption separately from the estimate. Effort is not a universal cost
+multiplier.
 
-Un costo medio atteso non garantisce un tetto rigido. Se il contratto richiede un limite di spesa, devono esistere limiti enforceable dell'host e una stima conservativa/reserva; se mancano, dichiarare il limite non garantibile anziché inventare un prezzo massimo. Prezzo sconosciuto non equivale a costo zero.
+An expected average cost does not guarantee a rigid ceiling. If the contract requires a spending limit, enforceable
+limits of the host and a conservative estimate/reserve must exist; if they are missing, declare the limit
+non-guaranteeable instead of inventing a maximum price. An unknown price is not a zero cost.
 
-Nel dispatch parallelo, non lasciare che due job leggano lo stesso budget residuo e lo consumino entrambi. Riutilizzare il ledger/accounting dell'host per una prenotazione atomica e riconciliare il consumo alla fine, con `job_id` come identità per evitare doppi addebiti logici. È un requisito dell'eventuale integrazione, non un nuovo servizio da costruire se l'host lo offre già.
+In parallel dispatch, do not let two jobs read the same residual budget and both consume it. Reuse the host's
+ledger/accounting for an atomic reservation and reconcile the consumption at the end, with `job_id` as the identity
+to avoid logical double charges. It is a requirement of the possible integration, not a new service to build if the
+host offers it.
 
-### Escalation: trigger distinti, nessuna scala automatica universale
+### Escalation: distinct triggers, no universal automatic ladder
 
-| Evento | Azione proposta | Limite |
+| Event | Proposed action | Limit |
 |---|---|---|
-| Tool/schema fallito | Retry limitato o configurazione compatibile secondo policy | Tenere distinto il fallimento di protocollo dal mancato rilevamento del bug |
-| Contesto mancante o troncato | Recuperare contesto pertinente o mantenere un gap | Più effort non ripara una premessa assente |
-| Modello temporaneamente indisponibile | Fallback qualificato per gli stessi obblighi, se autorizzato | Non usare un modello inferiore solo perché risponde |
-| Critico/verifica segnala copertura incompleta | Applicare il requisito esistente e rivalutare risorse/contesto | Non eliminare lens, membri o indipendenza per rientrare nel budget |
-| Nessun finding o confidence alta | Nessuna chiusura speciale basata soltanto su questi segnali | Un output vuoto può essere un falso negativo; la confidence richiede calibrazione |
+| Tool/schema failed | Limited retry or a compatible configuration according to policy | Keep the protocol failure distinct from the missed detection of the bug |
+| Context missing or truncated | Retrieve pertinent context or keep a gap | More effort does not repair an absent premise |
+| Model temporarily unavailable | A fallback qualified for the same obligations, if authorized | Do not use an inferior model only because it answers |
+| Critic/verification reports incomplete coverage | Apply the existing requirement and re-evaluate resources/context | Do not eliminate lenses, members or independence to fit the budget |
+| No finding or high confidence | No special closure based on these signals alone | An empty output can be a false negative; confidence requires calibration |
 
-Un'eventuale cascata deve avere un massimo di tentativi e un budget totale, confrontati con la selezione diretta. In `light` non introdurre un secondo discovery job nascosto; se il lavoro richiede più job si applica il passaggio esplicito alla modalità prevista dal metodo. Un retry deve restare tracciato e non fingere che due esecuzioni siano una sola misura.
+A possible cascade must have a maximum of attempts and a total budget, compared with direct selection. In `light` do
+not introduce a hidden second discovery job; if the work requires more jobs, the explicit passage to the mode the
+method prescribes applies. A retry must stay traced and not pretend that two executions are one measure.
 
-## Materiale pratico da portare nello sviluppo
+## Practical material to take into development
 
-### Cinque interventi circoscritti
+### Five circumscribed interventions
 
-1. **Adapter di discovery dell'host iniziale.** Tradurre il catalogo reale senza indovinare varianti o limiti; riusare identità e autenticazione del runner. Test: paginazione, nomi omonimi fra provider, prezzo assente, alias automatico, capacità unknown.
-2. **Profili empirici condivisi.** Usare le fixture e il modello dati del [report tiering](review-model-tiering.md#benchmark-da-preparare). Test: un profilo con prompt/tool/provider diverso non qualifica silenziosamente il job corrente.
-3. **Funzione pura di selezione.** Input strutturato, nessuna rete e nessun LLM. Testare filtro degli obblighi, minimo di costo, tie-break, nessun candidato e selezione esplicita dell'utente. Non sostituire `review_roster.compute`.
-4. **Binding e accounting.** In modalità opt-in autorizzata, applicare modello/effort effettivamente supportati; registrare decisione prima della chiamata e consumo dopo. Test: parametro rifiutato/ignorato, job concorrenti, retry e record preparato immutabile.
-5. **Replay e confronto end-to-end.** Confrontare la policy con configurazioni fisse e attuale eredità di sessione; misurare qualità e costo inclusi tool, verifica e retry. Adottare solo una policy che soddisfa criteri scelti prima del test finale.
+1. **Discovery adapter of the initial host.** Translate the real catalog without guessing variants or limits; reuse
+   identity and authentication of the runner. Tests: pagination, same names across providers, absent price, automatic
+   alias, unknown capability.
+2. **Shared empirical profiles.** Use the fixtures and the data model of the
+   [tiering note](review-model-tiering.md#benchmark-to-prepare). Test: a profile with a different
+   prompt/tool/provider does not silently qualify the current job.
+3. **Pure selection function.** Structured input, no network and no LLM. Test the filter of the obligations, the
+   minimum of cost, the tie-break, no candidate and the user's explicit selection. Do not replace
+   `review_roster.compute`.
+4. **Binding and accounting.** In authorized opt-in mode, apply the model/effort actually supported; record the
+   decision before the call and the consumption after. Tests: parameter refused/ignored, concurrent jobs, retries and
+   immutable prepared record.
+5. **Replay and end-to-end comparison.** Compare the policy with fixed configurations and the session inheritance;
+   measure quality and cost including tools, verification and retries. Adopt only a policy that satisfies criteria
+   chosen before the final test.
 
-Questo ordine definisce dipendenze tecniche, non un piano approvato né una stima di consegna. Nessuna nuova dipendenza ML è necessaria per l'MVP proposto; eventuali predittori appresi devono giustificarsi rispetto alla baseline semplice.
+This order defines technical dependencies, not an approved plan or a delivery estimate. No new ML dependency is
+needed for the proposed MVP; any learned predictors must justify themselves against the simple baseline.
 
-### Benchmark del router
+### Benchmark of the router
 
-Usare lo stesso percorso proposto `benchmarks/model-routing/`, senza duplicare il corpus di qualificazione. Separare due livelli di prova:
+Use the same proposed path `benchmarks/model-routing/`, without duplicating the qualification corpus. Separate two
+levels of test:
 
-| Livello | Confronto | Che cosa dimostra |
+| Level | Comparison | What it demonstrates |
 |---|---|---|
-| Unit/replay senza modelli | Profili sintetici e poi esiti registrati; stessa policy/input produce la stessa scelta | Correttezza delle regole, compatibilità, gestione del budget e riproducibilità; non qualità dei finding |
-| Review reali held-out | Stessi casi, configurazione fissa economica qualificata, fissa più capace qualificata, eredità attuale e router | Trade-off effettivo su difetti, rumore, costo e latenza nel nostro harness |
+| Unit/replay without models | Synthetic profiles and then recorded outcomes; the same policy/input produces the same choice | Correctness of the rules, compatibility, handling of the budget and reproducibility; not quality of the findings |
+| Real held-out reviews | The same cases, a fixed cheap qualified configuration, a fixed more capable qualified one, the session inheritance and the router | The actual trade-off on defects, noise, cost and latency in our harness |
 
-Un oracolo che sceglie a posteriori il risultato corretto più economico può essere riportato come **limite superiore sperimentale**, non come policy implementabile: conosce le risposte. Il replay del contesto R5 può isolare l'effetto di una configurazione, ma il benchmark economico deve addebitare anche la costruzione di quel contesto.
+An oracle that chooses a posteriori the cheapest correct result can be reported as an **experimental upper bound**,
+not as an implementable policy: it knows the answers. The replay of context of R5 can isolate the effect of a
+configuration, but the economic benchmark must also charge the construction of that context.
 
-Misurare recall per famiglia/severità, precision dei finding confermati, falsi allarmi sui casi puliti, accuracy delle coppie bug/fix, failure rate di protocollo e completamento degli obblighi. Contare separatamente errori operativi, casi mancanti e finding non adjudicati; non escludere i fallimenti per far apparire migliore il router. Riportare costo totale e latenza end-to-end, con code/parallelismo esplicitati e percentili solo se la numerosità li rende sensati.
+Measure recall per family/severity, precision of the confirmed findings, false alarms on the clean cases, accuracy
+of the bug/fix pairs, protocol failure rate and completion of the obligations. Count operational errors, missing
+cases and non-adjudicated findings separately; do not exclude the failures to make the router look better. Report
+total cost and end-to-end latency, with queues/parallelism made explicit and percentiles only if the sample size
+makes them sensible.
 
-Usare split per repository o famiglie di difetto e mantenere insieme bug/fix e varianti della stessa fixture. Selezionare soglie su calibrazione, congelarle, poi valutare l'held-out. Una modifica delle soglie dopo aver visto il test richiede un nuovo test non contaminato. Le repliche misurano variabilità, non ampliano il numero dei difetti indipendenti.
+Use splits per repository or defect family and keep together bug/fix and variants of the same fixture. Select
+thresholds on calibration, freeze them, then evaluate the held-out. A change of the thresholds after seeing the test
+requires a new uncontaminated test. The replicas measure variability, they do not widen the number of independent
+defects.
 
-### Criteri di accettazione osservabili proposti
+### Proposed observable acceptance criteria
 
-| Requisito | Prova |
+| Requirement | Test |
 |---|---|
-| Il router non usa IA per scegliere | Esecuzione con rete e invocazioni modello disabilitate, profili già disponibili |
-| Nessuna perdita di obblighi | Membri, scope, permessi, isolamento e verifiche identici prima/dopo la scelta |
-| Unknown non equivale a supportato | Caso con requisito tool/context senza evidenza non entra in selezione automatica |
-| Nessun override silenzioso | Modalità default conserva il contratto di sessione; override solo con policy autorizzata |
-| Qualità/costo dimostrati separatamente | Risultati held-out con soglie e margini prestabiliti, denominatori e intervalli; risparmio non ottenuto omettendo controlli |
+| The router does not use AI to choose | Execution with network and model invocations disabled, profiles already available |
+| No loss of obligations | Members, scope, permissions, isolation and verifications identical before/after the choice |
+| Unknown does not equal supported | A case with a tool/context requirement without evidence does not enter automatic selection |
+| No silent override | The default mode keeps the session contract; override only with an authorized policy |
+| Quality/cost demonstrated separately | Held-out results with thresholds and margins set in advance, denominators and intervals; a saving not obtained by omitting checks |
 
-Valori di recall minimo, margine di non inferiorità, massimo rumore e budget non sono fissati da questi paper: sono decisioni da prendere per la prima famiglia di review. Il documento non inventa un obiettivo numerico di prodotto.
+Values of minimum recall, non-inferiority margin, maximum noise and budget are not fixed by these papers: they are
+decisions to take for the first review family. The note invents no numerical product target.
 
-## Conclusione e verifiche
+## Conclusion and checks
 
-La soluzione minima sostenibile è **roster esistente → job preparato → filtri su profili misurati → scelta modello/effort → dispatch autorizzato → verifica e accounting esistenti**. Il tier numerico è opzionale per la decisione; serve soltanto se comprime qualificazioni reali senza nascondere differenze fra domini.
+The minimal sustainable solution is **existing roster → prepared job → filters on measured profiles → choice of
+model/effort → authorized dispatch → existing verification and accounting**. The numerical tier is optional for the
+decision; it serves only if it compresses real qualifications without hiding differences between domains.
 
-Sono stati ispezionati roster, composizione e contratti locali citati, consultati i paper delle due selezioni e verificato il controesempio razionale alla rilassazione di R2. Non sono stati riprodotti i benchmark degli autori, auditati i loro repository o provati dispatch/billing/modelli dell'harness. Le incongruenze rilevate nelle fonti sono riportate, non risolte per supposizione.
+Roster, composition and the local contracts cited were inspected, the papers of the two selections consulted and the
+rational counterexample to the relaxation of R2 verified. The authors' benchmarks were not reproduced, their
+repositories not audited, and dispatch/billing/models of the harness not tried. The inconsistencies found in the
+sources are reported, not resolved by supposition.
 
-Prima di implementare resta da scegliere l'host iniziale e autorizzare l'estensione del binding, definire la prima famiglia di review e i criteri di qualità. Il materiale pratico sopra permette di sviluppare e mettere alla prova l'ipotesi; non prova ancora che il router risparmi mantenendo il recall nel nostro plugin.
-
-Prossima decisione: fissare un solo host e una sola famiglia di review per il primo benchmark, mantenendo l'attuale eredità di sessione come baseline.
+Open before implementing: the initial host and the authorization of the binding extension, the first review family
+and the quality criteria, with the session inheritance as the baseline. The practical material above allows the
+hypothesis to be developed and put to the test; it does not prove that the router saves while keeping recall in the
+plugin.

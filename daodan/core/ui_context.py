@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
 
-from daodan import secrets, ui
+from daodan import ui
 from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
@@ -29,6 +29,7 @@ FILE = "ui.json"
 SCHEMA = ui.SCHEMA
 PROPOSED_BY = "daodan.ui"
 PACKET_VERSION = 2
+ENV_ENGINE = "DAODAN_UI_ENGINE"
 
 MAX_FILES_CHARS = ui_packet.PROMPT_MAX_CHARS
 MAX_FILES_PER_CASE = ui_packet.MAX_FILES_PER_CASE
@@ -68,14 +69,8 @@ def recorded(manifest: Path) -> dict[str, object]:
     return raw if ok else {"schema": SCHEMA, "state": "missing", "targets": [], "gaps": []}
 
 
-def _is_secret_path(rel: str) -> bool:
-    return secrets.is_forbidden(rel)
-
-
 def _path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:
     """Priority tier 1..4 for a snapshot path, or None if not relevant for UI detection."""
-    if _is_secret_path(rel):
-        return None
     return ui_packet.path_tier(rel, manifests, ui_roots)
 
 
@@ -137,7 +132,7 @@ def _module_nodes_and_edges(
         raw_members = mod.get("members") if isinstance(mod.get("members"), list) else ()
         raw_manifests = [
             p for p in (mod.get("manifests") or ())
-            if isinstance(p, str) and p.strip() and not _is_secret_path(p)
+            if isinstance(p, str) and p.strip()
         ]
         candidate_root = (
             raw_paths[0] if raw_paths else
@@ -194,8 +189,7 @@ def _clean_stack(stack_record: Mapping[str, object] | None) -> tuple[ui.StackEnt
     entries = ui.normalize_stack(stack_record)
     cleaned: list[ui.StackEntry] = []
     for entry in entries:
-        signs = tuple(sign for sign in entry.signs if not (sign.path and _is_secret_path(sign.path)))
-        cleaned.append(ui.StackEntry(id=entry.id, signs=signs))
+        cleaned.append(ui.StackEntry(id=entry.id, signs=tuple(entry.signs)))
     return tuple(cleaned)
 
 
@@ -207,7 +201,7 @@ def _select_paths_and_snippets(
     mod_edges: tuple[ui.ModuleEdge, ...],
 ) -> tuple[tuple[str, ...], tuple[ui.FileSnippet, ...]]:
     ui_roots = ui_packet.ui_module_roots(mod_nodes)
-    safe_files = [rel for rel in inv.files if not _is_secret_path(rel)]
+    safe_files = list(inv.files)
     ranked: list[tuple[tuple[int, int, int, int, int, str], str]] = []
     non_tiered: list[tuple[int, str]] = []
     for rel in safe_files:
@@ -316,6 +310,16 @@ def packet_digest(
         return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
 
 
+def _has_runtime() -> bool:
+    from daodan.core import ui_runtime
+
+    return (
+        bool(os.environ.get(ENV_ENGINE, "").strip())
+        or bool(os.environ.get(ui.ENV_URL, "").strip())
+        or ui_runtime.configured()
+    )
+
+
 def state(
     manifest: Path,
     *,
@@ -330,11 +334,104 @@ def state(
     current = recorded(manifest)
     if current.get("state") not in ui.STATES:
         return "stale"
+    if current.get("state") != "ran" and _has_runtime():
+        return "stale"
     try:
         digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     except (OSError, ValueError):
         return "stale"
     return "fresh" if current.get("inputs_digest") == digest else "stale"
+
+
+class _EngineUIModel:
+    """`daodan.ui.Model` adapter backed by `daodan.core.engines` (Mukade CLI) and Secretlint fail-closed masking."""
+
+    def __init__(self, engine: object) -> None:
+        self.engine = engine
+
+    def __call__(
+        self,
+        stack: tuple[ui.StackEntry, ...],
+        *,
+        context: ui.ContextPacket | None = None,
+        root: Path | None = None,
+    ) -> tuple[tuple[ui.UITarget, ...], tuple[ui.Gap, ...]]:
+        from daodan.core import delegated_tasks, llm_orchestrator
+        from daodan.ui import remote_model as ui_remote_model
+
+        active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
+        prompt = ui.compact_prompt(active_packet)
+        try:
+            masked = llm_orchestrator.mask_prompt(prompt)
+        except ValueError as error:
+            return (), (ui.Gap(
+                kind=ui.MODEL_ERROR_GAP_KIND,
+                detail=str(error),
+                remedy="ensure Secretlint is available before sending project context to the UI model",
+            ),)
+        decodes = bool(getattr(self.engine, "DECODES", False))
+        system = ui_remote_model.SYSTEM_PROMPT
+        if not decodes:
+            system = f"{system}\n\n{delegated_tasks.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
+        task: dict[str, object] = {
+            "prompt": masked,
+            "system": system,
+            "schema": ui.RESPONSE_SCHEMA,
+            "schema_name": "daodan_ui_detection",
+        }
+        outcome = self.engine.run(task)  # type: ignore[attr-defined]
+        if outcome.get("state") != "done":
+            return (), (ui.Gap(
+                kind=ui.MODEL_ERROR_GAP_KIND,
+                detail=str(outcome.get("cause") or f"UI model {outcome.get('state', 'failed')}"),
+                remedy="check Mukade CLI and the configured UI model endpoint or harness",
+            ),)
+        text = outcome.get("text") or ""
+        if isinstance(text, str) and text.strip():
+            try:
+                text = json.dumps(delegated_tasks.answer_of(text), ensure_ascii=False)
+            except ValueError:
+                pass
+        return ui_remote_model.parse_content(
+            text,
+            target_cls=ui.UITarget,
+            command_cls=ui.StartCommand,
+            gap_cls=ui.Gap,
+        )
+
+
+def _runtime_engine() -> object | None:
+    """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or ui_runtime."""
+    from daodan.core import delegated_tasks, engines, ui_runtime
+
+    raw_engine = os.environ.get(ENV_ENGINE, "").strip()
+    if raw_engine:
+        chosen = json.loads(raw_engine)
+        if not isinstance(chosen, dict) or not isinstance(chosen.get("engine"), str):
+            raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
+        return delegated_tasks.engine_of(chosen)
+
+    env_model = ui.RemoteModel.from_env()
+    if env_model is not None:
+        return engines.MukadeRemote(
+            f"{env_model.endpoint}/v1",
+            env_model.model_name,
+            protocol="openai-chat",
+            api_key=env_model.api_key,
+            seconds=max(1, int(round(env_model.timeout))),
+        )
+
+    if ui_runtime.configured():
+        client = ui_runtime.model()
+        if client is not None:
+            return engines.MukadeRemote(
+                f"{client.endpoint}/v1",
+                client.model_name,
+                protocol="openai-chat",
+                api_key=client.api_key,
+                seconds=max(1, int(round(client.timeout))),
+            )
+    return None
 
 
 def ensure(
@@ -355,10 +452,7 @@ def ensure(
         root = store["root"]
         digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
 
-    from daodan.core import ui_runtime
-
-    env_model = ui.LlamaServerModel.from_env() if model is None else None
-    has_runtime = model is not None or env_model is not None or ui_runtime.configured()
+    has_runtime = model is not None or _has_runtime()
     if model is None:
         cached = recorded(manifest)
         if cached.get("inputs_digest") == digest:
@@ -369,10 +463,12 @@ def ensure(
 
     packet = build_packet(manifest, graph=graph_data, tech_record=tech_data, stack_record=stack_data)
     runtime_error: str | None = None
-    active_model = model if model is not None else env_model
+    active_model = model
     if active_model is None and has_runtime:
         try:
-            active_model = ui_runtime.model()
+            engine = _runtime_engine()
+            if engine is not None:
+                active_model = _EngineUIModel(engine)
         except (OSError, RuntimeError, ValueError) as error:
             runtime_error = str(error)
 
@@ -380,7 +476,7 @@ def ensure(
         gap = ui.Gap(
             kind=ui.RUNTIME_ERROR_GAP_KIND,
             detail=runtime_error,
-            remedy="verify DAODAN_UI_LLAMA_BIN/URL and DAODAN_UI_GGUF_PATH/URL with matching SHA-256 digests",
+            remedy="verify DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or DAODAN_UI_LLAMA_BIN/GGUF settings",
         )
         detected = ui.Detection(state="stub", stack=packet.stack, targets=(), gaps=(gap,))
     else:

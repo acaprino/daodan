@@ -381,7 +381,7 @@ class EngineSpec(NamedTuple):
 def adapter_fingerprint(indexer: str) -> str:
     """Identify the installed code and pins that produce this adapter's rows. Project files never enter this hash."""
     adapters = SCRIPT_DIR / "indexers"
-    files = {SCRIPT_DIR / "code_graph.py", SCRIPT_DIR / "preparation.py", SCRIPT_DIR / "engine_tools.py",
+    files = {SCRIPT_DIR / "code_graph.py", *(SCRIPT_DIR / "preparation").glob("*.py"), SCRIPT_DIR / "engine_tools.py",
              adapters / "runtime.py", adapters / f"{indexer}.py", *adapters.glob(f"{indexer}_*.*")}
     # The adapters also ship helpers outside their own filename prefix.
     if indexer in ("java", "kotlin", "csharp"):
@@ -389,7 +389,7 @@ def adapter_fingerprint(indexer: str) -> str:
     if indexer == "kotlin":
         files.add(adapters / "KotlinAsk.kt")
     if indexer == "csharp":
-        files.update((adapters / "clang.py", adapters / "scip-dotnet.patch"))
+        files.add(adapters / "clang.py")
     if indexer in ("typescript", "css"):
         files.update((adapters / "typescript.py", adapters / "components.py", adapters / "components.cjs"))
     if indexer == "css":
@@ -440,6 +440,9 @@ def configured_languages(manifest: Path, entries: dict) -> dict:
     return kept
 
 
+ALLOW_ALL_HOSTS = "--dangerously-allow-all-hosts"  # the command line's flag, handed to the processes of its analysis
+
+
 def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[str] | None:
     """The command that runs one engine's stage with this interpreter, as the pass itself runs (`engine_command`): it
     holds the packages Daodan declares and the parser that wrote the snapshot. None when it cannot import the engine."""
@@ -450,12 +453,15 @@ def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[s
             "--engine", spec.name, "--compact", "--report-out", str(report_path)]
 
 
-def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
+def engine_command(manifest: Path, report_path: Path, run_commands: str = "none",
+                   allow_all_hosts: bool = False) -> list[str]:
     """The detached pass: this interpreter runs one stage per engine, one after another, and the dynamic step runs
-    `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default."""
+    `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default. `allow_all_hosts`
+    hands the pass the command line's flag (`ALLOW_ALL_HOSTS`), said only when it is set."""
     return [sys.executable, "-B", "-X", "faulthandler", "-m", "daodan.core.resolve_edges", str(manifest),
             "--pass", "--report-out", str(report_path),
-            *(["--run-commands", run_commands] if run_commands != "none" else [])]
+            *(["--run-commands", run_commands] if run_commands != "none" else []),
+            *([ALLOW_ALL_HOSTS] if allow_all_hosts else [])]
 
 
 def _unparsed_needs(connection) -> dict[str, str]:
@@ -569,6 +575,9 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     command = stage_command(spec, manifest, stage_report)
     if command is None:
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
+    from daodan.core import egress
+    if egress.PROJECT.get() in egress.ALLOWS_ALL:  # a stage of an analysis started with the flag answers as it does
+        command = [*command, ALLOW_ALL_HOSTS]
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     from daodan.core import node_preparation
     if spec.needs_container and node_preparation.child_environment():
@@ -938,7 +947,8 @@ def checked_run_commands(value: str) -> str:
     return value
 
 
-def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none", again: bool = False) -> dict:
+def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none", again: bool = False,
+                 allow_all_hosts: bool = False) -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
@@ -951,6 +961,8 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
     person does, every pass that is over starts another, which reuses what is fresh;
     one `running` is never started twice. When no stage could start, the report says so and no
     process is spawned. Returns the state plus `action`: `none`, `reported` or `started`.
+    `allow_all_hosts` is the command line's flag, handed to the pass it starts (`engine_command`); no other
+    caller sets it.
     """
     checked_run_commands(run_commands)
     manifest = Path(manifest).resolve()
@@ -988,7 +1000,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
     with manifest.with_name(LOG_NAME).open("ab") as log:
         try:
             running_path.parent.mkdir(parents=True, exist_ok=True)  # before the pass: one started is one recorded
-            child = _spawn_detached(engine_command(manifest, report_path, run_commands), log)
+            child = _spawn_detached(engine_command(manifest, report_path, run_commands, allow_all_hosts), log)
         except OSError as error:
             _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                         "languages": {language: {"state": "failed", "reason":
@@ -1081,7 +1093,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
     return summary
 
 
-# The analyzers (docs/plans/2026-11-14-grafo-dall-indice.md), each from its adapter's own declaration.
+# The analyzers (docs/architecture/steps/06-link-calls.md, «Analyzers»), each from its adapter's own declaration.
 ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES),
                            getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
                            analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)

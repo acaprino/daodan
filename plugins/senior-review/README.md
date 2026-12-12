@@ -1,179 +1,226 @@
 # senior-review
 
-**Responsabilità:** comprendere l'oggetto da rivedere, scegliere solo i reviewer pertinenti leggendo i loro mandati, trovare difetti con prove nel codice e sottoporli a una contro-review avversariale con spesa controllata.
+`senior-review` is the Daodan plugin that reviews code, changes and documents. It resolves the object under review,
+selects the reviewers whose mandates fit it, collects findings anchored to `file:line`, and puts the selected findings
+through an adversarial verification with a bounded spend.
 
-L'unica dipendenza di prodotto è **Codebase Map**. Le micro skill e i controlli restano di proprietà di `senior-review`; il catalogo (`catalog.toml`), i ruoli e i contratti vivono nell'applicazione Daodan (`daodan/review/` e `daodan/core/`).
+The plugin holds seven skills, one agent (`isolated-worker`) and one hook. The reviewer catalogue
+(`daodan/review/catalog.toml`), the role files (`daodan/review/roles/`) and the contracts (`daodan/review/contracts/`)
+live in the Daodan application, with the helpers the skills call (`daodan review_roster`, `composition`,
+`review_guard`, `review_experience`, `review_html`).
 
-Il risultato distingue sempre difetti dimostrati (`verified`), dubbi (`contested`), non verificati per budget o rigor (`unverified`) e lacune di copertura.
+The design choices are recorded in
+[Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
+[Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
+and
+[Run review jobs in waves on one isolated worker without a shell](../../docs/adr/2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md).
 
-## Prerequisito
 
-Prima di avviare una review, **Codebase Map deve aver già completato la mappatura dell'intero progetto**. Le fasi della review interrogano gli indici di quel run esistente; nessuna fase analizza il progetto da zero al suo posto.
+## Prerequisite
 
----
+- The Daodan application is installed (`uv tool install git+https://github.com/acaprino/daodan`): the hook and the
+  skills call the `daodan` command.
+- The `codebase-map` plugin, the only plugin dependency (`plugin.toml`), **has completed the mapping of the whole
+  project** ([How Daodan analyzes a codebase](../../docs/overview/how-daodan-works.md)). The review queries the
+  indexes of that run; no phase analyzes the project in its place.
+- The host can dispatch `senior-review:isolated-worker`. Without it the review declares jobs, verification and critic
+  unavailable and stays incomplete; the host's generic worker is never a substitute.
 
-## Tutorial: come funziona una review in 5 passi
+## Invocation
+
+The entry is the `review-method` skill (`/senior-review:review-method`) with a target and optional flags.
+
+| Argument | Meaning |
+|---|---|
+| target | A file, a folder, a git diff range (`main...HEAD`), a PR (`#123`), a plan, specification or document, or a request in words ("the checkout flow") |
+| `--reviewers` | Reviewers to use, or `auto` (default) |
+| `--base-branch` | Base of the comparison (default `main`) |
+| `--no-context` | Withholds the shared context from the workers; roster and checks stay |
+| `--fast` | Skips optional work only (an optional critic, the follow-up round) |
+| `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
+
+## A review in five steps
 
 ```text
-1. Perimetro e rigor      →  cosa rivedere (file, diff, PR, richiesta a parole) e quanto a fondo
-2. Selezione revisori     →  sceglie solo i ruoli pertinenti dal catalogo (e divide in gruppi se base content)
-3. Ricerca cieca          →  tutti i job partono insieme su isolated-worker, senza vedersi tra loro
-4. Contro-review + freno  →  unisce i duplicati, poi 1 contro-revisore fresco per bug entro il budget dinamico (25%)
-5. Critico e report       →  1 critico segnala cosa è rimasto scoperto; esce report.md (e REPORT.html se richiesto)
+1. Scope and rigor      ->  what to review and how deeply
+2. Reviewer selection   ->  the pertinent roles of the catalogue, bound into jobs
+3. Discovery            ->  all jobs in one wave on isolated-worker, none seeing another's findings
+4. Consolidation        ->  merge duplicates, then one fresh verifier per selected finding
+5. Critic and report    ->  in deep, one critic names what stayed uncovered; report.md
 ```
 
-### Passo 1 — Capire cosa rivedere (Phase 0)
+### Step 1: scope and rigor (Phases 0 and 0b)
 
-Puoi passare un file, una cartella, un diff git (`main...HEAD`), una PR (`#123`), un documento/spec o una richiesta a parole (es. *«rivedi il flusso di pagamento»*).
+A request in words becomes files in four moves: find the candidates with the cheapest tool of the map, confirm each
+file with the line that ties it to the request, stop when the evidence suffices (or at about 6 queries and 10 reads),
+and answer `resolved`, `partial` or `clarify`. `clarify` suspends only the part that depends on the answer.
 
-Per una richiesta a parole, la Phase 0 traduce la frase in file concreti in quattro mosse: trova i candidati sullo strumento più economico della mappa, conferma ogni file con la riga di codice che lo collega alla richiesta, si ferma quando le prove bastano (o a ~6 query e 10 letture) e risponde `resolved`, `partial` o `clarify` (sospendendo solo la parte ambigua).
+The model reads the request and chooses the **rigor**: `quick`, `standard` (the default) or `deep`.
+`daodan review_roster compute` then raises it to `deep` on any of these signals and never lowers it:
 
-In parallelo, il modello sceglie il **rigor** leggendo la richiesta (`standard` se non dice nulla); `daodan review_roster compute` alza automaticamente il rigor a `deep` se tocca percorsi sensibili (auth, pagamenti, manifest di deploy) e non lo abbassa mai.
+- a changed public interface;
+- a sensitive path (authentication, payments, persistence, concurrency, cryptography and secrets);
+- a changed dependency manifest or contract file (OpenAPI, Protobuf, GraphQL, schema);
+- 20 or more callers of a changed symbol.
 
-### Passo 2 — Scegliere i revisori (Phase 1)
+The same command fixes the verification level and whether the critic runs.
 
-Il coordinatore legge la mappa e i mandati nel [catalogo dei reviewer](../../docs/plugins/senior-review-catalogo.md) per selezionare solo le competenze utili all'oggetto (es. niente revisore Tauri o Stripe se il progetto non li usa). `daodan composition bind` trasforma la scelta in job pronti:
-- **Zero lavoro doppio tra gruppi:** se due composizioni nel roster condividono uno stesso specialista foglia (es. `secret-exposure` o `algorithmic-cost`), `bind` lo assegna una sola volta al gruppo più mirato (dando priorità ai revisori a pieno perimetro rispetto a quelli di singolo stack).
-- **Filtro automatico degli stack assenti:** i revisori di stack (`typescript`, `react`, `python`, `tauri`, `stripe`) marcano `not-applicable` ogni file senza segni del loro stack (YAML, Markdown, Terraform, altri linguaggi): se restano 0 file pertinenti, non parte nessun job.
-- Su **diff/PR**: ogni revisore scelto riceve il perimetro del diff.
-- Su **contenuto intero (`content`)**: divide i file in gruppi sotto un budget in byte, e alla fine `daodan composition account` conta esattamente quali celle `(file, revisore)` sono state concluse e quali sono rimaste aperte.
+### Step 2: choose the reviewers (Phase 1)
 
-### Passo 3 — Ricerca cieca in parallelo (Phase 2–3)
+Each role covers one defect class (authorization, transaction integrity, temporal resilience, …), and
+`catalog.toml` composes roles into larger reviewers. The computed roster is `code-auditor` in `quick` and `standard`,
+and nine reviewers in `deep`; signals in the change add specialists at any rigor. The coordinator reads the mandates
+([reviewer catalogue](../../docs/reference/plugins/senior-review-catalog.md)) and replaces that roster with the reviewers
+pertinent to the object. `daodan composition bind` turns the choice into jobs, each a list of focused role files:
 
-Tutti i job partono insieme in **una sola ondata** su `senior-review:isolated-worker` (un agente snello con **4 strumenti in sola lettura sul codice**: `Read`, `Write`, `Glob`, `Grep` — niente `Bash`, così ogni lettura è tracciabile e non può eseguire codice né scrivere file temporanei in `/tmp`). Ogni worker lavora **alla cieca** rispetto agli altri job e alle conclusioni della mappa: non può copiare o confermare per eco ciò che ha detto un altro.
+- **One job per chosen reviewer**, on the whole scope, plus one for each required specialist no chosen reviewer
+  covers.
+- **No duplicate work:** a leaf role shared by two reviewers (such as `secret-exposure-auditor` or
+  `algorithmic-cost-auditor`) is assigned to one job per scope.
+- **Whole content** (`coverage`, when the review judges files as they are instead of a change): each reviewer's files
+  are split into groups under a byte budget, one job per group. The stack reviewers (TypeScript, React, Python, Tauri,
+  Stripe) mark `not-applicable` each file that clearly lacks their stack, and a reviewer with no open file gets no
+  job. After delivery, `daodan composition account` counts the `(file, reviewer)` cells as `covered`, `open` or
+  `not-applicable`.
 
-Ogni difetto emesso è un'ipotesi falsificabile che deve dichiarare:
-- `file:line`, evidenza nel codice e direzione di fix;
-- `premise` (la proposizione minima che, se falsa, fa cadere il bug) e la sua provenienza (`independent`, `shared-context` o `mixed`);
-- `trigger` (input, stato o sequenza concreta che scatena il problema) e controprove già cercate;
-- `severity`, `confidence` (0–100) ed `evidence_class` (`reproduced`, `tool-reported`, `measured` o `derived`).
+`bind` also attaches `token_estimate`: a low–high range in tokens (`input`, `cache_creation`, `cache_read`,
+`output`) for discovery, the verification cap at 25%, and the coordinator, with no prices.
 
-Prima di passare oltre, una barriera raccoglie ogni job (`delivered` o `failed`): il silenzio non conta mai come «nessun bug».
+### Step 3: discovery (Phases 2 and 3)
 
-### Passo 4 — Consolidamento e contro-review avversariale (Phase 4 & 4b)
+All jobs start in **one wave**. No job receives another job's findings. Unless `--no-context` is set, each job
+receives the coordinator's context notes and the map run as hypotheses to check against the source, never as facts.
 
-1. **Deduplica (anche tra file diversi) e soglia minima:** unisce i duplicati con stessa causa e stesso trigger — **anche su file diversi** (es. lo stesso bug ripetuto in più microservizi o manifest, elencando tutti i `file:line` su un solo finding, così la verifica gira una volta sola) — distingue una vera corroborazione indipendente da un eco su contesto condiviso e sopprime i finding sotto il **50%** di confidenza. Se i finding grezzi sono troppi per un solo passaggio, li partiziona per classe di difetto/specialista (mai solo per file) o esegue una seconda passata incrociata.
-2. **Contro-review avversariale (1 solo verificatore per bug):** per ciascun bug selezionato parte **un solo** `isolated-worker` fresco, che non ha visto chi ha trovato il bug. Apre il file **una volta sola** ed esegue tre controlli in un unico passaggio:
-   - **Premessa e raggiungibilità:** controlla che la riga citata esista, che la premessa regga lungo chiamanti e percorsi alternativi e che il bug sia davvero raggiungibile (con un grant su container Daodan può anche riprodurlo).
-   - **Confutazione falsi allarmi:** prova attivamente a smontare il bug cercando prove `file:line` di lettura errata, convenzione di framework, scelta intenzionale/demo documentata o codice preesistente escluso dalla policy del diff.
-   - **Calibrazione severità (solo se `REAL`):** assegna `Critical`, `High`, `Medium` o `Low` sull'impatto reale (un numero solo `derived`, non misurato, non basta da solo per `Critical`).
+Each finding is a falsifiable hypothesis that declares:
 
-**Regola di sicurezza (`file:line` obbligatorio):** il contro-revisore **non può mai eliminare un bug a sensazione**. Può scartarlo (`FALSE_POSITIVE` o `PREMISE_REFUTED`) solo citando una prova concreta `file:line`; se è incerto o non trova una prova nel codice, il bug sopravvive come `contested`.
+- `file`, `line`, the evidence in the code and the direction of the fix;
+- `premise`, the single proposition whose falsity makes the finding fall, and `premise_provenance` (`independent`,
+  `shared-context` or `mixed`);
+- `trigger`, the concrete input, state or timing that sets the defect off, and `counterevidence_checked`;
+- `severity`, `confidence` (0–100) and `evidence_class` (`reproduced`, `tool-reported`, `measured` or `derived`).
 
-| Esito del contro-revisore | Requisito | Effetto sul report |
+A barrier waits until every job is recorded `delivered` or `failed`: silence never counts as "no defect".
+
+### Step 4: consolidation and adversarial verification (Phases 4 and 4b)
+
+**Consolidation.** Findings with the same root cause and the same trigger are merged, across files too: the merged
+finding lists every `file:line` and is verified once. Findings on the same line with a different cause stay separate.
+Conflicting severities take the higher one. Agreement between independent findings is a corroboration; agreement
+inherited from one shared premise is an echo and raises neither confidence nor severity.
+
+**Verification.** Findings with confidence of at least 50% and a severity the rigor selects each get **one** fresh
+`isolated-worker` that shares no context with discovery. In one pass it checks:
+
+- **Premise and reachability:** the cited line exists, the premise holds along callers and alternative paths, and
+  the defect is reachable.
+- **False alarms:** it tries to refute the finding as a misread, a framework convention, a documented intentional
+  choice, or pre-existing code that the change's base policy excludes.
+- **Severity (only when `REAL`):** `Critical`, `High`, `Medium` or `Low` on the actual impact; a `derived` number
+  alone does not justify `Critical`.
+
+| Verifier's verdict | Requirement | Effect on the report |
 |---|---|---|
-| `REAL` | Citazione e percorso confermati | Resta come `verified`, con la severità calibrata dal verificatore |
-| `FALSE_POSITIVE` | Prova `file:line` (misread, convenzione, design/demo voluto) | Scartato (`filtered`, contato nel riepilogo) |
-| `PREMISE_REFUTED` | Controesempio `file:line` che falsifica la premessa | Scartato (`filtered: premise-refuted`, contato nel riepilogo) |
-| `UNCERTAIN` (o scarto senza `file:line`) | Nessuna prova conclusiva | Resta come `contested` con la severità originale |
+| `REAL` | Citation and path confirmed | `verified`, with the verifier's severity |
+| `FALSE_POSITIVE` | `file:line` evidence of the misread, convention or intended design | Discarded (`filtered`, counted) |
+| `PREMISE_REFUTED` | A `file:line` counterexample that falsifies the premise | Discarded (`filtered: premise-refuted`, counted) |
+| `UNCERTAIN`, no valid verdict, or a discard without `file:line` | None | `contested`, with the reviewer's severity |
 
-### Passo 5 — Critico di completezza e report finale (Phase 4c & 5)
+### Step 5: completeness critic and report (Phases 4c and 5)
 
-In modalità `deep`, un singolo **critico di completezza** isolato guarda ciò che *manca* (dimensioni non eseguite, ipotesi aperte, chiusure basate solo su numeri stimati) senza rifare la review da capo. Infine viene scritto il report (`report.md`, più `REPORT.html` opzionale con `daodan review_html render`), e `daodan review_experience record` registra nel ledger di progetto solo gli esiti verificati per i `changeset`.
+In a `deep` review, one isolated **completeness critic** lists what is missing (reviewers warranted but not run,
+files not examined, context hypotheses left open, findings closed on a derived number alone) without redoing the
+review. It may name one follow-up round on a high-risk uncovered area.
 
----
+The report (`report.md` in the review's output folder) lists the findings by severity with their state (`verified`,
+`contested`, `unverified (rigor)`, `unverified (cost-guard)`), the counts of filtered findings, the examined coverage,
+the coverage gaps and the questions for the author. On request, `daodan review_html render` writes `REPORT.html` from
+the same record; the Markdown stays authoritative.
 
-## Freno ai costi dinamico (Cost Guard)
+## Cost guard
 
-La verifica avversariale non usa un limite fisso a `N` bug: si scala in automatico alla dimensione della review così da proteggere la spesa senza tagliare i bug gravi.
+Verification has no fixed number of findings: its budget follows the size of the review.
 
-1. **I `Low` non consumano mai verifica automatica:** restano visibili nel report come `unverified (cost-guard)` (in `deep`) o `unverified (rigor)` (in `quick`/`standard`). Entrano in verifica solo se chiedi esplicitamente `--rigorous`.
-2. **Budget dinamico = 25% della spesa di ricerca (minimo 10 chiamate):**
-   - Se l'host espone i token dei worker, la verifica ha a disposizione il **25% dei token spesi in discovery**, con un pavimento minimo di **10 chiamate** così anche una PR piccolissima verifica tutti i suoi bug seri.
-   - Se l'host non espone i token, il ripiego è `max(10, numero di job di discovery)` chiamate.
-3. **Priorità a ondate (`Critical` → `High` → `Medium`):** dentro ogni gravità passano prima i bug con **confidenza più alta** (corroborazione e severità discorde sciolgono i pareggi).
-   - **Ondata 1 (`Critical` e `High`):** hanno sempre precedenza assoluta, senza tetto fisso. Se sono talmente tanti da sforare il budget del 25%:
-     - in **sessione interattiva** la review **si ferma e chiede conferma** (*«restano N bug Critical/High oltre il budget del 25%: continuo o li lascio `unverified (cost-guard)`?»*);
-     - in **esecuzione non interattiva** si ferma alla soglia e marca i restanti `unverified (cost-guard)`.
-   - **Ondata 2+ (`Medium`, solo in `deep`):** gira a piccoli lotti usando **solo il budget rimasto** dopo `Critical` e `High`. Appena raggiunge il 25% si ferma; gli altri restano comunque nel report come `unverified (cost-guard)`.
+- **Budget.** 25% of the tokens spent in discovery, and at least 10 verifier calls. When the host does not expose
+  the workers' tokens, the budget is `max(10, number of discovery jobs)` calls.
+- **Order.** `Critical`, then `High`, then `Medium`; within a severity, the highest confidence first.
+- **`Critical` and `High`** are verified first. When they exceed the budget, an interactive session asks whether to
+  verify the rest; an unattended run stops at the budget. The rest stay `unverified (cost-guard)`.
+- **`Medium`** (only in `deep`) uses the budget left, in batches; the rest stay `unverified (cost-guard)`.
+- **`Low`** is verified only with `--rigorous`; otherwise it stays `unverified (cost-guard)` in `deep` and
+  `unverified (rigor)` in `quick` and `standard`.
 
-### Rigor e flag in sintesi
-
-| Rigor / Flag | Cosa entra in verifica (confidenza ≥ 50%) | Critico | Freno ai costi |
+| Rigor / flag | Verified (confidence ≥ 50%) | Critic | Cost guard |
 |---|---|---|---|
-| `quick` | Solo `Critical` | No | 25% discovery (floor 10), pausa su overflow |
-| `standard` *(default)* | `Critical` e `High` | No | 25% discovery (floor 10), pausa su overflow |
-| `deep` | `Critical`, `High`, poi `Medium` finché c'è budget (`Low` esclusi) | Sì | 25% discovery (floor 10), pausa su overflow `Critical`/`High` |
-| `--rigorous` | **Tutti** i finding ≥ 50%, inclusi i `Low` | Come da rigor | Disattivato (scelta esplicita dell'utente) |
-| `--fast` | Come da rigor | Salta critico/follow-up opzionali | Attivo |
+| `quick` | `Critical` | No | On |
+| `standard` (default) | `Critical` and `High` | No | On |
+| `deep` | `Critical`, `High`, then `Medium` while budget remains | Yes | On |
+| `--rigorous` | Every finding, `Low` included, at any rigor | As the rigor says | Off |
+| `--fast` | As the rigor says | Only a required one | On |
 
-### Tre esempi concreti
+## Light review
 
-- **PR piccola (5 bug: 1 `High`, 3 `Medium`, 1 `Low`):** il `Low` non si verifica; i 4 `High`+`Medium` stanno sotto il pavimento minimo di 10 chiamate → tutti e 4 verificati in 1 sola ondata.
-- **Repo grande (400 bug: 15 `High`, 140 `Medium`, 245 `Low`):** i 245 `Low` costano **$0** di verifica; Ondata 1 verifica tutti e 15 gli `High`; Ondata 2 verifica i `Medium` più forti finché la spesa raggiunge il 25% della discovery, poi stop pulito.
-- **Caso estremo (100 bug `Critical`/`High`):** nessun taglio silenzioso a 25 — la verifica parte dai più certi e, appena tocca il 25% della discovery, si ferma e ti chiede se vuoi proseguire sugli altri o lasciarli `unverified (cost-guard)`.
+The `light` form ([light.md](skills/review-method/references/light.md)) reviews the current changes, a commit, a
+file or a document with one reviewer in a single job: `code-auditor` for code, `premise-auditor` for plans,
+specifications and documents. `bind` folds the required specialists into that job. Verification uses the same single
+verifier and cost guard, on `Critical` and `High` (only `Critical` in `quick`); there is no critic and no `deep`.
+The verdict is `BLOCK` while a verified or contested `Critical` or `High` remains, otherwise `PASS`. Branches and
+pull requests use the full review. The choice is recorded in
+[Run the light review as one job with folded specialists](../../docs/adr/2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md).
 
----
+## Learned facts
 
-## Review leggera (`light`)
+`daodan review_experience record` appends the decided findings of a `changeset` review to the project's ledger
+(`.daodan/review-experience/ledger.jsonl`). `daodan review_experience brief` reads it before dispatch and gives the
+discovery jobs, and only them, the premises that earlier reviews refuted on the same unchanged symbol. Protocol:
+[learned-facts.md](skills/review-consolidation/references/learned-facts.md).
 
-La forma `light` (`skills/review-method/references/light.md`) usa un solo reviewer (`code-auditor` per il codice, `premise-auditor` per piani/spec/doc) in un unico job in cui `bind` piega gli specialisti richiesti. Dividere i membri in più job sulla `light` è stato provato e ritirato: su un caso privato costava dal 48% al 62% di token in più senza trovare più difetti (limite noto: un job composto può mancare un difetto che il ruolo da solo trova, J2: 0/7 vs 2/2).
+## Execution: one isolated worker, waves and mechanical blocks
 
-La verifica segue lo stesso verificatore singolo e lo stesso freno dinamico: di norma `critical-high` (`Critical` e `High`), oppure `critical` in rigor `quick`.
+**One worker.** Discovery jobs, the verifier and the critic all run on `senior-review:isolated-worker`
+([roles/isolated-worker.md](roles/isolated-worker.md)), the only agent the plugin registers. It has four tools
+(`Read`, `Write`, `Glob`, `Grep`) and no `Bash`, so it cannot execute code. Actions that need a shell or a container
+(`git`, reproductions in Daodan's container, fixes) stay with the coordinator. A catalogue identity
+(`senior-review:<name>`) is a role file of `daodan/review/roles/` that the worker reads, not a separate agent.
 
-I fatti appresi (`daodan review_experience brief` / `record`) arrivano solo ai job di discovery e valgono per la stessa base `changeset`. Protocollo: [learned-facts.md](skills/review-consolidation/references/learned-facts.md).
+**Waves.** Every worker of a step that depends on no other goes out in a single turn, and the coordinator waits for
+the whole wave. For example, all discovery jobs are one wave; the verifiers of the `Critical` and `High` findings are
+the next.
 
----
+**Mechanical blocks.** [hooks/hooks.json](hooks/hooks.json) registers one `PreToolUse` hook on
+`Read|Write|Edit|Glob|Grep|NotebookEdit` that runs `daodan review_guard --hook`. At the start of a review,
+`daodan review_guard write` walks the project and scans its text files with Secretlint: the files where it finds a
+secret, and the paths given with `--forbid`, are forbidden. No file is forbidden for its name
+([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). While
+the guard is active, and for every call of `isolated-worker`, the hook blocks before the tool opens the file:
 
-## Esecuzione: aiutante leggero, ondate e blocchi meccanici
+- `Read`, `Write`, `Edit` and `NotebookEdit` on a forbidden file, and `Grep` and `Glob` whose search path is one;
+- `Read` of a file that was not scanned at the start or changed since, when Secretlint finds a secret in it, does not
+  answer, or the file exceeds the scan limit;
+- `Grep` outside the reviewed project and the output folders, `Grep` when the scan at the start did not complete, and
+  `Grep` on a folder that holds forbidden files without a `glob` or `type` that excludes them (such as
+  `!**/jwt-secret.yaml`);
+- `Write`, `Edit` and `NotebookEdit` outside the output folders (the `--writable` folders of the guard; for a worker
+  without a guard, `.team-review/` and `.daodan/`) and on `guard.json` itself.
 
-**Regola.** Discovery job, contro-revisore avversariale e critico girano tutti su `senior-review:isolated-worker` (`roles/isolated-worker.md`), l'unico agente registrato dal plugin, con **quattro strumenti** (`Read`, `Write`, `Glob`, `Grep` — senza `Bash`). I worker leggono più file in parallelo con `Read` nello stesso turno, così la copertura per file resta verificabile al 100% senza loop shell né troncamenti con `head`. Le rare azioni che richiedono shell o container (`git`, riproduzioni in container Daodan, fix) restano al coordinatore. I ruoli del catalogo (`senior-review:<nome>`) sono file di `daodan/review/roles/` caricati dal worker isolato, non agenti separati.
+Outside a review the hook allows everything; `daodan review_guard close` deactivates the guard.
 
-**Blocchi meccanici (`PreToolUse` + Secretlint).** Il plugin registra [hooks/hooks.json](hooks/hooks.json) → `daodan review_guard --hook` per sia `team-review` sia `code-review`: all'avvio `daodan review_guard write` percorre il perimetro del progetto con le regole di Daodan (`file-formats.json` + `*.env`) e scansiona i file di testo con **Secretlint** (`daodan/core/secret_mask.py`), popolando in automatico `forbidden_paths` senza dover elencare a mano i file sensibili (es. `jwt-secret.yaml` o `ledgermonolith.env`). Durante la review attiva (o per qualsiasi chiamata di `isolated-worker`), l'hook blocca **prima che lo strumento apra il file**:
-- ogni `Read`/`Write`/`Edit` su file vietati da `file-formats.json`, `*.env`, percorsi `--forbid` o file segnalati da Secretlint (i file non verificati all'avvio o modificati vengono controllati al volo con Secretlint, fail-closed se Secretlint non risponde);
-- ogni `Grep` fuori dal perimetro della review, con scansione Secretlint in gap, o su una cartella che contiene file vietati senza `glob` di esclusione (es. `!**/jwt-secret.yaml`) o filtro su un'altra estensione/sottocartella;
-- ogni `Write`/`Edit` fuori dalla cartella di output consentita (`.team-review/`) o verso lo stesso `guard.json`.
+## Limits
 
-Fuori da una review attiva l'hook esce subito senza bloccare nulla; in chiusura (`daodan review_guard close`) si disattiva prima dell'eventuale ciclo di fix.
+- The workers read source and run nothing: reading proves no execution, and a `derived` number alone does not
+  justify `Critical`. Evidence of runtime behaviour enters only as a tool result or as a reproduction the coordinator
+  runs in Daodan's container.
+- Reviewers do not run the tests: `testing-auditor` reads tests, fixtures and recorded results. In the light review
+  the coordinator runs the project's tests and linters only in Daodan's container; without a container each is a gap.
+- Stack reviewers exist for TypeScript, React, Python, Tauri and Stripe. A browser, PWA or mobile platform has no
+  specialist: the review declares the gap.
+- A `covered` cell means the check concluded, not that the file is free of defects.
+- Findings left out by the rigor or the budget are reported as unverified, never dropped.
 
-**Perché.** Il costo di una review dipende soprattutto dal contesto iniziale che ogni aiutante rilegge a ogni turno e dal numero di turni del coordinatore:
+## Operating texts
 
-```text
-Prima (1 worker per turno, 4 giudici/bug)     Ora (ondate, 1 contro-revisore/bug)
-
-coordinatore                                  coordinatore
- ├─ chiama job-01, attende                     ├─ Ondata discovery: tutti i job insieme
- ├─ chiama job-02, attende                     ├─ Ondata 1 verifica: Critical + High (1 worker/bug)
- ├─ chiama Lens 0, poi L1+L2, poi L3…          ├─ Ondata 2+ verifica: Medium entro il 25% budget
- └─ decine di turni × 4 giudici/bug            └─ Critico finale (solo in deep)
-
-aiutante generico: ~128.000 token iniziali    isolated-worker: ~20.000 token iniziali
-```
-
-**Misura storica del passaggio ad aiutante leggero e ondate** (2026-11-08, Sonnet 5.5, fixture `app/` in [`benchmarks/whole-source-coverage`](../../benchmarks/whole-source-coverage/README.md), prima della semplificazione da 4 lenti a 1 verificatore): contesto iniziale sceso da 128.300 a 20.400 token, costo sceso da 13,42 a 6,49 USD (−52%) e tempo da 2.817 a 909 s (−68%) con gli stessi difetti trovati.
-
-**Nessun ripiego.** L'aiutante generico dell'host non sostituisce `isolated-worker`: se manca, la review dichiara non disponibili job, verifica e critico e resta incompleta.
-
----
-
-## Stato e catalogo
-
-Versione **1.1.4**. Dipendenze richieste: l'applicazione Daodan installata (`uv tool install git+https://github.com/acaprino/daodan`) e `codebase-map`. Ingresso: `/senior-review:review-method`.
-
-- Catalogo e ruoli: `daodan/review/catalog.toml` e `daodan/review/roles/*.md` (`daodan composition catalog` scrive `CATALOG.json`; `bind` lega i job e allega `token_estimate` — fascia `low–high` solo in token divisi in `input`, `cache_creation`, `cache_read` e `output` per discovery, tetto verifica al 25% e coordinatore, senza prezzi di modello; `estimate` stampa la stima da un piano; `account` conta la copertura per file). Guida completa con esempi reali: [senior-review-catalogo.md](../../docs/plugins/senior-review-catalogo.md).
-- Testi operativi:
-  - Preparazione e `Request to files`: [`skills/review-preparation/references/team-review.md`](skills/review-preparation/references/team-review.md)
-  - Verifica avversariale e freno dinamico: [`skills/review-quality-gates/references/verification-panel.md`](skills/review-quality-gates/references/verification-panel.md)
-  - Prompt del contro-revisore e del critico: [`skills/review-quality-gates/references/panel-and-critic-prompts.md`](skills/review-quality-gates/references/panel-and-critic-prompts.md)
-  - Consolidamento e report: [`skills/review-consolidation/references/team-review.md`](skills/review-consolidation/references/team-review.md) e [`code-review.md`](skills/review-consolidation/references/code-review.md)
-- Benchmark Phase 0 (`benchmarks/scope-resolution/`): 9 casi, file indispensabili sempre trovati su Haiku e Opus (esito coincidente 7/9 Haiku, 9/9 Opus). Benchmark whole-source (`benchmarks/whole-source-coverage/`): registra anche la run su Bank of Anthos da cui è nata la semplificazione a 1 verificatore + freno dinamico al 25%.
-
-## Non indirizzato
-
-Temi che la review non giudica perché richiedono esecuzione, infrastruttura esterna al repository o processo organizzativo. Dove indicato, un auditor verifica i presupposti nel codice; il tema in sé resta fuori perimetro.
-
-| Tema | Perché fuori perimetro | Presupposti statici |
-|---|---|---|
-| Latenza, throughput, P99/tail latency | misura runtime | `algorithmic-cost`, `responsiveness`, `sql-efficiency` |
-| Comportamento del garbage collector | misura runtime | `resource-lifecycle` |
-| Chaos engineering, esecuzione dei test | richiedono esecuzione; gli esiti disponibili arrivano dal pacchetto strumenti | `testing-auditor` esamina staticamente test e fixture |
-| Cold start reali, limiti serverless | vincoli di piattaforma | `chicken-egg-detector`, `responsiveness` |
-| WAF, protezione DDoS | controlli perimetrali esterni | `capacity-quota` (backpressure applicativo) |
-| Autoscaling, scaling orizzontale/verticale, multi-region | policy di piattaforma | `capacity-quota`, `recovery` |
-| Load balancer, reverse proxy, API gateway, DNS, CDN | infrastruttura esterna; se la configurazione è nel repository la giudicano `environment-binding`, `asset-delivery`, `http-framing` e `deployment-boundary` | `environment-binding`, `asset-delivery`, `http-framing`, `deployment-boundary` |
-| Build caching | pipeline di build, fuori dal sorgente applicativo | `build-release` (chi scrive una cache che un job più fidato esegue, non la sua efficacia) |
-| SLO, SLI, error budget | definizione di processo | `observability` (i segnali esistono e raggiungono il destinatario) |
-| On-call, production incident, postmortem | processo organizzativo; un documento di postmortem è rivedibile (`premise-auditor`, Mode 3) | — |
-| Rotazione o revoca di chiavi trapelate | rimedio operativo | `secret-exposure` (rileva l'esposizione) |
-
-[Backlog (non normativo)](../../docs/backlog.md)
+- Preparation and "Request to files": [team-review.md](skills/review-preparation/references/team-review.md)
+- Binding jobs: [composition.md](skills/review-preparation/references/composition.md)
+- Verification and cost guard: [verification-panel.md](skills/review-quality-gates/references/verification-panel.md)
+- Prompts of the verifier and the critic:
+  [panel-and-critic-prompts.md](skills/review-quality-gates/references/panel-and-critic-prompts.md)
+- Consolidation and report: [team-review.md](skills/review-consolidation/references/team-review.md)

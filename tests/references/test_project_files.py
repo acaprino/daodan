@@ -1,4 +1,4 @@
-"""The project file of a case holds nodes, edges, flows, steps and gaps aligned with `architettura.md`."""
+"""The project file of a case holds nodes, edges, flows, steps and gaps aligned with `project-file.md`."""
 from __future__ import annotations
 
 import sys
@@ -306,6 +306,18 @@ def test_step_transitions_connects_terminal_reads_and_parallel_entries():
     rows = {r["key"]: r for r in project_files.rows_of({"repo": "r", "commit": "c"}, sys_read, graph, {"gaps": []})}
     assert rows["flow:ReadOnly#step:0"]["transitions"] == [{"to_step_id": "flow:ReadOnly#step:1"}]
     assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
+
+
+def test_a_stessa_informazione_arrow_is_an_edge_and_never_a_step():
+    same = {"from": "Billing", "to": "Orders", "data": "copy", "kind": "stessa informazione", "cite": "app.py:6",
+            "has": "c"}
+    flow = {**SYSTEM["flows"][0], "arrows": [*SYSTEM["flows"][0]["arrows"][:2], same, SYSTEM["flows"][0]["arrows"][2]]}
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS,
+                                 frozenset({"web"}))
+    steps = sorted((row for row in rows if row["kind"] == "step"), key=lambda s: s["fields"]["display_order"])
+    assert [step["fields"]["label"] for step in steps] == ["order", "bill", "card"]
+    assert [len(step["transitions"]) for step in steps] == [1, 1, 0]
+    assert any(row["kind"] == "edge" and row["fields"]["kind"] == "stessa informazione" for row in rows)
 
 
 def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_externals(tmp_path):

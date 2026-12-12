@@ -4,7 +4,7 @@
 model sources of the pre-map's kind (`NAME`, `VERSION`, `RANK`, `commands`, `read`): OWASP Noir (`noir_entries`) and each
 framework's own tool (`framework_entries`), run in Daodan's container by the runner the caller supplies. They run with the
 pre-map's machinery (`premap.Context`, `premap._run`, `premap.join`), each reading the pre-map (`Context.stated`): the
-toolchains a runner prepares and the restores it refuses come from there («Pacchetti ripristinati: da `find_modules`»). The record
+toolchains a runner prepares and the restores it refuses come from there (`docs/architecture/steps/05-find-entry-points.md`, «Contract»). The record
 is bound to the snapshot as the pre-map is, to the pre-map it read (its `inputs_digest`) and to its sources' versions. A framework's
 source runs only for a framework the stack found (`_chosen`, from `registry_build.READERS`); Noir runs on every project.
 Once the snapshot is read, the step also binds the routes to its functions with no rule (`bound`, kept under `bound`); the flows
@@ -26,7 +26,7 @@ from daodan.core import premap  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from daodan.core.entry_points import angular, astro, express, nextjs, noir, nuxt, react_router, sveltekit  # noqa: E402
+from daodan.core.entry_points import angular, astro, nextjs, noir, nuxt, react_router, sveltekit  # noqa: E402
 
 SCHEMA = "daodan/entry-points/v1"
 FILE = "entry-points.json"
@@ -40,20 +40,10 @@ FRAMEWORK_SOURCES = (nextjs, react_router, nuxt, sveltekit)
 # gaps are told by `flow_entries.evidence`, and the key of the cached links hashes each one's file. Their script is not in it: a
 # record is fresh for the `NAME@VERSION` that made it, and the version goes with the script (each one's test of the recorded print).
 TEMPLATE_SOURCES = (angular, astro)
-# The readers of the snapshot's trees, on the host and with no container (spec «Strumenti nativi»): their rows are routes of their own,
-# beside those of `FRAMEWORK_SOURCES` in the union with Noir (`one_entry`), each with the span of its handler for the binder. Not yet
-# run by the step: on four Express applications it binds 342 routes where Noir binds 842 (`benchmarks/express-routes/README.md`, `T1.C.9`),
-# on Hono 47 where Noir binds 103 (`benchmarks/hono-routes/README.md`, `T1.C.10`).
-TREE_SOURCES = (express,)
 IDENTITY = {  # individual observations: no two rows are one fact
     "noir_entries": (),  # of a single scanner
     "framework_entries": (),  # of a framework's own tool (`next`, `react-router`, `angular`)
 }
-
-
-def tree_readers() -> tuple:
-    """The readers the rows of `TREE_SOURCES` carry: each library a tree source reads (`express.SECTIONS`: Express, Hono)."""
-    return tuple(name for source in TREE_SOURCES for name in source.SECTIONS)
 
 
 def path(manifest: Path) -> Path:
@@ -166,10 +156,10 @@ def bound(manifest: Path, record: dict, facts=None, routes: list[dict] | None = 
 
 def one_entry(declared: list[dict]) -> list[dict]:
     """One route, one entry: the bound rows `declared` (`flows.bind_declared`) less the route of a source outside
-    `FRAMEWORK_SOURCES` and `TREE_SOURCES` (Noir) on the schema of a bound row of one of them (the text of the path where a row has no schema), in
+    `FRAMEWORK_SOURCES` (Noir) on the schema of a bound row of one of them (the text of the path where a row has no schema), in
     the file or on the function that row starts, provided its method is the row's or the row has none (a page answers any;
     Noir's method is not copied onto it). Another path, or a method no row of that file and path carries, is a route of its own."""
-    framework = {source.NAME for source in FRAMEWORK_SOURCES} | set(tree_readers())
+    framework = {source.NAME for source in FRAMEWORK_SOURCES}
 
     def file_of(site: str) -> str:
         file, _, line = site.rpartition(":")

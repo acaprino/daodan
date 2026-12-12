@@ -20,7 +20,6 @@ import threading
 import time
 from collections import Counter
 from contextlib import closing
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
 
@@ -167,68 +166,69 @@ def test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_name
         repository._clone(origin.as_uri(), "--upload-pack=x", work / "r", work, transports=("file",))
 
 
-class Endpoint(BaseHTTPRequestHandler):
-    """Chat Completions, streamed: a call of the first tool offered (or `call`, a name and its arguments), then the
-    tool's answer as the text."""
-    seen: list = []
-    call = None
-
-    def do_POST(self):  # noqa: N802
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        Endpoint.seen.append((self.path, self.headers.get("Authorization"), body))
-        last = body["messages"][-1]
-        if last["role"] == "tool":
-            chunks = [{"delta": {"content": last["content"][:5]}}, {"delta": {"content": last["content"][5:]}}]
-        else:
-            name, arguments = Endpoint.call or (body["tools"][0]["function"]["name"], '{"value": "w"}')
-            chunks = [{"delta": {"tool_calls": [{"index": 0, "id": "c1", "function": {"name": name, "arguments": arguments[:5]}}]}},
-                      {"delta": {"tool_calls": [{"index": 0, "function": {"arguments": arguments[5:]}}]}}]
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.end_headers()
-        for chunk in chunks:
-            self.wfile.write(f"data: {json.dumps({'choices': [chunk]})}\n\n".encode())
-        self.wfile.write(b"data: [DONE]\n\n")
-
-    def log_message(self, *args):
-        return
+def _fake_mukade(tmp_path: Path, body: str, name: str = "mukade") -> Path:
+    """Create a cross-platform fake `mukade` CLI script runnable on POSIX and Windows."""
+    script = tmp_path / f"{name}_impl.py"
+    script.write_text(body, encoding="utf-8")
+    if os.name == "nt":
+        exe = tmp_path / f"{name}.cmd"
+        exe.write_text(f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
+        return exe
+    exe = tmp_path / name
+    exe.write_text(f"#!{sys.executable}\n{body}", encoding="utf-8")
+    exe.chmod(0o755)
+    return exe
 
 
-@pytest.fixture
-def endpoint():
-    Endpoint.seen = []
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Endpoint)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_address[1]}/v1"
-    server.shutdown()
-    server.server_close()
-
-
-def test_an_endpoint_is_asked_with_tools_and_its_calls_are_run_and_answered(endpoint):
-    asked, said = [], []
-    tool = {"name": "echo", "description": "d", "parameters": {"type": "object"},
-            "call": lambda arguments: asked.append(arguments) or {"value": arguments["value"]}}
-    engine = engines.configured({"engine": "openai", "base_url": endpoint, "model": "m", "api_key": "sk-secret"})
-    outcome = engine.run({"prompt": "p", "system": "s", "tools": [tool]}, lambda kind, **data: said.append(kind))
-    assert outcome == {"state": "done", "text": '{"value": "w"}', "session": None, "cause": None}
-    assert asked == [{"value": "w"}] and said == ["tool", "text", "text"]
-    path, key, first = Endpoint.seen[0]
-    assert (path, key) == ("/v1/chat/completions", "Bearer sk-secret") and first["stream"] is True
-    assert [message["role"] for message in Endpoint.seen[1][2]["messages"]] == ["system", "user", "assistant", "tool"]
-    assert "sk-secret" not in json.dumps(engines.described({"engine": "openai", "api_key": "sk-secret"}))
+def test_an_endpoint_is_asked_through_mukade_with_mcp_and_keyless_local_ollama(tmp_path):
+    log_path = tmp_path / "mukade-log.jsonl"
+    mukade = _fake_mukade(
+        tmp_path,
+        "import json, os, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "mcp_cfg = json.loads(pathlib.Path(args[args.index('--mcp') + 1]).read_text(encoding='utf-8')) if '--mcp' in args else None\n"
+        "key_env = args[args.index('--key-env') + 1] if '--key-env' in args else None\n"
+        f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write(json.dumps({'argv': args, 'prompt': prompt, 'mcp': mcp_cfg, 'key': os.environ.get(key_env) if key_env else None}) + '\\n')\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': 'answered', 'ephemeral': True}))\n",
+    )
+    env = {"DAODAN_MUKADE": str(mukade), "PATH": ""}
+    # Keyed remote endpoint goes through MukadeRemote with server-side --allow-tools on Daodan MCP
+    engine = engines.configured({"engine": "remote", "base_url": "https://api.example/v1", "model": "m", "api_key": "sk-secret"}, env)
+    assert isinstance(engine, engines.MukadeRemote) and engine.NAME == "remote" and engine.protocol == "openai-chat"
+    said: list[str] = []
+    mcp = {"command": sys.executable, "args": ["-P", "-m", "daodan.core.mcp_server", "--project", str(tmp_path)]}
+    outcome = engine.run(
+        {"prompt": "p", "system": "s", "tools": [{"name": "codebase_map_read"}], "mcp": mcp},
+        lambda kind, **data: said.append(kind),
+    )
+    assert outcome == {"state": "done", "text": "answered", "session": None, "cause": None} and said == ["text"]
+    # Local Ollama (OpenAI-compatible, keyless loopback HTTP) also goes strictly through MukadeRemote
+    ollama = engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, env)
+    assert isinstance(ollama, engines.MukadeRemote) and ollama.run({"prompt": "hi"})["state"] == "done"
+    calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert calls[0]["key"] == "sk-secret" and "sk-secret" not in calls[0]["argv"]
+    assert "--allow-tools" in calls[0]["mcp"]["mcpServers"][engines.SERVER]["args"]
+    assert "codebase_map_read" in calls[0]["mcp"]["mcpServers"][engines.SERVER]["args"]
+    assert calls[1]["key"] is None and "--key-env" not in calls[1]["argv"]
+    assert "http://127.0.0.1:11434/v1" in calls[1]["argv"] and "--no-tools" in calls[1]["argv"]
+    assert "sk-secret" not in json.dumps(engines.described({"engine": "remote", "api_key": "sk-secret"}))
 
 
 def test_an_endpoint_that_is_not_reached_fails_with_its_cause():
-    outcome = engines.OpenAICompatible("http://127.0.0.1:9/v1", "m", seconds=3).run({"prompt": "p"})
-    assert outcome["state"] == "failed" and "not reached" in outcome["cause"]
+    outcome = engines.configured(
+        {"engine": "remote", "base_url": "http://127.0.0.1:9/v1", "model": "m"},
+        environment={"PATH": ""},
+    ).run({"prompt": "p"})
+    assert outcome["state"] == "failed" and "mukade is not installed" in outcome["cause"]
     with pytest.raises(ValueError):
         engines.configured({"engine": None})
     with pytest.raises(ValueError):
-        engines.configured({"engine": "openai", "base_url": "ftp://x", "model": "m"})
+        engines.configured({"engine": "remote", "base_url": "ftp://x", "model": "m"})
 
 
 def test_mapping_tool_checks_source_and_errors_before_the_api_turn(monkeypatch):
-    import io
     from daodan.core import secret_mask
     from unittest.mock import Mock
 
@@ -246,18 +246,8 @@ def test_mapping_tool_checks_source_and_errors_before_the_api_turn(monkeypatch):
     assert checked["excerpt"] == ["😀\n" + "*" * len(secret) + "\nend", {"field": "kept"}]
     assert checked["masked_secrets"] == 1
     app.service.read.side_effect = ValueError("refused " + secret)
-    requests = []
-    def transport(request, timeout):
-        requests.append(json.loads(request.data))
-        delta = {"tool_calls": [{"id": "read", "function": {"name": "codebase_map_read", "arguments": '{"requests":[]}'}}]} \
-            if len(requests) == 1 else {"content": "done"}
-        return io.BytesIO(("data: " + json.dumps({"choices": [{"delta": delta}]}) + "\n").encode("utf-8"))
-    monkeypatch.setattr(engines.urllib.request, "urlopen", transport)
-    client = engines.OpenAICompatible("https://demo.invalid/v1", "demo")
-    result = client.run({"prompt": "read", "tools": tools})
-    assert result["state"] == "done"
-    message = json.loads(requests[-1]["messages"][-1]["content"])
-    assert message["error"] == "refused " + "*" * len(secret)
+    errored = read({"requests": []})
+    assert errored == {"error": "refused " + "*" * len(secret), "masked_secrets": 1}
     def broken(*args):
         raise ValueError(secret)
     monkeypatch.setattr(secret_mask, "masked", broken)
@@ -265,7 +255,7 @@ def test_mapping_tool_checks_source_and_errors_before_the_api_turn(monkeypatch):
 
 
 def test_a_saved_engine_comes_back_at_the_next_start_and_its_key_is_only_in_the_deposit(tmp_path, deposit):
-    work, saved = tmp_path / "work", {"engine": "openai", "base_url": "https://e.example/v1", "model": "m"}
+    work, saved = tmp_path / "work", {"engine": "remote", "base_url": "https://e.example/v1", "model": "m"}
     described = launcher.App(work, environment={}).configure({**saved, "api_key": "sk-secret"})
     assert described["api_key"] == "set" and described["unkept"] is None
     again = launcher.App(work, environment={"OPENAI_API_KEY": "sk-general"}).engine  # the general key is the last resort
@@ -277,10 +267,36 @@ def test_a_saved_engine_comes_back_at_the_next_start_and_its_key_is_only_in_the_
 def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_saved(tmp_path):
     work = tmp_path / "work"
     launcher.App(work, environment={}).configure(
-        {"engine": "openai", "base_url": "https://e.example/v1", "model": "m", "api_key": "sk-secret"})
-    again = launcher.App(work, environment={"DAODAN_OPENAI_MODEL": "other", "DAODAN_OPENAI_API_KEY": "sk-asked"}).engine
+        {"engine": "remote", "base_url": "https://e.example/v1", "model": "m", "api_key": "sk-secret"})
+    again = launcher.App(work, environment={"DAODAN_API_MODEL": "other", "DAODAN_API_KEY": "sk-asked"}).engine
     assert [again[name] for name in ("engine", "base_url", "model", "api_key")] == [
-        "openai", "https://e.example/v1", "other", "sk-asked"]
+        "remote", "https://e.example/v1", "other", "sk-asked"]
+    # Env DAODAN_API_ENDPOINT clears saved base_url/api_key so configured() does not hit mutual-exclusion conflict.
+    via_ep = launcher.App(work, environment={"DAODAN_API_ENDPOINT": "janura-bench"}).engine
+    assert via_ep["endpoint"] == "janura-bench" and via_ep["base_url"] == "" and via_ep["api_key"] == ""
+    assert isinstance(engines.configured(via_ep, environment={}), engines.MukadeRemote)
+
+
+def test_named_endpoint_persists_across_restarts_and_validates_conflicts(tmp_path, deposit):
+    work = tmp_path / "work"
+    app = launcher.App(work, environment={})
+    described = app.configure({"engine": "remote", "endpoint": "janura-bench"})
+    assert described["endpoint"] == "janura-bench" and described["base_url"] == "" and described["api_key"] == "missing"
+    reloaded = launcher.App(work, environment={}).engine
+    assert reloaded["endpoint"] == "janura-bench" and reloaded["base_url"] == ""
+    assert isinstance(engines.configured(reloaded, environment={}), engines.MukadeRemote)
+    # Env DAODAN_API_BASE_URL clears saved endpoint cleanly.
+    overridden = launcher.App(work, environment={"DAODAN_API_BASE_URL": "https://other.example/v1", "DAODAN_API_MODEL": "m"}).engine
+    assert overridden["endpoint"] == "" and overridden["base_url"] == "https://other.example/v1"
+    for bad in (
+        {"engine": "remote", "endpoint": "janura", "base_url": "https://other.example/v1"},
+        {"engine": "claude_code", "endpoint": "janura"},
+        {"engine": "remote", "endpoint": "janura", "api_key": "sk-not-allowed"},
+        {"engine": "claude_code", "model": "-flag"},
+        {"engine": "claude_code", "effort": "-high"},
+    ):
+        with pytest.raises(ValueError):
+            app._chosen(bad)
 
 
 def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, deposit):
@@ -290,12 +306,12 @@ def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, 
     for other in ("https://e.example/v1", "http://api.openai.com/v1", "https://api.openai.com.e.example/v1",
                   "https://api.openai.com@e.example/v1", "https://e.example/api.openai.com"):
         assert engines.setting(general, {"base_url": other})["api_key"] == ""
-        assert engines.setting({**general, "DAODAN_OPENAI_BASE_URL": other})["api_key"] == ""
+        assert engines.setting({**general, "DAODAN_API_BASE_URL": other})["api_key"] == ""
     assert engines.setting(general, {"base_url": "https://e.example/v1", "api_key": "sk-own"})["api_key"] == "sk-own"
-    asked = {**general, "DAODAN_OPENAI_BASE_URL": "https://e.example/v1", "DAODAN_OPENAI_API_KEY": "sk-asked"}
+    asked = {**general, "DAODAN_API_BASE_URL": "https://e.example/v1", "DAODAN_API_KEY": "sk-asked"}
     assert engines.setting(asked)["api_key"] == "sk-asked"
     work = tmp_path / "work"  # a saved address of someone else with no key of its own: none at the next start
-    launcher.App(work, environment={}).configure({"engine": "openai", "base_url": "https://e.example/v1", "model": "m"})
+    launcher.App(work, environment={}).configure({"engine": "remote", "base_url": "https://e.example/v1", "model": "m"})
     app = launcher.App(work, environment=general)
     assert app.engine["base_url"] == "https://e.example/v1" and app.engine["api_key"] == ""
     assert app._chosen({"api_key": ""})["api_key"] == ""  # nor when an empty key asks for the one a start finds
@@ -304,14 +320,14 @@ def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, 
 
 def test_a_key_of_the_environment_is_not_copied_in_the_deposit(tmp_path, deposit):
     app = launcher.App(tmp_path / "work", environment={"OPENAI_API_KEY": "sk-environment"})
-    assert app.configure({"engine": "openai", "model": "m"})["api_key"] == "set"
+    assert app.configure({"engine": "remote", "model": "m"})["api_key"] == "set"
     assert deposit.held == {}
 
 
 def test_a_replaced_key_does_not_stay_in_the_deposit_and_an_empty_one_forgets_it(tmp_path, deposit):
     work = tmp_path / "work"
     app = launcher.App(work, environment={"OPENAI_API_KEY": "sk-general"})
-    app.configure({"engine": "openai", "model": "m", "api_key": "sk-old"})
+    app.configure({"engine": "remote", "model": "m", "api_key": "sk-old"})
     app.configure({"api_key": "sk-new"})
     assert list(deposit.held.values()) == ["sk-new"]
     described = app.configure({"api_key": ""})
@@ -324,12 +340,12 @@ def test_without_a_deposit_the_key_stays_in_memory_and_the_setting_says_why(tmp_
     keyring.set_keyring(keyring.backends.fail.Keyring())
     work = tmp_path / "work"
     app = launcher.App(work, environment={})
-    described = app.configure({"engine": "openai", "model": "m", "api_key": "sk-secret"})
+    described = app.configure({"engine": "remote", "model": "m", "api_key": "sk-secret"})
     assert described["api_key"] == "set" and "did not take the key" in described["unkept"]
     assert app.engine["api_key"] == "sk-secret"
     assert "did not take the key" in app.configure({"model": "n"})["unkept"]  # still so: the key was not given again
     again = launcher.App(work, environment={}).engine
-    assert (again["engine"], again["model"], again["api_key"]) == ("openai", "n", "")
+    assert (again["engine"], again["model"], again["api_key"]) == ("remote", "n", "")
     assert "deposit of secrets is not read" in engines.described(again)["unkept"]
     assert not [path for path in work.rglob("*") if path.is_file() and b"sk-secret" in path.read_bytes()]
 
@@ -344,7 +360,7 @@ def test_a_deposit_that_fails_in_its_own_way_is_a_cause_and_never_a_failure_of_t
     keyring.set_keyring(Broken())
     app = launcher.App(tmp_path / "work", environment={})
     assert "RuntimeError" in engines.described(app.engine)["unkept"]
-    described = app.configure({"engine": "openai", "model": "m", "api_key": "sk-secret"})
+    described = app.configure({"engine": "remote", "model": "m", "api_key": "sk-secret"})
     assert "RuntimeError" in described["unkept"] and app.engine["api_key"] == "sk-secret"
     keyring.set_keyring(Deposit())
     assert app.configure({"api_key": "sk-secret"})["unkept"] is None  # given again, and taken
@@ -364,9 +380,9 @@ def test_a_saved_engine_that_cannot_be_read_does_not_stop_the_start_and_the_next
     spoil(work / engines.STORE)
     app = launcher.App(work, environment={})
     assert app.engine["engine"] is None and "saved engine is not read" in engines.described(app.engine)["unkept"]
-    assert app.configure({"engine": "claude"})["unkept"] is None
+    assert app.configure({"engine": "claude_code"})["unkept"] is None
     again = launcher.App(work, environment={}).engine
-    assert again["engine"] == "claude" and engines.described(again)["unkept"] is None
+    assert again["engine"] == "claude_code" and engines.described(again)["unkept"] is None
 
 
 def test_a_setting_that_cannot_be_written_is_refused_and_changes_nothing(tmp_path, deposit):
@@ -374,22 +390,35 @@ def test_a_setting_that_cannot_be_written_is_refused_and_changes_nothing(tmp_pat
     app = launcher.App(work, environment={})
     (work / f"{engines.STORE}.new").mkdir()  # where a setting is written before it replaces the one kept
     with pytest.raises(OSError):
-        app.configure({"engine": "openai", "model": "m", "api_key": "sk-secret"})
+        app.configure({"engine": "remote", "model": "m", "api_key": "sk-secret"})
     assert app.engine["engine"] is None and app.engine["api_key"] == "" and deposit.held == {}
 
 
-def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpoint, deposit):
+def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, deposit):
+    log_path = tmp_path / "probe-log.json"
+    mukade = _fake_mukade(
+        tmp_path,
+        "import json, os, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "word = prompt.strip().split()[-1]\n"
+        "key_env = args[args.index('--key-env') + 1] if '--key-env' in args else None\n"
+        f"open({str(log_path)!r}, 'w', encoding='utf-8').write(json.dumps({{'argv': args, 'key': os.environ.get(key_env) if key_env else None}}))\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': word, 'ephemeral': True}))\n",
+    )
     work = tmp_path / "work"
-    app = launcher.App(work, environment={})
-    found = app.probe({"engine": "openai", "base_url": endpoint, "model": "m", "api_key": "sk-secret"})
-    assert found["engine"] == "openai" and Endpoint.seen[0][1] == "Bearer sk-secret"
+    app = launcher.App(work, environment={"DAODAN_MUKADE": str(mukade), "PATH": ""})
+    found = app.probe({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "m", "api_key": "sk-secret"})
+    logged = json.loads(log_path.read_text(encoding="utf-8"))
+    assert found["engine"] == "remote" and found["reachable"] is True and logged["key"] == "sk-secret"
+    assert "--no-tools" in logged["argv"] and "http://127.0.0.1:11434/v1" in logged["argv"]
     assert app.engine["engine"] is None and deposit.held == {} and not (work / engines.STORE).exists()
 
 
 def test_vago_mukade_settings_persist_upgrade_legacy_store_and_drop_key_on_origin_change(tmp_path, deposit):
     work = tmp_path / "work"
     work.mkdir()
-    # Legacy 3-row settings.sqlite upgrades cleanly with defaults
+    # Removed legacy engine names in an old settings.sqlite clear cleanly to engine=None on startup
     with sqlite3.connect(work / engines.STORE) as db:
         db.execute("CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT)")
         db.executemany("INSERT INTO setting VALUES (?, ?)", [
@@ -397,7 +426,7 @@ def test_vago_mukade_settings_persist_upgrade_legacy_store_and_drop_key_on_origi
         ])
     db.close()
     recalled = engines.recalled(work, environment={})
-    assert recalled["protocol"] == "openai-chat" and recalled["effort"] == "" and recalled["harness_exe"] == ""
+    assert recalled["engine"] is None and recalled["protocol"] == "openai-chat" and recalled["effort"] == "" and recalled["harness_exe"] == ""
 
     app = launcher.App(work, environment={})
     exe_path = str((tmp_path / "bin" / "claude").resolve())
@@ -411,9 +440,9 @@ def test_vago_mukade_settings_persist_upgrade_legacy_store_and_drop_key_on_origi
     changed = app.configure({"engine": "remote", "base_url": "https://b.example/v1", "model": "claude-sonnet"})
     assert changed["api_key"] == "missing" and deposit.held == {}
     # Switching engine clears stale model/effort/protocol unless supplied, and keeps absolute harness paths
-    app.configure({"engine": "claude", "harness_exe": exe_path, "harness_root": root_path, "harness_target": "claude_code@p"})
+    app.configure({"engine": "claude_code", "harness_exe": exe_path, "harness_root": root_path, "harness_target": "claude_code@p"})
     again = launcher.App(work, environment={}).engine
-    assert (again["engine"], again["model"], again["effort"], again["protocol"]) == ("claude", "", "", "openai-chat")
+    assert (again["engine"], again["model"], again["effort"], again["protocol"]) == ("claude_code", "", "", "openai-chat")
     assert (again["harness_exe"], again["harness_root"], again["harness_target"]) == (exe_path, root_path, "claude_code@p")
     for bad in (
         {"protocol": "bogus"},
@@ -436,7 +465,7 @@ def test_engine_harnesses_and_models_http_routes_enforce_auth_and_validation(tmp
         status, harnesses = request(port, "/api/app/engine/harnesses", token="tok")
         assert status == 200 and harnesses["available"] is False
         assert request(port, "/api/app/engine/models", {}, token="tok")[0] == 400
-        status, listed = request(port, "/api/app/engine/models", {"engine": "claude"}, token="tok")
+        status, listed = request(port, "/api/app/engine/models", {"engine": "claude_code"}, token="tok")
         assert status == 200 and listed["ok"] is False and "mukade" in listed["error"]
     finally:
         app.close()
@@ -467,22 +496,36 @@ def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_pa
 
 
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
-    mcp = {"command": "uv", "args": ["run", "x.py"]}
-    task = {"mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
-    claude = engines.ClaudeCode().arguments(task, tmp_path)
-    assert claude[claude.index("--tools") + 1] == "" and "--strict-mcp-config" in claude
-    # only the tools an engine asked over an API has, never the whole server (it indexes and runs commands too)
-    assert claude[claude.index("--allowedTools") + 1].split(",") == [
+    log_path = tmp_path / "harness-args.jsonl"
+    mukade = _fake_mukade(
+        tmp_path,
+        "import json, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "sys.stdin.read()\n"
+        "cfg = json.loads(pathlib.Path(args[args.index('--mcp-config') + 1]).read_text(encoding='utf-8')) if '--mcp-config' in args else None\n"
+        f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f: f.write(json.dumps({{'argv': args, 'cfg': cfg}}) + '\\n')\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': args[1], 'text': 'ok', 'ephemeral': True}))\n",
+    )
+    env = {"DAODAN_MUKADE": str(mukade), "PATH": ""}
+    mcp = {"command": sys.executable, "args": ["-P", "-m", "daodan.core.mcp_server", "--project", str(tmp_path)]}
+    task = {"prompt": "p", "mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
+    assert engines.configured({"engine": "claude_code"}, env).run(task)["state"] == "done"
+    assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
+    assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "tools": task["tools"]})["state"] == "failed"
+    assert engines.configured({"engine": "codex"}, env).run(task)["state"] == "done"
+    assert engines.configured({"engine": "codex"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
+    calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    claude, claude_none, codex, codex_none = calls
+    assert claude["argv"][claude["argv"].index("--tools") + 1] == "" and "--strict-mcp-config" in claude["argv"]
+    assert claude["argv"][claude["argv"].index("--allowedTools") + 1].split(",") == [
         f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
-    config = json.loads(Path(claude[claude.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
-    assert config == {"mcpServers": {engines.SERVER: mcp}}
-    assert "--allowedTools" not in engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)  # none named, none allowed
-    codex = engines.Codex().arguments(task, tmp_path)
-    assert [codex[index + 1] for index, word in enumerate(codex) if word == "--disable"] == ["shell_tool", "unified_exec"]
-    assert codex[codex.index("--sandbox") + 1] == "read-only" and codex[-1] == "-"
-    assert f'mcp_servers.{engines.SERVER}.args=["run", "x.py"]' in codex
-    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex
-    assert f"mcp_servers.{engines.SERVER}.enabled_tools=[]" in engines.Codex().arguments({"mcp": mcp}, tmp_path)
+    assert "--allow-tools" in claude["cfg"]["mcpServers"][engines.SERVER]["args"]
+    assert "--no-tools" in claude_none["argv"] and "--mcp-config" not in claude_none["argv"] and "--allowedTools" not in claude_none["argv"]  # fail closed: none named, none allowed
+    assert [codex["argv"][i + 1] for i, w in enumerate(codex["argv"]) if w == "--disable"] == ["shell_tool", "unified_exec"]
+    assert codex["argv"][codex["argv"].index("--sandbox") + 1] == "read-only"
+    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex["argv"]
+    assert all(not w.startswith(f"mcp_servers.{engines.SERVER}.") for w in codex_none["argv"])
+    assert codex_none["argv"][codex_none["argv"].index("--sandbox") + 1] == "read-only"
 
 
 def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
@@ -507,44 +550,35 @@ def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(
                                                        "codebase_map_stop", "codebase_map_set_command"}
 
 
-class Scripted(engines.ClaudeCode):
-    """Claude Code's reader over a script that prints given events, and waits when told to."""
-
-    def __init__(self, script: Path):
-        super().__init__(command=sys.executable, seconds=30)
-        self.script = script
-
-    def arguments(self, task: dict, folder: Path) -> list[str]:
-        return ["-B", str(self.script)]
-
-
-def scripted(tmp_path, events: list[dict], wait: bool = False) -> Scripted:
-    script = tmp_path / "engine.py"
-    script.write_text("import sys, time\nsys.stdin.read()\n"
-                      + "".join(f"print({json.dumps(json.dumps(event))}, flush=True)\n" for event in events)
-                      + ("time.sleep(60)\n" if wait else ""), encoding="utf-8")
-    return Scripted(script)
-
-
-def test_a_command_line_engine_s_events_become_its_outcome(tmp_path):
-    connected = {"type": "system", "subtype": "init", "session_id": "s1",
-                 "mcp_servers": [{"name": engines.SERVER, "status": "connected"}]}
-    answered = {"type": "result", "result": "the answer", "is_error": False, "session_id": "s1"}
-    said = []
-    outcome = scripted(tmp_path, [connected, {"type": "assistant", "message": {"content": [
-        {"type": "tool_use", "name": "t", "input": {}}, {"type": "text", "text": "the answer"}]}}, answered]).run(
-        {"prompt": "p", "cwd": str(tmp_path)}, lambda kind, **data: said.append(kind))
-    assert outcome == {"state": "done", "text": "the answer", "session": "s1", "cause": None}
-    assert said == ["tool", "text"]
-    pending = {**connected, "mcp_servers": [{"name": engines.SERVER, "status": "pending"}]}
-    outcome = scripted(tmp_path, [pending, answered]).run({"prompt": "p", "cwd": str(tmp_path)})
-    assert outcome["state"] == "failed" and "did not connect" in outcome["cause"]  # never an answer without its tools
+def test_a_mukade_engine_answer_and_error_become_its_outcome(tmp_path):
+    ok_bin = _fake_mukade(
+        tmp_path,
+        "import json, sys\nsys.stdin.read()\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'claude_code', 'text': 'the answer', 'ephemeral': True}))\n",
+        name="mukade_ok",
+    )
+    said: list[str] = []
+    outcome = engines.MukadeHarness("claude_code", environment={"DAODAN_MUKADE": str(ok_bin), "PATH": ""}).run(
+        {"prompt": "p", "cwd": str(tmp_path)}, lambda kind, **data: said.append(kind)
+    )
+    assert outcome == {"state": "done", "text": "the answer", "session": None, "cause": None} and said == ["text"]
+    err_bin = _fake_mukade(
+        tmp_path,
+        "import json, sys\nsys.stdin.read()\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': False, 'harness': 'claude_code', 'error': {'message': 'mcp did not connect'}}))\n"
+        "sys.exit(1)\n",
+        name="mukade_err",
+    )
+    failed = engines.MukadeHarness("claude_code", environment={"DAODAN_MUKADE": str(err_bin), "PATH": ""}).run({"prompt": "p"})
+    assert failed["state"] == "failed" and "did not connect" in failed["cause"]
 
 
 def test_a_cancelled_run_ends_its_process(tmp_path):
+    wait_bin = _fake_mukade(tmp_path, "import sys, time\nsys.stdin.read()\ntime.sleep(60)\n", name="mukade_wait")
     started = time.monotonic()
-    outcome = scripted(tmp_path, [{"type": "system", "subtype": "init"}, {"type": "assistant", "message": {}}],
-                       wait=True).run({"prompt": "p", "cwd": str(tmp_path)}, cancelled=lambda: True)
+    outcome = engines.MukadeHarness("claude_code", environment={"DAODAN_MUKADE": str(wait_bin), "PATH": ""}).run(
+        {"prompt": "p", "cwd": str(tmp_path)}, cancelled=lambda: True
+    )
     assert outcome["state"] == "cancelled" and time.monotonic() - started < 20
 
 
@@ -819,7 +853,7 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     web, server = group_of(top, "web/api.ts"), group_of(top, "server/app.py")
     edges = {(edge["source"], edge["target"], edge["status"]): edge for edge in top["edges"]}
     assert edges[(web, server, "uncertain")]["counts"] == {"calls": 1}  # the deduced link, uncertain apart
-    assert "uses" in edges[(web, "external:stripe", "confirmed")]["counts"]
+    assert "uses" in edges[(web, "external:stripe", "inferred")]["counts"]  # no more certain than the registry's node
 
 
 def test_the_source_of_a_file_is_read_whole_and_only_inside_the_snapshot(levels, tmp_path):
@@ -869,7 +903,7 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
     two = arrows(opened(app, web, server))
     assert two[("file:web/api.ts", "file:server/app.py", "confirmed")]["counts"] == {"calls": 2}
     assert two[("file:web/api.ts", "file:server/app.py", "uncertain")]["counts"] == {"calls": 1}
-    assert two[("file:web/package.json", "external:stripe", "confirmed")]["counts"] == {"uses": 1}
+    assert two[("file:web/package.json", "external:stripe", "inferred")]["counts"] == {"uses": 1}
     assert two[(f"{web}#web/lib", "external:lemonsqueezy", "uncertain")]["counts"] == {"uses": 1}
     # An inner directory open inside the open module, whatever the order asked.
     inner = opened(app, store, server)
@@ -949,8 +983,9 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     assert (shown[group]["name"], shown[group]["group"], sorted(shown[group]["members"])) == ("Tecnologie", None, sorted(built))
     assert not any(node["id"].startswith("technology:") for node in top["nodes"])
     closed = arrows(top)
-    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 2  # express, jest at least
-    assert closed[(admin, group, "confirmed")]["counts"]["uses"] >= 2  # express, nextjs
+    # a technology is a node the registry proposes (`inferred`): a use of it is no more certain than it
+    assert closed[(web, group, "inferred")]["counts"]["uses"] >= 2  # express, jest at least
+    assert closed[(admin, group, "inferred")]["counts"]["uses"] >= 2  # express, nextjs
     # Open, each module uses each framework or tool it declares, at the declaring site.
     techs = opened(app, group)
     assert {node["id"] for node in techs["nodes"] if node["group"] == group} == built
@@ -958,13 +993,13 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     express_node = next(node for node in techs["nodes"] if node["id"] == "technology:express")
     assert (express_node["location"], express_node["mark"]) == ("external", "express")
     uses = arrows(techs)
-    assert uses[(web, "technology:express", "confirmed")]["evidence"] == [
+    assert uses[(web, "technology:express", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 6}]
-    assert uses[(admin, "technology:express", "confirmed")]["evidence"] == [
+    assert uses[(admin, "technology:express", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "admin/package.json", "line": 5}]
-    assert uses[(web, "technology:jest", "confirmed")]["evidence"] == [
+    assert uses[(web, "technology:jest", "inferred")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 9}]
-    assert (web, "technology:zod", "confirmed") not in uses and (admin, "technology:nextjs", "confirmed") in uses
+    assert (web, "technology:zod", "inferred") not in uses and (admin, "technology:nextjs", "inferred") in uses
     assert not any(target == group for _source, target, _status in uses)
     for found in (top, one, two, techs):
         ends = {node["id"] for node in found["nodes"]} | {
@@ -1311,7 +1346,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert status == 200 and told["links"]["state"] == "no_engine"
         status, told = request(port, "/api/app/map", {})  # no engine is chosen: nothing is asked of the service
         assert status == 200 and told["mapped"]["state"] == "no_engine"
-        described = request(port, "/api/app/engine", {"engine": "openai", "model": "m", "api_key": "sk-secret"})[1]
+        described = request(port, "/api/app/engine", {"engine": "remote", "model": "m", "api_key": "sk-secret"})[1]
         assert described["api_key"] == "set" and "sk-secret" not in json.dumps(request(port, "/api/app/state")[1])
         assert request(port, "/api/app/engine", {"engine": "other"})[0] == 400
         assert request(port, "/api/app/ask", {"question": " "})[0] == 400
@@ -1431,9 +1466,30 @@ def settled(app, held: str = "linked") -> dict:
     return getattr(app, held)
 
 
-def openai(endpoint) -> dict:
-    return {"DAODAN_ENGINE": "openai", "DAODAN_OPENAI_BASE_URL": endpoint, "DAODAN_OPENAI_MODEL": "m",
-            "DAODAN_OPENAI_API_KEY": "sk-secret"}
+class StubToolEngine:
+    """In-memory engine test double that invokes one named tool from `task['tools']` and returns its JSON answer."""
+    NAME = "stub"
+
+    def __init__(self, call: tuple[str, dict] | None = None, text: str = ""):
+        self.call, self.text, self.seen = call, text, []
+
+    def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+        self.seen.append(task)
+        if self.call is None:
+            if self.text:
+                say("text", text=self.text)
+            return {"state": "done", "text": self.text, "session": None, "cause": None}
+        name, arguments = self.call
+        tool = next(t for t in task["tools"] if t["name"] == name)
+        try:
+            answer = tool["call"](arguments)
+        except (ValueError, TypeError, OSError) as error:
+            answer = {"error": str(error)}
+        rendered = json.dumps(answer, ensure_ascii=False, default=str)
+        say("tool", name=name, arguments=json.dumps(arguments), answer=rendered[:400])
+        say("text", text=rendered[:5])
+        say("text", text=rendered[5:])
+        return {"state": "done", "text": rendered, "session": None, "cause": None}
 
 
 def test_finding_the_links_without_an_engine_says_what_to_do_and_starts_nothing(tmp_path):
@@ -1444,29 +1500,30 @@ def test_finding_the_links_without_an_engine_says_what_to_do_and_starts_nothing(
 
 
 def test_the_engine_records_the_rules_through_the_flows_tool_and_the_service_says_what_they_link(
-        tmp_path, endpoint, monkeypatch):
-    monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", json.dumps({"rules": [RULE]})))
-    app = linking(tmp_path, openai(endpoint))
-    assert app.link({})["links"]["state"] == "running"
+        tmp_path, monkeypatch):
+    stub = StubToolEngine(("codebase_map_flows", {"rules": [RULE]}))
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: stub)
+    app = linking(tmp_path, {"DAODAN_ENGINE": "remote", "DAODAN_API_BASE_URL": "https://api.example/v1",
+                             "DAODAN_API_MODEL": "m", "DAODAN_API_KEY": "sk-secret"})
+    assert app.link({})["links"]["state"] in ("running", "done")
     assert settled(app) == {"state": "done", "cause": None, "routes": {"offered": 2, "called": 2, "linked": 2},
                             "stores": 0, "gaps": 0}
     assert app.service.asked == [None, [RULE], None]  # the format, the rules through the tool, then the outcome
-    first = Endpoint.seen[0][2]
-    assert "codebase_map_flows" in [tool["function"]["name"] for tool in first["tools"]]
-    task = first["messages"][-1]["content"]
+    first = stub.seen[0]
+    assert "codebase_map_flows" in [tool["name"] for tool in first["tools"]]
+    task = first["prompt"]
     assert "the rule format v1" in task and "flask" in task and "app-r" in task and "at most 3 times" in task
     assert "sk-secret" not in task and app.state({})["links"]["state"] == "done"
     assert "sk-secret" not in json.dumps(app.state({}))
 
 
-def test_an_engine_that_records_no_valid_rules_fails_with_the_cause(tmp_path, endpoint, monkeypatch):
-    monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", json.dumps({"rules": [{"written": "fetch"}]})))
-    app = linking(tmp_path, openai(endpoint))
+def test_an_engine_that_records_no_valid_rules_fails_with_the_cause(tmp_path, monkeypatch):
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: StubToolEngine(("codebase_map_flows", {"rules": [{"written": "fetch"}]})))
+    app = linking(tmp_path)
     app.link({})
     told = settled(app)
     assert told["state"] == "failed" and "link must be one of" in told["cause"]  # the service's own reason
-    answered = {"type": "result", "result": "all linked", "is_error": False, "session_id": "s1"}
-    monkeypatch.setattr(engines, "configured", lambda chosen, *_: scripted(tmp_path, [answered]))
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: StubToolEngine(text="all linked"))
     app.link({})
     told = settled(app)
     assert told["state"] == "failed" and "no rules" in told["cause"]  # its words are no result
@@ -1507,20 +1564,22 @@ def test_mapping_without_an_engine_says_what_to_do_and_writes_nothing(tmp_path):
 
 
 def test_the_engine_records_a_map_through_the_flows_tool_and_the_service_says_its_nodes_flows_and_remainder(
-        tmp_path, endpoint, monkeypatch):
-    monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", json.dumps({"map": PROPOSAL})))
-    app = linking(tmp_path, openai(endpoint))
+        tmp_path, monkeypatch):
+    stub = StubToolEngine(("codebase_map_flows", {"map": PROPOSAL}))
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: stub)
+    app = linking(tmp_path, {"DAODAN_ENGINE": "remote", "DAODAN_API_BASE_URL": "https://api.example/v1",
+                             "DAODAN_API_MODEL": "m", "DAODAN_API_KEY": "sk-secret"})
     app.service.rules = [RULE]
-    assert app.map({})["mapped"]["state"] == "running"
+    assert app.map({})["mapped"]["state"] in ("running", "done")
     assert settled(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {},
                                       "left": LEFT}
     assert app.service.asked == ["system_map", ("map", PROPOSAL), "system_map"]  # none recorded, the proposal, the map
-    first = Endpoint.seen[0][2]
-    tool = next(tool["function"] for tool in first["tools"] if tool["function"]["name"] == "codebase_map_flows")
+    first = stub.seen[0]
+    tool = next(tool for tool in first["tools"] if tool["name"] == "codebase_map_flows")
     assert set(tool["parameters"]["properties"]) == {"rules", "brief", "map", "about", "entry_offset", "limit",
                                                   "trace_id", "trace_offset", "trace_decision",
                                                   "shape_offset", "shape_answers", "next_question", "effect_offset"}
-    task = first["messages"][-1]["content"]
+    task = first["prompt"]
     assert "app-r" in task and "`brief` true" in task and "needs_rules" in task and "«Sequence»" in task
     assert app.state({})["mapped"]["state"] == "done" and "sk-secret" not in json.dumps(app.state({}))
 
@@ -1557,17 +1616,18 @@ def test_the_service_says_the_recorded_map_in_counts_with_its_remainder_or_that_
         written.unlink()  # the run is the module's: it goes on without a map
 
 
-def test_a_question_runs_as_the_links_do_and_without_an_engine_is_refused(tmp_path, endpoint, monkeypatch):
+def test_a_question_runs_as_the_links_do_and_without_an_engine_is_refused(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="no engine"):
         linking(tmp_path).ask({"question": "where?"})
-    monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", "{}"))
-    app = linking(tmp_path, openai(endpoint))
-    assert app.ask({"question": "where?"}) == {"state": "running"}
+    stub = StubToolEngine(("codebase_map_flows", {}))
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: stub)
+    app = linking(tmp_path)
+    assert app.ask({"question": "where?"})["state"] in ("running", "done")
     settled(app, "asked")
     found = app.answer({})
     assert (found["state"], found["question"], [event["kind"] for event in found["events"]]) == (
         "done", "where?", ["tool", "text", "text"])
-    assert "needs_rules" in found["text"] and Endpoint.seen[0][2]["messages"][0]["content"] == launcher.SYSTEM
+    assert "needs_rules" in found["text"] and stub.seen[0]["system"] == launcher.SYSTEM
 
 
 def test_a_running_question_stops_cleanly_and_reports_elapsed_ms(tmp_path, monkeypatch):
@@ -1595,9 +1655,9 @@ def test_a_running_question_stops_cleanly_and_reports_elapsed_ms(tmp_path, monke
     assert app.stop_ask({}) == {"stopping": False}
 
 
-def test_a_refused_proposal_ends_the_map_with_the_service_s_cause(tmp_path, endpoint, monkeypatch):
-    monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", json.dumps({"map": {"flows": []}})))
-    app = linking(tmp_path, openai(endpoint))
+def test_a_refused_proposal_ends_the_map_with_the_service_s_cause(tmp_path, monkeypatch):
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: StubToolEngine(("codebase_map_flows", {"map": {"flows": []}})))
+    app = linking(tmp_path)
     app.service.rules = [RULE]
     app.map({})
     told = settled(app, "mapped")
@@ -1775,6 +1835,13 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert commands.chosen(app._project()) == []
     assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
     assert service.ran == ["none", "chosen", "chosen"]
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
+    with pytest.raises(ValueError, match="memory_gb"):
+        app.run({"choices": None, "memory_gb": 0})
+    app.run({"choices": None, "memory_gb": 8})  # the memory of the project's containers is kept with the button
+    assert commands.memory_gb(app._project()) == 8
+    app.run({"choices": None, "memory_gb": None})
+    assert commands.memory_gb(app._project()) is None and service.ran == ["none", "chosen", "chosen"]
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
@@ -2223,7 +2290,7 @@ def test_graph_keeps_a_conflicting_call_at_the_twenty_first_site():
 
 
 def payments(linked: bool) -> dict:
-    """The spec's case («Seguire un flusso attraverso i gruppi»): the frontend calls A, B writes the ledger; A and B
+    """The spec's case (`docs/concepts/map-model.md`, «Following a flow across groups»): the frontend calls A, B writes the ledger; A and B
     are «Pagamenti»; with `linked`, A calls B."""
     def entity(ref, kind, **fields):
         return {"ref": ref, "type": kind, "name": ref.split(":", 1)[1], **fields}

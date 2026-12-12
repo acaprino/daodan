@@ -1,0 +1,141 @@
+# Go
+
+Go's toolchain is also its build system and module manager (`go.mod`, `go.work`). It belongs to no family page: this
+card is complete by itself ([index of the cards](README.md)).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | Module discovery in the container. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`). Restore: yes. Index: yes (Go, and the C files of cgo through scip-clang). Run and test: yes |
+| Official site | [go.dev](https://go.dev/) |
+| Pinned version | Go `1.27.3` (`VERSION` in `daodan/core/preparation/go.py`; the same in `daodan/core/premap/go.py`), scip-go `v0.2.9` (`VERSION` in `daodan/core/indexers/go.py`), recorder `dynamic-record-go` version `1` (`daodan/core/dynamic/go.py`) |
+| Trigger files | `go.mod` (model, restore, nested modules too), `go.work` (workspace) |
+| Gate | `"golang": ["go"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `golang` |
+
+## In the pipeline
+
+Every `go` command runs in Daodan's container
+([Run project code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
+| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
+| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
+
+Go reports direct dependency versions through `go mod edit -json`. A local replacement or membership in the same
+active workspace establishes an internal edge. A missing replacement directory leaves a gap.
+
+The restore is `go mod download` in each module, in the preparation
+([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+The execution runs with `GOPROXY=off`.
+
+The toolchain is the pin. A version in `go.mod` or `go.work` is a minimum: where the pin satisfies it, Daodan's Go
+runs; otherwise mise installs the version asked
+([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by itself, and `GOTELEMETRY=off`.
+
+## Commands Daodan runs
+
+Step 4, with `GOFLAGS=-mod=readonly GOTOOLCHAIN=local CGO_ENABLED=1`; the module commands also with `GOWORK=off`, and
+once more in workspace mode for a module under a `go.work`:
+
+```sh
+go env -json GOPROXY           # project root
+go work edit -json             # each folder with a go.work
+go mod edit -json              # each folder with a go.mod
+go list -m -json
+go list -e -json ./...         # the only one in the preparation
+```
+
+Restore, in the preparation, in each module:
+
+```sh
+go mod download
+```
+
+Step 6, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
+GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local`; each run stops after 3600 seconds:
+
+```sh
+go install -p <jobs> github.com/scip-code/scip-go/cmd/scip-go@v0.2.9
+scip-go --output=$OUT/index-<n>.scip <patterns>
+bear --force-wrapper --output <compile_commands.json> -- \
+  env CGO_ENABLED=1 GOFLAGS= GOPATH=<path> GOCACHE=<path> GOPROXY=off GOTOOLCHAIN=local go build -work <cgo packages>
+```
+
+Step 7, in the execution, with `GOPROXY=off`; each module's tests stop after 1800 seconds:
+
+```sh
+go build -o daodan-go-record go_record.go      # Daodan's Go, GOTOOLCHAIN=local GOFLAGS= GOWORK=off
+daodan-go-record /work $OUT/table.json <module roots>
+DAODAN_GO_RECORD=$OUT/calls.tsv go test -vet=off ./...     # or the command a `tests` entry declares
+go run .                                       # the start; `go run ./<dir>` for a package below the module
+```
+
+## CPU and memory in the container
+
+- **What Go counts.** Daodan sets no `GOMAXPROCS` and passes `go test` and `go build` no `-p`. The step-4 run, the
+  analyzer and the observer start their container with a memory limit and no CPU limit, so the go command sizes its
+  parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
+  the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
+- **Which parameter receives `container.shape`.** One command has a job count: the build of scip-go,
+  `go install -p <jobs>`. It is not the shape: `engine_tools.go_jobs` gives one compiler per CPU of the machine that
+  writes the script, at most 4, since each compiler holds its own memory. `container.shape` gives a memory to each
+  run over the least its module states: 2 GB at step 4, 4 GB for the analyzer (`MEMORY` in `indexers/go.py`), 4 GB
+  for the observer (`MEMORY` in `dynamic/go.py`)
+  ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+  Go has no entry in `VERSION_RULES`
+  ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+- **How a process killed for memory reaches the person.**
+  - Step 4: the killed command is a `model_failed` gap with the end of its output.
+  - Step 6: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. A module
+    whose scip-go run wrote no index is reported with the run's exit code, and each of its files says so. An
+    analyzer that runs out of memory stops the heavier ones after it
+    ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
+  - Step 7, tests: an exit code 137 is the `tests_killed` gap, which states the container's memory limit in GB and
+    the time limit. The recorder writes each call as it happens, so what ran until then is observed.
+  - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
+
+## Code
+
+- Fast scans defer module names, workspace membership, local replacements and direct requirements to Go.
+- [`daodan/core/premap/go.py`](../../../daodan/core/premap/go.py): the model source.
+- [`daodan/core/preparation/go.py`](../../../daodan/core/preparation/go.py): the pin with its SHA-256, the files whose
+  version is a minimum (`MINIMUMS`), the restore line;
+  [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["go"]`).
+- [`daodan/core/preparation/go_modules.py`](../../../daodan/core/preparation/go_modules.py): not the project's modules
+  but those of Daodan's own Go helper (`daodan-dockerfile`, see [BuildKit](buildkit.md)). Daodan downloads on the
+  host each file its `go.sum` names from `proxy.golang.org`, and the container builds the helper with
+  `GOPROXY=file://...` and no network.
+- [`daodan/core/indexers/go.py`](../../../daodan/core/indexers/go.py): the analyzer;
+  [`indexers/clang_run.py`](../../../daodan/core/indexers/clang_run.py) (`go`): the cgo build under Bear.
+- [`daodan/core/dynamic/go.py`](../../../daodan/core/dynamic/go.py) and
+  [`go_record.go`](../../../daodan/core/dynamic/go_record.go): the observer and its recorder;
+  [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): starts (family `go`).
+
+## Limits and known gaps
+
+- A `go` command that fails, a package `go list` reports broken, or a module no command names is a `model_failed` gap.
+- A cgo file (`import "C"`) has no document in the scip-go index, nor has a file no configuration builds or one past
+  the 8 further runs; each is reported with its reason. Calls between Go and C are the `not-joined` gap
+  ([Report separately indexed language pairs as not joined](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
+- A Dockerfile stage is replayed only up to its `go build` or `go install`
+  ([Widen Dockerfile stage replay only with an indexer that reads it](../../adr/2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md)).
+- The recorder does not see callees outside the modules, functions the runtime starts or foreign code calls back,
+  deferred calls, and files it could not give site numbers (`sites_unrecorded`). A recorder that does not build or
+  run is `recorder_failed`. The test outcomes are `no_tests`, `tests_not_started`, `tests_failed`, `tests_timeout` and
+  `tests_killed`.
+- A failed `go mod download` is `restore_failed`; a Go version no installer has is `toolchain_unavailable`.
+- A module host outside the package registries opens only after the person approves it
+  ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
+
+## Tests
+
+- [`tests/test_codebase_map_indexers_go.py`](../../../tests/test_codebase_map_indexers_go.py)
+- [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
+- [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
+
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

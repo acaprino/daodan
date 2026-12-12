@@ -103,6 +103,8 @@ def test_one_container_run_per_source_with_its_setup_first_and_its_answers_back(
     first, *rest = call["commands"]
     assert first["phase"] == "prepare" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
     assert [c["argv"] for c in rest] == [["go", "x"], ["go", "x"]]
+    assert first["env"]["TAR_OPTIONS"] == "--no-same-owner"
+    assert all("TAR_OPTIONS" not in c["env"] for c in rest)
     assert rest[0]["env"]["A"] == "1" and rest[0]["env"]["PATH"].startswith(container_runner.T)
     assert call["env"] == container_runner.ENV  # separate lifecycle phases use the same tool paths
     assert call["inputs"]() == {f"{container_runner.IN}/go.tar.gz": Path("/host/go.tar.gz")}
@@ -549,20 +551,6 @@ def test_an_offline_tool_runs_preparation_when_its_command_needs_a_toolchain(tmp
     assert build["commands"][1]["phase"] == "execute"
 
 
-
-@pytest.mark.parametrize("framework", ["django", "flask", "fastapi"])
-def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before_the_tools_phase(framework, monkeypatch):
-    """The probes of `benchmarks/<framework>-routes` build their image as root with the setup `plan.py` prints: uv, which the
-    runner installs as root apart (`T3.A.6b`), stays in it ahead of the restore, so the measurement is the one the results hold."""
-    import importlib.util
-    from daodan.core import preparation
-    monkeypatch.setattr(container_runner, "TOOLS", dict(container_runner.TOOLS))  # the probes add their entry: not for the other tests
-    bench = ROOT / "tests/fixtures/benchmarks" / f"{framework}-routes"
-    spec = importlib.util.spec_from_file_location(f"{framework}_routes_plan", bench / "plan.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    setup = module.plan(bench / "fixture")["setup"]["argv"][2]
-    assert preparation.UNPACK_UV in setup and setup.index(preparation.UNPACK_UV) < setup.index("uv venv")
 
 def test_cargo_runs_on_the_rust_the_project_states_behind_mise():
     from daodan.core import preparation

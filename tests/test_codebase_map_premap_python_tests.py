@@ -70,11 +70,8 @@ def test_pytest_among_the_declared_dependencies_declares_it(tmp_path):
          "declared_in": "poetry/pyproject.toml#tool.poetry.group.dev.dependencies"}]
 
 
-def test_the_tests_dependencies_are_those_of_the_tox_environment_that_runs_them(tmp_path):
-    """python-semver: .pytest.ini configures pytest (its addopts need pytest-cov) and the CI runs the
-    tests through tox, whose [testenv] declares their dependencies; the `test` group names pytest too, and tox's
-    environment is the one that runs. A named environment falls back to [testenv] for what it does not set;
-    `{toxinidir}` is the folder of tox.ini, where the install runs."""
+def test_the_reader_leaves_tox_environment_resolution_to_the_model(tmp_path):
+    """Only direct dependency groups are available before tox evaluates the environments."""
     found = declared(tmp_path, {
         ".pytest.ini": "[pytest]\naddopts = --cov=a\n",
         "tox.ini": "[tox]\nenvlist = checks, py3{12,13}\n[testenv]\nskip_install = true\ncommands = pytest {posargs:}\n"
@@ -88,13 +85,10 @@ def test_the_tests_dependencies_are_those_of_the_tox_environment_that_runs_them(
                                 'lint = ["ruff"]\ntest = ["pytest-asyncio"]\n'})
     assert found == [
         {"root": ".", "runner": "pytest", "declared_in": ".pytest.ini", "args": [],
-         "deps": {"declared_in": "tox.ini#testenv",
-                  "requirements": ["pytest", "pytest-cov", "-r./requirements.txt", "setuptools>=70"]}},
+         "deps": {"declared_in": "pyproject.toml#dependency-groups.test", "groups": ["test"]}},
         {"root": "group", "runner": "pytest", "declared_in": "group/pyproject.toml#tool.pytest.ini_options",
          "args": [], "deps": {"declared_in": "group/pyproject.toml#dependency-groups.test", "groups": ["test"]}},
-        {"root": "named", "runner": "pytest", "declared_in": "named/pytest.ini", "args": [],
-         "deps": {"declared_in": "named/tox.ini#testenv:unit", "requirements": ["mock"], "extras": ["test", "cli"],
-                  "groups": ["dev"]}}]
+        {"root": "named", "runner": "pytest", "declared_in": "named/pytest.ini", "args": []}]
 
 
 def test_a_conftest_alone_gives_its_folder_to_pytest_from_the_nearest_manifest_above_or_the_root(tmp_path):
@@ -131,3 +125,31 @@ def test_a_project_that_declares_no_runner_states_nothing(tmp_path):
     """Test files alone are a convention, not a declaration: no entry, and the dynamic step says the gap."""
     assert declared(tmp_path, {"pyproject.toml": '[project]\nname = "a"\n', "tests/test_a.py": TEST,
                                "test_b.py": "import unittest\n"}) == []
+
+
+def test_only_actual_commands_in_recipes_or_tox_command_options_declare_unittest(tmp_path):
+    found = declared(tmp_path, {
+        "echo/Makefile": "# python -m unittest\ncheck:\n\techo 'python -m unittest'\n",
+        "text/tox.ini": "[testenv]\ndescription = python -m unittest\ncommands = echo 'python -m unittest'\n",
+        "make/Makefile": "test:\n\t@python3.12 -m unittest discover -s 'tests folder' # ignore\n",
+        "tox/tox.ini": "[testenv]\ncommands =\n  # python -m unittest wrong\n  python -m unittest 'pkg.test'\n",
+    })
+    assert found == [
+        {"root": "make", "runner": "unittest", "declared_in": "make/Makefile",
+         "args": ["discover", "-s", "tests folder"]},
+        {"root": "tox", "runner": "unittest", "declared_in": "tox/tox.ini", "args": ["pkg.test"]}]
+
+
+def test_tox_keeps_one_argument_vector_per_nonempty_line():
+    assert list(python_tests.tox_commands("\n  echo 'python -m pytest'\n  \n  python -m unittest 'a b'\n")) == [
+        ["echo", "python -m pytest"], ["python", "-m", "unittest", "a b"]]
+
+
+def test_only_valid_pytest_requirements_declare_the_runner(tmp_path):
+    found = declared(tmp_path, {
+        "bad/pyproject.toml": '[project]\nname = "bad"\ndependencies = ["pytest trailing garbage"]\n',
+        "plugin/pyproject.toml": '[project]\nname = "test"\ndependencies = ["Pytest__Cov[foo] (>=4)"]\n',
+        "other/requirements.txt": "# pytest\npytestify\n",
+    })
+    assert found == [{"root": "plugin", "runner": "pytest", "args": [],
+                      "declared_in": "plugin/pyproject.toml#project.dependencies"}]

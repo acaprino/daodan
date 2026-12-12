@@ -80,11 +80,11 @@ test('nodes, lines and the whole graph are said in words', () => {
     ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);
   assert.deepEqual([{ status: 'observed' }, { status: 'confirmed' }, { status: 'uncertain' }, { status: 'observed', conflict: true }].map(isUncertain), [false, false, true, true]);
   assert.deepEqual([{ status: 'confirmed' }, { status: 'observed' }, { status: 'uncertain' }].map(proofName), ['dal codice', 'osservata in esecuzione', 'incerta']);
-  assert.deepEqual(graphVerdict(graph, 0), { sure: true, title: 'Il grafo ha 4 cartelle e 3 relazioni.' });
+  assert.deepEqual(graphVerdict(graph, 0), { sure: true, title: 'Il grafo ha 4 nodi e 3 relazioni.' });
   assert.deepEqual(graphVerdict({ ...graph, grouping: 'modules', edges: [{ ...graph.edges[0], status: 'uncertain' }] }, 2),
-    { sure: false, title: 'Il grafo ha 4 moduli e 1 relazione: 1 incerta, 2 informazioni mancanti.' });
+    { sure: false, title: 'Il grafo ha 4 nodi e 1 relazione: 1 incerta, 2 informazioni mancanti.' });
   assert.deepEqual([buildCounts(null), levelsName(graph)], ['—', 'Codice · Fisico']);
-  assert.match(buildCounts(graph), /^4 cartelle · 3 relazioni · 1\.?234 file$/);
+  assert.match(buildCounts(graph), /^4 nodi · 3 relazioni · 1\.?234 file$/);
 });
 
 test('nature filter shapes query params, cache key, filter state, via words and storage persistence', () => {
@@ -144,4 +144,11 @@ test('search finds a renamed node by either its manual name or its original anal
     }],
   };
   assert.deepEqual(visibleGraph(withoutField, { ...DEFAULTS, graphSearch: 'MotoreOrdini' }, project).nodes.map(n => n.id), ['b']);
+});
+
+test('the calls filter includes imported verbs and counts an edge only once', () => {
+  const edges = [edge('a', 'b', { chiama: 1 }), edge('a', 'c', { calls: 2, chiama: 1 }), edge('b', 'd', { usa: 2 })];
+  const visible = visibleGraph({ ...graph, edges }, { ...DEFAULTS, graphKind: 'calls' });
+  assert.deepEqual(visible.edges, edges.slice(0, 2));
+  assert.equal(relationWords(visible.edges[1]), '3 chiamate');
 });

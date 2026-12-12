@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.9",
+  "stack-analyser": "1.27.6-daodan.10",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -1732,6 +1732,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "appjar",
+   "name": "appJar",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/appJar/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "apple",
@@ -8104,6 +8119,21 @@
    "support": "full"
   },
   {
+   "id": "dearpygui",
+   "name": "Dear PyGui",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/dearpygui/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "deepchecks",
    "name": "Deepchecks",
    "kind": "project",
@@ -9729,6 +9759,21 @@
    "support": "full"
   },
   {
+   "id": "enaml",
+   "name": "Enaml",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/enaml/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "encore",
    "name": "Encore",
    "kind": "project",
@@ -11080,6 +11125,21 @@
    "support": "full"
   },
   {
+   "id": "freesimplegui",
+   "name": "FreeSimpleGUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/FreeSimpleGUI/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "freshdesk",
    "name": "Freshdesk",
    "kind": "service",
@@ -12300,6 +12360,21 @@
    "support": "none"
   },
   {
+   "id": "gooey",
+   "name": "Gooey",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/Gooey/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "google",
    "name": "Google",
    "kind": "service",
@@ -13166,6 +13241,51 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "guidata",
+   "name": "guidata",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guidata/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
+   "id": "guiqwt",
+   "name": "guiqwt",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guiqwt/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
+   "id": "guizero",
+   "name": "guizero",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guizero/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "gulp",
@@ -16158,6 +16278,25 @@
    "support": "partial"
   },
   {
+   "id": "kivymd",
+   "name": "KivyMD",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/kivymd/",
+   "category": "framework",
+   "surface": [
+    "desktop",
+    "android",
+    "ios"
+   ],
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "klarna",
    "name": "Klarna",
    "kind": "service",
@@ -18855,6 +18994,21 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "magicgui",
+   "name": "magicgui",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/magicgui/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "mailchannels",
@@ -25296,6 +25450,36 @@
    "support": "none"
   },
   {
+   "id": "pyface",
+   "name": "Pyface",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pyface/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
+   "id": "pygubu",
+   "name": "Pygubu",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pygubu/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "pyodide",
    "name": "Pyodide",
    "kind": "project",
@@ -25323,6 +25507,21 @@
    "support": "partial"
   },
   {
+   "id": "pyqtgraph",
+   "name": "PyQtGraph",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pyqtgraph/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "pyside",
    "name": "PySide",
    "kind": "project",
@@ -25335,6 +25534,21 @@
    ],
    "category": "framework",
    "surface": "desktop",
+   "support": "partial"
+  },
+  {
+   "id": "pysimplegui",
+   "name": "PySimpleGUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/PySimpleGUI/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
    "support": "partial"
   },
   {
@@ -25455,6 +25669,21 @@
    "support": "full"
   },
   {
+   "id": "qfluentwidgets",
+   "name": "PyQt-Fluent-Widgets",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/PyQt-Fluent-Widgets/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "qingcloud-kubernetes-engine-qke",
    "name": "QingCloud Kubernetes Engine (QKE)",
    "kind": "service",
@@ -25557,6 +25786,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "qtpy",
+   "name": "QtPy",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/QtPy/",
+   "category": "framework",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "quai-network",
@@ -26529,6 +26772,21 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "remi",
+   "name": "Remi",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/remi/",
+   "category": "framework",
+   "surface": "web",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "remixicons",
@@ -30615,6 +30873,21 @@
    "support": "none"
   },
   {
+   "id": "superqt",
+   "name": "superqt",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/superqt/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "superstruct",
    "name": "Superstruct",
    "kind": "project",
@@ -31840,6 +32113,21 @@
    "support": "partial"
   },
   {
+   "id": "tkcalendar",
+   "name": "tkcalendar",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tkcalendar/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
    "id": "tkinter",
    "name": "Tkinter",
    "kind": "project",
@@ -31847,11 +32135,42 @@
    "site": "https://docs.python.org/3/library/tkinter.html",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
+  },
+  {
+   "id": "tkinterdnd2",
+   "name": "TkinterDnD2",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tkinterdnd2/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
+   "id": "tksheet",
+   "name": "tksheet",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tksheet/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "tmdb",
@@ -32049,6 +32368,21 @@
     "simple-icons"
    ],
    "support": "none"
+  },
+  {
+   "id": "traitsui",
+   "name": "TraitsUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/traitsui/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "travisci",
@@ -32301,6 +32635,36 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "ttkbootstrap",
+   "name": "ttkbootstrap",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/ttkbootstrap/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
+  },
+  {
+   "id": "ttkthemes",
+   "name": "ttkthemes",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/ttkthemes/",
+   "category": "framework",
+   "surface": "desktop",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "support": "partial"
   },
   {
    "id": "tui-rs",

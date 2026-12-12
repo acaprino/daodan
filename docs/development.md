@@ -1,0 +1,143 @@
+# Development
+
+How a change to Daodan is checked, released and tested. The rules themselves are the owner's, in
+[`AGENTS.md`](../AGENTS.md); this page describes the workflows and files that carry them.
+
+## Nothing is built on the developer's machine
+
+No build, lint or test that needs a build runs locally: no `cargo`, `tsc`, bundler, `npm run build` or `npm test`.
+GitHub Actions does all of it. A change is pushed to `develop` and the result is read from the run (`gh run watch`,
+`gh run view --log-failed`). A program needed locally is taken from a release or a workflow artifact, never built.
+Documentation in Markdown has no automated check: it is reviewed by reading.
+
+## Branches
+
+| Branch | Role | Workflows that run on it |
+| --- | --- | --- |
+| `develop` | Integration: all work lands here | Verify on every push and pull request; a dev pre-release when started by hand |
+| `main` | What is released | The release, on the merge of the pull request from `develop` |
+
+A pull request into `main` is accepted only from `develop` (the check "version and changelog", below).
+
+## Verify: the checks of `develop`
+
+[`verify.yml`](../.github/workflows/verify.yml) runs on every push to `develop`, on every pull request into `develop`
+and by hand. It reads its jobs from [`.github/verify.json`](../.github/verify.json) and runs them side by side. In a
+job, the `prepare` commands stop at the first failure; every `checks` command runs even after one fails, and the job
+fails when any did.
+
+| Job | Runner | Prepare | Checks |
+| --- | --- | --- | --- |
+| `linux` | `ubuntu-latest` | `npm ci` in `viewer/`; a virtual environment with `pytest` and `jsonpointer` | In `viewer/`: `npm run typecheck`, `npm test`, `sigrid-check` on `src`, `app`, `start` and `pipeline`, `imago-check`. Then `pytest` on `tests/test_module_taxonomy.py` and the five test files of `tests/references/` |
+| `windows` | `windows-latest` (the default) | Creates `apps\desktop\start` | In `apps\desktop\src-tauri`: `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` |
+
+Verify stays small on purpose: the Python suites that need real tools run on Modal, and builds and browser tests run
+in the release.
+
+## Reference corpus tests
+
+`tests/references/` holds the checkers of the reference corpus: the cases in `examples/<case>/`, each a project at a
+pinned commit with the system map a person who knows it would draw. The checkers open files and run nothing. Their
+tests are the Python part of Verify. The corpus and its layers are described in
+[Reference corpus](reference/reference-corpus.md); the list of cases is [Real cases](real-cases/README.md), written by
+`python tests/references/case_pages.py`.
+
+## Release
+
+[`release.yml`](../.github/workflows/release.yml) has three modes, decided by
+[`release-plan.yml`](../.github/workflows/release-plan.yml) from the event and the branch. What is specific to Daodan
+is in [`.github/release.json`](../.github/release.json), read by
+[`.github/scripts/release.mjs`](../.github/scripts/release.mjs).
+
+| Mode | Trigger | Result |
+| --- | --- | --- |
+| `develop` | Started by hand on `develop`: `gh workflow run release.yml --ref develop` | The pre-release `dev-<commit>`, with the version the files hold. A push to `develop` builds nothing |
+| `pull-request` | A pull request into `main` | Only the check "version and changelog"; nothing is built |
+| `main` | The merge into `main` | The release `v<version>`, with the section of `CHANGELOG.md` as its notes |
+
+### What a release builds
+
+- **The wheel** (job `wheel`, on Ubuntu, through `release-desktop.yml`), with the commands of `release.json`:
+  1. `prepare`: `npm ci` and `npm run build` in `viewer/`; a check that the built pages in `daodan/assets` and
+     `docs/pipeline` are the committed ones; Playwright's Chromium and `npm run test:ui`.
+  2. `build`: `uv build --wheel --out-dir release`.
+  3. `checks`: `tests/test_daodan_package.py` on the wheel, then an install of the wheel in a fresh environment and
+     `daodan snapshot --help`.
+- **The Windows window** (job `desktop`, on `windows-latest`): `Daodan.exe` beside a private Python 3.13 runtime that
+  carries the wheel of the same checkout, tested with `tests/test_daodan_desktop.py` and zipped as
+  `Daodan-<version>-windows-x64.zip`.
+
+[`release-publish.yml`](../.github/workflows/release-publish.yml) makes one GitHub Release with the files of both jobs.
+Nothing is published when a build fails. A release of `main` is published once: an existing tag of a stable version is
+refused. Of the `dev-*` pre-releases the ten newest are kept.
+
+### Raising the version
+
+On `develop`, before the pull request into `main`:
+
+1. `node .github/scripts/release.mjs bump <patch|minor|major>` writes the next version in `pyproject.toml` and in the
+   entry of `daodan` in `uv.lock` (`files`, `locks` and `crates` of `release.json`).
+2. `CHANGELOG.md` gets a section `## <version>`.
+
+The check "version and changelog" refuses a pull request into `main` when it does not come from `develop`, has no
+body, has a version that is not above the latest release, names a version that is already a tag, or has no non-empty
+`## <version>` section in `CHANGELOG.md`.
+
+## Modal: tests that need the real tools
+
+Tests that install or run real tools (indexers, the stack-analyser release, a container engine, real projects) run in
+Modal's Linux containers, not on the developer's machine and not in Verify.
+
+- `python tests/modal_pytest.py <pytest arguments>` starts `modal run` on the same file. The container holds the
+  checkout as it is on disk (`daodan`, `plugins`, `tests`, `examples`, `benchmarks`, `docs`), runs
+  `python -B -m pytest` in it, streams the output and ends with pytest's exit code.
+- `--shards N` splits the whole suite into N groups of about the same time (pytest-split, by the seconds in
+  `tests/.test_durations`), each in a container of its own.
+- `--command` runs one command in the same image instead of pytest, and `--fetch` brings back a file it wrote.
+- Behind a proxy the launcher does not work, because it drops the proxy variables: install
+  `modal[api-proxy-support]` and call `modal run tests/modal_pytest.py --args "<tests> -q"`.
+
+[`modal.yml`](../.github/workflows/modal.yml) starts these runs from GitHub. It runs only by hand
+(`workflow_dispatch`), because a run costs money, and needs the repository secrets `MODAL_TOKEN_ID` and
+`MODAL_TOKEN_SECRET`. Its input `run` chooses what runs:
+
+| `run` | What it runs |
+| --- | --- |
+| `suite` | Every suite: `tests/modal_pytest.py --shards 32 -q -n 2` |
+| `proof` | `tests/test_codebase_map_host_programs.py` and `tests/test_codebase_map_stack_analyser.py`: the real install of stack-analyser, with nothing of the project executed |
+| `tests` | The test files named in the input `tests`; with `only` set to `kiri`, also the `test_real_kiri_` tests of `tests/test_codebase_map_dynamic_app.py` in a VM |
+| `measure` | `benchmarks/ui-flows-auth/modal_measure.py`, with the result as the artifact `ui-flows-auth-measure` |
+| `corpus` | `benchmarks/module-runtime/modal_corpus.py` in shards, then `summarize.py`, with the artifact `kiri-corpus-report` |
+| `report` | Only the summary, from the artifacts of an earlier corpus run (`corpus_run`) |
+
+## Live model tests through the internal gateway
+
+Tests that call a real model are opt-in and go through Mukade, the suite's model gateway client
+([ADR](adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)).
+
+- [`.mukade/endpoints.json`](../.mukade/endpoints.json) holds three endpoint profiles for the internal gateway:
+  `janura` (general runs), `janura-fast` (live smoke tests) and `janura-bench` (benchmarks). Each reads its key from
+  the environment variable `DAODAN_API_KEY`. No key is committed.
+- [`tests/llm_gateway.py`](../tests/llm_gateway.py) reads the profiles, stages them into a `MUKADE_DATA_DIR` outside
+  the repository and builds the test engines. Its commands `setup`, `check`, `models` and `ask` try the gateway by
+  hand.
+- A live test is marked `@pytest.mark.live_llm` (declared in `pyproject.toml`) and uses the fixtures `live_llm_env` or
+  `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` are set.
+- On Modal: `python tests/modal_pytest.py --live-llm` runs `tests/modal_live_llm.py`, an app and image of its own, with
+  the key from the Modal secret `daodan-llm`.
+- Nothing under `daodan/` names this folder or the gateway: the product ships with no endpoint configured.
+
+## Suite update
+
+[`suite.yml`](../.github/workflows/suite.yml) keeps the pins of Sigrid (the suite's design system) and Imago (the
+suite's application shell) at their latest releases. It runs every day, on demand (`gh workflow run suite.yml`) and on
+a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`](../.github/suite.json), it:
+
+1. moves the pins in `viewer/package.json`, `viewer/package-lock.json` and the `Cargo.toml` and `Cargo.lock` of
+   `apps/desktop/src-tauri` (`.github/scripts/suite.mjs`);
+2. when they changed, runs the `after` commands (`npm ci` and `npm run build` in `viewer/`), which rebuild the
+   committed pages in `daodan/assets` and `docs/pipeline`;
+3. commits to `develop` and starts `verify.yml` there, because a push made by a workflow starts none by itself.
+
+[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv`, the
+table of Ubuntu's system libraries, rebuilt with `python3 -m daodan.core.preparation.libraries`.

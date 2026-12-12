@@ -1,23 +1,59 @@
 name: Modal
 
 # The runs that need the real tools: the runner only launches them, the work is in Modal's containers. They run only by
-# hand, the suite or the proof: a run costs money, and develop's checks stay minimal (AGENTS.md).
+# hand, the suite, the proof, the measure or named tests: a run costs money, and develop's checks stay minimal (AGENTS.md).
 # It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (a pull request from a fork has none: it fails
 # at "The secrets").
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite: every test; proof: the real install of stack-analyser"
+        description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof]
+        options: [suite, proof, measure, tests, corpus, report]
         required: true
+      only:
+        description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
+        type: string
+        default: ""
+      discovery:
+        description: "corpus: check native commands with the configured model, then run reference-matched proposals"
+        type: boolean
+        default: false
+      corpus_run:
+        description: "report only: GitHub Actions run ID of the corpus to download"
+        type: string
+        default: ""
+      wide:
+        description: "corpus: run project VMs in parallel while limiting simultaneous model requests"
+        type: boolean
+        default: false
+      corpus_revision:
+        description: "corpus: optional full commit SHA from the history of the dispatched revision"
+        type: string
+        default: ""
+      supplement_run:
+        description: "report: optional run ID with more projects measured at the same commit"
+        type: string
+        default: ""
+      approve_network:
+        description: "corpus: automatically answer public network requests for this isolated benchmark"
+        type: boolean
+        default: true
+      memory_gb:
+        description: "corpus: GB of memory for each project's containers (empty: Daodan's own limit; the VM has 16)"
+        type: string
+        default: ""
+      tests:
+        description: "tests: the test files, separated by spaces"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}
+  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -33,6 +69,7 @@ env:
 
 jobs:
   modal:
+    if: inputs.run != 'corpus' && inputs.run != 'report'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -61,3 +98,153 @@ jobs:
       - name: The real install of stack-analyser, and nothing of the project executed
         if: inputs.run == 'proof'
         run: python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw
+
+      - name: The named test files
+        if: inputs.run == 'tests'
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          read -r -a files <<< "$TESTS"
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no test file named"; exit 1; }
+          python tests/modal_pytest.py "${files[@]}" -q
+
+      - name: Selected modules on Kiri
+        if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
+        run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
+
+      - name: The measure of the UI edges and the accesses
+        if: inputs.run == 'measure'
+        env:
+          ONLY: ${{ inputs.only }}
+        run: modal run benchmarks/ui-flows-auth/modal_measure.py --only "$ONLY"
+
+      - name: The measure's result
+        if: inputs.run == 'measure' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-flows-auth-measure
+          path: benchmarks/ui-flows-auth/measure.json
+          if-no-files-found: warn
+
+  corpus-plan:
+    if: inputs.run == 'corpus'
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+      revision: ${{ steps.revision.outputs.sha }}
+      workers: ${{ steps.plan.outputs.workers }}
+      job_limit: ${{ steps.plan.outputs.job_limit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            examples
+            benchmarks/module-runtime
+          fetch-depth: ${{ inputs.corpus_revision && '0' || '1' }}
+      - id: revision
+        env:
+          REQUESTED: ${{ inputs.corpus_revision }}
+        run: |
+          revision="${REQUESTED:-$GITHUB_SHA}"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$revision" "$GITHUB_SHA"
+          git checkout --detach "$revision"
+          echo "sha=$revision" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+          DISCOVERY: ${{ inputs.discovery }}
+          WIDE: ${{ inputs.wide }}
+        run: |
+          # Use the workflow's planner with the checkout whose tools will actually run.
+          git show "$GITHUB_SHA:benchmarks/module-runtime/plan.py" > "$RUNNER_TEMP/kiri-plan.py"
+          python3 "$RUNNER_TEMP/kiri-plan.py" >> "$GITHUB_OUTPUT"
+
+  corpus:
+    needs: corpus-plan
+    if: inputs.run == 'corpus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.corpus-plan.outputs.job_limit) }}
+      matrix:
+        shard: ${{ fromJSON(needs.corpus-plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.corpus-plan.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: inputs.discovery
+        with:
+          python-version: "3.13"
+      - name: Run the shard in Modal
+        env:
+          ONLY: ${{ inputs.only }}
+          KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+          KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
+          PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.corpus-plan.outputs.count }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q modal
+          "$RUNNER_TEMP/venv/bin/modal" run benchmarks/module-runtime/modal_corpus.py \
+            --out "kiri-corpus-$SHARD.json" --shard "$SHARD" --shards "$SHARDS" --only "$ONLY" --parallel "$PARALLEL"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kiri-corpus-${{ matrix.shard }}
+          path: kiri-corpus-${{ matrix.shard }}.json
+          if-no-files-found: warn
+
+  corpus-summary:
+    needs: corpus
+    if: always() && !cancelled() && (inputs.run == 'corpus' || inputs.run == 'report')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MODAL_TOKEN_ID: ""
+      MODAL_TOKEN_SECRET: ""
+      CORPUS_RUN: ${{ inputs.run == 'report' && inputs.corpus_run || github.run_id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.CORPUS_RUN }}
+          pattern: kiri-corpus-[0-9]*
+          path: corpus-shards
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.run == 'report' && inputs.supplement_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.supplement_run }}
+          pattern: kiri-corpus-[0-9]*
+          path: supplemental-shards
+          merge-multiple: true
+      - name: Check coverage and produce the matrix
+        env:
+          ONLY: ${{ inputs.only }}
+          MODE: ${{ inputs.run }}
+          SUPPLEMENT_RUN: ${{ inputs.supplement_run }}
+        run: |
+          args=(--inputs corpus-shards --out corpus-report --only "$ONLY" --run-id "$CORPUS_RUN")
+          if [ "$MODE" = report ]; then args+=(--partial); fi
+          if [[ "$MODE" == report && -n "$SUPPLEMENT_RUN" ]]; then args+=(--supplement supplemental-shards --supplement-run-id "$SUPPLEMENT_RUN"); fi
+          python3 benchmarks/module-runtime/summarize.py "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kiri-corpus-report
+          path: corpus-report/
+          if-no-files-found: warn

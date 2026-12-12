@@ -349,7 +349,7 @@ function convert(item) {
 
 // One sheet at a time, each written as soon as it is done: a sheet that throws (or whose tree is too big for a string)
 // is its own error, and the output never has to fit in one string.
-// `require`d (benchmarks/css-parser/value_facts.cjs reads values with `declFacts`) it only exports.
+// `require`d (https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/css-parser/value_facts.cjs reads values with `declFacts`) it only exports.
 module.exports = { declFacts };
 if (require.main === module) {
   const fd = fs.openSync(outPath, "w");

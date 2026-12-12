@@ -252,7 +252,7 @@ fi
 # dependency caches the preparation filled. Its answers come back as `kotlin-answers.jsonl` (`answers`).
 ASK = "/daodan/state/kotlin-ask"
 SOURCE = Path(__file__).with_name("KotlinAsk.kt")
-ASK_HEAP_MB = 3072  # 1,043 MB resident on klaxon with a 3 GB heap (benchmarks/inference-audit, 14 November 2026)
+ASK_HEAP_MB = 3072  # 1,043 MB resident on klaxon with a 3 GB heap (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 ASK_RUN = rf'''ask={ASK}
 if [ -d "$OUT/kotlin-configs" ] && [ -f "$ask/KotlinAsk.kt" ]; then
   jar="${{TMPDIR:-/tmp}}/daodan-kotlin-ask.jar"

@@ -362,6 +362,8 @@ class App:
         enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
         `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
         last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
+        With `"memory_gb"`, a whole number of GB or null, each container that builds, tests and starts the project
+        gets that memory from this run on (`commands.set_memory_gb`: kept on this machine, null the runner's own).
         Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
         (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
         and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
@@ -372,6 +374,8 @@ class App:
         if preselect is True and "env_values" in body:
             raise ValueError('env_values cannot be sent with {"preselected": true}')
         self._idle("run the commands when it ends")
+        if "memory_gb" in body:
+            commands.set_memory_gb(project, body["memory_gb"])
         choices = body.get("choices")
         env_values = body.get("env_values")
         if preselect:
@@ -841,32 +845,49 @@ class App:
         keeps the same origin (preventing stored-key exfiltration to an attacker-supplied endpoint); an empty key
         leaves the key a start would find without it."""
         from daodan.core import network_guard
-        fields = ("engine", "base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target")
+        fields = ("engine", "endpoint", "base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target")
         base = {
-            "engine": None, "base_url": "", "model": "", "protocol": "openai-chat",
+            "engine": None, "endpoint": "", "base_url": "", "model": "", "protocol": "openai-chat",
             "effort": "", "harness_exe": "", "harness_root": "", "harness_target": "", "api_key": "",
         }
         current = {**base, **self.engine}
         if "engine" in body and body["engine"] != current["engine"]:
-            for stale in ("model", "effort", "harness_exe", "harness_root", "harness_target"):
+            for stale in ("endpoint", "model", "effort", "harness_exe", "harness_root", "harness_target"):
                 if stale not in body:
                     current[stale] = ""
             if "protocol" not in body and body["engine"] != "remote":
                 current["protocol"] = "openai-chat"
         chosen = {**current, **{key: body[key] for key in fields if key in body}}
+        if body.get("endpoint") and "base_url" not in body:
+            chosen["base_url"] = ""
+        elif body.get("base_url") and "endpoint" not in body:
+            chosen["endpoint"] = ""
         if "api_key" in body:
             if not isinstance(body["api_key"], str):
                 raise ValueError("api_key must be a string")
-            chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_OPENAI_API_KEY")
+            chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_API_KEY")
                                  or engines.general_key(self.environment, chosen["base_url"]))
         elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(current.get("base_url"), str):
             if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(current["base_url"]):
                 chosen["api_key"] = ""
-        text_fields = ("base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target", "api_key")
-        accepted = (None, *engines.ENGINES, *engines.MUKADE_HARNESSES)
+        text_fields = ("endpoint", "base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target", "api_key")
+        accepted = (None, *engines.ENGINES)
         if any(not isinstance(chosen[key], str) or "\x00" in chosen[key] for key in text_fields) \
                 or chosen["engine"] not in accepted:
             raise ValueError(f"the engine is one of {', '.join(engines.ENGINES)}, with text for its settings")
+        engines._check_endpoint(chosen["endpoint"])
+        if chosen["endpoint"]:
+            if chosen["engine"] not in (None, "remote"):
+                raise ValueError("endpoint is only valid for remote engines")
+            if chosen["base_url"]:
+                raise ValueError("endpoint profile cannot be combined with base_url")
+            if body.get("api_key"):
+                raise ValueError("endpoint profile reads its key from key_env in endpoints.json; do not pass api_key")
+            chosen["api_key"] = ""
+        if chosen["model"].startswith("-"):
+            raise ValueError("model must not start with '-'")
+        if chosen["effort"].startswith("-"):
+            raise ValueError("effort must not start with '-'")
         if chosen["protocol"] and chosen["protocol"] not in engines.MUKADE_PROTOCOLS:
             raise ValueError(f"protocol must be one of {', '.join(engines.MUKADE_PROTOCOLS)}")
         if chosen["harness_exe"] and not Path(chosen["harness_exe"]).is_absolute():
@@ -922,9 +943,10 @@ class App:
             raise ValueError("choose an engine before listing its models")
         return engines.list_models(
             chosen["engine"],
-            base_url=chosen["base_url"],
+            endpoint=chosen["endpoint"],
+            base_url="" if chosen["endpoint"] else chosen["base_url"],
             protocol=chosen["protocol"] or "openai-chat",
-            api_key=chosen["api_key"],
+            api_key="" if chosen["endpoint"] else chosen["api_key"],
             exe=chosen["harness_exe"],
             root=chosen["harness_root"],
             offline=bool(body.get("offline")),

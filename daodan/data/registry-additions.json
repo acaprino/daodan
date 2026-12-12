@@ -308,6 +308,16 @@
    "by": "model"
   },
   {
+   "id": "appjar",
+   "name": "appJar",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/appJar/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "apple.signin",
    "name": "Sign in with Apple",
    "kind": "service",
@@ -1810,6 +1820,16 @@
    "by": "model"
   },
   {
+   "id": "dearpygui",
+   "name": "Dear PyGui",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/dearpygui/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "deepgram",
    "name": "Deepgram",
    "kind": "service",
@@ -2213,6 +2233,16 @@
    "by": "catalog"
   },
   {
+   "id": "enaml",
+   "name": "Enaml",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/enaml/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "entity-framework-core",
    "name": "Entity Framework Core",
    "kind": "project",
@@ -2555,6 +2585,16 @@
   {
    "id": "foundationdb",
    "category": "service",
+   "by": "catalog"
+  },
+  {
+   "id": "freesimplegui",
+   "name": "FreeSimpleGUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/FreeSimpleGUI/",
+   "category": "framework",
+   "surface": "desktop",
    "by": "catalog"
   },
   {
@@ -2993,6 +3033,16 @@
    "by": "catalog"
   },
   {
+   "id": "gooey",
+   "name": "Gooey",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/Gooey/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "google-ads",
    "name": "Google Ads",
    "kind": "service",
@@ -3174,6 +3224,36 @@
    "category": "framework",
    "type": "schermata",
    "site": "https://www.gtk.org",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "guidata",
+   "name": "guidata",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guidata/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "guiqwt",
+   "name": "guiqwt",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guiqwt/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "guizero",
+   "name": "guizero",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/guizero/",
+   "category": "framework",
    "surface": "desktop",
    "by": "catalog"
   },
@@ -3845,6 +3925,20 @@
    "by": "catalog"
   },
   {
+   "id": "kivymd",
+   "name": "KivyMD",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/kivymd/",
+   "category": "framework",
+   "surface": [
+    "desktop",
+    "android",
+    "ios"
+   ],
+   "by": "catalog"
+  },
+  {
    "id": "knative",
    "by": "catalog",
    "category": "service"
@@ -4171,6 +4265,16 @@
    "type": "autenticazione",
    "site": "https://magic.link",
    "by": "model"
+  },
+  {
+   "id": "magicgui",
+   "name": "magicgui",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/magicgui/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
   },
   {
    "id": "mailchannels",
@@ -5499,6 +5603,26 @@
    "by": "model"
   },
   {
+   "id": "pyface",
+   "name": "Pyface",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pyface/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "pygubu",
+   "name": "Pygubu",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pygubu/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "pyqt",
    "name": "PyQt",
    "kind": "project",
@@ -5509,12 +5633,32 @@
    "by": "catalog"
   },
   {
+   "id": "pyqtgraph",
+   "name": "PyQtGraph",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/pyqtgraph/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "pyside",
    "name": "PySide",
    "kind": "project",
    "category": "framework",
    "type": "schermata",
    "site": "https://doc.qt.io/qtforpython-6/",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "pysimplegui",
+   "name": "PySimpleGUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/PySimpleGUI/",
+   "category": "framework",
    "surface": "desktop",
    "by": "catalog"
   },
@@ -5570,6 +5714,16 @@
    "by": "model"
   },
   {
+   "id": "qfluentwidgets",
+   "name": "PyQt-Fluent-Widgets",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/PyQt-Fluent-Widgets/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "qlik",
    "name": "Qlik",
    "kind": "service",
@@ -5590,6 +5744,15 @@
    "id": "qmgo",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "qtpy",
+   "name": "QtPy",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/QtPy/",
+   "category": "framework",
+   "by": "catalog"
   },
   {
    "id": "quarkus",
@@ -5904,6 +6067,16 @@
    "id": "rekaui",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "remi",
+   "name": "Remi",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/remi/",
+   "category": "framework",
+   "surface": "web",
+   "by": "catalog"
   },
   {
    "id": "remixicons",
@@ -6922,6 +7095,16 @@
    "by": "official"
   },
   {
+   "id": "superqt",
+   "name": "superqt",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/superqt/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "superstruct",
    "category": "library",
    "by": "catalog"
@@ -7154,12 +7337,42 @@
    "type": "schermata"
   },
   {
+   "id": "tkcalendar",
+   "name": "tkcalendar",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tkcalendar/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
    "id": "tkinter",
    "name": "Tkinter",
    "kind": "project",
    "category": "framework",
    "type": "schermata",
    "site": "https://docs.python.org/3/library/tkinter.html",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "tkinterdnd2",
+   "name": "TkinterDnD2",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tkinterdnd2/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "tksheet",
+   "name": "tksheet",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/tksheet/",
+   "category": "framework",
    "surface": "desktop",
    "by": "catalog"
   },
@@ -7197,6 +7410,16 @@
    "type": "altro",
    "site": "https://tokio.rs",
    "by": "model"
+  },
+  {
+   "id": "traitsui",
+   "name": "TraitsUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/traitsui/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
   },
   {
    "id": "travisci",
@@ -7248,6 +7471,26 @@
    "id": "ts-rest",
    "by": "model",
    "type": "servizio o API"
+  },
+  {
+   "id": "ttkbootstrap",
+   "name": "ttkbootstrap",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/ttkbootstrap/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "ttkthemes",
+   "name": "ttkthemes",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://pypi.org/project/ttkthemes/",
+   "category": "framework",
+   "surface": "desktop",
+   "by": "catalog"
   },
   {
    "id": "tui-rs",

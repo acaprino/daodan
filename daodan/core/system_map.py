@@ -13,7 +13,8 @@ them, each with the data that passes. References between nodes are by name.
 An arrow between two nodes with code is proved by a link from a member of the first
 to a member of the second, or by a write and a read of the same store key; it asserts
 only what those links say. An arrow with an end without code, or one that says
-`stessa informazione`, is declared: it names its kind and cites a `path:line`.
+`stessa informazione` or `trasforma`, is declared: it names its kind and cites a
+`path:line`. A `trasforma` arrow starts and ends on the same node.
 """
 from __future__ import annotations
 
@@ -36,10 +37,13 @@ from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 SCHEMA = "daodan/system-map/v1"
 NODE_TYPES = flows.NODE_TYPES + ("entità", "applicazione", "lavoro a orario")
 POSITIONS = ("internal", "external", "unseen")
-FLOW_TYPES = ("funzionale", "operativo", "tecnico", "dati", "hardware", "devops")
+FLOW_TYPES = ("funzionale", "operativo", "tecnico", "dati", "hardware", "devops", "ui_ux")
 AREAS = ("accesso e identità", "funzioni principali", "pagamenti e abbonamenti", "dati dell'utente",
          "integrazioni esterne", "comunicazioni", "amministrazione", "esercizio")
-ARROW_KINDS = ("chiama", "attiva", "scrive", "legge", "usa", "trasferisce", "stessa informazione")
+# The verbs of a flow's steps, and `stessa informazione`: one datum kept in two places, an arrow of the map that is
+# never the verb of a step.
+ARROW_KINDS = ("chiama", "attiva", "scrive", "legge", "usa", "trasferisce", "invia", "riceve", "ascolta", "trasforma",
+               "stessa informazione")
 # Given by the owner on 19 November 2026: a provider makes the program work, an integration platform is a system of
 # others the program exchanges data with.
 FAMILIES = ("provider", "piattaforma di integrazione")
@@ -177,6 +181,8 @@ def _arrow(record, where: str, names: set[str]) -> dict:
         if record["kind"] not in ARROW_KINDS:
             raise ValueError(f"{where}: arrow kind must be one of {', '.join(ARROW_KINDS)}")
         out["kind"] = record["kind"]
+    if out.get("kind") == "trasforma" and key(out["from"]) != key(out["to"]):
+        raise ValueError(f"{where}: a trasforma arrow starts and ends on the same node")
     if "cite" in record:
         out["cite"] = _text(record, "cite", where)
     return out
@@ -439,7 +445,7 @@ def _check_arrow(arrow: dict, first: dict, second: dict, index: dict, headers: d
     if refused:
         return {**out, "status": "refused", "reason": f"nodes refused: {', '.join(refused)}"}
     if first["record"]["position"] != "internal" or second["record"]["position"] != "internal" \
-            or arrow.get("kind") == "stessa informazione":
+            or arrow.get("kind") in ("stessa informazione", "trasforma"):  # no link between two nodes proves them
         return {**out, **{k: arrow[k] for k in ("kind", "cite") if k in arrow},
                 **_declared(arrow, first, second, headers)}
     a, b = first["record"]["id"], second["record"]["id"]

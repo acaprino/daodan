@@ -44,19 +44,22 @@ def _word(node, source: bytes) -> str:
     return text  # an expansion, a substitution, a number, an ANSI-C string
 
 
-def written(script: str) -> list[tuple[dict, list[str], str, bool]] | None:
+def written(script: str, *, strict: bool = False, single: bool = False) -> list[tuple[dict, list[str], str, bool]] | None:
     """Each simple command of `script` as `(assigned, words, line, whole)`: `line` the lines it is written on, its
     continuations joined (a `\\` and a newline are a space), as a gap names it; `whole` false where the tree has an
-    error or a missing node in it."""
+    error or a missing node in it. A single argument vector must occupy the entire input."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
         return None
     source = script.encode("utf-8")
-    nodes = _treesitter.query_captures("bash", "(command) @command", loaded[0].parse(source).root_node).get(
-        "command", [])
+    root = loaded[0].parse(source).root_node
+    if strict and (error := _treesitter.check_syntax_errors(root)):
+        raise ValueError(error)
     rows = script.split("\n")
     found = []
-    for node in sorted(nodes, key=lambda node: node.start_byte):
+    for node in _treesitter.nodes_of_types("bash", root, ("command",)):
+        if single and (node.start_byte != 0 or node.end_byte != len(source)):
+            raise ValueError("Expected a single command without shell operators or nested commands.")
         name = node.child_by_field_name("name")
         if name is None:
             continue
@@ -73,7 +76,31 @@ def written(script: str) -> list[tuple[dict, list[str], str, bool]] | None:
     return found
 
 
-def commands(script: str) -> list[tuple[dict, list[str]]] | None:
+def commands(script: str, *, strict: bool = False) -> list[tuple[dict, list[str]]] | None:
     """Each simple command of `script` as `(assigned, words)` (the module's docstring)."""
-    said = written(script)
+    said = written(script, strict=strict)
     return None if said is None else [(assigned, words) for assigned, words, _, _ in said]
+
+
+def argv(text: str) -> list[str]:
+    """Decode a single command's argument vector, preserving quoted arguments."""
+    parsed = written(text.strip(), strict=True, single=True)
+    if parsed is None:
+        raise ValueError("The Bash grammar is unavailable.")
+    if len(parsed) != 1 or parsed[0][0]:
+        raise ValueError("Expected one program and its arguments.")
+    return parsed[0][1]
+
+
+def package_script(text: str, path: str, gaps: list[dict]) -> list[tuple[dict, list[str]]] | None:
+    """Only whole scripts identify a runner. A recovered prefix may omit a command or its options."""
+    try:
+        parsed = commands(text, strict=True)
+    except ValueError as error:
+        gaps.append({"kind": "manifest_unreadable", "path": path,
+                     "detail": f"Bash {error} in the package script. Check its quoting and shell syntax."})
+        return None
+    if parsed is None:
+        gaps.append({"kind": "shell_grammar_unavailable", "path": path,
+                     "detail": "Cannot read the package script. Restore the bundled Bash grammar and scan again."})
+    return parsed

@@ -1,0 +1,514 @@
+"""What a container run needs before its commands: the tools, the project's toolchains, and its dependencies.
+
+Each technology has a specialist module in this package registered in `TECHNOLOGIES`. This module provides the shared
+container base (`IMAGE`, `PATH`, `ENV`), `NEEDS` tool setup, `mise` toolchain resolution (`toolchains`, `mised_tools`),
+the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers (`restore_gaps`, `generation_gaps`,
+`missing`, `unreached`), and sha256-verified artifact downloads (`fetched`).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+import posixpath
+import re
+
+from . import (
+    ant,
+    autotools,
+    bazel,
+    clojure,
+    cmake,
+    display,
+    dotnet,
+    go,
+    jvm,
+    just,
+    make,
+    meson,
+    mise,
+    node,
+    python,
+    rust,
+    sbt,
+    task,
+    tox,
+    zig,
+)
+from .base import (
+    GITHUB,
+    HOME,
+    IN,
+    JAVA_PROXY,
+    JDK_HOME,
+    JDK_IN,
+    LIMIT,
+    LOG,
+    OUT,
+    STATE,
+    T,
+    TAR,
+    TEMURIN,
+    UNPACK_JDK,
+    UNPACK_UV,
+    UV,
+    WITHOUT,
+    perimeter_files,
+    refusal,
+    refused,
+    restore_line,
+    restores_for,
+)
+from .jvm import (
+    ANDROID,
+    ANDROID_HOME,
+    APP_COMPILE as JVM_COMPILE,
+    JDK_VENDORS,
+    PIDS as JVM_PIDS,
+    PROGRAMS_MAP as JVM_PROGRAMS,
+    android,
+    asked_vendor,
+    build_jdk_major,
+    builders as jvm_builders,
+    jdk_major,
+    jdk_named,
+    jdk_vendor,
+    jvm_build,
+    jvm_prepared,
+    jvm_started,
+    mise_version,
+    vendor_key,
+    vendor_label,
+)
+from .node import (
+    BUN,
+    BUN_INSTALL,
+    COREPACK,
+    COREPACK_INSTALL,
+    COREPACK_MANAGERS,
+    MISE_RUNNERS,
+    NODE,
+    NODE_PROGRAMS,
+    NODE_REGISTRIES,
+    NX_ENV,
+    TOOLCHAINS as NODE_TOOLCHAINS,
+    TURBO_ENV,
+    YARN_PROXY,
+    corepack_managers,
+    corepack_prepare,
+    is_node_app,
+    lerna_major,
+    node_prepare,
+    node_restores,
+    pnpm_lock_version,
+    prepared_roots as node_prepared_roots,
+)
+from .python import (
+    POETRY_VERSION,
+    UV_ENV,
+    VENVS,
+    packaged,
+    python_environment,
+    python_environments,
+    python_interpreter,
+    python_locks,
+    python_vcs,
+    without,
+)
+
+# Registered technology specialists in the order their preparation and execution hooks run.
+TECHNOLOGIES = {
+    "python": python,
+    "rust": rust,
+    "go": go,
+    "dotnet": dotnet,
+    "jvm": jvm,
+    "node": node,
+    "cmake": cmake,
+    "autotools": autotools,
+    "make": make,
+    "ant": ant,
+    "mise": mise,
+    "just": just,
+    "task": task,
+    "meson": meson,
+    "bazel": bazel,
+    "sbt": sbt,
+    "zig": zig,
+    "clojure": clojure,
+    "tox": tox,
+    "display": display,
+}
+
+IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
+PATH = ":".join([
+    f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
+    f"{STATE}/jdk/bin",
+    "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin", f"{T}/bun/bin",
+])
+ENV = {
+    "PATH": PATH,
+    "HOME": HOME,
+    "GOPATH": f"{STATE}/go",
+    "GOCACHE": f"{STATE}/go-build",
+    "GOTELEMETRY": "off",
+    "CARGO_HOME": f"{STATE}/cargo",
+    "UV_CACHE_DIR": f"{STATE}/uv",
+    "npm_config_cache": f"{STATE}/npm-cache",
+    "npm_config_update_notifier": "false",
+    "VCPKG_ROOT": f"{T}/vcpkg",
+    "VCPKG_DISABLE_METRICS": "1",
+    "VCPKG_BINARY_SOURCES": "clear",
+    "CONAN_HOME": f"{STATE}/conan-home",
+}
+
+CMAKE = cmake.CMAKE
+GO = go.ARCHIVE
+RUST = rust.ARCHIVES
+crates_root = rust.crates_root
+ANT_VERSION, ANT_HOME, ANT, UNPACK_ANT = ant.VERSION, ant.HOME, ant.ARCHIVE, ant.UNPACK
+IMAGE_NEEDS = ("git",)
+MISE, MISE_ENV, TOOL_VERSIONS = mise.BINARY, mise.ENV, mise.TOOL_VERSIONS
+JUST = just.ARCHIVE
+TASK = task.ARCHIVE
+SCREEN, ARCHIVES = display.SCREEN, display.ARCHIVES
+
+NEEDS = {
+    "node": node.NEED,
+    "go": go.NEED,
+    "just": just.NEED,
+    "task": task.NEED,
+    "mise": mise.NEED,
+    "cmake": cmake.NEED,
+    "meson": meson.NEED,
+    "bazel": bazel.NEED,
+    "zig": zig.NEED,
+    "ant": ant.NEED,
+    "sbt": sbt.NEED,
+    "clojure": clojure.NEED,
+    "dotnet": dotnet.NEED,
+    "rust": rust.NEED,
+    "vcpkg": cmake.VCPKG_NEED,
+    "uv": python.UV_NEED,
+    "git": {
+        "files": [],
+        "setup": [
+            'export DEBIAN_FRONTEND=noninteractive && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
+            ' -o Acquire::Languages=none update && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
+            " install -y --no-install-recommends git"
+        ],
+        "hosts": ("http://deb.debian.org",),
+        "version": "debian",
+    },
+    "conan": cmake.CONAN_NEED,
+    "poetry": python.POETRY_NEED,
+    "tox": tox.NEED,
+    "arm-none-eabi": {
+        "files": [(
+            "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
+            "arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
+            "597893282ac8c6ab1a4073977f2362990184599643b4c5ee34870a8215783a16",
+            "arm-none-eabi.tar.xz",
+        )],
+        "setup": [f"tar -xJf {IN}/arm-none-eabi.tar.xz -C {T} && ln -sf {T}/arm-gnu-toolchain-*/bin/* {T}/bin/"],
+        "version": "15.2.rel1",
+        "caps": TAR,
+    },
+    "cmdline-tools": jvm.CMDLINE_TOOLS_NEED,
+}
+COMPILERS = {f"arm-none-eabi-{c}": "arm-none-eabi" for c in ("gcc", "g++", "cc", "c++")}
+MISE_HOSTS = {
+    "node": ("nodejs.org",),
+    "go": ("go.dev", "dl.google.com"),
+    "python": GITHUB,
+    "java": ("mise-java.jdx.dev", "api.adoptium.net", *GITHUB),
+    "ruby": GITHUB,
+    "rust": ("static.rust-lang.org", "sh.rustup.rs"),
+    "dotnet": ("dot.net", "builds.dotnet.microsoft.com", "dotnetcli.azureedge.net"),
+    "swift": ("download.swift.org",),
+    "zig": ("ziglang.org",),
+    "bun": GITHUB,
+    "deno": GITHUB,
+    "cmake": GITHUB,
+    "bazel": GITHUB,
+    "uv": GITHUB,
+    "maven": GITHUB,
+    "gradle": ("services.gradle.org", *GITHUB),
+}
+MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
+EXACT = re.compile(r"^v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?$")
+MINIMUMS = {"go": go.MINIMUMS}
+
+RESTORES = {
+    **jvm.RESTORES,
+    **node.RESTORES,
+    **python.RESTORES,
+    "go": go.RESTORE,
+    "dotnet": dotnet.RESTORE,
+    "cargo": rust.RESTORE,
+}
+
+
+def setup(names) -> dict:
+    """`{files, lines, registries, hosts, caps}` for `names`, in `NEEDS` order."""
+    wanted_names = set(names)
+    chosen = [NEEDS[name] for name in NEEDS if name in wanted_names]
+    return {
+        "files": [f for spec in chosen for f in spec["files"]],
+        "lines": [
+            f"{{ {line} ; }} >&2 || echo 'DAODAN-MISSING {name}@{NEEDS[name]['version']}' >&2"
+            for name in NEEDS
+            if name in wanted_names
+            for line in NEEDS[name]["setup"]
+        ],
+        "registries": any(spec.get("registries") for spec in chosen),
+        "hosts": tuple(dict.fromkeys(h for spec in chosen for h in spec.get("hosts", ()))),
+        "caps": sorted({cap for spec in chosen for cap in spec.get("caps", ())}),
+    }
+
+
+def mised_tools(stated: list[dict]) -> set[str]:
+    """Tool names among `stated` that `mise` installs rather than falling back to Daodan's bundled binaries."""
+    eligible = [
+        item for item in stated or ()
+        if item.get("tool") == "go" or EXACT.match(str(item.get("version") or ""))
+    ]
+    bundled = set(toolchains(eligible, bundled={"go": NEEDS["go"]["version"]})["bundled"])
+    return {str(item["tool"]) for item in eligible if item.get("tool")} - bundled
+
+
+def _release(version: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
+
+
+def _fuzzy(held: str, other: str) -> str | None:
+    """mise's fuzzy versions (`node@24` installs the newest 24.x, `mise` «Fuzzy versions»): of two release versions where
+    one is the start of the other, the more precise; None where they ask for different releases, or one is not a plain
+    release (a suffix, a vendor)."""
+    parts = [version.split(".") for version in (held, other)]
+    if not all(part.isdigit() for version in parts for part in version):
+        return None
+    short, long = sorted(parts, key=len)
+    return ".".join(long) if long[:len(short)] == short else None
+
+
+def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
+    """`{files, lines, hosts, gaps}` installing exact stated toolchains via `mise`."""
+    wanted, least, second, gaps, hosts_of = {}, {}, [], [], []
+    for item in stated:
+        tool, version = item.get("tool"), str(item.get("version") or "")
+        vendor = item.get("vendor") if tool == "java" else None
+        row = JDK_VENDORS.get(jdk_vendor(vendor) or "")
+        minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
+        if minimum and tool == "go":
+            version = version.removeprefix("go")
+        why = (
+            "no installer for this tool" if tool not in MISE_HOSTS else
+            "a range, not a version to install" if not EXACT.match(version) else
+            f"mise has no JDK of the vendor {vendor}" if vendor and not (row and row["mise"]) else None
+        )
+        if why:
+            gaps.append({
+                "kind": "toolchain_unavailable",
+                "tool": tool,
+                "version": version,
+                **({"vendor": vendor} if vendor else {}),
+                "path": item.get("declared_in"),
+                "detail": f"{tool} {version}: {why}",
+            })
+            continue
+        version = mise_version(item) if vendor else version
+        if minimum:
+            least[tool] = max(least.get(tool, version), version, key=_release)
+        elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
+            if (same := _fuzzy(held, version.lstrip("v"))) is not None:
+                wanted[tool] = same  # `.nvmrc` 24 beside `engines` 24.21.0: one request, its precise version
+            else:
+                second.append((item, version))
+        elif row:
+            hosts_of += row["hosts"]
+    for tool, version in least.items():
+        installed = (bundled or {}).get(tool)
+        if tool not in wanted and installed and _release(installed) >= _release(version):
+            continue
+        if tool not in wanted or _release(wanted[tool]) < _release(version):
+            wanted[tool] = version.lstrip("v")
+    gaps += [
+        {
+            "kind": "toolchain_unavailable",
+            "tool": item["tool"],
+            "version": version,
+            "path": item.get("declared_in"),
+            "detail": f"{item['tool']} {version}: {item['tool']} {wanted[item['tool']]} runs these commands:"
+                      " one version per tool per run",
+        }
+        for item, version in second
+    ]
+    supplied = {"bundled": [tool for tool in bundled if tool not in wanted]} if bundled else {}
+    if not wanted:
+        return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
+    mise_cmd = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {T}/bin/mise"
+    lines = list(NEEDS["mise"]["setup"])
+    if bin_dir != f"{T}/bin":
+        lines.append(f"mkdir -p {bin_dir}")
+    for tool, version in sorted(wanted.items()):
+        wrap = (
+            f'for d in $({mise_cmd} bin-paths {tool}@{version}); do for b in "$d"/*; do n=${{b##*/}};'
+            f" printf '#!/bin/sh\\nexec env {mise_cmd} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
+            f" && chmod 755 {bin_dir}/$n; done; done"
+        )
+        lines.append(
+            f"{{ {mise_cmd} install {tool}@{version} >&2 && {wrap}; }}"
+            f" || echo 'DAODAN-MISSING {tool}@{version}' >&2"
+        )
+    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in sorted(wanted) for h in MISE_HOSTS[tool]), *hosts_of]))
+    return {"files": [MISE], "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
+
+
+def restores(files) -> dict[str, list[str]]:
+    """Per manager, the folders among `files` where its dependency restore runs."""
+    return restores_for(RESTORES, files)
+
+
+def restore(
+    manager: str,
+    folders: list[str],
+    unlocked: bool = False,
+    *,
+    scoped: bool = False,
+    project_python: bool = False,
+) -> str:
+    """Shell line restoring `manager`'s dependencies across `folders`."""
+    return restore_line(RESTORES, manager, folders, unlocked, scoped=scoped, project_python=project_python)
+
+
+def rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
+    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders` (`node._rebuild`)."""
+    return node._rebuild(manager, folders, scoped=scoped)
+
+
+def local_dependencies(files, read, family: str) -> list[dict]:
+    """`local_dependency_refused` gaps for local paths outside the project copy in `node` or `python` manifests."""
+    if family == "node":
+        return node.local_dependencies(files, read)
+    if family == "python":
+        return python.local_dependencies(files, read)
+    return []
+
+
+def refusals(record: dict) -> list[dict]:
+    """`local_dependency_refused` gaps from `yarn.lock` entries in `record`."""
+    return [
+        gap for gap in record.get("gaps") or ()
+        if gap.get("kind") == "local_dependency_refused" and posixpath.basename(gap.get("file") or "") == "yarn.lock"
+    ]
+
+
+def declared(record: dict) -> dict:
+    """`{hosts, where}` of package registries/feeds/VCS hosts declared on pre-map `units`."""
+    from urllib.parse import urlsplit
+
+    where: dict[str, set] = {}
+    for unit in record.get("units") or ():
+        for url in unit.get("registries") or ():
+            try:
+                host = urlsplit(url).hostname
+            except ValueError:
+                continue
+            for name in GITHUB if host == "github.com" else (host,) if host else ():
+                where.setdefault(name, set()).add(unit.get("manifest") or unit["root"])
+    return {"hosts": tuple(sorted(where)), "where": {host: sorted(files) for host, files in sorted(where.items())}}
+
+
+RESTORE = re.compile(r"DAODAN-RESTORE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-RESTORE-END")
+VCS_FAILED = re.compile(r"DAODAN-VCS-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-VCS-END")
+UNREACHED = re.compile(
+    r"dns error|lookup address|no such host|name resolution|Name or service not known|"
+    r"resolve host|UnknownHost|ENOTFOUND|"
+    r"EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|Connection refused|Connection reset|timed out|"
+    r"Connect to |client error \(Connect\)|tunnel|proxy|403 Forbidden|status code 403|"
+    r"Unable to load the service index",
+    re.I,
+)
+GENERATE = re.compile(r"DAODAN-GENERATE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-GENERATE-END")
+MISSING = re.compile(r"DAODAN-MISSING (\S+)@(\S+)(?: (.+))?")
+
+
+def restore_gaps(stderr: str) -> list[dict]:
+    def said(lines: str) -> str:
+        return " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
+
+    return [
+        *(
+            {"kind": "restore_failed", "manager": manager, "path": target_folder, "detail": said(lines)}
+            for manager, target_folder, lines in RESTORE.findall(stderr or "")
+        ),
+        *(
+            {
+                "kind": "vcs_not_installed",
+                "manager": manager,
+                "path": target_folder,
+                "detail": f"installed without the VCS requirements the project declares: {said(lines)}",
+            }
+            for manager, target_folder, lines in VCS_FAILED.findall(stderr or "")
+        ),
+    ]
+
+
+def unreached(gaps: list[dict], declared_hosts: dict) -> list[dict]:
+    return [
+        {
+            "kind": "host_unreachable",
+            "host": host,
+            "declared_in": files,
+            "path": gap["path"],
+            "detail": f"the restore of {gap['path']} could not reach {host}, declared in {', '.join(files)}: "
+                      f"{gap['detail'][:400]}",
+        }
+        for gap in gaps
+        if gap["kind"] in ("restore_failed", "vcs_not_installed") and UNREACHED.search(gap["detail"])
+        for host, files in declared_hosts["where"].items()
+        if re.search(rf"(?<![\w.-]){re.escape(host)}(?![\w-])", gap["detail"])
+    ]
+
+
+def generation_gaps(stderr: str) -> list[dict]:
+    failed = {(manager, target_folder) for manager, target_folder, _lines in RESTORE.findall(stderr or "")}
+    return [
+        {
+            "kind": "generation_failed",
+            "manager": manager,
+            "path": target_folder,
+            "detail": " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600],
+        }
+        for manager, target_folder, lines in GENERATE.findall(stderr or "")
+        if (manager, target_folder) not in failed
+    ]
+
+
+def missing(stderr: str) -> list[dict]:
+    said: dict[tuple[str, str], str] = {}
+    for tool, version, why in MISSING.findall(stderr or ""):
+        said.setdefault((tool, version), why.strip())
+    return [
+        {
+            "kind": "toolchain_unavailable",
+            "tool": tool,
+            "version": version,
+            "detail": f"{tool} {version}: "
+                      + (why[:600] or "the preparation could not install it (its output is in the run's log)"),
+        }
+        for (tool, version), why in said.items()
+    ]
+
+
+def fetched(url: str, sha256: str, name: str) -> Path:
+    """Download `url` once into Daodan's shared preparation cache and verify its sha256."""
+    from daodan.core import container
+    from daodan.core.engine_tools import download, shared_engine_dir
+
+    target = shared_engine_dir("preparation") / sha256[:16] / posixpath.basename(url)
+    try:
+        if not target.is_file():
+            download(url, target, sha256=sha256)
+    except (OSError, ValueError) as error:
+        raise container.Gap(f"{url} could not be downloaded and verified: {error}", "check the network") from error
+    return target

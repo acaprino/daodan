@@ -661,7 +661,7 @@ def test_an_app_with_no_login_has_no_such_gap(tmp_path, browser):
 
 
 def test_the_functions_that_ran_between_two_readings_of_webkit_s_blocks(tmp_path):
-    """`T3.B.16.4`: WebKit's list holds blocks and functions together (measured on a real window, `benchmarks/webview`): the
+    """`T3.B.16.4`: WebKit's list holds blocks and functions together (measured on a real window, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/webview`): the
     program, the `DOMContentLoaded` listener and the `submit` one, whose press alone changes its counts."""
     block = lambda start, end, count=1: {"startOffset": start, "endOffset": end, "hasExecuted": count > 0, "executionCount": count}  # noqa: E731
     before = [block(0, 86), block(384, 386), block(87, 269), block(380, 383), block(0, 386), block(87, 383), block(270, 379, 0)]

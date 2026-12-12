@@ -1,6 +1,6 @@
 """The `stack` step by stack-analyser on the files `list_files` keeps: the tool's evidence comes out as the registry entries
 (each with its signs), with the host mentions it adds; it runs before `find_modules` and takes no fact of the pre-map
-(spec `architettura.md`, «I file: da `list_files`»).
+(spec `pipeline-contract.md`, «The eight steps»).
 
 `perimeter` names the folders and files the tool must not enter (only folders are listed on the disk, never entered when
 the snapshot holds nothing in them), `found` reads its evidence, `run` runs it and adds the host mentions, `ensure` keeps
@@ -27,7 +27,6 @@ from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.languages._treesitter import get_parser  # noqa: E402
 from daodan.core.registry_hosts import check_hosts  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
-from daodan import secrets  # noqa: E402
 from daodan.core.module_inventory import _Inventory  # noqa: E402
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 
@@ -57,9 +56,8 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
     """`(skip_dirs, ignore, gaps)`: a folder is live when a snapshot file is inside it, at any depth. Only what lies in a
     live folder is listed. A folder that is not live goes by its name to `skip_dirs` (the tool skips it at every depth),
     or, when a live folder has that name or the tool refuses it as a name (`_refused`), by its path to `ignore`, as does
-    every link (never followed; `skipDirs` does not stop the tool opening a link to a file), each path the snapshot leaves
-    out and each file of a live folder whose name `source_files.is_forbidden` forbids or speaks of secrets
-    (`SECRET_NAME_GLOBS`), decided by the name alone, which the tool would open. An `ignore` entry the tool refuses
+    every link (never followed; `skipDirs` does not stop the tool opening a link to a file) and each path the snapshot
+    leaves out. An `ignore` entry the tool refuses
     (`_refused`) is left out and is a gap `perimeter_entry_left_out`: the tool enters that folder, and the evidence
     outside the snapshot is dropped afterwards."""
     live = {"."} | {parent.as_posix() for rel in files for parent in PurePosixPath(rel).parents}
@@ -75,7 +73,7 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
             continue
         for name, is_folder, link in listed:
             rel = (PurePosixPath(folder) / name).as_posix()
-            if link or (not is_folder and secrets.should_ignore_by_name(rel)):
+            if link:
                 ignore.add(rel)
             elif not is_folder:
                 continue
@@ -216,7 +214,7 @@ def _scanner_input(root: Path, copy: Path, expected: dict[str, str | None], excl
 
     remaining = MAX_STACK_COPY_BYTES
     for rel, digest in expected.items():
-        if service_registry._is_excluded(rel, excluded) or secrets.should_ignore_by_name(rel):
+        if service_registry._is_excluded(rel, excluded):
             continue
         path = Path(rel)
         if path.anchor or ".." in path.parts or not path.parts:
@@ -340,6 +338,23 @@ def found_ids(manifest: Path, digest: str) -> list[str] | None:
     inventory of `digest`; None without one: every source of `find_entry_points` runs."""
     record = recorded(manifest)
     return ids(record) if record.get("inventory_digest") == digest else None
+
+
+def imports(manifest: Path, digest: str | None, surface: str) -> dict[str, list[dict]]:
+    """The imports the tool read in the sources (its signs `source`) of the technologies the registry puts on `surface`,
+    by file: each its technology, the name imported and its line, from the record beside `manifest` when it was derived
+    from the inventory of `digest`; empty without one. They say what a file uses, never that it starts anything."""
+    record = recorded(manifest)
+    if not digest or record.get("inventory_digest") != digest:
+        return {}
+    on = {ident for ident, held in service_registry.surfaces().items() if surface in held}
+    found: dict[str, list[dict]] = {}
+    for entry in record.get("found") or ():
+        for sign in entry.get("signs") or () if entry["id"] in on else ():
+            if sign.get("sign") == "source" and sign.get("source") == "stack-analyser" and sign.get("path"):
+                found.setdefault(sign["path"], []).append(
+                    {"tech": entry["id"], "import": sign["value"], "line": sign.get("line")})
+    return found
 
 
 def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | None:

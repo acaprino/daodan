@@ -1,15 +1,15 @@
 """The selection of the box `runnable`, asked of a real model on the static records of the thirteen cases.
 
     python benchmarks/box-context/selection.py given <work> --out results/runnable-given-static.json   # on Modal
-    python benchmarks/box-context/selection.py ask results/runnable-given-static.json --model haiku --runs 2 --out <file>
+    python benchmarks/box-context/selection.py ask results/runnable-given-static.json [--endpoint janura-bench] [--model <id>] --runs 2 --out <file>
     python benchmarks/box-context/selection.py gate <before.json> <after.json>
 
 `given` reads each case of `cases.CASES` up to the static graph (`cases.analysed`, `fast_scan`: no container) and keeps
 the box's input (`runnable.given`), so every version is asked on the same rows. `ask` runs the box of the checkout it
 runs in (its version is in the record) on that input, `--runs` times, with the benchmark's engine (`ask.engine_of`), and
 scores the units that pass against the labels (`score.selection`); it also counts how many types match the corpus'
-references (`examples/<case>/graph.json`, a module by its folder and name). `gate` is the rule of `runnable` v7,
-written before the measure (README, «`runnable` v7»): over the runs pooled, the later version keeps at least 90% of the
+references (`examples/<case>/graph.json`, a module by its folder and name). `gate` is the rule written before the
+measure (`runnable-taxonomy.md`, «Decision rule»): over the runs pooled, the later version keeps at least 90% of the
 relevant units and no fewer than the earlier one, with every call answered.
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ import score  # noqa: E402
 
 
 def given(work: Path) -> dict:
-    from daodan.core.boxes import commands, runnable
+    from daodan.core.delegated_tasks import commands, runnable
     found = {}
     for case in cases.CASES:
         manifest = cases.analysed(case, work)
@@ -73,16 +73,17 @@ def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
     return len(known), sum(wanted == got for wanted, got in known)
 
 
-def ask(inputs: dict, model: str, runs: int) -> dict:
-    from daodan.core import boxes
-    from daodan.core.boxes import runnable
+def ask(inputs: dict, model: str, runs: int, *, engine_name: str = "remote", endpoint: str = "janura-bench") -> dict:
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import runnable
     import ask as asking
+    label = asking.model_label(model, engine=engine_name, endpoint=endpoint)
     rows, totals = [], {"relevant": 0, "relevant_passed": 0, "irrelevant": 0, "irrelevant_passed": 0,
                         "typed": 0, "typed_right": 0, "calls": 0, "not_ran": 0}
     for run in range(runs):
         for case in [case for case in cases.CASES if case in inputs]:
-            modules, engine = inputs[case], asking.engine_of(model)
-            record = boxes.run(runnable.BOX, modules, engine)
+            modules, engine = inputs[case], asking.engine_of(model, engine=engine_name, endpoint=endpoint)
+            record = delegated_tasks.run(runnable.TASK, modules, engine)
             passed = runnable.units(modules, record)
             truth = json.loads((score.NEEDED / f"{case}.json").read_text(encoding="utf-8"))
             roots = {row["unit"]: row["root"] for row in modules["modules"]}
@@ -95,7 +96,7 @@ def ask(inputs: dict, model: str, runs: int) -> dict:
             for key in totals:
                 totals[key] += row.get(key, 0) if key != "not_ran" else row["state"] != "ran"
             print(json.dumps(row), flush=True)
-    return {"version": runnable.VERSION, "model": model, "runs": runs, "all": totals, "cases": rows}
+    return {"version": runnable.VERSION, "model": label, "runs": runs, "all": totals, "cases": rows}
 
 
 def gate(before: dict, after: dict) -> dict:
@@ -116,7 +117,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=("given", "ask", "gate"))
     parser.add_argument("paths", nargs="+", type=Path)
-    parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--engine", default="remote", help="Mukade engine: remote (default) or a local harness (e.g. claude_code)")
+    parser.add_argument("--endpoint", default="janura-bench", help="Portable Mukade endpoint profile from .mukade/endpoints.json")
+    parser.add_argument("--model", default="", help="Optional model id override (defaults to the endpoint profile's model)")
     parser.add_argument("--runs", type=int, default=2)
     parser.add_argument("--out", type=Path)
     said = parser.parse_args()
@@ -125,7 +128,14 @@ if __name__ == "__main__":
     elif said.step == "ask":
         scratch = Path(tempfile.mkdtemp(prefix="selection-"))  # the engine's empty folder, as `ask.py` keeps it
         tempfile.tempdir = str(scratch)
-        result = ask(json.loads(said.paths[0].read_text(encoding="utf-8")), said.model, said.runs)
+        chosen_model = said.model or ("" if said.engine == "remote" else "sonnet")
+        result = ask(
+            json.loads(said.paths[0].read_text(encoding="utf-8")),
+            chosen_model,
+            said.runs,
+            engine_name=said.engine,
+            endpoint=said.endpoint,
+        )
     else:
         result = gate(*(json.loads(path.read_text(encoding="utf-8")) for path in said.paths))
     text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"

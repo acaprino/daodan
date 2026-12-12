@@ -1,0 +1,38 @@
+""".NET SDK in a container run: its pin, telemetry-free environment, and solution/project `dotnet restore`."""
+from __future__ import annotations
+
+from .base import IN, T, TAR, runs
+
+VERSION = "10.0.404"
+ARCHIVE = (
+    f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{VERSION}/dotnet-sdk-{VERSION}-linux-x64.tar.gz",
+    "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d",
+    "dotnet.tar.gz",
+)
+NEED = {
+    "files": [ARCHIVE],
+    "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
+              f" && ln -sf {T}/dotnet/dotnet {T}/bin/dotnet"],
+    "version": VERSION,
+    "caps": TAR,
+}
+RESTORE = {
+    "marks": (),
+    "suffixes": (".sln", ".slnx", ".csproj", ".fsproj", ".vbproj"),
+    "needs": ["dotnet"],
+    "before": "export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
+    "error": "error",
+    "hosts": (),
+    "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore $s || { [ -n \"$s\" ] &&"
+            " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
+            " \"$p\"; done; false; }; }",
+}
+ENV = None
+
+
+def used(one: dict) -> bool:
+    return runs(one, "dotnet")
+
+
+def toolchains(record: dict, one: dict) -> list[dict]:
+    return [item for item in record.get("toolchains") or () if item.get("tool") == "dotnet"] if used(one) else []

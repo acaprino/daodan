@@ -1,71 +1,203 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.boxes`](../../../daodan/core/boxes/README.md) · [AI touchpoints](../services/ai-touchpoints.md#commands-box)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
 
 ## Responsibility
 
-Plan every runnable test command and application start declared by the project. Only when explicitly enabled, execute selected test suites under exact call recorders and explore started web/webview apps in an isolated container pod to close static call holes and prove UI control handlers.
+Plan every test command and application start the project declares. Only when the person asks, run the picked tests
+in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
+closes holes the static steps left and proves which functions a control of the interface reaches.
 
 ## Contract
 
 | Aspect | Value |
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
-| **Inputs** | `RunAndObserve.INPUTS`: Step 2 `snapshot`, Step 4 `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies` and `modules`, Step 5 `entry_points`, Step 6 `edges` (`engine-edges.sqlite`); also user/assistant commands (`commands.py`), `run_commands` mode (`none` \| `preselected` \| `chosen`) |
-| **Outputs** | Before anything runs, writes the `commands` box's record `commands-box.json` (`RunAndObserve.commands_box`, version 5, a stub until an engine is set for it); always writes `dynamic-runs/offered.json`; when enabled, writes observed edges into `engine-edges.sqlite` (`code_graph.write_observed`), Dockerfile test stage results into `dynamic-runs/stages/stages.json`, and UI control traces into `observed-controls.json` |
-| **Executes project code** | Always only inside Daodan's container (`EXECUTES = "container"` via `container.run_in_container` + pod services) |
-| **Failure policy** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
-| **Default behavior** | Opt-in (`run_commands = "none"`): plans all alternatives without starting containers, then ends with `step.skipped` |
+| **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
+| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (see [Contract departures](#contract-departures)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
+| **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
+| **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
+| **Default** | `run_commands = "none"`: the `commands` task runs, then the step plans every alternative, asks for no container engine, starts no container and ends `step.skipped`. `chosen` with no saved choice ends the same way ([Run project commands for observation only when the person asks](../../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)) |
 
-## Source modules and catalogs
+The step guarantees that planning runs nothing, that a command is never guessed, and that an observed edge proves a
+call can reach a callee, never that it reaches only that one. A call no test executed keeps what the static steps
+gave it. How one module is prepared, built, tested and started is the contract of
+[`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md).
 
-| File | Role | Status |
-|---|---|---|
-| [`daodan/core/dynamic/__init__.py`](../../../daodan/core/dynamic/__init__.py) | Step entry point (`run`), alternative planning (`offered`, `preselected`, `picked`), CI service/step wiring, position-based join onto snapshot references (`join`), contract validation | Package in `daodan/core/` |
-| `daodan/core/dynamic/python.py`, `python_record.py` | `dynamic-record-python`: runs Python tests (or generic scripts) under `sys.monitoring` | Package in `daodan/core/` |
-| `daodan/core/dynamic/javascript.py`, `playwright_*.cjs`, `control_coverage.js` | `dynamic-record-javascript`: runs JS/TS tests (or generic scripts) under Daodan's call recorder, the project's own Playwright tests included | Package in `daodan/core/` |
-| `daodan/core/dynamic/jvm.py` | `dynamic-record-jvm`: runs Gradle, Maven, Ant and sbt tests (`jvm.RUNNERS`) under a Java agent (Java & Kotlin) | Package in `daodan/core/` |
-| `daodan/core/dynamic/go.py` | `dynamic-record-go`: instruments a disposable copy of Go sources and runs `go test` | Package in `daodan/core/` |
-| `daodan/core/dynamic/dotnet.py` | `dynamic-record-dotnet`: runs `dotnet test` under Daodan's recorder (C#) | Package in `daodan/core/` |
-| `daodan/core/dynamic/rust.py`, `clang.py`, `callgrind.py`, `callgrind_sites.py` | `dynamic-callgrind-rust` (`cargo test`) & `dynamic-callgrind-clang` (`ctest`, `meson test`, `bazel test`, Make's `check` or `test` goal): exact call recording under Valgrind Callgrind | Package in `daodan/core/` |
-| `daodan/core/dynamic/app.py`, `runner.py`, `app.cjs`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs` | Launches declared `web` / `webview` apps (the runner families of `runner.FAMILIES`, with the task runners of `runner.TASK_RUNNERS`: Node with npm, pnpm, Yarn and Bun, Angular's `ng serve`, Cargo, Go, .NET, Python, Gradle, Maven and the others it lists; container `image` starts of a Dockerfile or a Compose service, built with BuildKit) and presses UI controls via Playwright/Chromium, Playwright's `_electron` pilot, or Tauri WebKitGTK Web Inspector on Xvfb | Package in `daodan/core/` |
-| [`daodan/core/commands.py`](../../../daodan/core/commands.py), `dynamic/execution_cache.py`, [`observed_entries.py`](../../../daodan/core/observed_entries.py), [`daodan/core/boxes/commands.py`](../../../daodan/core/boxes/README.md) | Command precedence/persistence (in `.daodan` `commands` / `command_choice`), execution reuse/retry policy, observed UI entry extraction, and the `commands` black box (v5) | In `daodan/core/` |
+### Contract departures
+
+Where the code departs from [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps):
+
+- **The module graph is completed here.** The contract gives the edges between modules to `assemble_graph`.
+  `script_discovery.assist` calls `modules.ensure_graph` before the `commands` task on every pass, so the `imports`
+  and `calls` edges of `modules.json` are written in this step whenever it is part of the run.
+- **A model engine inside the step.** The contract says a step knows no model engine. `discover_commands` runs the
+  `commands` task, and `delegated_tasks.ensure` resolves the task's engine from its setting in the environment. The
+  task runs in every mode of `run_commands`, `none` included.
+- **An input the step does not declare.** `RunAndObserve.INPUTS` does not name `ui`, the output of `find_modules`
+  that holds `ui.json`; `script_discovery.proposed` and `app.explore` read it (`ui_context.recorded`).
+- **A chosen proposal runs without confirmation.** The contract says the step never runs a `proposto` command the
+  person did not confirm. With `chosen`, `dynamic.picked` runs every alternative the person ticked in the App, a
+  `proposto` one included (`dynamic._same` names it by its words); `commands.confirm` is not called. A proposal is
+  never run with `preselected`.
+
+The departures of the `commands` task itself are in
+[AI touchpoints](../services/ai-touchpoints.md#contract-departures).
 
 ## Mechanics
 
-1. Every run plans alternatives and executes only on opt-in. Each observer plans before its own picked commands run, and the planning itself executes nothing.
-   - It calls `plan()` of each observer that has a language with a fresh static graph. When the step runs, a language with a fresh graph and no observer is the gap `no-observer`, and an observer's language with no fresh graph is the gap `no-static-graph`. A run that only plans says neither.
-   - It lists the app starts as they are.
-   - After the observers it writes every slot's runnable alternatives into `dynamic-runs/offered.json`, before the Dockerfile stage tests and the app start.
-   - Command order (`dynamic.SOURCES`): user, assistant, CI workflow step, project file script, build-tool convention (`dynamic.PRECEDENCE` is its first three: who states a command). A proposal (the assistant's or another author's, grade `proposto`) is offered and never preselected until the person confirms it in the App (`commands.confirm`), which makes it the user's (`confermato`). So the preselected command is the first of user, CI, project, convention. Commands are never guessed.
-   - Generic project scripts (`./scripts/check.sh`) run verbatim with recorder hooks injected via environment in supported languages (Python, JS/TS, Go, Rust, C/C++, Java/Kotlin).
-   - With `run_commands = "none"` (default), execution stops here as `step.skipped`. With `"preselected"` or `"chosen"`, only selected slots launch containers; `chosen` with no saved choice ends as `step.skipped` too.
-2. Before running tests or an app:
-   - Daodan starts any CI service containers (`premap`'s `services`, e.g. Postgres/Redis from GitHub Actions, GitLab CI, or Compose) in a shared network namespace (`container.start_pod`, reachable on `localhost` or service name, outbound restricted to the egress proxy).
-   - Daodan executes CI pre-test steps (`ci_steps`) at the end of preparation.
-3. Observers use exact recorders rather than sampling: every observer returns exact `{file, line, column, name, role, callees}` sites, never stack samples, which lack call-site coordinates. `dynamic.join` places each observed call onto the snapshot's reference by exact position and saves it via `code_graph.write_observed` with resolver `NAME@VERSION`.
-4. `dynamic/app.py` explores live UIs:
-   - Takes each app's `surface` from the start, else from the technologies of its module, else `web`; a module `ui.json` marks as having no interface is not explored.
-   - Active surfaces are `web` (headless Chromium via Playwright, with V8 precise coverage taken by `explore.cjs`) and `webview` (Electron via Playwright's `_electron` pilot on Xvfb; Tauri via `tauri dev --no-watch` + WebKitGTK Web Inspector `webkit.cjs` on Xvfb).
-   - Reads interactive controls from the accessibility tree and presses each once within its limits (`LIMITS` in `explore.cjs`: 25 pages, 300 presses, 900 s, depth 3). Value fields such as text boxes and sliders are not pressed.
-   - Detects authentication barriers (`login_wall.cjs` → `login_not_passed`).
-   - Records which project functions executed (`observed-controls.json`).
-   - Deferred surfaces (`desktop`, `tui`, `android`, `ios`, `windows`, or declared Tauri mobile targets) emit `ui_execution_deferred:<surface>`.
-5. `execution_cache.py` governs reuse and retry:
-   - A run whose tests ran to their end (`ran`, whatever their exit code: a failing test is the code's outcome) is reused on the same key even if it placed zero rows (`execution_cache.finished`).
-   - Every other outcome (`timeout`, `killed`, `not_started`, `no_tests`) and a run with a gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`, `approval_required`) is run again on the next analysis where its slot is picked.
-   - Every run whose observed rows a static analyzer's rebuild of the graph replaced (`execution_cache.read`) is run again on the next analysis where its slot is picked.
+| Module | Role |
+|---|---|
+| `dynamic/__init__.py` | The step (`run`), the alternatives (`offered`, `preselected`, `picked`), CI services and steps (`services`, `ci_steps`), the join by position (`join`), the observer contract (`malformed`) |
+| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
+| `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
+| `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py` | Surface planning and the exploration of a started app |
+| `dynamic/execution_cache.py` | Reuse and retry of a run |
+| `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
+| `test_runners.py` | The runner names the pre-map and the observers share |
 
-## Explicit gaps and edge cases
+### Observers
 
-- An observed edge proves a call *can* reach a callee, never that it *only* reaches it; unexecuted code keeps its static status.
-- Every test run finishes with a structured outcome: `ran`, `timeout` (exit 124 or 137 at limit), `killed` (exit 137 before limit, e.g. OOM), `not_started`, or `no_tests`.
-- Recorded gaps: `no-observer`, `no-static-graph`, `no_start_command`, `start_runner_not_supported`, `runner_not_observed`, `chosen_command_gone`, `service_unavailable`, `service_incomplete`, `tests_not_in_ci`, `ci_step_failed`, `ci_step_not_run`, `ci_step_incomplete`, `observer-failed`, `observer-malformed`, `tests_not_started`, `explore_failed`, `login_not_passed`, `frontiers_not_observed`, `ui_execution_deferred:<surface>`, `approval_required`, `host_unreachable`.
-- Per-language outcomes, not gaps: `not-run` (nothing to run, nothing picked, or no test ran) and `not-observed` (the tests ran and placed no row); Step 8 says its `not-observed` gap, with the outcome's `reason`, for every language left with no observed edge.
+Each observer declares `NAME`, `VERSION` and `LANGUAGES` and gives `plan` (from the pre-map alone) and `observe` (in
+the container). The resolver of its rows is `NAME@VERSION`.
+
+| `NAME` | Languages | Runs | Recorder |
+|---|---|---|---|
+| `dynamic-record-python` | Python | `pytest`, `unittest`, `tox` | `sys.monitoring` |
+| `dynamic-record-javascript` | JavaScript, TypeScript | the runners of `test_runners.JAVASCRIPT_RUNNERS`, the project's own Playwright tests included | Daodan's call recorder |
+| `dynamic-record-jvm` | Java, Kotlin | Gradle, Maven, Ant, sbt (`jvm.RUNNERS`) | a Java agent |
+| `dynamic-record-go` | Go | `go test` on an instrumented, disposable copy of the sources | source instrumentation |
+| `dynamic-record-dotnet` | C# | `dotnet test` | [Daodan's IL rewriter and a startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) |
+| `dynamic-callgrind-rust` | Rust | `cargo test` | Valgrind Callgrind |
+| `dynamic-callgrind-clang` | C, C++ | `ctest`, `meson test`, `bazel test`, a makefile's `check` or `test` goal | Valgrind Callgrind |
+
+Every recorder is exact: a site is `{file, line, column, name, role, callees}`, never a stack sample, which names
+no call site
+([Observe calls with exact recorders injected through the command's environment](../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
+
+### The run
+
+1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands`
+   [delegated task](../../concepts/glossary.md) reads the static graph and confirms, corrects or proposes starts
+   and tests
+   ([AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)). A failure here is a warning, never the
+   step's.
+2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
+   merged with the stated commands and the proposals of the `commands` task and of `ui.json`
+   (`script_discovery.proposed`; `proposed_by` names the tool). The alternatives of every slot
+   (a folder and a runner) are written to `dynamic-runs/offered.json`, with the app's starts and the Dockerfile
+   stages.
+   - The sources of a command, in order (`dynamic.SOURCES`): `user`, `assistant`, `ci`, `project`, `convention`.
+   - A proposal (grade `proposto`, proposed: the assistant's, or a command of another author) is offered and never
+     preselected. It becomes the person's (`confermato`, confirmed) only through `commands.confirm`
+     ([Keep each stated command with its source and author, and trust only the person's own](../../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+   - A command whose runner no observer declares goes to the observers of the units of its folder, where the
+     recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
+3. **Pick** (`dynamic.picked`): with `preselected`, each slot's preselection; with `chosen`, what the person chose
+   (`commands.chosen`). An observer with nothing picked starts nothing and its languages are `not-run`.
+4. **Run the tests.** Every host the project declares passes `egress.preflight`, then the engine is asked once.
+   The services the project's CI starts beside its tests (`premap`'s `services`) start beside every container run,
+   and the steps a CI job runs before the tests (`ci_steps`) run at the end of the preparation
+   ([Start Compose services from the resolved model in Daodan's pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)).
+   A run's tests end in one state of `dynamic.TESTS`: `ran`, `timeout` (exit 124, or 137 at the limit), `killed`
+   (137 before it), `not_started`, `no_tests`.
+5. **Join** (`dynamic.join`). Each observed call is placed on the snapshot's reference at the same position and
+   saved by `code_graph.write_observed` with confidence `observed`. A language's outcome is `observed`, or why not:
+   `no-observer`, `no-static-graph`, `not-run`, `unavailable`, `failed`, `not-observed`.
+6. **Stage tests** (`dynamic._stage_tests`, `runner.stage_tests`): a Dockerfile stage the CI builds by name is built
+   with BuildKit, and its `RUN` instructions are the check
+   ([Build the Dockerfile stage a CI names as a test](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
+7. **Start and explore the apps** (`dynamic._app`, `app.plan`, `app.observe`). Only the folders picked start. For
+   web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
+   (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration
+   is seeded with the static page routes of Step 5. What a press ran is kept in `observed-controls.json`
+   ([Explore programmatically first](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
+
+**Reuse and retry** (`execution_cache.py`,
+[Reuse an observation run that reached its end, and retry the ones the environment failed](../../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)).
+A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every
+other outcome, and a run with a gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
+`ci_step_not_run`, `approval_required`), runs again at the next analysis where its slot is picked. So does a run
+whose observed rows a rebuild of the static graph replaced.
+
+**Memory** (`runner.shape`,
+[Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+A container takes the memory the person set for the project on this machine (`commands.memory_gb`, kept in the
+per-user cache), else what the host has free as the container starts (`runner.automatic`). A build, test or start
+during which the kernel's `oom_kill` count rises is the gap `memory_limit_reached` (`module_runtime.memory_kills`).
+
+### Active surfaces
+
+A surface is what an app's interface runs on. The closed list is `registry_build.SURFACES`; `dynamic/app.py` runs the
+ones in `ACTIVE` and records a gap for the others.
+
+| Surface | State | How it runs |
+|---|---|---|
+| `web` | Active | Headless Chromium with Playwright |
+| `webview` | Active | Electron through Playwright's `_electron` pilot, Tauri through WebKitGTK's Web Inspector (`webkit.cjs`) |
+| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`) | The start runs on a private X11 display and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. The window is not explored |
+| `tui`, `android`, `ios`, `windows` | Deferred, whether a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder, the technology and, where known, the module and the file that declares it |
+
+- **Which surface a start runs on (`app.surface`):** the surface the start states, else the first surface of its
+  folder (`app.surfaces`: the `ui.json` targets of the folder when `ui.json` ran, else the technologies of the
+  module there, active ones first), else `web`. A module's technologies never give `desktop`: a toolkit among them
+  says its files use it, not that the start opens a window.
+- **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
+  Chromium is not installed when no planned start needs it.
+- **Login walls:** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
+  `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration gives no
+  credential
+  ([Detect login walls from standard signals without a model](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)).
+- **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
+  `applicazione` (application) and `schermata` (screen) nodes, and a press that navigated into an `attiva`
+  (activates) relation between two screens (`visual._ui_nodes`,
+  [Model UI navigation as `attiva` edges between existing species](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)).
+  The species are defined in [Map model](../../concepts/map-model.md#species).
+
+## Gaps
+
+### Explicit gaps and edge cases
+
+Every gap is a `gap` event of the step with its `kind`, `detail` and, where known, `remedy`. A run that only plans
+says none of them.
+
+| Kind | Cause |
+|---|---|
+| `no-observer` | A language has a fresh static graph and no observer |
+| `no-static-graph` | An observer's language has no fresh graph in the store: an observed edge answers a reference of a graph that is there |
+| `no_test_command`, `no_tests` | The project declares no test command for a unit, or the command ran no test |
+| `runner_not_observed` | A declared command that no observer took |
+| `chosen_command_gone` | A command the person chose that this analysis does not offer |
+| `observer-failed`, `observer-malformed` | An observer raised, or its result breaks the observer contract; nothing of it is kept and the other observers run |
+| `tests_not_started` | A run's tests, or a Dockerfile stage's build, did not start; the detail gives the cause |
+| `service_unavailable`, `service_incomplete` | A CI service does not start, or starts without part of what its job declares |
+| `tests_not_in_ci`, `ci_step_failed`, `ci_step_not_run`, `ci_step_incomplete` | No workflow Daodan reads runs these tests; a CI step before the tests failed or could not run; a test step's variables do not all reach the tests |
+| `approval_required`, `host_unreachable` | A declared host nobody decided stops the run before it starts; a failed restore names a declared host it could not reach |
+| `memory_limit_reached` | The kernel killed a process at the container's memory limit |
+| `no_start_command`, `start_runner_not_supported` | The project declares no start, or a start whose runner family the step does not prepare |
+| `build_failed`, `app_not_started`, `explore_failed`, `browser_unavailable` | The app's build failed, it did not become ready, its exploration failed, or Playwright could not prepare the browser |
+| `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
+| `window_not_explored` | A native window opened and no reader of its interface exists |
+| `login_not_passed` | Pages of the exploration show a login; the gap counts them |
+| `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
+
+Observers and `explore.cjs` add gaps of their own tool (`recorder_failed`, `explore_cap`, `page_without_controls`
+among them). The gaps of one module's preparation, build, tests and start (`not_ready`, `port_not_declared`,
+`display_failed` among them) are in
+[`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md#4-start-and-readiness). The states
+`not-run` and `not-observed` of a language are outcomes, not gaps: Step 8 says the `not-observed` gap, with the
+outcome's `reason`, for every language left with no observed edge.
 
 ## Handoffs
 
-- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md), [Container & Egress](../services/container-and-egress.md).
-- **Downstream:**
-  - [08 · `assemble_graph`](08-assemble-graph.md) reports what a run left unobserved, the unexecuted files and the observed edges that contradict a proven one (`pipeline.RUNTIME_GAPS`), and attaches UI control observations to `graph.ready`.
+- [08 · `assemble_graph`](08-assemble-graph.md) reads the step's result: the languages' outcomes, `ui_controls` and
+  `ui_gaps`. It reports what a run left unobserved, the files no test executed and the observed edges that
+  contradict a proven one (`pipeline.RUNTIME_GAPS`).
+- The links read `observed-controls.json` as entries (`observed_entries`, `flows._observed_entries`); see
+  [05 · `find_entry_points`](05-find-entry-points.md).
+- `edge_view` gives an observed end only where neither the store's proven rows nor the lexical resolver answer
+  ([06 · `link_calls`](06-link-calls.md#reading-the-store)).
+- The App and the plan read `dynamic-runs/offered.json` (`dynamic.offered_of`).
+- Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
+  [Container & Egress](../services/container-and-egress.md).

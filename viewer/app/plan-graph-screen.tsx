@@ -110,6 +110,7 @@ export function PlanGraphScreen({ path }: { path?: ReactNode }) {
   const graph = usePlanGraph();
   const { detail, show, close, ask } = useFrame();
   const narrow = useNarrow();
+  const touch = useMedia('(pointer: coarse)');
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const stage = s.kept.analysisStage;
   const stageName = pathRows(s).find(row => row.id === stage)?.label ?? stage;
@@ -145,7 +146,7 @@ export function PlanGraphScreen({ path }: { path?: ReactNode }) {
         action={<Button variant="outline" size="sm" onClick={() => model.selectStage(REPOSITORY)}>Vai al repository</Button>} />
         : <>
           {narrow && summary && <Cluster pad="xs"><Text variant="soft">{summary}</Text></Cluster>}
-          <GraphCanvas aria-label="Grafo del piano di analisi" model="graph" fill animated minFitZoom={narrow ? 0.4 : 0.6}
+          <GraphCanvas aria-label="Grafo del piano di analisi" model="graph" fill search animated minFitZoom={touch ? 0.92 : undefined}
             nodes={graph.nodes} edges={graph.edges} direction={direction} layoutKey={`${direction}|${graph.layoutKey}`}
             selected={selected} onSelect={choose} onOpen={openStep} onAction={triggerAction} />
           {graph.legend.length > 0 && <Cluster pad="xs"><GraphLegend aria-label="Tipi di collegamento" entries={graph.legend} /></Cluster>}

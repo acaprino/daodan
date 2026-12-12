@@ -171,7 +171,7 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One module's entry and its gaps, from its tests' exit code and their log: `go test` prints a line per
     package (`ok`, `FAIL`, `?`), `[build failed]` or `[setup failed]` where a package's tests did not start. Its
     `state` (`dynamic.TESTS`) is `ran` where a package's tests ran, whatever the others did."""
@@ -200,7 +200,7 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
         gaps.append(gap("tests_timeout", f"{command} did not end in {LIMIT} s: what ran until then is observed"))
     elif stop == "killed":
         gaps.append(gap("tests_killed", f"{command} was killed before its end, at the container's memory limit "
-                                        f"({MEMORY // 2**30} GB) or {LIMIT} s: what ran until then is observed: "
+                                        f"({memory / 2**30:g} GB) or {LIMIT} s: what ran until then is observed: "
                                         f"{tail}"))
     elif packages["not_built"] or (entry["exit_code"] and not packages["failed"]):
         gaps.append(gap("tests_not_started", f"{command}: {packages['not_built'] or 'its'} packages' tests did not "
@@ -257,7 +257,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     entries = []
     for number, run in enumerate(runs):
         entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
     sites, facts = read(back)

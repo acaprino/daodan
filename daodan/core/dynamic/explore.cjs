@@ -1,5 +1,5 @@
 'use strict';
-// Explores the running app (plan task 11.3; spec of the project's interfaces, 7.4). Runs INSIDE the container, behind
+// Explores the running app (`docs/architecture/steps/07-run-and-observe.md`, «Active surfaces»). Runs INSIDE the container, behind
 // the run's proxy: `node explore.cjs <out dir> <name> <cwd> <port|-> <limit seconds> <command> [seeds json]` starts the app
 // (`app.cjs`), opens headless Chromium on it, and for each page reads the controls from Playwright's own accessibility
 // tree (`page.ariaSnapshotJSON({mode: 'ai'})`: role, name, ref), presses each once (`page.getByRef`) and records which

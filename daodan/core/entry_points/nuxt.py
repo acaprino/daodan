@@ -7,7 +7,7 @@ else), the print of `.nuxt/types/nitro-routes.d.ts`, and, after the commands of 
 (`nuxt_pages.mjs`, run as `daodan-nuxt` under `timeout`), which calls `loadNuxt` and `buildNuxt` of the `@nuxt/kit` the project
 installed and prints the routes Nuxt resolves from its pages, each with the file it is made from. They load `nuxt.config.ts`, its
 modules and its layers, which is code of the project, so they run only there; `npm_config_offline` makes a command that is not
-installed fail at once with npm's own words (measured: 0.45 s against 70.6 s, `benchmarks/nuxt-routes/`).
+installed fail at once with npm's own words (measured: 0.45 s against 70.6 s, `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/nuxt-routes/`).
 
 The server routes: the file ties each route (`server/api`, `server/routes`, and the `nitro.handlers` of the config, which are
 code) to its HTTP method and to the import of its handler's file, in Nuxt 3 and Nuxt 4 alike; `read` reads it from its syntax tree
@@ -41,13 +41,13 @@ PACKAGES = ("nuxt",)  # the package a folder's `package.json` declares: the sour
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a handler import names, written with no extension
 TYPES = ".nuxt/types"
 # shortcut: the file is read where Nuxt writes it by default; a project that sets `buildDir` is a gap saying so (measured: `build-dir`
-# of `benchmarks/nuxt-routes/`, where the command wrote the same files under the other folder), when one is met read the option
+# of `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/nuxt-routes/`, where the command wrote the same files under the other folder), when one is met read the option
 ROUTES = f"{TYPES}/nitro-routes.d.ts"
 ENV = {"npm_config_offline": "true"}
 SCRIPT = "daodan-nuxt"  # what `container_runner.TOOLS` installs: `nuxt_pages.mjs` run by the container's Node
 PAGES_TOTAL = 900  # seconds Daodan's script may take in all the folders together: a run lasts 1800, the restore of the packages in it
 # measured: the peak resident memory of `nuxt prepare` and of the script on the two fixtures, 287-398 MB and 274-296 MB
-# (`benchmarks/nuxt-routes/README.md`); 3 GB is the figure of Next.js (`container_runner.TOOLS`, a test keeps the two equal): a project
+# (`https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/nuxt-routes/README.md`); 3 GB is the figure of Next.js (`container_runner.TOOLS`, a test keeps the two equal): a project
 # with many modules may need more, and it is not measured
 MEMORY_GB = 3
 ANY = "default"  # the tool's key for a handler whose file name gives no method: it answers every method

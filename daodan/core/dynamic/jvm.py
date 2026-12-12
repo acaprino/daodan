@@ -207,6 +207,9 @@ def executed(run: dict) -> list[str]:
     return [*run["argv"], *missing]
 
 
+maven_providers = preparation.jvm.maven_providers
+
+
 def scripts(run: dict) -> tuple[str, str]:
     """The preparation's body and the execution's, each after `indexers/jvm.py`'s head (`jvm.script`). The
     convention's Gradle run takes the Test tasks the preparation named; a declared command runs its own."""
@@ -217,9 +220,9 @@ def scripts(run: dict) -> tuple[str, str]:
     if run["tool"] == ANT:  # Ant compiles as the target's own dependencies say, in the execution
         prepare.append(f"step ant sh -c {shlex.quote(preparation.UNPACK_ANT)} || exit 70")
     elif run["tool"] == SBT:
-        sbt_compile = (f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
+        sbt_compile = (f'export PATH="{preparation.sbt.HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
                        f'sbt {" ".join(OPTIONS[SBT])} update Test/compile')
-        prepare.append(f"step sbt sh -c {shlex.quote(preparation.UNPACK_SBT)} || exit 70")
+        prepare.append(f"step sbt sh -c {shlex.quote(preparation.sbt.UNPACK)} || exit 70")
         prepare.append(f"step compile sh -c {shlex.quote(sbt_compile)} || exit $?")
     else:
         compile = f"step compile {COMPILE[run['tool']]}"
@@ -229,10 +232,7 @@ def scripts(run: dict) -> tuple[str, str]:
     words = executed(run)
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
         goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
-        online = shlex.join(word for word in goals if word not in ("-o", "--offline"))
-        prepare += [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
-                    f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
-                    f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
+        prepare += maven_providers(goals)
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
         if run["tool"] in ("maven", ANT, SBT) or run.get("declared_in") else [
@@ -242,7 +242,7 @@ def scripts(run: dict) -> tuple[str, str]:
     execute = [jvm.ON_PATH,
                *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
                  if run["tool"] == ANT else []),
-               *([f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
+               *([f'export PATH="{preparation.sbt.HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
                  if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
@@ -526,7 +526,7 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, suites: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One build's entry (`root`, `runner`, how its tests ended as `dynamic.TESTS` says) and its gaps, from the
     tests' exit code, their log and the counts of the JUnit XML reports this run wrote (Gradle's and Surefire's
     are of one format)."""
@@ -568,7 +568,7 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     elif stop == "killed":  # the container's memory limit, or `timeout`'s KILL of a build that outlived its TERM
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed before its end, at the container's memory limit "
-                                        f"({MEMORY // 2**30} GB) or {LIMIT} s: what ran until then is observed: "
+                                        f"({memory / 2**30:g} GB) or {LIMIT} s: what ran until then is observed: "
                                         f"{tail}"))
     elif not tests and not (run.get("script") and exit_code == 0):  # a script's reports are its own
         entry["state"] = "no_tests" if exit_code == 0 else "not_started"
@@ -614,7 +614,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                     "facts": {}}
     if any(run["tool"] == SBT for run in runs):
         try:
-            carried[f"{preparation.IN}/{preparation.SBT[2]}"] = preparation.fetched(*preparation.SBT)
+            carried[f"{preparation.IN}/{preparation.sbt.ARCHIVE[2]}"] = preparation.fetched(*preparation.sbt.ARCHIVE)
         except container.Gap as gap:
             return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
                     "facts": {}}
@@ -659,7 +659,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         if run["tool"] == "gradle" and not run.get("declared_in"):  # the Test tasks the preparation named
             run = {**run, "argv": [*run["argv"], *sorted(set(_text(back / "test-tasks.txt").split()))]}
         entry, own = _outcome(run, _text(back / "tests.code"), _text(back / "tests.log"), _text(back / "suites.txt"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", MEMORY))
         observed = read(back / "calls")
         entry["jvms"] = observed["jvms"]
         attempt["entry"] = entry

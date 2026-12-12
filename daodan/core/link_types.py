@@ -145,4 +145,4 @@ def _rest_meet(asked: tuple, offered: tuple) -> tuple | None:
     return (exact, exact_method, strict, sum(grades) if strict else 0)
 
 
-REST = LinkType("rest", ("rotta", "offre"), _rest_key, _rest_meet)  # the guide's "metodo e schema del percorso"
+REST = LinkType("rest", ("rotta", "offre"), _rest_key, _rest_meet)  # the guide's "method and path schema"

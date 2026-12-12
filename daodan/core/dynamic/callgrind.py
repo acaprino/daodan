@@ -180,7 +180,7 @@ def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
         entry["state"] = "killed"
         return {"kind": "tests_killed", "path": entry["root"],
                 "detail": f"{command} was killed after {entry['seconds']} s, as a process is when the container's "
-                          f"memory limit ({memory // 2**30} GB) is reached: a killed process writes no trace"}
+                          f"memory limit ({memory / 2**30:g} GB) is reached: a killed process writes no trace"}
     return None
 
 

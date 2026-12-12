@@ -47,7 +47,7 @@ def relation(need_root: str, unit_root: str) -> str:
 
 def nodes(manifest: Path, project, record: dict) -> tuple[list[dict], dict[str, list[str]]]:
     """The project's command nodes as the box reads them (`module_commands._nodes`), and each file's gaps."""
-    from daodan.core.boxes import module_commands
+    from daodan.core.delegated_tasks import module_commands
     from daodan.core.snapshot_store import open_snapshot
 
     with open_snapshot(manifest) as store:
@@ -70,7 +70,7 @@ def holder(found: list[dict], wanted: dict, plain: bool = False) -> str | None:
 
 
 def reached(case: str, work: Path) -> dict:
-    from daodan.core.boxes import commands, module_commands
+    from daodan.core.delegated_tasks import commands, module_commands
     from daodan.core.premap import command_nodes
 
     manifest = cases.manifest(case, work)

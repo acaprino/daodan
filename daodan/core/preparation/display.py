@@ -1,0 +1,110 @@
+"""Virtual X11 displays for native apps and webview pilots. Xvfb uses one fixed-size framebuffer and shares
+the container's CPU affinity and memory limit. The runner reports cgroup OOM kills through module_runtime.
+
+Two screens, an open choice: a pilot's app uses the one shared `Xvfb` of `execute_lines`, a desktop start and its
+module's tests a fresh one each (`command_prefix`), so every window on it is theirs. One mechanism for both waits for a
+measure of Electron and Tauri on the private one.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from . import libraries
+from .base import HOME, IN, OUT, folder
+from .python import VENVS
+
+NEED = None
+ENV = None
+ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
+GEOMETRY = "-screen 0 1280x800x24 -nolisten tcp"
+PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
+# What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
+# probe's (`dynamic/window_probe.py`, run by the system interpreter).
+WINDOW = ("xauth", "python3-xlib")
+# The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
+# of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
+# (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
+# from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
+DESKTOP = {"python": ("python3-tk", "python-is-python3")}
+# Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
+# `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
+SCANNED = ("/work", VENVS, HOME)
+SCREEN = {
+    "packages": {
+        "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
+        "tauri": (
+            "libwebkit2gtk-4.1-dev", "build-essential", "curl", "wget", "file", "libxdo-dev",
+            "libssl-dev", "libayatana-appindicator3-dev", "librsvg2-dev",
+        ),
+    },
+    "display": ":99",
+}
+
+
+def desktop(one: dict) -> bool:
+    """Whether `one` opens a native window: it starts on a screen of its own."""
+    return one.get("surface") == "desktop"
+
+
+def command_prefix(one: dict) -> str:
+    """The words before a command of `one` that give it a fresh X server, for a desktop app; nothing for the others."""
+    return f"{PRIVATE_SCREEN} " if desktop(one) else ""
+
+
+def used(one: dict) -> bool:
+    return desktop(one) or one.get("pilot") in SCREEN["packages"]
+
+
+def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
+    return "the sibling image has no shared X11 display" if desktop(entry) and entry.get("image") else None
+
+
+def plan(project: Path, planned: dict, **_kwargs) -> dict:
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
+    desktop start the table of `libraries`."""
+    piloted = [one for one in planned.get("apps") or () if used(one)]
+    if not piloted:
+        return {}
+    env = {"ELECTRON_GET_USE_PROXY": "1"} if any(one.get("pilot") == "electron" for one in piloted) else {}
+    table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
+    return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {}), **({"inputs": table} if table else {})}
+
+
+def after_prepare(apps: Sequence[dict]) -> list[str]:
+    """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
+    start, the libraries its shared objects need (`libraries.lines`)."""
+    piloted = [one for one in apps if used(one)]
+    if not piloted:
+        return []
+    apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
+    pkgs = " ".join(dict.fromkeys([
+        "xvfb",
+        *(WINDOW if any(desktop(one) for one in piloted) else ()),
+        *(name for one in piloted if desktop(one) for name in DESKTOP.get(one.get("family"), ())),
+        *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
+    ]))
+    lines = [
+        f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
+        f" {pkgs} ; }} >&2"
+        " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"
+    ]
+    find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
+    return lines + [
+        f"( cd {folder(one['root'])} && node \"$({find})\" ) >&2"
+        " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
+        for one in piloted if one.get("pilot") == "electron"
+    ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
+                         f"{IN}/{libraries.TABLE.name}") if any(desktop(one) for one in piloted) else [])
+
+
+def execute_lines(apps: Sequence[dict]) -> list[str]:
+    """Launch `Xvfb` on `:99` and wait for its X11 socket before starting piloted GUI apps."""
+    if not any(one.get("pilot") in SCREEN["packages"] for one in apps):
+        return []
+    display = SCREEN["display"]
+    return [
+        f"Xvfb {display} {GEOMETRY} > {OUT}/xvfb.log 2>&1 &",
+        f"export DISPLAY={display}",
+        f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{display[1:]} ] && break; sleep 0.1; done",
+    ]

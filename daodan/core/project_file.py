@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/architettura.md`, «File di progetto»): a SQLite database of format version 1, its
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 1, its
 DDL in `project_schema.sql`, the one place it lives. This module creates, opens and recognises the file, writes its
 revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`) and its commands with
 the choice of what runs (`commands_kept`, `choice_kept`, for `commands`); it has no interface.
@@ -353,7 +353,7 @@ def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int) -> int:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Integrity of a revision («Integrità al salvataggio», points 1-3), as queries on the state it leaves
+# Integrity of a revision (`docs/specs/project-file.md`, «Integrity at save»), as queries on the state it leaves
 
 _ACTIVE = ("WITH active AS (SELECT v.version_id, v.object_id, o.kind FROM versions AS v JOIN objects AS o USING (object_id)"
            " WHERE v.from_rev <= :rev AND (v.until_rev IS NULL OR :rev < v.until_rev)),"
@@ -637,7 +637,7 @@ def keep_needed(before: dict[str, dict], rows: list[dict], kept: list[dict]) -> 
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Manual edits, their merge at the next analysis and the resolution of conflicts («Integrità al salvataggio», 4)
+# Manual edits, their merge at the next analysis and the resolution of conflicts (`docs/specs/project-file.md`, «Manual edits and conflicts»)
 
 ABSENT = object()  # the value of an edit that removes its field
 _ABSENT = {"present": False}
@@ -705,7 +705,7 @@ def _open_conflicts(db: sqlite3.Connection, rev: int) -> dict[int, dict]:
 
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     """The value an analysis brings for the field of `edit` in `version` (the incoming row) and its provenance: who
-    owns a manual edit, in one place («Identità e storia»; [deciso, su delega, provvisorio], `T2.E.7`). The `.daodan`
+    owns a manual edit, in one place (`docs/specs/project-file.md`, «Manual edits and conflicts»; [deciso, su delega, provvisorio], `T2.E.7`). The `.daodan`
     is the one place the app writes an edit, and Daodan never writes the project's files: `codebase-modules.json`
     and `codebase-system-map.json` stay inputs of the analysis, so a declared value (provenance `declared`) arrives
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent

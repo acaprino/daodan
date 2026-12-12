@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "box-context"))
 import cases  # noqa: E402
 from score import NEEDED, brings_part, covered_units, covers, folder, scored  # noqa: E402
-from daodan.core.boxes import commands  # noqa: E402
+from daodan.core.delegated_tasks import commands  # noqa: E402
 
 IMPLEMENTED = ("declared", "launcher")
 

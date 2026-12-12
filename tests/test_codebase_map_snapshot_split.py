@@ -1,4 +1,4 @@
-"""The snapshot in two writes, the inventory and the reading (spec 8.6 and 8.11, steps 1-2).
+"""The snapshot in two writes, the inventory and the reading (`docs/specs/pipeline-contract.md`, «Order and dependencies»).
 
 `read_project` stages the inventory and reads it: the reading takes the files and their language from the inventory and
 keeps its rows. Proof 1 of 8.10 compared that with the single pass (`build_manifest`), removed on 24 November 2026; what is
@@ -311,17 +311,13 @@ class SnapshotSplitTests(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "no FIFO on this system")
     def test_a_file_that_is_not_regular_is_never_opened(self):
-        """A FIFO named as source never answers its reader: it is a gap, and neither the inventory, the test of a
-        secret's name nor a comparison opens it."""
-        import fnmatch
+        """A FIFO named as source never answers its reader: it is a gap, and neither the inventory nor a comparison
+        opens it."""
         from daodan.core import source_files
         root, out = self.base / "proj", self.base / "out.sqlite"
         root.mkdir()
         (root / "a.py").write_text("A = 1\n", encoding="utf-8")
         os.mkfifo(root / "x.py")
-        secret = sorted(source_files.SECRET_NAME_GLOBS)[0].replace("*", "x").replace("?", "x")
-        self.assertTrue(fnmatch.fnmatchcase(secret, sorted(source_files.SECRET_NAME_GLOBS)[0]))
-        os.mkfifo(root / secret)
         read_bytes = Path.read_bytes
 
         def read(path):
@@ -330,7 +326,6 @@ class SnapshotSplitTests(unittest.TestCase):
 
         with mock.patch.object(Path, "read_bytes", read), \
                 mock.patch.object(source_files, "open", side_effect=AssertionError("the FIFO was opened"), create=True):
-            self.assertFalse(source_files.is_forbidden(secret, root / secret))
             snapshot.read_project(root, out)
             with snapshot_store.open_snapshot(out) as store:
                 self.assertEqual(sorted(dict(store.iter_files())), ["a.py"])

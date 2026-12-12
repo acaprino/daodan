@@ -83,7 +83,7 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
-MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (benchmarks/inference-audit, 14 November 2026)
+MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
 T, IN, STATE, OUT = preparation.T, preparation.IN, preparation.STATE, "/daodan/out"

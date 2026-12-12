@@ -1,0 +1,910 @@
+"""Node.js, npm, pnpm, Yarn, Bun and Lerna in a container run: workspace restores, Corepack scopes, and probes."""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from itertools import takewhile
+import json
+from pathlib import Path, PurePosixPath
+import posixpath
+import shlex
+
+from daodan.core.tree_scope import workspace_glob
+from daodan.formats import detection
+
+from .base import (
+    HOME,
+    IN,
+    T,
+    TAR,
+    failure_marker,
+    folder,
+    folder_of,
+    inside,
+    local_refusals,
+    rebuild_line,
+    refused,
+    restore_line,
+    restores_for,
+)
+
+VERSION = "24.22.3"
+NODE = (
+    f"https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-linux-x64.tar.gz",
+    "061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2",
+    "node.tar.gz",
+)
+NEED = {
+    "files": [NODE],
+    "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v{VERSION}-linux-x64 {T}/node"],
+    "version": VERSION,
+    "caps": TAR,
+}
+ENV = None
+
+TOOLCHAINS = ("node", "bun")
+NODE_PROGRAMS = ("node", "npm", "npx")
+MISE_RUNNERS = ("bun",)
+NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
+# Turborepo's strict mode, its default, gives a task only its own list of variables, without HTTP(S)_PROXY: `loose`
+# passes the run's (its documented TURBO_ENV_MODE; the test recorder's run sets it too, `dynamic/javascript.py`).
+# Measured at 117b77a4 on heroui, react-email, karakeep: `getaddrinfo EAI_AGAIN` under `turbo run`, nothing asked.
+TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose"
+
+COREPACK = "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1"
+COREPACK_INSTALL = (
+    f"export PATH={T}/corepack/bin:$PATH; [ -x {T}/corepack/bin/corepack ] || {{ npm install -g"
+    f" --prefix {T}/corepack --engine-strict --no-audit --no-fund --loglevel=error"
+    f' "corepack@>=0.31.0 <=0.36.0" >&2 || echo \'DAODAN-MISSING corepack@>=0.31.0\' >&2; }}'
+)
+BUN = "1.4.4"
+BUN_INSTALL = (
+    f"export PATH=$PATH:{T}/bun/bin; command -v bun > /dev/null || npm install -g --prefix {T}/bun"
+    f" --no-audit --no-fund --loglevel=error bun@{BUN} >&2 || echo 'DAODAN-MISSING bun@{BUN}' >&2"
+)
+NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")
+NODE_REGISTRIES = ("registry.npmjs.org", "registry.yarnpkg.com")
+YARN_PROXY = (
+    'if [ -n "${HTTPS_PROXY:-}" ]; then export YARN_HTTPS_PROXY="$HTTPS_PROXY"'
+    ' YARN_HTTP_PROXY="$HTTPS_PROXY"; fi'
+)
+# The proxy for the packages' lifecycle scripts (`rebuild`): Node's own http, https and fetch read HTTP(S)_PROXY only
+# with NODE_USE_ENV_PROXY=1 (Node «Built-in Proxy Support», 22.21 and 24.5; an older Node ignores it); a script that
+# reads npm's config takes `npm_config_https_proxy` / `npm_config_proxy`; Yarn Berry reads only its own. Measured at
+# 117b77a4 on caprine, ink-lib, documenso, next-subscriptions (electron, inngest-cli, supabase install scripts) and
+# mantine (`yarn rebuild`): straight to the registry, `EAI_AGAIN`.
+SCRIPTS_PROXY = (
+    'export NODE_USE_ENV_PROXY=1; if [ -n "${HTTPS_PROXY:-}" ]; then export npm_config_https_proxy="$HTTPS_PROXY"'
+    ' npm_config_proxy="${HTTP_PROXY:-$HTTPS_PROXY}"; fi; ' + YARN_PROXY
+)
+PNPM_LOCKS = {"6": "8"}
+DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
+LERNA_PACKAGES = ["packages/*"]
+NODE_LOCAL = ("file:", "link:", "portal:")
+NODE_PATHS = ("./", "../", "/", "~/")
+LOCAL_FILES = ("package.json", "package-lock.json", "pnpm-lock.yaml")
+
+RESTORES = {
+    "npm": {
+        "marks": ("package.json",),
+        "family": "node",
+        "locks": NPM_LOCKS,
+        "default": True,
+        "error": "^npm (error|ERR!)",
+        "hosts": (),
+        "rebuild": "npm rebuild",
+        "line": (
+            f"if {' || '.join(f'[ -f {lock} ]' for lock in NPM_LOCKS)};"
+            " then npm ci --ignore-scripts --no-audit --no-fund;"
+            " else npm install --ignore-scripts --no-audit --no-fund; fi"
+        ),
+    },
+    "lerna": {
+        "marks": ("lerna.json",),
+        "family": "lerna",
+        "error": "lerna (ERR!|error)",
+        "hosts": (),
+        "line": "node_modules/.bin/lerna bootstrap --ignore-scripts",
+    },
+    "pnpm": {
+        "marks": ("package.json",),
+        "family": "node",
+        "locks": ("pnpm-lock.yaml",),
+        "error": "ERR_PNPM|ERROR",
+        "before": COREPACK,
+        "hosts": (),
+        "rebuild": "corepack pnpm rebuild --config.strict-dep-builds=false",
+        "line": "corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false",
+        "unlocked": "corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false",
+    },
+    "yarn": {
+        "marks": ("package.json",),
+        "family": "node",
+        "locks": ("yarn.lock",),
+        "before": COREPACK,
+        "error": "^error|YN0[0-9]+: .*Error",
+        "hosts": ("repo.yarnpkg.com",),
+        "rebuild": "if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi",
+        "line": (
+            "if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build;"
+            " else corepack yarn install --frozen-lockfile --ignore-scripts; fi"
+        ),
+        "unlocked": (
+            "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
+            " else corepack yarn install --ignore-scripts; fi"
+        ),
+    },
+    "bun": {
+        "marks": ("package.json",),
+        "family": "node",
+        "locks": ("bun.lock", "bun.lockb"),
+        "before": BUN_INSTALL,
+        "error": "error:",
+        "hosts": (),
+        "rebuild": "true",
+        "line": "bun install --frozen-lockfile --ignore-scripts",
+        "unlocked": "bun install --ignore-scripts",
+    },
+}
+COREPACK_MANAGERS = tuple(manager for manager, spec in RESTORES.items() if spec.get("before") == COREPACK)
+
+
+def _process_entries(one: dict) -> tuple[dict, ...]:
+    return tuple(run for run in (one, one.get("build"), *one.get("verify", ())) if run)
+
+
+def _monorepo_tools(apps: Sequence[dict]) -> set[str]:
+    return {
+        tool
+        for one in apps
+        for run in _process_entries(one)
+        for tool in ("nx", "turbo")
+        if tool in (run.get("argv") or ())
+    }
+
+
+def is_node_app(one: dict) -> bool:
+    return one.get("family", "node") == "node" or (
+        (one.get("build") or {}).get("runner") in (*NODE_PROGRAMS, *COREPACK_MANAGERS, *MISE_RUNNERS)
+    )
+
+
+def used(one: dict) -> bool:
+    return is_node_app(one) or bool(_monorepo_tools((one,)))
+
+
+def family(entry: dict, _record: dict) -> str | None:
+    runner = entry["runner"]
+    if runner in NODE_PROGRAMS or runner in MISE_RUNNERS:
+        return "node"
+    if runner in RESTORES:
+        return RESTORES[runner].get("family", runner)
+    return None
+
+
+def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
+    from daodan.core import preparation as _prep
+
+    runner = entry["runner"]
+    if runner not in MISE_RUNNERS:
+        return None
+    if any(
+        item.get("tool") == runner and _prep.EXACT.match(str(item.get("version") or ""))
+        for item in stated_toolchains
+    ):
+        return None
+    return (
+        f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
+        "version (a version file, `packageManager` or `engines`, as Renovate reads them)"
+    )
+
+
+def plan(project: Path, planned: dict, **_kwargs) -> dict:
+    """Node's binary and seed-volume restore run via `prepared_roots` and `build_scripts`."""
+    return {}
+
+
+def corepack_managers(planned: dict) -> list[tuple[str, str]]:
+    """`(root, manager)` pairs for starts, builds, and verified suites managed by Corepack (`pnpm`, `yarn`)."""
+    return list(dict.fromkeys(
+        (one["root"], run["runner"])
+        for one in planned["apps"]
+        for run in _process_entries(one)
+        if run.get("runner") in COREPACK_MANAGERS
+    ))
+
+
+def corepack_prepare(planned: dict, scopes: dict) -> tuple[list[tuple[str, str]], list[str]]:
+    """Active `(root, manager)` Corepack pairs and preparation lines enabling and probing them."""
+    mgrs = list(dict.fromkeys([
+        *corepack_managers(planned),
+        *(
+            (root, scopes[root]["manager"])
+            for one in planned["apps"]
+            if is_node_app(one)
+            for root in [posixpath.normpath(one["root"] or ".")]
+            if root in scopes and scopes[root]["manager"] in COREPACK_MANAGERS
+        ),
+    ]))
+    if not mgrs:
+        return [], []
+    lines = [
+        f"{{ {COREPACK_INSTALL}; {COREPACK};"
+        f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in mgrs}))} ; }} >&2",
+        *(
+            f"( cd {folder(root)} && {prefix(scopes.get(posixpath.normpath(root or '.'), {}))}"
+            f"{manager} --version ) >&2"
+            for root, manager in mgrs
+        ),
+    ]
+    return mgrs, lines
+
+
+def execute_lines(apps: Sequence[dict]) -> list[str]:
+    """Export `NX_ENV` and `TURBO_ENV` when any planned start, build, or verified suite invokes `nx` or `turbo`."""
+    tools = _monorepo_tools(apps)
+    return [*([NX_ENV] if "nx" in tools else []), *([TURBO_ENV] if "turbo" in tools else [])]
+
+
+# The version rules of the tools the Node specialist knows (the owner's rule, 11 December 2026, AGENTS.md «Regole per
+# versione degli esperti»): `(package, range, variable, value)`. A module whose `package`, as Node resolves it from
+# the module's folder, is in `range`, as npm's own semver judges it, runs with `variable` set to the shell word
+# `value`. Each row has its line in the register (`docs/upstream-gaps.md`), with the release that makes it useless.
+VERSION_RULES = (
+    # Next.js before 16.5.0 sizes its build's workers by `os.cpus()`, the machine's CPUs, not those the step is given
+    # (19 workers at 10 GB for chakra-ui's site, killed: `benchmarks/module-runtime`). Its `config-shared.js` reads
+    # CIRCLE_NODE_TOTAL before `os.cpus()` and takes one off: the CPUs given, plus one. From 16.5.0 it counts
+    # `os.availableParallelism()`, which follows the pin.
+    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))"),
+)
+
+
+def module_lines(one: dict) -> list[str]:
+    """The lines that set, before `one`'s build, tests and start, what `VERSION_RULES` gives the versions it has."""
+    if not is_node_app(one):
+        return []
+    node, cwd = f"{T}/node/bin/node", folder(one["root"])
+    judge = shlex.quote(f"process.exit(require('{T}/node/lib/node_modules/npm/node_modules/semver')"
+                        ".satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+    lines = []
+    for package, versions, variable, value in VERSION_RULES:
+        found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
+        lines += [f"unset {variable}; v=$(cd {cwd} && {node} -p {found} 2>/dev/null)",
+                  f'if [ -n "$v" ] && {node} -e {judge} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
+    return lines
+
+
+def checks(one: dict, own: dict | None = None) -> list[str]:
+    """Verify Node/Bun runtime scopes and package restore markers for `one`."""
+    if not is_node_app(one):
+        return []
+    scopes = (((own or {}).get("node") or {}).get("scopes")) or {}
+    scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
+    return [verify(scope)]
+
+
+def version_lines(one: dict, number: int, own: dict) -> list[str]:
+    """Emit `DAODAN-VERSION` probes for `node`, `npm`, declared runtimes, and the active package manager."""
+    scopes = ((own.get("node") or {}).get("scopes")) or {}
+    scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
+    node_app = is_node_app(one)
+    tools = list(dict.fromkeys(
+        (["node", "npm", *(item["tool"] for item in scope.get("declared", ()))] if node_app else [])
+        + ([scope["manager"]] if scope.get("manager") in (*COREPACK_MANAGERS, *MISE_RUNNERS) else [])
+    ))
+    if not tools:
+        return []
+    cwd = folder(one["root"])
+    node_env = prefix(scope) if node_app else ""
+    return [
+        f"( cd {cwd} && v=$({node_env}{tool} --version 2>/dev/null)"
+        f' && printf "DAODAN-VERSION {number} {tool} %s\\n" "$v" )'
+        for tool in tools
+    ]
+
+
+def pnpm_lock_version(text: str) -> str | None:
+    """`lockfileVersion` of a `pnpm-lock.yaml` read from YAML parser events without constructing package trees."""
+    import yaml
+
+    depth, key, found = 0, None, None
+    try:
+        for event in yaml.parse(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+            if isinstance(event, yaml.DocumentStartEvent):
+                found = None
+            elif isinstance(event, (yaml.MappingStartEvent, yaml.SequenceStartEvent)):
+                depth += 1
+            elif isinstance(event, (yaml.MappingEndEvent, yaml.SequenceEndEvent)):
+                depth -= 1
+                key = None if depth == 1 else key
+            elif depth == 1 and key is None:
+                key = getattr(event, "value", "")
+            elif depth == 1:
+                found, key = (
+                    event.value if key == "lockfileVersion" and isinstance(event, yaml.ScalarEvent) else found
+                ), None
+    except yaml.YAMLError:
+        return None
+    return found
+
+
+def node_restores(files, named=None) -> list[tuple[str, list[str], bool]]:
+    """Node restores among `files`, each `(manager, folders, unlocked)`."""
+    file_set, out = set(files), {}
+    for manager, folders in restores_for(RESTORES, file_set).items():
+        for target_folder in folders if RESTORES[manager].get("family") == "node" else ():
+            other = (named or {}).get(target_folder)
+            locked = any(posixpath.normpath(f"{target_folder}/{lock}") in file_set for lock in RESTORES[manager]["locks"])
+            free = not locked and "unlocked" in RESTORES.get(other, {})
+            out.setdefault((other, True) if free else (manager, False), []).append(target_folder)
+    return [(manager, folders, unlocked) for (manager, unlocked), folders in out.items()]
+
+
+def _load_yaml(text: str):
+    import yaml
+
+    try:
+        return yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+    except yaml.YAMLError:
+        return None
+
+
+def _workspaces(manifest: dict, yaml_text: str, manager: str) -> list[str]:
+    """Workspace member patterns read by `manager`: `pnpm-workspace.yaml` for pnpm, `workspaces` for npm/Yarn."""
+    if manager != "pnpm":
+        declared = manifest.get("workspaces")
+        patterns = declared.get("packages") if isinstance(declared, dict) else declared
+        return [str(p) for p in patterns if isinstance(p, str)] if isinstance(patterns, list) else []
+    if not yaml_text:
+        return []
+    data = _load_yaml(yaml_text)
+    packages = data.get("packages") if isinstance(data, dict) else None
+    if not isinstance(packages, list):
+        return []
+    return [item for raw in packages if isinstance(raw, str) for item in [raw.strip()] if item]
+
+
+def _lerna(text: str) -> dict:
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return {"packages": []}
+    if not isinstance(data, dict):
+        return {"packages": []}
+    commands = data.get("command")
+    overrides = commands.get("bootstrap") if isinstance(commands, dict) else None
+    options = {**data, **(overrides if isinstance(overrides, dict) else {})}
+    patterns = data.get("packages", LERNA_PACKAGES)
+    return {
+        "packages": [p for p in patterns if isinstance(p, str)] if isinstance(patterns, list) else [],
+        "client": options.get("npmClient", "npm"),
+        "workspaces": options.get("useWorkspaces", False),
+        "ignore": options.get("ignore"),
+        "scope": options.get("scope"),
+    }
+
+
+def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> str:
+    if not lock:
+        return ""
+    if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
+        try:
+            data = json.loads(lock)
+        except ValueError:
+            return ""
+        if not isinstance(data, dict):
+            return ""
+        locked = (data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
+        return str(locked.get("version") or "") if isinstance(locked, dict) else ""
+    if lock_name == "pnpm-lock.yaml":
+        data = _load_yaml(lock)
+        if not isinstance(data, dict):
+            return ""
+        importers = data.get("importers")
+        root = importers.get(".") if isinstance(importers, dict) else data
+        if isinstance(root, dict):
+            for field in ("devDependencies", "dependencies", "optionalDependencies"):
+                entry = (root.get(field) or {}).get("lerna") if isinstance(root.get(field), dict) else None
+                if isinstance(entry, dict) and isinstance(entry.get("version"), str):
+                    return entry["version"].split("(")[0]
+                if isinstance(entry, str):
+                    return entry.split("(")[0]
+        packages = data.get("packages")
+        if isinstance(packages, dict):
+            for key in packages:
+                if isinstance(key, str) and (key.startswith("lerna@") or key.startswith("/lerna@")):
+                    return key.split("@", 1)[1].split("(")[0]
+        return ""
+    if lock_name == "yarn.lock":
+        in_lerna = False
+        for line in lock.splitlines():
+            if line and not line[0].isspace():
+                stripped = line.strip().rstrip(":")
+                in_lerna = any(part.strip().strip('"').startswith("lerna@") for part in stripped.split(","))
+            elif in_lerna:
+                s = line.strip()
+                if s.startswith("version "):
+                    return s[len("version ") :].strip().strip('"')
+                if s.startswith("version:"):
+                    return s[len("version:") :].strip().strip('"')
+    return ""
+
+
+def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json") -> int | None:
+    declared = next(
+        (str(manifest[field]["lerna"]) for field in DECLARED if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]),
+        "",
+    )
+    version = _locked_lerna_version(lock, lock_name)
+    head = (version or declared).split("||")[0].strip().split(" ")[0].lstrip("^~=v")
+    digits = "".join(takewhile(str.isdigit, head))
+    return int(digits) if digits else None
+
+
+def _names(patterns: list[str], rel: str) -> bool:
+    def match(pattern: str) -> bool:
+        return workspace_glob(pattern.strip().strip("/").removeprefix("./")).fullmatch(rel) is not None
+
+    return any(match(p) for p in patterns if not p.startswith("!")) and not any(
+        match(p[1:]) for p in patterns if p.startswith("!")
+    )
+
+
+def _lerna_bootstraps(options: dict, name: str, manager: str | None) -> bool:
+    if options["workspaces"] or (manager and manager != options["client"]):
+        return False
+    for field, should_match in (("scope", True), ("ignore", False)):
+        patterns = options[field]
+        if not patterns:
+            continue
+        patterns = [patterns] if isinstance(patterns, str) else patterns
+        if not isinstance(patterns, list) or not isinstance(name, str) or not name or any(
+            not isinstance(p, str) or any(c in p for c in "[]{}!\\()") for p in patterns
+        ):
+            return False
+        if _names(patterns, name) != should_match:
+            return False
+    return True
+
+
+def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
+    """`(entry, base_folder, path)` tuples of local filesystem dependencies in a Node manifest or lockfile."""
+    name, base_folder = posixpath.basename(rel), folder_of(rel)
+    found = []
+    if name == "pnpm-lock.yaml":
+        data = _load_yaml(text)
+    else:
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return []
+    if not isinstance(data, dict):
+        return []
+    if name == "package.json":
+        for field in DECLARED:
+            for key, spec in (data.get(field) or {}).items() if isinstance(data.get(field), dict) else ():
+                if isinstance(spec, str) and (spec.startswith((*NODE_LOCAL, *NODE_PATHS)) or spec in (".", "..")):
+                    path = spec.split(":", 1)[1] if spec.startswith(NODE_LOCAL) else spec
+                    found.append((f"{field}.{key}: {spec}", base_folder, path.removeprefix("//")))
+    elif name == "package-lock.json":
+        for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
+            resolved = entry.get("resolved") if isinstance(entry, dict) else None
+            if isinstance(resolved, str) and (entry.get("link") or resolved.startswith("file:")):
+                found.append((f"packages.{key}: {resolved}", base_folder, resolved.removeprefix("file:")))
+    elif name == "pnpm-lock.yaml":
+        importers = data.get("importers") if isinstance(data.get("importers"), dict) else {".": data}
+        for importer, deps in importers.items():
+            for field in DECLARED:
+                table = deps.get(field) if isinstance(deps, dict) else None
+                for key, value in table.items() if isinstance(table, dict) else ():
+                    version = value.get("version") if isinstance(value, dict) else value
+                    if isinstance(version, str) and version.startswith(("link:", "file:")):
+                        found.append((
+                            f"importers.{importer}.{field}.{key}: {version}",
+                            posixpath.normpath(posixpath.join(base_folder, str(importer))),
+                            version.split(":", 1)[1],
+                        ))
+        for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
+            resolution = entry.get("resolution") if isinstance(entry, dict) else None
+            if isinstance(resolution, dict) and isinstance(resolution.get("directory"), str):
+                found.append((f"packages.{key}", base_folder, resolution["directory"]))
+    return found
+
+
+def local_dependencies(files, read) -> list[dict]:
+    return local_refusals(files, read, lambda rel: posixpath.basename(rel) in LOCAL_FILES, local_entries)
+
+
+def _restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False) -> str:
+    return restore_line(RESTORES, manager, folders, unlocked, scoped=scoped)
+
+
+def _rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
+    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders`, behind the proxy."""
+    return f"{SCRIPTS_PROXY}; " + rebuild_line(RESTORES, manager, folders, scoped=scoped,
+                                                corepack=(COREPACK, COREPACK_INSTALL))
+
+
+def toolchains_at(stated, root: str) -> list[dict]:
+    """Prefer the nearest native runtime declaration; a Dockerfile describes its image at that root."""
+    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
+    for item in stated:
+        tool = item.get("tool")
+        if tool not in TOOLCHAINS or not item.get("declared_in"):
+            continue
+        source = item["declared_in"].partition("#")[0]
+        directory = folder_of(source)
+        if not inside(root, directory):
+            continue
+        depth = 0 if directory == "." else directory.count("/") + 1
+        native = detection.linguist_name(PurePosixPath(source)) != ["Dockerfile"]
+        rank = (depth, native)
+        if tool not in nearest or rank > nearest[tool][0]:
+            nearest[tool] = (rank, [])
+        if rank == nearest[tool][0]:
+            nearest[tool][1].append(item)
+    return [item for _, items in nearest.values() for item in items]
+
+
+def _parents(target_folder: str, manifests: dict) -> list[str]:
+    return [root for root in sorted(manifests, key=len, reverse=True) if inside(target_folder, root)]
+
+
+def corepack_names(target_folder: str, manifests: dict) -> bool:
+    """Whether a manifest at `target_folder` or above declares `packageManager` where Corepack reads it."""
+    return any(
+        manifest.get("packageManager") or (isinstance(dev, dict) and dev.get("packageManager"))
+        for manifest in (manifests[root] for root in _parents(target_folder, manifests))
+        for dev in [manifest.get("devEngines")]
+    )
+
+
+def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
+    """Installable pnpm version from `engines.pnpm` or `pnpm-lock.yaml` format when Corepack finds no declaration."""
+    from daodan.core import preparation as _prep
+
+    if corepack_names(target_folder, manifests):
+        return None
+    for root in _parents(target_folder, manifests):
+        engines = manifests[root].get("engines")
+        version = engines.get("pnpm") if isinstance(engines, dict) else None
+        if isinstance(version, str) and _prep.EXACT.fullmatch(version):
+            return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
+        if version:
+            break
+    lock = posixpath.normpath(f"{target_folder}/pnpm-lock.yaml")
+    try:
+        fmt = (pnpm_lock_version(read(lock) or "") or "").partition(".")[0]
+    except OSError:
+        return None
+    return {"version": PNPM_LOCKS[fmt], "declared_in": lock} if fmt in PNPM_LOCKS else None
+
+
+def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
+    """Resolve per-directory Node/Bun/pnpm scopes for dependency restores, lifecycle scripts, and app commands."""
+    from daodan.core import preparation as _prep
+
+    pnpms = {target_folder: pnpm(target_folder, manifests, read) for target_folder in restores.get("pnpm", ())}
+    owners = {target_folder: manager for manager, folders in restores.items() for target_folder in folders}
+    scopes, chains = {}, {}
+    for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
+        declarations = toolchains_at(stated, root)
+        versions = tuple(sorted({
+            (item["tool"], str(item.get("version") or ""))
+            for item in declarations
+            if _prep.EXACT.fullmatch(str(item.get("version") or ""))
+        }))
+        valid = [item for item in declarations if (item["tool"], str(item.get("version") or "")) in versions]
+        if versions and versions not in chains:
+            bin_dir = f"{T}/node-env/{len(chains)}/bin"
+            chains[versions] = (bin_dir, _prep.toolchains(valid, bin_dir=bin_dir))
+        owner = max(
+            (target_folder for target_folder in owners if inside(root, target_folder)),
+            key=lambda target_folder: (target_folder != ".", len(target_folder)),
+            default=None,
+        )
+        manager = pnpms.get(owner) if owners.get(owner) == "pnpm" else None
+        scopes[root] = {
+            "bin": chains[versions][0] if versions else "",
+            "pnpm": manager,
+            "manager": owners.get(owner),
+            "declared": declarations,
+            "failure": failure_marker(owners[owner], owner) if owner else "",
+            "required": sorted({tool for tool, _ in versions}),
+            "conflict": len(versions) != len({tool for tool, _ in versions}),
+        }
+    return {
+        "scopes": scopes,
+        "lines": [line for _, chain in chains.values() for line in chain["lines"]],
+        "files": list(dict.fromkeys(file for _, chain in chains.values() for file in chain["files"])),
+        "hosts": tuple(dict.fromkeys(host for _, chain in chains.values() for host in chain["hosts"])),
+        "gaps": [gap for _, chain in chains.values() for gap in chain["gaps"]],
+    }
+
+
+def prefix(scope: dict) -> str:
+    """Environment prefix for a command run under `scope`'s isolated Node/Corepack tools."""
+    path = f'PATH={T}/corepack/bin:{scope["bin"]}:"$PATH" ' if scope.get("bin") else ""
+    if pin := scope.get("pnpm"):
+        cache = shlex.quote(f"{HOME}/corepack/pnpm-{pin['version']}")
+        return f"{path}COREPACK_HOME={cache} COREPACK_DEFAULT_TO_LATEST=0 "
+    return path
+
+
+def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
+    """Wrap `line` in `scope`'s isolated Node/Corepack environment and failure marker."""
+    env = prefix(scope)
+    if scope.get("failure"):
+        env += f'DAODAN_RESTORE_FAILURE={scope["failure"]} '
+    if not env:
+        return line
+    pin = scope.get("pnpm")
+    activate = ""
+    if pin and install:
+        version = shlex.quote(f"pnpm@{pin['version']}")
+        activate = (
+            f"{COREPACK_INSTALL}; {COREPACK}; "
+            f"corepack install -g {version} >&2 || {{ echo 'DAODAN-MISSING {version}' >&2;"
+            ' touch "$DAODAN_RESTORE_FAILURE"; exit 1; }; '
+        )
+    return f"{env}sh -c {shlex.quote(activate + line)} || true"
+
+
+def verify(scope: dict) -> str:
+    """Shell predicate verifying that `scope`'s restore succeeded and declared Node/Bun ranges are satisfied."""
+    from daodan.core import preparation as _prep
+
+    if scope.get("conflict"):
+        return "false"
+    checks = [f'test ! -f {scope["failure"]}'] if scope.get("failure") else []
+    checks += [f'test -x {scope["bin"]}/{tool}' for tool in scope.get("required", ())]
+    semver = f"{T}/node/lib/node_modules/npm/node_modules/semver"
+    judge = shlex.quote(f"process.exit(require('{semver}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+    for requirement in scope.get("declared", ()):
+        version = str(requirement.get("version") or "")
+        tool = requirement["tool"]
+        alias = version.lower()
+        if tool == "node" and (alias == "lts" or alias.startswith("lts/")):
+            name = "*" if alias == "lts" else alias.removeprefix("lts/")
+            lts = shlex.quote(
+                "const lts = process.release.lts; process.exit(typeof lts === 'string' && "
+                "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
+            )
+            checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
+        elif version and not _prep.EXACT.fullmatch(version):
+            checks.append(
+                f"v=$({prefix(scope)}{tool} --version)"
+                f' && {T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}'
+            )
+    return " && ".join(checks) or ":"
+
+
+def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -> dict:
+    """`{restores, lines, generate, hosts, gaps}` (plus `runtime` when `runtime_roots` is given) for Node packages."""
+    files, named, manifests = list(files), {}, {}
+    for rel in files:
+        if posixpath.basename(rel) == "package.json":
+            try:
+                manifest = json.loads(read(rel))
+            except (OSError, ValueError):
+                manifest = None
+            manifest = manifest if isinstance(manifest, dict) else {}
+            manifests[folder_of(rel)] = manifest
+            manager = str(manifest.get("packageManager") or "").split("@")[0]
+            if manager:
+                named[folder_of(rel)] = manager
+
+    def covered(target_folder: str, roots_map: dict[str, str]) -> bool:
+        def names(root: str, manager: str) -> bool:
+            yaml_rel = posixpath.normpath(f"{root}/pnpm-workspace.yaml")
+            return _names(
+                _workspaces(manifests.get(root, {}), read(yaml_rel) if yaml_rel in files else "", manager),
+                target_folder if root == "." else target_folder[len(root) + 1 :],
+            )
+
+        return any(
+            root != target_folder and inside(target_folder, root) and names(root, manager)
+            for root, manager in roots_map.items()
+        )
+
+    lerna = {folder_of(rel): _lerna(read(rel)) for rel in files if posixpath.basename(rel) == "lerna.json"}
+
+    def lerna_root(target_folder: str, owners: dict[str, str]) -> str | None:
+        return next(
+            (
+                root
+                for root in sorted(lerna, key=len, reverse=True)
+                if root in owners
+                and root != target_folder
+                and inside(target_folder, root)
+                and _names(lerna[root]["packages"], target_folder if root == "." else target_folder[len(root) + 1 :])
+            ),
+            None,
+        )
+
+    found = node_restores(files, named)
+    roots: dict[str, str] = {}
+    for manager, target_folder in sorted(
+        ((m, f) for m, folders, _unlocked in found for f in folders),
+        key=lambda item: (0 if item[1] == "." else item[1].count("/") + 1, item[1]),
+    ):
+        if not covered(target_folder, roots):
+            roots[target_folder] = manager
+    found = [(manager, [f for f in folders if f in roots], unlocked) for manager, folders, unlocked in found]
+    found = [row for row in found if row[1]]
+    local = local_dependencies(files, read)
+    blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
+    found = [
+        (manager, kept, unlocked)
+        for manager, folders, unlocked in found
+        for kept in [[f for f in folders if f not in blocked]]
+        if kept
+    ]
+    generation = found
+    generate = [_rebuild(manager, folders) for manager, folders, _unlocked in generation]
+    lerna_versions = {}
+    for root in (lerna.keys() & roots.keys()) - blocked:
+        lock = next(
+            (
+                posixpath.normpath(f"{root}/{name}")
+                for name in (*NPM_LOCKS, "pnpm-lock.yaml", "yarn.lock")
+                if posixpath.normpath(f"{root}/{name}") in files
+            ),
+            None,
+        )
+        lerna_versions[root] = lerna_major(
+            manifests.get(root, {}),
+            read(lock) if lock else "",
+            posixpath.basename(lock) if lock else "package-lock.json",
+        )
+    owner: dict[str, str] = {}
+    bootstrap: set[str] = set()
+    for target_folder, manager in roots.items():
+        if target_folder in blocked:
+            continue
+        root = lerna_root(target_folder, owner)
+        major = lerna_versions.get(root)
+        if (
+            root is not None
+            and major is not None
+            and major < 7
+            and _lerna_bootstraps(lerna[root], manifests.get(target_folder, {}).get("name") or "", manager)
+        ):
+            bootstrap.add(root)
+        else:
+            owner[target_folder] = manager
+    found = [
+        (manager, kept, unlocked)
+        for manager, folders, unlocked in found
+        for kept in [[f for f in folders if f in owner]]
+        if kept
+    ]
+    plan_map: dict[str, list[str]] = {}
+    for manager, folders, _unlocked in found:
+        plan_map[manager] = sorted(plan_map.get(manager, []) + folders)
+
+    asked = {
+        (pnpm(target_folder, manifests, read) or {}).get("version")
+        for manager, folders, unlocked in found
+        if manager == "pnpm" and not unlocked
+        for target_folder in folders
+        if not corepack_names(target_folder, manifests)
+    }
+    default_pnpm = asked.pop() if len(asked) == 1 else None
+    default_line = (
+        f"{COREPACK}; corepack install -g pnpm@{default_pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{default_pnpm}' >&2; "
+        if default_pnpm
+        else ""
+    )
+    lines = [
+        (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+        + (default_line if manager == "pnpm" and not unlocked else "")
+        + (f"{YARN_PROXY}; " if manager == "yarn" else "")
+        + _restore(manager, folders, unlocked)
+        for manager, folders, unlocked in found
+    ]
+    gaps = list(local)
+    gaps += [
+        {
+            "kind": "lifecycle_scripts_not_run",
+            "manager": "bun",
+            "path": target_folder,
+            "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run",
+        }
+        for target_folder in plan_map.get("bun", ())
+        if any(
+            (other == target_folder or covered(other, {target_folder: "bun"}))
+            and any(manifest.get(f) for f in DECLARED)
+            for other, manifest in manifests.items()
+        )
+    ]
+    for target_folder, manifest in sorted(manifests.items()):
+        if target_folder in owner or not any(manifest.get(field) for field in DECLARED) or any(
+            inside(target_folder, b) for b in blocked
+        ):
+            continue
+        if covered(target_folder, owner):
+            continue
+        root = lerna_root(target_folder, owner)
+        major = lerna_versions.get(root)
+        detail = "no workspace above names this folder"
+        if root is not None:
+            if major is None or major < 7:
+                if _lerna_bootstraps(lerna[root], manifest.get("name") or "", named.get(target_folder)):
+                    bootstrap.add(root)
+                    continue
+                detail = f"the Lerna bootstrap at {root} does not cover this folder"
+            else:
+                detail = (
+                    f"Lerna {major} at {root} has no bootstrap (removed in Lerna 7), and the workspaces of its"
+                    " package manager do not name this folder"
+                )
+        root = max((o for o in owner if inside(target_folder, o)), key=len, default=None)
+        gaps.append({
+            "kind": "restore_failed",
+            "manager": owner.get(root),
+            "path": target_folder,
+            "detail": f"its packages are not installed: {detail}",
+        })
+    if bootstrap:
+        plan_map["lerna"] = sorted(bootstrap)
+        lines.append(_restore("lerna", sorted(bootstrap)))
+    runtime = {}
+    if runtime_roots is not None:
+        environs = {manager: set(folders) for manager, folders in plan_map.items()}
+        for manager, folders, _unlocked in generation:
+            environs.setdefault(manager, set()).update(folders)
+        runtime = plan_runtime(runtime_roots, environs, manifests, read, toolchains)
+        scopes = runtime["scopes"]
+        lines = [
+            restore_scoped(
+                scopes[target_folder],
+                (
+                    (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+                    + (f"{YARN_PROXY}; " if manager == "yarn" else "")
+                    + _restore(manager, [target_folder], unlocked, scoped=True)
+                ),
+            )
+            for manager, folders, unlocked in found
+            for target_folder in folders
+        ]
+        if bootstrap:
+            lines += [
+                restore_scoped(scopes[target_folder], _restore("lerna", [target_folder], scoped=True))
+                for target_folder in sorted(bootstrap)
+            ]
+        generate = [
+            restore_scoped(scopes[target_folder], _rebuild(manager, [target_folder], scoped=True), install=False)
+            for manager, folders, _unlocked in generation
+            for target_folder in folders
+        ]
+    return {
+        "restores": plan_map,
+        "lines": lines,
+        "generate": generate,
+        "gaps": gaps,
+        "hosts": tuple(dict.fromkeys(host for manager in plan_map for host in RESTORES[manager]["hosts"])),
+        **({"runtime": runtime} if runtime else {}),
+    }
+
+
+def prepared_roots(project_dir: Path, roots, refused_gaps=(), *, runtime_roots=None, toolchains=()) -> dict:
+    """Plan Node restores for package folders `roots` in `project_dir`, keeping the project's native linker."""
+    names = (
+        "package.json",
+        "pnpm-workspace.yaml",
+        "lerna.json",
+        *(lock for spec in RESTORES.values() if spec.get("family") == "node" for lock in spec.get("locks", ())),
+    )
+    files = [
+        posixpath.join(root, name)
+        for root in sorted(roots)
+        for name in names
+        if (project_dir / root / name).is_file()
+    ]
+    return node_prepare(
+        files,
+        lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"),
+        refused_gaps,
+        runtime_roots=runtime_roots,
+        toolchains=toolchains,
+    )

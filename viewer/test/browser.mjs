@@ -20,7 +20,7 @@ try {
   const palette = page.getByRole('dialog', { name: 'Digita un comando' });
   const choose = async command => {
     await page.keyboard.press('Control+k');
-    await palette.getByRole('option', { name: command }).click();
+    await palette.getByRole('option', { name: command }).first().click();  // the same command can also be in Recents
   };
   const schemeIs = (where, wanted) => where.waitForFunction(value => document.documentElement.dataset.scheme === value, wanted);
   const kept = () => page.evaluate(() => localStorage.getItem('daodan.theme'));
@@ -85,7 +85,7 @@ try {
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
-    assert.match(await foot.innerText(), /App locale: il codice resta sul tuo disco · Motore: claude/);
+    assert.match(await foot.innerText(), /App locale · Motore: Claude Code/);
     const keys = () => foot.getByRole('list', { name: 'Tasti' }).innerText();  // Ctrl+K is on its button
     assert.match(await keys(), /F6\s*Regione successiva/);
     assert.doesNotMatch(await keys(), /Ctrl\s*[KF]/);  // this stage has no search
@@ -99,9 +99,8 @@ try {
     await forward('Continua').waitFor();
     await serve({ context: null, job: { state: 'idle' } });
     await line('Nessuna repository').waitFor();
-    await stageSays('Repository', 'passo attuale');
-    assert.equal(await path.getByRole('listitem').count(), 1);  // the plan is of a context: without one, Repository alone
-    await main.getByText('Nessuna repository selezionata sul server.').waitFor();
+    await main.getByRole('heading', { name: 'Analizza una repository GitHub' }).waitFor();
+    assert.equal(await main.getByRole('region', { name: 'Progetto attivo' }).count(), 0);
     assert.ok(await forward('Verifica accesso').isDisabled());
     await footBar.getByText('Scrivi l’URL della repository.', { exact: true }).waitFor();
     assert.deepEqual(await footAt(), place);
@@ -159,11 +158,11 @@ try {
     await footBar.getByText('Preparazione in corso.', { exact: true }).waitFor();
     await main.getByText('Preparazione in corso: Checkout del branch · dev.', { exact: true }).waitFor();
     await main.getByRole('progressbar', { name: 'Preparazione in corso' }).waitFor();
-    await stageSays('Repository', 'in corso');
+    assert.equal(await path.count(), 0);  // there is no plan to navigate yet
     assert.equal(await wrong('Selezione non riuscita.').count(), 0);
     await serve({ context: null, job: { state: 'failed', step: 'checkout', detail: 'branch non trovato' } });
     await wrong('Preparazione non riuscita (Checkout del branch).').filter({ hasText: 'branch non trovato' }).waitFor();
-    await stageSays('Repository', 'non riuscito');
+    await line('Nessuna repository').filter({ hasText: 'Preparazione non riuscita' }).waitFor();
     await prepare.click();
     await line('Preparazione in corso').waitFor();
     mode.premapStatus = 500;
@@ -414,7 +413,7 @@ try {
     assert.match(await unreachable.innerText(), /Errore[\s\S]*Server non raggiungibile\.[\s\S]*il run non si legge/);
     assert.ok(await selectable(unreachable.getByText('il run non si legge')));
     await line('Server non raggiungibile').waitFor();
-    assert.match(await foot.innerText(), /Server non raggiungibile · Motore: claude/);
+    assert.match(await foot.innerText(), /Server non raggiungibile · Motore: Claude Code/);
     for (const name of ['Motore', 'Codice', 'Grafo', 'Panoramica', 'Analisi']) {
       await tab(name).click();
       await screen(name);
@@ -436,19 +435,23 @@ try {
     await main.getByRole('button', { name: 'Cambia branch', exact: true }).click();
     await branch.filter({ hasText: /^main/ }).waitFor();
     await forward('Continua').waitFor();
-    // A narrow window: the screens are at the foot, and the path is a compact horizontal row of dots above the step.
+    // A narrow window: the screens are at the foot, and the path is a disclosure above the step.
     await page.setViewportSize({ width: 700, height: 820 });
     const views = page.getByRole('toolbar', { name: 'Viste', exact: true });  // under the bar, then at the foot
     await views.getByRole('button', { name: /^Analisi/ }).waitFor();
     assert.deepEqual([await tab('Analisi').count(), await fits()], [0, true]);
+    const pathButton = main.getByRole('button', { name: /^Percorso di analisi/ });
+    await pathButton.click();
     await stage('Repository').waitFor();
+    await pathButton.click();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
-    await views.getByRole('button', { name: /^Motore/ }).click();
+    const mobileViews = page.getByRole('navigation', { name: 'Viste', exact: true });
+    await mobileViews.getByRole('button', { name: /^Motore/ }).click();
     await screen('Motore');
     assert.equal(await tab('Analisi').count(), 0);
     assert.ok(await fits());
-    await views.getByRole('button', { name: /^Analisi/ }).click();
+    await mobileViews.getByRole('button', { name: /^Analisi/ }).click();
     await panel('Repository').waitFor();
     await main.getByText(`Passo 1 di ${STEPS.length}`, { exact: true }).waitFor();
     assert.ok(await fits());
@@ -665,7 +668,7 @@ try {
     await serve({ links: { state: 'failed', cause: 'nessuna regola' } });
     await alertIn(run, 'Chiamate fra i moduli').filter({ hasText: 'Non collegate. nessuna regola' }).waitFor();
     assert.ok(await focused(find));
-    await serve({ engine: { engine: null, engines: ['claude'] } });
+    await serve({ engine: { engine: null, engines: ['claude_code'] } });
     await says(run, /Scegli e salva prima un motore\.$/);
     assert.ok(await find.isDisabled());
     await button(run, 'Scegli il motore').click();
@@ -966,14 +969,14 @@ try {
     const lineKinds = page.getByRole('list', { name: 'Tipi di linea', exact: true });  // in the foot
     assert.match(await lineKinds.innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
-    await says(panel, '4 relazioni visibili');
+    await says(panel, '4 relazioni nel grafo');
     // The filters: the kind of relation, the neighbourhood of the group it is read from, the search. One button clears them.
     assert.ok(await clear.isDisabled());
     await pick('Relazioni', 'Import');
-    await says(panel, '0 relazioni visibili');
+    await says(panel, '0 relazioni nel grafo');
     await lineKinds.waitFor({ state: 'detached' });
     await clear.click();
-    await says(panel, '4 relazioni visibili');
+    await says(panel, '4 relazioni nel grafo');
     await page.getByText('Filtri azzerati: tutti i gruppi del grafo sono visibili.', { exact: true }).waitFor();
     assert.deepEqual([await focused(search), await clear.isDisabled()], [true, true]);
     await pick('Profondità', '1 livello');
@@ -1182,6 +1185,22 @@ try {
     await tab('Panoramica').click();
     const overview = page.getByRole('main', { name: 'Panoramica', exact: true });
     await overview.getByText('File analizzati', { exact: true }).waitFor();
+    await button(overview, 'Grafo del piano').click();
+    const planCanvas = page.getByRole('group', { name: 'Grafo del piano di analisi', exact: true });
+    const findAction = planCanvas.getByRole('searchbox');
+    await findAction.fill('Chiamate: go');
+    await findAction.press('Enter');
+    await detail('Azione').getByText('scip-go · 3 file', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await button(page, 'Torna al passo').click();
+    await button(page, 'Grafo del piano').waitFor();
+    await tab('Panoramica').click();
+    await button(overview, 'Grafo del codice').click();
+    await thing('Client').waitFor();
+    await tab('Panoramica').click();
+    await overview.getByRole('button', { name: '2 informazioni mancanti' }).click();
+    await detail('Che cosa manca').getByText(/go: no observer/).waitFor();
+    await page.keyboard.press('Escape');
     for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
     await overview.getByRole('button', { name: /^Client/ }).click();
     await groupIs('Client');
@@ -1282,8 +1301,16 @@ try {
     // The relations in view as a list, with the same filters.
     await button(panel, 'Elenco delle relazioni').click();
     const relationTable = panel.getByRole('table', { name: 'Relazioni', exact: true });
-    await relationTable.locator('tbody').getByRole('row').nth(3).waitFor();
+    const relationRows = relationTable.locator('tbody').getByRole('row');
+    await relationRows.nth(3).waitFor();
+    await relationRows.nth(1).click();
+    await button(detail('Relazione'), 'Mostra nel grafo').click();
+    await canvas.waitFor();
+    await detail('Relazione').getByRole('heading', { name: 'Client → Server' }).waitFor();
+    await button(panel, 'Elenco delle relazioni').click();
+    await relationRows.nth(1).and(page.locator('[aria-current=true]')).waitFor();
     await pick('Relazioni', 'Import');
+    await detail('Relazione').waitFor({ state: 'hidden' });
     await panel.getByText('Nessuna relazione', { exact: true }).waitFor();
     await clear.click();
     await button(panel, 'Elenco delle relazioni').click();
@@ -1346,7 +1373,7 @@ try {
     await serve({ context: null, job: { state: 'idle' } });
     await page.getByText('Seleziona prima una repository.', { exact: true }).waitFor();
     assert.deepEqual([await question.isDisabled(), await ask.isDisabled()], [true, true]);
-    await serve({ engine: { engine: null, engines: ['claude'] } });
+    await serve({ engine: { engine: null, engines: ['claude_code'] } });
     const choice = page.getByText('Scegli e salva prima un motore.', { exact: true });
     await choice.waitFor();
     assert.deepEqual([await question.isDisabled(), await ask.isDisabled()], [true, true]);
@@ -1361,7 +1388,7 @@ try {
     // The question and its answer, with the tools used.
     await question.fill('Dove si firma il token?');
     await ask.click();
-    const text = answer.getByText('Lo firma auth.ts', { exact: true });
+    const text = answer.getByRole('article').getByRole('paragraph').filter({ hasText: 'Lo firma auth.ts' });
     await text.waitFor();
     assert.match(await answer.innerText(), /Dove si firma il token\?[\s\S]*cerca[\s\S]*token[\s\S]*Lo firma auth\.ts/);
     assert.ok(await selectable(text));
@@ -1394,14 +1421,22 @@ try {
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
-    // The engine: an endpoint has an address, a model and a key; a local harness has an optional model and no address or key.
-    await serve({ engine: { engine: 'openai', engines: ['claude', 'openai'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
+    // The engine: a remote API endpoint has protocol, address, model, effort and key; a local harness has an optional model and no address or key.
+    await serve({ engine: { engine: 'remote', engines: ['claude_code', 'remote'], protocol: 'openai-chat', protocols: ['openai-chat', 'openai-responses', 'anthropic'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
     const engine = main.getByRole('combobox', { name: 'Motore', exact: true });
-    assert.match(await engine.innerText(), /Claude Code \(riga di comando\)/);
-    assert.deepEqual([await field('Indirizzo dell’endpoint').count(), await field('Chiave').count(), await field('Modello').count()], [0, 0, 1]);
+    assert.match(await engine.innerText(), /Claude Code/);
+    assert.deepEqual([
+      await field('Indirizzo dell’endpoint').count(),
+      await field('Chiave').count(),
+      await field('Modello').count(),
+      await main.getByRole('combobox', { name: 'Protocollo', exact: true }).count(),
+      await main.getByRole('combobox', { name: 'Effort', exact: true }).count(),
+    ], [0, 0, 1, 0, 0]);
     await engine.click();
-    await page.getByRole('option', { name: 'Endpoint compatibile OpenAI' }).click();
+    await page.getByRole('option', { name: 'Servizio API' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
+    await main.getByRole('combobox', { name: 'Protocollo', exact: true }).waitFor();
+    await main.getByRole('combobox', { name: 'Effort', exact: true }).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
     assert.equal(await field('Chiave').getAttribute('type'), 'password');
     // The key's removal is confirmed, from «Annulla»: Escape and it leave the key, and the focus goes back.
@@ -1429,16 +1464,16 @@ try {
     const probe = button('Prova il motore');
     leave = await answered('/api/app/probe', async route => {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      await route.fulfill({ json: { engine: 'openai', reachable: true, tools: true } });
+      await route.fulfill({ json: { engine: 'remote', reachable: true, tools: null } });
     });
     await probe.click();
     await busyNow(probe);
     await said('Prova in corso…').waitFor();
-    await said('openai: risponde, chiama gli strumenti.').waitFor();
+    await said('remote: risponde, strumenti tramite MCP.').waitFor();
     await leave();
-    leave = await answered('/api/app/probe', route => route.fulfill({ json: { engine: 'openai', reachable: false, tools: null, detail: 'rifiutato' } }));
+    leave = await answered('/api/app/probe', route => route.fulfill({ json: { engine: 'remote', reachable: false, tools: null, detail: 'rifiutato' } }));
     await probe.click();
-    await wrong('openai: non risponde. rifiutato').waitFor();
+    await wrong('remote: non risponde. rifiutato').waitFor();
     await leave();
     // The form is saved, and the key is not kept in the page.
     await field('Indirizzo dell’endpoint').fill('https://api.test/v1');
@@ -1446,7 +1481,7 @@ try {
     await field('Chiave').fill('segreta');
     await field('Chiave').press('Enter');
     await said('Motore salvato.').waitFor();
-    assert.deepEqual(engineRequests.slice(1), [{ engine: 'openai', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
+    assert.deepEqual(engineRequests.slice(1), [{ engine: 'remote', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
     assert.equal(await field('Chiave').inputValue(), '');
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);
@@ -1656,7 +1691,7 @@ try {
   await thing('pay').click();
   await details.getByRole('heading', { name: 'pay', exact: true }).waitFor();
   await fitAll();
-  await closes('checkout.tsx').click();  // closing lifts selection to the closed group that now stands for it
+  await row('Chiudi checkout.tsx').click();  // closing lifts selection to the closed group that now stands for it
   await frame('checkout.tsx').waitFor({ state: 'detached' });
   await thing('checkout.tsx').and(page.locator('[aria-current="true"]')).waitFor();
   await closeIn(details);
@@ -1821,8 +1856,8 @@ try {
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
   mode.mapRenamed = null;
-  // Profile selector, order invariance (architettura.md, «Aprire, chiudere e filtrare senza disorientare»), and flow
-  // divergences (architettura.md, «Seguire un flusso attraverso i gruppi») on the map (T2.F.5).
+  // Profile selector, order invariance (map-model.md, «Depth: opening and closing»), and flow
+  // divergences (map-model.md, «Following a flow across groups») on the map (T2.F.5).
   mode.profiles = true;
   await page.reload();
   await thing('server').waitFor();
@@ -2345,7 +2380,7 @@ try {
   await details.getByRole('heading', { name: 'checkout.tsx', exact: true }).waitFor();
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  await closes('web').click();
+  await row('Chiudi web').click();  // the session can leave the frame's arrow under the zoom controls
   await frame('web').waitFor({ state: 'detached' });
   await sessionRow.press('Enter');
   await session.waitFor({ state: 'detached' });
@@ -2407,7 +2442,7 @@ try {
     await win.evaluate(() => window.setServerState({}));
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
     await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').length === 2);
-    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
+    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con lacune.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
     await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
     await win.keyboard.press('Space');
     await asks('other.example.com');

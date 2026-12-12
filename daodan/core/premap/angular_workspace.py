@@ -28,10 +28,12 @@ from pathlib import PurePosixPath
 
 from daodan.core.premap import command_nodes
 
-NAME, VERSION, RANK = "angular-workspace", "daodan/premap/v2", "model"
+NAME, VERSION, RANK = "angular-workspace", "daodan/premap/v3", "model"
 COMMAND_NODES = True
 SCRIPT = "daodan-angular-workspace"  # what `container_runner.TOOLS` installs: `angular_workspace.mjs` run by its Node
 FILES = ("angular.json", ".angular.json")  # the workspace files the Angular CLI looks for, in its order
+COMMAND_MANIFESTS = FILES
+MODEL_FACETS = ("units", "workspace", "starts", "builds", "tests")
 CLI = ("npx", "--no", "ng")
 
 
@@ -45,7 +47,7 @@ def commands(context):
 
 
 def read(context, commands, results):
-    starts, builds, tests, listed, gaps = [], [], [], [], []
+    starts, builds, tests, listed, gaps, units, workspaces = [], [], [], [], [], [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]
         file = next(rel for name in FILES for rel in [name if folder == "." else f"{folder}/{name}"]
@@ -57,12 +59,21 @@ def read(context, commands, results):
         if not isinstance(projects, list):
             said = (result["stderr"] or result["stdout"] or "").strip()[-400:]
             gaps.append({"kind": "model_failed", "path": file,
-                         "detail": f"{SCRIPT} exited with {result['returncode']}: {said}"})
+                         "detail": f"{SCRIPT} exited with {result['returncode']}: {said}. "
+                                   "Check the Angular workspace and restore its CLI in the container."})
             continue
+        members = set()
         lines, nodes, tested = command_nodes.json_lines(context.inventory.text(file) or "{}"), [], None
         for project in projects:
             name, targets = project["name"], project.get("targets") or {}
-            root = posixpath.normpath(posixpath.join(folder, project.get("root") or "."))
+            location = project.get("root") or "."
+            if posixpath.isabs(location) or ".." in PurePosixPath(location).parts:
+                gaps.append({"kind": "model_partial", "path": file,
+                             "detail": f"{name} has no project-relative root. Check its Angular workspace entry."})
+                continue
+            root = posixpath.normpath(posixpath.join(folder, location))
+            members.add(root)
+            units.append({"root": root, "kind": "angular-project", "name": name, "manifest": file})
             where = f"{file}#projects.{name}.targets"
             for target, spec in targets.items():  # every target, by `ng run`, and each of its configurations
                 key = next((("projects", name, held, target) for held in ("architect", "targets")
@@ -80,10 +91,12 @@ def read(context, commands, results):
             if "build" in targets:
                 builds.append({"root": root, "runner": CLI[0], "argv": [*CLI, "build", "--project", name],
                                "declared_in": f"{where}.build"})
+        workspaces.append({"root": folder, "tool": "angular", "manifest": file, "members": sorted(members)})
         if tested:  # `ng test` with no project runs the target in each project that has it (the CLI's multiTarget)
             tests.append({"root": folder, "runner": "ng", "argv": [*CLI, "test", "--watch=false"], "declared_in": tested})
         if nodes:
             listed.append({"path": file, "nodes": nodes, "partial": False})
-    facts = {key: value for key, value in (("starts", starts), ("builds", builds), ("tests", tests),
+    facts = {key: value for key, value in (("units", units), ("workspace", workspaces),
+                                           ("starts", starts), ("builds", builds), ("tests", tests),
                                            ("command_files", listed)) if value}
     return {"facts": facts, "gaps": gaps}

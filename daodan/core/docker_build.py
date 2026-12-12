@@ -175,7 +175,7 @@ def _listing(base: Path) -> tuple[set[str], set[str]]:
 
 def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[str]]:
     """The files and folders of the build context, relative to it: what the copy of the checkout carries under it
-    (`container.carried`: never a file Daodan never reads), less what its .dockerignore leaves out (`excluded`, the
+    (`container.carried`), less what its .dockerignore leaves out (`excluded`, the
     pre-map's, relative to the context, a folder ending in /)."""
     from daodan.core import container
     walked, kept, links, _ = container.carried(Path(project))
@@ -201,8 +201,8 @@ def _absent(sources: list[str], project: Path, build: dict) -> list[str]:
     carried, disk = _context(project, context), _listing(Path(project) / context)
     return [f"{source}: {build.get('dockerignore')} leaves it out of the build context {context}"
             if _sources(source, *carried) else
-            f"{source}: not in Daodan's copy of the checkout (a file it never reads, or one Git does not track in a "
-            f"folder the snapshot leaves out)" if _sources(source, *disk) else
+            f"{source}: not in Daodan's copy of the checkout (Git ignores it, or does not track it in a folder "
+            f"the snapshot leaves out)" if _sources(source, *disk) else
             f"{source}: not in the build context {context}" for source in sources]
 
 

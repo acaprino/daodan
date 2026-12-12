@@ -1,0 +1,47 @@
+# The table of Ubuntu's system libraries (daodan/data/system-libraries.tsv): built again every week from the Contents
+# indexes of the Ubuntu archive and the loader of Daodan's image (daodan/core/preparation/libraries.py says how), and
+# committed to develop when a row changed; a push made by this workflow starts no workflow by itself, so it then runs
+# the checks of develop that .github/suite.json names under "verify", as suite.yml does. It runs every Monday, and on
+# demand (gh workflow run libraries.yml). GitHub runs a schedule and a dispatch only from the file on main: it works once
+# a release has brought it there; until then the owner runs the same command.
+name: System libraries
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: system-libraries
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  table:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          persist-credentials: false
+      - name: Build the table from Ubuntu's indexes and the image's loader
+        run: python3 -m daodan.core.preparation.libraries --out daodan/data/system-libraries.tsv
+      - name: Commit it to develop when a row changed, and check develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- daodan/data/system-libraries.tsv; then exit 0; fi
+          git diff --stat -- daodan/data/system-libraries.tsv
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'chore(preparation): the table of system libraries from the latest Ubuntu indexes' \
+            -- daodan/data/system-libraries.tsv
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:develop
+          while IFS= read -r workflow; do
+            gh workflow run "$workflow" --ref develop
+          done < <(jq -er '.verify[]' .github/suite.json)

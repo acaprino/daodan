@@ -6,7 +6,10 @@
 
 A model writes the rules once per project (`daodan/flow-rules/v1`); this module only
 applies them, so the same snapshot and rules always give the same links. A rule
-says where a construct is and what it means.
+says where a construct is and what it means. A link that exists only through a rule of
+that file, or through a classification a model supplied, says so (`rule: true`): the file
+names no author for a rule, so each of its rules counts as a model's
+(`edge_view.generators`).
 
 Where, one of:
 
@@ -110,6 +113,8 @@ MODULE = "<module>"  # the node of the code a file runs outside any named functi
 ECOSYSTEMS = {"python": "pypi", "npm": "npm", "maven": "maven", "gomod": "go", "cargo": "crates", "nuget": "nuget"}
 _FIELDS = {"callee", "written", "attribute", "in", "link", "store", "key", "actions_in", "route", "strip",
            "decorates", "handler", "entry", "node_type"}
+# The `source` of a classified entry that is a rule of the file (`regola`) or a model's answer (`modello`); `registro` is Daodan's own.
+RULE_SOURCES = ("regola", "modello")
 NODE_TYPES = ("attore", "schermata", "funzionalità", "servizio o API", "gateway", "database", "coda",
               "autenticazione", "dispositivo", "filesystem", "altro")
 # A rule's own fields (`arg0`, `part1`, `arg1.method|GET`), not source text.
@@ -166,8 +171,7 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
                 raise ValueError(f"{where}: supplied classifications must have source modello; registry decisions come from Daodan")
             if set(rule) != {"link", "reader", "shape", "entry", "source"} or rule["link"] != "ingresso" or (
                     rule["reader"] not in (entries.ATTRIBUTE, entries.ARGUMENT, entries.DECORATOR, entries.NOIR, entries.MANIFEST,
-                                             *(source.NAME for source in (*entry_points.FRAMEWORK_SOURCES, *entry_points.TEMPLATE_SOURCES)),
-                                             *entry_points.tree_readers())
+                                             *(source.NAME for source in (*entry_points.FRAMEWORK_SOURCES, *entry_points.TEMPLATE_SOURCES)))
                     or not isinstance(rule["shape"], str) or not rule["shape"]
                     or rule["entry"] not in (*entries.ENTRY_KINDS, entries.NO_ENTRY)):
                 raise ValueError(f"{where}: invalid shape classification or entry kind")
@@ -1068,6 +1072,11 @@ def path_schema(path: str) -> str | None:
     return key[2] if key else None
 
 
+def _by_rule(call: dict, *offers: dict) -> dict:
+    """`{rule: True}` for a route link one of whose ends a rule of the file gave: without that rule the join is not there."""
+    return {"rule": True} if call.get("rule") or any(offer.get("rule") for offer in offers) else {}
+
+
 def _declared_routes(found: list[dict], offered: list[dict]) -> tuple[list[dict], list[dict]]:
     """`(points, gaps)`: the routes the adapters declare as offered points of `REST`, and those that cannot be one. `found` are
     the entries already classified (an entry of kind `rotta` on a function, no gap: the same classification as the entries
@@ -1090,7 +1099,8 @@ def _declared_routes(found: list[dict], offered: list[dict]) -> tuple[list[dict]
         # shortcut: the declared route goes whatever the calling service, so a call of another service than the rule's finds no declared route of that function, when one function is offered under two services
         if key and (item["symbol"], *key[1:]) not in taken:
             taken.add((item["symbol"], *key[1:]))
-            points.append({"symbol": item["symbol"], "key": key, "site": item["site"]})
+            points.append({"symbol": item["symbol"], "key": key, "site": item["site"],
+                           **({"rule": True} if item.get("source") in RULE_SOURCES else {})})
     return points, gaps
 
 
@@ -1129,6 +1139,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         else:
             (written if "written" in rule else attributes).append(rule)
     wanted = {rule["callee"].rsplit("::", 1)[1].split(".")[-1] for rule in rules if "callee" in rule}
+    recorded = {id(rule) for rule in rules}  # the rules of the file: not the ones `http_wrappers` proves, nor the client table's
     accesses, entries, actions, routes_offered, route_calls, gaps, calls = [], [], [], [], [], [], []
     held: dict[tuple[str, str, str], str] = {}
     called: dict[tuple[str, str, str], tuple] = {}  # (caller, ecosystem, package) -> site, resolver, file of 1st call
@@ -1259,7 +1270,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                         found = members.get(id(rule), {}).get(key)
                         if not found:
                             accesses.append({"symbol": owner, "link": link, "store": rule["store"], "key": key,
-                                             "site": site, **basis})
+                                             "site": site, "rule": True, **basis})
                         elif len(found) > 1:
                             gaps.append({"site": site, "symbol": owner, "reason": f"{rule['store']}/{key}: several functions"})
                         elif bound and bound[0] == "name" and len(keys) == 1 and rule["key"] == "selector":
@@ -1268,7 +1279,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                             if variable := dict(bound[1]).get(key):
                                 held[(ref["file"], owner, variable)] = found[0]
                         else:
-                            calls.append({"from": owner, "to": found[0], "site": site, "origin": "dedotto"})
+                            calls.append({"from": owner, "to": found[0], "site": site, "origin": "dedotto", "rule": True})
                 elif link in REST.pair:
                     route = rule["route"]
                     key = REST.key(_value(route["service"], call, facts), _value(route["method"], call, facts),
@@ -1276,7 +1287,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     if key is None:
                         gaps.append({"site": site, "symbol": owner, "reason": f"{link}: route {_not_literal(call)}"})
                         continue
-                    record = {"symbol": owner, "key": key, "site": site}
+                    record = {"symbol": owner, "key": key, "site": site, **({"rule": True} if id(rule) in recorded else {})}
                     (routes_offered if link == "offre" else route_calls).append(record)
                     if link == "offre":
                         entries.append({"symbol": owner, "kind": "rotta", "site": site})
@@ -1287,7 +1298,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     if handler is None:
                         gaps.append({"site": site, "symbol": owner, "reason": "attiva: handler not a named function"})
                         continue
-                    actions.append({"symbol": owner, "handler": handler, "label": _value("arg0", call, facts), "site": site})
+                    actions.append({"symbol": owner, "handler": handler, "label": _value("arg0", call, facts), "site": site,
+                                    "rule": True})
                     entries.append({"symbol": handler, "kind": "azione", "site": site})
                 elif link == "ingresso":
                     entries.append({"symbol": owner, "kind": rule["entry"], "site": site})
@@ -1321,7 +1333,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 outer, _ = resolver.lexical(file, facts.declarations[caller]["scope"], name)
                 if captured is None or captured != outer:
                     continue
-            calls.append({"from": caller, "to": target, "site": site, "origin": "dedotto"})
+            calls.append({"from": caller, "to": target, "site": site, "origin": "dedotto", "rule": True})
         _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps)
         starts = {entry["symbol"] for entry in entries if entry.get("reader") != "observed"}
         entries[:] = [entry for entry in entries if entry.get("reader") != "observed" or entry["symbol"] not in starts]
@@ -1357,7 +1369,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         store_node = f"store:{access['store']}/{access['key']}"
         ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
         edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
-                      **{k: access[k] for k in ("site", "confidence", "resolver", "conflict") if k in access}})
+                      **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}})
     route_edges: list[dict] = []
     for call, found in join(REST, route_calls, routes_offered):
         if len(found) > 1 and declared_profiles:
@@ -1366,24 +1378,25 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 call, found, declared_profiles, modules_of, caller_literals.get(caller_file, frozenset())
             )
             if prof_edges:
-                route_edges.extend(prof_edges)
+                offers = {offer["site"]: offer for offer in found}
+                route_edges.extend({**edge, **_by_rule(call, offers[edge["offered"]])} for edge in prof_edges)
                 continue
         if len(found) != 1:
             gap = {"site": call["site"], "symbol": call["symbol"],
                    "reason": f"route {' '.join(part for part in call['key'] if part)}: "
                              f"{'several handlers' if found else 'no handler'}"}
             gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
-                         "offered": sorted(o["site"] for o in found)} if found else gap)
+                         "offered": sorted(o["site"] for o in found), **_by_rule(call, *found)} if found else gap)
             continue
         route_edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
                             "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
-                            **({"spec": True} if found[0].get("spec") else {})})
+                            **({"spec": True} if found[0].get("spec") else {}), **_by_rule(call, found[0])})
     edges += route_edges
     edges += _join_observed_routes(observed_asked, observed_offered, route_edges, gaps)
     for action in actions:
         edges.append({"from": action["symbol"], "to": action["handler"], "type": "attiva", "origin": "dedotto",
                       "site": action["site"], "label": action["label"],
-                      **{key: action[key] for key in ("shape", "column", "handler_source", "handler_confidence")
+                      **{key: action[key] for key in ("shape", "column", "handler_source", "handler_confidence", "rule")
                          if key in action}})
     added = {item.rpartition("@")[0] for items in view["profile"].get("types_added", {}).values() for item in items}
     uses, in_tests, gave = _service_uses(called, ties, external, added)
@@ -1416,10 +1429,12 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         stores[f"{access['store']}/{access['key']}"]["writes" if access["link"] == "scrive" else "reads"].add(access["symbol"])
     unique = {}
     for edge in edges:
-        unique.setdefault((edge["from"], edge["to"], edge["type"], edge["site"], edge["origin"],
-                           edge.get("confidence"), edge.get("resolver"), edge.get("column"),
-                           edge.get("handler_confidence"), bool(edge.get("conflict")),
-                           tuple(edge.get("route") or ()), edge.get("profile")), edge)
+        kept = unique.setdefault((edge["from"], edge["to"], edge["type"], edge["site"], edge["origin"],
+                                  edge.get("confidence"), edge.get("resolver"), edge.get("column"),
+                                  edge.get("handler_confidence"), bool(edge.get("conflict")),
+                                  tuple(edge.get("route") or ()), edge.get("profile")), edge)
+        if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
+            kept["rule"] = True
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
@@ -1622,7 +1637,8 @@ def _observed_route_targets(entries: list[dict], routes_offered: list[dict]) -> 
                 key = REST.key(ANY_SERVICE, method, item["schema"])
                 if key:
                     seen.add((item["symbol"], method, item["schema"]))
-                    targets.append({"symbol": item["symbol"], "key": key, "site": item["site"]})
+                    targets.append({"symbol": item["symbol"], "key": key, "site": item["site"],
+                                    **({"rule": True} if item.get("source") in RULE_SOURCES else {})})
     return targets
 
 
@@ -1749,6 +1765,7 @@ def _join_observed_routes(observed_asked: list[dict], observed_offered: list[dic
                 "reason": f"observed route {' '.join(part for part in call['key'] if part)}: several handlers",
                 "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
                 "offered": sorted(o["site"] for o in found),
+                "origin": "osservato", "confidence": edge_view.OBSERVED,  # only a run saw the request
             })
             continue
         if len(found) != 1:
@@ -1778,7 +1795,7 @@ def _join_observed_routes(observed_asked: list[dict], observed_offered: list[dic
             "from": src_symbol, "to": target["symbol"], "type": "chiama", "origin": "osservato",
             "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
             "site": src_site, "route": route_key, "offered": target["site"], "observed": obs_payload,
-            **({"spec": True} if target.get("spec") else {}),
+            **({"spec": True} if target.get("spec") else {}), **_by_rule(call, target),
         })
     return list(added.values())
 
@@ -1818,10 +1835,12 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
             evidence["schema"] = item["schema"]
             if item.get("page"):
                 evidence["page"] = True
+        source = "regola" if legacy else rule["source"]
         found.append({"symbol": handler, "site": site, "kind": "azione" if legacy else rule["entry"],
-                      "source": "regola" if legacy else rule["source"], **evidence})
+                      "source": source, **evidence})
         if owner:
-            actions.append({"symbol": owner, "site": site, "handler": handler, **evidence, "label": item.get("label") or shape})
+            actions.append({"symbol": owner, "site": site, "handler": handler, **evidence, "label": item.get("label") or shape,
+                            **({"rule": True} if source in RULE_SOURCES or item.get("unbound") else {})})
 
 
 def _external_nodes(manifest: Path, graph=None) -> list[dict]:

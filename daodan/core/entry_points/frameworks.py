@@ -39,12 +39,18 @@ def excerpt(result: dict) -> str:
     return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
 
 
-def stopped(result: dict, script: str, seconds: str, memory_gb: int) -> str:
+def memory_gb(result: dict, least: int) -> str:
+    """The GB of memory the run of `result` had (`container.run_commands`), `least` (the tool's own, in GB) where it does
+    not say."""
+    return f"{(result.get('memory') or least * 2**30) / 2**30:g}"
+
+
+def stopped(result: dict, script: str, seconds: str, least: int) -> str:
     """Why a source's script did not give its answer, in the words of the tool: the cause it wrote, or the limit that ended it."""
     if result["returncode"] == 124:  # `timeout` ended the command
         return f"{script} did not end in {seconds} seconds"
     if result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        return f"{script} was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({memory_gb} GB)"
+        return f"{script} was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({memory_gb(result, least)} GB)"
     return f"{script} exited with {result['returncode']}: {excerpt(result)}"
 
 

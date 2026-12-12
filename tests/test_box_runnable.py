@@ -1,4 +1,4 @@
-"""The black box `runnable` (`daodan.core.boxes.runnable`): which modules of the project start, on what Daodan knows.
+"""The black box `runnable` (`daodan.core.delegated_tasks.runnable`): which modules of the project start, on what Daodan knows.
 
 Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
 graph's id on each, one for no module and a second one dropped, the modules left without one told, the model's word
@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import boxes, mcp_service  # noqa: E402
-from daodan.core.boxes import commands, runnable  # noqa: E402
+from daodan.core import delegated_tasks, mcp_service  # noqa: E402
+from daodan.core.delegated_tasks import commands, runnable  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401  (`masked`: every call's text is masked first)
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
@@ -62,7 +62,7 @@ def test_the_modules_go_in_one_call_a_line_each_and_each_answer_gets_the_graph_s
                   row("Lib", used_by=["Web"]))
     engine = Said(answer(verdict("Web", category="module", kind="app", surfaces=["web"], description="The shop's pages."),
                          verdict("Lib", category="module", kind="library", runnable=False)))
-    record = boxes.run(runnable.BOX, asked, engine)
+    record = delegated_tasks.run(runnable.TASK, asked, engine)
     assert record["state"] == "ran" and record["gaps"] == [] and len(engine.tasks) == 1
     prompt = engine.tasks[0]["prompt"]
     assert prompt.startswith("MODULES:\n") and len(prompt.splitlines()) == 3
@@ -81,14 +81,14 @@ def test_what_is_not_known_stays_in():
     """A wrong `false` takes a module away from the steps after this one: only a record that ran takes one out."""
     asked = given(row("Web"), row("Lib"), row("Cli"))
     everything = ["Web", "Lib", "Cli"]
-    stub = boxes.run(runnable.BOX, asked)
-    assert stub["state"] == "stub" and "DAODAN_BOX_RUNNABLE" in stub["gaps"][0]["remedy"]
-    failed = boxes.run(runnable.BOX, asked, Said(answer(), state="failed"))
+    stub = delegated_tasks.run(runnable.TASK, asked)
+    assert stub["state"] == "stub" and "DAODAN_TASK_RUNNABLE" in stub["gaps"][0]["remedy"]
+    failed = delegated_tasks.run(runnable.TASK, asked, Said(answer(), state="failed"))
     assert failed["state"] == "failed"
     for record in (stub, failed, None, {"state": "missing", "output": None}):
         assert runnable.units(asked, record) == everything
     # `Lib` does not run; `Web` is not answered; the answer for `Cli` breaks the schema (`engine` removed) and is dropped alone
-    broken = boxes.run(runnable.BOX, asked, Said(answer(
+    broken = delegated_tasks.run(runnable.TASK, asked, Said(answer(
         verdict("Lib", category="module", kind="library", runnable=False),
         verdict("Cli", category="module", kind="engine"))))
     assert broken["state"] == "ran" and [one["unit"] for one in broken["output"]["modules"]] == ["Lib"]
@@ -99,7 +99,7 @@ def test_what_is_not_known_stays_in():
 
 def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():
     asked = given(row("Web"))
-    record = boxes.run(runnable.BOX, asked, Said(answer(
+    record = delegated_tasks.run(runnable.TASK, asked, Said(answer(
         verdict("Web", category="module", kind="app", surfaces=["web"]),
         verdict("Ghost"),
         verdict("Web", category="module", kind="library", runnable=False))))
@@ -116,7 +116,7 @@ def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
     overwriting the model's answer."""
     asked = given(row("Docs", starts=["npm run start"], frameworks=["docusaurus"]), row("Desk", surfaces=["desktop"]),
                   row("Lib"), row("Cfg"))
-    record = boxes.run(runnable.BOX, asked, Said(answer(
+    record = delegated_tasks.run(runnable.TASK, asked, Said(answer(
         verdict("Docs", category="support", kind="docs", runnable=False),
         verdict("Desk", category=None, kind=None, runnable=False),
         verdict("Lib", category="module", kind="library", runnable=True),
@@ -136,7 +136,7 @@ def test_multi_surface_and_library_with_aux_cli_round_trip():
         row("repo-root", kind="npm-workspace", root=".", files=0),
         row("lapce-proxy", languages=["rust"], entries=["Cargo.toml bin lapce-proxy"]),
     )
-    record = boxes.run(runnable.BOX, asked, Said(answer(
+    record = delegated_tasks.run(runnable.TASK, asked, Said(answer(
         verdict("bsky.app", category="module", kind="app", surfaces=["android", "ios", "web"], runnable=True,
                 description="Multi-platform Bluesky client."),
         verdict("@blueprintjs/core", category="module", kind="library", surfaces=[], runnable=False,
@@ -160,7 +160,7 @@ def test_multi_surface_and_library_with_aux_cli_round_trip():
 def test_the_registry_is_each_row_with_the_model_s_words():
     web, lib = row("Web", surfaces=["web"]), row("Lib")
     asked = given(web, lib)
-    record = boxes.run(runnable.BOX, asked, Said(answer(
+    record = delegated_tasks.run(runnable.TASK, asked, Said(answer(
         verdict("Web", category="module", kind="app", surfaces=["web"], description="The pages."))))
     # Input `kind` (manifest kind) and stack `surfaces` stay intact; model words live under module_* fields.
     assert runnable.registry(asked, record) == [
@@ -181,14 +181,14 @@ def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_i
     names = [one["unit"] for one in asked["modules"]]
     monkeypatch.setattr(commands, "PIECE", 3 * len(runnable.line(asked["modules"][0])))  # three rows a call
     engine = Judge()
-    record = boxes.run(runnable.BOX, asked, engine)
+    record = delegated_tasks.run(runnable.TASK, asked, engine)
     assert len(engine.tasks) == 2 and [one["unit"] for one in record["output"]["modules"]] == names
     assert record["gaps"] == []
-    half = boxes.run(runnable.BOX, asked, Judge(fails={"M4"}))
+    half = delegated_tasks.run(runnable.TASK, asked, Judge(fails={"M4"}))
     assert half["state"] == "ran" and [one["unit"] for one in half["output"]["modules"]] == names[:3]
     assert [gap["kind"] for gap in half["gaps"]] == ["box_engine_failed", "box_modules_unanswered"]
     assert runnable.units(asked, half) == names
-    none = boxes.run(runnable.BOX, asked, Judge(fails={"M0", "M4"}))
+    none = delegated_tasks.run(runnable.TASK, asked, Judge(fails={"M0", "M4"}))
     assert none["state"] == "failed" and none["output"] is None and runnable.units(asked, none) == names
 
 
@@ -262,7 +262,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert runnable.units(asked, record) == ["shop"]
     other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
     assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
-    setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
+    setting = {"DAODAN_TASK_RUNNABLE": json.dumps({"engine": "claude_code"})}
     assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
 
 
@@ -316,9 +316,10 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
 
 
 def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_gap(tmp_path):
-    """`boxes.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
+    """`delegated_tasks.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
     v8 verdicts while recording an explicit gap."""
     from daodan.core import snapshot, visual
+    from daodan.core.snapshot_store import STORAGE_VERSION
 
     project = tmp_path / "proj"
     project.mkdir()
@@ -328,12 +329,14 @@ def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_ga
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True)
     snapshot.read_project(project, manifest)
-    (run_dir / "state.json").write_text(json.dumps({"snapshot": "snapshot/manifest.sqlite"}), encoding="utf-8")
+    (run_dir / "state.json").write_text(json.dumps({
+        "snapshot": {"format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"},
+    }), encoding="utf-8")
     rpath = runnable.path(manifest)
 
     # Stale v8 record without category/kind/surfaces must be ignored and surfaced as a gap.
     rpath.write_text(json.dumps({
-        "schema": boxes.SCHEMA, "box": runnable.NAME, "version": 8, "state": "ran",
+        "schema": delegated_tasks.SCHEMA, "box": runnable.NAME, "version": 8, "state": "ran",
         "output": {"modules": [{"id": "web", "unit": "web", "runnable": True, "type": "web"}]}, "gaps": [],
     }), encoding="utf-8")
     assert runnable.recorded(manifest)["state"] == "missing"

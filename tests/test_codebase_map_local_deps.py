@@ -143,22 +143,20 @@ def test_a_node_restore_with_a_local_dependency_outside_the_copy_does_not_run(tm
 
 
 def test_a_python_restore_with_a_local_dependency_outside_the_copy_does_not_run(tmp_path):
-    """`python_restores` keeps the folders of the Python managers less those refused: here all but the package of
-    its own `shared-py`, and with the outside requirements gone the pip folder restores."""
+    """The folders of the Python managers whose restore does not run (`local_dependencies`, `refused`, as `dynamic/python.py` takes
+    them): here all but the package of its own `shared-py`, and with the outside requirements gone none is refused."""
     project = _project(tmp_path)
-    files = sorted(CASE)
 
     def read(rel):
         return (project / rel).read_text(encoding="utf-8")
 
-    planned = preparation.python_restores(files, read)
-    assert planned["restores"] == {"pip": ["shared-py"]}
-    assert {gap["path"] for gap in planned["gaps"]} == {"py-req", "py-uv", "py-poetry"}
+    gaps = preparation.local_dependencies(sorted(CASE), read, "python")
+    assert {gap["path"] for gap in gaps} == {"py-req", "py-uv", "py-poetry"}
+    assert preparation.refused({"py-req", "py-uv", "py-poetry", "shared-py"}, gaps) == {"py-req", "py-uv", "py-poetry"}
     inside = {"py-req/requirements.txt": "-e ./inside\n../shared-py\nrequests==2.32.3\n",
               "py-req/inside/pyproject.toml": CASE["py-req/inside/pyproject.toml"],
               "shared-py/pyproject.toml": CASE["shared-py/pyproject.toml"]}
-    planned = preparation.python_restores(sorted(inside), inside.get)
-    assert planned["gaps"] == [] and "py-req" in {f for folders in planned["restores"].values() for f in folders}
+    assert preparation.local_dependencies(sorted(inside), inside.get, "python") == []
 
 
 def test_a_git_or_url_address_is_no_local_dependency():
@@ -179,7 +177,7 @@ BERRY = ["abs@link:/srv/abs/berry::locator=berry-app%40workspace%3A.",
 
 
 def _yarn() -> dict:
-    return _answer("sh", ".", "-c", renovate.YARN_LOCKS, renovate.YARN_NAME)
+    return next(run["result"] for run in RUNS if run["command"]["argv"][3:4] == [renovate.YARN_NAME])
 
 
 def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
