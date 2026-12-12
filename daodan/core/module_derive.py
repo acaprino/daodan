@@ -843,7 +843,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
             "description": unit.get("description"), "responsibility": "",
             "members": [{"id": root, "kind": "directory", "path": root, "resolved": True}],
             "excluded": [], "manifests": [manifest_rel] if manifest_rel in inventory.headers else [],
-            "registered_by": [], "evidence": [{"path": ev_file, "line": 1}] if ev_file else [],
+            "registered_by": [], "evidence": [{"path": ev_file, "line": None}] if ev_file else [],
             "dependencies": [], "external": [], "conflicts": [], "gaps": [], "status": "confirmed",
         }
         modules.append(created)
@@ -946,9 +946,12 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                 module["external"] = sorted({*module["external"], package["name"]})
                 module["dependencies"] = sorted({*module["dependencies"], package["name"]})
     for gap in premap_record.get("gaps") or ():
-        if gap not in gaps and (gap.get("remedy") or gap["kind"].startswith("model_")):
-            gaps.append({"cause": gap.get("detail", gap["kind"]), "remedy": "Check the build tool and retry the scan.",
-                         **gap})
+        if not (gap.get("remedy") or gap["kind"].startswith("model_")):
+            continue
+        if gap in gaps or {k: v for k, v in gap.items() if k != "source"} in graph["gaps"]:
+            continue  # the graph already carries the reader's original diagnostic
+        gaps.append({"cause": gap.get("detail", gap["kind"]), "remedy": "Check the build tool and retry the scan.",
+                     **gap})
     modules.sort(key=lambda m: m["id"])
     edge_list = edges.listed()
     updated = {**graph, "gaps": gaps, "modules": modules, "edges": edge_list,

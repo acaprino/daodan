@@ -27,6 +27,7 @@ def test_two_targets_and_catalog_use_sites(tmp_path):
     graph = modules.sync_with_premap(manifest, record)
     assert by_id(graph)["a"]["external"] == ["Lib"]
     assert by_id(graph)["b"]["external"] == []
+    assert by_id(graph)["b"]["evidence"] == [{"path": "lib/b.csproj", "line": None}]
 
 
 def test_versions_follow_their_manifest_and_skip_mentions_in_comments(tmp_path):
@@ -45,3 +46,23 @@ def test_two_literal_sites_leave_file_evidence_only(tmp_path):
     manifest, _ = build(tmp_path, {"composer.json": '{"description": "vendor/pkg", "require": {"vendor/pkg": "1"}}'})
     [package] = premap.write(manifest, sources=(premap.module_graph,))["packages"]
     assert package["declared_in"] == "composer.json"
+
+
+def test_a_partial_answer_and_a_failed_tool_reach_both_records(tmp_path):
+    from types import SimpleNamespace
+    from daodan.core import premap
+
+    manifest, _ = build(tmp_path, {"dune-project": "(name test)", "main.py": "pass\n"})
+    tool = SimpleNamespace(NAME="test-model", RANK="model", VERSION="1", run=lambda _: {"gaps": [
+        {"kind": "model_failed", "detail": "configuration failed"},
+        {"kind": "model_partial", "detail": "no lock file", "remedy": "Supply the lock file."},
+    ]})
+    record = premap.write(manifest, sources=(premap.module_graph, tool))
+    graph = modules.sync_with_premap(manifest, record)
+    for result in (record, graph):
+        [failed] = [g for g in result["gaps"] if g["kind"] == "model_failed"]
+        assert failed["cause"] == "configuration failed" and failed["remedy"]
+        [partial] = [g for g in result["gaps"] if g["kind"] == "model_partial"]
+        assert partial["cause"] == "no lock file" and partial["remedy"] == "Supply the lock file."
+        [dune] = [g for g in result["gaps"] if g["kind"] == "manifest_partial"]
+        assert dune["path"] == "dune-project" and dune["remedy"]

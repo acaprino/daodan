@@ -247,8 +247,9 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
     assert states["tool@1"]["state"] == "unavailable" and states["other@1"]["state"] == "failed"
     found = {g["source"]: g for g in record["gaps"] if g["kind"] in ("source_unavailable", "source_failed")}
     assert found["tool@1"] == {"kind": "source_unavailable", "source": "tool@1", "detail": "tool not installed",
-                               "remedy": "install the tool"}
+                               "cause": "tool not installed", "remedy": "install the tool"}
     assert found["other@1"]["kind"] == "source_failed" and "bad flag" in found["other@1"]["detail"]
+    assert "bad flag" in found["other@1"]["cause"] and found["other@1"]["remedy"]
     assert not any(s in ("tool@1", "other@1") for item in record["units"] for s in item["sources"])
 
 
@@ -1177,6 +1178,7 @@ def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     _, _, record = build(tmp_path, "mixed", extra={"broken/package.json": "{not json"})
     [gap] = gaps(record, "manifest_unreadable")
     assert gap["path"] == "broken/package.json" and gap["source"].startswith("npm-files@")
+    assert gap["cause"] and gap["remedy"]
 
 
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):

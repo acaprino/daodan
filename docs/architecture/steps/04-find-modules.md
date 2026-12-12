@@ -118,6 +118,10 @@ person sees when opening a map before the container pass. The full scan replaces
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
+A failed source, unreadable declaration or partial model result carries a cause and a remedy in both records.
+The adapter's advice takes precedence over general recovery instructions. A deferred command keeps the
+completion instruction in its detail until a runner attempts it.
+
 ### Evidence for declarations
 
 The module graph retains each manifest’s dependency names until the package facts have been emitted.
@@ -197,6 +201,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

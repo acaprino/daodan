@@ -445,7 +445,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v1"]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v2"]
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -578,6 +578,24 @@ def _tools(manifest: Path, digest: str):
     return stack_recognition.named(manifest, digest)
 
 
+# A deferred model_not_run keeps its pending state until a runner has attempted the commands.
+_REMEDIES = {
+    "source_failed": "Check the source error and retry the scan.",
+    "source_unavailable": "Restore the missing tool or parser and retry the scan.",
+    "model_failed": "Check the build tool diagnostics and rerun the model in the container.",
+    "model_partial": "Check the missing model inputs and rerun the tool in the container.",
+    "manifest_unreadable": "Check the manifest syntax and parser availability, then scan again.",
+}
+
+
+def _explain(gap: dict) -> dict:
+    """Preserve the adapter's own advice when it can be more specific."""
+    remedy = _REMEDIES.get(gap.get("kind"))
+    if not remedy:
+        return gap
+    return {"cause": gap.get("detail") or gap["kind"], "remedy": remedy, **gap}
+
+
 def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
@@ -602,7 +620,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         statuses.append(status)
         if part:
             parts.append(part)
-        gaps.extend(found)
+        gaps.extend(_explain(gap) for gap in found)
     listed = store.get("excluded") or []
     if listed:  # the files the snapshot leaves out are the pre-map's, joined with the submodules (`gitmodules`)
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
