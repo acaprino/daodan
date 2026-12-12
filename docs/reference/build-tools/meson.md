@@ -81,6 +81,9 @@ meson compile -C /daodan/state/build/meson-<key>                                
    fail, `model_failed`.
 2. A cross configure that fails is `model_failed` with its `cross_file`. Only the compilers of
    `preparation.COMPILERS` are brought onto the path (see the [family](families/c-cpp.md#the-model-in-step-4)).
+   Preparation reads the cross file as INI and uses literal `c` and `cpp` values from `[binaries]`, including
+   the first word of an array. A computed compiler or an unreadable machine section leaves a `model_partial`
+   gap. Meson still receives the cross file and evaluates it in the container.
 3. A configured build with no test is a `no_tests` gap.
 4. A `meson-target` whose top folder holds no target with a C or C++ source is `runner_not_observed` in step 7.
 5. Command nodes carry no line: the introspection gives the defining file only.
