@@ -26,6 +26,9 @@ Family: [C and C++](families/c-cpp.md).
 Each `executable` target is a command node `meson compile -C build <name>` and, unless a test runs it, a start (its
 file under `/daodan/state/build/meson-<key>`). Each test is a command node `meson test -C build <name>`.
 
+The setup exit status selects the configured model. If setup fails, a successful plain introspection supplies
+partial information. Machine file diagnostics remain visible in either case.
+
 Wraps are never downloaded:
 [Configure Meson projects without downloading wraps](../../adr/2026-12-11-configure-meson-without-downloading-wraps.md).
 

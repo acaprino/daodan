@@ -146,7 +146,10 @@ def test_a_computed_cross_compiler_leaves_setup_to_meson_and_reports_the_prepara
     commands = meson.commands(Context())
     assert commands[-1]["argv"][-1] == "target.ini" and "needs" not in commands[-1]
     result = {"returncode": 0, "stdout": '{"targets": []}', "stderr": ""}
-    malformed, computed = meson.read(Context(), commands, [result] * len(commands))["gaps"]
+    # A runner can reuse identical results. Successful setup still owns the introspection.
+    gaps = meson.read(Context(), commands, [result] * len(commands))["gaps"]
+    assert [gap["path"] for gap in gaps] == ["malformed.ini", "target.ini"]
+    malformed, computed = gaps
     assert malformed["path"] == "malformed.ini" and "INI" in malformed["detail"] and malformed["remedy"]
     assert computed["path"] == "target.ini" and "[binaries] c" in computed["detail"] and computed["remedy"]
 

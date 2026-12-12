@@ -207,19 +207,20 @@ def read(context, commands, results):
 
     for top, group in by_folder.items():
         configured, plain = group["configured"], group["plain"]
-        chosen = configured if configured["returncode"] == 0 else plain if plain["returncode"] == 0 else None
-        if chosen is None:
+        setup_ok = configured["returncode"] == 0
+        chosen = configured if setup_ok else plain
+        if chosen["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
                 f"{name}: {(r['stderr'] or '').strip()[-300:]}" for name, r in (("meson setup", configured),
                                                                                  ("meson introspect", plain)))})
         else:
-            if chosen is plain:
+            if not setup_ok:
                 gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {(configured['stderr'] or '').strip()[-300:]}"})
             data = json.loads(chosen["stdout"])
             for unit in _units(data["targets"], top, rel):
                 units[(unit["manifest"], unit["name"])] = unit
-            declared, declared_gaps = _declared(top, data, rel, chosen is configured)
+            declared, declared_gaps = _declared(top, data, rel, setup_ok)
             starts += declared["starts"]
             builds += declared["builds"]
             tests += declared["tests"]
