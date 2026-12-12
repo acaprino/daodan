@@ -177,9 +177,10 @@ def test_the_snapshot_records_every_makefile_gnu_make_reads_and_the_other_dialec
 
 def test_recipe_words_exclude_shell_comments_and_similar_file_names():
     for line in ('cc -o "demo" x.o', 'cat x > demo', '$(CC) $< -o "$@"', '$(CC) $^ -o $(@)', 'cc -o $(@F) x.o',
-                 '$(CC) -o$@ x.o', 'cc --output=$@ x.o'):
+                 '$(CC) -o$@ x.o', 'cc --output=$@ x.o', '$(CC) -o $@$(EXEEXT) x.o'):
         assert make._writes("demo", {"recipe": [line]})
-    for line in ("cp x demo.old # demo", "@echo done # $@", "cat x > other/demo"):
+    for line in ("cp x demo.old # demo", "@echo done # $@", "cat x > other/demo", '@echo "Building $@"',
+                 "cc -MF $@.d -c x.c"):
         assert not make._writes("demo", {"recipe": [line]})
 
 

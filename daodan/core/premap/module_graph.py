@@ -68,7 +68,7 @@ KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo
         "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
 ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate", "deno-workspace": "deno-project"}
 WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
-             "melos-workspace": "melos", "stack-workspace": "stack", "dotnet-solution": "dotnet",
+             "melos-workspace": "melos", "stack-workspace": "stack",
              "uv-workspace": "uv", "angular-workspace": "angular", "deno-workspace": "deno"}
 JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
 MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),

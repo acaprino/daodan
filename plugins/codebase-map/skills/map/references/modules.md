@@ -54,9 +54,7 @@ library, or a regular expression over a file that is really a program
 | maven | `pom.xml` | `maven-module`, `maven-aggregator` | `artifactId`, `groupId` (own or parent) as alias `group:artifact`, description, dependency `artifactId`s, build plugins with their dependencies and annotation processor paths, `modules` | XML |
 | gradle | `settings.gradle`, `settings.gradle.kts` | `gradle-build` | `rootProject.name`, `include`, `includeBuild` | regex |
 | gradle | `build.gradle`, `build.gradle.kts` | `gradle-project` | `project(":x")` references | regex |
-| dotnet | `*.sln` | `dotnet-solution`, one `dotnet-project` per listed project | `Project(...)` entries ending in `.csproj`, `.fsproj`, `.vbproj` | regex |
-| dotnet | `*.slnx` | `dotnet-solution` | `Project Path` entries ending in `.csproj`, `.fsproj`, `.vbproj` | XML |
-| dotnet | `*.csproj`, `*.fsproj`, `*.vbproj` | `dotnet-project` | `AssemblyName`, `ProjectReference`, `PackageReference` | XML |
+| dotnet | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj` | `dotnet-project` | read only by the .NET SDK in the container (`dotnet sln list`, MSBuild) | none on the host |
 | msbuild | `*.vcxproj`, `*.vcproj` | `msbuild-project`, one per file | file name, `ProjectReference` | XML |
 | composer | `composer.json` | `composer-package` | name, description, `require`, `require-dev` (platform requirements such as `php` and `ext-*` skipped), `path` repositories | JSON |
 | rubygems | `*.gemspec` | `ruby-gem` | `.name`, `add_dependency`, `add_runtime_dependency`, `add_development_dependency` | regex |
