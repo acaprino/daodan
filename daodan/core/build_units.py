@@ -825,8 +825,10 @@ def _julia(inv, rel, text):
 
 
 def _dune(inv, rel, text):
-    name = re.search(r"\(name\s+([^\s)]+)\)", text)
-    return [_unit(rel, "dune-project", name.group(1) if name else None)]
+    unit = _unit(rel, "dune-project")
+    _manifest_gap(unit, "No Dune model or dune-project grammar is available for the project name.",
+                  "Check the top-level name stanza in dune-project.")
+    return [unit]
 
 
 def _buf(inv, rel, text):

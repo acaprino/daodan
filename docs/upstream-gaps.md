@@ -40,6 +40,7 @@ These gaps concern the models and grammars available to the pre-map. They requir
 | Manifest | Missing fact | How to check it | Coverage needed |
 | --- | --- | --- | --- |
 | `*.cabal` | Package name and build dependencies | Read `name` and the component-specific `build-depends` fields, including conditionals | A Cabal model or Cabal package-description grammar |
+| `dune-project` | Project name | Read the top-level `name` stanza | A Dune model or a grammar that distinguishes Dune stanzas |
 
 ## Version rules: how they are maintained
 

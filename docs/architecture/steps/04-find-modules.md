@@ -127,6 +127,8 @@ In both scans the manifest path establishes a unit. The folder supplies a displa
 - A `.cabal` file registers a package folder. Its declared name and build dependencies remain unknown.
   Stack workspace membership comes from `stack.yaml` independently.
 
+- A `dune-project` file registers its project folder. Its declared name remains unknown.
+
 ### Canonical module taxonomy (`module_taxonomy.py`)
 
 [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) is the one owner in code of the

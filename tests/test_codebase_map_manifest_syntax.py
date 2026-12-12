@@ -140,3 +140,10 @@ def test_cabal_registration_does_not_infer_package_names_or_dependencies():
     assert unit["directory"] == "lib" and unit["name"] is None and not unit["dependencies"]
     gap, = unit["gaps"]
     assert gap["kind"] == "manifest_partial" and "Cabal" in gap["detail"] and "build-depends" in gap["remedy"]
+
+
+def test_dune_registration_leaves_the_project_name_unknown():
+    unit, = build_units._dune(None, "ml/dune-project", "(lang dune 3.0)\n(package (name other))\n(name project)\n")
+    assert unit["directory"] == "ml" and unit["name"] is None
+    gap, = unit["gaps"]
+    assert gap["kind"] == "manifest_partial" and "Dune" in gap["detail"] and "top-level name" in gap["remedy"]
