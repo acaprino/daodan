@@ -106,6 +106,7 @@ A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refre
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap explains the deferral. The pre-map keeps the step pending and the module graph gives a remedy.
 When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
+A manifest a reader cannot read, while its build tool has not run, has its `manifest_unreadable` instead.
 A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
 runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
 (`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
@@ -223,7 +224,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file; the remedy follows the source's state |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder; while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

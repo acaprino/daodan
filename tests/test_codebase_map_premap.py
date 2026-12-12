@@ -303,6 +303,22 @@ def test_a_manifest_its_failed_model_names_is_one_gap_and_the_remedy_follows_the
     assert missing["go.mod"]["remedy"] == module_graph.REMEDIES["not selected"]
 
 
+def test_a_manifest_a_source_cannot_read_is_that_gap_until_its_build_tool_answers():
+    """While the build tool has not answered, a `manifest_unreadable` of any source at the file is its cause; once it ran,
+    its own answer decides. A declaration inside the file (`#`) or another file of its folder is not the manifest."""
+    inventory = SimpleNamespace(files=["web/package.json", "app/package.json", "lib/package.json", "pom.xml",
+                                       "core/pom.xml", "Cargo.toml"], headers={}, _uv_manifests=set())
+    record = {"units": [], "sources": [{"source": "npm@1", "state": "not_run"}, {"source": "maven@1", "state": "ran"}]}
+    unread = [{"kind": "manifest_unreadable", "source": source, "path": path, "detail": "does not parse"}
+              for source, path in (("npm-files@1", "web/package.json"), ("npm-files@1", "app/package-lock.json"),
+                                   ("npm-start@1", "lib/package.json#scripts.dev"), ("jvm-files@1", "core/pom.xml"),
+                                   ("modules.py@1", "Cargo.toml"))]
+    missing = {gap["path"]: gap for gap in module_graph.missing_units(record, inventory, unread)}
+    assert set(missing) == {"app/package.json", "lib/package.json", "pom.xml", "core/pom.xml"}
+    assert missing["core/pom.xml"]["remedy"] == module_graph.REMEDIES["ran"]  # Maven ran: its answer decides
+    assert missing["app/package.json"]["remedy"] == module_graph.REMEDIES["not_run"]
+
+
 def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     _, manifest, record = build(tmp_path, "go_nested")
     states = {s["source"].split("@")[0]: s for s in record["sources"]}
@@ -1234,6 +1250,7 @@ def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     [gap] = gaps(record, "manifest_unreadable")
     assert gap["path"] == "broken/package.json" and gap["source"].startswith("npm-files@")
     assert gap["cause"] and gap["remedy"]
+    assert {g["path"] for g in gaps(record, "model_unit_missing")} == {"web/package.json"}  # broken's cause is its gap
 
 
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):
