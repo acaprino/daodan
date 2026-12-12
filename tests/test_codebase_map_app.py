@@ -7,7 +7,6 @@ server of this test, and a command-line engine is a script that prints the event
 """
 from __future__ import annotations
 
-import getpass
 import hashlib
 import http.client
 import json
@@ -21,7 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 import keyring
 import keyring.backend
@@ -34,6 +33,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import app as launcher  # noqa: E402
 from daodan.core import app_view  # noqa: E402
+from daodan.core import egress  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
@@ -2569,21 +2569,33 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         told = request(port, "/api/app/project/history")[1]
         assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
         (made,) = told["revisions"][1]["edits"]
-        assert told["revisions"][1]["author"] == getpass.getuser()
+        person = egress.person()  # one label signs a manual edit, a command and a network answer
+        assert person and told["revisions"][1]["author"] == person
         assert (made["key"], made["field_path"], made["base_rev"], made["value"]) == \
             (group, "/name", 1, {"present": True, "value": "Il server"})
+        # the person confirms the name: the field's history tells who wrote it and who confirmed it, apart
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "kind"})[0] == 400
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"}) == (200, {"rev": 3})
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"})[0] == 400  # already theirs
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "kind"}))[0] == 400
+        told = request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "name"}))[1]
+        assert told["head"] == 3 and [(item["rev"], item.get("action"), item["value"]["value"], item["producer"]["origin"],
+                                       item.get("confirmed_by")) for item in told["history"]] == [
+            (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
+            (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
+        assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
-        assert app.recorded == {"state": "done", "rev": 3, "cause": None}
+        assert app.recorded == {"state": "done", "rev": 4, "cause": None}
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il server"
-        assert request(port, "/api/app/project/conflicts")[1] == {"head": 3, "conflicts": [], "proposals": []}
+        assert request(port, "/api/app/project/conflicts")[1] == {"head": 4, "conflicts": [], "proposals": []}
         # a copy where the person chooses is a project file Daodan recognises
         saved = tmp_path / "elsewhere" / "copia.daodan"
         assert request(port, "/api/app/project/save", {"path": str(saved)})[0] == 200
         with closing(project_file.open_project(saved, write=True)) as db:
-            assert project_file.head(db) == 3
+            assert project_file.head(db) == 4
             project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
-                              author="bob", base_rev=3)
+                              author="bob", base_rev=4)
         # A received file opens as a separate document with its own history.
         original = Path(app.context["project"])
         before = original.read_bytes()

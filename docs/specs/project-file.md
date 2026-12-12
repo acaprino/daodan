@@ -33,7 +33,7 @@ file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-hist
 | Pragma | Value | Meaning |
 |---|---|---|
 | `application_id` | `0x44414F44` (the bytes `DAOD`, decimal `1145130820`) | a Daodan project file |
-| `user_version` | `2` | the version of the on-disk format |
+| `user_version` | `3` | the version of the on-disk format |
 
 ```bash
 sqlite3 -readonly examples/linkding/linkding.daodan "PRAGMA application_id; PRAGMA user_version;"
@@ -179,7 +179,7 @@ The history, one row per change.
 | `parent_rev` | INTEGER → `revisions` | empty for revision 1, otherwise always `rev - 1`: the history is linear |
 | `analysis_id` | INTEGER → `analyses` | the analysis the revision stands on; a revision that brings no analysis takes its parent's |
 | `kind` | TEXT | `analysis`, `manual`, `resolution` or `import` |
-| `author` | TEXT | who made it (`daodan` for an analysis recorded by the App) |
+| `author` | TEXT | who made it: `daodan` for an analysis recorded by the App; for a revision made by hand in the App, the person's label (`egress.person`: the user name and a suffix of this computer), the same that signs a command and a network answer |
 | `created_at` | TEXT | UTC instant |
 | `summary` | TEXT | the reason, in one line |
 
@@ -303,7 +303,8 @@ The node's origin and the producer of a field can differ: `version_fields` names
 actually supplied by `runnable` has the producer `{"origin":"model","producer":"runnable"}`, including `false` and
 empty lists. The node's status describes the node alone.
 
-Each active field edit takes its author from the revision that made the choice.
+Each field a choice holds on takes who wrote its value from the revision of its `set`, and who confirmed it from
+the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis keeps its producer.
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -488,11 +489,12 @@ project](../adr/2026-11-28-write-manual-edits-only-to-the-daodan-file.md).
 | `base_rev` | → `revisions` | the revision it started from; `base_rev < rev` |
 | `object_id` | → `objects` | the object edited |
 | `field_path` | TEXT | a JSON Pointer relative to the object |
-| `action` | `set` or `release` | fix a value, or follow the analysis again |
+| `action` | `set`, `confirm` or `release` | fix a value, confirm the value the field has, or follow the analysis again |
 | `base_json` | JSON | the value the analysis gave the field |
-| `value_json` | JSON | the value chosen |
+| `value_json` | JSON | the value chosen or confirmed |
+| `value_of` | → `manual_edits`, optional | of a `confirm` only: the `set` whose value it confirms; empty when the value is the analysis's |
 
-One edit per revision, object and field. Rules of the writer (`project_file.edit`, `release`):
+One edit per revision, object and field. Rules of the writer (`project_file.edit`, `confirm_field`, `release`):
 
 - The pointer reads the columns of the object's table, with `attributes` for `attributes_json`: `/name`,
   `/attributes/description`. These two are the fields the App lets a person change (`project_file.FIELDS`).
@@ -502,7 +504,30 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   `{"present": false}`.
 - `base_rev` must be the head. The edit closes the object's version and opens one with the value, the
   origin and the producers the old one had.
-- For each field the last edit holds, when it is a `set`. `release` gives the field back the base of the choice.
+- For each field the last edit holds, when it is a `set` or a `confirm`. `release` gives the field back the base of
+  the choice.
+- A `confirm` is a choice that holds as a `set` does: the next analysis keeps the value, and another value is a
+  conflict. It changes neither the value nor who wrote it, and it opens no version. Who wrote the value is the author
+  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the edit's
+  revision; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
+  else the value itself. The writer checks that `value_of` names an earlier `set` of the same field with the same
+  value.
+- A field whose choice has an open conflict is settled with `resolve`, not confirmed, and a person does not confirm
+  the same field twice in a row.
+- A value of the analysis is confirmed only by a `confirm`: nothing promotes a proposal by itself.
+
+Who wrote and who confirmed, by example (`module_kind` of one module):
+
+| Revision | Edit | Value | Written by | Confirmed by |
+|---|---|---|---|---|
+| 1, analysis | | `library` | the model `m1` | |
+| 2, by alfio | `confirm` | `library` | the model `m1` | alfio |
+| 3, by mario | `set` | `service` | mario | |
+| 4, by alfio | `confirm`, `value_of` the edit of 3 | `service` | mario | alfio |
+
+`project_file.field_history(db, object_id, field_path)` tells this for one field, oldest first: an entry for each
+revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
+the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 
 ### `conflicts`, `conflict_evidence`
 
@@ -525,8 +550,9 @@ One conflict per `detected_rev` and `edit_id`. `conflict_evidence` (`conflict_id
 of the incoming value.
 
 `project_file.resolve(conflict_id, keep)` writes a `resolution` revision with a new edit and sets `resolved_rev`.
-`keep` is `manual` (keep the choice), `incoming` (take the incoming value as the choice) or `analysis` (follow the
-analysis again). When the object was removed and the person does not keep the choice, the object and every active row
+`keep` is `manual` (keep the choice that holds), `incoming` (take the incoming value) or `analysis` (follow the
+analysis again). Keeping a value is a `confirm` by who resolves, never a `set`: the value kept by hand stays of who
+set it, the incoming one of the analysis that brought it. When the object was removed and the person does not keep the choice, the object and every active row
 that depends on it close in the same revision. Read at a revision before `resolved_rev`, the conflict is still open.
 
 Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and

@@ -2,7 +2,7 @@
 PRAGMA foreign_keys = ON;
 BEGIN;
 PRAGMA application_id = 0x44414F44; -- "DAOD"
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 
 CREATE TABLE source_snapshots (
     source_id INTEGER PRIMARY KEY,
@@ -196,11 +196,15 @@ CREATE TABLE manual_edits (
     base_rev INTEGER NOT NULL REFERENCES revisions,
     object_id TEXT NOT NULL REFERENCES objects,
     field_path TEXT NOT NULL,
-    action TEXT NOT NULL CHECK (action IN ('set','release')),
+    action TEXT NOT NULL CHECK (action IN ('set','confirm','release')),
     base_json TEXT NOT NULL CHECK (json_valid(base_json)),
     value_json TEXT NOT NULL CHECK (json_valid(value_json)),
+    -- Of a `confirm`: the `set` whose value it confirms, NULL when the value is the analysis's (its producer is the
+    -- one `version_fields` names for the field at `rev`). Who wrote the value stays who it was.
+    value_of INTEGER REFERENCES manual_edits,
     UNIQUE (rev, object_id, field_path),
-    CHECK (base_rev < rev)
+    CHECK (base_rev < rev),
+    CHECK (value_of IS NULL OR action = 'confirm')
 ) STRICT;
 CREATE INDEX edits_by_field ON manual_edits(object_id, field_path, rev);
 CREATE TABLE conflicts (

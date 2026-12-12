@@ -5,7 +5,7 @@ the page that explains it in depth. The last section lists the Italian words the
 
 ## Terms
 
-**`.daodan` file (project file).** One SQLite database per repository, format version 2, that holds the map, its
+**`.daodan` file (project file).** One SQLite database per repository, format version 3, that holds the map, its
 revisions, the manual edits, the gaps, the network answers and the commands. The App keeps it as `project.daodan`
 beside its checkouts, never inside the analyzed project. Its schema is `daodan/core/project_schema.sql`. See the
 [project file specification](../specs/project-file.md) and the

@@ -226,7 +226,7 @@ come from `ViewCache.for_project_file`, and the source of a file cannot be read.
 |---|---|
 | Repository | `check`, `select`, `retry`, `state` |
 | Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
-| Project file | `project/history`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
+| Project file | `project/history`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
 | Running the project | `command`, `run`, `egress` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 

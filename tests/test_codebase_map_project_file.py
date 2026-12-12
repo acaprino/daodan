@@ -44,7 +44,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
     project_file.create(path)
     with closing(project_file.open_project(path)) as db:
         assert db.execute("PRAGMA application_id").fetchone()[0] == 0x44414F44
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 26
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]
@@ -54,7 +54,7 @@ def test_a_new_file_has_the_identity_the_version_and_the_26_tables(tmp_path):
 
 @pytest.mark.parametrize(("change", "cause"), [
     ("PRAGMA application_id = 1", "non è un file di progetto"),
-    ("PRAGMA user_version = 1", "chiede la versione 1 del formato di Daodan, questa legge la 2"),
+    ("PRAGMA user_version = 2", "chiede la versione 2 del formato di Daodan, questa legge la 3"),
     ("CREATE TABLE extra (x INTEGER) STRICT", "in più: table extra"),
     ("DROP INDEX edge_out", "mancante: index edge_out"),
 ])
@@ -500,6 +500,102 @@ def test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution(tmp_pa
         assert not settled["open"] and settled["resolved_rev"] == 6
         assert _reanalyse(db, grade="inferred", label="Pagare un contatto") == 7
         assert project_file.read(db, flow)["name"] == "Pagare un contatto" and len(project_file.conflicts(db)) == 1
+
+
+def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value(tmp_path):
+    """The owner's example: R1 library, proposed by the model; R2 alfio confirms; R3 mario sets service; R4 alfio
+    confirms. Each revision says who wrote the value and who confirmed it, apart, and the other fields keep theirs."""
+    model = {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
+    other = {"origin": "model", "producer": "runnable", "version": "11", "model": "m2"}
+    source, field = {"git_commit": "a" * 40}, "/attributes/module_kind"
+
+    def rows(kind="library", by=model):
+        env = _classified(runnable=model, module_kind=by)
+        for item in env["entities"]:
+            if item["ref"].startswith("module:"):
+                item["module_kind"] = kind
+        return project_rows.from_envelope(env, HASHES)
+
+    def kind(db):
+        node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        return node["module_kind"], node["field_provenance"], node.get("manual", False)
+
+    path = tmp_path / "confirmed.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(rows(), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        version = project_file.state(db, only=[module])[module]["version_id"]
+        assert kind(db) == ("library", {"runnable": model, "module_kind": model}, False)  # R1: a proposal, confirmed by no one
+        with pytest.raises(ProjectError, match="non si conferma un valore che manca"):
+            project_file.confirm_field(db, object_id=module, field_path="/attributes/absent", author="alfio", base_rev=1)
+        # R2: the confirmation changes neither the value nor its producer, opens no version and holds
+        assert project_file.confirm_field(db, object_id=module, field_path=field, author="alfio", base_rev=1) == 2
+        assert project_file.state(db, only=[module])[module]["version_id"] == version
+        assert db.execute("SELECT action, base_json, value_json, value_of FROM manual_edits WHERE rev = 2").fetchone() == \
+            ("confirm", '{"present": true, "value": "library"}', '{"present": true, "value": "library"}', None)
+        assert kind(db) == ("library", {"runnable": model, "module_kind": {**model, "confirmed_by": "alfio"}}, False)
+        with pytest.raises(ProjectError, match="già confermato da alfio"):
+            project_file.confirm_field(db, object_id=module, field_path=field, author="alfio", base_rev=2)
+        # R3: mario sets another value: he wrote it, nobody confirmed it
+        assert project_file.edit(db, object_id=module, field_path=field, value="service", author="mario", base_rev=2) == 3
+        assert kind(db) == ("service", {"runnable": model, "module_kind": {"origin": "manual", "author": "mario"}}, True)
+        # R4: alfio confirms mario's value: mario stays who wrote it
+        assert project_file.confirm_field(db, object_id=module, field_path=field, author="alfio", base_rev=3) == 4
+        (mario,) = db.execute("SELECT edit_id FROM manual_edits WHERE rev = 3").fetchone()
+        assert db.execute("SELECT action, base_json, value_of FROM manual_edits WHERE rev = 4").fetchone() == \
+            ("confirm", '{"present": true, "value": "library"}', mario)
+        held = {"origin": "manual", "author": "mario", "confirmed_by": "alfio"}
+        assert kind(db) == ("service", {"runnable": model, "module_kind": held}, True)
+        # R5: an analysis with the base again, by another model: the choice holds with no conflict, the other field too
+        assert project_file.analyse(db, rows=rows(by=other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 5
+        assert kind(db) == ("service", {"runnable": model, "module_kind": held}, True) and project_file.conflicts(db) == []
+        # R6: the analysis brings a third value: a conflict on the confirmation, the confirmed value still shown
+        assert project_file.analyse(db, rows=rows("tool", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 6
+        (conflict,) = project_file.conflicts(db)
+        assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "tool"} and kind(db)[0] == "service"
+        assert conflict["provenance"] == {"analysis": 3, **other}
+        with pytest.raises(ProjectError, match="ha un conflitto aperto"):
+            project_file.confirm_field(db, object_id=module, field_path=field, author="carla", base_rev=6)
+        # R7: carla keeps the value held by hand: a confirmation by carla of mario's value, never a `set` of hers
+        assert project_file.resolve(db, conflict["conflict_id"], "manual", author="carla") == 7
+        assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 7").fetchone() == ("confirm", mario)
+        assert kind(db) == ("service", {"runnable": model, "module_kind": {**held, "confirmed_by": "carla"}}, True)
+        # R8, R9: a fourth value, and bob takes it: the value is the analysis's, by its model, confirmed by bob
+        assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 8
+        (again,) = [item for item in project_file.conflicts(db) if item["open"]]
+        assert project_file.resolve(db, again["conflict_id"], "incoming", author="bob") == 9
+        assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 9").fetchone() == ("confirm", None)
+        assert kind(db) == ("plugin", {"runnable": model, "module_kind": {**other, "confirmed_by": "bob"}}, False)
+        # R10: the same value again keeps the confirmation; R11: released, the field follows the analysis, unconfirmed
+        assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 10
+        assert kind(db)[1]["module_kind"] == {**other, "confirmed_by": "bob"} and not [c for c in project_file.conflicts(db) if c["open"]]
+        assert project_file.release(db, object_id=module, field_path=field, author="bob", base_rev=10) == 11
+        assert kind(db) == ("plugin", {"runnable": model, "module_kind": other}, False)
+        # the history of the field alone, revision by revision: value, who wrote it, who confirmed it, what was done
+        told = [(item["rev"], item["author"], item.get("action"), item["value"]["value"], item["producer"],
+                 item.get("confirmed_by"), [(c["state"], c["incoming"]["value"]) for c in item["conflicts"]])
+                for item in project_file.field_history(db, module, field)]
+        by_mario = {"origin": "manual", "author": "mario"}
+        assert told == [
+            (1, "daodan", None, "library", model, None, []),
+            (2, "alfio", "confirm", "library", model, "alfio", []),
+            (3, "mario", "set", "service", by_mario, None, []),
+            (4, "alfio", "confirm", "service", by_mario, "alfio", []),
+            (6, "daodan", None, "service", by_mario, "alfio", [("opened", "tool")]),
+            (7, "carla", "confirm", "service", by_mario, "carla", [("settled", "tool")]),
+            (8, "daodan", None, "service", by_mario, "carla", [("opened", "plugin")]),
+            (9, "bob", "confirm", "plugin", other, "bob", [("settled", "plugin")]),
+            (11, "bob", "release", "plugin", other, None, []),
+        ]
+        assert [item["rev"] for item in project_file.field_history(db, module, "/attributes/runnable")] == [1]
+        with pytest.raises(ProjectError, match="nessun oggetto"):
+            project_file.field_history(db, "missing", field)
+        # a confirmation that names a `set` of another value is refused, and nothing is written
+        with pytest.raises(ProjectError, match="una conferma nomina una modifica"):
+            project_file.commit(db, expected_head=11, kind="manual", author="eve", summary="x", edits=[
+                {"object_id": module, "field_path": field, "action": "confirm", "base_rev": 11, "value_of": mario,
+                 "base": {"present": True, "value": "plugin"}, "value": {"present": True, "value": "plugin"}}])
+        assert project_file.head(db) == 11
 
 
 def test_an_absent_field_is_not_a_null_one_and_release_follows_the_analysis_again(tmp_path):
