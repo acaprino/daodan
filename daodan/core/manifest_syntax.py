@@ -9,6 +9,17 @@ from daodan.core.languages import _treesitter
 def tree(language: str, text: str, *, strict: bool = True):
     """Return a root, its node text reader and its query function. Command readers check their own subtrees."""
     loaded = _treesitter.get_parser(language)
+    if loaded is None and language in {"git_config", "ruby", "terraform", "zig", "groovy", "properties"}:
+        # These manifest grammars are outside the source-language catalog. Use the same verified pack.
+        try:
+            import tree_sitter_language_pack as pack
+
+            with _treesitter._EPOCH_LOCK:
+                if reason := _treesitter._ensure_grammars(pack):
+                    raise ValueError(reason)
+                loaded = (pack.get_parser(language), None)
+        except Exception as exc:
+            raise ValueError(f"the {language} grammar is unavailable: {exc}") from exc
     if loaded is None:
         error = ValueError if strict else LookupError
         raise error(f"the {language} grammar is not available")
