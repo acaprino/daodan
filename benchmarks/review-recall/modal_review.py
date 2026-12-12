@@ -160,6 +160,8 @@ def measure(source: dict, configuration: str, model: str, max_usd: float) -> dic
         if limit < 600:
             break
         sessions.append(session(project, label, prompt, model, limit, max_usd))
+        if sessions[-1]["exit"] != 0 or sessions[-1]["is_error"]:
+            break  # a review on a map left incomplete measures nothing and still costs
     final = written_after(project, "final-report.json", started)
     report = final.read_text(encoding="utf-8", errors="replace") if final else None
     markdown = final.with_name("report.md") if final else None
@@ -169,10 +171,13 @@ def measure(source: dict, configuration: str, model: str, max_usd: float) -> dic
         retained = []
     findings = [{**finding, "id": str(finding.get("id") or f"F{number}")} if isinstance(finding, dict)
                 else {"id": f"F{number}", "text": finding} for number, finding in enumerate(retained, 1)]
-    loaded = len(sessions) == 2 and all(one["loaded"] for one in sessions)
+    loaded = all(one["loaded"] for one in sessions)
+    failed = next((one for one in sessions if one["exit"] != 0 or one["is_error"]), None)
     known = lambda key: all(one[key] is not None for one in sessions)  # noqa: E731
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
-            "state": ("reported" if report else "no_report") if loaded else "invalid",
+            "state": "invalid" if not loaded else f"{failed['label']}_failed" if failed
+            else "reported" if report and len(sessions) == 2 else "no_report",
+            "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}"),
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,

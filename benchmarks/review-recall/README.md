@@ -60,7 +60,8 @@ the fork subagent off as in an interactive session, and a spending cap (`--max-u
 RUN_DIR receives `run.json` (configuration, model, findings of `final-report.json`, tokens and cost of every model
 call, subagents included, seconds, and for each session the plugins and servers it loaded and the tools it called),
 the two sessions' event streams, `final-report.json` and `report.md`. A run whose sessions did not load both plugins
-and the map's server is `invalid` and is not scored. The Modal secret `--llm-secret` names (`claude-code` unless
+and the map's server is `invalid`, and one whose session ended in error is `map_failed` or `review_failed` with its
+cause; neither is scored. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
 
@@ -92,7 +93,10 @@ reviewers or of the map, named with the defect, and never a reason for a rule ab
 
 ## Result
 
-None yet.
+None yet. The trial of 12 December 2026 on `typer` (configuration B, Claude Sonnet) checked the launcher, not the
+review: the image, the checkout, the static pipeline (no step failed) and Secretlint worked, and both sessions
+loaded the two plugins and the map's server (`connected`). Both ended at their first turn: the subscription's
+weekly limit was reached. The map skill on a run prepared by root, and the review, are still to be seen.
 
 ## Limits
 
@@ -105,6 +109,9 @@ None yet.
 - The sessions' network stays open (the dependency reviewers check registries): a reviewer with a shell can still
   read the case's issue tracker. Before a case whose defects are written in its tracker is measured, the sessions'
   network is cut down to the model's API.
+- An OAuth token of a subscription brings the account's own plugins into the session beside the two of this
+  repository (the trial of 12 December 2026 loaded three); `run.json` lists them. An API key of the Console does
+  not, and gives the cost in dollars; it is the key to measure with.
 - As the unprivileged user, the sessions cannot start Kiri: the checks that need Daodan's container are gaps of
   the review measured.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
