@@ -8,17 +8,16 @@
 <meta name="description" content="Daodan gives coding agents a local map of your repository and reviews whose findings cite file and line. Project code runs in an isolated container.">
 <!-- An alternative look for the landing page, kept beside the current one until one is chosen. -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#050b1f">
+<meta name="theme-color" content="#040a1c">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="retro.css">
 <script type="module" src="retro.js"></script>
 </head>
 <body>
-<!-- This file holds every word of the page and its isometric drawing, in its final state. retro.js only animates what is here. -->
+<!-- This file holds every word of the page and its isometric drawings, in their final state. retro.js only animates what is here. -->
 <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></symbol>
@@ -29,68 +28,93 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
-  <a class="brand" href="#top"><span class="brand__led" aria-hidden="true"></span>DAODAN</a>
-  <nav class="nav__links" aria-label="Page">
-    <a href="#start">Install</a>
-    <a href="#faq">FAQ</a>
-    <a href="https://github.com/acaprino/daodan" target="_blank" rel="noopener">GitHub<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a>
-  </nav>
+  <div class="wrap nav__in">
+    <a class="brand" href="#top"><span class="brand__led" aria-hidden="true"></span>Daodan</a>
+    <nav class="nav__links" aria-label="Page">
+      <a href="#modules">Modules</a>
+      <a href="#start">Set up</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="nav__gh" href="https://github.com/acaprino/daodan" target="_blank" rel="noopener">GitHub</a>
+  </div>
 </header>
 
 <main id="main" tabindex="-1">
-<section class="stage" id="top" data-stage aria-label="Daodan and its four modules">
-  <div class="stage__pin">
-    <div class="wrap stage__inner">
-      <div class="panel intro is-on" data-panel>
-        <p class="eyebrow">Code intelligence for coding agents · Open source</p>
-        <h1>Trace a finding to its <em class="serif">source.</em></h1>
-        <p class="lede">Daodan builds a local map of your code for coding agents. Each review finding cites the file and line where you can check it.</p>
-        <div class="cta" data-cta data-copy-label="Copy install command" data-copied="Install command copied." data-failed="Copy failed. The command is selected: copy it by hand.">
+<section class="hero" id="top">
+  <div class="wrap hero__text">
+    <h1>Trace a finding to its source.</h1>
+    <p class="lede">Daodan builds a local map of your code for coding agents. Each review finding cites the file and line where you can check it.</p>
+    <div class="cta" data-cta data-copy-label="Copy install command" data-copied="Install command copied." data-failed="Copy failed. The command is selected: copy it by hand.">
+        <div class="cta__row">
           <a class="btn" href="https://github.com/acaprino/daodan#install" data-cta-button><span class="btn__icon"><svg class="icon i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-alert" width="16" height="16" aria-hidden="true"><use href="#i-alert"/></svg></span><span data-cta-label>Installation guide</span></a>
-          <code class="cta__cmd" data-cta-command aria-label="Install command">uv tool install git+https://github.com/acaprino/daodan</code>
-          <p class="cta__status" data-cta-status role="status" aria-live="polite"></p>
+          <a class="btn btn--line" href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">How Daodan works</a>
         </div>
-        <p class="intro__risk">MIT licence. Free and open source. Your project's code runs only inside Daodan's container.</p>
-  
+        <p class="cmd"><span class="cmd__p" aria-hidden="true">$</span><code data-cta-command aria-label="Install command">uv tool install git+https://github.com/acaprino/daodan</code></p>
+        <p class="cta__status" data-cta-status role="status" aria-live="polite"></p>
       </div>
-      <svg class="iso" data-iso viewBox="-162 -46 948 606" role="img" aria-label="Four platforms on one line: a code map, a stack of review findings, an audit scanner and a container.">
-        <path class="trace trace--ghost" d="M-121.2 10.0 L744.8 510.0"/><path class="trace trace--live" data-trace pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" d="M-121.2 10.0 L744.8 510.0"/><circle class="spark" data-spark cx="-121.2" cy="10" r="5"/>
-        <g class="tile on" data-tile data-at="0.140"><polygon class="t-l" points="-138.6,60.0 0.0,140.0 0.0,160.0 -138.6,80.0"/><polygon class="t-r" points="138.6,60.0 0.0,140.0 0.0,160.0 138.6,80.0"/><polygon class="t-t" points="0.0,-20.0 138.6,60.0 0.0,140.0 -138.6,60.0"/><path class="wire" d="M-69.3 20.0 L69.3 100.0"/><text class="iso__n" x="-166.3" y="100.0">01</text><polygon class="o-l" points="-24.2,-6.0 3.5,10.0 3.5,30.0 -24.2,14.0"/><polygon class="o-r" points="31.2,-6.0 3.5,10.0 3.5,30.0 31.2,14.0"/><polygon class="o-t" points="3.5,-22.0 31.2,-6.0 3.5,10.0 -24.2,-6.0"/><polygon class="o-l" points="52.0,22.0 79.7,38.0 79.7,74.0 52.0,58.0"/><polygon class="o-r" points="107.4,22.0 79.7,38.0 79.7,74.0 107.4,58.0"/><polygon class="o-t" points="79.7,6.0 107.4,22.0 79.7,38.0 52.0,22.0"/><polygon class="o-l" points="-110.9,32.0 -83.1,48.0 -83.1,76.0 -110.9,60.0"/><polygon class="o-r" points="-55.4,32.0 -83.1,48.0 -83.1,76.0 -55.4,60.0"/><polygon class="o-t" points="-83.1,16.0 -55.4,32.0 -83.1,48.0 -110.9,32.0"/><polygon class="o-l" points="-24.2,42.0 3.5,58.0 3.5,78.0 -24.2,62.0"/><polygon class="o-r" points="31.2,42.0 3.5,58.0 3.5,78.0 31.2,62.0"/><polygon class="o-t" points="3.5,26.0 31.2,42.0 3.5,58.0 -24.2,42.0"/><polygon class="o-l" points="-27.7,88.0 0.0,104.0 0.0,124.0 -27.7,108.0"/><polygon class="o-r" points="27.7,88.0 0.0,104.0 0.0,124.0 27.7,108.0"/><polygon class="o-t" points="0.0,72.0 27.7,88.0 0.0,104.0 -27.7,88.0"/><path class="link" d="M3.5 -6.0 L3.5 42.0"/><path class="link" d="M79.7 22.0 L3.5 42.0"/><path class="link" d="M3.5 42.0 L-83.1 32.0"/><path class="link" d="M3.5 42.0 L0.0 88.0"/><circle class="acc" cx="3.5" cy="-6.0" r="4"/><circle class="acc" cx="79.7" cy="22.0" r="4"/><circle class="acc" cx="3.5" cy="42.0" r="4"/><circle class="acc" cx="-83.1" cy="32.0" r="4"/><circle class="acc" cx="0.0" cy="88.0" r="4"/></g>
-        <g class="tile on" data-tile data-at="0.380"><polygon class="t-l" points="69.3,180.0 207.8,260.0 207.8,280.0 69.3,200.0"/><polygon class="t-r" points="346.4,180.0 207.8,260.0 207.8,280.0 346.4,200.0"/><polygon class="t-t" points="207.8,100.0 346.4,180.0 207.8,260.0 69.3,180.0"/><path class="wire" d="M138.6 140.0 L277.1 220.0"/><text class="iso__n" x="41.6" y="220.0">02</text><polygon class="o-l" points="128.2,165.2 218.2,217.2 218.2,222.0 128.2,170.0"/><polygon class="o-r" points="291.0,175.2 218.2,217.2 218.2,222.0 291.0,180.0"/><polygon class="o-t" points="200.9,123.2 291.0,175.2 218.2,217.2 128.2,165.2"/><polygon class="o-l" points="128.2,145.2 218.2,197.2 218.2,202.0 128.2,150.0"/><polygon class="o-r" points="291.0,155.2 218.2,197.2 218.2,202.0 291.0,160.0"/><polygon class="o-t" points="200.9,103.2 291.0,155.2 218.2,197.2 128.2,145.2"/><polygon class="o-l" points="128.2,125.2 218.2,177.2 218.2,182.0 128.2,130.0"/><polygon class="o-r" points="291.0,135.2 218.2,177.2 218.2,182.0 291.0,140.0"/><polygon class="o-t" points="200.9,83.2 291.0,135.2 218.2,177.2 128.2,125.2"/><path class="ink" d="M197.5 97.2 L263.3 135.2"/><path class="ink" d="M180.1 107.2 L246.0 145.2"/><path class="ink" d="M162.8 117.2 L200.9 139.2"/><polygon class="a-l" points="200.9,156.8 216.5,165.8 216.5,168.2 200.9,159.2"/><polygon class="a-r" points="232.1,156.8 216.5,165.8 216.5,168.2 232.1,159.2"/><polygon class="a-t" points="216.5,147.8 232.1,156.8 216.5,165.8 200.9,156.8"/></g>
-        <g class="tile on" data-tile data-at="0.620"><polygon class="t-l" points="277.1,300.0 415.7,380.0 415.7,400.0 277.1,320.0"/><polygon class="t-r" points="554.3,300.0 415.7,380.0 415.7,400.0 554.3,320.0"/><polygon class="t-t" points="415.7,220.0 554.3,300.0 415.7,380.0 277.1,300.0"/><path class="wire" d="M346.4 260.0 L485.0 340.0"/><text class="iso__n" x="249.4" y="340.0">03</text><polygon class="o-l" points="325.6,288.0 415.7,340.0 415.7,352.0 325.6,300.0"/><polygon class="o-r" points="505.8,288.0 415.7,340.0 415.7,352.0 505.8,300.0"/><polygon class="o-t" points="415.7,236.0 505.8,288.0 415.7,340.0 325.6,288.0"/><ellipse class="ring iso__pulse" cx="415.7" cy="288.0" rx="51.4" ry="29.7"/><ellipse class="ring" cx="415.7" cy="288.0" rx="30.4" ry="17.5"/><polygon class="a-l" points="398.4,268.0 415.7,278.0 415.7,298.0 398.4,288.0"/><polygon class="a-r" points="433.0,268.0 415.7,278.0 415.7,298.0 433.0,288.0"/><polygon class="a-t" points="415.7,258.0 433.0,268.0 415.7,278.0 398.4,268.0"/></g>
-        <g class="tile on" data-tile data-at="0.860"><polygon class="t-l" points="485.0,420.0 623.5,500.0 623.5,520.0 485.0,440.0"/><polygon class="t-r" points="762.1,420.0 623.5,500.0 623.5,520.0 762.1,440.0"/><polygon class="t-t" points="623.5,340.0 762.1,420.0 623.5,500.0 485.0,420.0"/><path class="wire" d="M554.3 380.0 L692.8 460.0"/><text class="iso__n" x="457.3" y="460.0">04</text><polygon class="o-l" points="526.5,328.0 623.5,384.0 623.5,476.0 526.5,420.0"/><polygon class="o-r" points="720.5,328.0 623.5,384.0 623.5,476.0 720.5,420.0"/><polygon class="o-t" points="623.5,272.0 720.5,328.0 623.5,384.0 526.5,328.0"/><path class="rib" d="M540.4 342.0 L540.4 422.0"/><path class="rib" d="M554.3 350.0 L554.3 430.0"/><path class="rib" d="M568.1 358.0 L568.1 438.0"/><path class="rib" d="M582.0 366.0 L582.0 446.0"/><path class="rib" d="M595.8 374.0 L595.8 454.0"/><path class="rib" d="M609.7 382.0 L609.7 462.0"/><polygon class="door" points="696.3,366.0 647.8,394.0 647.8,462.0 696.3,434.0"/><path class="rib" d="M672.0 380.0 L672.0 448.0"/><polygon class="a-l" points="666.8,409.0 669.6,410.6 669.6,422.6 666.8,421.0"/><polygon class="a-r" points="680.0,404.6 669.6,410.6 669.6,422.6 680.0,416.6"/><polygon class="a-t" points="677.2,403.0 680.0,404.6 669.6,410.6 666.8,409.0"/></g>
-      </svg>
-      <ol class="mods" id="modules">
-        <li class="panel mod is-on" data-panel id="understand"><p class="mod__n">01 · Code map</p><h2>Find what a change <em class="serif">touches.</em></h2><p class="mod__body">Daodan connects files, symbols, calls and modules in a local graph.</p></li>
-        <li class="panel mod is-on" data-panel id="review"><p class="mod__n">02 · Deep review</p><h2>Give a finding a second <em class="serif">reader.</em></h2><p class="mod__body">Every finding sent to verification faces a fresh verifier that tries to refute it.</p></li>
-        <li class="panel mod is-on" data-panel id="audit"><p class="mod__n">03 · Security audit</p><h2>Audit the code. Observe a <em class="serif">run.</em></h2><p class="mod__body">Each of the ten reviewers covers one class of defect.</p></li>
-        <li class="panel mod is-on" data-panel id="container"><p class="mod__n">04 · Isolation</p><h2>Run project code in <em class="serif">isolation.</em></h2><p class="mod__body">Build scripts, macros, framework commands, tests and apps run only inside Daodan's disposable container, on a copy of the project.</p></li>
-      </ol>
+    <p class="hero__note">MIT licence. Free and open source. Your project's code runs only inside Daodan's container.</p>
+  </div>
+  <figure class="wrap stagefig">
+    <svg class="scene" data-scene viewBox="-181 -293 570 606" role="img" aria-label="Three stacked layers: a review finding on top, the code map below it, the files of the repository at the bottom. A line runs from the finding through the map down to one file."><polygon class="plane" points="0.0,-15.0 381.1,205.0 207.8,305.0 -173.2,85.0"/><g class="slab tile" data-tile="0-0"><polygon class="f-l" points="-43.3,18.0 0.0,43.0 0.0,50.0 -43.3,25.0"/><polygon class="f-r" points="43.3,18.0 0.0,43.0 0.0,50.0 43.3,25.0"/><polygon class="f-t" points="0.0,-7.0 43.3,18.0 0.0,43.0 -43.3,18.0"/></g><g class="slab tile" data-tile="0-1"><polygon class="f-l" points="-95.3,48.0 -52.0,73.0 -52.0,80.0 -95.3,55.0"/><polygon class="f-r" points="-8.7,48.0 -52.0,73.0 -52.0,80.0 -8.7,55.0"/><polygon class="f-t" points="-52.0,23.0 -8.7,48.0 -52.0,73.0 -95.3,48.0"/></g><g class="slab tile" data-tile="1-0"><polygon class="f-l" points="8.7,48.0 52.0,73.0 52.0,80.0 8.7,55.0"/><polygon class="f-r" points="95.3,48.0 52.0,73.0 52.0,80.0 95.3,55.0"/><polygon class="f-t" points="52.0,23.0 95.3,48.0 52.0,73.0 8.7,48.0"/></g><g class="slab tile" data-tile="0-2"><polygon class="f-l" points="-147.2,78.0 -103.9,103.0 -103.9,110.0 -147.2,85.0"/><polygon class="f-r" points="-60.6,78.0 -103.9,103.0 -103.9,110.0 -60.6,85.0"/><polygon class="f-t" points="-103.9,53.0 -60.6,78.0 -103.9,103.0 -147.2,78.0"/></g><g class="slab tile" data-tile="1-1"><polygon class="f-l" points="-43.3,78.0 0.0,103.0 0.0,110.0 -43.3,85.0"/><polygon class="f-r" points="43.3,78.0 0.0,103.0 0.0,110.0 43.3,85.0"/><polygon class="f-t" points="0.0,53.0 43.3,78.0 0.0,103.0 -43.3,78.0"/></g><g class="slab tile" data-tile="2-0"><polygon class="f-l" points="60.6,78.0 103.9,103.0 103.9,110.0 60.6,85.0"/><polygon class="f-r" points="147.2,78.0 103.9,103.0 103.9,110.0 147.2,85.0"/><polygon class="f-t" points="103.9,53.0 147.2,78.0 103.9,103.0 60.6,78.0"/></g><g class="slab tile" data-tile="1-2"><polygon class="f-l" points="-95.3,108.0 -52.0,133.0 -52.0,140.0 -95.3,115.0"/><polygon class="f-r" points="-8.7,108.0 -52.0,133.0 -52.0,140.0 -8.7,115.0"/><polygon class="f-t" points="-52.0,83.0 -8.7,108.0 -52.0,133.0 -95.3,108.0"/></g><g class="slab tile" data-tile="2-1"><polygon class="f-l" points="8.7,108.0 52.0,133.0 52.0,140.0 8.7,115.0"/><polygon class="f-r" points="95.3,108.0 52.0,133.0 52.0,140.0 95.3,115.0"/><polygon class="f-t" points="52.0,83.0 95.3,108.0 52.0,133.0 8.7,108.0"/></g><g class="slab tile" data-tile="3-0"><polygon class="f-l" points="112.6,108.0 155.9,133.0 155.9,140.0 112.6,115.0"/><polygon class="f-r" points="199.2,108.0 155.9,133.0 155.9,140.0 199.2,115.0"/><polygon class="f-t" points="155.9,83.0 199.2,108.0 155.9,133.0 112.6,108.0"/></g><g class="slab tile" data-tile="2-2"><polygon class="f-l" points="-43.3,138.0 0.0,163.0 0.0,170.0 -43.3,145.0"/><polygon class="f-r" points="43.3,138.0 0.0,163.0 0.0,170.0 43.3,145.0"/><polygon class="f-t" points="0.0,113.0 43.3,138.0 0.0,163.0 -43.3,138.0"/></g><g class="slab tile" data-tile="3-1"><polygon class="f-l" points="60.6,138.0 103.9,163.0 103.9,170.0 60.6,145.0"/><polygon class="f-r" points="147.2,138.0 103.9,163.0 103.9,170.0 147.2,145.0"/><polygon class="f-t" points="103.9,113.0 147.2,138.0 103.9,163.0 60.6,138.0"/></g><g class="slab tile is-on" data-tile="4-0"><polygon class="f-l" points="164.5,138.0 207.8,163.0 207.8,170.0 164.5,145.0"/><polygon class="f-r" points="251.1,138.0 207.8,163.0 207.8,170.0 251.1,145.0"/><polygon class="f-t" points="207.8,113.0 251.1,138.0 207.8,163.0 164.5,138.0"/></g><g class="slab tile" data-tile="3-2"><polygon class="f-l" points="8.7,168.0 52.0,193.0 52.0,200.0 8.7,175.0"/><polygon class="f-r" points="95.3,168.0 52.0,193.0 52.0,200.0 95.3,175.0"/><polygon class="f-t" points="52.0,143.0 95.3,168.0 52.0,193.0 8.7,168.0"/></g><g class="slab tile" data-tile="4-1"><polygon class="f-l" points="112.6,168.0 155.9,193.0 155.9,200.0 112.6,175.0"/><polygon class="f-r" points="199.2,168.0 155.9,193.0 155.9,200.0 199.2,175.0"/><polygon class="f-t" points="155.9,143.0 199.2,168.0 155.9,193.0 112.6,168.0"/></g><g class="slab tile" data-tile="5-0"><polygon class="f-l" points="216.5,168.0 259.8,193.0 259.8,200.0 216.5,175.0"/><polygon class="f-r" points="303.1,168.0 259.8,193.0 259.8,200.0 303.1,175.0"/><polygon class="f-t" points="259.8,143.0 303.1,168.0 259.8,193.0 216.5,168.0"/></g><g class="slab tile" data-tile="4-2"><polygon class="f-l" points="60.6,198.0 103.9,223.0 103.9,230.0 60.6,205.0"/><polygon class="f-r" points="147.2,198.0 103.9,223.0 103.9,230.0 147.2,205.0"/><polygon class="f-t" points="103.9,173.0 147.2,198.0 103.9,223.0 60.6,198.0"/></g><g class="slab tile" data-tile="5-1"><polygon class="f-l" points="164.5,198.0 207.8,223.0 207.8,230.0 164.5,205.0"/><polygon class="f-r" points="251.1,198.0 207.8,223.0 207.8,230.0 251.1,205.0"/><polygon class="f-t" points="207.8,173.0 251.1,198.0 207.8,223.0 164.5,198.0"/></g><g class="slab tile" data-tile="6-0"><polygon class="f-l" points="268.5,198.0 311.8,223.0 311.8,230.0 268.5,205.0"/><polygon class="f-r" points="355.1,198.0 311.8,223.0 311.8,230.0 355.1,205.0"/><polygon class="f-t" points="311.8,173.0 355.1,198.0 311.8,223.0 268.5,198.0"/></g><g class="slab tile" data-tile="5-2"><polygon class="f-l" points="112.6,228.0 155.9,253.0 155.9,260.0 112.6,235.0"/><polygon class="f-r" points="199.2,228.0 155.9,253.0 155.9,260.0 199.2,235.0"/><polygon class="f-t" points="155.9,203.0 199.2,228.0 155.9,253.0 112.6,228.0"/></g><g class="slab tile" data-tile="6-1"><polygon class="f-l" points="216.5,228.0 259.8,253.0 259.8,260.0 216.5,235.0"/><polygon class="f-r" points="303.1,228.0 259.8,253.0 259.8,260.0 303.1,235.0"/><polygon class="f-t" points="259.8,203.0 303.1,228.0 259.8,253.0 216.5,228.0"/></g><g class="slab tile" data-tile="6-2"><polygon class="f-l" points="164.5,258.0 207.8,283.0 207.8,290.0 164.5,265.0"/><polygon class="f-r" points="251.1,258.0 207.8,283.0 207.8,290.0 251.1,265.0"/><polygon class="f-t" points="207.8,233.0 251.1,258.0 207.8,283.0 164.5,258.0"/></g><path class="post" d="M0.0 -15.0 L0.0 -285.0"/><path class="post" d="M381.1 205.0 L381.1 -65.0"/><path class="post" d="M207.8 305.0 L207.8 35.0"/><path class="post" d="M-173.2 85.0 L-173.2 -185.0"/><polygon class="pane" points="0.0,-150.0 381.1,70.0 207.8,170.0 -173.2,-50.0"/><path class="edge" d="M103.9 10.0 L0.0 -50.0"/><path class="edge" d="M0.0 -50.0 L0.0 -110.0"/><path class="edge" d="M0.0 -50.0 L-103.9 -50.0"/><path class="edge" d="M103.9 10.0 L103.9 -50.0"/><path class="edge" d="M103.9 10.0 L207.8 70.0"/><path class="edge" d="M207.8 70.0 L207.8 10.0"/><path class="edge" d="M207.8 70.0 L207.8 130.0"/><path class="edge" d="M103.9 10.0 L52.0 40.0"/><path class="edge" d="M207.8 70.0 L311.8 70.0"/><g class="slab node" data-node="b"><polygon class="f-l" points="-20.8,-115.0 0.0,-103.0 0.0,-98.0 -20.8,-110.0"/><polygon class="f-r" points="20.8,-115.0 0.0,-103.0 0.0,-98.0 20.8,-110.0"/><polygon class="f-t" points="0.0,-127.0 20.8,-115.0 0.0,-103.0 -20.8,-115.0"/></g><g class="slab node" data-node="a"><polygon class="f-l" points="-20.8,-55.0 0.0,-43.0 0.0,-38.0 -20.8,-50.0"/><polygon class="f-r" points="20.8,-55.0 0.0,-43.0 0.0,-38.0 20.8,-50.0"/><polygon class="f-t" points="0.0,-67.0 20.8,-55.0 0.0,-43.0 -20.8,-55.0"/></g><g class="slab node" data-node="c"><polygon class="f-l" points="-124.7,-55.0 -103.9,-43.0 -103.9,-38.0 -124.7,-50.0"/><polygon class="f-r" points="-83.1,-55.0 -103.9,-43.0 -103.9,-38.0 -83.1,-50.0"/><polygon class="f-t" points="-103.9,-67.0 -83.1,-55.0 -103.9,-43.0 -124.7,-55.0"/></g><g class="slab node" data-node="d"><polygon class="f-l" points="83.1,-55.0 103.9,-43.0 103.9,-38.0 83.1,-50.0"/><polygon class="f-r" points="124.7,-55.0 103.9,-43.0 103.9,-38.0 124.7,-50.0"/><polygon class="f-t" points="103.9,-67.0 124.7,-55.0 103.9,-43.0 83.1,-55.0"/></g><g class="slab node" data-node="hub"><polygon class="f-l" points="83.1,5.0 103.9,17.0 103.9,22.0 83.1,10.0"/><polygon class="f-r" points="124.7,5.0 103.9,17.0 103.9,22.0 124.7,10.0"/><polygon class="f-t" points="103.9,-7.0 124.7,5.0 103.9,17.0 83.1,5.0"/></g><g class="slab node is-on" data-node="f"><polygon class="f-l" points="187.1,5.0 207.8,17.0 207.8,22.0 187.1,10.0"/><polygon class="f-r" points="228.6,5.0 207.8,17.0 207.8,22.0 228.6,10.0"/><polygon class="f-t" points="207.8,-7.0 228.6,5.0 207.8,17.0 187.1,5.0"/></g><g class="slab node" data-node="h"><polygon class="f-l" points="31.2,35.0 52.0,47.0 52.0,52.0 31.2,40.0"/><polygon class="f-r" points="72.7,35.0 52.0,47.0 52.0,52.0 72.7,40.0"/><polygon class="f-t" points="52.0,23.0 72.7,35.0 52.0,47.0 31.2,35.0"/></g><g class="slab node" data-node="e"><polygon class="f-l" points="187.1,65.0 207.8,77.0 207.8,82.0 187.1,70.0"/><polygon class="f-r" points="228.6,65.0 207.8,77.0 207.8,82.0 228.6,70.0"/><polygon class="f-t" points="207.8,53.0 228.6,65.0 207.8,77.0 187.1,65.0"/></g><g class="slab node" data-node="i"><polygon class="f-l" points="291.0,65.0 311.8,77.0 311.8,82.0 291.0,70.0"/><polygon class="f-r" points="332.6,65.0 311.8,77.0 311.8,82.0 332.6,70.0"/><polygon class="f-t" points="311.8,53.0 332.6,65.0 311.8,77.0 291.0,65.0"/></g><g class="slab node" data-node="g"><polygon class="f-l" points="187.1,125.0 207.8,137.0 207.8,142.0 187.1,130.0"/><polygon class="f-r" points="228.6,125.0 207.8,137.0 207.8,142.0 228.6,130.0"/><polygon class="f-t" points="207.8,113.0 228.6,125.0 207.8,137.0 187.1,125.0"/></g><path class="route is-on" data-route data-tile="4-0" data-node="f" data-cite="daodan/core/egress_proxy.py:212" pathLength="1" d="M103.9 -125.0 L103.9 5.0 L207.8 65.0 L207.8 5.0 L207.8 138.0"/><path class="route" data-route data-tile="0-0" data-node="b" data-cite="daodan/core/code_graph.py:640" pathLength="1" d="M103.9 -125.0 L103.9 5.0 L0.0 -55.0 L0.0 -115.0 L0.0 18.0"/><path class="route" data-route data-tile="3-2" data-node="h" data-cite="daodan/core/container.py:1187" pathLength="1" d="M103.9 -125.0 L103.9 5.0 L52.0 35.0 L52.0 168.0"/><path class="route" data-route data-tile="0-2" data-node="c" data-cite="daodan/core/edge_store.py:97" pathLength="1" d="M103.9 -125.0 L103.9 5.0 L0.0 -55.0 L-103.9 -55.0 L-103.9 78.0"/><path class="route" data-route data-tile="6-2" data-node="g" data-cite="daodan/core/flows.py:1503" pathLength="1" d="M103.9 -125.0 L103.9 5.0 L207.8 65.0 L207.8 125.0 L207.8 258.0"/><polygon class="pane" points="0.0,-285.0 381.1,-65.0 207.8,35.0 -173.2,-185.0"/><g class="slab sheet" ><polygon class="f-l" points="-23.8,-207.2 36.8,-172.2 36.8,-166.2 -23.8,-201.2"/><polygon class="f-r" points="75.8,-194.8 36.8,-172.2 36.8,-166.2 75.8,-188.8"/><polygon class="f-t" points="15.2,-229.8 75.8,-194.8 36.8,-172.2 -23.8,-207.2"/></g><g class="slab sheet" ><polygon class="f-l" points="127.7,-69.8 188.4,-34.8 188.4,-28.8 127.7,-63.8"/><polygon class="f-r" points="227.3,-57.2 188.4,-34.8 188.4,-28.8 227.3,-51.2"/><polygon class="f-t" points="166.7,-92.2 227.3,-57.2 188.4,-34.8 127.7,-69.8"/></g><g class="slab finding" ><polygon class="f-l" points="54.1,-139.3 114.7,-104.3 114.7,-96.3 54.1,-131.3"/><polygon class="f-r" points="153.7,-126.8 114.7,-104.3 114.7,-96.3 153.7,-118.8"/><polygon class="f-t" points="93.1,-161.8 153.7,-126.8 114.7,-104.3 54.1,-139.3"/></g><path class="ink" d="M90.9 -150.5 L132.1 -126.8"/><path class="ink" d="M80.1 -144.2 L121.2 -120.5"/></svg>
+    <figcaption class="readout">
+      <p class="readout__line"><span class="readout__k">finding</span><span class="readout__a" aria-hidden="true">→</span><code data-cite>daodan/core/egress_proxy.py:212</code></p>
+      <ul class="readout__key">
+        <li><i class="k k--rev"></i>Review</li>
+        <li><i class="k k--map"></i>Map</li>
+        <li><i class="k k--repo"></i>Repository</li>
+      </ul>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="section" id="modules">
+  <div class="wrap">
+    <h2>One install, four modules.</h2>
+    <div class="grid">
+      <article class="cell cell--wide">
+        <div class="cell__text"><h3>Code map</h3><p>Daodan connects files, symbols, calls and modules in a local graph. Explore it in the app, or let your agent query it for the source behind a call.</p></div>
+        <svg class="mini" viewBox="-140 -20 362 216" aria-hidden="true"><polygon class="plane" points="0.0,-12.0 214.8,112.0 83.1,188.0 -131.6,64.0"/><path class="edge" d="M-34.6 33.6 L55.4 45.6"/><path class="edge" d="M-34.6 33.6 L-3.5 91.6"/><path class="edge" d="M55.4 45.6 L86.6 99.6"/><path class="edge" d="M-3.5 91.6 L86.6 99.6"/><path class="edge" d="M86.6 99.6 L86.6 151.6"/><path class="edge" d="M86.6 99.6 L169.7 111.6"/><g class="slab tile pulse" style="--d:0"><polygon class="f-l" points="-69.3,33.6 -34.6,53.6 -34.6,60.0 -69.3,40.0"/><polygon class="f-r" points="0.0,33.6 -34.6,53.6 -34.6,60.0 0.0,40.0"/><polygon class="f-t" points="-34.6,13.6 0.0,33.6 -34.6,53.6 -69.3,33.6"/></g><g class="slab tile pulse" style="--d:1"><polygon class="f-l" points="20.8,45.6 55.4,65.6 55.4,72.0 20.8,52.0"/><polygon class="f-r" points="90.1,45.6 55.4,65.6 55.4,72.0 90.1,52.0"/><polygon class="f-t" points="55.4,25.6 90.1,45.6 55.4,65.6 20.8,45.6"/></g><g class="slab tile pulse" style="--d:2"><polygon class="f-l" points="-38.1,91.6 -3.5,111.6 -3.5,118.0 -38.1,98.0"/><polygon class="f-r" points="31.2,91.6 -3.5,111.6 -3.5,118.0 31.2,98.0"/><polygon class="f-t" points="-3.5,71.6 31.2,91.6 -3.5,111.6 -38.1,91.6"/></g><g class="slab tile is-on" style="--d:3"><polygon class="f-l" points="52.0,99.6 86.6,119.6 86.6,126.0 52.0,106.0"/><polygon class="f-r" points="121.2,99.6 86.6,119.6 86.6,126.0 121.2,106.0"/><polygon class="f-t" points="86.6,79.6 121.2,99.6 86.6,119.6 52.0,99.6"/></g><g class="slab tile pulse" style="--d:4"><polygon class="f-l" points="135.1,111.6 169.7,131.6 169.7,138.0 135.1,118.0"/><polygon class="f-r" points="204.4,111.6 169.7,131.6 169.7,138.0 204.4,118.0"/><polygon class="f-t" points="169.7,91.6 204.4,111.6 169.7,131.6 135.1,111.6"/></g><g class="slab tile pulse" style="--d:5"><polygon class="f-l" points="52.0,151.6 86.6,171.6 86.6,178.0 52.0,158.0"/><polygon class="f-r" points="121.2,151.6 86.6,171.6 86.6,178.0 121.2,158.0"/><polygon class="f-t" points="86.6,131.6 121.2,151.6 86.6,171.6 52.0,151.6"/></g></svg>
+      </article>
+      <article class="cell">
+        <h3>Deep review</h3><p>Every finding sent to verification faces a fresh verifier that tries to refute it. Each finding declares:</p>
+        <ul class="facts"><li>premise</li><li>provenance</li><li>trigger</li><li>evidence class</li></ul>
+      </article>
+      <article class="cell">
+        <h3>Security audit</h3><p>Ten reviewers, each covering one class of defect:</p>
+        <ul class="facts"><li>authorization</li><li>session delegation</li><li>secret exposure</li><li>input validation</li><li>untrusted resources</li><li>browser security</li><li>callback authenticity</li><li>AI boundary</li><li>audit trail</li><li>capacity and quota</li></ul>
+      </article>
+      <article class="cell cell--wide cell--flip">
+        <svg class="mini" viewBox="-133 -72 380 278" aria-hidden="true"><polygon class="plane" points="0.0,-12.0 239.0,126.0 114.3,198.0 -124.7,60.0"/><g class="slab tile" ><polygon class="f-l" points="-58.9,35.6 -24.2,55.6 -24.2,62.0 -58.9,42.0"/><polygon class="f-r" points="10.4,35.6 -24.2,55.6 -24.2,62.0 10.4,42.0"/><polygon class="f-t" points="-24.2,15.6 10.4,35.6 -24.2,55.6 -58.9,35.6"/></g><g class="slab tile" ><polygon class="f-l" points="10.4,51.6 45.0,71.6 45.0,78.0 10.4,58.0"/><polygon class="f-r" points="79.7,51.6 45.0,71.6 45.0,78.0 79.7,58.0"/><polygon class="f-t" points="45.0,31.6 79.7,51.6 45.0,71.6 10.4,51.6"/></g><g class="slab tile is-on" ><polygon class="f-l" points="-38.1,79.6 -3.5,99.6 -3.5,106.0 -38.1,86.0"/><polygon class="f-r" points="31.2,79.6 -3.5,99.6 -3.5,106.0 31.2,86.0"/><polygon class="f-t" points="-3.5,59.6 31.2,79.6 -3.5,99.6 -38.1,79.6"/></g><polygon class="cage" points="0.0,-4.0 103.9,56.0 0.0,116.0 -103.9,56.0"/><polygon class="cage" points="0.0,-64.0 103.9,-4.0 0.0,56.0 -103.9,-4.0"/><path class="cage" d="M0.0 -4.0 L0.0 -64.0"/><path class="cage" d="M103.9 56.0 L103.9 -4.0"/><path class="cage" d="M0.0 116.0 L0.0 56.0"/><path class="cage" d="M-103.9 56.0 L-103.9 -4.0"/><path class="exit" d="M13.9 89.6 L69.3 121.6 L103.9 101.6 L128.2 115.6"/><g class="slab gate" ><polygon class="f-l" points="110.9,112.0 145.5,132.0 145.5,152.0 110.9,132.0"/><polygon class="f-r" points="180.1,112.0 145.5,132.0 145.5,152.0 180.1,132.0"/><polygon class="f-t" points="145.5,92.0 180.1,112.0 145.5,132.0 110.9,112.0"/></g></svg>
+        <div class="cell__text"><h3>Isolation</h3><p>Build scripts, macros, framework commands, tests and apps run only inside Daodan's disposable container, on a copy of the project. Traffic leaves only through a proxy.</p></div>
+      </article>
     </div>
   </div>
 </section>
 
-<section class="statement">
+<section class="section" id="start">
   <div class="wrap">
-    <p class="statement__text" data-reveal>Sources remain the authority. Daodan gives your agent the map to reach them and a review whose findings must <em class="serif">cite</em> them.</p>
-    <p data-reveal style="--i:1"><a class="textlink" href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">Read how Daodan works<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
-  </div>
-</section>
-
-<section class="paper" id="start">
-  <div class="wrap">
-    <h2 data-reveal>From install to your first <em class="serif">review.</em></h2>
-    <ol class="cards">
-      <li class="card" data-reveal><span class="card__tag">1</span><h3>Install</h3><p><code>uv tool install git+https://github.com/acaprino/daodan</code></p></li>
-      <li class="card" data-reveal style="--i:1"><span class="card__tag">2</span><h3>Map</h3><p>Run <code>daodan app</code>, or ask your agent with <code>/codebase-map:map &lt;request&gt;</code>.</p></li>
-      <li class="card" data-reveal style="--i:2"><span class="card__tag">3</span><h3>Review</h3><p>Ask for a review of a change, a branch, a PR, a plan or a document with <code>/senior-review:review-method</code>.</p></li>
-    </ol>
+    <h2>From install to your first review.</h2>
+    <div class="setup" data-setup>
+      <ol class="steps">
+        <li class="step is-on" data-step><h3><span class="step__n">01</span>Install</h3><p>One command installs the application.</p></li>
+        <li class="step" data-step><h3><span class="step__n">02</span>Map</h3><p>Run the app, or ask your agent with <code>/codebase-map:map &lt;request&gt;</code>.</p></li>
+        <li class="step" data-step><h3><span class="step__n">03</span>Review</h3><p>Ask your agent for a review of a change, a branch, a PR, a plan or a document.</p></li>
+      </ol>
+      <div class="term" aria-label="The command for each step">
+        <p class="term__bar"><span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>~/your-repo</p>
+        <div class="term__body">
+          <p class="term__line is-on" data-line><span class="cmd__p" aria-hidden="true">$</span><code>uv tool install git+https://github.com/acaprino/daodan</code></p>
+          <p class="term__line" data-line><span class="cmd__p" aria-hidden="true">$</span><code>daodan app</code></p>
+          <p class="term__line" data-line><span class="cmd__p" aria-hidden="true">&gt;</span><code>/senior-review:review-method</code></p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section" id="faq">
-  <div class="wrap narrow">
-    <h2 data-reveal>Questions before you <em class="serif">install.</em></h2>
+  <div class="wrap faqgrid">
+    <h2>Questions before you install.</h2>
     <div class="faq" itemscope itemtype="https://schema.org/FAQPage">
       <details class="faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">What is Daodan?</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Daodan is a code intelligence platform for coding agents. It maps your repository, reviews changes and audits security. Project code runs in a container, including live analysis when you request it.</p></div></details>
       <details class="faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Are the four modules four installs?</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">No. One command installs the application. Claude Code can use the map and review as plugins. Security auditing is part of the review. The map can include live observations, and any step that runs project code uses the container.</p></div></details>
@@ -106,12 +130,25 @@
     </div>
   </div>
 </section>
+
+<section class="band">
+  <div class="wrap band__in">
+    <h2>Install Daodan and map your first repository.</h2>
+    <div class="cta cta--band" data-cta data-copy-label="Copy install command" data-copied="Install command copied." data-failed="Copy failed. The command is selected: copy it by hand.">
+        <div class="cta__row">
+          <a class="btn" href="https://github.com/acaprino/daodan#install" data-cta-button><span class="btn__icon"><svg class="icon i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-alert" width="16" height="16" aria-hidden="true"><use href="#i-alert"/></svg></span><span data-cta-label>Installation guide</span></a>
+          <a class="btn btn--line" href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">How Daodan works</a>
+        </div>
+        <p class="cmd"><span class="cmd__p" aria-hidden="true">$</span><code data-cta-command aria-label="Install command">uv tool install git+https://github.com/acaprino/daodan</code></p>
+        <p class="cta__status" data-cta-status role="status" aria-live="polite"></p>
+      </div>
+  </div>
+</section>
 </main>
 
 <footer class="closing">
-  <div class="closing__mark" aria-hidden="true"><span class="wordmark" data-wordmark>DAODAN</span></div>
   <div class="wrap closing__row">
-    <p class="closing__note">Code intelligence platform · MIT · Python ≥ 3.12</p>
+    <p class="closing__note">Daodan · Code intelligence platform · MIT · Python ≥ 3.12</p>
     <p class="closing__links"><a href="https://github.com/acaprino/daodan" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/acaprino/daodan/blob/main/docs/overview/how-daodan-works.md" target="_blank" rel="noopener">How Daodan works</a><a href="https://github.com/acaprino/daodan/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a></p>
   </div>
 </footer>
