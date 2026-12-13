@@ -26,14 +26,16 @@ const program: Command = new Command();
 
 // Evidence fields hold identifiers and constraints. A malformed manifest can put a URL even in a package name.
 function hasNoURL(item: object): boolean {
-  return !Object.values(item).some((value: unknown) => typeof value === 'string' && value.includes('://'));
+  return !Object.values(item).some(
+    (value: unknown) => typeof value === 'string' && value.includes('://')
+  );
 }
 
 /** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
 function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
   return {
-    evidence: evidence.filter(hasNoURL),
-    declarations: declarations?.filter(hasNoURL),
+    evidence: evidence.filter((item) => hasNoURL(item)),
+    declarations: declarations?.filter((item) => hasNoURL(item)),
     mentions,
     childs: childs.map((child) => findings(child)),
   };

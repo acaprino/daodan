@@ -15,7 +15,7 @@
 // removes the .tgz as well.
 import { exec, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -104,8 +104,9 @@ async function main(workdir) {
 
   // Missing runtime assets must surface as safe gaps, with other evidence intact.
   const wasm = join(unpacked, 'package/node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm');
-  await rm(wasm);
+  await rename(wasm, wasm + '.held');
   await runCli([sample, '--evidence-only', '--output', 'missing.json']);
+  await rename(wasm + '.held', wasm);
   const missing = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
   if (!missing.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
       !missing.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');

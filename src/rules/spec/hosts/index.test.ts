@@ -161,20 +161,43 @@ test('should keep each literal site without expanding an authority or trusting a
 });
 
 test('reports provider and size failures without copying error text or blocking the next file', async () => {
-  const provider = fixture({ 'a.ts': '', 'b.ts': '', 'c.js': 'const u = "https://api.telegram.org";' });
-  vi.spyOn(provider, 'open').mockImplementationOnce(() => { throw new Error('canary'); }).mockResolvedValueOnce(null);
-  vi.spyOn(provider, 'stat').mockRejectedValueOnce(new Error('canary')).mockResolvedValueOnce({ size: 2_000_001 });
+  const provider = fixture({
+    'a.ts': '',
+    'b.ts': '',
+    'c.js': 'const u = "https://api.telegram.org";',
+  });
+  vi.spyOn(provider, 'open')
+    .mockImplementationOnce(() => {
+      throw new Error('canary');
+    })
+    .mockResolvedValueOnce(null);
+  vi.spyOn(provider, 'stat')
+    .mockRejectedValueOnce(new Error('canary'))
+    .mockResolvedValueOnce({ size: 2_000_001 });
   const gaps: unknown[] = [];
-  const result = await findHostMentions(await provider.listDir('/'), { provider, onHostGap: (gap) => gaps.push(gap) });
+  const result = await findHostMentions(await provider.listDir('/'), {
+    provider,
+    onHostGap: (gap) => gaps.push(gap),
+  });
+
   expect(result).toStrictEqual([{ tech: 'telegram', path: 'c.js', line: 1, host }]);
-  expect(gaps).toStrictEqual([{ path: 'a.ts', reason: 'unreadable' }, { path: 'b.ts', reason: 'too-large' }]);
+  expect(gaps).toStrictEqual([
+    { path: 'a.ts', reason: 'unreadable' },
+    { path: 'b.ts', reason: 'too-large' },
+  ]);
 });
 
 test('one host read per file and bounded work on a long no-match input', async () => {
-  const files = Object.fromEntries(Array.from({ length: 19 }, (_, i) => [i + '.js', ' '.repeat(510_000) + 'const u = "https://api.telegram.org";']));
+  const files = Object.fromEntries(
+    Array.from({ length: 19 }, (_, i) => [
+      i + '.js',
+      ' '.repeat(510_000) + 'const u = "https://api.telegram.org";',
+    ])
+  );
   const provider = fixture(files);
   const open = vi.spyOn(provider, 'open');
   const result = await findHostMentions(await provider.listDir('/'), { provider });
+
   expect(result).toHaveLength(19);
   expect(open).toHaveBeenCalledTimes(19);
 });

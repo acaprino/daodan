@@ -737,7 +737,9 @@ test('projects only sited host mentions, including child components and safe gap
       line,
     }))
   );
-  expect(output).toMatchObject({ hostGaps: expect.arrayContaining([{ path: 'bad.json', reason: 'invalid' }]) });
+  expect(output).toMatchObject({
+    hostGaps: expect.arrayContaining([{ path: 'bad.json', reason: 'invalid' }]),
+  });
 }, 20_000);
 
 test('omits legacy URLs at every level of evidence-only output', async () => {
