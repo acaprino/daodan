@@ -522,8 +522,10 @@ test('declares each Cargo table on its own with its target, alias, inheritance a
 
 test('declares an inherited Cargo dependency whose shared table it cannot read, and reads a root named by the member', async () => {
   const result = await scan({
-    'ws/Cargo.toml': '[workspace]\nmembers = ["../app"]\n[workspace.dependencies]\nx = { package = "serde", version = "1" }',
-    'app/Cargo.toml': '[package]\nname = "app"\nworkspace = "../ws"\n[dependencies]\nx.workspace = true',
+    'ws/Cargo.toml':
+      '[workspace]\nmembers = ["../app"]\n[workspace.dependencies]\nx = { package = "serde", version = "1" }',
+    'app/Cargo.toml':
+      '[package]\nname = "app"\nworkspace = "../ws"\n[dependencies]\nx.workspace = true',
     'lone/Cargo.toml': '[package]\nname = "lone"\n[dependencies]\ntokio.workspace = true',
   });
   const rust = (result.toJson('', true).declarations ?? []).filter(
