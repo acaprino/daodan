@@ -91,6 +91,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   con il limite di 60 s invariato. In caso di errore transitorio, ripetere solo la lettura dello stato
   interno, al massimo due volte. Il controllo interrotto registra due messaggi residui. Nelle nuove
   corse i tempi di svuotamento sono 1,01 s su Bun e 8,03 s su Vite.
+- [x] [Ripetere su `develop`](../../benchmarks/zap-proxy/README.md#verification-on-develop)
+  con il launcher aggiornato di `01041f43`. L'immagine Modal usa le dipendenze del motore.
+  Su Bun e Vite sono passati tutti i 14 casi, compresi i controlli dopo i guasti.
 - [ ] Riprodurre il [timeout di Vite](../../benchmarks/zap-proxy/results/resilient-vite-initial.json)
   sotto carico controllato. In una prima serie la lettura dopo la visita ha superato il limite
   di 60 s senza due campioni vuoti. Verificare che restino disponibili l'esplorazione e l'ultimo

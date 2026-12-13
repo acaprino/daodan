@@ -757,6 +757,18 @@ passed again (`ap-1fFHVxyF3aKbKzhLYTfWt4`). Each scanner reproduced all ten refe
 Run each selection independently. A failed criterion writes the aggregate result and exits 1.
 The [driver](exercise.cjs), [reader](observe.py) and [controller](exercise.py) accept only
 the benchmark cases. No application address, raw HAR, headers or query values are returned.
+The launcher overwrites `results/exercise-<selection>.json` even on a failed verdict.
+Use a separate worktree for fresh measurements so the reference data stay intact.
+Run the following checks from the repository root with an authenticated Modal CLI.
+The second command also checks the VM image's dependencies before running the live trials.
+
+```sh
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy tests/test_codebase_map_egress.py tests/test_egress_proxy.py tests/test_codebase_map_container.py tests/test_codebase_map_container_runner.py -q -rs"
+modal run tests/modal_engine_pytest.py --command "python -B -m pytest -p no:cacheprovider benchmarks/zap-proxy/ tests/test_versions.py -q"
+```
+
+For the recovery comparison run `resilient-bun` and `resilient-vite`. Keep the initial
+control, every fault and the final healthy control together in each report.
 
 ```sh
 modal run benchmarks/zap-proxy/modal_handoff.py --exercise routing
@@ -1000,6 +1012,23 @@ completed 80 actions with zero failures and passed all 40 cleanup checks. Five o
 six healthy controls confirmed complete history. The sixth is the initial Vite
 timeout above. Results on synthetic fixtures do not establish an availability rate.
 The final benchmark and egress suites passed all 356 tests in `ap-yTn99KPsYlUIOq3LPnIFAz`.
+
+### Verification on develop
+
+After integrating `620d7168`, both live controllers exited before emitting a summary.
+An import check in the same VM image (`ap-vcuAyyDmHkkc0caCPz2WoG`) identified a missing
+`semver` dependency in the preparation module. At `01041f43` the [VM launcher](../../tests/modal_engine_pytest.py)
+reads [Daodan's requirements](../../daodan/core/requirements.txt) directly. The benchmark
+and version tests passed in that VM (323 tests, `ap-r4j3cITUdfcrBFGP2taeXg`).
+The overlapping benchmark, egress, container and runner suites at `c69e89f0` passed
+483 tests and 55 subtests with 27 platform or opt-in skips (`ap-Qf2RhFYigyCEAFD1IRWdZG`).
+
+Both seven-case series passed at `01041f43`. [Bun](results/01041f43-bun.json)
+(`ap-3K7fCXKr2clKhbt3PIoPXj`) confirmed 6/6 exchanges in the healthy control and
+[Vite](results/01041f43-vite.json) (`ap-GvhtHOniRMXG0qGcJgRyBY`) confirmed 38/38.
+The respective queue waits were 1.004 and 6.018 seconds. The fourteen runs started
+fourteen browsers, completed all 28 actions and passed all cleanup checks. This rerun
+verifies the updated VM setup. The earlier timeout still needs a controlled load test.
 
 ## Limits
 
