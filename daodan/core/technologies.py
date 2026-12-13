@@ -160,8 +160,11 @@ def python_installed(module, environment):
 
 
 def runtime_stack(manifest: Path) -> dict:
-    """Overlay the current indexer's Python evidence without writing it into its own input."""
+    """Overlay the optional host proposals and installed Python evidence only when reading."""
+    from daodan.core.delegated_tasks import hosts
     record = ensure(manifest)
+    if review := hosts.recorded(manifest, record):
+        record = {**record, "host_review": review}
     if not manifest.with_name("engine-edges.sqlite").is_file():
         return record
     from daodan.core import engine_pass
