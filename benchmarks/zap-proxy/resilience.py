@@ -10,7 +10,7 @@ import kiri_compare as bench
 from handoff import require
 from scanner import listening
 
-TARGETS = {"resilient-bun": "bun-dev", "resilient-vite": "vite-shared"}
+TARGETS = {"resilient-bun": "bun-dev", "resilient-vite": "vite-shared", "pressure-vite": "vite-shared"}
 NOT_STARTED = "passive_scan_not_started"
 PARTIAL = "passive_scan_not_finished"
 CASES = {"direct": ("off", None), "stale": (NOT_STARTED, "registration"),
@@ -79,14 +79,17 @@ def completed(browser, reader):
             and reader.get("history") == browser.get("combined", browser["history"]))
 
 
-def checks(report):
+PRESSURE = {"direct": CASES["direct"], "limited": (PARTIAL, "queue_timeout"), "healthy": CASES["healthy"]}
+
+
+def checks(report, cases=CASES):
     baseline = report["direct"]["browser"]
     same = ("history", "messages", "combined", "reads", "extra", "visits", "functions", "mapped", "fingerprint")
-    verdict = {"ports": len({report[m]["port"] for m in CASES}) == len(CASES)}
-    for mode, expected in CASES.items():
+    verdict = {"ports": len({report[m]["port"] for m in cases}) == len(cases)}
+    for mode, expected in cases.items():
         row = report[mode]
         browser = row["browser"]
-        isolated = mode in ("reader-loss", "healthy")
+        isolated = mode in ("reader-loss", "healthy", "limited")
         allowed = mode not in ("stale", "failed", "stopped")
         killed = {"stopped": "redirect", "startup-loss": "zap", "reader-loss": "zap"}.get(mode)
         verdict[mode] = (
@@ -95,7 +98,7 @@ def checks(report):
             and row.get("killed") == killed
             and ("setup_error" in row) == (mode == "startup-loss")
             and ("reader_error" in row) == (mode == "reader-loss")
-            and ("reader" in row) == (mode == "healthy")
+            and ("reader" in row) == (mode in ("healthy", "limited"))
             and (mode != "healthy" or completed(browser, row["reader"]))
             and row["attempts"] == browser["launches"] == 1
             and browser["path"] == ("isolated" if isolated else "direct")
@@ -104,6 +107,11 @@ def checks(report):
             and browser["gaps"] == [] and browser["closed"] == browser["visits"] > 0
             and row["exit"] == 0 and row["cleanup"] and row["private_cleanup"]
             and all(baseline.get(key) == browser.get(key) for key in same))
+        if mode == "limited":
+            reader = row.get("reader", {})
+            verdict["timeout"] = (row.get("nano_cpus") == 50000000 and reader.get("queue_state") == "timeout"
+                                  and type(reader.get("queue_left")) is int and reader["queue_left"] > 0
+                                  and 60 <= reader.get("queue_seconds", 0) <= 65 and not reader.get("passed"))
     return verdict
 
 
@@ -172,6 +180,11 @@ def execute(engine, options, original, mode, data, services, rows, image, approv
                 data.update(cause="reader")
                 if mode == "reader-loss":
                     stop_owned(engine, child, scanner[0], data)
+                if mode == "limited":
+                    require(scanner[0] in child[1]["containers"], "owned scanner")
+                    container.checked(cli("update", "--cpus", "0.05", scanner[0], timeout=10), "quota")
+                    quota = cli("inspect", "--format", "{{.HostConfig.NanoCpus}}", scanner[0], timeout=10)
+                    data["nano_cpus"] = int(container.checked(quota, "quota control").stdout)
                 try:
                     state = cli("inspect", "--format", container.SERVICE_STATE, scanner[0], timeout=10)
                     require(container.checked(state, "ZAP").stdout.split() == [b"running", b"healthy"], "reader")

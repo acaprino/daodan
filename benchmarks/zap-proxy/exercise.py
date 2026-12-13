@@ -397,11 +397,12 @@ def exercise(engine, work, report):
             container.hold("images", tag)
             service = build(engine, work, tag, report)
             if SELECTION in resilience.TARGETS:
-                ports = secrets.SystemRandom().sample(range(4100, 4900), len(resilience.CASES))
-                for mode, port in zip(resilience.CASES, ports):
+                cases = resilience.PRESSURE if SELECTION == "pressure-vite" else resilience.CASES
+                ports = secrets.SystemRandom().sample(range(4100, 4900), len(cases))
+                for mode, port in zip(cases, ports):
                     data = report[mode] = {"port": port}
                     run(engine, work, service, mode, data, mode, approved=ports[0] if mode == "stale" else port)
-                report["checks"] = resilience.checks(report)
+                report["checks"] = resilience.checks(report, cases)
                 if "reader" in report["healthy"]:
                     report["checks"].update(paired(report["direct"], report["healthy"], auxiliary=KIND == "vite-shared"))
                 report["passed"] = all(report["checks"].values())
@@ -419,7 +420,7 @@ def exercise(engine, work, report):
                  "redirects": ("direct", "isolated", "local"),
                  "pending": ("pending",), "archive": ("direct", "archive"),
                  "worker": ("direct", "isolated"), "maps-node": ("direct", "node"), "script-cache": ("direct",),
-                 "maps": ("direct", "isolated", "client")}[KIND]
+                 "mixed": ("direct", "node"), "maps": ("direct", "isolated", "client")}[KIND]
         for mode in modes:
             data = report[mode] = {}
             try:
@@ -443,9 +444,23 @@ def exercise(engine, work, report):
         if KIND == "worker" and all(report[m].get("completed") for m in modes):
             report["checks"] = worker_checks(report["direct"], report["isolated"])
             report["passed"] = all(report["checks"].values())
-        if FIXTURE == "maps" and all(report[m].get("completed") for m in modes):
+        if FIXTURE in ("maps", "mixed") and all(report[m].get("completed") for m in modes):
             report["checks"] = {m: map_checks(report["direct"], report[m]) for m in modes[1:]}
+            if KIND == "mixed":
+                test = report["node"]
+                reader = test["reader"]
+                report["checks"]["node"].update(
+                    combined=all(row["hits"] == 1 and row["workers"] == row["extra"] == row["mapped"] == 2
+                                 and row["replies"] and row["messages"] == 10 and row["visits"] == 3
+                                 for row in (report[m]["browser"] for m in modes)),
+                    resources=max(report[m]["vm_kib"] for m in modes) <= 4096 * 1024
+                              and 0 < test.get("tmp_kib", 0) <= 512 * 1024,
+                    evidence=reader.get("messages") == reader.get("served") == 12
+                             and reader.get("queue_state") == "drained"
+                             and len(reader["report"]["alerts"]) == sum(reader["by_rule"].values()) > 0)
             report["passed"] = all(all(row.values()) for row in report["checks"].values())
+            if KIND == "mixed" and "report" in report["node"]["reader"]:
+                report["node"]["reader"]["report"]["coverage"] = "complete" if report["passed"] else resilience.PARTIAL
         if KIND == "interrupt":
             report["recovery"] = recover(engine)
             visit = report["visit"]

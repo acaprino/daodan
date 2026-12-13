@@ -32,6 +32,16 @@ async function scriptCache() {
         [a, b].every(r => r.map?.findEntry(1, 0)?.originalLine === 1);
       data[timing] = { scripts, maps, valid };
     }
+    for (const name of ['Error', 'TimeoutError', 'AbortError']) {
+      let failed = 0;
+      const read = scriptReader({ get: async () => {
+        ++failed;
+        throw Object.assign(new Error('fixture'), { name });
+      } });
+      const next = scriptReader({ get: async () => ({ text: async () => 'separate' }) });
+      const [a, b, c] = await Promise.all([read(url), read(url), next(url)]);
+      if (failed !== 1 || a !== b || a.text || a.map || c.text !== 'separate') throw new Error('reader isolation');
+    }
     return data;
   } finally { await api.dispose(); }
 }
@@ -43,7 +53,9 @@ async function pilot() {
   const extra = [];
   const http = require('node:http');
   const nodeTrial = kind === 'vite-node' || kind === 'vite-shared';
-  const auxiliary = kind === 'maps' || nodeTrial;
+  const maps = kind === 'maps' || kind === 'mixed';
+  const auxiliary = maps || nodeTrial;
+  const mixed = {};
   const agent = path === 'node' || (nodeTrial && path === 'isolated')
     ? new http.Agent({ proxyEnv: { HTTP_PROXY: proxy.server } }) : null;
   const scripts = new Map();
@@ -71,6 +83,45 @@ async function pilot() {
       ++visits;
       peak = Math.max(peak, ++active);
       context.once('close', () => { ++closed; --active; });
+      if (kind === 'mixed' && visits === 1) {
+        const page = await context.newPage();
+        const cdp = await context.newCDPSession(page);
+        const cached = new Set(), cacheRequests = new Set();
+        const network = [];
+        let workers = 0;
+        const observe = r => {
+          if (r.fromServiceWorker()) ++workers;
+          else network.push([r.request().method(), r.url(), r.status()]);
+        };
+        context.on('response', observe);
+        cdp.on('Network.requestWillBeSent', e => {
+          if (e.request.url === origin + '/cache') cacheRequests.add(e.requestId);
+        });
+        cdp.on('Network.requestServedFromCache', e => cached.add(e.requestId));
+        cdp.on('Network.responseReceived', e => {
+          if (e.response.fromDiskCache) cached.add(e.requestId);
+        });
+        await cdp.send('Network.enable');
+        await page.goto(origin + '/sw/index.html');
+        await page.evaluate(async () => {
+          for (let i = 0; i < 2; ++i) await (await fetch('/cache')).text();
+          await navigator.serviceWorker.register('/worker.js', { scope: '/sw/' });
+          await navigator.serviceWorker.ready;
+        });
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+        mixed.replies = await page.evaluate(async () =>
+          await (await fetch('/generated')).text() === 'local result' &&
+          (await (await fetch('/echo')).text()).includes('Fixture'));
+        await page.close();
+        context.off('response', observe);
+        mixed.hits = cached.size;
+        mixed.workers = workers;
+        // Only this fixture's two identical cache requests are eligible for a hit.
+        const cache = network.filter(row => row[1] === origin + '/cache');
+        if (cache.length !== 2 || cache.some(row => row[2] !== 200) || cacheRequests.size !== 2 ||
+            [...cached].some(id => !cacheRequests.has(id))) throw new Error('cache control');
+        exchanges.push(...network.filter(row => row !== cache[1] || !cached.size));
+      }
       context.on('response', r => {
         const url = new URL(r.url());
         if (url.origin === origin) exchanges.push([r.request().method(), url.href, r.status()]);
@@ -99,7 +150,7 @@ async function pilot() {
           ++reused;
           return { text: async () => text };
         }
-        if (kind === 'maps' && ![origin + '/actions.js', origin + '/actions.js.map'].includes(args[0])) {
+        if (maps && ![origin + '/actions.js', origin + '/actions.js.map'].includes(args[0])) {
           throw new Error('unexpected script');
         }
         if (nodeTrial && !scripts.has(args[0])) throw new Error('unobserved script');
@@ -118,13 +169,9 @@ async function pilot() {
         return response;
       } catch (error) { ++missed; throw error; }
     };
-    const pending = new Map();
     api.get = (...args) => {
       ++callers;
-      if (kind !== 'vite-shared' || args.length !== 1) return fetchScript(...args);
-      const [url] = args;
-      if (!pending.has(url)) pending.set(url, fetchScript(url).finally(() => pending.delete(url)));
-      return pending.get(url);
+      return fetchScript(...args);
     };
     return api;
   };
@@ -139,7 +186,7 @@ async function pilot() {
   }
   const list = result.pages.flatMap(p => p.controls.filter(c => c.state === 'pressed').map(c =>
     [p.url, c.name, c.handler || null, (c.calls || []).map(f => [f.url, f.source, f.line, f.name]).sort()]));
-  return { ...result.totals, fingerprint: digest(list), functions: list.reduce((n, c) => n + c[3].length, 0),
+  return { ...result.totals, ...mixed, fingerprint: digest(list), functions: list.reduce((n, c) => n + c[3].length, 0),
     ...(process.env.Z1_TRIAL ? { launches, local, path } : {}),
     ...(auxiliary ? { callers, extra: extra.length, combined: digest([...exchanges, ...extra]) } : {}),
     mapped: list.flatMap(c => c[3]).filter(fn => fn[1]).length, gaps: result.gaps.map(g => g.kind).sort(),

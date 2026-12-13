@@ -119,6 +119,34 @@ def names(control: dict) -> set[str]:
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
 
 
+def test_pilot_closes_on_context_setup_output_and_disposal_errors(tmp_path, browser):
+    program = """
+    const assert = require('node:assert/strict');
+    const pw = require(process.env.DAODAN_PLAYWRIGHT);
+    const { explore } = require(process.argv[1]);
+    (async () => {
+      for (const stage of ['setup', 'output', 'dispose']) {
+        const events = [];
+        pw.request.newContext = async () => {
+          if (stage === 'setup') throw new Error('setup');
+          return { dispose: async () => {
+            events.push('dispose');
+            if (stage === 'dispose') throw new Error('dispose');
+          } };
+        };
+        const pilot = { visit: async () => { throw new Error('interrupted'); }, left: () => [],
+          close: async () => events.push('close') };
+        const out = process.argv[2] + (stage === 'output' ? '/absent' : '');
+        await assert.rejects(explore({address:'http://localhost:3000/'}, out, 'test', [], pilot, null),
+          stage === 'output' ? /ENOENT/ : new RegExp(stage));
+        assert.deepEqual(events, stage === 'setup' ? ['close'] : ['dispose', 'close']);
+      }
+    })();
+    """
+    subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs"), str(tmp_path)],
+                   env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True, timeout=30)
+
+
 def test_the_handler_of_a_page_already_loaded_when_it_is_visited_is_found_too(tmp_path, browser):
     """A pilot's window (Electron's) has loaded its page before the debugger is enabled: the scripts it already parsed are
     said once, as the debugger is enabled."""

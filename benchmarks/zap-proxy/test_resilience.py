@@ -187,6 +187,16 @@ def test_recovery_verdict_rejects_replay_or_missing_evidence(mode, field, value)
     assert not resilience.checks(report)[mode]
 
 
+@pytest.mark.parametrize("field,value", [("queue_left", 0), ("queue_left", True), ("queue_state", "drained"),
+                                         ("queue_seconds", 59), ("queue_seconds", 67), ("passed", True)])
+def test_real_timeout_requires_the_observed_budget_and_backlog(field, value):
+    source = Path(__file__).with_name("results") / "driver-pressure-vite.json"
+    report = json.loads(source.read_text(encoding="utf-8"))
+    assert all(resilience.checks(report, resilience.PRESSURE).values())
+    report["limited"]["reader"][field] = value
+    assert not resilience.checks(report, resilience.PRESSURE)["timeout"]
+
+
 @pytest.mark.parametrize("samples,state,left,errors", [
     ([2, 1, 0, 0], "drained", 0, 0),
     ([0, 1, 0, 0], "drained", 0, 0),

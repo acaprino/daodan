@@ -824,6 +824,25 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual([entry["volumes"] for entry in entries], [self.volumes()])
         self.assertEqual((entries[0]["engine"], entries[0]["pid"]), ("fake", 0))
 
+    def test_a_reused_pid_does_not_inherit_the_previous_runs_resources(self):
+        entry = self.registry / "old.json"
+        name = "daodan-state-aaaaaaaaaaaa"
+        with mock.patch.object(container.engine_pass, "_process_started", return_value="previous:42"):
+            container.record_volumes(entry, self.engine.name, os.getpid(), [name])
+            container.sweep(self.engine)
+            self.assertTrue(entry.exists())
+        with mock.patch.object(container.engine_pass, "_process_started", return_value=None):
+            container.sweep(self.engine)
+            self.assertTrue(entry.exists())
+        with mock.patch.object(container.engine_pass, "_process_started", return_value="current:42"), \
+                mock.patch.object(container, "_removed", return_value=False) as remove:
+            container.sweep(self.engine)
+            remove.assert_called_once_with(self.engine, "volume", name)
+        self.assertEqual(json.loads(entry.read_text())["pid"], 0)
+        with mock.patch.object(container, "_removed", return_value=True):
+            container.sweep(self.engine)
+        self.assertFalse(entry.exists())
+
     def test_the_volumes_a_killed_run_left_are_removed_by_name_at_the_next_run(self):
         dead = int(subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True,
                                   text=True, check=True).stdout)

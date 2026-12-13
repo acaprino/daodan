@@ -1,0 +1,145 @@
+{
+ "case": "maps-node",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 16.417,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 2.814,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.5,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 779160,
+  "reader": {
+   "server": "2cddd985fa76240cd18998d0c14b563519a889fd3f3fecd60b8acb4ab7bf3278",
+   "served": 8,
+   "maps": 1,
+   "passed": true
+  },
+  "seconds": 13.914,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "0566327811ddd15815cf4f79000a7d0f982b8c7b5b8ce9d658ee3c05254b5faf",
+   "functions": 2,
+   "callers": 2,
+   "extra": 2,
+   "combined": "2cddd985fa76240cd18998d0c14b563519a889fd3f3fecd60b8acb4ab7bf3278",
+   "mapped": 2,
+   "gaps": [],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "routes": "be4fdc0617c990f09c64da3c0d7cdb6b29ec630ae4ae7c9c32558b35f76286ac"
+  },
+  "completed": true
+ },
+ "node": {
+  "vm_kib": 1266908,
+  "tmp_kib": 194512,
+  "reader": {
+   "server": "2cddd985fa76240cd18998d0c14b563519a889fd3f3fecd60b8acb4ab7bf3278",
+   "served": 8,
+   "maps": 1,
+   "enabled": 62,
+   "queue_left": 0,
+   "queue_errors": 0,
+   "queue_state": "drained",
+   "queue_seconds": 1.004,
+   "messages": 8,
+   "empty": true,
+   "history": "2cddd985fa76240cd18998d0c14b563519a889fd3f3fecd60b8acb4ab7bf3278",
+   "by_rule": {
+    "10020": 1,
+    "10038": 1,
+    "10109": 1,
+    "10036": 3,
+    "10021": 3
+   },
+   "passed": true
+  },
+  "seconds": 33.858,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "0566327811ddd15815cf4f79000a7d0f982b8c7b5b8ce9d658ee3c05254b5faf",
+   "functions": 2,
+   "callers": 2,
+   "extra": 2,
+   "combined": "2cddd985fa76240cd18998d0c14b563519a889fd3f3fecd60b8acb4ab7bf3278",
+   "mapped": 2,
+   "gaps": [],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "routes": "be4fdc0617c990f09c64da3c0d7cdb6b29ec630ae4ae7c9c32558b35f76286ac"
+  },
+  "completed": true
+ },
+ "checks": {
+  "node": {
+   "controls": true,
+   "functions": true,
+   "visits": true,
+   "gaps": true,
+   "browser": true,
+   "requests": true,
+   "scanner": true
+  }
+ },
+ "modal_tunnels": 0
+}

@@ -181,8 +181,29 @@ def drain(mode, result):
         result["queue_seconds"] = round(time.monotonic() - start, 3)
 
 
+def fixture_alerts(alerts, rules, history):
+    """Only paths known before the mixed trial and names from the installed rule catalogue.
+    No header, query, parameter, evidence, description or other message content is safe here."""
+    titles = {str(r["id"]): r["name"] for r in rules}
+    fixed = {probe.APP + path: path for path in ("/", "/cache", "/actions.js", "/actions.js.map",
+                                                 "/sw/index.html", "/worker.js", "/echo")}
+    items = []
+    for alert in alerts:
+        url, rule = alert["url"], str(alert["pluginId"])
+        check(url in fixed and alert["method"] == "GET" and ["GET", url, 200] in history, "unexpected alert")
+        risk, confidence = alert["risk"], alert["confidence"]
+        check(risk in ("Informational", "Low", "Medium", "High") and
+              confidence in ("False Positive", "Low", "Medium", "High", "Confirmed"), "alert level")
+        ref = alert["alertRef"]
+        check(rule in titles and ref.split("-")[0] == rule and
+              all(n.isascii() and n.isdecimal() for n in ref.split("-")), "rule")
+        items.append({"rule": ref, "name": titles[rule], "risk": risk, "confidence": confidence,
+                      "method": "GET", "url": fixed[url], "exact": True, "cwe": int(alert["cweid"])})
+    return {"version": probe.ZAP_VERSION, "alerts": sorted(items, key=lambda a: (a["url"], a["rule"]))}
+
+
 def read(kind, mode, result):
-    if kind in ("routing", "redirects", "archive", "interrupt", "pending", "maps", "worker") and mode != "archive":
+    if kind in ("routing", "redirects", "archive", "interrupt", "pending", "maps", "worker", "mixed") and mode != "archive":
         path = "/redirect-counts" if kind == "redirects" else "/counts"
         with urllib.request.urlopen(probe.APP + path, timeout=5) as response:
             rows = json.load(response)
@@ -195,7 +216,7 @@ def read(kind, mode, result):
         own = [r for r in rows if urlsplit(r[1]).netloc == "localhost:3000"]
         if kind == "worker":
             result.update(server=fingerprint(rows), served=len(rows))
-        elif kind == "maps":
+        elif kind in ("maps", "mixed"):
             result.update(server=fingerprint(rows), served=len(rows), maps=sum(
                 row[1] == probe.APP + "/actions.js.map" for row in rows))
         else:
@@ -251,6 +272,8 @@ def read(kind, mode, result):
         result["history_cache"] = sum(r[1] == probe.APP + "/cache" for r in history)
     alerts = probe.api("alert/view/alerts", start="0", count="501")["json"]["alerts"]
     check(len(alerts) < 501, "alert cap")
+    if kind == "mixed":
+        result["report"] = fixture_alerts(alerts, rules, history)
     result["by_rule"] = dict(Counter(str(a["pluginId"]) for a in alerts))
 
 

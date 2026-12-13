@@ -35,7 +35,7 @@ except ImportError:  # inside the sandbox, where only the probe runs
 ZAP_VERSION = "2.17.1"
 KIRI_CASES = ("routing", "redirects", "archive", "interrupt", "pending", "maps", "maps-node", "worker",
               "bun-dev", "vite-react", "vite-optimized", "vite-node", "script-cache", "vite-shared",
-              "resilient-bun", "resilient-vite")
+              "resilient-bun", "resilient-vite", "pressure-vite", "mixed")
 RELEASE = f"https://github.com/zaproxy/zaproxy/releases/download/v{ZAP_VERSION}"
 # The candidates, smallest download first (README «Method»); the image digests are those of 12 December 2026.
 PACKAGES = {"core": f"ZAP_{ZAP_VERSION}_Core.zip", "crossplatform": f"ZAP_{ZAP_VERSION}_Crossplatform.zip"}

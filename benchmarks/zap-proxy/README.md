@@ -525,6 +525,58 @@ at most twice in total. Require two fresh consecutive empty samples after any er
 Test a stuck queue, a late answer, an invalid reply, access denial and a short outage
 on a simulated clock. No application request, visit, history import or scan is retried.
 
+### Controlled load and driver parity (13 December, before measurement)
+
+Use the fixed fixtures at `b440f397`. For `--exercise pressure-vite` take a direct control,
+then reduce only the owned scanner's CPU quota to 0.05 CPU after the pilot completes,
+then run a fresh ordinary isolated control. Require confirmation of the quota by Kiri,
+an incomplete verdict with the last known queue size after the original 60 s,
+the same actions, scripts and exchanges in all three runs, one browser per run, cleanup
+and complete history in the final control. Record failure if Kiri cannot set the quota.
+This tests one possible cause under load. It cannot identify the original VM's cause.
+
+The earlier Vite and external source map experiments showed the same concurrent
+reader problem. Repeat the Bun and Vite pairs, the map control and the reader control
+with sharing in the driver's own per-exploration script reader. Remove the trial
+wrapper for sharing. Compare the original histories, controls, source locations and
+cost thresholds above. Test parallel reads, errors, timeouts, cancellation and
+isolation across two readers. Only fixed synthetic applications run in these trials.
+
+### Combined control and evidence (13 December, before the run)
+
+In `--exercise mixed`, use the map fixture and the same three browser contexts on
+both paths. In the first context request the cacheable asset twice, then install
+the fixed service worker and exercise both local and forwarded replies. Require
+one cache hit, two worker responses, four additional network GETs, the unchanged
+two presses and two source locations, exact multiplicity in Chromium plus the
+two auxiliary GETs, the server and the scanner. No replay. Require cleanup and
+the same memory and temporary storage budgets as above. Save only fixed-fixture
+alert metadata from the private reader. Reject unknown origins, discard free
+text and verify that no test secret, raw message or API key leaves the guest.
+Check the metadata after saving, changing and removing alerts in a project file.
+
+The [first mixed control](results/mixed-initial.json) failed on both paths. The
+server counted 13 GETs, the pilot and its script reader counted 12. Check the
+unmatched request against each of the seven fixed paths by its multiset digest
+before changing the worker's scope. Keep the 12-exchange requirement for the
+second control with the worker scoped to its own page and local responses.
+
+### Linux boot boundary (13 December, before the run)
+
+Run `modal run benchmarks/zap-proxy/modal_boot.py` on a separate pair of
+2 CPU, 4 GiB Linux VMs. Use an empty Kiri installation with two disposable
+volumes owned by this trial, one for each application slot. No application,
+browser, scanner, traffic, key or session goes into this image. Record PID 1
+as a deterministic stand-in for an owner whose PID will be occupied at the
+next boot. Require both volumes to survive a sweep in the original guest.
+Stop Kiri, take a short-lived filesystem snapshot, terminate the VM, start
+a fresh VM on that filesystem and require a different Linux boot identifier.
+Check both volumes exist before recovery. Sweep with another current receipt
+present. Require both old volumes and receipts gone and the live one intact,
+then verify the latter's cleanup. A failed transfer or a repeated boot ID
+cannot count as a pass. This models a disk carried across boots, separately
+from the existing abrupt process loss trial.
+
 ## Original decision rule
 
 Written on 12 December 2026 for the browser settings alone. The separate HAR, VM and Kiri
@@ -1044,5 +1096,73 @@ verifies the updated VM setup. The earlier timeout still needs a controlled load
 - The extended trials did not restart a VM or inspect it from an independent host. Modal tunnel
   checks and guest loopback checks cover only their respective interfaces. The digest pins the
   scanner image. The extended series did not separately record its bundled JVM build.
-- No product measurement yet covers node attribution, exploration parity, total overhead, noise on
-  real projects or delivery to the App, MCP and review.
+- These comparisons do not measure performance or noise on real projects.
+
+## Driver, coverage and recovery results
+
+On 13 December the fixed fixtures from `b440f397` ran with the revised exploration driver,
+Kiri 0.3.2 and the pinned HAProxy and ZAP Bare 2.17.1 images. Each result names the image
+digests and records the registry decisions. The driver now shares pending reads within a
+single script reader. Only the benchmark provides the isolated networks and private client.
+Use `modal run benchmarks/zap-proxy/modal_handoff.py --exercise NAME` with the names below.
+
+| Fixture | Modal run | Result |
+|---|---|---|
+| [script-cache](results/driver-script-cache.json) | `ap-8gY99EaanGZBRj6jSpBiak` | One script and one map in each of the serial, overlapping and explicitly shared controls |
+| [maps-node](results/driver-maps-node.json) | `ap-VxQmDMeDu2UI2RUFr1uTHn` | Six browser exchanges, two auxiliary reads, eight server and scanner exchanges, both source locations |
+| [bun-dev](results/driver-bun-dev.json) | `ap-SDbtMIuHrUByp59OI4pzvQ` | Four matched pairs, two presses and six exchanges per visit series |
+| [vite-shared](results/driver-vite-shared.json) | `ap-HXbm39y5S3LeJLpW7SiLWz` | Four matched pairs, two presses, seven source locations and 36 + 2 exchanges per series with prepared dependencies |
+| [pressure-vite](results/driver-pressure-vite.json) | `ap-mBzDIzPNrGSsXQ18skk3kp` | Intentional timeout, observations retained, fresh control complete |
+
+| Fixture | Extra cold time | Extra warm time, median | Largest VM sample, KiB | Largest scanner /tmp sample, KiB |
+|---|---:|---:|---:|---:|
+| Bun | 34.401 s | 24.514 s | 1,342,256 | 194,496 |
+| Vite | 30.253 s | 24.648 s | 1,433,808 | 202,420 |
+
+Both timings fall within the proposed 180 s and 30 s limits. Samples of Linux
+`MemTotal - MemAvailable` and scanner directory usage (`du`) stayed below 4 GiB and
+512 MiB respectively. Sampling can miss peaks between reads. No Modal tunnels were open.
+[Driver tests](../../tests/test_codebase_map_dynamic_explore.py) cover two independent
+readers, errors, timeouts, cancellation and cleanup after a failed visit.
+
+For the overload control Kiri confirmed 50,000,000 nano-CPUs for the disposable scanner
+after the visit. Two messages remained at 60 s. The verdict was
+`passive_scan_not_finished`. Each pilot ran once. The next fresh control accounted for
+38/38 messages and confirmed an empty queue in 9.025 s. The cause of the [earlier
+timeout](results/resilient-vite-initial.json) remains unknown.
+
+### Mixed browser control
+
+The [first trial](results/mixed-initial.json) (`ap-9ajxqkWCgzQW7HfmOz1krP`) failed.
+On both paths the service received 13 requests while browser events plus auxiliary
+reads counted 12. The [multiset check](test_exercise.py) identifies the additional
+GET of `/worker.js` with a root-scoped service worker. Keep this failure open.
+
+The [scoped control](results/mixed-scoped.json) (`ap-HHkArIIR15xleVLUfsXSEV`) and
+[repeat](results/exercise-mixed.json) (`ap-cZSdJyBKRujEKaMqcEmtp3`) limited the worker
+to `/sw/`. Each closed three contexts, counted one cache hit and two worker responses,
+and matched ten network exchanges plus two auxiliary reads against twelve on the server
+and in history. This smaller scope cannot qualify the original case.
+
+The repeat yielded 23 alerts across five rules. The reader retains fixed paths and
+catalogue names and drops parameters, raw messages and free text. [Delivery tests](test_delivery.py)
+use the saved metadata and a synthetic route table. Five GET / alerts bind to a unique
+handler and 18 stay on the application. Tests compare the map, a reopened project,
+the MCP service and the handler card. The packaged browser tests use their own sample.
+No live product scan or specialist review is exercised.
+
+### Kiri receipts across Linux boots
+
+`modal run benchmarks/zap-proxy/modal_boot.py` restored an empty Kiri installation on
+a second Linux VM with a different boot ID. Both receipts used PID 1 to reproduce PID
+reuse. The [original sweep](results/boot-initial.json) (`ap-V0mXHRycs7PgqdnQ0KzVH5`)
+mistook the new process for the old owner. With the recorded process start identity,
+the [repeat](results/boot.json) (`ap-v9L4W5W4nmwwAFzZAO4UBx`) removed both stale volumes
+and receipts, preserved a current peer and verified final cleanup. Legacy receipts keep
+the conservative PID check. This tests a filesystem carried across boots after stopping
+Kiri. An abrupt restart during traffic and independent host inspection remain unverified.
+
+**Decision.** Leave live scanning disabled in Daodan. The ordinary pilot shares the
+application's network. The fixtures cannot establish isolation, service permissions or
+full worker accounting for that launcher. A missing guarantee must keep the original
+exploration available and must never produce a complete verdict.

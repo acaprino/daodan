@@ -1,6 +1,7 @@
 """Fail closed on differences, including failures hidden by an unchanged number of alerts."""
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
@@ -209,3 +210,15 @@ def test_reader_counts_duplicate_reads_even_when_the_mapping_is_correct(changed)
     direct["reader"].update(served=8, maps=4)
     checks = exercise.script_checks(direct)
     assert checks["server"] and not checks[changed]
+
+
+def test_original_mixed_trial_accounts_for_chromiums_additional_worker_request():
+    data = json.loads((Path(__file__).with_name("results") / "mixed-initial.json").read_text())
+    paths = ["/", "/actions.js"] * 3 + ["/actions.js", "/actions.js.map", "/cache", "/sw.html", "/worker.js", "/echo"]
+    expected = [["GET", observe.probe.APP + path, 200] for path in paths]
+    for mode in ("direct", "node"):
+        assert data[mode]["browser"]["combined"] == observe.fingerprint(expected)
+        unmatched = {path for path in paths if observe.fingerprint(expected + [["GET", observe.probe.APP + path, 200]])
+                     == data[mode]["reader"]["server"]}
+        assert unmatched == {"/worker.js"}
+    assert data["node"]["reader"]["server"] == data["node"]["reader"]["history"]

@@ -155,8 +155,10 @@ const offsetToLine = (text, offset) => { // V8 gives an offset into the script; 
 // The scripts' texts and their source maps, once per script (an inline map, or the file the comment names).
 function scriptReader(api) {
   const cache = new Map();
-  return async url => {
-    if (!cache.has(url)) {
+  return url => {
+    // Own the pending read before another tab can request the script or its map.
+    // Keep the original result (including an unmapped script) only for this reader.
+    if (!cache.has(url)) cache.set(url, (async () => {
       let text = '', map = null;
       const file = url.startsWith('file:'); // the script is the file itself: read where it lies, as its map is
       const get = async from => from.startsWith('file:') ? fs.readFileSync(fileURLToPath(from), 'utf8') : (await api.get(from)).text();
@@ -170,8 +172,8 @@ function scriptReader(api) {
           map = new SourceMap(JSON.parse(payload));
         }
       } catch (error) { /* a script without its text or map is unmapped */ }
-      cache.set(url, { text, map, file });
-    }
+      return { text, map, file };
+    })());
     return cache.get(url);
   };
 }
@@ -388,11 +390,21 @@ function makeRecorder(running, dir) {
 }
 
 async function explore(ready, out, name, seeds, pilot, running) {
-  const started = Date.now(), origin = originOf(ready.address), hit = new Set(), cut = [];
+  const started = Date.now(), origin = originOf(ready.address);
   const recorder = makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
   if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
   pilot = pilot || await browserPilot();
-  const api = await apiRequest.newContext(); // the scripts and their maps are fetched apart from any page's state
+  let api;
+  try {
+    api = await apiRequest.newContext();
+    await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
+  } finally {
+    try { await api?.dispose(); } finally { await pilot.close(); }
+  }
+}
+
+async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+  const hit = new Set(), cut = [];
   const read = scriptReader(api), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
@@ -609,8 +621,6 @@ async function explore(ready, out, name, seeds, pilot, running) {
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
   fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
-  await api.dispose();
-  await pilot.close();
 }
 
 // The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.

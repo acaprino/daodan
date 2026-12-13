@@ -89,7 +89,8 @@ from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
-from daodan.core.resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
 
 RECORD_NAME = "container-runs.jsonl"
@@ -1153,7 +1154,9 @@ def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images:
                    containers: list[str] = (), networks: list[str] = ()) -> None:
     entry.parent.mkdir(parents=True, exist_ok=True)
     partial = entry.with_suffix(".partial")
+    started = engine_pass._process_started(pid)
     partial.write_text(json.dumps({"engine": engine, "pid": pid, "volumes": names,
+                                   **({"process_started": started} if started else {}),
                                    **({"images": list(images)} if images else {}),
                                    **({"containers": list(containers)} if containers else {}),
                                    **({"networks": list(networks)} if networks else {})}), encoding="utf-8")
@@ -1235,16 +1238,24 @@ def sweep(engine: Engine) -> None:
     for entry in sorted(folder.glob("*.json")) if folder.is_dir() else []:
         try:
             held = json.loads(entry.read_text(encoding="utf-8"))
-            if held["engine"] != engine.name or _process_alive(held["pid"]):
+            if not isinstance(held, dict) or type(held.get("pid")) is not int or held["pid"] < 0:
+                continue
+            # A PID can already belong to another process after a reboot. Where
+            # the OS or an older receipt lacks a start time, keep a live PID.
+            started = held.get("process_started")
+            if held["engine"] != engine.name or (started is not None and (not isinstance(started, str) or not started)):
+                continue
+            if engine_pass._pass_alive({"pid": held["pid"], "process_started": started}):
                 continue
             names = [name for name in held["volumes"] if run_name(name, VOLUMES)]
             images = [name for name in held.get("images") or () if isinstance(name, str)
                       and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
             containers = [name for name in held.get("containers") or () if run_name(name, CONTAINERS)]
             networks = [name for name in held.get("networks") or () if run_name(name, NETWORKS)]
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
-        remove_volumes(engine, entry, held["pid"], names, images, containers, networks)
+        # A failed retry must not assign the receipt to the new holder of the PID.
+        remove_volumes(engine, entry, 0 if started else held["pid"], names, images, containers, networks)
 
 
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
