@@ -13,17 +13,28 @@ on those projects with its threshold written before the measurement.
 
 ## Decision
 
-1. **Four CPUs.** Builds, tests and starts of a project's modules run on four CPUs (`container.CPUS`), fewer where
-   point 2 says so: the script's shell takes them as its affinity (`javascript.pinned`, `taskset`) and receives their
-   number in `DAODAN_CPUS` (`runner.CPUS_ENV`). Kept: five of the eight were no longer killed for memory and none
+1. **Four CPUs.** The module runner, test observers and indexers run project commands on at most four CPUs
+   (`container.CPUS`). Each phase inherits the affinity of its parent shell (`container.phase`, `taskset`).
+   `DAODAN_CPUS` gives the number actually available after pinning. This covers restores, package lifecycle
+   scripts, CI steps, builds, tests and starts in Daodan's own images. Five of the eight were no longer killed and none
    lost a ready module or a passed test (threshold: at least four, no loss).
 2. **Memory from the host.** Without the person's setting (`commands.memory_gb`), a container takes the shape of the
-   host's free memory as it starts (`container.shape`, `runner.automatic`): four CPUs and 16 GB where that much is
+   host's free memory as it starts (`container.shape`, `container.granted`). It gets four CPUs and 16 GB where that much is
    free, else as many CPUs as fit at 2.5 GB each (`container.WORKER`), never less than its tool starts with
-   (`container.granted`). With `memory_gb`, four CPUs and that memory. Where not even one worker fits, the run is the
+   (`container.granted`). With `memory_gb`, it gets up to four CPUs and that memory. A change to this setting
+   invalidates cached test results. Where not even one worker fits, the run is the
    gap that says the free memory. Kept: in a 16 GB machine (shape: four CPUs, 10 GB) two of the three builds still
    killed at 4 GB were no longer killed and no project lost a ready module or a passed test (threshold: two of three,
    no loss).
+3. **Each specialist owns its tool's parallelism.** `preparation.resources` takes one reading of CPU and
+   memory for the run. Each specialist checks how its runtime, compiler, build tool and test runner count workers
+   inside Kiri. Use affinity where the tool follows it. Otherwise supply the tool's own setting at the point
+   that starts it. Specialists list numeric environment controls in `WORKERS`. The phase caps them at its
+   available CPUs and keeps smaller positive values. It repeats this after applying each CI step's environment.
+   `WORKER_OVERRIDES` only caps existing variables. For example, Cargo sees its own configuration when
+   `CARGO_BUILD_JOBS` is absent, while libtest receives `RUST_TEST_THREADS` directly.
+   Document the memory limit and how a kill is reported. Verify the count in Kiri when
+   adding a tool or changing its version.
 
 ## Alternatives considered
 
@@ -35,16 +46,20 @@ on those projects with its threshold written before the measurement.
 
 - A tool that counts the machine's CPUs instead of its affinity escapes the pin. Measured in Kiri with four CPUs given
   on a machine of twenty: `nproc`, `os.sched_getaffinity` and Node's `os.availableParallelism()` see 4; `nproc --all`,
-  Python's `os.cpu_count()` and Node's `os.cpus()` see 20. JVM, .NET, Go and Rust are not measured.
-- Such a tool is handled by a version rule of its expert, never by a project rule: Next.js before 16.5.0 gets
+  Python 3.12's `os.cpu_count()` and Node's `os.cpus()` see 20. With two CPUs on a host showing twenty, Kiri
+  reported two for the JVM, .NET, Go, Cargo, CMake's Make jobs, Python affinity and Node parallelism.
+  Affinity limits where processes run. A project can still override a tool default or request extra workers.
+- Where a tool changes how it counts between versions, its specialist handles the affected range. Next.js before 16.5.0 gets
   `CIRCLE_NODE_TOTAL` (`VERSION_RULES` in `daodan/core/preparation/node.py`, AGENTS.md «Regole per versione degli
-  esperti»). Every expert or launcher states how its tool counts CPUs and memory and which parameter receives
+  esperti»). This override expires at the end of the module or test run. Other runs keep their original CI setting.
+  Every expert or launcher states how its tool counts CPUs and memory and which parameter receives
   `container.shape`.
 - A memory kill is the gap `memory_limit_reached`, with the CPUs the step had and those the machine shows when they
   differ (`module_runtime.CPUS_LINE`, `runner.memory_gap`).
 
 ## Evidence
 
+- [Native worker-count checks](../../tests/test_dynamic_workers.py) in a Kiri VM on Modal.
 - [benchmarks/module-runtime](../../benchmarks/module-runtime/README.md), «Decision rule» and «Result»: CPUs of the
   modules, Memory from the machine, What each tool sees, Next.js version rule
 - [`docs/upstream-gaps.md`](../upstream-gaps.md), the Next.js row

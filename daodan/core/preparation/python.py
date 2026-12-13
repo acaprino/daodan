@@ -45,6 +45,9 @@ POETRY_NEED = {
 }
 NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
 ENV = None
+# Python 3.13+ honours PYTHON_CPU_COUNT. Earlier os.cpu_count() can report the host, so
+# bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
+WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
 PYTHON = ("pyproject.toml", "requirements.txt")
 PIP = (("pip", "install"), ("pip3", "install"), ("python", "-m", "pip", "install"),

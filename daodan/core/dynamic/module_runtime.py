@@ -33,11 +33,11 @@ MEMORY_FUNCTION = ("daodan_memory() { echo \"" + MEMORY_MARK + " $1 $2 $3"
                    " $(sed -n 's/^oom_kill //p' /sys/fs/cgroup/memory.events 2>/dev/null | grep . || echo -)\"; }")
 
 
-# The CPUs the script's steps are given and those the machine shows (`nproc`, `nproc --all`: coreutils). A tool that
+# The CPUs the phase received after pinning and those the machine shows (`nproc --all`). A tool that
 # counts the machine's, not its own (Node's `os.cpus()`: Next.js before 16.5.0, 19 workers for chakra-ui's site on a
 # machine of twenty), starts more workers than the container's memory holds: the memory gap says both numbers.
 CPUS_MARK = "DAODAN-CPUS"
-CPUS_LINE = f'echo "{CPUS_MARK} $(nproc) $(nproc --all)"'
+CPUS_LINE = f'echo "{CPUS_MARK} $DAODAN_CPUS $(nproc --all)"'
 
 
 def cpus_seen(log: str) -> tuple[int, int] | None:

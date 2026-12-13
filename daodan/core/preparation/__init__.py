@@ -163,6 +163,51 @@ ENV = {
     "CONAN_HOME": f"{STATE}/conan-home",
 }
 
+CPUS_ENV = "DAODAN_CPUS"
+
+
+def resources(*experts, project: Path | None = None, least: int = 0, env: dict | None = None,
+              shape: tuple[int, int] | None = None, max_cpus: int | None = None) -> dict:
+    """One budget per run. Each specialist supplies its own controls, including for shared CI steps."""
+    from daodan.core import container
+    cpus, memory = shape or container.granted(max(least, container.WORKER), project)
+    if max_cpus is not None:
+        cpus = min(cpus, max_cpus)
+    variables = tuple(key for expert in experts for key in getattr(expert, "WORKERS", ()))
+    overrides = tuple(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ()))
+    return {"env": {**(ENV if env is None else env), CPUS_ENV: str(cpus)}, "memory": memory, "memory_exact": True,
+            "workers": {"count": cpus, "variables": variables, **({"overrides": overrides} if overrides else {})}}
+
+
+def worker_limits(variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Keep smaller positive counts. Only cap existing overrides when the native default follows affinity.
+    GNU nproc honours OpenMP settings, including when a project uses it for make -j."""
+    lines = []
+    for key in (*variables, *overrides, "OMP_NUM_THREADS", "OMP_THREAD_LIMIT"):
+        guard = "" if key in variables else f'[ -z "${{{key}+x}}" ] || '
+        lines.append(guard + f'{{ [ "${{{key}:-0}}" -gt 0 ] 2>/dev/null && [ "${key}" -le "$DAODAN_CPUS" ] 2>/dev/null; }}'
+                     f' || export {key}="$DAODAN_CPUS"')
+    return "\n".join(lines)
+
+
+def parallelism(count: int, variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Pin this shell and its children before any restore, build or test. An expert names the native
+    worker controls for tools that count the whole machine. Preserve a smaller positive request.
+    taskset takes CPU ids, not a count: take the first allowed ids, including non-contiguous sets."""
+    lines = [
+        "cpus=$(taskset -cp $$ 2>/dev/null | sed 's/.*: //' | tr , '\\n'"
+        " | awk -F- '{for (i = $1; i <= ($2 == \"\" ? $1 : $2); i++) print i}'"
+        f" | head -n {count} | paste -sd, -)",
+        '[ -n "$cpus" ] && taskset -cp "$cpus" $$ > /dev/null || '
+        '{ echo "Daodan could not set CPU affinity with taskset" >&2; exit 70; }',
+        # nproc also honours OpenMP settings: those control one library, not the whole build.
+        'DAODAN_CPUS=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc) || exit 70',
+        'export DAODAN_CPUS',
+        worker_limits(variables, overrides),
+    ]
+    return "\n".join(lines)
+
+
 CMAKE = cmake.CMAKE
 GO = go.ARCHIVE
 RUST = rust.ARCHIVES

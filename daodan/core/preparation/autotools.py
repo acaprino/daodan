@@ -9,6 +9,17 @@ from .base import failure_marker, guarded, runs
 
 NEED = None
 ENV = None
+# GNU Make's jobserver shares -j across recursive builds. All compilers share
+# the container limit, whose memory.events feeds the module runner's memory_limit_reached.
+BUILD = 'make -j "$DAODAN_CPUS"'
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """Only add a job count to the build Daodan generates for Autotools."""
+    argv = entry.get("argv")
+    if entry.get("runner") == "autotools" and argv and argv[0] == "make":
+        return ["sh", "-c", f'exec {BUILD} "$@"', "make", *argv[1:]]
+    return None
 
 
 def _build_target(one: dict) -> tuple[str, str] | None:

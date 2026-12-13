@@ -720,9 +720,10 @@ def _boxed(
     out = work_dir / f"container-{number}"
     shutil.rmtree(out, ignore_errors=True)
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
+    budget = preparation.resources(preparation.python, preparation.node, project=project_dir, least=CONTAINER_MEMORY)
     config = sandbox_factory.SandboxConfig(
         image=IMAGE,
-        memory=CONTAINER_MEMORY,
+        memory=budget.pop("memory"),
         timeout=3000,
         prepare_timeout=1800,
         registries=registries,
@@ -733,7 +734,7 @@ def _boxed(
         out_dir=out,
         prepare=["bash", "-c", prepare_script],
         outputs=[OUT],
-        env=dict(preparation.ENV),
+        **budget,
         inputs=inputs,
     )
     if result["state"] == "gap":

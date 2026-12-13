@@ -418,6 +418,8 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
+        for phase in (prepare, execute):
+            self.assertIn("GOMAXPROCS", " ".join(phase))
         for host in ("proxy.golang.org", "sum.golang.org"):
             self.assertIn(host, proxy)
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))

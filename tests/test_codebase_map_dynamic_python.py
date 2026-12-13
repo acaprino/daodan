@@ -304,10 +304,13 @@ def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_pa
 
 def test_the_tests_run_only_in_the_container_prepared_with_the_registries_and_run_with_no_network(tmp_path):
     played = Played()
-    result = observe(tmp_path, played)
+    with mock.patch.object(container, "free_memory", return_value=6 * 2**30):
+        result = observe(tmp_path, played)
     [call] = played.calls
     assert call["project"] == tmp_path / "project" and call["engine"] == "the engine"
-    assert call["image"] == observer.IMAGE and call["memory"] == observer.MEMORY
+    assert call["image"] == observer.IMAGE and call["memory"] == 5 * 2**30 and call["memory_exact"]
+    assert call["env"]["DAODAN_CPUS"] == "2"
+    assert "PYTEST_XDIST_AUTO_NUM_WORKERS" in call["workers"]["variables"]
     assert call["command"][:2] == ["sh", "-c"] and call["prepare"][:2] == ["sh", "-c"]  # the two phases
     assert call["outputs"] == [observer.OUT] and call["out_dir"] == tmp_path / "out"
     assert call["env"]["PATH"] == preparation.PATH and call["timeout"] > observer.LIMIT

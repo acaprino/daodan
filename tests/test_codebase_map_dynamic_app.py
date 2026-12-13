@@ -687,8 +687,7 @@ def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_t
             given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
     assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
     assert played.given["memory_exact"] is True  # the run sized itself, memory with CPUs: the container adds nothing
-    execute = played.given["command"][2]
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
+    assert "PYTHON_CPU_COUNT" in played.given["workers"]["variables"]
 
 
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
@@ -1262,9 +1261,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
     assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
-    # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
-    pin = execute.index('taskset -cp "$cpus" $$')
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
+    assert played.given["workers"]["count"] == int(played.given["env"][runner_module.CPUS_ENV])
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):

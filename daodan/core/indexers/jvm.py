@@ -550,7 +550,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
         checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root)], image=IMAGE, out_dir=out_dir,
         prepare=["bash", "-c", script("prepare", restore_lines(project_dir) + prepare, setup=setup, jdk=used,
                                       root=root)],
-        outputs=[OUT], env=dict(ENV), timeout=timeout, prepare_timeout=prepare_timeout, memory=memory, pids=PIDS,
+        outputs=[OUT], **preparation.resources(preparation.jvm, project=checkout, least=memory, env=ENV),
+        timeout=timeout, prepare_timeout=prepare_timeout, pids=PIDS,
         registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
         engine=engine, inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
     runs, prepared = [], ""

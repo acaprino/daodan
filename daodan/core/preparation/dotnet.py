@@ -28,6 +28,9 @@ RESTORE = {
             " \"$p\"; done; false; }; }",
 }
 ENV = None
+# Environment.ProcessorCount drives MSBuild and the test host. The GC reads the cgroup
+# memory limit. A killed test reaches dynamic.dotnet as tests_killed.
+WORKERS = ("DOTNET_PROCESSOR_COUNT",)
 
 
 def used(one: dict) -> bool:

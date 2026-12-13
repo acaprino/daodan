@@ -160,7 +160,8 @@ def test_the_generated_tsconfig_carries_the_aliases_from_the_copys_root(tmp_path
     assert "paths" not in json.loads(target.read_text(encoding="utf-8"))["compilerOptions"]
 
 
-def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in_the_same_container(sandbox):
+def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in_the_same_container(sandbox, monkeypatch):
+    monkeypatch.setattr(container, "free_memory", lambda: 6 * 2**30)
     project = _written(sandbox["root"] / "project" / "mono", {**MONOREPO, "pnpm-lock.yaml": "lockfileVersion: 9\n"})
     unbound = '["packages/web/src/main.ts", 3, 20, "index", "NodeJS.ProcessEnv"]\n'
     box = _contained(sandbox, index=FIXTURES / "ts/index.scip", unbound=unbound)
@@ -172,7 +173,8 @@ def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in
     [asked] = box.asked
     assert asked["project"] == project.resolve() and asked["engine"] is engine
     assert (asked["image"], asked["outputs"], asked["memory"]) == (typescript.IMAGE, [typescript.OUT],
-                                                                 typescript.MIN_FREE)
+                                                                 max(typescript.MIN_FREE, 5 * 2**30))
+    assert asked["workers"]["count"] == 2 and asked["memory_exact"]
     assert asked["registries"] == preparation.NODE_REGISTRIES  # npm's only: no stated Node, no Yarn
     assert asked["env"]["PATH"] == preparation.PATH and asked["env"]["HOME"] == preparation.ENV["HOME"]
     (shell, flag, prepare), (_shell, _flag, execute) = asked["prepare"], asked["command"]
@@ -787,6 +789,8 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     assert sandbox["fake"].calls == []
     # Manifests are passed to python_prep.py inside the container; setup.py is an unread manifest gap.
     inputs = box.asked[0]["inputs"]
+    assert box.asked[0]["workers"]["variables"] == preparation.python.WORKERS
+    assert box.asked[0]["memory_exact"]
     assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == {
         "manifests": ["svc/pyproject.toml"], "requirements": []}
     assert inputs[f"{IN}/python_prep.py"] == python.PREP

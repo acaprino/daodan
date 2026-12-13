@@ -578,6 +578,7 @@ def main(argv: list[str]) -> int:
     if argv[1] == "prepare":
         return prepare(json.loads(Path(argv[2]).read_text(encoding="utf-8")), argv[3] if len(argv) > 3 else None)
     units, out, jobs = json.loads(Path(argv[1]).read_text(encoding="utf-8")), Path(argv[2]), int(argv[3])
+    jobs = min(jobs, int(os.environ.get("DAODAN_CPUS", jobs)))
     shutil.rmtree(SCRATCH, ignore_errors=True)
     SCRATCH.mkdir(parents=True)
     out.mkdir(parents=True, exist_ok=True)  # once the scratch folder is emptied: OUT_DIR may lie in it

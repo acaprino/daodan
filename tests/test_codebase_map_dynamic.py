@@ -1239,6 +1239,21 @@ def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusin
         assert dynamic.offered_of(manifest)[stub.NAME] == list(offered.values())  # written at every run
 
 
+def test_changed_project_memory_invalidates_test_results(tmp_path, monkeypatch):
+    from daodan.core import commands, premap
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    manifest, project, stub, ran = chooser(tmp_path)
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        offer = next(one for one in dynamic.offered_of(manifest)[stub.NAME] if one["source"] == "project")
+        commands.choose(project, [offer])
+        for memory in (6, 6, 8):
+            commands.set_memory_gb(project, memory)
+            step(manifest, run_commands="chosen")
+        assert ran == [[("svc", tuple(PROJECT["argv"]))]] * 2
+
+
 def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):
     from daodan.core import commands
     from daodan.core import premap
@@ -1408,7 +1423,7 @@ def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environm
     execute = observer.scripts(planned("python"))[1]
     assert 'env PATH="${py%/*}:$PATH" "$@"' in execute
     assert [line for line in execute.splitlines() if line.startswith("script 0 . ")][0].endswith(f" {words}")
-    execute = javascript.scripts(planned("javascript"), [], 2)[1]
+    execute = javascript.scripts(planned("javascript"), [])[1]
     assert f"script 0 . 'exec {words}'" in execute and f'--require {javascript.IN}/' in execute
     assert f"exec timeout -k 30 {go.LIMIT} {words} )" in go.scripts(planned("go"))[1]
     execute = rust.scripts(planned("rust"))[1]

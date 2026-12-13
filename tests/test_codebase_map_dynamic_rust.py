@@ -638,6 +638,9 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
+        for phase in (prepare, execute):
+            self.assertIn("CARGO_BUILD_JOBS", " ".join(phase))
+            self.assertIn("RUST_TEST_THREADS", " ".join(phase))
         for host in ("index.crates.io", "static.crates.io"):
             self.assertIn(host, proxy)
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))

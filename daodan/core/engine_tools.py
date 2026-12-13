@@ -114,12 +114,6 @@ def executable_name(name: str) -> str:
     return name + (".exe" if os.name == "nt" else "")
 
 
-def go_jobs() -> str:
-    """How many compilers `go install` runs at once: one per CPU, at most 4, since each holds its own memory."""
-    return str(min(os.cpu_count() or 1, 4))
-
-
-
 RUST_VERSION = "1.99.1"
 
 

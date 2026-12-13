@@ -26,14 +26,14 @@ from daodan.core import container
 from daodan.core import preparation
 from daodan.core.preparation import node_runtime
 from daodan.core.preparation.base import OUT, folder
-from daodan.core.dynamic import javascript, module_runtime
+from daodan.core.dynamic import module_runtime
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
-CPUS_ENV = "DAODAN_CPUS"  # the CPUs of the run's shape, given to the modules' script (`build_scripts`)
+CPUS_ENV = preparation.CPUS_ENV
 BUILD = 900
 TOOLCHAINS = preparation.NODE_TOOLCHAINS
 NODE_PROGRAMS = preparation.NODE_PROGRAMS
@@ -51,19 +51,13 @@ COMPILE = preparation.JVM_COMPILE
 
 
 def automatic() -> tuple[int, int]:
-    """`(cpus, memory)` of a container of a project's own commands on this host as it is now: the shape of the tests
-    under the recorder (`container.shape`: a CI's runner, or as many CPUs as the free memory carries), and one
-    process's where not even one fits: the container then says the memory that is free."""
-    return container.shape(container.free_memory()) or (1, container.WORKER)
+    """The default the plan shows before the user overrides this machine's memory budget."""
+    return container.granted(container.WORKER)
 
 
 def shape(project: Path) -> tuple[int, int]:
-    """`(cpus, memory)` of a container that builds, tests or starts `project`, read when it starts: the memory the
-    person set for it on this machine (`commands.memory_gb`) with the CPUs of a CI's runner, else what this host
-    gives now (`automatic`)."""
-    from daodan.core import commands
-    kept = commands.memory_gb(str(Path(project).resolve()))
-    return (container.CPUS, kept * 2**30) if kept else automatic()
+    """Same project budget for builds, tests and starts as for the observers."""
+    return container.granted(container.WORKER, project)
 
 
 def memory(project: Path) -> int:
@@ -326,11 +320,6 @@ def build_scripts(
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
         *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
-        # Builds, tests and starts run on the CPUs the run gives them with its memory (`shape`, `CPUS_ENV`), as the tests
-        # under the recorder do: a tool starts its workers by the CPUs it sees, and on all those of the machine they do
-        # not fit in the container's memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on
-        # the twenty CPUs it saw).
-        javascript.pinned(f'"${{{CPUS_ENV}:-{container.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
         module_runtime.CPUS_LINE,
     ]
     for idx, one in enumerate(planned["apps"]):
@@ -338,6 +327,7 @@ def build_scripts(
         cwd = folder(one["root"])
         scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
         node_env = node_runtime.prefix(scope) if _node_app(one) else ""
+        execute.append("(")  # module-specific overrides expire with the module, including Next's CI setting
         for technology in preparation.TECHNOLOGIES.values():
             execute.extend(preparation.base.module_lines(technology, one))
         execute.append("s=$(date +%s); c=0")
@@ -399,6 +389,7 @@ def build_scripts(
             f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"',
             f"  {module_runtime.memory_line(number, 'start')}",
             "fi",
+            ")",
         ]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
 
@@ -857,17 +848,19 @@ def run_processes(
         all_services = merge_services(beside_cfg.get("services") or [], extra_services)
         all_paths = {**(beside_cfg.get("paths") or {}), **extra_paths}
         progress = module_runtime.Progress(runnable_apps, report) if report else None
-        cpus, limit = shape(project)  # read once: the script's CPUs, the container's memory and the limit a gap says
+        cpus, limit = shape(project)
+        experts = [expert for expert in preparation.TECHNOLOGIES.values()
+                   if any(expert.used(one) for one in runnable_apps)]
         with container.phase_reporting(progress), \
                 container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
-                env={**preparation.ENV, "TERM": "dumb", "CI": "true", CPUS_ENV: str(cpus), **extra_env},
+                **preparation.resources(*experts, shape=(cpus, limit),
+                                        env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
                          + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                 prepare_timeout=3600,
-                memory=limit, memory_exact=True,
                 engine=eng,
                 inputs=inputs,
                 keep_root=keep_root,

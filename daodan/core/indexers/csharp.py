@@ -557,7 +557,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     prepare, execute = scripts(sdk["lines"], wanted)
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["bash", "-c", prepare],
-        outputs=[OUT], env=dict(ENV), timeout=timeout, memory=memory, pids=PIDS,
+        outputs=[OUT], **preparation.resources(preparation.dotnet, project=project_dir, least=memory, env=ENV),
+        timeout=timeout, pids=PIDS,
         registries=(*REGISTRIES, *sdk["hosts"], *(declared or {}).get("hosts", ())), engine=engine,
         inputs=lambda: {
             f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)

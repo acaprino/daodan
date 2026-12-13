@@ -72,6 +72,7 @@ from pathlib import Path
 from daodan.core import container
 from daodan.core import dynamic
 from daodan.core import preparation
+from daodan.core.dynamic import module_runtime
 from daodan.core.indexers import typescript  # the image, the unit kinds and the restores of the analyzer of the same languages
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
@@ -100,12 +101,6 @@ WEB_SERVER = re.compile(r"\bcommand\s*:\s*(['\"`])(?P<command>(?:(?!\1).)*?(?<![
                         r"--project[\s=]+(?P<project>[^\s'\"`]+)(?:(?!\1).)*)\1")
 BABEL = "7.29.7"  # @babel/core on npm: the recorder prints with it the code it records
 MOCKS = ("jest-mock", "sinon", "tinyspy", "@vitest/spy")  # a function of theirs stands for another: no destination
-def pinned(cpus: int) -> str:
-    """The line setting `cpus`: the first `cpus` CPUs the container may use, as `taskset -c` takes them, the affinity
-    Node counts its parallelism by."""
-    return ("cpus=$(taskset -cp $$ 2>/dev/null | sed 's/.*: //' | tr , '\\n'"
-            " | awk -F- '{for (i = $1; i <= ($2 == \"\" ? $1 : $2); i++) print i}'"
-            f" | head -n {cpus} | paste -sd, -)")
 LIMIT = 3600  # the seconds one run of the tests may take
 OUT = "/daodan/out"
 IN, T = preparation.IN, preparation.T
@@ -248,10 +243,10 @@ def _browser_args(run: dict, read) -> list[str]:
     return args
 
 
-def scripts(planned: dict, restores: list[str], cpus: int = container.CPUS, *, open_inspector: bool = False,
+def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
             install_bun: bool = True) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
-    `restores` are the lines of the project's own restore, `cpus` the CPUs each run is pinned to."""
+    `restores` are the lines of the project's own restore."""
     chains = preparation.toolchains([item for item in planned.get("toolchains") or () if item.get("version")])
     runs = planned["runs"]
     bun_needed = any(run["runner"] == "bun" for run in runs)
@@ -280,7 +275,7 @@ def scripts(planned: dict, restores: list[str], cpus: int = container.CPUS, *, o
     def function(name: str, env: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 what it starts
         return [f"{name}() {{", "  start=$(date +%s)",
                 f'  ( cd "/work/$2" && {env} DYN_OUT={OUT}/observed-$1-%p.json'
-                f' exec ${{cpus:+taskset -c "$cpus"}} timeout -k 30 {LIMIT} {command} )'
+                f' exec timeout -k 30 {LIMIT} {command} )'
                 f" > {OUT}/tests-$1.log 2>&1",
                 '  echo "DAODAN-DYNAMIC $1 exit $? $(( $(date +%s) - start ))"', "}"]
 
@@ -295,15 +290,16 @@ def scripts(planned: dict, restores: list[str], cpus: int = container.CPUS, *, o
         controls = f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else ""
         return f"run {at} {shlex.quote(_script(run))}{controls}"
 
-    execute = ["set -u", f"mkdir -p {OUT}",
+    execute = ["set -u", module_runtime.CPUS_LINE, f"mkdir -p {OUT}",
                f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1"
                f" NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true DYN_TEST_INSPECTOR={int(open_inspector)}",
-               pinned(cpus), *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
+               *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
                # an arbitrary command, its words quoted as one line by Daodan
                *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
                   if any(run.get("script") and run["runner"] != "bun" for run in runs) else ()),
                 *(function("bun_run", "", f'sh {IN}/{BUN_LAUNCHER.name} sh -c "$3"') if bun_needed else ()),
-                *(invoke(number, run) for number, run in enumerate(runs))]
+                *(line for number, run in enumerate(runs)
+                  for line in ["(", *preparation.node.module_lines(run), invoke(number, run), ")"])]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n", chains
 
 
@@ -505,7 +501,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     free = container.free_memory()
-    fits = container.shape(free)
+    fits = container.configured(project) or container.shape(free)
     unrun = list(planned.get("unrun") or ())
     if fits is None:
         return {"state": "gap", "cause": f"{free / 2**30:.1f} GB of memory free; one process of the tests under the "
@@ -518,7 +514,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                                                   (planned.get("declared") or {}).get("hosts", ()))
     beside = container.BESIDE.get()
     # Service containers share the execution's loopback in a CI pod.
-    prepare, execute, chains = scripts(planned, restore_lines, cpus, open_inspector=not (beside and beside[0]),
+    prepare, execute, chains = scripts(planned, restore_lines, open_inspector=not (beside and beside[0]),
                                        install_bun=not restored["restores"].get("bun"))
     runs = planned["runs"]
 
@@ -534,8 +530,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     browser_needed = any(run["runner"] == "playwright" for run in runs)
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-        outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true"}, timeout=len(runs) * (LIMIT + 120),
-        prepare_timeout=3600, memory=memory, memory_exact=True, engine=engine, inputs=inputs, **shared,
+        outputs=[OUT], **preparation.resources(preparation.node, shape=fits,
+                                               env={**preparation.ENV, "TERM": "dumb", "CI": "true"}),
+        timeout=len(runs) * (LIMIT + 120), prepare_timeout=3600, engine=engine, inputs=inputs, **shared,
         keep_root=browser_needed,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
                                         *restored["hosts"], *chains["hosts"],
@@ -555,7 +552,10 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
             cause = f"@babel/core {BABEL} could not be installed in the container (check the network): {cause}"
         return {"state": "failed", "cause": cause, "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "sites": [], "runs": [], "gaps": gaps}
-    marks = {int(number): rest.strip() for number, mark, rest in MARK.findall(_text(out_dir / "execute.log"))
+    log = _text(out_dir / "execute.log")
+    if seen := module_runtime.cpus_seen(log):
+        cpus = min(cpus, seen[0])
+    marks = {int(number): rest.strip() for number, mark, rest in MARK.findall(log)
              if mark == "exit"}
     back, entries = out_dir / Path(OUT).name, []
     for number, run in enumerate(runs):

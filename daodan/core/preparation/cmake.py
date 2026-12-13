@@ -42,6 +42,9 @@ CONAN_NEED = {
     "caps": TAR,
 }
 ENV = None
+# cmake --build without -j delegates to the generator, which may count host CPUs.
+# Kiri limits memory across compilers. callgrind.stopped reports tests_killed.
+WORKERS = ("CMAKE_BUILD_PARALLEL_LEVEL",)
 
 
 def used(one: dict) -> bool:

@@ -33,6 +33,23 @@ On that run the folder also measures the parameters of the containers the module
 
 ## Method
 
+### Worker counts in Kiri
+
+Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.
+Assign two CPUs on a host with more than two. The preparation, lifecycle commands, CI steps and execution must
+all see two. Check each runtime with its own API and each build with the job count it passes to its children.
+
+On 13 December 2026 the host exposed 20 CPUs. Python affinity, Node `availableParallelism`, Go `GOMAXPROCS`,
+Java `availableProcessors` and .NET `Environment.ProcessorCount` each returned 2. CMake gave Make `-j2` and
+Cargo set `NUM_JOBS=2` for the build script and kept `1` for a project with `build.jobs=1`. The CI step and
+lifecycle command both inherited the limit. A step requesting `GOMAXPROCS=20` saw 2 in Go. With
+`OMP_NUM_THREADS=20`, Make received `-j2` from `nproc`. Meson's Ninja backend peaked at 2 concurrent jobs
+across eight independent targets, down from 3 without the flag. Bazel's Build Event Protocol recorded
+`--jobs=2` in the parsed options. These checks cover worker settings and Ninja concurrency. Peak memory and
+application thread counts require separate measurements.
+
+### Catalogue
+
 Corpus: every `examples/*/source.json`, at its commit. `modal_corpus.py` gives each project a Modal VM (4 CPUs,
 16 GB), clones it, takes the plans from Daodan's pre-map and uses Kiri to verify and start the modules. A project can
 declare several modules: each uses Daodan's preselected start, with its builds, dependencies and services. The

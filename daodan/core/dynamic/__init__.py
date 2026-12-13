@@ -1323,7 +1323,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                       suites.get((slot(run), run.get("declared_in"))))
                         for run in planned["runs"]]
             context_keys = [_env_cache_token(**context) for context, _ in contexts]
-            cache_plan = {**planned, "_env": context_keys}
+            cache_plan = {**planned, "_env": context_keys, "_memory_gb": commands.memory_gb(str(project))}
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
             # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done

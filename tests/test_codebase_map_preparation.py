@@ -1006,8 +1006,8 @@ def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_wit
     assert any(f"fetch //srv:bin" in line and f"touch {marker}" in line for line in own["lines"])
     assert any(f"fetch //srv:unit" in line and f"touch {marker}" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
-    assert f"bazel {bazel.ROOT} --batch build --nofetch //srv:bin" in execute
-    assert f"bazel {bazel.ROOT} --batch test --nofetch //srv:unit" in execute
+    assert f"bazel {bazel.ROOT} --batch build --nofetch {bazel.JOBS}" in execute and "//srv:bin" in execute
+    assert f"bazel {bazel.ROOT} --batch test --nofetch {bazel.JOBS}" in execute and "//srv:unit" in execute
     assert "'./bazel-bin/srv/bin'" in execute or "./bazel-bin/srv/bin" in execute
 
 
@@ -1529,11 +1529,11 @@ if __name__ == "__main__":  # recording a manager's answer, in Modal's container
 def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in_their_range(tmp_path):
     """`node.VERSION_RULES`: Node resolves the package from the module's folder, npm's own semver judges its version,
     and the step's variable is set for a version in the range alone (Next.js before 16.5.0 sizes its workers by the
-    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), unset for any other and where the package is not
+    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), preserved for any other and where the package is not
     there. The lines run here on this machine's Node over package.json files this test writes: no project code."""
     import subprocess
     from daodan.core.preparation import node
-    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))") in node.VERSION_RULES
+    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( DAODAN_CPUS + 1 ))") in node.VERSION_RULES
     assert node.module_lines({"root": ".", "family": "python"}) == []
     lines = node.module_lines({"root": "apps/www", "family": "node"})
     assert len(lines) == 2 * len(node.VERSION_RULES) and "cd /work/apps/www" in lines[0], lines
@@ -1554,13 +1554,10 @@ def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in
                            (f"{preparation.T}/node/lib/node_modules/npm/node_modules/semver", str(semver)),
                            ("/work/", f"{tmp_path}/")):
             script = script.replace(told, here)
-        done = subprocess.run(["bash", "-c", f'export CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
+        done = subprocess.run(["bash", "-c", f'export DAODAN_CPUS=2 CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
                               capture_output=True, text=True, timeout=60)
         seen[name] = done.stdout.strip()
-    # what the rule's own `nproc` says here: it also follows OMP_NUM_THREADS, which Modal sets, so the affinity is
-    # not the number to compare with (5 against 21 in the suite's run 48748383883)
-    given = int(subprocess.run(["nproc"], capture_output=True, text=True, timeout=60).stdout)
-    assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen
+    assert seen == {"old": "3", "new": "99", "none": "99"}, seen
 
 
 def test_a_jvm_step_on_a_declared_jdk_runs_the_mise_its_setup_installed_executable():

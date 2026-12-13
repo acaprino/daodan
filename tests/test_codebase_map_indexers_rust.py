@@ -175,13 +175,15 @@ def _boxed(tmp_path, monkeypatch, outcome, written):
 
 
 def test_the_index_runs_in_the_container_and_a_root_it_gave_no_index_of_is_a_run_without_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(container, "free_memory", lambda: 6 * 2**30)
     written = {"version.txt": "rust-analyzer 1.0.0 (abc 2026-11-09)\n", "libexec.txt": "rust-analyzer-proc-macro-srv\n",
                "check-0.code": "101\n", "check-0.json": CHECKED, "check-0.err": FAILED, "scip-0.code": "0\n",
                "scip-0.log": "Generating SCIP finished\n", "index-0.scip": INDEX.read_bytes(),
                "check-1.code": "0\n", "check-1.json": "", "check-1.err": "", "scip-1.code": "1\n",
                "scip-1.log": "error: failed to load workspace\n"}
     result, asked = _boxed(tmp_path, monkeypatch, {"state": "done", "exit_code": 0}, written)
-    assert "gitlab.com" in asked["registries"] and asked["memory"] == rust.MEMORY and asked["image"] == rust.IMAGE
+    assert "gitlab.com" in asked["registries"] and asked["memory"] == max(rust.MEMORY, 5 * 2**30) and asked["image"] == rust.IMAGE
+    assert asked["workers"] == {"count": 2, "variables": ("RUST_TEST_THREADS",), "overrides": ("CARGO_BUILD_JOBS",)}
     assert [prefix for _path, prefix in result["indexes"]] == [""] and result["build"].startswith("rust-ana")
     assert (result["indexer"]["version"], result["toolchain"], result["config"]) == (
         engine_tools.RUST_ANALYZER_RELEASE, preparation.NEEDS["rust"]["version"], rust.BOXED)

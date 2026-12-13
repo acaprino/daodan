@@ -151,8 +151,18 @@ SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
 PINS = Path(__file__).resolve().with_name("css_engines")  # package.json and lockfile of the engines
 EXPRESSIONS = Path(__file__).resolve().with_name("css_expressions.js")  # shared helper for Vue/Svelte/Astro
 CSS_ENGINES_DIR = "/daodan/state/css-engines"
-NODE_OPTIONS = "--max-old-space-size=6144"
+HEAP_MB = 6144
+NODE_OPTIONS = f"--max-old-space-size={HEAP_MB}"
 TIMEOUT = 3600
+
+
+def _resources(project: Path) -> dict:
+    """Keep Node's heap below the container's shared memory, including during restores."""
+    from daodan.core import preparation
+    budget = preparation.resources(preparation.node, project=project, least=3 * 2**30)
+    heap = min(HEAP_MB, preparation.node.heap_mb(budget["memory"]))
+    budget["env"]["NODE_OPTIONS"] = f"--max-old-space-size={heap}"
+    return budget
 
 
 def structure(record: dict) -> dict:
@@ -269,20 +279,20 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
             return carried
 
         started = time.monotonic()
-        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        budget = _resources(project_dir)
         if session is not None:
             config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
+                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
             )
             result = session.run(
                 ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, inputs=_inputs,
+                outputs=[OUT], **budget, inputs=_inputs,
             )
         else:
             extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=1800, memory=3 * 2**30,
+                outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=1800,
                 registries=registries, inputs=_inputs, **extra,
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
@@ -373,7 +383,7 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         shutil.rmtree(box, ignore_errors=True)
         registries = tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"],
                                           *(declared or {}).get("hosts", ())]))
-        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        budget = _resources(project_dir)
         inputs_fn = lambda: {
             **{f"{preparation.IN}/{script.name}": script for script, _ in calls},
             **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
@@ -384,17 +394,17 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         started = time.monotonic()
         if session is not None:
             config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
+                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
             )
             result = session.run(
                 ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
+                outputs=[OUT], **budget, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
             )
         else:
             extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=3600, memory=3 * 2**30,
+                outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=3600,
                 generate="\n".join(restored["generate"]) or None, registries=registries, inputs=inputs_fn, **extra,
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,

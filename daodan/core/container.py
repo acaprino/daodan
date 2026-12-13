@@ -1256,6 +1256,12 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
     answer). Its log is `<name>.log`, or with `log` the end of `<log>.log`, which an earlier phase began. `paused`:
     while it holds, the time does not count against `timeout` (`attached`)."""
+    # Pin the parent of the whole phase, including CI pre-steps and package lifecycle scripts.
+    # The original argv stays intact. Only the built-in project images opt in.
+    if limits.get("workers") and name in ("prepare", "execute", "steps", "generate", "node-restore", "node-generate"):
+        from daodan.core import preparation
+        pin = preparation.parallelism(**limits["workers"])
+        command = ["sh", "-c", pin + '\nexec "$@"', "daodan-workers", *command]
     box = f"daodan-{uuid.uuid4().hex[:12]}"
     args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
@@ -1678,21 +1684,28 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
         BESIDE_ENV.reset(env_token)
 
 
-def steps_script(steps: list[dict], limit: float, token: str) -> str:
+def steps_script(steps: list[dict], limit: float, token: str, workers: dict | None = None) -> str:
     """POSIX sh that runs its arguments (a preparation), then each of `steps` as GitHub's runner runs a `run:` step:
     in its folder under the copy, with `CI=true` and its variables, by its shell (`bash -e`, else `sh -e`, as GitHub
     picks one when the step names none), all of them within `limit` seconds (coreutils' or BusyBox's `timeout`,
     where the image has one); a step that fails does not stop the next. Each step's output lies between two lines of
     `token` that `stepped` reads: its code and its seconds."""
+    from daodan.core import preparation
     mark = f"@@daodan-step-{token}"
     lines = ['( "$@" ) || exit $?',
              'if command -v timeout >/dev/null 2>&1; then b() { timeout -k 10 "$@"; }; else b() { shift; "$@"; }; fi',
              'if command -v bash >/dev/null 2>&1; then SH="bash -e"; else SH="sh -e"; fi',
              f"D=$(( $(date +%s) + {int(limit)} ))"]
+    if workers:
+        limits = preparation.worker_limits(workers["variables"], workers.get("overrides", ()))
+        lines.append(f"daodan_workers() {{\n{limits}\n}}")
     for number, step in enumerate(steps):
         exports = "".join(f"export {key}={shlex.quote(str(value))}; "
                           for key, value in {"CI": "true", **(step.get("env") or {})}.items()
-                          if IDENTIFIER.fullmatch(str(key)))
+                          if IDENTIFIER.fullmatch(str(key)) and not (workers and key == preparation.CPUS_ENV))
+        if workers and step.get("env"):
+            # A step's own environment takes precedence over the job's, within the same CPU allocation.
+            exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
         lines += [f"s=$(date +%s); l=$((D - s)); echo {mark} begin {number}",
                   f'if [ "$l" -gt 0 ]; then ( cd {shlex.quote(step.get("cwd") or ".")} || exit; {exports}'
@@ -2004,12 +2017,23 @@ def shape(free: int | None) -> tuple[int, int] | None:
     return (cpus, cpus * WORKER) if cpus else None
 
 
-def granted(least: int) -> int:
-    """The memory limit of a container that starts now: what the host gives (`shape` of its free memory), and never
+def configured(project: Path | None) -> tuple[int, int] | None:
+    """The machine-local setting takes precedence over automatic sizing for every project launcher."""
+    if project is None:
+        return None
+    from daodan.core import commands
+    kept = commands.memory_gb(str(project))
+    return (CPUS, kept * 2**30) if kept else None
+
+
+def granted(least: int, project: Path | None = None) -> tuple[int, int]:
+    """The CPUs and memory of a container that starts now: what the host gives (`shape` of its free memory), and never
     under `least`, what its tool starts with. Where the host has not `least` free, the run is the gap that says the
     memory that is free (`run_once`)."""
+    if kept := configured(project):
+        return kept
     fits = shape(free_memory())
-    return max(int(least), fits[1]) if fits else int(least)
+    return (fits[0], max(int(least), fits[1])) if fits else (1, int(least))
 
 
 def _sized(options: dict, least: int) -> dict:
@@ -2017,7 +2041,7 @@ def _sized(options: dict, least: int) -> dict:
     memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
     options = dict(options)
     memory = options.get("memory", least)
-    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)
+    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)[1]
     return options
 
 
@@ -2086,7 +2110,7 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
-             cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
+             cpus: float | None = None, workers: dict | None = None, registries: tuple[str, ...] = REGISTRIES,
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
@@ -2141,6 +2165,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
+    if workers is not None:
+        limits["workers"] = workers
     services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
     if steps and prepare_steps:
         steps = prepare_steps(steps)
@@ -2341,7 +2367,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
-                            command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if inside
+                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if inside
                             else prepare, env=proxied, limits=limits,
                             timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
@@ -2352,7 +2378,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                         not kept_image or "committed" in row):
                     for name, net, argv, seconds, given in (
                             ("generate", network, ["sh", "-c", generate], prepare_timeout, proxied),
-                            *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token), "sh",
+                            *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token, workers), "sh",
                                                              "true"], timeout, proxied),) if steps else ())):
                         row = phase(found, name, image=kept_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,

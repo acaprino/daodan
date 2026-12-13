@@ -276,8 +276,13 @@ VERSION_RULES = (
     # (19 workers at 10 GB for chakra-ui's site, killed: `benchmarks/module-runtime`). Its `config-shared.js` reads
     # CIRCLE_NODE_TOTAL before `os.cpus()` and takes one off: the CPUs given, plus one. From 16.5.0 it counts
     # `os.availableParallelism()`, which follows the pin.
-    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))"),
+    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( DAODAN_CPUS + 1 ))"),
 )
+
+
+def heap_mb(memory: int) -> int:
+    """Reserve one fifth for native allocations and other processes in the Node indexers' cgroup."""
+    return memory * 4 // 5 // 2**20
 
 
 def module_lines(one: dict) -> list[str]:
@@ -290,7 +295,7 @@ def module_lines(one: dict) -> list[str]:
     lines = []
     for package, versions, variable, value in VERSION_RULES:
         found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
-        lines += [f"unset {variable}; v=$(cd {cwd} && {node} -p {found} 2>/dev/null)",
+        lines += [f"v=$(cd {cwd} && {node} -p {found} 2>/dev/null) || v=",
                   f'if [ -n "$v" ] && {node} -e {judge} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
     return lines
 

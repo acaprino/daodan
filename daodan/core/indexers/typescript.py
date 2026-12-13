@@ -620,12 +620,14 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              frameworks="\n".join(components.install(parts)))
     out_dir = work_dir / "container"
     shutil.rmtree(out_dir, ignore_errors=True)
-    execute = EXECUTE.format(heap=memory * 4 // 5 // 2**20,
+    budget = preparation.resources(preparation.node, project=project_dir, least=memory,
+                                   env={**preparation.ENV, "TERM": "dumb"})
+    execute = EXECUTE.format(heap=preparation.node.heap_mb(budget["memory"]),
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], env={**preparation.ENV, "TERM": "dumb"}, timeout=3 * 3600,
-        prepare_timeout=3600, memory=memory, engine=engine, **shared,
+        prepare=["bash", "-c", prepare], outputs=[OUT], **budget, timeout=3 * 3600,
+        prepare_timeout=3600, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),
         inputs=lambda: {CONFIG: config, TYPES: Path(__file__).with_name("typescript_types.py"),
