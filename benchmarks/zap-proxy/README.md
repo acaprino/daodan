@@ -1706,3 +1706,24 @@ passed (`ap-kgIOpDM54mcOYNsyaiEp9S`).
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_passive_reader.py -q"
 ```
+
+### The browser behind ZAP in the driver (before measurement)
+
+With `DAODAN_ZAP_PROXY` and `DAODAN_ZAP_SECRET_FILE` set by the launcher, the
+driver launches Chromium with Playwright's own `proxy` option (loopback not
+bypassed) and reads scripts with Node's `http.Agent` `proxyEnv`, which follows
+no redirect. On a synthetic app behind a recording forward proxy
+([test](../../tests/test_codebase_map_dynamic_explore.py)) the driver's
+multiset of `[method, url, status]` over every visit and script read, cache
+hits left out, must equal the proxy's as HMACs under the run's secret, computed
+by `zap_reader.digest`; the output must hold only 64-character hex digests, and
+another secret must give other values. Without the variables nothing may change.
+If the multisets differ, the launcher reports `passive_scan_not_finished`.
+
+On the old driver the proxy saw nothing and the lost-proxy case pressed through
+(2 failed). On the new one both passed, with the exchange counts unchanged
+(`ap-u7KjPf3AsUODtkTLGKApBD`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py -q -k 'proxy_lost or behind_zap or each_visit_counts'"
+```

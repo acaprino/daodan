@@ -85,7 +85,8 @@ def beside(driver: str) -> str:
     return driver
 
 
-def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None) -> dict:
+def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
+            env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
     port = port or free_port()
     project = write(tmp_path / "proj", {**files, "server.js": files.get("server.js", SERVER).replace("PORT", str(port))})
@@ -101,7 +102,7 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
         driver.write_text(beside(text), encoding="utf-8")
     done = subprocess.run(["node", str(driver), str(out), "0", str(project), str(port), "30",
                            "node server.js", json.dumps(list(seeds))], capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
     return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
@@ -817,6 +818,44 @@ def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_p
     assert page["exchanges"]["network"] >= 1 and result["visits"] == {"opened": 3, "closed": 3}
     seen = json.loads((tmp_path / "proj/seen.json").read_text(encoding="utf-8"))
     assert (seen.get("/cache"), seen.get("/sw/generated")) == (1, None)  # the counts asked for nothing
+    assert "passive" not in result and "digest" not in counts  # no ZAP path, nothing of it
+
+
+def test_behind_zap_the_exchanges_that_crossed_leave_as_hmacs_equal_to_the_proxy_s(tmp_path, browser):
+    """The browser and the script reader reach the app only through the proxy ZAP would be, and their multiset of
+    `[method, url, status]` (cache hits left out) equals the proxy's, as HMACs under the run's secret: no URL."""
+    from daodan.core.dynamic import zap_reader
+    proxy = free_port()
+    relay = """
+    const crossed = [];
+    http.createServer((req, res) => {  // a recording forward proxy, where ZAP stands on the isolated path
+      const target = new URL(req.url);
+      const upstream = http.request({ host: '127.0.0.1', port: target.port, path: target.pathname + target.search,
+        method: req.method, headers: req.headers }, answer => {
+        crossed.push([req.method, req.url, answer.statusCode]);
+        fs.writeFileSync('crossed.json', JSON.stringify(crossed));
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');"""
+    pages = {"/cached.js": "document.title = 'cached';"}
+    server = SERVER.replace("res.setHeader('content-type', 'text/html'); res.end(pages",
+                            "if (req.url === '/cached.js') { res.setHeader('cache-control', 'max-age=600'); "
+                            f"return res.end({json.dumps(pages['/cached.js'])}); }}\n  "
+                            "res.setHeader('content-type', 'text/html'); res.end(pages")
+    server = server.replace("<script src=\"/src/app.js\"></script>", "<script src=\"/src/app.js\"></script>"
+                            "<script src=\"/cached.js\"></script>")
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {**APP_FILES, "server.js": server + relay.replace("PROXY", str(proxy))},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    crossed = json.loads((tmp_path / "proj/crossed.json").read_text(encoding="utf-8"))
+    assert crossed and all(urlsplit(url).hostname in ("localhost", "127.0.0.1") for _, url, _ in crossed)
+    passive = result["passive"]
+    assert passive["digest"] == zap_reader.digest(crossed, "s" * 64) and passive["reads"] >= 1
+    assert all(len(item) == 64 and set(item) <= set("0123456789abcdef") for item in passive["digest"])
+    assert zap_reader.digest(crossed, "t" * 64) != passive["digest"]
 
 
 def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tmp_path, browser):
@@ -840,11 +879,10 @@ def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tm
       req.pipe(upstream);
     }).listen(PROXY, '127.0.0.1');
     relay.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });"""
-    launch = "chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })"
-    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={
-        "workers: 4": "workers: 1",
-        launch: launch.replace("headless: true,", f"headless: true, proxy: {{ server: 'http://127.0.0.1:{proxy}', "
-                                                  "bypass: '<-loopback>' },")})
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={"workers: 4": "workers: 1"},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
     found = controls(result, "/")
     save, reset = found[("button", "Save")], found[("button", "Reset")]
     assert save["state"] == "pressed" and [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]

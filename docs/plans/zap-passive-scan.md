@@ -234,6 +234,8 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
   valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici
   assenti dai file `.env`. Controllare anche gli output ordinari di esplorazione e i log.
+  Con `DAODAN_ZAP_PROXY` il driver esce solo dal proxy e scrive il multinsieme degli scambi come HMAC per
+  corsa, uguale a quello del proxy registratore ([prova](../../tests/test_codebase_map_dynamic_explore.py)).
 - [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
   riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
   nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).

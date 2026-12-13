@@ -227,7 +227,10 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
+  // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
+  const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
+  const ready = given ? { state: 'ready', address: given, port: Number(port) }
+    : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
     : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
