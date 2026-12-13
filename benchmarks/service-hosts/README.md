@@ -17,6 +17,9 @@ hardware-independent speed claim or pass/fail based on elapsed time.
 
 ## Dynamic candidates
 
+The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
+sites separately from literal controls. Only the optional second stage uses a model.
+
 Keep the static oracle and per-project digests unchanged. Separately require two distinct
 catalogue candidates, one based on a fixed DNS suffix and one based on a variable rule.
 Neither may create a literal site. Dynamic userinfo, malformed ports, appended domains
