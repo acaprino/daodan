@@ -686,4 +686,5 @@ def test_composer_platform_names_match_without_backtracking_on_a_long_requiremen
     assert not COMPOSER_PLATFORM.match("ext-" + "a" * 5000 + "!")
     assert time.perf_counter() - start < 1
     assert all(COMPOSER_PLATFORM.match(name) for name in ("php", "ext-pdo_mysql", "lib-icu-uc", "composer-plugin-api"))
-    assert not any(COMPOSER_PLATFORM.match(name) for name in ("ext-", "ext-a__b", "ext-a-", "monolog/monolog"))
+    assert not any(COMPOSER_PLATFORM.match(name) for name in ("ext-", "ext-a__b", "ext-a-", "monolog/monolog",
+                                                               "ext-\u017f", "ext-json\n"))
