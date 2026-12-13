@@ -369,12 +369,15 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate)
+    # npm supplies the package roots the runtime needs to restore the project's own lockfile.
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate, premap.npm)
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
     planned = app.plan(record, project=project, verify=True)
     assert planned["apps"], planned["gaps"]
+    if name == "solid-hackernews":
+        assert planned["roots"] == [""], record["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
     print("CATALOG_MODULE_RESULT", json.dumps({
         "project": name, "commit": source["commit"], "state": seen["state"],
