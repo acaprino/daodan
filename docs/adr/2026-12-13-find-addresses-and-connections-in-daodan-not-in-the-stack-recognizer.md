@@ -32,37 +32,34 @@ logic of Daodan's; the model is limited upstream; a later phase's work is done e
 
 ## Decision
 
-One owner in Daodan holds the fact «this project talks to this address», with three kinds of evidence and one
-correlation. The stack recognizer returns to declarations.
+One owner in Daodan holds the fact «this code talks to this address», under the owner's rule that
+[code gathers the facts, the model judges and only a person confirms](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md).
+The stack recognizer returns to declarations.
 
 | Phase | Owner | What it gives |
 |---|---|---|
 | Stack recognition | stack-analyser | Dependencies and technologies the files declare. No hostname, no interpolation |
-| Static addresses | Daodan, from the syntax tree | Every site where a string holds an HTTP(S) authority, whole or with interpolated parts, with the bindings of the names it uses when they are literals in reach |
-| Model review | optional delegated task | The reading of a site in its context: which host an expression most likely names, and whether the site is application, test or example |
+| Candidate sites | Daodan, from the syntax tree | Every expression that holds an address or a path, whole or with interpolated parts, with its file, line, enclosing function and the lines around it. No interpretation |
+| Model judgement | delegated task | For each site: what it calls (host, method, path), whether the target is a route of the project or an address outside it, and whether the site is application, test or example |
 | Observed connections | `run_and_observe` | The host and port of each connection the proxy allowed, and of each one it refused or asked |
-| Correlation | Daodan | The service of an address, from the registry's hosts. An address no registry entry names stays an address |
+| Correlation | Daodan | The route or the service of each judged site, joined with the connections observed. An address no registry entry names stays an address |
 
-- The phases are built in this order: observed connections first (the proxy already sees them and the evidence does
-  not depend on how the code is written), then static addresses, then the wider model review.
-- Evidence keeps its grade. A literal is `mentioned`, a model's reading of a dynamic site is `inferred`, a connection
-  the proxy saw is observed. Only an observed connection says the project contacted the address, and only for the
-  paths the run reached.
-- The static reader has no rule per service, per library or per way of writing a call. It selects string nodes by
-  grammar (`daodan/core/languages/_treesitter.py`) and validates an authority with the WHATWG or standard-library URL
-  parser. The catalogue is applied after it, never as its filter.
-- The reader starts from the value, never from a list of functions that make requests. No table can name every way
-  to make a call, and `daodan/data/http-clients.json` holds two clients under its three-project rule. A site is the
-  expression whose value holds an authority, rebuilt from the bindings in reach, and its owner is the function that
-  contains it. Which library sends it is not needed to say that this function names this address.
-- The same reconstruction serves the graph and the flows. `flows.link_facts` stops where this reader does: «a URL or
-  method that is not a literal is a gap». A rebuilt value closes that gap for a route inside the project and for an
-  address outside it, and the value's authority says which.
-- At run time the site comes from the runtime, one hook per language runtime and none per library: the stack of
-  project frames when a connection opens. Whether each runtime Daodan starts gives this officially is to be measured
-  before it is built.
-- A site in code and an observed connection to the same host are joined. The connection says the address is
-  contacted, the site says where from, and only the site gives the graph an edge from a function to a service.
+- The scan decides nothing. It has no rule per service, per library or per way of writing a call, and no table of
+  functions that make requests: no table can name every way to make a call. It selects nodes by grammar
+  (`daodan/core/languages/_treesitter.py`) and its one duty is to lose no site. Rebuilding a value from its bindings
+  is the model's reading, not code.
+- The model reads sites of every kind of call, inside the project and outside it. The same judgement serves the
+  graph, the flows and the services, and closes the gap `flows.link_facts` leaves today: «a URL or method that is
+  not a literal is a gap».
+- Code keeps the answer in shape only (`delegated_tasks`): the task's schema, a site that exists in the inventory, a
+  cited name or text that the cited lines hold. A dropped answer is a gap with its reason. Code never rewrites a
+  judgement.
+- Evidence keeps its grade. A whole literal is `mentioned`, a model's reading is `inferred`, a connection the proxy
+  saw is observed. An observed connection to the host a site names confirms that site. Only the site gives the graph
+  an edge from a function to a route or a service.
+- With no engine configured the judgement is the gap `box_engine_unavailable`, as for every delegated task. Whole
+  literals and observed connections remain.
+- Built in this order: observed connections (the proxy already sees them), then candidate sites, then the judgement.
 - A failed or absent phase is a gap with its cause. It is never proof that the project contacts nothing.
 - The fork loses `src/rules/spec/hosts/`, the host fields of its CLI and the grammars bundled for them. `stack_recognition`
   stops reading `hostHints`, `hostGaps` and host `mentions`.
@@ -71,8 +68,11 @@ correlation. The stack recognizer returns to declarations.
 
 - Add rules to the fork for each missed identifier: rejected. It is a rule on the form of a case, and the next
   project is missed the same way.
-- Give the model the whole source and no static reader: rejected. Cost grows with the project, and a site needs a
-  file and a line Daodan can verify.
+- Give the model the whole source and no scan: rejected. Cost grows with the project, and a site needs a file and a
+  line Daodan can verify.
+- Rebuild dynamic values in code, or find calls through a table of client functions: rejected by the owner. It maps
+  ways of writing a call one by one, and `daodan/data/http-clients.json` holds two clients under its three-project
+  rule.
 - Dynamic observation alone: rejected. A service on a path the exploration does not reach stays unseen, and the fast
   scan runs nothing.
 - Keep the detector in the fork and widen the model task: rejected. The coupling and the memory cost remain.
@@ -87,21 +87,20 @@ correlation. The stack recognizer returns to declarations.
   the new reader must keep the 23 fixture sites and the real-project digests, and is scored on the same 20 labelled
   sites, cases 14 and 15 included.
 - To settle before acceptance:
-  - which step owns the static reader, under [one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md):
+  - which step owns the scan, under [one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md):
     a sub-step of an existing step or a new one, and whether the fast scan runs it;
-  - how far a binding is followed (same file, same module, across imports, through a wrapper `http_wrappers.report`
-    proves) and what the analyzer's index gives of a value. Not verified when this was written;
-  - which runtimes give the stack at a connection through an official hook, and what it costs the run;
-  - what the model may see. Today no URL and no project value reaches it. A reading in context needs the lines around
-    a site, masked by Secretlint. This moves a privacy boundary and is the owner's choice;
+  - what makes an expression a candidate, so that no site is lost and the count stays payable: the cost of the
+    judgement grows with the number of sites;
+  - what the model sees. Today no URL and no project value reaches it. The judgement needs the lines around a site,
+    masked by Secretlint. This moves a privacy boundary;
+  - what becomes of `daodan/data/http-clients.json` and the wrapper proof once the judgement gives the route links;
   - whether an allowed connection is logged by the proxy for every container run or only for the app's run, and how
     a build's registry traffic is told from the app's.
 
 ## Evidence
 
 - [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md):
-  the call sites the graph already has and the gap on a URL that is not a literal.
-
+  the call sites the graph has today and the gap on a URL that is not a literal.
 - [benchmarks/service-hosts/README.md](../../benchmarks/service-hosts/README.md): what the fork's detector added,
   its memory and the code that remains.
 - [benchmarks/service-hosts/corpus.md](../../benchmarks/service-hosts/corpus.md): the 20-project challenge set, the
