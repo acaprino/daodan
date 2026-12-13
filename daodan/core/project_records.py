@@ -31,10 +31,12 @@ FLOW_CARDS, SYSTEM_MAP, ENTRY_REVIEWS = "flow-cards.json", "system-map.json", "e
 WRITERS = {"card": "meta_code", "flow_card": "flow_card", "map_node": "system_map", "map_flow": "system_map",
            "map_area": "system_map", "entry_review": "trace_decision"}
 _CARD_DIGESTS = ("body_hash", "interface_hash", "effects_hash", "callee_digest")
-# The fields of each kind a person changes by hand in the App (`checked`): what the assistant wrote in words. Not the
-# key, the files, the digests, the evidence, nor a value chosen from a closed list (a type, a disposition).
-EDITABLE = {"card": (*card_store.CARD_TEXT_KEYS, *card_store.CARD_LIST_KEYS), "flow_card": ("name",),
-            "map_node": ("name",), "map_flow": ("name", "intent", "outcome"), "map_area": (), "entry_review": ("reason",)}
+# The fields of each kind a person changes by hand in the App (`checked`): what the assistant wrote in words, and what it chose
+# from a closed list (`choices`). Not the key, the files, the digests, the evidence, nor a node's position, which its members
+# and evidence follow.
+EDITABLE = {"card": (*card_store.CARD_TEXT_KEYS, *card_store.CARD_LIST_KEYS), "flow_card": ("name", "type", "text"),
+            "map_node": ("name", "type"), "map_flow": ("name", "types", "intent", "outcome"), "map_area": (),
+            "entry_review": ("disposition", "reason")}
 
 
 def _row(kind: str, ident: str, payload: dict, evidence=()) -> dict:
@@ -134,25 +136,82 @@ def kept(db, rev: int | None = None, kind: str | None = None) -> list[dict]:
     return sorted(found, key=lambda item: str(item["key"]))
 
 
-def checked(fields: dict | None, pointer: str, value):
+def choices(kind: str) -> dict[str, list[str]]:
+    """The closed lists a field of `kind` is chosen from, as the store's own module names them: a flow card's type
+    (`flows.CARD_TYPES`), a node's type (`system_map.NODE_TYPES`), a flow's types (`system_map.FLOW_TYPES`, one or more),
+    a decision's disposition (`flow_paths.DISPOSITIONS`)."""
+    from daodan.core import flow_paths, flows, system_map
+    return {"flow_card": {"type": list(flows.CARD_TYPES)}, "map_node": {"type": list(system_map.NODE_TYPES)},
+            "map_flow": {"types": list(system_map.FLOW_TYPES)},
+            "entry_review": {"disposition": list(flow_paths.DISPOSITIONS)}}.get(kind, {})
+
+
+def checked(fields: dict | None, pointer: str, value, *, siblings=(), flow_card=None):
     """The value a person writes in the field `pointer` (`/payload/<name>`) of the record whose fields are `fields`
-    (`project_file.read`), as the record's store would take it, or ValueError. Only the fields of `EDITABLE`. A card
-    is checked whole, with the value in place, by `card_store.validate_card`; a reason of a decision on an entry by
-    `flow_paths.review_reason`; a name, an intent or an outcome of the system map, or a flow card's name, as the
-    system map's short text (`system_map._text`). `flows.check_card` is not used for a flow card: it checks the text
-    against the steps of the flow, which the project file does not keep, so the text is not changed by hand."""
+    (`project_file.read`), as the record's store would take it, or ValueError. Only the fields of `EDITABLE`, each by
+    the rule of the module that writes the store:
+
+    - a card whole, with the value in place, by `card_store.validate_card`;
+    - a node of the system map whole by `system_map._node`, its name by `registry_name_problem` and, among the other
+      nodes (`siblings`, their payloads), by the rule that no two share a name (`system_map.key`);
+    - a flow's name by `system_map._text`, `flow_name_problem` and the same rule among the other flows; its intent and
+      outcome as short texts, its types as one or more of `system_map.FLOW_TYPES`;
+    - a flow card's name as a short text and its type as one of `flows.CARD_TYPES`; its text by `flow_card` (the
+      card in, the card out or ValueError: `MapService.check_flow_card`, which checks each line against the flow's
+      steps), since the project file keeps no flow's steps. Without it the text is refused with the cause;
+    - a decision on an entry by `flow_paths.review_reason` and `flow_paths.DISPOSITIONS`."""
     from jsonpointer import JsonPointer
     if not isinstance(fields, dict) or fields.get("kind") not in EDITABLE:
         raise ValueError("the object is not an active record")
     kind, parts = fields["kind"], JsonPointer(pointer).parts
     if len(parts) != 2 or parts[0] != "payload" or parts[1] not in EDITABLE[kind]:
         raise ValueError(f"{pointer} of a {kind} is not changed by hand: {', '.join(EDITABLE[kind]) or 'none'} are")
-    name = parts[1]
+    name, payload = parts[1], fields["payload"]
     if kind == "card":
-        card = {key: item for key, item in {**fields["payload"], name: value}.items() if key in EDITABLE["card"]}
+        card = {key: item for key, item in {**payload, name: value}.items() if key in EDITABLE["card"]}
         return card_store.validate_card(card)[name]
     if kind == "entry_review":
         from daodan.core import flow_paths
-        return flow_paths.review_reason(value)
+        if name == "reason":
+            return flow_paths.review_reason(value)
+        if value not in flow_paths.DISPOSITIONS:
+            raise ValueError(f"a disposition is one of {', '.join(flow_paths.DISPOSITIONS)}")
+        return value
     from daodan.core import system_map
-    return system_map._text({name: value}, name, f"a {kind}")
+    where = f"a {kind}"
+    if kind == "flow_card":
+        if name == "type":
+            if value not in choices(kind)["type"]:
+                raise ValueError(f"a flow card's type is one of {', '.join(choices(kind)['type'])}")
+            return value
+        if name == "name":
+            return system_map._text({name: value}, name, where)
+        if flow_card is None:
+            raise ValueError("a flow card's text is checked against the flow's steps: open the analysis of the project")
+        card = {key: payload.get(key) for key in ("name", "type", "text")}
+        return flow_card({**card, "text": value})["text"]
+    if kind == "map_node":
+        node = system_map._node({key: item for key, item in {**payload, name: value}.items() if key in system_map._NODE_FIELDS})
+        problem = system_map.registry_name_problem(node["name"], node.get("registry"))
+        if problem:
+            raise ValueError(f"node {node['name']}: {problem}")
+        _unique(node["name"], siblings, "node")
+        return node[name]
+    if name == "types":
+        types = system_map._texts({name: value}, name, where)
+        if not types or any(item not in system_map.FLOW_TYPES for item in types):
+            raise ValueError(f"{where}: types are one or more of {', '.join(system_map.FLOW_TYPES)}")
+        return types
+    text = system_map._text({name: value}, name, where)
+    if name == "name":
+        if problem := system_map.flow_name_problem(text):
+            raise ValueError(f"flow {text}: {problem}")
+        _unique(text, siblings, "flow")
+    return text
+
+
+def _unique(name: str, siblings, what: str) -> None:
+    """No two nodes, or two flows, of the system map share a name as compared (`system_map.key`), as the map refuses."""
+    from daodan.core import system_map
+    if any(system_map.key(other.get("name", "")) == system_map.key(name) for other in siblings):
+        raise ValueError(f"{what} name {name} repeats another {what} of the system map")

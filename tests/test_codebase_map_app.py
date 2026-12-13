@@ -2697,7 +2697,8 @@ def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_fiel
         assert request(port, "/api/app/project/release", {"ref": "card:s1", "field": "/payload/side_effects"}) == (200, {"rev": 4})
         listed = request(port, "/api/app/project/records")[1]
         assert listed["records"][0]["payload"]["side_effects"] == ["writes the ledger"]
-        assert "purpose" in listed["editable"] and "symbol" not in listed["editable"]
+        assert "purpose" in listed["editable"] and "symbol" not in listed["editable"] and listed["choices"] == {}
+        assert request(port, "/api/app/project/records?kind=map_flow")[1]["choices"]["types"][0] == "funzionale"
     finally:
         app.close()
         server.shutdown()

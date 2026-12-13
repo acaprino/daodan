@@ -688,8 +688,9 @@ class App:
     def project_records(self, query: dict) -> dict:
         """The records of the head of `kind` (`project_records.KINDS`, `card` if left out), each with who wrote and
         who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer), and the
-        fields of the kind a person changes by hand (`project_records.EDITABLE`):
-        `{"head", "editable", "records": [{id, kind, key, payload, provenance, sources, fields}]}`."""
+        fields of the kind a person changes by hand (`project_records.EDITABLE`), with the closed lists some are chosen
+        from (`project_records.choices`): `{"head", "editable", "choices", "records": [{id, kind, key, payload,
+        provenance, sources, fields}]}`."""
         from daodan.core import project_records
         kind = query.get("kind", "card")
         if kind not in project_records.KINDS:
@@ -697,7 +698,8 @@ class App:
         with self._reading() as db:
             rev = project_file.head(db)
             details = project_file.edit_details(db, rev)
-            return {"head": rev, "editable": list(project_records.EDITABLE[kind]), "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
+            return {"head": rev, "editable": list(project_records.EDITABLE[kind]), "choices": project_records.choices(kind),
+                    "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
                                              for item in project_records.kept(db, rev, kind)]}
 
     def project_field(self, query: dict) -> dict:
@@ -739,12 +741,29 @@ class App:
             if row is not None and (row["kind"] == "record") != field.startswith("/payload/"):
                 raise ValueError("a node or a flow takes a name or a description, a record a field of its payload")
             if field.startswith("/payload/"):
-                from daodan.core import project_records
-                value = project_records.checked(row and row["fields"], field, value)
+                value = self._record_value(db, base, object_id, row, field, value)
             elif not isinstance(value, str):
                 raise ValueError("a name or a description is a text")
             rev = project_file.edit(db, object_id=object_id, field_path=field, value=value, author=_author(), base_rev=base)
         return {"rev": rev}
+
+    def _record_value(self, db, base: int, object_id: str, row: dict | None, field: str, value):
+        """The value written by hand in a field of a record, as its store would take it (`project_records.checked`):
+        with the other records of its kind at `base`, and, for a flow card's text, the active run that checks it on the
+        flow's steps (`MapService.check_flow_card`)."""
+        from daodan.core import project_records
+        fields = row and row["fields"]
+        kind = fields.get("kind") if isinstance(fields, dict) else None
+        # only a node's name, and a flow's, is compared with the others of its kind: the rest pays no read of the whole file
+        siblings = [item["payload"] for item in project_records.kept(db, base, kind) if item["id"] != object_id] \
+            if kind == "map_node" or (kind == "map_flow" and field == "/payload/name") else []
+        with self._lock:
+            service, context = self.service, self.context
+        check = None
+        if kind == "flow_card" and service is not None and context and context.get("run_id"):
+            start, run = fields["payload"].get("start"), context["run_id"]
+            check = lambda card: service.check_flow_card(run, start, card)  # noqa: E731
+        return project_records.checked(fields, field, value, siblings=siblings, flow_card=check)
 
     def project_release(self, body: dict) -> dict:
         """Let a field follow the analysis again: `{"ref": <node or flow id of the graph, or a record's key>,

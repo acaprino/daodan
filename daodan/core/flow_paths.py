@@ -407,6 +407,7 @@ def _apply_decision(manifest, update):
         snapshot._write_json_atomic(_artifact(manifest, "flow-rules.json"), update["rules"])
 
 
+DISPOSITIONS = ("excluded", "unresolved")  # what a decision says of an entry no flow covers
 _REVIEW_REFUSED = "a disposition is excluded or unresolved and requires a short reason"
 
 
@@ -432,7 +433,7 @@ def _decision(manifest, rules, decision, update):
             if _reviews(manifest, links, cards, cacheable).get(card_id, {}).get("status") == "accepted":
                 raise ValueError("an admitted flow already covers this entry")
             disposition = decision["disposition"]
-            if disposition not in ("excluded", "unresolved"):
+            if disposition not in DISPOSITIONS:
                 raise ValueError(_REVIEW_REFUSED)
             update["review"] = {"status": disposition, "card_id": card_id, "reason": review_reason(decision.get("reason"))}
             return update["review"]
