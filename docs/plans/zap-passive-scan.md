@@ -134,8 +134,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] In `5384ce0b` interrompere la [VM durante una visita sintetica](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
   con Chromium in attesa del corpo della risposta e senza ZAP. Nella seconda VM Linux
   il recupero elimina le risorse abbandonate e preserva la corsa attiva anche al secondo passaggio.
-- [ ] Verificare indipendentemente file e dati temporanei con lo scanner in esecuzione.
+- [x] Verificare indipendentemente file e dati temporanei con lo [scanner in esecuzione](../../benchmarks/zap-proxy/README.md#scanner-files-across-linux-boots-before-measurement).
   Il ripristino del disco in una VM diversa non simula un guasto fisico dell'host.
+  La prima corsa ha trovato una cartella vuota della prova in `/var/tmp`: la prova non la crea più.
 - [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
   [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
   [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono

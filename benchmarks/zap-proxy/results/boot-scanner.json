@@ -1,0 +1,15 @@
+{
+ "passed": true,
+ "before": {
+  "scanning": true,
+  "still_running": true,
+  "scanner_alive": true
+ },
+ "after": {
+  "new_boot": true,
+  "recordings_gone": true,
+  "marker_absent": true,
+  "tmp_unchanged": true,
+  "var_tmp_unchanged": true
+ }
+}

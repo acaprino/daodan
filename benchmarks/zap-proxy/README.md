@@ -1622,3 +1622,26 @@ measure of the alerts' value to a reviewer wait for Z1 and Z2.
 ```sh
 modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_delivery.py tests/test_senior_review_composition.py -q"
 ```
+
+### Scanner files across Linux boots (before measurement)
+
+Run `modal run benchmarks/zap-proxy/modal_boot.py --scanner`. In a Linux VM the
+controller writes one synthetic HAR whose query, header and body carry a
+marker the host draws at random and never writes to the guest's disk. ZAP
+imports it in its private namespaces, under the same limits and tmpfs as the
+Z1 handoff, and waits. Modal snapshots the disk while ZAP runs, and the control
+checks afterwards that ZAP outlived the snapshot. A second VM boots from the
+snapshot and searches every regular file of its root disk for the marker,
+reads the recordings folder and compares `/tmp` and `/var/tmp` with their
+listing before the scan. If the marker, a recording or a new entry in either
+folder survives, keep that data of the scanner in memory only and run the
+control again. This still does not simulate a physical failure of the host.
+
+In the [first run](results/boot-scanner.json) (`ap-8AnNAtGc3qtZg674Td679W`) ZAP
+outlived the snapshot and the second boot found no marker in any file of its
+disk, an empty recordings folder and `/tmp` unchanged. `/var/tmp` held one new
+entry: the empty folder `scanner.trial` created there for each trial, which a
+stopped VM never removes. The trial now names its cgroup at random and creates
+no folder; the preflight starts in `/`. The repeat passed every check
+(`ap-mWjVIsosNU4r1moLV9fUOo`). The Z1 handoff, whose preflight now starts in `/`,
+was not run again.
