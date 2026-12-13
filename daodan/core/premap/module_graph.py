@@ -223,6 +223,7 @@ def _cargo_requirements(rel: str, text: str):
                        "group": "workspace.dependencies" if prefix == ("workspace",) else key,
                        **({"target": prefix[1]} if len(prefix) == 2 else {}),
                        **({"alias": alias} if alias != name else {}),
+                       **({"inherited": True} if spec.get("workspace") is True else {}),
                        **({"version": version} if isinstance(version, str) and version else {})}
 
 
@@ -352,7 +353,7 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
 def run(context) -> dict:
     graph = context.graph
     parsed = _read(graph)
-    ref = parsed[5]
+    *_, ref = parsed
     gaps = [dict(gap) for gap in graph.get("gaps") or []]
     gaps += [{**gap, "unit": ref[module["id"]]} for module in graph["modules"] if module["provenance"] == "build"
              for gap in module.get("gaps") or []]

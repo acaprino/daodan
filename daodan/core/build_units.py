@@ -262,7 +262,9 @@ def python_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dic
             if name == "python" and where == "tool.poetry.dependencies":
                 continue
             line = inv.line_of(rel, name) if inv is not None else None
-            for spec in specs if isinstance(specs, list) else [specs]:
+            alternatives = specs if isinstance(specs, list) else [specs]
+            local = any(isinstance(_table(spec).get("path"), str) for spec in alternatives)
+            for spec in alternatives:
                 table = _table(spec)
                 if isinstance(table.get("path"), str):
                     continue  # Local declarations belong to path_dependencies, even alongside a registry alternative.
@@ -272,12 +274,16 @@ def python_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dic
                 if conditions:
                     # Poetry combines all three conditions. Never pass it paths, URLs or project configuration.
                     from poetry.core.factory import Factory
+                    from lark.exceptions import LarkError  # imported from poetry-core's vendor directory
                     try:
                         marker = str(Factory.create_dependency(name, conditions).marker)
-                    except Exception as error:  # poetry-core also raises its vendored parser errors containing raw input
+                    except (ValueError, TypeError, AttributeError, LarkError) as error:
                         gaps.append({"kind": "manifest_unreadable", "cause": "invalid Poetry constraint",
                                      "detail": f"{type(error).__name__} in {where}.{name}.",
                                      "remedy": "Correct the Poetry marker, Python or platform constraint."})
+                        continue
+                if local:
+                    remote.add(name)  # a registry alternative alongside a path
                 packages.append({"ecosystem": "pypi", "name": name, "group": where,
                                  "declared_in": f"{rel}#L{line}" if line else rel,
                                  **({"version": version} if isinstance(version, str) and version else {}),
@@ -311,7 +317,7 @@ def _pyproject(inv, rel, text):
     declared = {_dependency_name(dep, "python") for dep in unit["dependencies"]}
     for where, dep, source in python_manifests.sources(data):
         if _dependency_name(dep, "python") not in declared:
-            if where == "tool.uv.sources":
+            if where == "tool.uv.sources" or not isinstance(source.get("path"), str):
                 continue
             unit["dependencies"].append(dep)
             declared.add(_dependency_name(dep, "python"))

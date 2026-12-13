@@ -125,6 +125,7 @@ remote = {git="https://u:do-not-export@example.org/project"}
     rows = [p for p in facts["packages"] if p["name"] == "demo"]
     assert len(rows) == 2 and len({p["marker"] for p in rows}) == 2
     assert any(g.get("cause") == "invalid Poetry constraint" for g in facts["gaps"])
+    assert not any(p["name"] == "broken" for p in facts["packages"])
     assert "do-not-export" not in json.dumps(facts)
 
 
@@ -157,3 +158,59 @@ def test_project_history_keeps_declaration_resolution_and_installation_separate(
         assert core["resolved_libraries"][0]["sources"] == ["uv@1"]
         assert core["installed_libraries"][0]["version"] == "1"
         assert len(app_view._dependencies(core)) == 3
+
+
+def test_conditional_path_does_not_replace_a_registry_alternative(tmp_path):
+    manifest = project(tmp_path, {
+        "pyproject.toml": """[tool.poetry]
+name = "app"
+[tool.poetry.dependencies]
+demo = [{path="demo", python="<3.12"}, {version="^2", python=">=3.12"}]
+""",
+        "demo/pyproject.toml": '[project]\nname="demo"\n',
+    })
+    facts = premap.write(manifest, (premap.module_graph, premap.python_build))
+    assert facts["units"][0]["depends_on"] == ["demo"]
+    [remote] = facts["packages"]
+    assert remote["version"] == "^2" and "3.12" in remote["marker"]
+
+
+def test_npm_lock_cannot_settle_two_requests_by_name(tmp_path):
+    manifest = project(tmp_path, {
+        "index.js": "export const app = 1",
+        "package.json": '{"name":"app","devDependencies":{"lib":"^3"},"peerDependencies":{"lib":"^2"}}',
+        "package-lock.json": '{"lockfileVersion":3,"packages":{"node_modules/lib":{"version":"3.1.0"}}}',
+    })
+    facts = premap.write(manifest, (premap.npm_lock,))
+    [unit] = technologies.ensure(manifest, facts=facts)["units"]
+    rows = app_view._dependencies(unit)
+    assert sorted(row["state"] for row in rows) == ["declared", "declared", "resolved"]
+    assert [r["resolved_version"] for r in rows if r["state"] == "resolved"] == ["3.1.0"]
+
+
+def test_cargo_central_use_does_not_erase_a_member_override(tmp_path):
+    manifest = project(tmp_path, {
+        "Cargo.toml": '[workspace.dependencies]\nserde = "1"\n',
+        "app/Cargo.toml": '[dependencies]\nserde.workspace = true\n[dev-dependencies]\nserde = "=1.0.200"\n',
+    })
+    facts = premap.write(manifest, (premap.module_graph,))
+    central = {"ecosystem": "crates", "name": "serde", "version": "1", "declared_in": "Cargo.toml",
+               "used_in": ["app/Cargo.toml"]}
+    joined = premap.join([
+        {"rank": "reader", "source": "modules.py@1", "facts": {
+            "packages": [{k: v for k, v in p.items() if k != "sources"} for p in facts["packages"]]}},
+        {"rank": "reader", "source": "renovate@1", "facts": {"packages": [central]}},
+    ])["packages"]
+    assert any(p.get("version") == "=1.0.200" and p["group"] == "dev-dependencies" for p in joined)
+    assert next(p for p in joined if p.get("version") == "1")["used_in"] == ["app/Cargo.toml#L2"]
+
+
+def test_older_in_memory_model_cannot_validate_the_current_disk_model(tmp_path):
+    manifest = project(tmp_path, {"go.mod": "module example.com/a\n", "main.go": "package main\n"})
+    old = premap.write(manifest, (premap.module_graph,))
+    newer = dict(old, units=[{"kind": "go-module", "root": ".", "name": "example.com/a", "manifest": "go.mod"}])
+    premap.path(manifest).write_text(json.dumps(newer), encoding="utf-8")
+    modules.sync_with_premap(manifest, old)
+    assert modules.graph_state(manifest)["state"] == "stale"
+    assert modules.ensure_graph(manifest)["state"] == "fresh"
+    assert modules.load_graph(modules.graph_name(manifest))["modules"][0]["kind"] == "go-module"

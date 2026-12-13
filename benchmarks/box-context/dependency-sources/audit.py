@@ -41,7 +41,7 @@ def project(name, work):
 
 
 def key(p):
-    return p["ecosystem"], p["name"].casefold(), premap._file(p["declared_in"]), (premap.package_variant(p) or "", p.get("group") or "", p.get("target") or "")
+    return p["ecosystem"], p["name"].casefold(), premap._file(p["declared_in"]), (premap.package_variant(p) or "", p.get("group") or "", p.get("target") or "", p.get("alias") or "")
 
 
 def fork_overlap(packages, rows):

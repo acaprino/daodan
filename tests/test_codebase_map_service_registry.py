@@ -363,11 +363,14 @@ class RecognizeTests(unittest.TestCase):
     def test_a_package_of_the_project_is_not_external(self):
         self.assertNotIn("resend", self.found)
 
-    def test_sentry_has_one_library_and_retains_the_declaration_with_its_version(self):
+    def test_sentry_retains_the_required_and_the_optional_declaration(self):
         unit = self.units["telemetry"]
         self.assertIn("sentry", unit["services"])
-        self.assertEqual([(lib["id"], lib["name"], lib["version"], lib["path"], lib["line"]) for lib in unit["libraries"]],
-                         [("sentry", "sentry_sdk", ">=2", "telemetry/pyproject.toml", 5)])
+        self.assertEqual({(lib["id"], lib["name"], lib.get("version"), lib["path"], lib["line"], lib["group"])
+                          for lib in unit["libraries"]}, {
+            ("sentry", "sentry-sdk", None, "telemetry/pyproject.toml", 3, "project.dependencies"),
+            ("sentry", "sentry_sdk", ">=2", "telemetry/pyproject.toml", 5, "project.optional-dependencies.tracing"),
+        })
 
     def test_a_unit_holds_the_technologies_its_files_show(self):
         self.assertEqual(self.units["web"]["paths"], ["web"])

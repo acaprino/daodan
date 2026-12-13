@@ -326,7 +326,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         frameworks = [e["id"] for e in matched if e.get("category") == "framework"]
         services = [e["id"] for e in matched if e.get("category") == "service"]
         tools = [e["id"] for e in matched if e.get("category") == "tool"]
-        libraries = {}
+        libraries, pins = {}, {}
         for eco, pkg_name, pkg_path, pkg_line, declaration in raw_packages:
             targets = scoped.get((eco, pkg_name, pkg_path))
             attached = unit["id"] in targets if targets is not None else pkg_path in owned
@@ -337,8 +337,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                    pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"), version)
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
-            if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
-                    eco != "pypi" or previous.get("version") or not version):
+            if previous and not (previous.get("optional") and not scoped_package.get("optional")):
                 continue
             reg_entry = (known_pkg.get((pkg_name.casefold(), pkg_path))
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
@@ -350,7 +349,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }
             if eco == "npm" and (pin := locked.get((pkg_path, "node_modules/" + pkg_name))):
-                libraries[key].update(locked_version=pin["version"], lock_path=pin["path"])
+                pins[pkg_path, pkg_name] = {"ecosystem": eco, "name": pkg_name, "version": pin["version"],
+                                            "direct": True, "path": pin["path"]}
         libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
         item = {
             **named, "kind": unit["kind"],
@@ -375,8 +375,9 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 paths.update(requirements.get(folder, ()))
             resolutions = [member for p in sorted(paths) if not service_registry._is_excluded(p, left_out)
                            for member in resolved_members.get(p, ())]
-            if resolutions:
-                item["resolved_libraries"] = [row for model, i in resolutions for row in _resolved_libraries(model, i)]
+            if resolutions or pins:
+                item["resolved_libraries"] = [*pins.values(), *(row for model, i in resolutions
+                                                                  for row in _resolved_libraries(model, i))]
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)

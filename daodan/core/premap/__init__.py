@@ -212,7 +212,7 @@ def _used(packages: list[dict]) -> list[dict]:
     kept = []
     for entry in packages:
         target = central.get(key(entry, entry.get("declared_in")))
-        if target is None or target is entry:
+        if target is None or target is entry or (entry.get("group") and entry["group"] != target.get("group")):
             kept.append(entry)
             continue
         target["declared_in"] = _places([target["declared_in"], entry["declared_in"]])[0]
@@ -225,7 +225,7 @@ def _used(packages: list[dict]) -> list[dict]:
     out = []
     for entry in kept:
         target = None if entry.get("used_in") else uses.get(key(entry, entry.get("declared_in")))
-        if target is None:
+        if target is None or (entry.get("group") and not entry.get("inherited") and entry.get("version")):
             out.append(entry)
         else:
             fold(target, entry, [entry["declared_in"]])
@@ -337,6 +337,14 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
         for entry in entries:
             entry.pop("_from")
     if out.get("packages"):
+        # Cargo reports the actual crate behind a workspace alias, including for --no-deps.
+        aliases = {u["manifest"]: u["config"]["dependency_names"] for u in out.get("units", ())
+                   if u.get("kind") == "cargo-crate" and (u.get("config") or {}).get("dependency_names")}
+        for package in out["packages"]:
+            if package.get("inherited") and package["ecosystem"] == "crates":
+                actual = aliases.get(_file(package["declared_in"]), {}).get(package["name"])
+                if actual:
+                    package["alias"], package["name"] = package["name"], actual
         out["packages"] = _used(out["packages"])
     covers = _covered(parts)
     kept, superseded = [], []

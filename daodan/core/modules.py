@@ -64,8 +64,8 @@ def load_graph(path: Path) -> dict:
     return graph
 
 
-def _inputs_digest(manifest: Path, store) -> str:
-    return _digest([UNIT_RESOLUTION, inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
+def _inputs_digest(manifest: Path, store, digest=None) -> str:
+    return _digest([UNIT_RESOLUTION, digest or inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
 
 
 def _edges_stamp(manifest: Path) -> list:
@@ -85,7 +85,7 @@ def _edges_stamp(manifest: Path) -> list:
     return stamp
 
 
-def graph_state(manifest: Path) -> dict:
+def graph_state(manifest: Path, *, record=None) -> dict:
     """fresh, stale, missing or corrupt, without touching the graph; `structure_only` on a fresh graph whose `imports`
     and `calls` are not written, or are of another reading or another state of the edge store."""
     manifest = Path(manifest).resolve()
@@ -106,7 +106,9 @@ def graph_state(manifest: Path) -> dict:
         except ValueError as error:
             return {**report, "state": "stale", "reason": f"proposals ledger unreadable: {error}", "modules": len(graph["modules"])}
     stamp = _edges_stamp(manifest)
-    if graph.get("premap_stamp") != stamp[-1]:
+    if record is None:
+        record = _premap_record(manifest)
+    if graph.get("premap_digest") != premap_digest(record or {}):
         return {**report, "state": "stale", "reason": "the pre-map changed since the structure was written"}
     if graph.get("inputs_digest") == current:
         # The structure binds to the inventory; `imports` and `calls` read the symbols, so to the reading as well, and
@@ -159,13 +161,16 @@ def write_graph(manifest: Path, *, edges: bool = True, record=None, inventory=No
     if record is None:
         record = _premap_record(manifest)
     with open_snapshot(manifest) as store:
-        before = _inputs_digest(manifest, store)
-        if inventory is not None and inventory.digest != inventory_digest(store):
+        digest = inventory_digest(store)
+        before = _inputs_digest(manifest, store, digest)
+        if inventory is not None and inventory.digest != digest:
             raise ValueError("snapshot changed before module derivation; retry")
+        binding = (record or {}).get("binding")
+        if binding and (binding.get("inventory_digest") != digest or binding.get("root") != store["root"]):
+            raise ValueError("the supplied pre-map belongs to another inventory; refresh it and retry")
         inventory = inventory or _Inventory(store)
         graph = derive(store, ledger=load_ledger(manifest), edges=edges and record is None, inventory=inventory)
         graph["inputs_digest"] = before
-        graph["premap_stamp"] = stamp[-1]
         if edges and record is None:
             graph["edges_stamp"] = stamp
         else:
@@ -201,20 +206,16 @@ def _ensured(manifest: Path, before: dict, edges: bool, **inputs) -> dict:
         graph = write_graph(manifest, edges=edges, **inputs)
     except (OSError, ValueError) as error:
         return {**before, "state": "failed", "action": "none", "reason": str(error)}
-    return {**graph_state(manifest), "action": "rebuilt" if before["state"] != "stale" else "refreshed",
+    return {**graph_state(manifest, record=inputs.get("record")), "action": "rebuilt" if before["state"] != "stale" else "refreshed",
             "changes": graph["changes"]}
 
 
 def ensure_structure(manifest: Path, *, record=None, inventory=None) -> dict:
     """What `scan` writes: the graph without `imports` and `calls` (no symbol is read), marked `structure_only`.
     A fresh graph, whole or not, stays as it is."""
-    before = graph_state(manifest)
+    before = graph_state(manifest, record=record)
     if before["state"] == "fresh":
-        if record is None:
-            return {**before, "action": "none"}
-        digest = premap_digest(record)
-        if digest and load_graph(Path(before["graph"])).get("premap_digest") == digest:
-            return {**before, "action": "none"}
+        return {**before, "action": "none"}
     return _ensured(manifest, before, edges=False, record=record, inventory=inventory)
 
 
