@@ -215,8 +215,9 @@ function failureDetail(text) {
 
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
-// app is stopped all the same.
-async function run([out, name, cwd, port, limit, command], between) {
+// app is stopped all the same. `hide` masks what the exploration saw in text that leaves the VM. The app's own output
+// stays out of the record once it is ready: nothing reads it there, and it can print what its visitors sent.
+async function run([out, name, cwd, port, limit, command], between, hide = text => text) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
@@ -226,17 +227,20 @@ async function run([out, name, cwd, port, limit, command], between) {
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
+  // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
+  const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
+  const ready = given ? { state: 'ready', address: given, port: Number(port) }
+    : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
     : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
+    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
   Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
-    { tail: ready.state === 'ready' ? tail(app.text) : failureDetail(app.text) });
-  fs.writeFileSync(`${out}/app-${name}.log`, app.text);
+    ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
+  fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }
 

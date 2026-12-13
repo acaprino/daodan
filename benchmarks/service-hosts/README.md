@@ -15,6 +15,18 @@ Compare median of three fresh stack runs excluding inventory creation and downlo
 peak RSS for Node and the Python worker separately, candidate files and gaps. No
 hardware-independent speed claim or pass/fail based on elapsed time.
 
+## Dynamic candidates
+
+The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
+sites separately from literal controls. Only the optional second stage uses a model.
+
+Keep the static oracle and per-project digests unchanged. Separately require two distinct
+catalogue candidates, one based on a fixed DNS suffix and one based on a variable rule.
+Neither may create a literal site. Dynamic userinfo, malformed ports, appended domains
+and unrelated variables must add zero candidates. Compare all candidate tuples across
+three fresh workers and both Node versions. On real projects report candidates separately.
+Their presence cannot establish a true endpoint or count as an improvement in recall.
+
 ## Reproduction and decision
 
 - Run the manual `modal.yml` workflow on a revision with `run=tests` and
@@ -184,3 +196,88 @@ and do not isolate the cost of each parser.
 - [Verify on develop](https://github.com/acaprino/daodan/actions/runs/49130827566) passed on Linux
   and Windows, including 262 viewer checks, 48 taxonomy and reference tests and 132 security
   and version tests with 14 integration cases deselected.
+
+## Optional host review on 13 December 2026
+
+[Release .15](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49149076907)
+at `3a950867fedd0d9fe1fab6196a05c2aaa6bf4692` passed 3,325 tests and the isolated archive
+checks. The downloaded package was 6,817,001 bytes. Its tag, CLI, internal version, 15 WASM
+grammars and SHA-256 `eec4a33c335e321b4645840533a3131301650e234283ed1824d46fb71292227d`
+were verified against the asset and workflow before updating Daodan. The [install and
+execution canaries](https://github.com/acaprino/daodan/actions/runs/49149374265) passed all 52 tests.
+
+### Same scan, two separate outputs
+
+The [replay](https://github.com/acaprino/daodan/actions/runs/49149349517) ran three cold workers per
+runtime at `6ddfc4919`. Figures give median ms / maximum Node KiB / maximum worker KiB. No model
+ran in this measurement. The synthetic set adds two files. All real file sets and site digests
+match the baseline, and Daodan agrees with the independent API read on every literal site.
+
+| Sample | Files | Mentions | Candidates | Node 22.23.4 | Node 24.22.3 |
+|---|---:|---:|---:|---:|---:|
+| Fixture | 25 | 23 | 2 | 4702 / 471856 / 120080 | 1616 / 3398624 / 117044 |
+| Atuin | 716 | 9 | 0 | 2099 / 166376 / 264528 | 1981 / 195212 / 264528 |
+| Healthchecks | 707 | 19 | 0 | 3384 / 283288 / 264528 | 3347 / 426392 / 264528 |
+| Caprine | 28 | 0 | 0 | 547 / 165892 / 264528 | 451 / 187696 / 264528 |
+
+The fixture had 0 missing and 0 extra literal sites. Both expected dynamic candidates and no
+others survived. The three real samples contain no qualifying candidates, so there is no
+measurement of real dynamic recall or model accuracy from them. Node 24 still uses over 3 GiB
+at the mixed-grammar peak. Timings on distinct containers do not predict production latency.
+
+### Why these adapters remain
+
+- Compared with `a7238947`, the fork adds 84 lines and removes 12 across five runtime files.
+  Tree-sitter identifies an interpolation and its boundaries. A placeholder lets WHATWG validate
+  the remaining authority without expansion. Only a unique endpoint from an existing rule or
+  fixed DNS suffix can cross the CLI. There is no second parser or separate project walk.
+- Compared with `ca66dcc43`, the Daodan runtime change adds 224 lines and removes 35 across ten
+  Python files. The 111-line delegated task defines the question, selects
+  verified rows and joins the answer to citations. A model cannot supply a host, a file,
+  free-form notes or an evidence grade. The shared runner handles masking by Secretlint, schema
+  validation, transport via Mukade, cache receipts and withholding private diagnostics.
+- The pipeline, attribution, snapshot and read adapters keep proposals out of selectors, graph
+  construction and historical signs. Scan identity, setting, task version and a receipt determine reuse.
+  The two bases for one site are distinct. Failures stop the batch sequence. A read makes no model call.
+
+### Dynamic coverage and model boundary
+
+[The dynamic replay](https://github.com/acaprino/daodan/actions/runs/49149939082)
+exercised the same 23 source extensions and four configuration forms with an unknown label.
+The seven grammars returning a candidate were Python (`.py`, `.pyw`), JavaScript (`.js`,
+`.jsx`, `.mjs`, `.cjs`), TypeScript (`.ts`, `.mts`, `.cts`), TSX, Vue script, Ruby and
+Elixir (`.ex`, `.exs`). The 14 extensions yielded exactly 14 candidates and zero mentions.
+C#, Dart, Go, Java, Kotlin including scripts, PHP, Rust and Swift did not expose a supported
+identifier in these examples. JSON, YAML/YML and dotenv templates provide scalars, without
+a trustworthy expression AST. These cases stay unresolved. No formatting call, environment
+lookup, inferred URL, variable value or partial URL goes to the model.
+
+The model task uses the normalized rows only. Its offline checks cover one call across two pipeline
+passes, no call when the scanner fails, rejection of invented references and unsafe output,
+secret masking unavailable, private provider errors, digest and receipt changes, old signs and abstention.
+[The gateway controls](https://github.com/acaprino/daodan/actions/runs/49148738967)
+failed on both configured profiles. The separate [HTTP control](https://github.com/acaprino/daodan/actions/runs/49148966188)
+timed out connecting to Janura after 120.04 s. The [EU replay](https://github.com/acaprino/daodan/actions/runs/49149435485)
+also failed before any model result. These failures establish neither a model judgement nor a measured
+quality score.
+
+The [complete suite](https://github.com/acaprino/daodan/actions/runs/49149832419) with the
+[rebuilt page](https://github.com/acaprino/daodan/actions/runs/49149370820) at `fc0c9b949`
+passed 6,164 tests and 1,620 subtests, with 240 skipped and 9 warnings across 32 groups (177 s).
+The earlier suite ran before the page commit and failed only its generated-data comparison.
+[Serial coverage](https://github.com/acaprino/daodan/actions/runs/49150094073) passed 110 tests
+and skipped one opt-in live test. It exercised 71 of 71 statements in the delegated host task.
+The first serial run exposed two tests sharing a writable scanner snapshot. Each now uses its own.
+The [final focused replay](https://github.com/acaprino/daodan/actions/runs/49150163878) at
+`1dd159687` passed 119 tests with one live test skipped, including the exact dynamic extension
+set and the input budget for `hostHints`. These selections overlap with the full suite.
+
+### One authorized synthetic live check
+
+[One Sonnet request through OpenRouter](https://github.com/acaprino/daodan/actions/runs/49150432711)
+passed in 6.69 s on Modal. The temporary test at `bc6045f7c` checked the three exact synthetic
+rows after masking, prohibited tools and disabled retries. It sent no project data. The literals
+in a test and an example retained `mentioned` and received the respective contexts. The domain
+hint received `unclear` and generated no proposal. All three citations were answered without
+gaps. This checks abstention and the real transport. A positive dynamic proposal is covered
+by the controlled engine tests. The standard opt-in live test continues to use Janura.

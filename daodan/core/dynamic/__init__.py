@@ -331,15 +331,18 @@ def _same(choice: dict, alternative: dict) -> bool:
 
 
 def passive_requested(entry: dict, choices: list[dict] | None) -> bool:
-    """Only the locally approved choice for these precise words can request passive analysis.
+    """Only the locally approved choice for these precise words can request passive analysis: a process start's
+    `argv`, an image start's declaration (`mode` "image", no `argv`: its Dockerfile or Compose service).
     Never read this permission from a start, a default, a proposal or a pilot's output."""
     from daodan.core.commands import GRADES
-    if not entry.get("argv") or entry.get("grade") == GRADES["assistant"] or source(entry) == "assistant":
+    image = entry.get("argv") is None and entry.get("mode") == "image" and bool(entry.get("image"))
+    if not (entry.get("argv") or image) or entry.get("grade") == GRADES["assistant"] or source(entry) == "assistant":
         return False
     named = {**entry, "kind": "starts", "root": slot(entry)[0], "source": source(entry)}
     starts = [c for c in choices or () if c.get("kind") == "starts" and c.get("root") == named["root"]]
     return (len(starts) == 1 and starts[0].get("passive_scan") is True
-            and starts[0].get("argv") == entry["argv"] and _same(starts[0], named))
+            and starts[0].get("argv") == entry["argv"] and (not image or starts[0].get("mode") == "image")
+            and _same(starts[0], named))
 
 
 def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:

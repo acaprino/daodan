@@ -166,8 +166,20 @@ ones in `ACTIVE` and records a gap for the others.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,
-  popups and script examples. Paths, labels, diagnostics and the application's own output
-  can contain sensitive text. This reduction alone does not establish a safe export for traffic.
+  popups and script examples. Every query the browser context sent, popups included, is also
+  written as `?[query]`, before any text is shortened, in the report's free text (Playwright's
+  errors, page errors, page text), in `between_error`
+  and in the app's log ([masking](../services/secrets-and-masking.md)). Paths, labels and the
+  application's other output can still contain sensitive text. This reduction alone does not
+  establish a safe export for traffic.
+- **Exchanges per visit.** Each browser and Electron visit writes `exchanges` on its page or
+  control: responses from the app's origin by network, cache and service worker, failed requests
+  by Chromium's error name and requests to another origin. The counts come from the context's
+  events and Chromium's cache events, with a `Network` domain that keeps no bodies, and add no
+  request. The report says how many visits opened and closed. A press after a lost proxy fails
+  with Chromium's error and the presses saved before it stay. A Tauri window has no counts.
+  The counts never prove that every exchange was seen
+  ([measure](../../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)).
 - **Auxiliary reads.** The debugger and coverage collector match a script by parsed
   protocol, host and effective port. The reader accepts a separate source map only
   on that origin. It disables automatic redirects in its own Playwright client.

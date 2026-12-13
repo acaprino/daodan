@@ -20,6 +20,25 @@ application's exact HTTP origin to ZAP and other destinations, including CONNECT
 existing egress proxy. This avoids creating or transferring HAR files. Never intercept TLS, replay
 requests, crawl or scan actively. Only masked evidence may leave the VM.
 
+**Amendment (owner's decision, 2026-12-13).** Besides the origin and egress, the router opens private
+links to the run's other local services: only those Kiri reports ready in this run, at the ports
+Kiri checked accepted a connection, under the names the pod gives them
+(`daodan/core/dynamic/passive_route.py`). A redirect, a page, an open port or an earlier run grants
+no link. A service ready by its health check alone, with no checked port, gets none and is a limit.
+Every other destination still goes to egress.
+
+**Amendment (owner's decision, 2026-12-13): every app.** «Deve guardare qualsiasi app»: the passive path
+covers every web app the exploration visits, apps started as a process (`npm run dev` and the like) as well
+as image apps. The browser still shares no container, volume or network namespace with project code. A
+process app keeps the server-side function recording it has today; the design that keeps both is open and
+the process app keeps its gap until it is measured in Kiri.
+
+The engine holds the layout (`daodan/core/dynamic/zap.py`): the HAProxy configurations and ZAP's key are
+files copied into each container before it starts, never text a shell reads, and each name in them is a
+checked host of letters, digits, `-`, `.` and `_`. For an image app the launcher runs the visit after the
+execution, while the pod still runs (`daodan/core/dynamic/passive_run.py`): the browser gets a phase of its own
+behind the router, with no volume, and the reader's verdict reaches the record only through `passive.checked`.
+
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback
 with it or with each other. In the benchmark, three HAProxy instances use private Unix sockets
@@ -77,6 +96,13 @@ both applications could add files to the exported directory. Reject an
 unexpected archive before extraction. Checking the name alone leaves the
 contents under the application's control, so private data still needs a
 separate storage boundary inside the VM.
+
+Keep the application's log in the VM for that group and drop the app's
+output from the record of a ready start. In the [log trial](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
+both applications printed the query a press sent, and a failed navigation
+put it in Playwright's error. The driver now writes each query it sent as
+`?[query]` before the files leave. This mask covers the query as sent: a
+decoded copy, a body or a cookie needs the separate boundary above.
 
 Require process ownership during HTTP readiness checks. In the [local control](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
 two commands could nominate a different service by printing its address. An app

@@ -19,7 +19,7 @@ Each new dynamic step removes prior passive results and gaps from the working
 observations before planning, including when execution is skipped. This leaves
 the historical project revisions intact.
 On reopening a project the technical record list and the map validate the
-[reduced reports](../project-file.md#technical_records) again. The map drops
+[reduced reports](../project-file.md#technical_records) and the pointers that cite them again. The map drops
 citations to an invalid report and signals incomplete coverage. This check
 cannot establish the authenticity of a file received from another person.
 
@@ -34,12 +34,31 @@ the shared execution phase as the conservative boundary. An interrupted pilot
 may leave no trusted signal of which actions it took. Preparation remains
 eligible for the ordinary retry.
 
+The engine checks the driver record and the exploration report against a JSON
+Schema before use. The application can write into the same output directory.
+A wrong type, deep nesting or a field only the engine adds counts as no result.
+The planned gap survives. It also survives a run whose later copy Kiri refused,
+which keeps none of that run's pages, and a requested start the plan could not
+launch, such as a deferred surface.
+
 For that same execution group, Kiri receives a separate copy request for each
 planned [driver result or log](../module-preparation-and-start.md#5-what-the-run-reports).
 Daodan never requests the entire output folder for this group. A missing file
 can leave a partial result. A directory, another name or an extra archive
 member fails the copy before extraction. A permitted name gives no guarantee
-about the file's contents. Diagnostics and application logs still require review.
+about the file's contents. The application's own log is not among those names,
+and the app record keeps the application's output only for a failed start.
+Inside the VM the driver writes every query its browser sent as `?[query]` in
+the exploration's free text, its failures and the log. Paths, labels, bodies,
+cookies and a query the application prints in another form still require review.
+Each browser visit also writes its exchanges with the app's origin by network,
+cache, service worker and failure, its requests to another origin, and the
+report counts visits opened and closed. These counts are not yet compared with
+ZAP history.
+A coverage review gives each alert bound to a handler only to the discovery
+job whose files hold that handler, from the map run's current links, and names
+in its gaps an incomplete scan, alerts without a single handler and alerts
+withheld because the links are stale or the handler changed.
 
 ## Proposal
 
@@ -174,9 +193,12 @@ alternative preserved both redirects and recorded a thirteenth entry for a cache
 A [separate router experiment](../../../benchmarks/zap-proxy/README.md#local-redirect-results)
 preserved both 200 responses with private links to two exact local destinations declared
 by the fixture. The undeclared combination stayed blocked and ZAP saw just the original
-twelve exchanges. This is an alternative to sending all other traffic to egress. Before
-adoption, verify how authorised application services can be identified independently of
-page content or redirects. Never infer permission from a loopback address alone.
+twelve exchanges. The owner adopted these links on 2026-12-13 ([ADR](../../adr/2026-12-13-run-passive-zap-in-kiri.md)).
+`passive_route.admitted` identifies the authorised services from the run's own service specs and
+Kiri's rows (ready, with the ports Kiri checked), independently of page content or redirects.
+A loopback address alone grants nothing. In the launcher an image app's visit runs after the execution
+(`passive_run`, through `container.run_once`'s `after_execute`), one browser phase behind ZAP's router or, if the
+route cannot be laid, the same phase on the pod's network with `passive_scan_not_started`.
 
 The [recovery series](../../../benchmarks/zap-proxy/README.md#recovery-results) used
 run-specific port approvals on two fixtures. Both detected a secondary service that

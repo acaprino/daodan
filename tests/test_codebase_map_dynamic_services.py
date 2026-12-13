@@ -1737,6 +1737,19 @@ class PodTest(unittest.TestCase):
         assert not any("example/api:old" in str(call) for call in self.calls())
         remove.assert_called_once_with(self.engine, tag, "receipt")
 
+    def test_after_execute_gets_the_running_pod_once_the_execution_exited(self):
+        seen = []
+        hook = lambda run: seen.append({**run, "running": [c[-1] for c in self.created("daodan-svc-")]}) or {"x": 1}
+        result = self.run_operation([{"name": "daodan-app-0", "local_image": True, "image": "daodan-app-000000000001"}],
+                                    after_execute=hook)
+        [run] = seen
+        assert result["x"] == 1 and run["network"].startswith("container:") and run["egress"] == "http://proxy:3128"
+        assert [row["outcome"] for row in run["rows"]] == ["ready"] and run["running"] == ["daodan-app-000000000001"]
+        assert len(run["boxes"]) == 1 and run["boxes"][0].startswith("daodan-svc-") and run["out_dir"] == self.out.resolve()
+        seen.clear()
+        self.run_operation([], after_execute=hook)  # no pod: no visit behind ZAP
+        assert not seen
+
     def test_a_dependency_can_also_be_an_app_under_its_compose_alias(self):
         web, api = "daodan-app-000000000001", "daodan-app-000000000002"
         result = self.run_operation([

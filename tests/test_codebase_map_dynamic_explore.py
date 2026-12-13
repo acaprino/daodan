@@ -85,7 +85,8 @@ def beside(driver: str) -> str:
     return driver
 
 
-def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None) -> dict:
+def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
+            env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
     port = port or free_port()
     project = write(tmp_path / "proj", {**files, "server.js": files.get("server.js", SERVER).replace("PORT", str(port))})
@@ -101,7 +102,7 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
         driver.write_text(beside(text), encoding="utf-8")
     done = subprocess.run(["node", str(driver), str(out), "0", str(project), str(port), "30",
                            "node server.js", json.dumps(list(seeds))], capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
     return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
@@ -722,6 +723,172 @@ def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, br
     assert [(r["method"], urlsplit(r["url"]).path) for r in requests] == [("POST", "/saved")] * 2
     assert "PRIVATE-" not in json.dumps(result)
     assert all(r["path"] == "/saved" for r in requests)
+
+
+def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A failed navigation, a page error and the app's request log all print the address with its query."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>home</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/detail?token=PRIVATE-Q"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = page["controls"]
+    assert press["state"] == "failed" and "net::ERR_" in press["reason"] and "?[query]" in press["reason"], press
+    assert any("?[query]" in error for error in page["errors"]), page
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /detail?[query]" in log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
+def test_bracketed_long_and_popup_queries_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A query with brackets, one longer than the text the driver keeps, and one only a popup sends."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (req.url.startsWith('/list?')) return res.end(`<!doctype html><title>list</title>
+        <button onclick="window.open('/share?filter[owner]=PRIVATE-P')">Share</button>`);
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>other</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    seeds = ["/detail?token=PRIVATE-Q&pad=" + "x" * 400, "/list?ids[]=PRIVATE-B"]
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=seeds)
+    [detail] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = detail["controls"]
+    assert press["state"] == "failed" and "?[query]" in press["reason"] and detail["errors"], press
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /list?[query]" in log and "GET /share?[query]" in log, log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
+def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_path, browser):
+    """Network, cache, service worker, a cut body and another origin, in the press's own visit."""
+    server = """const http = require('http'), fs = require('fs');
+    const seen = {};
+    const page = `<!doctype html><title>sw</title><button id=go>Load</button><script>
+      navigator.serviceWorker.register('/sw/worker.js', { scope: '/sw/' });
+      document.getElementById('go').addEventListener('click', async () => {
+        for (let i = 0; i < 2; i++) await (await fetch('/cache')).text();
+        await fetch('/cut').then(r => r.text()).catch(() => {});
+        const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+        new Image().src = 'http://' + other + ':' + location.port + '/pixel';
+        if (!navigator.serviceWorker.controller) await new Promise(done => {
+          navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); setTimeout(done, 1000); });
+        await (await fetch('/sw/generated')).text();
+        await (await fetch('/sw/echo')).text();
+        document.title = 'done';
+      });
+    </script>`;
+    const worker = `self.addEventListener('install', () => self.skipWaiting());
+      self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', event => {
+        const { pathname } = new URL(event.request.url);
+        if (pathname === '/sw/generated') event.respondWith(new Response('local'));
+        else if (pathname === '/sw/echo') event.respondWith(fetch(event.request));
+      });`;
+    http.createServer((req, res) => {
+      const path = req.url.split('?')[0];
+      seen[path] = (seen[path] || 0) + 1;
+      fs.writeFileSync('seen.json', JSON.stringify(seen));
+      if (path === '/sw/worker.js') { res.setHeader('content-type', 'text/javascript'); return res.end(worker); }
+      if (path === '/cache') { res.setHeader('cache-control', 'max-age=600'); return res.end('cached'); }
+      if (path === '/cut') { res.setHeader('content-length', '10'); res.write('abc'); return setTimeout(() => res.socket.destroy(), 50); }
+      if (path === '/sw/echo') return res.end('echo');
+      res.setHeader('content-type', 'text/html'); res.end(path === '/sw/page' ? page : 'other');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/sw/page"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/sw/page"]
+    [press] = page["controls"]
+    counts = press["exchanges"]
+    assert press["state"] == "pressed" and (counts["cache"], counts["worker"]) == (1, 2), press
+    assert counts["network"] >= 3 and counts["other_origin"] >= 1, counts
+    assert [why for why in counts["failed"] if why.startswith("net::ERR_")] and sum(counts["failed"].values()) == 1, counts
+    assert page["exchanges"]["network"] >= 1 and result["visits"] == {"opened": 3, "closed": 3}
+    seen = json.loads((tmp_path / "proj/seen.json").read_text(encoding="utf-8"))
+    assert (seen.get("/cache"), seen.get("/sw/generated")) == (1, None)  # the counts asked for nothing
+    assert "passive" not in result and "digest" not in counts  # no ZAP path, nothing of it
+
+
+def test_behind_zap_the_exchanges_that_crossed_leave_as_hmacs_equal_to_the_proxy_s(tmp_path, browser):
+    """The browser and the script reader reach the app only through the proxy ZAP would be, and their multiset of
+    `[method, url, status]` (cache hits left out) equals the proxy's, as HMACs under the run's secret: no URL."""
+    from daodan.core.dynamic import zap_reader
+    proxy = free_port()
+    relay = """
+    const crossed = [];
+    http.createServer((req, res) => {  // a recording forward proxy, where ZAP stands on the isolated path
+      const target = new URL(req.url);
+      const upstream = http.request({ host: '127.0.0.1', port: target.port, path: target.pathname + target.search,
+        method: req.method, headers: req.headers }, answer => {
+        crossed.push([req.method, req.url, answer.statusCode]);
+        fs.writeFileSync('crossed.json', JSON.stringify(crossed));
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');"""
+    pages = {"/cached.js": "document.title = 'cached';"}
+    server = SERVER.replace("res.setHeader('content-type', 'text/html'); res.end(pages",
+                            "if (req.url === '/cached.js') { res.setHeader('cache-control', 'max-age=600'); "
+                            f"return res.end({json.dumps(pages['/cached.js'])}); }}\n  "
+                            "res.setHeader('content-type', 'text/html'); res.end(pages")
+    server = server.replace("<script src=\"/src/app.js\"></script>", "<script src=\"/src/app.js\"></script>"
+                            "<script src=\"/cached.js\"></script>")
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {**APP_FILES, "server.js": server + relay.replace("PROXY", str(proxy))},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    crossed = json.loads((tmp_path / "proj/crossed.json").read_text(encoding="utf-8"))
+    assert crossed and all(urlsplit(url).hostname in ("localhost", "127.0.0.1") for _, url, _ in crossed)
+    passive = result["passive"]
+    assert passive["digest"] == zap_reader.digest(crossed, "s" * 64) and passive["reads"] >= 1
+    assert all(len(item) == 64 and set(item) <= set("0123456789abcdef") for item in passive["digest"])
+    assert zap_reader.digest(crossed, "t" * 64) != passive["digest"]
+
+
+def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tmp_path, browser):
+    proxy = free_port()
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.url === '/api/save') return res.end('{}');
+      res.end(`<!doctype html><button onclick="fetch('/api/save', { method: 'POST' })">Save</button>
+        <button onclick="document.title = 'reset'">Reset</button>`);
+    }).listen(PORT, '127.0.0.1');
+    const sockets = new Set();
+    const relay = http.createServer((req, res) => {  // the run's proxy, which goes away after the first save
+      const target = new URL(req.url);
+      const upstream = http.request({ host: target.hostname === 'localhost' ? '127.0.0.1' : target.hostname, port: target.port,
+        path: target.pathname + target.search, method: req.method, headers: req.headers }, answer => {
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+        if (target.pathname === '/api/save') res.on('finish', () => { relay.close(); for (const s of sockets) s.destroy(); });
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');
+    relay.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });"""
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={"workers: 4": "workers: 1"},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    found = controls(result, "/")
+    save, reset = found[("button", "Save")], found[("button", "Reset")]
+    assert save["state"] == "pressed" and [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
+    assert reset["state"] == "failed" and "ERR_PROXY_CONNECTION_FAILED" in reset["reason"], reset
+    assert any("ERR_PROXY_CONNECTION_FAILED" in why for why in reset["exchanges"]["failed"]), reset
+    assert result["visits"] == {"opened": 3, "closed": 3}
 
 
 def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):

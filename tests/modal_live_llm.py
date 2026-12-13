@@ -57,26 +57,17 @@ image = (
         "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
         "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
     )
-    .pip_install(
-        "pytest",
-        "mcp>=2.0.0,<3",
-        "tree-sitter==0.26.0",
-        "tree-sitter-language-pack==1.13.5",
-        "sqlglot>=30",
-        "keyring>=25",
-        "PyYAML>=6",
-        "protobuf==7.36.2",
-        "pip-requirements-parser==32.0.1",
-        "jsonpointer==3.0.0",
-        "jsonschema==4.26.0",
-    )
+    .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0")
     .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
 )
 if LOCAL:
+    image = image.pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     for folder in ("daodan", "plugins", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=skipped)
     for file in ("AGENTS.md", "pyproject.toml", ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md",
+                 "benchmarks/service-hosts/cases.json", "benchmarks/service-hosts/corpus.py",
+                 "benchmarks/service-hosts/review.py",
                  "examples/streamlit-uber-pickups/source.json", "examples/streamlit-uber-pickups/commands.json",
                  "examples/microblog/source.json", "examples/microblog/commands.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")

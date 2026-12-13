@@ -439,7 +439,10 @@ The payload has `root`, `version`, `coverage`, `alerts`, `counts`,
 Both the technical list and the offline envelope reapply the same field
 selection on read, check the identity against the root and recompute risk counts.
 Invalid reports are omitted. The envelope omits their citations and records
-`passive_scan_not_finished`. Reading leaves the stored revisions untouched.
+`passive_scan_not_finished`. Both inspectors resolve a citation only through
+`/alerts/<index>` with no leading zero (`passive.alert`): the whole record, its
+counts or a malformed pointer shows no alert. Writing applies the same check.
+Reading leaves the stored revisions untouched.
 
 The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
 The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:

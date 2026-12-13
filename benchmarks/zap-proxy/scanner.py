@@ -7,7 +7,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -174,74 +173,76 @@ def worker(case):
         print("imported", len(imported), flush=True)
 
 
-def trial(case, source):
-    """Enforce limits outside Kiri. Cancelling the scope also stops grandchildren of zap.sh."""
-    with tempfile.TemporaryDirectory(dir="/var/tmp") as tmp:
-        folder = Path(tmp)
-        group = Path("/sys/fs/cgroup") / ("z1-" + folder.name)
-        group.mkdir()
-        try:
-            for limit, value in (("memory.max", 1536 * 2**20), ("cpu.max", "200000 100000"), ("pids.max", 256)):
-                (group / limit).write_text(str(value))
-            args = ["sh", "-ec", 'echo $$ > "$1/cgroup.procs"; shift; exec "$@"', "z1", str(group),
-                    *UNSHARE, sys.executable, "-B", __file__, "namespace", case]
-            with subprocess.Popen(args, cwd=source or folder, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
-                                  env={"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-                                       "Z1_RUNTIME": os.environ["Z1_RUNTIME"], "Z1_ALPINE": str(int(bool(ALPINE)))}) as process:
-                try:
-                    def event():
-                        if not select.select([process.stdout], [], [], 100)[0]:
-                            raise TimeoutError
-                        return process.stdout.readline().strip()
+def trial(case, source, hold=None):
+    """Enforce limits outside Kiri. Cancelling the scope also stops grandchildren of zap.sh. `hold` runs while a
+    cancelled case still has ZAP running, before the scope is killed (`boot_scan`)."""
+    # Nothing of the trial on the guest's disk: a folder there outlives a VM that stops (`boot_scan`).
+    group = Path("/sys/fs/cgroup") / ("z1-" + secrets.token_hex(6))
+    group.mkdir()
+    try:
+        for limit, value in (("memory.max", 1536 * 2**20), ("cpu.max", "200000 100000"), ("pids.max", 256)):
+            (group / limit).write_text(str(value))
+        args = ["sh", "-ec", 'echo $$ > "$1/cgroup.procs"; shift; exec "$@"', "z1", str(group),
+                *UNSHARE, sys.executable, "-B", __file__, "namespace", case]
+        with subprocess.Popen(args, cwd=source or "/", stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
+                              env={"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+                                   "Z1_RUNTIME": os.environ["Z1_RUNTIME"], "Z1_ALPINE": str(int(bool(ALPINE)))}) as process:
+            try:
+                def event():
+                    if not select.select([process.stdout], [], [], 100)[0]:
+                        raise TimeoutError
+                    return process.stdout.readline().strip()
 
-                    result = {}
-                    if case == "preflight":
-                        result["java"] = event().decode()
-                        assert result["java"].startswith("openjdk 17.")
-                    else:
-                        ready, uid = event().split()
-                        result.update(uid=int(uid), guest_listener=listening(probe.ZAP_PORT))
-                        assert ready == b"ready" and result["uid"] == UID and not result["guest_listener"]
-                    if case == "complete":
-                        kind, count = event().split()
-                        assert kind == b"imported"
-                        result["imported"] = int(count)
-                    if case == "queue":
-                        kind, count = event().split()
-                        assert kind == b"pending"
-                        result["pending"] = int(count)
-                    label, control, outside, local = event().split()
-                    assert label == b"traffic"
-                    result.update(blocked_control=int(control), nonlocal_packets=int(outside), local_packets=int(local))
-                    if case in ("import", "queue"):
-                        assert event() == b"cancel"
-                        (group / "cgroup.kill").write_text("1")
-                        assert process.wait(timeout=10) != 0
-                    else:
-                        assert event() == b"isolated" and process.wait(timeout=10) == 0
-                except BaseException:
+                result = {}
+                if case == "preflight":
+                    result["java"] = event().decode()
+                    assert result["java"].startswith("openjdk 17.")
+                else:
+                    ready, uid = event().split()
+                    result.update(uid=int(uid), guest_listener=listening(probe.ZAP_PORT))
+                    assert ready == b"ready" and result["uid"] == UID and not result["guest_listener"]
+                if case == "complete":
+                    kind, count = event().split()
+                    assert kind == b"imported"
+                    result["imported"] = int(count)
+                if case == "queue":
+                    kind, count = event().split()
+                    assert kind == b"pending"
+                    result["pending"] = int(count)
+                label, control, outside, local = event().split()
+                assert label == b"traffic"
+                result.update(blocked_control=int(control), nonlocal_packets=int(outside), local_packets=int(local))
+                if case in ("import", "queue"):
+                    assert event() == b"cancel"
+                    if hold:
+                        hold()
                     (group / "cgroup.kill").write_text("1")
-                    process.kill()
-                    process.wait(timeout=10)
-                    # Preserve failing source locations only.
-                    lines = process.stderr.read().decode(errors="replace").splitlines()
-                    for line in lines:
-                        if 'scanner.py", line ' in line:
-                            FAILURE.append(int(line.split('scanner.py", line ')[1].split(",")[0]))
-                        elif "Permission denied" in line:
-                            FAILURE.append("permission")
-                        elif "syntax error" in line:
-                            FAILURE.append("syntax")
-                    raise
-        finally:
-            (group / "cgroup.kill").write_text("1")
-            for _ in range(100):
-                if "populated 0" in (group / "cgroup.events").read_text():
-                    break
-                time.sleep(0.05)
-            assert "populated 0" in (group / "cgroup.events").read_text()
-            group.rmdir()
-    assert not folder.exists() and not listening(probe.ZAP_PORT)
+                    assert process.wait(timeout=10) != 0
+                else:
+                    assert event() == b"isolated" and process.wait(timeout=10) == 0
+            except BaseException:
+                (group / "cgroup.kill").write_text("1")
+                process.kill()
+                process.wait(timeout=10)
+                # Preserve failing source locations only.
+                lines = process.stderr.read().decode(errors="replace").splitlines()
+                for line in lines:
+                    if 'scanner.py", line ' in line:
+                        FAILURE.append(int(line.split('scanner.py", line ')[1].split(",")[0]))
+                    elif "Permission denied" in line:
+                        FAILURE.append("permission")
+                    elif "syntax error" in line:
+                        FAILURE.append("syntax")
+                raise
+    finally:
+        (group / "cgroup.kill").write_text("1")
+        for _ in range(100):
+            if "populated 0" in (group / "cgroup.events").read_text():
+                break
+            time.sleep(0.05)
+        assert "populated 0" in (group / "cgroup.events").read_text()
+        group.rmdir()
+    assert not listening(probe.ZAP_PORT)
     result["scope_removed"] = not group.exists()
     return result
 

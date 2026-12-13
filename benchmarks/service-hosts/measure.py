@@ -27,6 +27,8 @@ SOURCES.update({
     "endpoint.yml": "url: https://api.telegram.org/",
     ".env.example": "URL=https://api.telegram.org/",
     "invalid.json": "url: https://api.telegram.org/",
+    "dynamic.py": 'u = f"https://{canary}.telegram.org/"\nv = f"https://{canary}@api.telegram.org/"',
+    "dynamic.ts": 'const u = `https://${TELEGRAM_HOST}/bot/${canary}`;\nconst v = `https://${canary}/`;',
     "negative.js": 'const u = `https://api.telegram.org${suffix}`;\nconst v = "https://api.telegram.org.evil/";',
     "nested/test_valid.py": 'u = "https://api.telegram.org"\nv = "https://api.telegram.org/path"',
     "package-lock.json": '{"url":"https://api.telegram.org/"}',
@@ -44,7 +46,11 @@ def sample(name, project):
         return
     source = json.loads((ROOT / "examples" / name / "source.json").read_bytes())
     repo = source["repo"].removeprefix("https://github.com/")
-    url = f"https://codeload.github.com/{repo}/tar.gz/{source['commit']}"
+    fetch_sources(project, repo, source["commit"])
+
+
+def fetch_sources(project, repo, commit):
+    url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
     extensions = {Path(p).suffix for p in SOURCES} | {".jsx", ".exs", ".kts", ".cts", ".mts", ".mjs", ".cjs"}
     with urllib.request.urlopen(url, timeout=90) as stream, tarfile.open(fileobj=stream, mode="r|gz") as archive:
         for member in archive:
@@ -69,10 +75,17 @@ def measure(manifest, node):
     assert "stack-analyser" in record["ran"] and "canary" not in json.dumps(record)
     sites = sorted((entry["id"], s["value"], s["path"], s["line"]) for entry in record["found"]
                    for s in entry["signs"] if s["sign"] == "host")
-    print(json.dumps({"version": stack_analyser.VERSION, "ms": round(elapsed * 1000),
+    hints = sorted((h["basis"], h["tech"], h["host"], h["path"], h["line"]) for h in record.get("host_hints", ()))
+    print(json.dumps({"version": stack_analyser.VERSION, "ms": round(elapsed * 1000), "hints": hints,
                       "node_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
                       "worker_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                      "unreadable": [g["path"] for g in record["gaps"] if g["kind"] == "host_values_unreadable"],
                       "gaps": sorted(g["kind"] for g in record["gaps"]), "sites": sites}))
+
+
+def read_once(manifest, node):
+    command = [sys.executable, "-B", __file__, str(manifest), node]
+    return json.loads(subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True).stdout)
 
 
 @pytest.mark.parametrize("name", ["literals", "atuin", "healthchecks", "caprine"])
@@ -90,16 +103,15 @@ def test_measure(tmp_path, name):
         files = [rel for rel, _ in store.iter_listed()]
 
     def profile(node):
-        command = [sys.executable, "-B", __file__, str(manifest), node]
-        readings = [json.loads(subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True).stdout)
-                    for _ in range(3)]
+        readings = [read_once(manifest, node) for _ in range(3)]
         assert files and all(r["sites"] == readings[0]["sites"] for r in readings)
+        assert all(r["hints"] == readings[0]["hints"] for r in readings)
         stats = {k: max(r[k] for r in readings) for k in ("worker_kib", "node_kib")}
         return readings[0], dict(stats, ms=statistics.median(r["ms"] for r in readings))
 
     record, summary = profile(shutil.which("node"))
     sites = record["sites"]
-    summary.update(files=len(files), sites=len(sites),
+    summary.update(files=len(files), sites=len(sites), candidates=len(record["hints"]),
                    digest=hashlib.sha256(json.dumps(sites).encode()).hexdigest(), gaps=record["gaps"][:12])
     if name == "literals":
         actual = {(p, line) for ident, host, p, line in sites if ident == "telegram" and host == "api.telegram.org"}
@@ -122,10 +134,13 @@ def test_measure(tmp_path, name):
     # The Modal test image and the product pin different Node releases.
     other, pinned = profile(runtime.node(project) / "node")
     assert other["sites"] == sites
+    assert other["hints"] == record["hints"]
     print("HOST-PIN", name, runtime.NODE_VERSION, json.dumps(pinned), flush=True)
     if name == "literals":
         assert actual == EXPECTED
         assert len(actual) == len(sites)
+        assert record["hints"] == [["domain", "telegram", "api.telegram.org", "dynamic.py", 1],
+                                   ["variable", "telegram", "api.telegram.org", "dynamic.ts", 1]]
     else:
         assert summary["digest"] == BASELINE[name]
 

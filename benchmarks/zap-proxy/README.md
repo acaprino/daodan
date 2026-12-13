@@ -1436,3 +1436,342 @@ reached different buttons and sent two POSTs. Structured HTTP addresses in
 the exploration output kept neither query values nor credentials. The ordinary
 Kiri control passed separately in `ap-4fjZRGLXnTBcLoKdgUt3Yy`. This trial
 does not establish that arbitrary paths, labels or process logs are safe.
+
+### Errors and logs (before measurement)
+
+Run the passive Kiri test with Python and Node apps whose button fetches a
+query holding a synthetic secret absent from any environment file. Both
+servers keep their request log. Search every file Daodan keeps on the host,
+the project database and the run result for the marker. In the product driver
+on Modal, load a seed page with a query, throw a page error with its address
+and fail the press's navigation, then search the report, the app log and the
+app record. If the marker reaches a kept file in both runtimes, keep the
+app log in the VM for the passive group, drop the ready app's output from its
+record and mask each query the browser sent in the text the driver writes.
+Require the press, the recorded request path and the failure reason to survive.
+
+In `ap-Biu9FSqAXFhFcLIl73Jx5N` both [Kiri runs](../../tests/test_codebase_map_dynamic_app.py)
+left the marker in `app-0.log` and in the `tail` of `app-0.json` on the host.
+The [driver control](../../tests/test_codebase_map_dynamic_explore.py) found it in the
+failed press's reason (`ap-l8Cvt4V2PUIKRqkQYCQEG8`). After the change both Kiri
+runs and the ordinary fallback passed (`ap-dhyzn1tETciW5W8FHUVvqA`, 3 passed in
+174 s). Three files left the VM and none held the marker. The driver control
+passed in `ap-Km8xTZ4nsAGbZvwW2PPg0T`. The failed navigation reads
+`net::ERR_… at …/detail?[query]` and the app log `GET /detail?[query]`. The mask
+covers the query as the browser sent it. Paths, labels, bodies, cookies and
+a query the application prints decoded remain.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_fetches_only_named_outputs_for_a_passive_request -q --tb=short"
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py::test_query_values_stay_out_of_errors_and_the_app_log -q"
+```
+
+### Malformed driver files (before measurement)
+
+The application shares `/daodan/out` with the driver, so it can replace
+`app-<n>.json` or `explore-<n>.json`. With a fake engine on Modal, write a
+record that is a list, a record with a number in `left`, a busy-port record
+without a port and an array nested 100,000 deep. Write explorations whose
+controls are a string or whose pressed control has an empty request. If any
+case raises, saves pages a later reader cannot index or loses the planned
+passive gap, validate both files with `jsonschema` before use. Treat a
+failing file as missing. Exclude the engine's own `joined` and `handler_id`
+fields from the driver's report.
+
+In `ap-l8Cvt4V2PUIKRqkQYCQEG8` the [record cases](../../tests/test_codebase_map_dynamic_app.py)
+raised `AttributeError`, `TypeError` and `RecursionError` or reported a busy
+port `None`. The deep exploration raised `RecursionError` in both the web and
+desktop plans. The other two explorations were accepted as visits. With the
+two schemas every case passed (`ap-Km8xTZ4nsAGbZvwW2PPg0T`, 425 passed with the
+driver, flows, entries, visual and delivery suites; the two failures there belong
+to the [pointer check](#saved-evidence-pointers-before-measurement)). The
+fixtures of the existing tests still meet the schemas.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'malformed or interrupted_output'"
+```
+
+### Refused copies and unstarted requests (before measurement)
+
+With the engine double on Modal, let the passive run deliver `explore-0.json`
+and then fail because Kiri refused a later named copy. Separately, request
+the passive option for a start whose surface the plan defers. If the failed
+run still saves its pages, or the deferred start loses its planned gap, read
+no exploration from a failed run and save the gap of an unplanned start with
+no pages. Keep ordinary observations of other roots unchanged.
+
+Both [controls](../../tests/test_codebase_map_dynamic_app.py) failed in
+`ap-l8Cvt4V2PUIKRqkQYCQEG8`: one page was kept from the failed run and the
+deferred start produced no gap. Both passed after the change in
+`ap-Km8xTZ4nsAGbZvwW2PPg0T`. A later ordinary run removes the empty row.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'refused_named_copy or not_started_keeps'"
+```
+
+### Saved evidence pointers (before measurement)
+
+Use the received project controls on Modal and change only the citation of a
+saved alert: an empty pointer, `/counts`, `alerts/0` without the leading
+slash and `/alerts/00`. Open the project and present the map. If any case
+shows a value that is not an alert or raises, accept only the `/alerts/<index>`
+pointer the binder writes, with the same check on write and read.
+
+In `ap-l8Cvt4V2PUIKRqkQYCQEG8` all four [cases](../../tests/test_codebase_map_project_rows.py)
+failed on both roots: the whole record and its counts appeared as alerts,
+`alerts/0` raised from the pointer parser and `jsonpointer` read `00` as the
+first alert. With `passive.alert` they show no alert and the file node keeps
+no artifact citation (`ap-XR9Hk4fzFWEfte0H33825o`, 234 passed with the project,
+delivery and dynamic suites). A review then found that an index of 5,000 digits
+made `jsonpointer` raise `ValueError` from Python's integer limit, before and
+after that change (`ap-lGC7AvAS2SqSTO2mkgx9TH`). The check now refuses a leading
+zero without converting the index, and `ValueError` counts as no alert
+(`ap-CtzBo6dQubzIAntCzGiWbq`, 86 passed with the project and delivery suites).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_rows.py tests/test_codebase_map_project_file.py benchmarks/zap-proxy/test_delivery.py -q"
+```
+
+
+### Browser exchange accounting (before measurement)
+
+In the product driver on Modal, let a press fetch one cacheable resource twice,
+a body the server cuts, an image from the other loopback name and two paths a
+service worker answers, one generated by the worker and one fetched through it.
+The server counts every request it receives. In a second control, send the
+browser through a relay proxy that closes after the first press. If a visit
+reports no counts by source, or the counts add a request the server sees, count
+per visit from the browser context's events and Chromium's cache events, with
+buffers of 0 bytes. Require the press saved before the loss, a failed press
+whose reason and counts name Chromium's error, and as many visits closed as
+opened.
+
+In `ap-YyPmoTnfCX4Qxw5aPv4zzL` both [controls](../../tests/test_codebase_map_dynamic_explore.py)
+failed on the code before the change: no visit and no control had counts. The
+press saved before the proxy loss was already kept. After the change both passed
+with the driver, entry and flow suites (`ap-BsjS7ePoXoEdR4u9sncTLk`, 91 passed).
+The press counted one cache hit, two worker replies, at least three network
+responses, one `net::ERR_` failure and one request to the other origin. The
+server received `/cache` once and never `/sw/generated`. The visits read three
+opened and three closed. The failed press after the loss read
+`ERR_PROXY_CONNECTION_FAILED` in its reason and its counts. The counts cover
+what the context reports: a worker updating its own script and a cache hit
+inside a worker are not separated, so they never prove that every exchange was
+seen. The comparison with ZAP history stays open.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_entries_observed.py tests/test_codebase_map_flows_observed.py -q"
+```
+
+### Review of masking and driver files (before measurement)
+
+A review of the four commits above reported three ways around them. In the
+product driver on Modal, seed a query with brackets, one longer than the 200
+and 320 characters the driver keeps of a page error and a failure reason, and
+press a button that opens a popup with its own query. With the engine double,
+give a pressed control a handler without a name and, joined on a real snapshot,
+a server site without callees, with a callee missing its file or module, or
+with no line. If a marker reaches the report, the app log or the app record,
+or a file that meets the schema stops the join or a single site voids the
+pages, replace each sent query as written, longest first and before any cut,
+record the queries of the whole browser context, require the handler's fields
+and keep only the sites the recorder contract accepts
+(`dynamic.well_formed`, `javascript._formed`).
+
+On the code before the change (`ap-C9vFyQduvt6QXSNACpfOKW`) all seven new
+cases failed. The failed press's reason was cut inside the long query and kept
+`token=PRIVATE-Q`. The handler without a name was saved as a visit. The join
+raised `KeyError` on `callees`, on a project callee's `file` and on a package
+callee's `module`, and a site with no line voided the exploration. After the
+change the driver, app, entry and flow suites passed except one case
+(`ap-jjkMRv1KYhBuoNssAZMJjQ`, 247 passed): the recorder contract accepts a
+package callee without a module, which the JavaScript reader then indexed. The
+reader now names that package `unknown`, as it already did for code of no
+package, and the four join cases passed (`ap-san4hd7G1wlrGT9LnuRuRO`). The popup
+query reached the app log as `GET /share?[query]`.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_app.py -q -k 'bracketed_long or malformed_server_site or interrupted_output'"
+```
+
+### Reviewer delivery (before measurement)
+
+The flow card and the reviewer's packet are two steps. With the saved mixed
+control and synthetic links (no network), bind a coverage review over a
+published map run whose links hold one alert for `app/a.py::home`. If any
+discovery job carries no alert, or a job whose files do not hold the handler
+carries one, give each discovery job whose paths hold a handler that handler's
+items, read only from the run's current links. Deliver nothing for a handler
+changed since the run, and nothing when the links are not current while a
+passive record exists, each with a gap. Name an incomplete scan and the alerts
+without a single handler in the review's gaps. The items must equal the MCP
+`evidence` and the handler card. Verification and full-context jobs, and jobs of
+another scope, carry none.
+
+Before the change the [composition control](../../tests/test_senior_review_composition.py)
+found no job with alerts and the [delivery sample](test_delivery.py) had no
+packet to compare (`ap-QMih1s3nhH5DwCGNSl5iDa`, 4 failed). After it one job
+carried the alert of `app/a.py::home`, with `handler`, and no other job did.
+The changed handler and the stale links each delivered nothing with their gap.
+On the mixed sample the packet held the same five items as the MCP `evidence`
+and the handler card, and the rest of the alerts appeared as alerts without a
+single handler (`ap-qHgBKMCH0gNNrO046uFKNH`, 175 passed with the project rows,
+JavaScript observer and review suites). The live step from the browser and any
+measure of the alerts' value to a reviewer wait for Z1 and Z2.
+
+```sh
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_delivery.py tests/test_senior_review_composition.py -q"
+```
+
+### Scanner files across Linux boots (before measurement)
+
+Run `modal run benchmarks/zap-proxy/modal_boot.py --scanner`. In a Linux VM the
+controller writes one synthetic HAR whose query, header and body carry a
+marker the host draws at random and never writes to the guest's disk. ZAP
+imports it in its private namespaces, under the same limits and tmpfs as the
+Z1 handoff, and waits. Modal snapshots the disk while ZAP runs, and the control
+checks afterwards that ZAP outlived the snapshot. A second VM boots from the
+snapshot and searches every regular file of its root disk for the marker,
+reads the recordings folder and compares `/tmp` and `/var/tmp` with their
+listing before the scan. If the marker, a recording or a new entry in either
+folder survives, keep that data of the scanner in memory only and run the
+control again. This still does not simulate a physical failure of the host.
+
+In the [first run](results/boot-scanner.json) (`ap-8AnNAtGc3qtZg674Td679W`) ZAP
+outlived the snapshot and the second boot found no marker in any file of its
+disk, an empty recordings folder and `/tmp` unchanged. `/var/tmp` held one new
+entry: the empty folder `scanner.trial` created there for each trial, which a
+stopped VM never removes. The trial now names its cgroup at random and creates
+no folder; the preflight starts in `/`. The repeat passed every check
+(`ap-mWjVIsosNU4r1moLV9fUOo`). The Z1 handoff, whose preflight now starts in `/`,
+was not run again.
+
+### The isolated layout in the engine (before measurement)
+
+The four containers, three socket volumes and the recheck before the visit move
+from this benchmark into Daodan's engine (`daodan/core/dynamic/zap.py`), not yet
+wired into the launcher. The HAProxy configurations and ZAP's key become files
+copied into each container before it starts, never text a shell reads; the toy
+links and the shared-namespace arm of `kiri_compare` stay here. On a fake engine
+([tests](../../tests/test_codebase_map_zap.py)) a name with `$()`, a backtick, a
+newline, `{`, `#`, `%` or a quote must reach no configuration, the origin must
+need both its URL and its Host, CONNECT must never reach ZAP, a failed start or
+a published port must leave nothing before the ordinary visit, and a leftover
+must raise and keep the receipt. Then `--exercise redirects` and
+`--exercise resilient-bun` must give the same verdicts as before on the moved
+code. If either differs, keep the benchmark's own layout and find the cause
+before the launcher uses the engine's.
+
+The first real run failed before ZAP started (`ap-LeKYqAQHqbQZq2vDUqzIns`): the
+files went to Kiri's `cp` from an in-memory buffer, and a command line reads its
+standard input from a file of the system. They now go through a temporary file,
+and the fake engine refuses a buffer. On the moved code every engine and
+benchmark test passed (`ap-yWUcuEf5pOgBGK9x8gcWqC`; its one failure was a test
+of the reader below, fixed before that slice) and
+[`--exercise redirects`](results/exercise-redirects.json) passed all eleven
+checks (`ap-fhDNSG0DiMPQnP9bXeddrm`): direct 200/200, isolated without links
+403/403, isolated with the two links 200/200, three namespaces and the socket
+volumes removed. [`--exercise resilient-bun`](results/exercise-resilient-bun.json)
+passed all seventeen checks over its seven cases (`ap-rPRy1t8uWPf5BIdcAWDnaN`):
+stale, failed and stopped services and ZAP lost at startup gave the ordinary
+visit with `passive_scan_not_started`, ZAP lost after the visit gave
+`passive_scan_not_finished`, the healthy run was complete, and every receipt was
+removed.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_zap.py benchmarks/zap-proxy -q"
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
+```
+
+### The private reader in the engine (before measurement)
+
+The reader of `observe.py` and `read_kiri.py` moves into the engine
+(`daodan/core/dynamic/zap_reader.py`), standard library only, for any app rather
+than the fixtures. On canned ZAP answers ([tests](../../tests/test_passive_reader.py))
+two identical GETs and a POST on one route must count as a multiset; a row of
+another origin must discard the session with no report and no digest; two
+transport errors on the queue read must still drain and a third must give
+`unavailable`; a full queue must stop at 60 s as not finished; a history over its
+cap must give no report; an open API or no enabled rule must stop the reading. An
+alert must keep its path only when the host exported that path and the alert
+matches a history row, with the installed rule's name, and the rest must count as
+`withheld`. A marker in a query, a cookie and both bodies must appear nowhere in
+the output, which must pass `passive.checked`. If any of these differs, the
+launcher keeps the gap. The same reading in Kiri waits for the launcher (C5, C6).
+
+Before the change the tests could not import the module; after it the 11 cases
+passed (`ap-kgIOpDM54mcOYNsyaiEp9S`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_reader.py -q"
+```
+
+### The browser behind ZAP in the driver (before measurement)
+
+With `DAODAN_ZAP_PROXY` and `DAODAN_ZAP_SECRET_FILE` set by the launcher, the
+driver launches Chromium with Playwright's own `proxy` option (loopback not
+bypassed) and reads scripts with Node's `http.Agent` `proxyEnv`, which follows
+no redirect. On a synthetic app behind a recording forward proxy
+([test](../../tests/test_codebase_map_dynamic_explore.py)) the driver's
+multiset of `[method, url, status]` over every visit and script read, cache
+hits left out, must equal the proxy's as HMACs under the run's secret, computed
+by `zap_reader.digest`; the output must hold only 64-character hex digests, and
+another secret must give other values. Without the variables nothing may change.
+If the multisets differ, the launcher reports `passive_scan_not_finished`.
+
+On the old driver the proxy saw nothing and the lost-proxy case pressed through
+(2 failed). On the new one both passed, with the exchange counts unchanged
+(`ap-u7KjPf3AsUODtkTLGKApBD`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py -q -k 'proxy_lost or behind_zap or each_visit_counts'"
+```
+
+### Image apps behind ZAP in the launcher (before measurement)
+
+An image app is a pod service, so its visit can leave the execution's
+container. The plan marks it `passive` (on Linux), the execution only prints
+`DAODAN-PASSIVE <n>` once its tests passed, and `container.run_once` calls
+`dynamic/passive_run.py` (`after_execute`) while the pod still runs. Decision
+rule, written before the run: with the engine's phases as doubles
+([test](../../tests/test_passive_run.py)), a complete verdict needs the
+reader's HMACs equal to the browser's, a drained queue and no process killed
+for memory; the browser phase must mount no volume, carry the run's secret only
+as a copied file and never see ZAP's key, which only the reader's copy holds.
+A route that cannot be laid (setup, HTTPS origin, closed port, another engine)
+must give exactly one ordinary visit on the pod's network behind the run's
+proxy and `passive_scan_not_started`; an engine error must never become a clean
+scan. A process app keeps `passive_scan_not_started` with its own cause.
+
+On `bd2e8335` the hook was refused (`TypeError` on `after_execute`). With the
+change, 526 tests passed across the launcher, container, services, ZAP,
+reader and route suites (`ap-KAy0cZSR6E5GYZyjnC84JZ`). The whole path in Kiri is
+not yet run.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_run.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_dynamic_services.py -q"
+```
+
+### Image app behind ZAP in real Kiri (before measurement)
+
+One synthetic image app (`python3 -m http.server` from Daodan's pinned Python
+image, one button that fetches `/index.html?token=<marker>`), with the passive
+choice, in the launcher on Kiri in a Modal VM
+([test](../../tests/test_codebase_map_dynamic_app.py),
+`test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report`).
+Decision rule, written before the run: coverage `complete`, at least one alert,
+every alert on a path that starts with `/`, one press, and the marker in no
+file the run keeps. The public registry hosts were answered "once" for that
+analysis alone and recorded (`registry-1.docker.io`, `auth.docker.io`,
+`production.cloudfront.docker.com`).
+
+| Run | Result | Cause | Change |
+|---|---|---|---|
+| `ap-TOXE7X7PMr0CxSfKXO6Wvl` | ordinary visit, no verdict | an image start has no `argv`, so `dynamic.passive_requested` never matched its choice | an image start is named by its declaration (`mode` "image") |
+| `ap-yrP742yKqiakpBOI0f6W3J` | `passive_scan_not_finished` | the reader said only `ValueError`; probe, browser and reader phases all exited 0 | the passive phases go on the run's record; the reader names the check |
+| `ap-e1FomOIksYJA3hiMtXD75h` | `passive_scan_not_finished` | the reader's `key` check also refused an unanswered request without the key | as the benchmark measured, only a 200 without the key fails it; the status is in the line |
+| `ap-FvSUgGrwlSqDQeCgCOKDBJ` | `complete`, 7+ alerts (CSP, anti-clickjacking, X-Content-Type-Options, server header, URL disclosure) | | test passed, marker in no kept file |
+
+The alert on `/index.html` keeps the path alone (`exact: false` where the
+exported request was masked). Memory peaks are not measured yet.

@@ -86,6 +86,11 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   tunnel Modal, verificato anche dal controllore esterno.
 - [ ] Ripetere i controlli nel launcher ordinario con i limiti dell'analisi e i servizi
   autorizzati dal progetto. Verificare anche che gli output di Daodan escludano i dati grezzi.
+- [x] In `2d9860dd` e `f696a2d5` [tenere nella VM il log dell'app](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
+  per il gruppo con richiesta passiva e togliere l'output dell'app pronta dal suo record.
+  Nel driver scrivere `?[query]` al posto di ogni query inviata dal browser, negli errori,
+  nel testo del rapporto e nel log. Verificato in Kiri con Python e Node e con una navigazione
+  fallita. Restano percorsi, etichette, corpi, cookie e query stampate in altra forma.
 - [x] Confrontare [proxy](../../benchmarks/zap-proxy/results/exercise-routing.json) e
   [HAR](../../benchmarks/zap-proxy/results/exercise-archive.json) su base `15dc7a05`.
   Le visite concorrenti, i due GET identici, il POST, i rifiuti HTTP e HTTPS e l'accesso
@@ -119,6 +124,13 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
   e la politica di rete. Ricavare l'origine HTTP dall'app pronta. Con app HTTPS
   lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
+  `passive_route.admitted` legge solo le specifiche dei servizi della corsa e le righe di Kiri, pronte e con
+  le porte verificate ([prova](../../tests/test_passive_route.py)). Manca la prova in Kiri con il percorso acceso.
+  La rete isolata sta nel motore, non ancora collegata al launcher (`daodan/core/dynamic/zap.py`,
+  [prova](../../tests/test_codebase_map_zap.py)): configurazioni e chiave come file copiati, ricontrollo dei
+  servizi subito prima della visita, pulizia verificata con ricevuta propria. Il benchmark la usa.
+  Decisione del proprietario del 2026-12-13: il percorso copre ogni app, anche quelle avviate come processo,
+  senza perdere la registrazione delle funzioni lato server.
 - [x] Interrompere [avvio, visita e lettura](../../benchmarks/zap-proxy/results/exercise-interrupt.json)
   su base `15dc7a05`. Provare separatamente la [coda con due messaggi](../../benchmarks/zap-proxy/results/exercise-pending.json).
   Dopo la terminazione forzata del processo proprietario, Kiri rimuove le risorse registrate
@@ -129,8 +141,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] In `5384ce0b` interrompere la [VM durante una visita sintetica](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
   con Chromium in attesa del corpo della risposta e senza ZAP. Nella seconda VM Linux
   il recupero elimina le risorse abbandonate e preserva la corsa attiva anche al secondo passaggio.
-- [ ] Verificare indipendentemente file e dati temporanei con lo scanner in esecuzione.
+- [x] In `b7655ba5` verificare indipendentemente file e dati temporanei con lo [scanner in esecuzione](../../benchmarks/zap-proxy/README.md#scanner-files-across-linux-boots-before-measurement).
   Il ripristino del disco in una VM diversa non simula un guasto fisico dell'host.
+  La prima corsa ha trovato una cartella vuota della prova in `/var/tmp`: la prova non la crea più.
 - [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
   [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
   [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono
@@ -194,6 +207,20 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser.
+  Le app immagine (servizi del pod) sono collegate: il piano le segna `passive` su Linux, l'esecuzione lascia
+  solo il segno `DAODAN-PASSIVE <n>` dopo i test, e `container.run_once(after_execute=...)` chiama
+  [`dynamic/passive_run.py`](../../daodan/core/dynamic/passive_run.py) col pod ancora vivo: porta controllata da Kiri,
+  sonda TLS, `zap.route`, browser in una fase propria dietro il router (nessun volume, segreto delle HMAC in un file
+  copiato), lettore nello spazio di rete di ZAP, verdetto in `passive-<n>.json` letto da `passive.checked`.
+  Se la rotta non si stende resta una sola visita ordinaria con `passive_scan_not_started`; HMAC diverse, coda non
+  esaurita o un processo ucciso per memoria danno `passive_scan_not_finished`.
+  [Prova](../../tests/test_passive_run.py) con le fasi come doppioni (526 test verdi su Modal,
+  `ap-KAy0cZSR6E5GYZyjnC84JZ`; rosso del gancio su `bd2e8335`: `TypeError` su `after_execute`).
+  In Kiri su Modal un'app immagine sintetica arriva a copertura `complete` con avvisi ridotti e nessun valore
+  della query nei file conservati (`ap-FvSUgGrwlSqDQeCgCOKDBJ`, [quattro corse](../../benchmarks/zap-proxy/README.md#image-app-behind-zap-in-real-kiri-before-measurement)):
+  la prima ha trovato che la scelta passiva non valeva per un avvio da immagine, corretto.
+  Restano aperti i picchi di memoria e le app processo, che condividono il container del
+  browser e mantengono la lacuna finché il loro percorso non è misurato (decisione del proprietario: ogni app).
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.
@@ -201,13 +228,18 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `9bc9e7bb`, nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
   verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
   e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
-- [ ] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
+- [x] In `caddea40`, in `dynamic/explore.cjs`, controllare ogni destinazione del browser con il parser URL e distinguere
   risposte dalla rete, cache, service worker ed errori. Contare aperture, chiusure e scambi
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
+  I [conteggi](../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)
+  coprono ciò che il contesto del browser riporta: non provano che ogni scambio sia stato visto.
 - [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
+  Il lettore privato sta nel motore (`daodan/core/dynamic/zap_reader.py`, [prova](../../tests/test_passive_reader.py)):
+  pagine di cronologia, HMAC per corsa del multinsieme `[metodo, URL, stato]`, avvisi solo su percorsi già
+  esportati e con il nome della regola installata, gli altri contati come `withheld`. Manca la prova in Kiri.
 - [x] In `11d06fd0` ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
   Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
   distinguono due visite con query diverse e controllano l'intero JSON di login.
@@ -216,6 +248,8 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
   valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici
   assenti dai file `.env`. Controllare anche gli output ordinari di esplorazione e i log.
+  Con `DAODAN_ZAP_PROXY` il driver esce solo dal proxy e scrive il multinsieme degli scambi come HMAC per
+  corsa, uguale a quello del proxy registratore ([prova](../../tests/test_codebase_map_dynamic_explore.py)).
 - [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
   riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
   nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).
@@ -225,6 +259,13 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `935a446d` [evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
   Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
   in esecuzione resta il primo risultato con `execution_not_repeated`.
+- [x] In `157f6ccf` e `f696a2d5` [leggere i file del driver con uno schema JSON](../../benchmarks/zap-proxy/README.md#malformed-driver-files-before-measurement)
+  (`jsonschema`). Un record o un rapporto con tipi sbagliati, campi del motore o annidamento
+  eccessivo vale come assente. Verificati la lacuna pianificata, `app_not_started` e
+  l'assenza di pagine illeggibili salvate.
+- [x] In `94417e16` [conservare la lacuna pianificata](../../benchmarks/zap-proxy/README.md#refused-copies-and-unstarted-requests-before-measurement)
+  quando Kiri rifiuta una copia successiva e quando il piano non avvia la partenza richiesta.
+  Nel primo caso nessuna pagina della corsa fallita resta salvata.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,
@@ -237,6 +278,10 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
 - [x] In `53039946` [ricontrollare le evidenze alla riapertura](../../benchmarks/zap-proxy/README.md#reading-a-received-project-before-measurement)
   nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
   URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
+
+- [x] In `5ee9f141` e `7285a455` [ricontrollare i puntatori delle evidenze](../../benchmarks/zap-proxy/README.md#saved-evidence-pointers-before-measurement)
+  alla riapertura con la stessa regola della scrittura (`/alerts/<indice>`). Il record intero,
+  i conteggi, un puntatore malformato o con zeri iniziali non mostrano avvisi e non interrompono la vista.
 
 - [x] `da459f32` salva un [record di sola lettura per app](../../tests/test_codebase_map_project_rows.py)
   con versione e provenienza dello strumento. La chiave dipende dalla radice dell'app.
@@ -261,11 +306,15 @@ deve risolvere il proprio avviso. Un riferimento invalido annulla la scrittura s
 - [x] `da459f32` documenta la risposta di `codebase_map_flows` e verifica con lo stesso
   [campione](../../benchmarks/zap-proxy/test_delivery.py) copertura, lacune ed evidenze
   `tool-reported` negli ingressi e nella scheda del gestore.
-- [ ] Nella [review](../architecture/services/review.md) consegnare l'avviso solo al revisore del gestore
+- [x] In `6b61d025`, nella [review](../architecture/services/review.md), consegnare l'avviso solo al revisore del gestore
   identificato. La scheda del flusso e il pacchetto del revisore sono due passaggi distinti.
+  La [prova di consegna](../../benchmarks/zap-proxy/README.md#reviewer-delivery-before-measurement) usa link
+  sintetici: un gestore cambiato o link non correnti non consegnano nulla e lasciano una lacuna.
 - [ ] Seguire un avviso sintetico dal browser al record, all'App, alla risposta MCP e al pacchetto del
   revisore. Confrontare riferimenti e valori ripuliti. Provare una pagina di controllo, un ingresso
   ambiguo e uno mai visitato. Il solo HTTP 500 non dimostra la presenza di un traceback.
+  Dal record al pacchetto del revisore lo stesso avviso è verificato su dati sintetici; il passo dal browser
+  attende Z1 e Z2.
 - [ ] Sul campione autorizzato di Z0 confrontare a parità di condizioni controlli premuti, funzioni
   osservate, tempo totale, picco di memoria della VM, spazio temporaneo e avvisi per regola.
   Registrare anche le corse fallite e motivare ogni differenza. Nessun filtro basato su un solo progetto.

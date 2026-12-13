@@ -1,9 +1,9 @@
 """Recovery controls for two fixed Kiri fixtures. No project input or external target."""
 import secrets
-import subprocess
 from unittest.mock import patch
 
 from daodan.core import container
+from daodan.core.dynamic import zap
 
 import isolate
 import kiri_compare as bench
@@ -17,7 +17,7 @@ CASES = {"direct": ("off", None), "stale": (NOT_STARTED, "registration"),
          "failed": (NOT_STARTED, "registration"), "stopped": (NOT_STARTED, "service"),
          "startup-loss": (NOT_STARTED, "startup"),
          "reader-loss": (PARTIAL, "reader"), "healthy": ("complete", None)}
-UNAVAILABLE = (RuntimeError, OSError, subprocess.TimeoutExpired)
+UNAVAILABLE = zap.UNAVAILABLE
 
 
 def fixtures(service, port, mode, support):
@@ -53,18 +53,7 @@ def stop_owned(engine, owner, name, data):
 
 
 def available(cli, boxes, network, approved):
-    # Kiri's ready result precedes ZAP startup. Check the original containers
-    # again before trusting their shared loopback listeners.
-    try:
-        for box in boxes:
-            row = cli("inspect", "--format", container.SERVICE_STATE, box, timeout=10)
-            if row.returncode or row.stdout.split() not in ([b"running"], [b"running", b"healthy"]):
-                return False
-        return container.reached(cli, network, ["3000", str(approved)])
-    except InterruptedError:
-        raise
-    except UNAVAILABLE:
-        return False
+    return zap.available(cli, boxes, network, [3000, approved])
 
 
 def completed(browser, reader):

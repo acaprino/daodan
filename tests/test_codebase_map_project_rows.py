@@ -335,7 +335,8 @@ def _id(db, key, rev=None):
 
 
 @pytest.mark.parametrize("root,filename", [("ui", "a.py"), ("client/web", "page.ts")])
-@pytest.mark.parametrize("change", ["extra", "url", "identity"])
+@pytest.mark.parametrize("change", ["extra", "url", "identity", "locator-whole", "locator-counts", "locator-syntax",
+                                    "locator-index", "locator-huge"])
 def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, root, filename, change):
     import json
     from daodan.core import project_records
@@ -356,8 +357,12 @@ def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, r
             payload["alerts"][0]["body"] = "PRIVATE-FIELD"
         elif change == "url":
             payload["alerts"][0]["url"] = "/?token=PRIVATE-FIELD"
-        else:
+        elif change == "identity":
             payload["root"] = "PRIVATE-FIELD"
+        else:  # a pointer the binder never writes: the whole record, its counts, no leading slash, a leading zero
+            locator = {"locator-whole": "", "locator-counts": "/counts", "locator-syntax": "alerts/0",
+                       "locator-index": "/alerts/00", "locator-huge": "/alerts/" + "9" * 5000}[change]
+            db.execute("UPDATE evidence SET locator=? WHERE kind='artifact'", (locator,))
         db.execute("UPDATE technical_records SET payload_json=? WHERE version_id=?", (json.dumps(payload), version))
         db.commit()
     with closing(project_file.open_project(path)) as db:
@@ -365,7 +370,12 @@ def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, r
         assert "PRIVATE-FIELD" not in json.dumps([opened, records])
         assert project_file.head(db) == 1
         restored = next(n for n in opened["entities"] if n["type"] == "file")
-        if change == "extra":
+        if change.startswith("locator"):
+            from daodan.core import passive
+            nodes = {e["ref"]: {**e, "kind": e["type"]} for e in opened["entities"]}
+            passive.present(opened, nodes)
+            assert "alerts" not in nodes[restored["ref"]] and not nodes[restored["ref"]]["evidence"]
+        elif change == "extra":
             report, = opened["passive"]
             assert report == records[0]["payload"] and report["counts"] == {"Low": 1}
             assert restored["evidence"][0]["record_version"] == version

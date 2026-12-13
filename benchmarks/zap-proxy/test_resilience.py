@@ -62,9 +62,8 @@ def test_only_current_services(trial, change):
 
 @pytest.mark.parametrize("port", [True, False, 0, 3000, 4099, 4900, 8090, 8091, "4242", 4242.0, "4242\nextra"])
 def test_no_freeform_destinations(port):
-    for build in (isolate.router_config, isolate.application):
-        with pytest.raises(RuntimeError, match="toy port"):
-            build(port)
+    with pytest.raises(RuntimeError, match="toy port"):
+        isolate.configs(port, "http://10.89.0.2:3128")
 
 
 @pytest.mark.parametrize("fault", ["timeout", "crash", "cancel", "unclean", "visit", "reader", "reader_cancel",

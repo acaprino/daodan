@@ -18,7 +18,9 @@
 // binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way. With
 // `tauri` the app's development command runs for the whole exploration (its first window, its dev server), and each visit is the
 // app's program again, in a window driven through WebKit's inspector (`webkit.cjs`).
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -29,6 +31,27 @@ const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_
 const app = require('./app.cjs');
 const loginWall = require('./login_wall.cjs');
 
+// ZAP's isolated path (`daodan/core/dynamic/zap.py`): the launcher gives the router as the only proxy and a file with the
+// run's secret. Chromium (Playwright's own `proxy` option, loopback not bypassed) and the script reader (Node's
+// `http.Agent` `proxyEnv`, which follows no redirect) then reach the app only through ZAP, and each exchange with the
+// app leaves as an HMAC of `[method, url, status]` under the secret, as `zap_reader.digest` computes ZAP's: no URL.
+// Without the variable nothing changes.
+const ZAP = process.env.DAODAN_ZAP_PROXY ? { server: process.env.DAODAN_ZAP_PROXY, bypass: '<-loopback>',
+  secret: fs.readFileSync(process.env.DAODAN_ZAP_SECRET_FILE, 'utf8').trim(), seen: [], reads: [] } : null;
+const digest = row => crypto.createHmac('sha256', ZAP.secret).update(JSON.stringify(row)).digest('hex');
+const zapAgent = ZAP && new http.Agent({ proxyEnv: { HTTP_PROXY: ZAP.server } });
+// One script read through ZAP: its text, or a throw; the read counts among the exchanges ZAP must hold.
+const zapGet = address => new Promise((resolve, reject) => {
+  http.get(address, { agent: zapAgent, signal: AbortSignal.timeout(6000) }, response => {
+    ZAP.reads.push(digest(['GET', new URL(address).href, response.statusCode]));
+    const chunks = [];
+    response.on('data', chunk => chunks.push(chunk));
+    response.on('end', () => response.statusCode === 200 ? resolve(Buffer.concat(chunks).toString('utf8'))
+      : reject(new Error('source unavailable')));
+    response.on('error', reject);
+  }).on('error', reject);
+});
+
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
@@ -38,7 +61,10 @@ const DECLARED = ['a control a press reveals is read after the press and pressed
   'a field is filled only to submit the form of a button, with a value of its HTML type (a proposal, not a decision); a field alone is not',
   'the presses of a page run in tabs at once: the answer is the same for an app with no state on a server, and may not be for one that has it',
   'each control is pressed once, from a freshly loaded page',
-  'a function that also runs by itself while the page is still is not attributed to a press'];
+  'a function that also runs by itself while the page is still is not attributed to a press',
+  'a visit counts the responses its browser context reports from the app\'s origin, by network, cache and service worker, ' +
+  'and its failed requests: Chromium can fetch without such an event (a worker updating its own script) and a cache hit ' +
+  'inside a worker counts as network, so the counts never establish that every exchange was seen'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Where an app's pages are: its HTTP origin; a window that shows a file, or a scheme of the app's own, has none (`null`): the scheme
@@ -140,7 +166,7 @@ async function fillForm(page, locator) {
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
       else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (VALUES[field.type] || 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
-    } catch (error) { filled.push({ type: field.type, name: field.name, error: String(error.message).split('\n')[0].slice(0, 160) }); }
+    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
   }
   const invalid = await locator.evaluate(button => button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
     .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : []);
@@ -167,6 +193,7 @@ function scriptReader(api, origin) {
   const get = async from => {
     if (!ownScript(from, origin)) throw new Error('outside the application');
     if (origin === 'file://') return fs.readFileSync(fileURLToPath(from), 'utf8');
+    if (ZAP) return zapGet(from);
     const response = await api.get(from, { maxRedirects: 0 });
     if (!response.ok()) throw new Error('source unavailable');
     return response.text();
@@ -225,11 +252,12 @@ async function ran(cdp, read, origin, unmapped) {
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
 // the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
 async function browserPilot() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
     visit: async () => {
       const context = await browser.newContext();
-      return { context, page: await context.newPage(), close: () => context.close() };
+      return { context, page: await context.newPage(), close: () => context.close(), counted: true };
     } };
 }
 
@@ -257,7 +285,7 @@ async function electronPilot(dir, seconds) {
     try {
       const page = await electron.firstWindow({ timeout: seconds * 1000 });
       await page.waitForLoadState('load', { timeout: 15000 });
-      return { page, context: page.context(), close };
+      return { page, context: page.context(), close, counted: true };
     } catch (error) { await close(); throw new Error(`${String(error.message).split('\n')[0]} ${app.tail(said)}`); }
   };
   const one = await visit(); // what it opens by itself, and whether it opens at all
@@ -328,6 +356,55 @@ const reported = (address, base) => {
     return parsed.href;
   } catch { return null; }
 };
+
+// What one visit's browser context exchanged with the app's origin, from the context's own events (its pages, popups
+// and the service workers Playwright reports) and Chromium's cache events for its page (`Network.requestServedFromCache`,
+// `fromDiskCache`): responses by source, failed requests by Chromium's error, requests to another origin. It adds no
+// request. The extra `Network` domain keeps no bodies (buffers of 0 bytes), and the context closes with the visit.
+// A pilot whose context has no events (Tauri's WebKit window) says `counted: false` by leaving it out: no counts.
+async function exchangesOf(context, cdp, origin) {
+  const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Map(), cached = new Set(), rows = [];
+  const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
+  context.on('request', request => { if (web(request.url()) && !ownScript(request.url(), origin)) counts.other_origin += 1; });
+  context.on('response', response => {
+    if (!ownScript(response.url(), origin)) return;
+    counts[response.fromServiceWorker() ? 'worker' : 'network'] += 1;
+    if (ZAP && !response.fromServiceWorker()) rows.push([response.request().method(), response.url(), response.status()]);
+  });
+  context.on('requestfailed', request => {
+    if (!ownScript(request.url(), origin)) return;
+    const why = (request.failure() || {}).errorText || 'failed'; // Chromium's error name, never the address
+    counts.failed[why] = (counts.failed[why] || 0) + 1;
+  });
+  cdp.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    if (ownScript(request.url, origin)) own.set(requestId, [request.method, request.url, null]);
+  });
+  cdp.on('Network.requestServedFromCache', ({ requestId }) => { if (own.has(requestId)) cached.add(requestId); });
+  cdp.on('Network.responseReceived', ({ requestId, response }) => {
+    if (own.has(requestId)) own.get(requestId)[2] = response.status;
+    if (own.has(requestId) && !response.fromServiceWorker && (response.fromDiskCache || response.fromPrefetchCache)) cached.add(requestId);
+  });
+  await cdp.send('Network.enable', { maxTotalBufferSize: 0, maxResourceBufferSize: 0, maxPostDataSize: 0 });
+  // Playwright reports a cache hit as a response too: it is taken out of the network's count.
+  // With ZAP, the responses that crossed the network: Playwright's, less one of each the cache served (a multiset difference).
+  const crossed = () => {
+    const left = rows.map(row => JSON.stringify(row));
+    for (const id of cached) { const at = left.indexOf(JSON.stringify(own.get(id))); if (at >= 0) left.splice(at, 1); }
+    return left.map(row => digest(JSON.parse(row))).sort();
+  };
+  return () => ({ ...counts, network: counts.network - cached.size, cache: cached.size, failed: { ...counts.failed },
+    ...(ZAP ? { digest: crossed() } : {}) });
+}
+
+// Every query this run's browser asked for. Text written out of the VM shows it as `?[query]`: Playwright's errors
+// carry the address they failed on, an app logs or throws the URL it was sent. `container.masker` cannot: it runs on
+// the host after the copy and knows the values of `.env` files only. Error text and logs have no grammar to parse.
+// Each query is replaced as written, longest first so a shorter one never cuts a longer one, and before any text is
+// shortened: a cut query no longer equals the one sent.
+// shortcut: the query as the browser sent it; one the app prints decoded, without its `?` or cut stays as written.
+const QUERIES = new Set();
+const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
+const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
 
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
@@ -426,17 +503,21 @@ async function explore(ready, out, name, seeds, pilot, running) {
 }
 
 async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
-  const hit = new Set(), cut = [];
+  const hit = new Set(), cut = [], visits = { opened: 0, closed: 0 };
   const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null };
+    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
+      exchanges: null };
+    // what this visit exchanged so far (`exchangesOf`), on the record or the control it is the visit of
+    tab.count = into => { if (tab.exchanges) into.exchanges = tab.exchanges(); };
     const { state } = tab;
     tab.open = async () => { // a clean context: what a first visit meets
       await tab.close();
-      Object.assign(tab, { page: null, cdp: null, wall: null }); // a visit that does not open leaves nothing to read
-      const { context, page } = tab.session = await pilot.visit();
+      Object.assign(tab, { page: null, cdp: null, wall: null, exchanges: null }); // a visit that does not open leaves nothing to read
+      const { context, page, counted } = tab.session = await pilot.visit();
+      visits.opened += 1;
       tab.page = page;
       tab.wall = loginWall.observe(page, origin);
       const cdp = tab.cdp = await context.newCDPSession(page);
@@ -447,9 +528,12 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         if (!state.frame && url && ownScript(url, origin)) state.frame = { frame: top, url };
         cdp.send('Debugger.resume').catch(() => {});
       });
+      if (counted) tab.exchanges = await exchangesOf(context, cdp, origin);
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
+      // a context sees its popups' requests too; Tauri's window has no context events, and no popup
+      (counted ? context : page).on('request', request => sent(request.url()));
       page.on('request', request => {
         if (!['fetch', 'xhr'].includes(request.resourceType())) return;
         const url = reported(request.url());
@@ -458,16 +542,21 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
       });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
-      page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));
+      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
+      sent(url);
       await tab.open();
       if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
     };
-    tab.close = async () => { if (tab.session) await tab.session.close().catch(() => {}); tab.session = null; };
+    tab.close = async () => {
+      if (ZAP && tab.session && tab.exchanges) ZAP.seen.push(...tab.exchanges().digest);
+      if (tab.session) await tab.session.close().then(() => { visits.closed += 1; }, () => {});
+      tab.session = null;
+    };
     // what the tab's page shows of a login; null where it shows none, or cannot be read any more
     tab.login = async () => {
       try { return loginWall.judge({ ...await tab.wall.read(), landed: where(tab.page.url(), origin) }); }
@@ -496,6 +585,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
         Object.assign(record, landed ? { redirected: reported(landed) } : { left_the_app: true, ...(login ? { login } : {}) });
         if (landed) queue.push(landed);
+        main.count(record);
         await main.close();
         continue;
       }
@@ -507,6 +597,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           `(title "${await main.page.title().catch(() => '')}"): ${record.errors.length ? `its first error: ${record.errors[0]}` : 'no page error'}; ` +
           `it shows: ${shown || 'nothing'}` });
       }
+      main.count(record);
       await main.close();
       // A worklist: the page's own controls, then the ones a press reveals (a menu, a dialog), each pressed after the
       // presses that show it, from a page loaded again.
@@ -528,7 +619,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           hit.add(spent ? (path.length ? 'revealed' : 'presses') : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return;
         }
         if (path.length) revealedUsed += 1; else presses += 1;
+        let loaded = false;
         try {
+          loaded = true;
           await tab.load(url);
           const { page, cdp, state } = tab;
           for (const step of path) { // the presses that show this control
@@ -595,8 +688,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           // Playwright's call log says why a click waited (`<div id=banner> intercepts pointer events`): keep that line too
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
-          Object.assign(entry, { state: 'failed', reason: (lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
-        }
+          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
+        } finally { if (loaded) tab.count(entry); }
       };
       let active = 0;
       const worker = async () => {
@@ -614,6 +707,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     } catch (error) {
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
+      main.count(record);
       await main.close();
       // Playwright's message can include a redirected URL with a token.
       gaps.push({ kind: 'explore_page_failed', path: record.url, detail: `${record.url} did not load: ${error.name}` });
@@ -649,7 +743,11 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
-  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
+  // the multiset ZAP's history must equal: every visit's crossed exchanges and the script reads, as HMACs only
+  const passive = ZAP ? { passive: { digest: [...ZAP.seen, ...ZAP.reads].sort(), reads: ZAP.reads.length } } : {};
+  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, visits, limits: { ...LIMITS, declared: DECLARED }, gaps,
+    ...passive },
+    (key, value) => typeof value === 'string' ? hide(value) : value));
 }
 
 // The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.
@@ -662,8 +760,8 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
     pilot = await PILOTS[kind](cwd, Number(limit), command);
     Object.assign(record, { state: 'ready', address: pilot.first });
     try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-    catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
-  } catch (error) { text = String(error && error.message || error); }
+    catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+  } catch (error) { text = hide(String(error && error.message || error)); }
   if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
   Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
     tail: app.tail(text) });
@@ -674,7 +772,7 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
 if (require.main === module) {
   const argv = process.argv.slice(2), seeds = JSON.parse(argv[6] || '[]');
   (argv[7] ? launched(argv.slice(0, 6), seeds, argv[7])
-    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running)))
-    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
+    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
+    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
 module.exports = { explore, controlsOf, where, originOf, scriptReader };
