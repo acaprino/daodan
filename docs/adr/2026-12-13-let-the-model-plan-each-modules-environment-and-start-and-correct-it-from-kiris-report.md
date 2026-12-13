@@ -70,18 +70,25 @@ errors back to the model, which corrects the plan.
    - The model receives a capped tail of the item's log. The tail is masked by `container.masker` first, then by
      Secretlint, fail-closed. The tail of a phase that did not return is never sent, and the item carries
      `log_withheld`.
-5. **The model corrects, within a budget.**
+5. **The model corrects, in batches of three the person renews.** The owner's rule of 13 December 2026: three
+   automatic retries, then the person confirms and three more, and so on until the module works or the person stops.
    - On a failed item the planner receives the plan revision and the report, and answers a new revision.
-   - A module gets at most three rounds. A round counts against a cap on model calls and Kiri minutes for the whole
-     analysis, and the cap appears in the outcome.
-   - The loop stops when an item fails twice the same way: the same gap kind, exit code and digest of the masked tail.
-   - An item that ends with `host_denied` or `approval_required` is not corrected. The module ends with that gap, and
+   - A revision runs without a new approval only inside a closed perimeter: it changes a toolchain version among those
+     mise lists, an APT package name, a restore by an existing preparation specialist (the specialist's own command,
+     never one the model writes), or an item already in the evidence or already approved. A revision with a
+     constructed or a new command waits for the person, whatever the count.
+   - A batch is three automatic rounds per module. After the third the person sees the last report and the next
+     revision, and either confirms another batch of three or ends the loop. The loop has no other end than success or
+     the person's stop.
+   - A batch ends early, and asks the person, when an item fails twice the same way: the same gap kind, exit code and
+     digest of the masked tail.
+   - Each batch reports its model calls and Kiri minutes in the outcome.
+   - An item that ends with `host_denied` or `approval_required` is not corrected. The module waits with that gap, and
      the model never sees the host or the refusal. A connection the App holds open is a wait, not a failure.
    - All rounds belong to one analysis, so a host answered once holds across them.
-   - The owner chooses which revisions run without a new approval, and the choice is recorded here. Until then each
-     revision needs a new approval. Where nobody can give it (MCP, the command line, a detached pass), the loop stops
-     after the first run and the revision waits with `plan_revision_unapproved`. A benchmark approves revisions only
-     with an explicit flag, recorded `by: flag`.
+   - Where nobody can confirm (MCP, the command line, a detached pass), the loop runs the first batch inside the
+     perimeter and then the revision waits with `plan_revision_unapproved`; the App offers it on the next open. A
+     benchmark confirms batches only with an explicit flag, recorded `by: flag`.
    - The loop runs inside `run_and_observe`, which owns the executed plan. A revision's key is its input digest plus
      the report digest.
 6. **Without an engine nothing is lost.**
@@ -114,7 +121,7 @@ errors back to the model, which corrects the plan.
 ## Consequences
 
 - The model's role becomes measurable: a plan either brings a module to ready in Kiri or it does not.
-- The loop adds model calls and Kiri passes to an analysis that asks to run, within the stated caps.
+- The loop adds model calls and Kiri passes to an analysis that asks to run, three rounds at a time; each batch reports its cost, and only the person starts another.
 - Injected instructions can still shape a plan. They reach only Kiri, behind the egress proxy and host approvals, after
   a person has read the exact text.
 - Once accepted, this decision replaces the following in one merged ADR, as the index rules require:
@@ -124,7 +131,7 @@ errors back to the model, which corrects the plan.
     and [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md);
   - the "before it runs anything" clause of
     [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md).
-- If revisions may run within an approved plan, it also replaces:
+- Since revisions run inside the perimeter of an approved plan, it also replaces:
   - rule 3 of [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md);
   - the re-selection clauses of
     [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)

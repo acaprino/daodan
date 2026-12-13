@@ -73,7 +73,7 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 | F1 · Evidenze per modulo | F0 | 2 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
 | F2 · Il modello pianifica | F1, M | 3 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
 | F3 · La persona approva il piano | F2 | 2 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione è l'impronta della revisione |
-| F4 · Correzione | F0, F3 | 2-3 giorni | Un piano sbagliato a mano viene corretto entro tre giri su Modal, approvato con il flag del benchmark |
+| F4 · Correzione | F0, F3 | 2-3 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
 | F5 · Misura e decisione | F4 | 1-2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande |
 
 ### F0 · Prerequisiti e rapporto per voce
@@ -154,14 +154,21 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 
 - [ ] La coda del log va al modello solo dopo `container.masker` e poi Secretlint, fail-closed, con un tetto di
       caratteri. La coda di una fase che non è tornata (timeout, interruzione) non si manda: la voce porta `log_withheld`.
-- [ ] Il pianificatore riceve la revisione e il rapporto e risponde una revisione nuova. Al massimo tre giri per
-      modulo, dentro un tetto di chiamate e di minuti di Kiri per l'analisi, riportato nell'esito.
-- [ ] Stop quando la stessa voce fallisce due volte allo stesso modo (stesso tipo di lacuna, codice d'uscita e digest
-      della coda). Una voce che finisce con `host_denied` o `approval_required` non si corregge, e il modello non vede
-      l'host. Una connessione che l'App tiene aperta è un'attesa, non un fallimento.
-- [ ] Senza chi approva (MCP, riga di comando, passaggio staccato) il ciclo si ferma dopo la prima corsa; la revisione
-      aspetta con `plan_revision_unapproved` e l'App la offre alla prossima apertura. Il benchmark approva le revisioni
-      solo con un flag esplicito, registrato `by: flag`. Tutti i giri di un modulo sono una sola analisi per gli host.
+- [ ] Il pianificatore riceve la revisione e il rapporto e risponde una revisione nuova.
+- [ ] Regola del proprietario (13 dicembre): tre tentativi automatici, poi la persona conferma e altri tre, e così via
+      finché il modulo funziona o la persona si ferma. Nessun'altra fine.
+- [ ] Gira da sola solo una revisione dentro il perimetro chiuso: versione di una toolchain fra quelle di mise, nome di
+      un pacchetto apt, restore di uno specialista esistente (il suo comando, mai uno scritto dal modello), una voce già
+      nell'evidenza o già approvata. Un comando costruito o nuovo aspetta la persona, a qualsiasi giro.
+- [ ] Dopo il terzo giro l'App mostra l'ultimo rapporto e la revisione successiva: «Altri 3 tentativi» o «Termina».
+      Il blocco finisce prima, e chiede, quando la stessa voce fallisce due volte allo stesso modo (stesso tipo di
+      lacuna, codice d'uscita e digest della coda). Ogni blocco riporta chiamate al modello e minuti di Kiri.
+- [ ] Una voce che finisce con `host_denied` o `approval_required` non si corregge, e il modello non vede l'host. Una
+      connessione che l'App tiene aperta è un'attesa, non un fallimento.
+- [ ] Senza chi conferma (MCP, riga di comando, passaggio staccato) gira il primo blocco dentro il perimetro, poi la
+      revisione aspetta con `plan_revision_unapproved` e l'App la offre alla prossima apertura. Il benchmark conferma i
+      blocchi solo con un flag esplicito, registrato `by: flag`. Tutti i giri di un modulo sono una sola analisi per gli
+      host.
 - [ ] Si riesegue solo il modulo corretto. La chiave del riuso porta il digest dell'input e del rapporto (C12).
 
 ### F5 · Misura e decisione
@@ -174,13 +181,14 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 - [ ] L'ADR diventa `Accepted` e assorbe, cancellandoli, gli ADR che nomina nelle sue conseguenze; la riga «Command
       discovery» di `docs/architecture/services/ai-touchpoints.md` si aggiorna.
 
-## 4. Decisioni aperte del proprietario
+## 4. Decisioni del proprietario
 
-1. **Quali correzioni girano senza un nuovo clic.** Raccomandata: dentro un perimetro chiuso (versione di una
-   toolchain dall'elenco di mise, nome apt, restore di uno specialista esistente, una voce già nell'evidenza o già
-   approvata) la revisione gira da sola; un comando costruito o un comando nuovo torna alla persona. Alternativa: una
-   nuova approvazione a ogni revisione. Fino alla decisione vale la seconda.
-2. **Il piano di base senza modello** resta la preselezione di oggi, con le correzioni di F0. Dopo la misura si decide
+- **Correzioni (13 dicembre).** Dentro il perimetro chiuso, blocchi di tre tentativi automatici; dopo ogni blocco la
+  persona conferma altri tre o termina, finché il modulo funziona. Vedi F4.
+
+Ancora aperta:
+
+1. **Il piano di base senza modello** resta la preselezione di oggi, con le correzioni di F0. Dopo la misura si decide
    se ridurre le regole di legame anche per chi non ha un modello.
 
 ## 5. Rischi
@@ -189,6 +197,6 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
   le approvazioni degli host, dopo che la persona ha letto il testo esatto. Il modello non vede mai un host rifiutato,
   così non può cercare un giro intorno.
 - **Segreti nei log.** La coda passa due maschere, fail-closed; quella di una fase interrotta non parte.
-- **Costo.** Ogni giro è una chiamata al modello e un passaggio in Kiri. I tetti sono fissi e riportati nell'esito.
+- **Costo.** Ogni giro è una chiamata al modello e un passaggio in Kiri. Ogni blocco di tre ne riporta il costo, e solo la persona ne avvia un altro.
 - **Dipendenza dal modello.** Il piano di base resta completo senza motore; il modello aggiunge e corregge, non
   sostituisce in silenzio.
