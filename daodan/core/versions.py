@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import takewhile
-import re
+from string import ascii_letters, digits
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
@@ -63,21 +63,18 @@ def in_cycle(eco: str, release: str, cycle: str) -> bool:
     return ".".join(map(str, parts[:cycle.count(".") + 1])) == cycle
 
 
-# Select a mise input channel using its token alphabet. Only the ecosystem parser interprets a range.
-_TOOL_PIN = re.compile(r"v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?")
-_TOOL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_.:/-]*")
-_WILDCARD = re.compile(r"(^|\.)[xX*](\.|$)")
-
-
+# Only the container resolves named mise channels such as "lts/hydrogen".
 def tool_request(text: str) -> str:
-    """A mise pin can be a series. A name such as lts/* needs native resolution inside Kiri."""
+    """A mise pin can be a series. SemVer handles prereleases and build metadata."""
     if text == "lts/*":
         return "name"
-    if _WILDCARD.search(text):
-        return "range"
-    if _TOOL_PIN.fullmatch(text):
+    try:
+        SemVer.parse(text.removeprefix("v"), optional_minor_and_patch=True)
         return "pin"
-    return "name" if _TOOL_NAME.fullmatch(text) else "range"
+    except ValueError:
+        if text and text[0] in ascii_letters and not set(text).difference(ascii_letters + digits + "_.:/-"):
+            return "range" if {"x", "X"}.intersection(text.split(".")) else "name"
+        return "range"
 
 
 def jdk_major(version) -> int | None:

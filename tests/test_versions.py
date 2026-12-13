@@ -69,7 +69,8 @@ def test_python_interpreter_bounds_are_not_based_on_a_list_of_sampled_versions()
 
 @pytest.mark.parametrize("spec, expected", [
     ("20.x", "range"), ("20.1.x", "range"), ("20.1", "pin"), ("v20.1.7", "pin"),
-    (">=20", "range"), ("lts/*", "name"), ("latest", "name"), ("lts/hydrogen", "name")])
+    (">=20", "range"), ("21-ea", "pin"), ("v20.1.0-rc.2+ci", "pin"), ("x", "range"),
+    ("20 && echo", "range"), ("lts/*", "name"), ("latest", "name"), ("lts/hydrogen", "name")])
 def test_one_tool_request_classification_for_installation_and_indexing(spec, expected):
     assert versions.tool_request(spec) == expected
 
