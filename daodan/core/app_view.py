@@ -84,7 +84,8 @@ def _dependencies(module: dict) -> list[dict]:
         return ecosystem, package_key(ecosystem, name)
 
     def variant(item):
-        return key(item.get("scope") or item["ecosystem"], item["name"]), item.get("marker")
+        name = item.get("alias", item["name"]) if item.get("ecosystem") == "npm" else item["name"]
+        return key(item.get("scope") or item["ecosystem"], name), item.get("marker")
 
     counts = Counter(variant(row) for row in rows)
     declarations = {variant(row): row for row in rows if counts[variant(row)] == 1}
@@ -95,11 +96,13 @@ def _dependencies(module: dict) -> list[dict]:
         if declared is not None and item["direct"] and direct[identity] == 1:
             row = declared
             row.update(state="declared_resolved", resolution_source=item["path"])
+            if item.get("alias"):
+                row["resolved_name"] = item["name"]
         else:
             row = {"name": item["name"], "scope": item["ecosystem"], "source": item["path"], "state": "resolved"}
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
-        row.update({field: item[field] for field in ("marker", "sources") if field in item})
+        row.update({field: item[field] for field in ("marker", "sources", "location", "alias") if field in item})
     installed = module.get("installed_libraries", ())
     if not installed:
         return rows

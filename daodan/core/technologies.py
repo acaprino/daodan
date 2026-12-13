@@ -265,7 +265,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         entry = {k: v for k, v in found.items() if k != "source"}
         (entries if any(s["strength"] == "declared" for s in entry["signs"]) else mentioned).append(entry)
     configured = _configured_services(facts, left_out)
-    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): row
+    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): (row, unit.get("sources"))
               for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
     installations = {(Path(tree["root"]) / "package.json").as_posix(): tree
                      for tree in facts.get("node_installations", ())}
@@ -347,9 +347,11 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }
-            if eco == "npm" and (pin := locked.get((pkg_path, "node_modules/" + pkg_name))):
-                pins[pkg_path, pkg_name] = {"ecosystem": eco, "name": pkg_name, "version": pin["version"],
-                                            "direct": True, "path": pin["path"]}
+            if eco == "npm" and (entry := locked.get((pkg_path, "node_modules/" + pkg_name))):
+                pin, sources = entry
+                pins[pkg_path, pkg_name] = {**pin, "ecosystem": eco, "direct": True,
+                                            **({"alias": pkg_name} if pin["name"] != pkg_name else {}),
+                                            **({"sources": sources} if sources else {})}
         libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
         item = {
             **named, "kind": unit["kind"],

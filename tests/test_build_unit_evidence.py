@@ -188,6 +188,21 @@ def test_npm_lock_cannot_settle_two_requests_by_name(tmp_path):
     assert [r["resolved_version"] for r in rows if r["state"] == "resolved"] == ["3.1.0"]
 
 
+def test_alias_resolves_to_the_package_named_by_npm_with_its_source(tmp_path):
+    manifest = project(tmp_path, {
+        "index.js": "export const app = 1",
+        "package.json": '{"name":"app","dependencies":{"pretty":"npm:real@^2"}}',
+        "package-lock.json": '{"lockfileVersion":3,"packages":{"node_modules/pretty":{"name":"real","version":"2.1.0"}}}',
+    })
+    facts = premap.write(manifest, (premap.npm_lock,))
+    [unit] = technologies.ensure(manifest, facts=facts)["units"]
+    [resolved] = unit["resolved_libraries"]
+    assert (resolved["name"], resolved["alias"]) == ("real", "pretty")
+    [row] = app_view._dependencies(unit)
+    assert (row["name"], row["resolved_name"], row["resolved_version"]) == ("pretty", "real", "2.1.0")
+    assert row["sources"] == [premap.label(premap.npm_lock)]
+
+
 def test_cargo_central_use_does_not_erase_a_member_override(tmp_path):
     manifest = project(tmp_path, {
         "Cargo.toml": '[workspace.dependencies]\nserde = "1"\n',

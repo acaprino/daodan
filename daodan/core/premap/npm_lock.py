@@ -14,7 +14,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v5", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
@@ -141,7 +141,6 @@ def run(context):
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
             if address := origin(spec):
                 origins.add(address)
-
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
                     "declared_in": f"{rel}#L{line}" if line else rel}
