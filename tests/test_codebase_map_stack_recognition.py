@@ -40,7 +40,7 @@ def evidence(tech, kind, value, path, source="stack-analyser", **more):
 
 
 def component(*items, childs=()):
-    return {"name": "main", "path": ["/"], "tech": None, "techs": [], "childs": list(childs), "evidence": list(items)}
+    return {"name": "main", "path": ["/"], "tech": None, "techs": [], "childs": list(childs), "evidence": list(items), "mentions": [], "hostGaps": []}
 
 
 def registry(*entries):
@@ -299,6 +299,7 @@ REGISTRY = registry(REDIS, PYTHON, STRIPE)
 FORK = component(evidence("redis", "package", "redis", "/api/requirements.txt", line=1),
                  evidence("python", "image", "python", "/Dockerfile"), evidence("python", "extension", ".py", "/api"),
                  evidence("redis", "package", "redis", "/api/node_modules/x.js"))
+FORK["mentions"] = [{"tech": "stripe", "host": "api.stripe.com", "path": "api/pay.py", "line": 2}]
 # the tool read `node_modules/x.js` by itself, a file the snapshot lacks: said, not silent
 OUTSIDE = {"kind": "evidence_outside_snapshot", "count": 1, "paths": ["api/node_modules/x.js"]}
 
@@ -333,50 +334,64 @@ def test_run_sends_the_perimeter_and_no_declaration_and_answers_in_the_shape_of_
     assert not project.exists()
     assert kwargs == {"skip_dirs": (".git", "gen", "node_modules"), "ignore": (".gitattributes", ".gitignore", "api/gen")}
     assert list(answer) == ["found", "checkers", "gaps", "ran"] and answer["gaps"] == [OUTSIDE]
-    assert answer["ran"] == ["registry_hosts", "stack-analyser"]
-    assert answer["checkers"] == [{"checker": "stack-analyser", "state": "ran"}, {"checker": "host", "state": "ran"}]
+    assert answer["ran"] == ["stack-analyser"]
+    assert answer["checkers"] == [{"checker": "stack-analyser", "state": "ran"}]
     assert [e["id"] for e in answer["found"]] == ["python", "redis", "stripe"]
     by_id = {e["id"]: e for e in answer["found"]}
     assert by_id["redis"]["signs"] == [{"sign": "package", "value": "redis", "path": "api/requirements.txt", "line": 1,
                                         "strength": "declared", "source": "stack-analyser"}]
     assert by_id["stripe"]["signs"] == [{"sign": "host", "value": "api.stripe.com", "path": "api/pay.py", "line": 2,
-                                         "strength": "mentioned", "source": "registry_hosts"}]
+                                         "strength": "mentioned", "source": f"stack-analyser@{stack_analyser.VERSION}"}]
     assert by_id["stripe"]["kind"] == "service"
 
 
-def test_a_fork_that_fails_leaves_the_host_mentions_and_a_gap(manifest, monkeypatch):
+def test_a_fork_that_fails_leaves_a_gap_without_rescanning(manifest, monkeypatch):
     def broken(project, **kwargs):
         raise container.Gap("stack-analyser failed (exit 1): boom", "analyze again")
 
     monkeypatch.setattr(stack_analyser, "run", broken)
     answer = stack_recognition.run(manifest, REGISTRY)
     reason = "stack-analyser failed (exit 1): boom (analyze again)"
-    assert answer["checkers"] == [{"checker": "stack-analyser", "state": "failed", "reason": reason},
-                                  {"checker": "host", "state": "ran"}]
+    assert answer["checkers"] == [{"checker": "stack-analyser", "state": "failed", "reason": reason}]
     assert answer["gaps"] == [{"kind": "checker_failed", "checker": "stack-analyser", "detail": reason}]
-    assert [(e["id"], [s["sign"] for s in e["signs"]]) for e in answer["found"]] == [("stripe", ["host"])]
+    assert answer["found"] == [] and answer["ran"] == []
 
 
 def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch):
     def broken(project, **kwargs):
-        raise RuntimeError("the tool broke")
+        raise RuntimeError("https://user:canary@api.stripe.com")
 
     monkeypatch.setattr(stack_analyser, "run", broken)
     answer = stack_recognition.run(manifest, REGISTRY)
-    assert answer["checkers"][0] == {"checker": "stack-analyser", "state": "failed", "reason": "RuntimeError: the tool broke"}
-    assert "stack-analyser" not in answer["ran"] and [e["id"] for e in answer["found"]] == ["stripe"]
+    assert answer["checkers"][0]["state"] == "failed"
+    assert "RuntimeError" in str(answer) and "canary" not in str(answer)
+    assert answer["ran"] == [] and answer["found"] == []
 
 
-def test_a_host_checker_that_fails_is_a_gap_and_the_fork_s_evidence_stays(manifest, started, monkeypatch):
-    def broken(entries, project):
-        raise ValueError("no lines")
+def test_partial_results_keep_only_catalogued_mentions_on_verified_files(manifest, monkeypatch):
+    site = FORK["mentions"][0]
+    bad = [None, [], {**site, "host": "https://api.stripe.com/?canary"}, {**site, "tech": "redis"},
+           {**site, "path": "../leak"}, {**site, "line": True}, {**site, "line": 0},
+           {**site, "line": None}, {**site, "tech": []}, {**site, "extra": "canary"}]
+    payload = {**FORK, "mentions": [site, *bad],
+               "childs": [{"mentions": [site, {**site, "line": 1}]}, {"mentions": "canary"}],
+               "hostGaps": [{"path": "api/pay.py", "reason": "parser"},
+                            {"path": "api/pay.py", "reason": "canary"}]}
+    monkeypatch.setattr(stack_analyser, "run", lambda *_a, **_kw: payload)
+    answer = stack_recognition.ensure(manifest, REGISTRY)
+    assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
+    signs = next(e["signs"] for e in answer["found"] if e["id"] == "stripe")
+    assert [s["line"] for s in signs] == [1, 2]
+    assert all(s["strength"] == "mentioned" for s in signs)
+    assert stack_recognition.ids(answer) == ["python", "redis"]
+    assert {"kind": "evidence_malformed", "count": len(bad) + 2} in answer["gaps"]
+    assert {"kind": "host_values_unreadable", "path": "api/pay.py", "reason": "parser"} in answer["gaps"]
 
-    monkeypatch.setattr(stack_recognition, "check_hosts", broken)
-    answer = stack_recognition.run(manifest, REGISTRY)
-    assert answer["checkers"] == [{"checker": "stack-analyser", "state": "ran"},
-                                  {"checker": "host", "state": "failed", "reason": "ValueError: no lines"}]
-    assert answer["gaps"] == [{"kind": "checker_failed", "checker": "host", "detail": "ValueError: no lines"}, OUTSIDE]
-    assert [e["id"] for e in answer["found"]] == ["python", "redis"]
+
+def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():
+    fake = evidence("stripe", "host", "https://api.stripe.com/?canary", "a.py", line=1)
+    entries, gaps = stack_recognition.found(component(fake), REGISTRY, {"a.py"}, ())
+    assert entries == [] and gaps == [{"kind": "evidence_malformed", "count": 1}]
 
 
 # ---------------------------------------------------------------------------------------------- the five changes
@@ -458,21 +473,8 @@ def test_the_store_is_closed_while_the_fork_runs(manifest, monkeypatch):
     monkeypatch.setattr(stack_analyser, "run", tool)
     answer = stack_recognition.run(manifest, REGISTRY)
     assert state["during"] == [0] and state["open"] == 0
-    assert state["opened"] == 2  # the perimeter, then the host mentions
-    assert any(e["id"] == "stripe" for e in answer["found"])  # the host check read the snapshot after the fork
-
-
-def test_ran_names_the_tool_and_the_host_check_when_each_ran(manifest, started, monkeypatch):
-    assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["registry_hosts", "stack-analyser"]
-
-    def broken(project, **kwargs):
-        raise container.Gap("stack-analyser failed (exit 1): boom", "analyze again")
-
-    monkeypatch.setattr(stack_analyser, "run", broken)
-    assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["registry_hosts"]
-    monkeypatch.setattr(stack_analyser, "run", lambda project, **kwargs: FORK)
-    monkeypatch.setattr(stack_recognition, "check_hosts", lambda entries, project: 1 / 0)
-    assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["stack-analyser"]
+    assert state["opened"] == 1
+    assert any(e["id"] == "stripe" for e in answer["found"])
 
 
 def test_a_legacy_inventory_requires_refresh_before_stack_reads_source(tmp_path, monkeypatch):
@@ -645,7 +647,7 @@ def test_without_the_tool_no_build_tool_is_named_and_every_source_runs(tmp_path,
 
     monkeypatch.setattr(stack_analyser, "run", broken)
     record = stack_recognition.ensure(manifest, registry(PYTHON))
-    assert record["tools"] is None and record["ran"] == ["registry_hosts"]
+    assert record["tools"] is None and record["ran"] == []
 
 
 def test_a_cached_negative_from_v1_is_replaced_with_the_grounded_extension(tmp_path, monkeypatch):

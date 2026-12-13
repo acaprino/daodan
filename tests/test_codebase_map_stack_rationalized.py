@@ -366,7 +366,7 @@ def test_the_record_gives_each_checker_s_status_and_a_package_the_release_does_n
     """MinIO has no PyPI rule: the package `minio` is a library of the unit, not a guess of the recogniser."""
     record = _stack(tmp_path, {"pyproject.toml": '[project]\nname = "app"\ndependencies = ["fastapi", "minio"]\n',
                                "app.py": "import minio\n"})
-    assert [(c["checker"], c["state"]) for c in record["checkers"]] == [("stack-analyser", "ran"), ("host", "ran")]
+    assert [(c["checker"], c["state"]) for c in record["checkers"]] == [("stack-analyser", "ran")]
     assert "minio" not in {e["id"] for e in record["technologies"] + record["mentioned"]}
     assert any(lib["name"] == "minio" and "id" not in lib for m in record["modules"] for lib in m["libraries"])
 

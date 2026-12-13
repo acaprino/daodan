@@ -199,16 +199,17 @@ def test_over_budget_is_a_failed_checker_without_partial_package_facts(started, 
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 1)
     record = stack_recognition.ensure(manifest)
     assert "stack-analyser" not in record["ran"] and record["tools"] is None
-    assert "registry_hosts" in record["ran"] and "packages" not in record
+    assert record["ran"] == [] and "packages" not in record
     assert any(g["kind"] == "checker_failed" and "exceeds" in g["detail"] for g in record["gaps"])
 
 
 def test_item_budget_includes_every_nested_component_before_normalization(monkeypatch):
-    answer = {"evidence": [{}], "childs": [{"declarations": [{}]}, {"childs": [{"declarations": [{}]}]}]}
-    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 7)
+    answer = {"evidence": [{}], "hostGaps": [{}], "childs": [{"declarations": [{}]},
+              {"childs": [{"mentions": [{}, {}], "declarations": [{}]}]}]}
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 10)
     stack_analyser._check_size(answer)
-    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 6)
-    with pytest.raises(container.Gap, match="exceeds 6 items"):
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 9)
+    with pytest.raises(container.Gap, match="exceeds 9 items"):
         stack_analyser._check_size(answer)
 
 
