@@ -2,7 +2,7 @@
 
 **Partire da [FindModules.run](../../../daodan/core/pipeline/__init__.py).** È qui che si vede quali fonti vengono eseguite. La presenza di un lettore in una tabella indica una possibilità. Il risultato del progetto è quello delle voci in `premap.json.sources`, con stato, versione, motivo, fatti e lacune.
 
-Confronto fra `eb8711e66` e le modifiche Build Units fino a `81eeb0944`. Il secondo albero include anche lo Step 9 di `620d71688`. Le [misure ripetibili](README.md) distinguono i due rami usati durante le prove e i confronti storici.
+Confronto fra `eb8711e66` e le modifiche Build Units fino a `867059ace`. Le [misure ripetibili](README.md) distinguono le modifiche di questo intervento dalle integrazioni parallele degli host e dello Step 9.
 
 ## Che cosa si può togliere
 
@@ -14,9 +14,11 @@ Confronto fra `eb8711e66` e le modifiche Build Units fino a `81eeb0944`. Il seco
 | Produttori statici di pacchetti nel benchmark | 7 | 7 | Grafo, npm, JVM, MSBuild, build Python, pip e vcpkg. Il fork si misura separatamente |
 | Fonti del percorso di compatibilità `package_facts` | 6 | 7 + fork | Eliminato il secondo ciclo manuale di esecuzione e join. Usa `premap.derive` sui dati disponibili senza runner |
 | Chiamate a `_read_units` per Step 4 a freddo | 3 | 1 | Medesimo conteggio su tutti e cinque i casi misurati. Una chiamata comprende più file |
+| Decodifiche JSON per inventario npm | 6 valide e 5 malformate | 1 e 1 | Due file, lettori degli script, Compose, modello npm, ripristino e lock. Estendendo il test a CI e vincoli, il primo intervento lasciava ancora tre decodifiche del file valido in Renovate, ora eliminate |
+| Aperture di `stack.json` per la verifica di `technologies.state` con i fatti disponibili | 2 | 1 | `stack_recognition.fresh` restituisce il record verificato. Il suo digest comprende già l'intero registro e viene ricalcolato anche per una modifica del registro in memoria |
 | Espressioni regolari per le richieste mise in `versions.py` | 3 | 0 | `semver.Version.parse` per i pin. I nomi di canale restano da risolvere in Kiri |
 
-Contare le funzioni non misura le righe risparmiate. L'adattatore Terraform usa ancora due parser. I controlli di identità, l'invalidazione e la provenienza aggiungono codice. Sul nucleo applicativo il diff rispetto a `620d71688` è di **479 righe aggiunte e 423 rimosse** in 20 file. Il saldo è **+56**. Nessuna riga del fork entra nel conteggio.
+Contare le funzioni non misura le righe risparmiate. L'adattatore Terraform usa ancora due parser. I controlli di identità, l'invalidazione e la provenienza aggiungono codice. In `daodan/core` i tre confronti isolati sono `620d71688..81eeb0944` (+479/−423), `f6099f851..b440f397d` (+97/−106) e `0141db46c..867059ace` (+8/−7). Il saldo su 27 file distinti è **+48 righe**. Le 536 rimozioni includono sostituzioni. I conteggi escludono fork, test, documenti, bundle e commit delle altre attività.
 
 ## Matrice dei dati condivisi
 
@@ -93,6 +95,10 @@ Il nome del lettore rimanda al modulo omonimo in [premap](../../../daodan/core/p
 | just, mise, Task | — | `task_commands.SOURCES`, dump e liste dei comandi nativi | `command_files`, `targets` e relative cartelle agli expert `just`, `mise`, `task`. Una descrizione testuale non autorizza il replay di uno script |
 
 ## Tabelle e algoritmi che restano in Daodan
+
+Il JSON di Node viene letto da `npm_lock.package_documents` una volta per inventario. I risultati sono condivisi in sola lettura fra `npm_start`, `npm_tests`, `npm`, `npm_installed`, `lerna`, `compose`, `renovate` e i comandi delegati che ricevono lo stesso inventario. Un nuovo inventario riparte dai file verificati. La vista `manifests` esclude i documenti illeggibili dalle radici ripristinabili. Restano il sito, il lock e la causa attribuita a `npm-files`. La visita Tree-sitter continua a servire per le righe, assenti da `json.loads`. Le query e le installazioni osservate da npm in Kiri riguardano un altro stato del filesystem.
+
+Per una procedura CI, `compose.Reader` ricava gli script dal manifest inventariato. Un file di supporto senza estensione può non risultare nello snapshot. In quel caso `confinement.safe_subpath` e `read_source` limitano la lettura al progetto, a file regolari senza link e alla dimensione massima già in uso per i sorgenti. Un hash non valido di un file censito interrompe la lettura. Il codice del progetto resta confinato in Kiri.
 
 | Sede | Responsabilità verificabile e motivo |
 |---|---|
