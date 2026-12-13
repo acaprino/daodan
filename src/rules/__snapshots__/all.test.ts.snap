@@ -36,6 +36,7 @@ exports[`all > should match everything 1`] = `
   "angular",
   "angularjs",
   "ansible",
+  "ant",
   "antd",
   "antdicons",
   "anthropic",
