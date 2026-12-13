@@ -714,6 +714,20 @@ test.skipIf(!hasBuild)(
   60_000
 );
 
+test('keeps YAML warnings with project values out of the CLI diagnostics', async () => {
+  const { code, output, out } = await runCli(
+    {
+      'pubspec.yaml': 'name: client\nurl: !secret https://user:canary@example.org/',
+      'compose.yml': 'services: {}\nurl: !secret https://user:canary@example.org/',
+      '.github/workflows/jobs.yml': 'jobs: {}\nurl: !secret https://user:canary@example.org/',
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(out + JSON.stringify(output)).not.toContain('canary');
+}, 20_000);
+
 test('projects only sited host mentions, including child components and safe gaps', async () => {
   const { code, output, out } = await runCli(
     {
@@ -724,9 +738,6 @@ test('projects only sited host mentions, including child components and safe gap
       'bad.json': '{"url": "https://api.telegram.org/canary",}',
       'other/package.json': '{"dependencies":{"https://user:canary@api.telegram.org":"1"}}',
       'invalid/package.json': '{"url": https://api.telegram.org/canary}',
-      'pubspec.yaml': 'name: client\nurl: !secret https://user:canary@example.org/',
-      'compose.yml': 'services: {}\nurl: !secret https://user:canary@example.org/',
-      '.github/workflows/jobs.yml': 'jobs: {}\nurl: !secret https://user:canary@example.org/',
     },
     ['--evidence-only']
   );
