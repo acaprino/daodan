@@ -77,6 +77,69 @@ def test_only_the_supplied_sites_can_be_reviewed(monkeypatch, tmp_path):
     assert hosts.state(manifest, record=tech, environment={}) == "stale"
 
 
+def test_review_failure_is_private_retryable_and_never_asks_when_masking_is_unavailable(tmp_path, monkeypatch):
+    from daodan.core.delegated_tasks import hosts
+    manifest = tmp_path / "manifest.sqlite"
+    tech = facts(mention())
+    sensitive = "https://user:canary@api.telegram.org/?canary"
+    engine = Said(sensitive)
+    engine.model = sensitive
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: None)
+    held = hosts.ensure(manifest, record=tech, environment={}, engine=engine)
+    assert held["state"] == "failed" and not engine.tasks
+    assert held["gaps"][0]["kind"] == "box_prompt_withheld"
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    malformed = hosts.ensure(manifest, record=tech, environment={}, engine=engine)
+    assert malformed["gaps"][0]["kind"] == "box_answer_malformed"
+
+    def broken(task, say, cancelled):
+        say("log", text=sensitive)
+        raise RuntimeError(sensitive)
+
+    engine.run = broken
+    failed = hosts.ensure(manifest, record=tech, environment={}, engine=engine)
+    assert failed["state"] == "failed" and failed["gaps"][0]["kind"] == "box_engine_failed"
+    assert hosts.state(manifest, record=tech, environment={}) == "stale"
+    assert "canary" not in json.dumps([held, malformed, failed]) + hosts.path(manifest).read_text()
+
+
+def test_verified_review_invalidates_on_changes_and_ignores_kept_older_mentions(tmp_path, monkeypatch, capsys):
+    from daodan.core.delegated_tasks import hosts
+    manifest = tmp_path / "manifest.sqlite"
+    tech = facts(mention())
+    assert hosts.ensure(manifest, record=tech, environment={})["state"] == "stub"
+    env = {"DAODAN_TASK_HOSTS": '{"engine":"remote","endpoint":"a"}'}
+    assert hosts.state(manifest, record=tech, environment=env) == "stale"
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    engine = Said('{"reviews":[{"site":1,"context":"test"}]}')
+    review = hosts.ensure(manifest, record=tech, environment=env, engine=engine)
+    assert hosts.recorded(manifest, tech, env) == review
+    assert not hosts.recorded(manifest, {**tech, "inputs_digest": "new"}, env)
+    assert not hosts.recorded(manifest, tech, {})
+    hosts.path(manifest).write_text(json.dumps({**review, "output": "https://canary"}))
+    assert not hosts.recorded(manifest, tech, env)
+    assert delegated_tasks.main(["hosts", str(hosts.path(manifest)), "--prompt"]) == 2
+    assert "canary" not in str(capsys.readouterr())
+    tech["checkers"][0]["state"] = "failed"
+    assert hosts.given(manifest, record=tech) == {"sites": []}
+    empty = hosts.ensure(manifest, record=tech, environment=env, engine=engine)
+    assert empty["output"] == {"proposals": []} and len(engine.tasks) == 1
+
+
+def test_each_batch_can_review_only_its_sites_and_may_abstain(tmp_path, monkeypatch):
+    from daodan.core.delegated_tasks import hosts
+    monkeypatch.setattr(hosts.commands, "PIECE", 165)
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    tech = facts(mention())
+    tech["host_hints"] = [{"basis": "variable", "tech": "telegram", "host": "api.telegram.org",
+                           "line": 2, "path": "api.ts", "scan": "origin"}]
+    engine = Said('{"reviews":[{"site":1,"context":"example"},{"site":2,"context":"unclear"}]}')
+    record = hosts.ensure(tmp_path / "manifest.sqlite", record=tech, environment={}, engine=engine)
+    assert len(engine.tasks) == 2
+    assert [row["basis"] for row in record["output"]["proposals"]] == ["literal"]
+    assert {gap["kind"] for gap in record["gaps"]} == {"box_hosts_dropped"}
+
+
 @pytest.mark.live_llm
 def test_live_review_stays_within_the_lent_catalogue_sites(live_llm_env, secretlint_token, tmp_path):
     import llm_gateway
