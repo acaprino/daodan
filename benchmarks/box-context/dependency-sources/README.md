@@ -4,6 +4,8 @@
 
 **[Matrice per tecnologia, dato e consumatore](build-units-audit.md)** · [misuratore ripetibile](build_units.py) · [regressioni](../../../tests/test_build_unit_evidence.py)
 
+**Risultato sul codice integrato `867059ace`** · [32 gruppi su Modal](https://github.com/acaprino/daodan/actions/runs/49132602355) in 174 s, **6.093 superati, 0 falliti, 235 saltati, 1.613 sottotest superati, 9 avvisi**. La [selezione con Kiri](https://github.com/acaprino/daodan/actions/runs/49132605295) ha superato 84 test mirati e tutti e 6 i casi in VM, con 121 casi fuori dalla selezione. Le selezioni si sovrappongono. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49132950517) è passato con gli stessi sorgenti.
+
 ### Step 4 a freddo
 
 Prima della misura si fissa il criterio di accettazione. A parità di progetto il numero di chiamate a `_read_units` deve scendere senza perdere dichiarazioni, moduli o archi. Il tempo e la memoria si riportano anche quando crescono. Il test usa tre snapshot nuovi per caso, Step 3 già registrato, `fast_scan=True`, nessun modello nativo, `tracemalloc` attivo. Verifica che i conteggi siano stabili nelle tre ripetizioni. I tempi sono mediane, la memoria è la mediana dei picchi Python. Restano esclusi l'RSS di Node, i processi esterni e il costo del container di build.
