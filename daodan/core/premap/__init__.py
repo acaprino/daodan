@@ -78,6 +78,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workflow_triggers": (("declared_in", "event"),),
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
     "ci_builds": (("declared_in", "argv"),),  # a `docker` command a CI step runs: what `dockerfile` reads
+    "ci_jobs": (("declared_in",),),  # a CI job, with Daodan's verdict on it and on its steps (`renovate`)
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
@@ -578,7 +579,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:
-        value.append("ci-prerequisites-v4")
+        value.append("ci-prerequisites-v5")
         value.append("workflow-triggers-v4")
         value.append("yarn-origins-v1")
         value.append("package-roles-v1")

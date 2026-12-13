@@ -232,9 +232,7 @@ def _package_tool(manager: str, name: str, dep: dict) -> str | None:
 def commands(context):
     # Hidden directories are normally outside the code snapshot. Their direct workflow names suffice
     # to select the prepared YAML reader; only that reader opens their content in the container.
-    workflow_dir = PurePosixPath(WORKFLOWS)
-    named = any(p.parent == workflow_dir and p.suffix in (".yml", ".yaml")
-                for p in (PurePosixPath(rel) for rel in context.inventory.files if rel.startswith(WORKFLOWS + "/")))
+    named = any(rel != GITLAB and ci_file(rel) for rel in context.inventory.files)
     folder = context.root / WORKFLOWS
     if not named and not folder.parent.is_symlink() and not folder.is_symlink() and folder.is_dir():
         named = any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in folder.iterdir())
@@ -309,6 +307,23 @@ def _foreign(item) -> bool:
     """Only a job or step the evaluator proves foreign (Windows or macOS) is left out. An unresolved one is still the
     project's: its services, tests, Compose and builds stay reported, and only the dynamic step decides what runs."""
     return not isinstance(item, dict) or item.get("daodanUbuntu") is False
+
+
+def _ci_jobs(rel: str, doc) -> list[dict]:
+    """Each job of a workflow with the verdict GitHub's evaluator gives it in the container (`workflow_linux.mjs`,
+    `daodanUbuntu`: true Daodan's Ubuntu runs it, false another system does, null its condition is unresolved) and
+    its steps' verdicts in order, as the `ci_jobs` facet states them: what the model reads beside the job's text."""
+    jobs = doc.get("jobs") if isinstance(doc, dict) else None
+    return [{"declared_in": f"{rel}#jobs.{job_id}", "ubuntu": job.get("daodanUbuntu"),
+             **({"steps": [step.get("daodanUbuntu") if isinstance(step, dict) else None for step in job["steps"]]}
+                if isinstance(job.get("steps"), list) else {})}
+            for job_id, job in (jobs.items() if isinstance(jobs, dict) else ()) if isinstance(job, dict)]
+
+
+def ci_file(rel: str) -> bool:
+    """Whether GitHub or GitLab reads `rel` as a pipeline: a workflow of `WORKFLOWS` or `GITLAB`."""
+    path = PurePosixPath(rel)
+    return rel == GITLAB or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml"))
 
 
 def _services(rel: str, doc) -> list[dict]:
@@ -864,6 +879,13 @@ def _gitlab_guarded(job: dict) -> bool:
     return any(key in job for key in ("rules", "only", "except")) or job.get("when", "on_success") != "on_success"
 
 
+def _gitlab_ci_jobs(rel: str, doc) -> list[dict]:
+    """Each job of GitLab's pipeline `doc` with a script as the `ci_jobs` facet states it: null where its conditions
+    (`rules`, `only`, `except`, `when`) are unresolved, so Daodan runs none of its lines, else true."""
+    return [{"declared_in": f"{rel}#{job_id}", "ubuntu": None if _gitlab_guarded(job) else True}
+            for job_id, job, _lines in _gitlab_jobs(rel, doc)] if isinstance(doc, dict) else []
+
+
 def _gitlab_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) -> list[dict]:
     """The `tests` entries the lines of GitLab's pipeline `doc` declare (`_declared`), each in the project's
     folder, where GitLab runs them."""
@@ -1003,12 +1025,12 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
 
 
 def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[dict]]:
-    """The services the workflows' jobs declare and the steps that start Docker Compose, as facets, and a gap for a
-    workflow the library could not read."""
+    """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
+    verdict on it (`ci_jobs`), as facets, and a gap for a workflow the library could not read."""
     if answer["returncode"] != 0:
         return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
-    services, steps, triggers, gaps, before, claimed, declared, builds = [], [], [], [], [], set(), [], []
+    services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
     runners = _runners()
     for rel, text in zip(lines[::2], lines[1::2]):
         doc = json.loads(text)
@@ -1024,6 +1046,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             services, gaps = services + found, gaps + said
             declared += _gitlab_tests(rel, doc, [*tests, *declared], read, runners)
             before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
+            jobs += _gitlab_ci_jobs(rel, doc)
         else:
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
@@ -1031,6 +1054,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             declared += _ci_tests(rel, doc, [*tests, *declared], read, runners)
             before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
             builds += _ci_builds(rel, doc)
+            jobs += _ci_jobs(rel, doc)
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
                 for item in before if "cause" in item and not item.get("tests"))
@@ -1039,7 +1063,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),
-                                            ("ci_builds", builds))
+                                            ("ci_builds", builds), ("ci_jobs", jobs))
             if facts}, gaps
 
 

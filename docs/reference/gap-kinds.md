@@ -130,7 +130,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_prompt_withheld` | `__init__.py` | the prompt could not be masked, so it was not sent | |
 | `box_answer_malformed` | `__init__.py` | the answer is not the JSON object of the schema | |
 | `box_item_malformed` | `__init__.py` | one item of the answer is dropped | |
-| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence | |
+| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give: a file past a call's characters, a node, a FOUND fact or a listed file past its list's limit | |
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
 | `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |

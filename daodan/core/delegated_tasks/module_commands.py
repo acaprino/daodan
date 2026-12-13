@@ -1,16 +1,19 @@
-"""Command discovery v6, measured separately from the pipeline task: one call per unit on a text Daodan builds
-(`prepared`), an answer that names a node, and its folder, words and place taken from the node (`check`).
+"""Command discovery v7, measured separately from the pipeline task: one call per unit on a text Daodan builds
+(`prepared`), an answer that names a node, and its folder, words and place taken from the node (`check`). v7 is v6
+with the project's CI (F1 of `docs/plans/avvio-guidato-dal-modello.md`): every job and step, with Daodan's verdict.
 
 The text has three levels (the owner's rule, 5 December 2026). Prose and environment whole (`_around`): the README
-files of the root, of each folder above the unit and of the unit's own, the root's first and the same for every
-unit of a project (a prefix an engine that caches pays once), then the example environment files of those folders;
-the other prose files of those folders are a list of paths and sizes (`PROSE`). Build tool files as a graph of
-command nodes, those of the unit's own files with every line, and sources as a map (`module_graph.text`). An answer
-may ask for more (`read`: a listed prose file, a command file, the lines of a source file of the skeleton): then, and
-only then, the unit has one second call with them (`_requested`), whose answer replaces the first."""
+files of the root, then the CI files and their verdicts (`_ci`), the same for every unit of a project (a prefix an
+engine that caches pays once), then the README files of each folder above the unit and of the unit's own and the
+example environment files of those folders; the other prose files of those folders are a list of paths and sizes
+(`PROSE`). Build tool files as a graph of command nodes, those of the unit's own files with every line, and sources
+as a map (`module_graph.text`). An answer may ask for more (`read`: a listed prose or CI file, a command file, the
+lines of a source file of the skeleton): then, and only then, the unit has one second call with them
+(`_requested`), whose answer replaces the first."""
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import posixpath
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +30,117 @@ PARTS = ("build", "prepare")  # what a command may need first, each grounded lik
 CALL_CHARS = 60_000  # the safety limit of a call's text: what does not fit is left out and told as a gap
 SOURCE_LINES = 200  # the lines of a source file the requests of a call are given
 UNREAD = "not read: its values are read in Daodan's container alone"  # of an environment file that is no example
+CI_CHARS = commands.READ  # the CI files given whole, the same for every unit: past it a file is listed and may be asked
+VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job or step (`ci_jobs`)
+
+_MADE = "gap: how the record was made (schema, digests, binding, sources, approvals), no evidence"
+_GAPS = "gap: a record's gaps are not in the text; the command readers' give the task's box_evidence_partial"
+_NOT = "gap: not in the text: "
+# Where each field of the records of steps 3 to 6 reaches a unit's text: the section that holds it (`SECTIONS`), or a
+# gap with why it does not. `record field`, and `record list[].field` for a field of each item of a list. A field a
+# record adds has no place until this table gives it one (`tests/test_module_evidence.py`).
+SECTIONS = ("README", "CI", "ENV", "PROSE", "UNIT", "ENTRY", "FOUND", "NODES", "VARS", "SKELETON", "MANIFESTS")
+EVIDENCE = {
+    # step 3, `stack_recognition`
+    "stack.json found": "UNIT",  # its technologies, through `technologies.json`
+    "stack.json tools": "gap: it chooses the pre-map's readers, whose facts are FOUND and NODES",
+    "stack.json gaps": _GAPS,
+    **dict.fromkeys(("stack.json schema", "stack.json inputs_digest", "stack.json inventory_digest", "stack.json ran",
+                     "stack.json checkers"), _MADE),
+    # step 4, `premap`: the facets of `premap.IDENTITY`
+    "premap.json excluded": _NOT + "the paths the snapshot leaves out",
+    "premap.json node_installations": _NOT + "the installed Node trees, which a start reads in the container",
+    "premap.json node_declarations": _NOT + "the Node dependencies the lockfiles hold",
+    "premap.json units": "UNIT",  # through the module graph: kind, manifest, folder
+    "premap.json workspace": _NOT + "the workspace a unit belongs to; its manifest's commands are NODES",
+    "premap.json toolchains": "UNIT",  # `tools`, through the module graph's toolchains
+    "premap.json tests": "FOUND",
+    "premap.json prepares": "FOUND",
+    "premap.json starts": "FOUND",
+    "premap.json builds": "FOUND",
+    "premap.json command_files": "NODES",
+    "premap.json targets": _NOT + "the platform targets an app may wait for",
+    "premap.json services": "CI",  # in the job's text
+    "premap.json configured_services": _NOT + "the services Compose declares; Compose's commands are NODES",
+    "premap.json workflow_triggers": "CI",
+    "premap.json compose": "CI",
+    "premap.json ci_builds": "CI",
+    "premap.json ci_jobs": "CI",
+    "premap.json ci_steps": "CI",
+    "premap.json docker_builds": _NOT + "a Dockerfile's stages; MANIFESTS lists the Dockerfile, which may be asked",
+    "premap.json profiles": _NOT + "the deployment profiles",
+    "premap.json packages": "UNIT",  # `libraries`, through `technologies.json`
+    "premap.json package_graphs": _NOT + "the resolved dependency graphs",
+    "premap.json gaps": _GAPS,
+    "premap.json superseded": _GAPS,
+    **dict.fromkeys(("premap.json schema", "premap.json binding", "premap.json egress", "premap.json inputs_digest",
+                     "premap.json sources"), _MADE),
+    # step 4, `module_derive`: the module graph
+    "modules.json modules[].name": "UNIT",
+    "modules.json modules[].id": "UNIT",  # its unit's name stands for it
+    "modules.json modules[].kind": "UNIT",
+    "modules.json modules[].paths": "UNIT",
+    "modules.json modules[].manifests": "UNIT",  # the first; the others are NODES or MANIFESTS
+    "modules.json modules[].description": "UNIT",
+    "modules.json modules[].languages": "UNIT",
+    "modules.json modules[].coverage": "UNIT",  # `files`
+    "modules.json modules[].toolchains": "UNIT",
+    "modules.json modules[].dependencies": "UNIT",  # `uses` and `used_by`, among the project's modules
+    "modules.json modules[].evidence": "UNIT",  # its first two lines, as written
+    "modules.json modules[].files": "SKELETON",  # what its entry files declare; MANIFESTS and NODES its build files
+    "modules.json modules[].members": _NOT + "the members of a workspace, which are units of their own",
+    "modules.json modules[].external": _NOT + "the packages outside the project it uses",
+    "modules.json modules[].ecosystems": _NOT + "its package ecosystems; its toolchains are UNIT",
+    "modules.json modules[].responsibility": _NOT + "what it is for, as the graph words it; UNIT has its description",
+    **dict.fromkeys(("modules.json modules[].aliases", "modules.json modules[].conflicts",
+                     "modules.json modules[].excluded", "modules.json modules[].location",
+                     "modules.json modules[].named", "modules.json modules[].nature",
+                     "modules.json modules[].provenance", "modules.json modules[].registered_by",
+                     "modules.json modules[].status", "modules.json modules[].members_digest",
+                     "modules.json modules[].gaps"), _NOT + "how the graph knows the module, no command"),
+    "modules.json modules": "UNIT",
+    "modules.json edges": _NOT + "the edges between modules; UNIT's uses and used_by are their dependencies",
+    "modules.json gaps": _GAPS,
+    **dict.fromkeys(("modules.json schema", "modules.json binding", "modules.json changes", "modules.json coverage",
+                     "modules.json edges_stamp", "modules.json inputs_digest", "modules.json notes",
+                     "modules.json premap_digest"), _MADE),
+    # step 4, `technologies`
+    "technologies.json modules[].technologies": "UNIT",  # and the surfaces they give
+    "technologies.json modules[].libraries": "UNIT",
+    "technologies.json modules[].frameworks": "UNIT",
+    "technologies.json modules[].resolved_libraries": _NOT + "the resolved packages and their versions",
+    "technologies.json modules[].services": _NOT + "the external services it uses",
+    "technologies.json modules[].configured_services": _NOT + "the services Compose and the CI declare for it",
+    "technologies.json modules[].tools": _NOT + "the tools the stack names; the graph's toolchains are UNIT",
+    "technologies.json modules[].technology_evidence": _NOT + "the signs of each technology",
+    **dict.fromkeys(("technologies.json modules[].id", "technologies.json modules[].name",
+                     "technologies.json modules[].kind", "technologies.json modules[].paths",
+                     "technologies.json modules[].languages", "technologies.json modules[].toolchains"),
+                    "UNIT"),  # the module graph's, the same
+    **dict.fromkeys(("technologies.json modules[].aliases", "technologies.json modules[].nature",
+                     "technologies.json modules[].provenance"), _NOT + "how the graph knows the module, no command"),
+    "technologies.json modules": "UNIT",
+    "technologies.json technologies": "UNIT",
+    "technologies.json units": _NOT + "the technologies of each build unit; UNIT gives its module's",
+    "technologies.json configured_services": _NOT + "the services Compose and the CI declare",
+    "technologies.json mentioned": _NOT + "the technologies only prose mentions; the README files are given whole",
+    "technologies.json gaps": _GAPS,
+    **dict.fromkeys(("technologies.json schema", "technologies.json checkers", "technologies.json inputs_digest",
+                     "technologies.json manifest", "technologies.json root", "technologies.json stack_digest",
+                     "technologies.json target"), _MADE),
+    # step 5, `entry_points`: the facets of `entry_points.IDENTITY`
+    "entry-points.json noir_entries": "ENTRY",
+    "entry-points.json framework_entries": "ENTRY",
+    "entry-points.json gaps": _GAPS,
+    **dict.fromkeys(("entry-points.json schema", "entry-points.json binding", "entry-points.json bound",
+                     "entry-points.json egress", "entry-points.json inputs_digest", "entry-points.json sources"),
+                    _MADE),
+    # step 6, `engine-edges.sqlite` (`edge_store`)
+    "engine-edges edges": _NOT + "the calls between symbols; SKELETON gives what the entry files declare",
+    "engine-edges holes": _NOT + "the calls the analyzers did not resolve",
+    "engine-edges externals": _NOT + "the calls into packages outside the project",
+    "engine-edges meta": _MADE,
+}
 
 
 def _schema() -> dict:
@@ -49,8 +163,11 @@ OUTPUT = _schema()
 SYSTEM = (
     "You give, for one module of a software project, how it starts in development and how its tests run. You have "
     "no tools. The text opens with files given whole, each under `=== path ===`, each line after its number: the "
-    "README files of the root, of the folders above the module and of the module, then their example environment "
-    "files (ENV names one not read). PROSE lists the other documents there, path and size, not shown. Then UNIT, a "
+    "README files of the root; the project's CI files, then CI: each job (`file#jobs.<id>`, or `file#<id>` of "
+    "GitLab) with Daodan's verdict on it (yes: it runs on Daodan's Ubuntu, no: on another system, ?: its condition "
+    "is unresolved) and after `steps` its steps' in order, and a CI file not shown with its size; the README files "
+    "of the folders above the module and of the module, then their example environment files (ENV names one not "
+    "read). PROSE lists the other documents there, path and size, not shown. Then UNIT, a "
     "JSON line of what is known of the module, manifest lines (`path:line| text`), ENTRY (the processes that start "
     "it), FOUND (what the build tool readers found: `id | words | root | place`), NODES, VARS, SKELETON (what its "
     "entry files declare, each after its line) and MANIFESTS (its build files with no NODES, path and size, not "
@@ -75,7 +192,7 @@ SYSTEM = (
     "manifest line that makes it apply and has its text; else source proposal, declared_in null, rests_on the "
     "path:line places it is built from, and why.\n"
     "- read: empty, unless a start or test cannot be settled from this text. Then the lines to read, each a path "
-    "with from and to (null for the whole file): a PROSE or MANIFESTS file, a NODES file (a node cut or by name), "
+    "with from and to (null for the whole file): a PROSE, CI or MANIFESTS file, a NODES file (a node cut or by name), "
     "or a SKELETON file from an entry's line (200 lines a file at most). You are asked once more with them under "
     "READ and your commands as SO FAR: that answer replaces this one; its read is not followed.\n"
     "- Never invent a flag, file, script or port. A module that does not start or has no tests: a gap with kind "
@@ -192,8 +309,8 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
     files whole, then the example environment files whole, each line after its number, while `room` characters hold
     them, and `PROSE`, the other prose files by path and size (no list of names says which matter: the model
     asks); `prefix`, the characters of the root's README files, which the call's limit alone bounds, whatever the
-    unit, so that they are the same for every unit; `whole`, the files given whole; `left`, those that did not fit;
-    `listed`, the files an answer may ask for."""
+    unit, so that they are the same for every unit; `whole`, the files given whole; `left`, those that did not fit
+    and the prose files past the list's `FACT_ITEMS`; `listed`, the files an answer may ask for."""
     blocks, whole, left, listed, prefix = [], [], [], {}, 0
     files = [(rel, True) for folder in folders for rel in documents.get(folder, ()) if _readme(rel)]
     files += [(rel, body) for folder in folders for rel, body in environment.get(folder, ())]
@@ -214,21 +331,53 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
         prefix += len(block) if first else 0
     others = [rel for folder in folders for rel in documents.get(folder, ()) if not _readme(rel)]
     listed.update({rel: sizes.get(rel, 0) for rel in others[:commands.FACT_ITEMS]})
+    left += others[commands.FACT_ITEMS:]  # a count in the text, and a gap that names them
     more = len(others) - commands.FACT_ITEMS
     index = [f" {rel} {size}\n" for rel, size in listed.items()] + ([f" +{more}\n"] if more > 0 else [])
     return {"text": "".join([*blocks, *(["PROSE:\n", *index] if index else [])]), "prefix": prefix, "whole": whole,
             "left": left, "listed": listed}
 
 
+def _ci(record: dict, files, text, sizes: dict) -> dict:
+    """The CI files whole, each line after its number, while `CI_CHARS` hold them, then `CI`: Daodan's verdict on each
+    job and its steps (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions), each file past the
+    limit by path and size and one with no verdict. The same for every unit: no rule says which jobs serve which
+    module, the model reads them. The files are those Renovate reads (`renovate.ci_file`) and those the jobs cite;
+    `listed` those an answer may ask for, `left` those not given, which a gap names."""
+    from daodan.core.premap import renovate
+
+    jobs = [job for job in record.get("ci_jobs") or () if isinstance(job, dict) and job.get("declared_in")]
+    judged = {job["declared_in"].partition("#")[0] for job in jobs}
+    blocks, lines, whole, left, listed, room = [], [], [], [], {}, CI_CHARS
+    for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
+        body = text(rel)
+        block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
+        if block is not None and len(block) <= room:
+            room -= len(block)
+            blocks.append(block)
+            whole.append(rel)
+        else:
+            left.append(rel)
+            listed.update({rel: sizes.get(rel, len(body))} if body is not None else {})
+            lines.append(f" {rel} {sizes.get(rel, len(body))}" if body is not None else f" {rel} not readable")
+        lines += [] if rel in judged else [f" {rel} no verdict"]
+    lines += [f" {job['declared_in']} {VERDICTS.get(job.get('ubuntu'), '?')}"
+              + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else "")
+              for job in jobs]
+    return {"text": "".join([*blocks, *(["CI:\n", *(line + "\n" for line in lines)] if lines else [])]),
+            "whole": whole, "left": left, "listed": listed}
+
+
 def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[str, int]:
     """The unit's build files (`files`, path and size) that no shown node comes from: a manifest of a module of the
-    graph (`known`) or a file the snapshot records as a build file by its name (`source_files.is_build_file`), the
-    first `FACT_ITEMS`. A format with no command reader (`deps.edn`, `build.zig`) is read only where an answer asks."""
+    graph (`known`) or a file the snapshot records as a build file by its name (`source_files.is_build_file`); the
+    text lists the first `FACT_ITEMS`. A format with no command reader (`deps.edn`, `build.zig`) is read only where an
+    answer asks."""
     from daodan.core import source_files
 
     found = [rel for rel in sorted(files) if rel not in shown
              and (rel in known or source_files.is_build_file(posixpath.basename(rel)))]
-    return {rel: files[rel] for rel in found[:commands.FACT_ITEMS]}
+    return {rel: files[rel] for rel in found}
 
 
 def _meta(row: dict, tools: list[str], stack: dict) -> str:
@@ -258,9 +407,12 @@ def _evidence(one: dict, text) -> list[str]:
 
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
-    """Each selected unit's text (`_around`, then `module_graph.text`), what its answer may cite and what it may ask
-    to read, from the records beside `manifest`, the project's command files and its prose; None selects all units.
-    Nothing of the project runs."""
+    """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
+    its answer may cite and what it may ask to read, from the records beside `manifest`, the project's command files,
+    its CI and its prose; None selects all units. Nothing of the project runs. The evidence is computed here, from
+    what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text, is what a
+    record made from it is keyed by. The text is the project's data: Secretlint masks it before any call, and a
+    call whose text cannot be masked is not sent (`delegated_tasks.run`)."""
     from daodan.core import technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
@@ -290,8 +442,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             documents.setdefault(posixpath.dirname(rel) or ".", []).append(rel)
         environment, untracked = _environment(Path(store["root"]))
         unnamed = [rel for held in environment.values() for rel, body in held if body is None]
-        # the root's README files, the same head of every unit: what they take is no room of a unit's own nodes
-        head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"]
+        ci = _ci(record, project.files, project.text, sizes)
+        # the root's README files and the CI, the same head of every unit: what they take is no room of its own nodes
+        head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"] + len(ci["text"])
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
         nodes, variables, unread = _nodes(project, manifest, store, record)
@@ -308,26 +461,35 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
                           if posixpath.normpath(fact.get("root") or ".") in roots}
             pool = module_graph.subgraph(nodes, linked, one, graph, names)
             declared = module_graph.skeleton(store, graphs[name])
+            facts = list(candidates.items())
             text, citable, shown = module_graph.text(
                 name, _meta(rows[name], tools, stack.get(one["id"], {})), _evidence(one, project.text),
-                entries.get(name, []), dict(list(candidates.items())[:commands.HEAD_ITEMS]), pool, variables,
-                declared, CALL_CHARS - head)
+                entries.get(name, []), dict(facts[:commands.HEAD_ITEMS]), pool, variables, declared,
+                CALL_CHARS - head)
             from_nodes = {path for node in pool["nodes"]
                           for path in (node["file"], entry_file(node), ownership_file(node))}
-            built = _manifests(index.get(name, {}), known, from_nodes)
+            files = _manifests(index.get(name, {}), known, from_nodes)
+            built = dict(list(files.items())[:commands.FACT_ITEMS])
             text += "".join(["\nMANIFESTS:", *(f"\n {rel} {size}" for rel, size in built.items())]) if built else ""
             cut = [node["id"] for node in pool["nodes"] if node["id"] in pool["own"] and node["id"] not in shown]
             folder = PurePosixPath(posixpath.normpath(module["root"]))
             above = [parent.as_posix() for parent in (*reversed(folder.parents), folder)]
-            around = _around(above, documents, environment, sizes, project.text, CALL_CHARS - len(text))
+            around = _around(above, documents, environment, sizes, project.text,
+                             CALL_CHARS - len(text) - len(ci["text"]))
             # what an answer may ask: a listed file or a command file in any lines, a file of the skeleton in few
             readable = {**{line: False for line in declared if line in project.files},
                         **{node["file"]: True for node in pool["nodes"]}, **{rel: True for rel in around["listed"]},
-                        **{rel: True for rel in built}}
+                        **{rel: True for rel in built}, **{rel: True for rel in ci["listed"]}}
+            shared = around["prefix"] + len(ci["text"])  # the root's README files, then the CI
+            whole = around["text"][:around["prefix"]] + ci["text"] + around["text"][around["prefix"]:] + text
+            # what the text does not give, a gap names: by file, node or FOUND id
+            left = [*around["left"], *ci["left"], *cut, *(key for key, _ in facts[commands.HEAD_ITEMS:]),
+                    *list(files)[commands.FACT_ITEMS:]]
             inputs[name] = {"module": {**module, "tools": tools}, "found": candidates,
-                            "text": around["text"] + text, "nodes": citable, "shown": shown, "readable": readable,
-                            "before": len(around["text"]), "prefix": around["prefix"], "whole": around["whole"],
-                            "left": [*around["left"], *cut]}
+                            "text": whole, "nodes": citable, "shown": shown, "readable": readable,
+                            "before": len(around["text"]) + len(ci["text"]), "prefix": shared,
+                            "whole": [*around["whole"], *ci["whole"]], "left": left,
+                            "digest": hashlib.sha256(whole.encode()).hexdigest()}
         missing = [*(["the snapshot has no import graph or PageRank"] if not semantic else []),
                    *(["command files not read whole: " + "; ".join(unread)] if unread else []),
                    *([f"{', '.join(unnamed)} {UNREAD}, their variable names not known"] if unnamed else []),
@@ -470,15 +632,16 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     dropped alone, with its gap); for a unit, kind and surface the
     best stays (node-backed, then cited, then proposal; the first given of a tie); the same invocation is one
     command of all its modules, a different build or prepare among them a gap. What a unit's text left out (`left`:
-    a README, the lines of a node of its own files) and what an answer asked to read and was not given (`unread`)
-    are gaps too."""
+    a README, a CI file, the lines of a node of its own files, a FOUND fact, a prose or build file past its list) and
+    what an answer asked to read and was not given (`unread`) are gaps too."""
     grounds = commands._Grounds({}, project, exact_manifests=True)
     gaps = []
     if given.get("evidence_partial"):
         gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
     for name, unit in sorted(given["modules"].items()):
         if unit.get("left"):
-            detail = f"{name}: over the {CALL_CHARS} characters of a call, not in its text: {', '.join(unit['left'])}"
+            detail = (f"{name}: not in its text, past the {CALL_CHARS} characters of a call or a list's limit: "
+                      f"{', '.join(unit['left'])}")
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail[:delegated_tasks.GAP_TEXT]))
         if len(unit["text"]) > CALL_CHARS:  # the map alone: what is whole (README, own nodes) is within the limit
             detail = f"{name}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
