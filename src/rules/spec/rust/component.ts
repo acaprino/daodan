@@ -49,28 +49,42 @@ async function inheritedDependencies(
   const root = path.resolve(provider.basePath);
   const explicit =
     typeof member.package?.workspace === 'string'
-      ? path.resolve(folder, member.package.workspace)
+      ? path.join(folder, member.package.workspace)
       : undefined;
+  // Cargo's `package.workspace` names the root directly, which need not be an ancestor of the member.
+  if (explicit) {
+    if (!insideProject(root, { from: explicit, target: '.' })) return {};
+    const shared = await sharedTable(provider, explicit);
+    return shared ?? {};
+  }
   let dir = folder;
   while (path.resolve(dir) !== root && path.dirname(dir) !== dir) {
     dir = path.dirname(dir);
     if (!insideProject(root, { from: dir, target: '.' })) break;
-    if (explicit && explicit !== path.resolve(dir)) continue;
-    const items = await provider.listDir(dir);
-    const manifest = items.find((item) => item.type === 'file' && item.name === 'Cargo.toml');
-    if (!manifest) continue;
-    const content = await provider.open(manifest.fp);
-    if (!content) continue;
-    try {
-      const data = parseToml(content) as unknown as RustCargo;
-      if (isRecord(data.workspace))
-        return isRecord(data.workspace.dependencies) ? data.workspace.dependencies : {};
-    } catch {
-      // A malformed parent does not identify an inherited package.
-      return {};
-    }
+    const shared = await sharedTable(provider, dir);
+    if (shared) return shared;
   }
   return {};
+}
+
+/** The `[workspace.dependencies]` of the Cargo.toml in `dir`; undefined where it holds no `[workspace]`. */
+async function sharedTable(
+  provider: BaseProvider,
+  dir: string
+): Promise<Record<string, unknown> | undefined> {
+  const items = await provider.listDir(dir);
+  const manifest = items.find((item) => item.type === 'file' && item.name === 'Cargo.toml');
+  if (!manifest) return undefined;
+  const content = await provider.open(manifest.fp);
+  if (!content) return undefined;
+  try {
+    const data = parseToml(content) as unknown as RustCargo;
+    if (!isRecord(data.workspace)) return undefined;
+    return isRecord(data.workspace.dependencies) ? data.workspace.dependencies : {};
+  } catch {
+    // A malformed parent does not identify an inherited package.
+    return {};
+  }
 }
 
 export const detectRustComponent: ComponentMatcher = async (files, provider) => {
@@ -105,7 +119,8 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
 
     const dependencies: Analyser['dependencies'] = [];
     const external = new Set<string>();
-    const lines = await tomlKeyLines(content);
+    // The deepest path read is four parts: `target`, its condition, the table and the key.
+    const lines = await tomlKeyLines(content, 4);
     let inherited: Record<string, unknown> | undefined;
     // Each table is its own declaration: the package's, a target's (`[target.'cfg(unix)'.dependencies]`) and the
     // workspace's shared one. The shared table lists versions members may take: only what members use is a technology.
@@ -136,6 +151,17 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
             });
             value = Object.hasOwn(inherited, alias) ? inherited[alias] : undefined;
             if (value === undefined) {
+              // The shared table is out of reach (outside the analysed root, malformed): the member still declares it.
+              const line = lines.get([...prefix, key, alias].join('\0'));
+              pl.declare({
+                type: 'rust',
+                name: alias,
+                path: file.fp,
+                group: key,
+                ...(prefix[0] === 'target' && { target: prefix[1] }),
+                inherited: true,
+                ...(line !== undefined && { line }),
+              });
               dependencies.push(['rust', alias, 'workspace']);
               continue;
             }

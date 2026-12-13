@@ -120,7 +120,9 @@ catalogue match. Each has a type, name, project-relative path and source. Reader
 declared version constraint and Python environment marker. Cargo declarations also carry the table (`group`:
 `dependencies`, `dev-dependencies`, `build-dependencies` or `workspace.dependencies`), the platform `target` of a
 `[target.<cfg>]` table, the `alias` key of a renamed package and `inherited` for `workspace = true`, each table as its
-own declaration and its line from the TOML grammar. Composer platform packages (`php`, `ext-*`, `lib-*`,
+own declaration and its line from the TOML grammar. An inherited package is named from the workspace root's shared
+table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
+as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
 `composer-*-api`) are not declared, as Composer installs none of them. Flattening keeps the original manifest paths.
 Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 

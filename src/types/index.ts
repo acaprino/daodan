@@ -64,7 +64,7 @@ export interface Declaration {
   /** Relative to the analysed root, with `/`. */
   path: string;
   line?: number;
-  /** The manifest section that states it (`dev-dependencies`, `require-dev`): each section is its own declaration. */
+  /** The manifest section that states it (Cargo's `dev-dependencies`, `workspace.dependencies`): each its own declaration. */
   group?: string;
   /** The platform condition of the section, as the manifest writes it (Cargo's `cfg(unix)`). */
   target?: string;

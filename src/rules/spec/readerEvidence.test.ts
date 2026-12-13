@@ -520,6 +520,41 @@ test('declares each Cargo table on its own with its target, alias, inheritance a
   expect(rust.some((item) => item.name === 'member')).toBe(false);
 });
 
+test('declares an inherited Cargo dependency whose shared table it cannot read, and reads a root named by the member', async () => {
+  const result = await scan({
+    'ws/Cargo.toml': '[workspace]\nmembers = ["../app"]\n[workspace.dependencies]\nx = { package = "serde", version = "1" }',
+    'app/Cargo.toml': '[package]\nname = "app"\nworkspace = "../ws"\n[dependencies]\nx.workspace = true',
+    'lone/Cargo.toml': '[package]\nname = "lone"\n[dependencies]\ntokio.workspace = true',
+  });
+  const rust = (result.toJson('', true).declarations ?? []).filter(
+    (item) => item.type === 'rust' && item.group === 'dependencies'
+  );
+
+  expect(rust).toStrictEqual(
+    expect.arrayContaining([
+      {
+        type: 'rust',
+        name: 'serde',
+        path: 'app/Cargo.toml',
+        source: 'stack-analyser',
+        group: 'dependencies',
+        alias: 'x',
+        inherited: true,
+        line: 5,
+      },
+      {
+        type: 'rust',
+        name: 'tokio',
+        path: 'lone/Cargo.toml',
+        source: 'stack-analyser',
+        group: 'dependencies',
+        inherited: true,
+        line: 4,
+      },
+    ])
+  );
+});
+
 test('declares no Composer platform package and keeps PHP recognised', async () => {
   const result = await scan({
     'composer.json': JSON.stringify({

@@ -112,6 +112,24 @@ describe('files of an untrusted repository', () => {
 
     expect(names).toStrictEqual([`ext-${'a'.repeat(5000)}!`]);
   });
+
+  it('should read the lines of a Cargo.toml whose table names are thousands of parts deep', async () => {
+    const deep = Array.from({ length: 5000 }, () => 'a').join('.');
+    const pairs = Array.from({ length: 10_000 }, (_, i) => `k${i} = 1`).join('\n');
+    const start = performance.now();
+    const result = await analyse({
+      'Cargo.toml': `[package]\nname = "x"\n[dependencies]\nserde = "1"\n[${deep}]\n${pairs}\n`,
+    });
+
+    expect(performance.now() - start).toBeLessThan(5000);
+
+    const json = result.toJson('', true);
+    const serde = [json, ...json.childs]
+      .flatMap((item) => item.declarations ?? [])
+      .find((item) => item.name === 'serde');
+
+    expect(serde?.line).toBe(4);
+  });
 });
 
 describe('writing the output', () => {

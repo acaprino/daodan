@@ -21,9 +21,10 @@ function keyParts(key: string): string[] {
 /**
  * The 1-based line of each table and pair of a TOML text, by its key path joined with `\0`: in a table header, a
  * dotted key or an inline table, the first place that writes the path or a prefix of it. The TOML grammar gives the
- * positions, which the TOML data model has none of. An empty map for a text the grammar does not parse whole.
+ * positions, which the TOML data model has none of. An empty map for a text the grammar does not parse whole. Only the
+ * first `depth` parts of a path are kept: a key written thousands of parts deep costs no more than a short one.
  */
-export async function tomlKeyLines(text: string): Promise<Map<string, number>> {
+export async function tomlKeyLines(text: string, depth: number): Promise<Map<string, number>> {
   const lines = new Map<string, number>();
   const parser = await bundledParser('toml');
   const tree = parser.parse(text);
@@ -41,8 +42,15 @@ export async function tomlKeyLines(text: string): Promise<Map<string, number>> {
       }
       const key = node.firstNamedChild;
       if (!key) continue;
-      const at = [...above, ...keyParts(key.text)];
-      for (let cut = 1; cut <= at.length; cut++) {
+      let at = above;
+      if (above.length < depth) {
+        try {
+          at = [...above, ...keyParts(key.text)].slice(0, depth);
+        } catch {
+          continue; // a key TOML refuses on its own: no line for it or what it holds
+        }
+      }
+      for (let cut = above.length + 1; cut <= at.length; cut++) {
         const joined = at.slice(0, cut).join('\0');
         if (!lines.has(joined)) lines.set(joined, node.startPosition.row + 1);
       }
