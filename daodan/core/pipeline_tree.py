@@ -198,6 +198,7 @@ def tree(decl: dict) -> dict:
     row("s4", "p4", "gitmodules", "premap/gitmodules.py", "lettore", "host", ".gitmodules", "I submodule Git dichiarati.", all=True, declared="gitmodules")
     row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
+    row("s4", "p4", "valutazione degli host", "delegated_tasks/hosts.py", "strumento", "host", "Modello scelto tramite Mukade", "Valuta menzioni e ipotesi dinamiche del catalogo. Riceve solo host, servizio, tipo di indizio, file e riga. Le proposte restano separate dai servizi configurati.", all=True)
 
     # 5 punti di ingresso (find_entry_points)
     F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
@@ -317,6 +318,7 @@ def tree(decl: dict) -> dict:
             "lettori degli ingressi": "per ogni file letto",
             "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS,
             "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
+            "valutazione degli host": "se il modello è configurato e ci sono menzioni o indizi verificati",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",
             "dialetti CSS": "se ci sono fogli Sass, Less, Stylus o Tailwind", "lettore dell'indice": "per ogni indice prodotto",
@@ -354,7 +356,7 @@ def tree(decl: dict) -> dict:
             r["when"] = WHEN.get(name, "")
         r["when_plan"] = ("se il passo 3 ha trovato " + FOUND[name]) if name in FOUND else r["when"]
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
-              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json e technologies.json",
+              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json, technologies.json e hosts-box.json",
               "s5": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s6": "gli archi provati (engine-edges.sqlite)",
               "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "s9": "security.json", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",

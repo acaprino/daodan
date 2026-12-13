@@ -4,8 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). Two tasks
-exist: `commands` and `runnable` (`TASKS`).
+([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable` and `hosts`.
 
 ## The record
 
@@ -14,7 +13,7 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | the task's name: `commands` or `runnable` |
+| `box` | `commands`, `runnable` or `hosts` |
 | `version` | the task's `VERSION`; a record of another version is read as `missing` |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
@@ -69,6 +68,24 @@ DAODAN_TASK='{"engine": "claude_code"}'
 `ensure` returns the record on disk while it is `fresh`, and otherwise asks again and replaces the file whole. The
 digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
 setting. A `failed` record is never fresh. A `stub` is kept and becomes stale once a setting is there.
+
+## The `hosts` task
+
+During module discovery, `hosts.ensure` reuses verified sites from the current scan. A separate
+`daodan delegate hosts <manifest.sqlite>` call requires a fresh, verified snapshot. It accepts no
+raw JSON or project root. With no setting (`DAODAN_TASK_HOSTS` or the shared setting) it writes a
+stub. With no eligible site it makes no call. A failed scanner's historical sites stay out.
+
+Secretlint checks numbered JSON rows before Mukade sees them. Each row gives the catalogue pair,
+relative file, line and basis (`literal`, `domain`, `variable`). Source, expressions and URLs stay
+out. The task stops on a failed batch. It accepts only the first valid answer for a site in that
+batch, with a context of `test`, `example`, `candidate` or `unclear`. All provenance is joined
+locally. A literal remains `mentioned`. A dynamic suggestion is `inferred` or omitted on abstention.
+
+Only `hosts-box.json` holds the review. Its receipt, attribution digest, task version and engine
+setting govern reuse. A failed or partial review is retried on the next pass. Provider errors
+and events cannot supply free text. Read `host_review.output.proposals` on the global stack.
+No proposal selects a tool, configures a service, creates an edge or establishes use.
 
 ## The `commands` task
 
@@ -143,9 +160,10 @@ daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
 daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first calls, nothing asked
 daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
 daodan delegate runnable <manifest.sqlite> --prompt
+daodan delegate hosts <manifest.sqlite> --input
 ```
 
-`SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
+For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
 record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
 JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting. `daodan box` is
 accepted as another name of the command, and `daodan.core.boxes` as another import name of the package.
@@ -156,6 +174,6 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
   ([ADR](../../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md));
   `runnable` reads the project's command nodes through it.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_module_commands.py` (`module_commands`).
+  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).
