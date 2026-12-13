@@ -389,6 +389,23 @@ def test_partial_results_keep_only_catalogued_mentions_on_verified_files(manifes
     assert {"kind": "host_values_unreadable", "path": "api/pay.py", "reason": "parser"} in answer["gaps"]
 
 
+@pytest.mark.parametrize("partial", [
+    {"childs": [], "evidence": FORK["evidence"]},
+    {**FORK, "mentions": [], "hostGaps": [{"path": "api/pay.py", "reason": "parser"}]},
+])
+def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_path, monkeypatch, partial):
+    manifest = snapshot_of(tmp_path, FILES)
+    answers = iter([partial, FORK])
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: next(answers))
+    incomplete = stack_recognition.ensure(manifest, REGISTRY)
+    assert {e["id"] for e in incomplete["found"]} == {"redis", "python"}
+    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable"} for g in incomplete["gaps"])
+    assert stack_recognition.ensure(manifest, REGISTRY) == incomplete
+    complete = stack_recognition.ensure(manifest, REGISTRY, retry_failed=True)
+    assert [s["line"] for e in complete["found"] if e["id"] == "stripe" for s in e["signs"]] == [2]
+    assert stack_recognition.ensure(manifest, REGISTRY, retry_failed=True) == complete
+
+
 def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():
     fake = evidence("stripe", "host", "https://api.stripe.com/?canary", "a.py", line=1)
     entries, gaps = stack_recognition.found(component(fake), REGISTRY, {"a.py"}, ())

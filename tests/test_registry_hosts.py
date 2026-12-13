@@ -33,6 +33,9 @@ def test_the_fork_covers_all_original_literal_grammars_and_configuration_formats
         "client.rs": "// \"https://api.telegram.org\"\nconst U: &str = r#\"https://api.telegram.org/\"#;",
     }
     files.update({
+        "client.rb": 'u = "https://api.telegram.org/#{token}"',
+        "client.dart": 'const u = "https://api.telegram.org/$token";',
+        "client.pyw": 'u = "https://api.telegram.org/"',
         "client.swift": 'let u = "https://api.telegram.org/"',
         "client.vue": '<script>const u = "https://api.telegram.org/"</script>',
         "urls.json": '{"url": "https://user:canary@API.TELEGRAM.ORG.:443/v2?canary"}',

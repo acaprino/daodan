@@ -124,7 +124,7 @@ def test_measure(tmp_path, name):
           "only Daodan", [s for s in sites if s not in api][:30], flush=True)
     assert api == sites
     if name == "literals":
-        assert actual == {(path, line) for path, line in EXPECTED if path in files}
+        assert actual == EXPECTED
         assert len(actual) == len(sites)
 
 

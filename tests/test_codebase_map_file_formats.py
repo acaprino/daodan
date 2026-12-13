@@ -178,10 +178,10 @@ def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, mo
 
 def test_check_names_a_name_without_a_type_and_a_key_in_both_tables():
     catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
-    catalogue["unread_extensions"][".rb"] = ["Nothing"]
+    catalogue["unread_extensions"][".zig"] = ["Nothing"]
     catalogue["unread_extensions"][".py"] = ["Python"]
     problems = format_catalog.check(catalogue)
-    assert "unread_extensions: .rb names Nothing, which has no type in `types`" in problems
+    assert "unread_extensions: .zig names Nothing, which has no type in `types`" in problems
     assert "unread_extensions: .py is also in extensions" in problems
 
 
@@ -363,7 +363,7 @@ def test_rules_that_contradict_each_other_or_the_catalogue_are_named():
 
 def test_linguist_name_is_read_from_the_catalogue_alone():
     assert linguist_name(Path("src/Dockerfile")) == ["Dockerfile"]  # a file name
-    assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # a suffix Daodan does not read
+    assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # inventoried for the stack, without symbols
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case
     assert linguist_name(Path("a.m")) == ["Limbo", "M", "MATLAB", "MUF", "Mercury", "Objective-C", "Wolfram Language"]
     assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []

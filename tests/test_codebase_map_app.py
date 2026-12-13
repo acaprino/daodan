@@ -916,7 +916,8 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
     assert two[("file:web/api.ts", "file:server/app.py", "confirmed")]["counts"] == {"calls": 2}
     assert two[("file:web/api.ts", "file:server/app.py", "uncertain")]["counts"] == {"calls": 1}
     assert two[("file:web/package.json", "external:stripe", "inferred")]["counts"] == {"uses": 1}
-    assert two[(f"{web}#web/lib", "external:lemonsqueezy", "uncertain")]["counts"] == {"uses": 1}
+    assert two[("file:web/package.json", "external:lemonsqueezy", "inferred")]["counts"] == {"uses": 1}
+    assert not any(src == f"{web}#web/lib" and dest == "external:lemonsqueezy" for src, dest, _ in two)
     # An inner directory open inside the open module, whatever the order asked.
     inner = opened(app, store, server)
     assert [(group["id"], group["parent"]) for group in inner["open"]] == [(server, None), (store, server)]
