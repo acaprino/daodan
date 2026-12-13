@@ -5,8 +5,8 @@
 
 ## Context
 
-The owner's rule on official tools with a defect allows a fork that is «a branch that starts from the official
-release and carries only the correction». `acaprino/stack-analyzer-daodan` no longer fits it. Against Specfy's
+The owner's rule of 2026-12-10 on official tools with a defect allowed a fork that was «a branch that starts from the
+official release and carries only the correction». `acaprino/stack-analyzer-daodan` did not fit it. Against Specfy's
 `v1.27.6` its `develop` has 85 commits and changes 1,015 files, +38,768 and −9,989 lines: 863 rule files, 39 files of
 manifest readers, and 24 files of the program itself (a new CLI, a catalogue export, the payload, the file provider).
 Daodan depends on outputs the official program does not have (`evidence`, `declarations`, `--catalogue`, the perimeter
@@ -39,9 +39,9 @@ history. It is not rewritten in Python and it stays a separate program.
 
 ## Consequences
 
-- `AGENTS.md` changes with this decision: «Strumenti ufficiali con un difetto» forbids a patch in Daodan's repository
-  and names this fork as its example, and the golden rule asks for the official tool. Both need the stated exception
-  that the recognizer is Daodan's own program.
+- The owner removed from `AGENTS.md`, on 2026-12-13, the rule that put a correction in a fork and forbade a patch in
+  Daodan's repository. The golden rule still asks for the official tool and needs the stated exception that the
+  recognizer is Daodan's own program.
 - The fork's row leaves `docs/upstream-gaps.md`. What replaces it is the schedule for taking Specfy's releases.
 - The decision that the fork alone recognizes the stack is rewritten in one ADR with this one when it is accepted.
 - The pull requests in flight that depend on a fork release (fork release .17 and the Build Units change in Daodan)
