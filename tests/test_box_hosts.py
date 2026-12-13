@@ -75,3 +75,22 @@ def test_only_the_supplied_sites_can_be_reviewed(monkeypatch, tmp_path):
     assert [r["context"] for r in answer["output"]["proposals"]] == ["example", "test"]
     assert {g["kind"] for g in answer["gaps"]} >= {"box_item_malformed", "box_hosts_dropped", "box_hosts_unanswered"}
     assert hosts.state(manifest, record=tech, environment={}) == "stale"
+
+
+@pytest.mark.live_llm
+def test_live_review_stays_within_the_lent_catalogue_sites(live_llm_env, secretlint_token, tmp_path):
+    import llm_gateway
+    from daodan.core.delegated_tasks import hosts
+    tech = facts(mention("tests/test_notifications.py"), mention("examples/client.py", 2))
+    tech["host_hints"] = [{"basis": "domain", "host": "api.telegram.org", "tech": "telegram",
+                           "path": "src/telegram/client.py", "line": 7, "scan": "origin",
+                           "source": stack_recognition.HOST_SOURCE}]
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env, seconds=300,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    result = hosts.ensure(tmp_path / "manifest.sqlite", record=tech, engine=engine, environment=live_llm_env)
+    assert result["state"] == "ran" and not result["gaps"], result["gaps"]
+    proposals = result["output"]["proposals"]
+    assert {p["line"] for p in proposals if p["strength"] == "mentioned"} == {2, 3}
+    assert all(p["host"] == "api.telegram.org" and p["tech"] == "telegram" for p in proposals)
+    assert all(p["strength"] == "inferred" for p in proposals if p["line"] == 7)
+    print("HOST-REVIEW", [(p["line"], p["context"], p["strength"]) for p in proposals])
