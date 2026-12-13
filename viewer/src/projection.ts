@@ -10,6 +10,8 @@ export type ScreenFlow = {
   event?: string; site?: string;
 };
 export type NodeSources = {
+  passive?: { coverage: string; counts: Record<string, number>; alert_without_entry: number };
+  alerts?: { rule: string; risk: string; name: string; method: string; url: string }[];
   provenance?: string; generators?: string[];
   field_provenance?: Record<string, { origin: string; author?: string; producer?: string; confirmed_by?: string }>;
   module_category?: string; module_kind?: string; surfaces?: string[]; runnable?: boolean;

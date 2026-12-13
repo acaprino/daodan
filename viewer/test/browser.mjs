@@ -645,6 +645,8 @@ try {
     await screen('Grafo');
     await onContent();
     await groupIs('Server');  // on the graph, the details of the group it was pressed for
+    await group.getByText('ZAP · Analisi passiva completa · medio 1', { exact: true }).waitFor();
+    await group.getByText('ZAP 10020-1 · Anti-clickjacking Header · rischio medio · GET /', { exact: true }).waitFor();
     assert.equal(await button(group, 'Apri nel grafo').count(), 0);
     await tab('Analisi').click();
     await group.waitFor({ state: 'hidden' });
@@ -1696,6 +1698,9 @@ try {
   await canvas.locator('[aria-current]').waitFor({ state: 'detached' });
   await thing('server').click();
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
+  await details.getByText('Analisi passiva completa · medio 1', { exact: true }).waitFor();
+  await details.getByRole('list', { name: 'Evidenze', exact: true })
+    .getByText('ZAP 10020-1 · Anti-clickjacking Header · rischio medio · GET /', { exact: true }).waitFor();
   await canvas.click({ position: { x: 8, y: 8 } });
   await details.waitFor({ state: 'hidden' });
   // By keyboard: arrows follow lines, Enter chooses, Tab reaches Apri and opens the group in place.

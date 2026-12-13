@@ -1,5 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { passiveAlert, passiveSummary } from '../src/words.ts';
+
+test('passive coverage is independent of the number of alerts', () => {
+  const empty = { coverage: 'complete', counts: {}, alert_without_entry: 0 };
+  assert.equal(passiveSummary(empty), 'Analisi passiva completa · nessun avviso');
+  assert.equal(passiveSummary({ ...empty, coverage: 'passive_scan_not_finished' }), 'Analisi passiva incompleta');
+  assert.equal(passiveSummary({ ...empty, counts: { Low: 2, High: 1 }, alert_without_entry: 1 }),
+    'Analisi passiva completa · alto 1 · basso 2 · 1 senza ingresso univoco');
+  assert.equal(passiveAlert({ rule: '10020', name: 'Test', risk: 'Medium', method: 'GET', url: '/' }),
+    'ZAP 10020 · Test · rischio medio · GET /');
+});
 import type { Graph, GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
 import {
   callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, screenFlowRows, shortPath, siteOf, stateOf, symbolRows, whatIs,

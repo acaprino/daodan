@@ -4,6 +4,19 @@
 import type { WordsOverride } from '@acaprino/sigrid';
 import type { NodeSources } from './projection.ts';
 
+const risks = new Map([['High', 'alto'], ['Medium', 'medio'], ['Low', 'basso'], ['Informational', 'informativo']]);
+
+export function passiveSummary(report: NonNullable<NodeSources['passive']>): string {
+  const counts = [...risks].filter(([key]) => report.counts[key]).map(([key, label]) => `${label} ${report.counts[key]}`);
+  const complete = report.coverage === 'complete';
+  return [complete ? 'Analisi passiva completa' : 'Analisi passiva incompleta',
+    ...counts, !counts.length && complete && 'nessun avviso',
+    report.alert_without_entry > 0 && `${report.alert_without_entry} senza ingresso univoco`].filter(Boolean).join(' · ');
+}
+
+export const passiveAlert = (alert: NonNullable<NodeSources['alerts']>[number]) =>
+  `ZAP ${alert.rule} · ${alert.name} · rischio ${risks.get(alert.risk) ?? alert.risk} · ${alert.method} ${alert.url}`;
+
 export const WORDS: WordsOverride = {
   steps: {
     done: 'completato', current: 'passo attuale', upcoming: 'da fare', error: 'non riuscito', running: 'in corso', skipped: 'non eseguito',

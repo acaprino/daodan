@@ -8,6 +8,7 @@ import { shortEnd } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
+import { passiveAlert, passiveSummary } from '../src/words.ts';
 import { isMoreBlock } from '../src/projection.ts';
 import type { FlowSummary } from '../src/projection.ts';
 import { Failed, Loading } from '../src/states.tsx';
@@ -166,10 +167,13 @@ function GroupDetails({ id }: { id: string }) {
     {thing.projects && <Stack projects={thing.projects} others={thing.other_dependencies} />}
     {thing.kind === 'file' && <FileSymbols file={id} />}
     {n && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
-      {evidence.length > 0
-        ? <Listed label="Evidenze" items={evidence.map(at => <SiteText site={siteOf(at)} onOpen={onOpenSite} />)}
-            more={MORE.evidence} />
-        : muted('Nessuna evidenza dichiarata.')}
+      {n.passive && <Text>ZAP · {passiveSummary(n.passive)}</Text>}
+      {evidence.length > 0 || !!n.alerts?.length
+        ? <Listed label="Evidenze" items={[
+          ...(n.alerts ?? []).map(item => <Text variant="note" pre>{passiveAlert(item)}</Text>),
+          ...evidence.map(at => <SiteText site={siteOf(at)} onOpen={onOpenSite} />),
+        ]} more={MORE.evidence} />
+        : !n.passive && muted('Nessuna evidenza dichiarata.')}
     </Section>}
     {n && n.kind !== 'symbol' && !UI_KINDS.has(n.kind) && <Files graph={graph} n={n} />}
   </>;

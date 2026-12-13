@@ -14,6 +14,7 @@ import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
 import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
 import { shownDetails, viewEdgeId } from './state.ts';
+import { passiveAlert, passiveSummary } from './words.ts';
 import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, relationCounts, sourceFacts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
 const LINKS = 20;
@@ -128,6 +129,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
       thing.root ? { name: 'Cartella', value: thing.root, code: true } : null,
       open ? { name: 'Elementi dentro', value: number(heldCount) } : null,
       node && node.kind === 'applicazione' && node.members ? { name: 'Schermate', value: number(node.members.length) } : null,
+      node?.passive ? { name: 'ZAP', value: passiveSummary(node.passive) } : null,
       node && node.kind === 'schermata' && node.flows ? { name: 'Flussi', value: number(node.flows.length) } : null,
       lines ? { name: 'Righe', value: lines, code: true } : null,
       node && node.kind === 'file' && node.files[0] ? { name: 'Percorso', value: node.files[0], code: true } : null,
@@ -145,8 +147,11 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
         return <Text pre>{outgoing ? '→' : '←'} {thingName(view, outgoing ? edge.target : edge.source)} <Text variant="muted">{summary}</Text></Text>;
       })} />
     </Section>}
-    {node && (node.evidence?.length ?? 0) > 0 && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
-      <Listed label="Evidenze" more={MORE.evidence} items={node.evidence!.map(item => <Text variant="note" pre>{siteOf(item)}</Text>)} />
+    {node && ((node.evidence?.length ?? 0) > 0 || !!node.alerts?.length) && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
+      <Listed label="Evidenze" more={MORE.evidence} items={[
+        ...(node.alerts ?? []).map(item => <Text variant="note" pre>{passiveAlert(item)}</Text>),
+        ...(node.evidence ?? []).map(item => <Text variant="note" pre>{siteOf(item)}</Text>),
+      ]} />
     </Section>}
     {node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 && <Section title="File del gruppo" level={3} icon={<Icon name="file" />}>
       <Listed label="File del gruppo" more={MORE.files} items={node.files.map(path => <Text variant="note" pre>{path}</Text>)} />
