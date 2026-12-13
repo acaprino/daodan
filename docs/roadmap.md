@@ -12,7 +12,7 @@ La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò 
 
 | Filone | Stato | Riferimento |
 | --- | --- | --- |
-| Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto | [Stato, lacune e priorità](plans/copertura-dipendenze.md) |
+| Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto. Estensione analizzata e pianificata in nove fasi; ogni tecnologia nuova valuta la sua copertura di sicurezza come criterio di completamento ([regola](../AGENTS.md)) | [Stato, lacune e priorità](plans/copertura-dipendenze.md), [analisi del motore SCA](plans/analisi-motore-sca.md) |
 | Mappa statica, moduli e stack per modulo | In uso | [Pipeline in nove passi](specs/pipeline-contract.md) |
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [architettura tecnica](architecture/README.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso / prova sui benchmark | [piano T2–T3](plans/refactoring.md) |

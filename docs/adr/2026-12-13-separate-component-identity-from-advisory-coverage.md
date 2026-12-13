@@ -38,3 +38,7 @@ unknown number of components. A positive match from stale data stays visible wit
 - [App inventory tests](../../viewer/test/app-security.test.ts)
 - [Coverage semantics](../architecture/services/security.md#what-the-inventory-covers)
 - [Verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
+
+## Related
+
+- [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md)

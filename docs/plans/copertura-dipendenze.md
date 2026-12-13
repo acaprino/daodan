@@ -13,7 +13,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 | Kiri sa installare e compilare, ma mancano gli avvisi? | [Java e Kotlin, Go, .NET e C/C++](#ecosistemi-con-un-percorso-di-esecuzione). Il catalogo confronta oggi solo npm, PyPI e crates.io. |
 | Daodan legge il manifesto, ma manca il percorso dinamico? | [Ruby, PHP, Dart, Swift e altri gestori](#manifesti-parziali-o-gestori-senza-percorso-dedicato). La tabella indica anche i gestori senza lettore dedicato. |
 | Il progetto invoca FFmpeg o usa una libreria di sistema? | [Programmi esterni, sistema e immagini](#programmi-esterni-sistema-e-immagini). La versione effettiva può dipendere dalla distribuzione e dalle sue correzioni. |
-| Che cosa conviene sviluppare prima? | [Ordine di lavoro proposto](#ordine-di-lavoro-proposto), con una prova di completamento per ogni obiettivo. |
+| Che cosa conviene sviluppare prima? | [Ordine di lavoro proposto](#ordine-di-lavoro-proposto), con una prova di completamento per ogni obiettivo. Il dettaglio per fasi e task è nell'[analisi del motore SCA](analisi-motore-sca.md). |
 
 ## Come leggere la matrice
 
@@ -107,7 +107,7 @@ identifica la versione del server.
 | 4 | Estendere immagini e SBOM agli altri sistemi e gestori | Unire solo componenti con identità dimostrabile, mostrare divergenze e componenti esclusi, verificare i casi senza catalogo |
 | 5 | Valutare le famiglie restanti su progetti rappresentativi | Per ogni famiglia indicare i casi misurati, il costo e quali passaggi restano scoperti |
 
-Le priorità sono proposte, senza date di rilascio. Per aggiornare una riga, collegare la scheda dello strumento
+Le priorità sono proposte, senza date di rilascio. L'[analisi del motore SCA](analisi-motore-sca.md) (§11 e §15) segue questo ordine e aggiunge in testa i prerequisiti comuni: registro, catalogo v2 e adattatori di versione. Per aggiornare una riga, collegare la scheda dello strumento
 e una prova ripetibile del passaggio interessato. I risultati dei casi reali sono nei
 [benchmark](../../benchmarks/tool-coverage/). I difetti degli strumenti esterni hanno un
 [registro distinto](../upstream-gaps.md).

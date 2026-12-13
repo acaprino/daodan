@@ -24,6 +24,30 @@ Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un dif
 - Ogni riga ha la sua riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md), che porta anche il protocollo («Regole per versione: come si mantengono»): chi aggiorna uno strumento, e comunque una volta al mese, lo segue e aggiorna la data.
 - «La necessità di gestire dimensionamento e visibilità della memoria è fondamentale nella creazione, aggiornamento e manutenzione di un expert/launcher.» Chi crea, aggiorna o mantiene un esperto o un launcher (uno specialista di `daodan/core/preparation/`, un osservatore di `daodan/core/dynamic/`, un analizzatore di `daodan/core/indexers/`) scrive nel suo file tre cose: con che cosa il suo strumento conta CPU e memoria nel container (quelle date al passo o quelle della macchina), quale parametro dello strumento riceve la forma del container (`container.shape`) o perché non serve, e come un processo chiuso per memoria arriva alla persona come causa. Uno strumento che conta quelle della macchina e non ha un parametro è una riga del registro.
 
+## Evoluzione coordinata del controllo delle dipendenze (la regola del proprietario, 2026-12-13)
+
+Il controllo di sicurezza delle dipendenze (passo 9, `daodan/security/`) consuma l'inventario che i passi precedenti
+producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere. Vedi
+[l'ADR](docs/adr/2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md).
+
+- Il passo 9 non scansiona il repository, non legge manifesti o lockfile, non installa, non risolve di nuovo le versioni,
+  non esegue strumenti di build e non avvia il progetto: usa solo i fatti già registrati da Daodan (lettori e modelli
+  dei passi 3–4, preparazione e installazione in Kiri, indici del passo 6, osservazioni del passo 7) e il catalogo.
+  Un fatto che manca si aggiunge al passo che ne è proprietario, mai in `daodan/security/`.
+- Le versioni si confrontano solo con il motore condiviso `daodan/core/versions.py`, lo stesso di installazione,
+  preparazione e riconoscimento. Un confronto scritto altrove è un difetto.
+- Chi introduce o estende un linguaggio, un framework, un gestore di pacchetti, uno strumento di build, un runtime,
+  un indicizzatore SCIP, un osservatore dinamico, un programma esterno, una libreria nativa, un sistema operativo o un
+  formato di distribuzione scrive nella stessa modifica la sua copertura di sicurezza, che è un criterio di
+  completamento: (1) quali dipendenze diventano identificabili; (2) quali campi entrano nell'inventario e con quale
+  prova; (3) se l'identità (ecosistema, nome, PURL) è già nel registro `daodan/core/ecosystems.py`; (4) se
+  `versions.py` conosce lo schema di versione; (5) quale fonte di avvisi la copre, con licenza verificata;
+  (6) se il registro va esteso; (7) se serve un adattatore del catalogo; (8) test, App e documentazione da aggiornare.
+- Un ecosistema già coperto si riusa senza toccare il passo 9 (un nuovo framework su npm non cambia nulla). Dove manca
+  il supporto, la modifica dichiara la lacuna (un componente `unsupported_ecosystem` resta visibile nell'inventario) e
+  aggiunge la sua riga in [`docs/plans/copertura-dipendenze.md`](docs/plans/copertura-dipendenze.md) con il lavoro da
+  fare.
+
 ## Principi di lavoro
 
 - **Minimalismo, semplicità e token saving sono il mantra del progetto.**
