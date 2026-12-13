@@ -52,7 +52,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
     if (!content) continue;
     let parsed: unknown;
     try {
-      parsed = parse(content);
+      parsed = parse(content, { logLevel: 'error' });
     } catch {
       l.warn('Failed to parse workflow', file.fp);
       continue;
