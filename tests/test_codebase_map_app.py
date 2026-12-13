@@ -717,11 +717,13 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
         "src/index.php": {"language": None, "lines": 10, "status": "file-level"},
         "lib/app.ex": {"language": None, "lines": 10, "status": "file-level"},
         "Gemfile": {"language": None, "lines": 5, "status": "file-level"},
+        "lib/main.rb": {"language": None, "lines": 5, "status": "file-level"},
+        ".env": {"language": None, "lines": 1, "status": "file-level"},
         "scripts/run.sh": {"language": None, "lines": 5, "status": "file-level"},
         "setup.cfg": {"language": None, "lines": 5, "status": "file-level"},
         "README.md": {"language": None, "lines": 5, "status": "file-level"},
     }
-    excluded = [{"path": "dist/", "why": "vendored"}, {"path": "vendor/lib.py", "why": "vendored"}, {"path": ".env", "why": "forbidden"}]
+    excluded = [{"path": "dist/", "why": "vendored"}, {"path": "vendor/lib.py", "why": "vendored"}]
     found = app_view.premap(stack, {}, files, {}, excluded)
     marks = {row["path"]: row.get("mark") for row in found["files"]}
     assert marks == {
@@ -732,9 +734,9 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
         "include/a.h": "cplusplus", "include/b.h": "c", "translations/it.ts": None,
         "src/App.tsx": "typescript", "src/Page.svelte": "sveltejs", "src/Card.vue": "vue",
         "src/index.php": "php", "lib/app.ex": "elixir", "Gemfile": "ruby", "scripts/run.sh": "bash",
-        "setup.cfg": None, "README.md": None,
+        "lib/main.rb": "ruby", "setup.cfg": None, "README.md": None, ".env": None,
     }
-    assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python", ".env": None}
+    assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python"}
 
 
 def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():

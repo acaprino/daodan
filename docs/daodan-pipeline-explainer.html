@@ -2199,7 +2199,7 @@
         <div class="view-stack" id="view-tracer" hidden>
           <div>
             <h1 class="page-title">Traccia un singolo file lungo la pipeline</h1>
-            <p class="page-desc">Inserisci un percorso reale: l'esito reagisce live agli switch Container, Step 7, RAM bassa e OS host nella barra in alto.</p>
+            <p class="page-desc">La simulazione presuppone che il file rientri nel perimetro del progetto. Anche .env.production entra nell'inventario se Git non lo ignora.</p>
           </div>
 
           <div class="tracer-controls">
@@ -2477,9 +2477,9 @@
       const STEPS = [
         {
           id: 'list_files', num: '01', artifact: 'snapshot (inventario file)',
-          question: 'Quali file del progetto vanno letti e quali vanno esclusi o bloccati?',
+          question: 'Quali file rientrano nel progetto e in che linguaggio sono scritti?',
           fail: 'Ferma la corsa',
-          doText: "Scansiona l'albero rispettando Git, blocca i file segreti (forbidden) e classifica ogni file con daodan/formats/ (file-formats.json, language-rules.toml e linguist-catalog.json).",
+          doText: "Daodan rispetta le esclusioni di Git e usa Daodan Formats per riconoscere formato e linguaggio dei file.",
           ref: 'daodan/core/file_inventory.py:L155-L159', sym: 'file_inventory.write',
           code: `def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None) -> dict:\n    """Walk the perimeter of \`target\` once and publish its inventory at \`out\`; returns the header."""\n    target = Path(target).resolve()\n    out = Path(out)\n    _plain(out)`
         },
@@ -2694,11 +2694,10 @@
         steps.push({
           status: 'host', env: 'HOST', sub: s.langs.join(', '),
           inp: s.sampleFiles,
-          bannerKind: 'calm', bannerText: "Nessun file segreto (.env, chiavi) viene aperto sull'host; ogni file riceve impronta SHA-256.",
+          bannerKind: 'calm', bannerText: "Il nome di un file come .env o secrets.rs non ne causa l'esclusione. Prima di inviare un testo al modello, Daodan maschera solo i segreti rilevati da Secretlint.",
           tools: [
             { name: 'tree_scope.py (Git)', ver: 'interno', where: 'host', state: 'ok', note: 'Esclude .gitignored, node_modules, target, build e link esterni.' },
-            { name: 'daodan/formats/', ver: 'interno', where: 'host', state: 'ok', note: 'file-formats.json (17 linguaggi, 63 estensioni) + disambiguazione (language-rules.toml, rules/).' },
-            { name: 'linguist-catalog.json', ver: 'base Linguist 9.7.0', where: 'host', state: 'ok', note: 'Nucleo statico estratto dai YAML di Linguist (nessun codice eseguito).' }
+            { name: 'Daodan Formats', ver: 'interno', where: 'host', state: 'ok', note: 'Il registro di daodan.formats integra dati statici estratti da GitHub Linguist 9.7.0. Le regole sul contenuto distinguono i linguaggi con estensioni in comune.' }
           ]
         });
 
@@ -3538,8 +3537,6 @@
 
       // File Tracer (verified against daodan/formats/ and daodan/core/)
       const FILE_RULES = [
-        { re: /(^|\/)(\.env(\..+)?|credentials\..+|secrets\..+|.*\.(pem|key|p12|pfx|jks|keystore)|id_rsa.*|id_ed25519.*)$/i,
-          s1: 'ESCLUSO (forbidden in file-formats.json)', s2: "Mai aperto sull'host", s6: 'Se tracciato da Git: mascherato in container --network none', s7: 'Valori mascherati nei log', kind: 'gap', isSecret: true, ram: 0 },
         { re: /(^|\/)(package\.json|tsconfig\.json|Cargo\.toml|pyproject\.toml|go\.mod|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|Dockerfile(\..+)?|docker-compose\.ya?ml|compose\.ya?ml)$/i,
           s1: "Manifest / configurazione nell'inventario", s2: 'file-level (nessun simbolo codice)', s6: 'Guida step 3 (stack-analyser) e step 4 (pre-mappa + build-tools.json)', s7: 'Fornisce comandi test/avvio e servizi', kind: 'host', ram: 0 },
         { re: /\.(ts|tsx|mts|cts)$/i,
@@ -3607,28 +3604,25 @@
 
         traceHead.textContent = 'File tracciato: ' + clean;
         const rule = FILE_RULES.find(r => r.re.test(clean)) || {
-          s1: 'Documento o non letto (file-formats.json)',
-          s2: 'file-level (nessun simbolo estratto)',
+          s1: 'Configurazione, documento o formato non letto da Daodan Formats',
+          s2: 'Se registrato, resta a livello di file senza simboli.',
           s6: 'Nessun analizzatore (letto da step 3/4 se manifest)',
           s7: 'Non applicabile',
           kind: 'skipped',
           ram: 0
         };
 
-        const s1Tone = rule.isSecret ? ['badge-danger', 'bloccato'] : ['badge-success', 'host'];
-        const s2Tone = rule.isSecret
-          ? ['badge-danger', 'bloccato']
-          : (rule.kind === 'skipped' && !rule.s2.includes('regex') ? ['badge-warning', 'file-level'] : ['badge-success', 'host']);
+        const s1Tone = ['badge-success', 'host'];
+        const s2Tone = rule.kind === 'skipped' && !rule.s2.includes('regex') ? ['badge-warning', 'file-level'] : ['badge-success', 'host'];
 
         let s6 = rule.s6;
         let s6Tone = rule.kind === 'container' ? ['badge-info', 'container']
-          : (rule.kind === 'host' ? ['badge-success', 'host']
-            : (rule.kind === 'gap' ? ['badge-danger', 'mascherato'] : ['badge-warning', 'nessuno']));
+          : (rule.kind === 'host' ? ['badge-success', 'host'] : ['badge-warning', 'nessuno']);
 
         let s7 = rule.s7;
         let s7Tone = ['badge-warning', 'saltato'];
 
-        if (!rule.isSecret && /\.(py|pyi)$/i.test(clean)) {
+        if (/\.(py|pyi)$/i.test(clean)) {
           if (state.isWindows) {
             if (boxOn()) {
               s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · container python:3.13-slim · Kiri 0.3.0)';
@@ -3641,17 +3635,15 @@
             s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · host POSIX, NEEDS_CONTAINER=False)';
             s6Tone = ['badge-success', 'host'];
           }
-        } else if (!rule.isSecret && rule.kind === 'container' && !boxOn()) {
+        } else if (rule.kind === 'container' && !boxOn()) {
           s6 = 'Lacuna unavailable (container spento): ' + rule.s6;
           s6Tone = ['badge-danger', 'lacuna'];
-        } else if (!rule.isSecret && state.lowRamOn && rule.ram > 2.5) {
+        } else if (state.lowRamOn && rule.ram > 2.5) {
           s6 = `Fermato da RAM bassa (< 2,5 GiB): ${rule.s6} supera la soglia (MEMORY_EXHAUSTED).`;
           s6Tone = ['badge-danger', 'OOM'];
         }
 
-        if (rule.isSecret) {
-          s7Tone = ['badge-danger', 'mascherato'];
-        } else if (s7 === 'Non applicabile') {
+        if (s7 === 'Non applicabile') {
           s7Tone = ['badge-neutral', 'non applicabile'];
         } else if (s7.startsWith('Lacuna')) {
           s7Tone = ['badge-warning', 'no-observer'];

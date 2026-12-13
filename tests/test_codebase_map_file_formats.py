@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import languages, parser_identity
-from daodan.formats import catalog as format_catalog, detection, linguist_name, register as file_formats
+from daodan.formats import catalog as format_catalog, detection, linguist_name, register as file_formats, unambiguous_formats
 
 LANGUAGES = """
 C: {type: programming, extensions: [".c", ".h"]}
@@ -367,6 +367,26 @@ def test_linguist_name_is_read_from_the_catalogue_alone():
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case
     assert linguist_name(Path("a.m")) == ["Limbo", "M", "MATLAB", "MUF", "Mercury", "Objective-C", "Wolfram Language"]
     assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []
+
+
+def test_unambiguous_formats_follow_the_accepted_catalogue_and_refresh_with_it(tmp_path, monkeypatch):
+    assert unambiguous_formats(Path("src/BUILD.XML")) == ("XML", "Ant Build System")
+    assert unambiguous_formats(Path("a.h")) == ()  # several languages
+    assert unambiguous_formats(Path("a.rb")) == ("Ruby",)
+    assert unambiguous_formats(Path("a.dart")) == ("Dart",)
+    assert unambiguous_formats(Path("a.pyw")) == ("Python",)
+    assert unambiguous_formats(Path("GEMFILE")) == ("Ruby",)
+
+    replacement = tmp_path / "catalogue.json"
+    replacement.write_text('{"extensions": {".xml": ["XML", "Other"]}, "filenames": {"build.xml": ["Ant"]}, '
+                           '"unread_extensions": {".unread": ["Other"]}}', encoding="utf-8")
+    monkeypatch.setattr(detection, "CATALOGUE_PATH", replacement)
+    detection.clear_catalogue_cache()
+    try:
+        assert unambiguous_formats(Path("src/BUILD.XML")) == ("Ant",)
+        assert unambiguous_formats(Path("a.unread")) == ()
+    finally:
+        detection.clear_catalogue_cache()
 
 
 def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():

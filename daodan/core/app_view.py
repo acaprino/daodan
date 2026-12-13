@@ -11,14 +11,13 @@ file's symbols and their calls are also the inspector's, open or not (`symbols`)
 """
 from __future__ import annotations
 
-import functools
 import json
 from collections import Counter, defaultdict
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
 from daodan.core import graph_algorithms, versions
 from daodan.core import node_model
-from daodan.formats import CATALOGUE_PATH, register as file_formats
+from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked, package_key
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
@@ -150,14 +149,6 @@ _CATEGORY_RANK = {"framework": 0, "service": 1, "library": 2, "tool": 3}
 _LANGUAGE_ALIASES = {"go": "golang", "sass": "scss", "shell": "bash"}
 
 
-@functools.lru_cache(maxsize=4)
-def _linguist_single(path: Path) -> tuple[dict[str, str], dict[str, str]]:
-    """Extensions and file names that Linguist names by one language alone (`linguist-catalog.json`)."""
-    catalog = json.loads(path.read_text(encoding="utf-8"))
-    return ({key.casefold(): names[0] for key, names in (catalog.get("extensions") or {}).items() if len(names) == 1},
-            {key.casefold(): names[0] for key, names in (catalog.get("filenames") or {}).items() if len(names) == 1})
-
-
 def _mark_by_name(logos: set[str]) -> dict[str, str]:
     """Marked registry entries by lower-cased name and id, frameworks before tools when two share a name."""
     entries = sorted((entry for entry in load_registry()["entries"] if entry["id"] in logos),
@@ -186,17 +177,15 @@ def _file_signs(technologies: list[dict], logos: set[str]) -> dict[str, str]:
 
 def _file_mark(path: str, language: str | None, by_file: dict[str, str], by_name: dict[str, str]) -> str | None:
     """The registry mark of a file: the technology its own file declares (`sign == 'file'`), else an unambiguous
-    dialect/format from Linguist (more specific than `css`/`markup` and covering non-parsed files), else its detected
+    dialect/format from Daodan Formats (more specific than `css`/`markup` and covering non-parsed files), else its detected
     language (`NAMES`) or stack source (`STACK_SOURCES`); none for an excluded folder (`/`)."""
     if path.endswith("/"):
         return None
     if path in by_file:
         return by_file[path]
     pure = PurePosixPath(path)
-    suffix, name = pure.suffix.casefold(), pure.name.casefold()
-    exts, names = _linguist_single(CATALOGUE_PATH)
-    for candidate in (exts.get(suffix), names.get(name), NAMES.get(language or "", language or ""),
-                      file_formats.STACK_SOURCES.get(suffix)):
+    for candidate in (*unambiguous_formats(pure), NAMES.get(language or "", language or ""),
+                      STACK_SOURCES.get(pure.suffix.casefold())):
         if candidate:
             key = candidate.casefold()
             if found := by_name.get(_LANGUAGE_ALIASES.get(key, key)):

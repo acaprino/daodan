@@ -87,8 +87,9 @@ def declared() -> dict:
                      "componenti": "Volar " + components.PIN.rsplit("@", 1)[1], "esplorazione": "Playwright " + dynamic_app.PLAYWRIGHT,
                      "mascheratura dei segreti": secret_mask.VERSION, "ambienti Python": engine_tools.UV_VERSION,
                      "Node di Daodan": runtime.NODE_VERSION, "motore di container": "Kiri " + container.KIRI_VERSION,
-                     "catalogo base Linguist": "Linguist " + format_catalog.VERSION, **({"toolchain del progetto": mise} if mise else {})})
+                     **({"toolchain del progetto": mise} if mise else {})})
     return {"sources": [source.NAME for source in sources], "gated": gated, "analyzers": analyzers, "observers": observers,
+            "formats_source": f"GitHub Linguist {format_catalog.VERSION}",
             "languages": read, "supported": list(languages.SUPPORTED_LANGUAGES),
             "rules": sorted({rule.id for group in detect.RULES.values() for rule in group}), "versions": versions}
 
@@ -111,9 +112,10 @@ def tree(decl: dict) -> dict:
     n_langs = len(decl["supported"])
     n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
-    row("s1", "p1", "anagrafica dei formati", "formats/data/file-formats.json", "dato", "host", "Modulo autonomo daodan.formats (anagrafica nostra)", f"Quali file si registrano, con quale linguaggio ({n_langs} linguaggi, {n_exts} estensioni); quali nomi non si aprono mai.", all=True)
-    row("s1", "p1", "catalogo base Linguist", "formats/data/linguist-catalog.json", "dato", "host", "Estratto statico dai YAML di github-linguist (nessun codice eseguito)", "Nucleo iniziale delle anagrafiche: nomi e tipi per i file non letti (unread) ed espressioni vendor/documentation.", all=True)
-    row("s1", "p1", "segreti", "source_files.py", "regola", "host", "Elenco di nomi, più entropia del contenuto (scritta a mano)", "Esclude .env, chiavi e file con valori generati prima di leggerli.", all=True)
+    row("s1", "p1", "Daodan Formats", "formats/data/file-formats.json + formats/data/linguist-catalog.json",
+        "strumento", "host", "Registro e regole di daodan.formats",
+        f"Riconosce il formato e il linguaggio dei file ({n_langs} linguaggi, {n_exts} estensioni). "
+        f"Il registro integra dati statici estratti da {decl['formats_source']}.", all=True)
     row("s1", "p1", "ts.xml-document", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .ts che inizia come XML è una traduzione Qt, non TypeScript: non si legge.", langs=["typescript"])
     row("s1", "p1", "sql.oracle-words", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .sql con parole solo di Oracle è PL/SQL.", langs=["sql", "plsql"])
     row("s1", "p1", "sql.anchored-type", "formats/rules/sql_rowtype.py", "regola", "host", "Classe con un'espressione regolare (daodan.formats)", "%TYPE e %ROWTYPE dopo un nome: PL/SQL.", langs=["sql", "plsql"])
@@ -262,7 +264,8 @@ def tree(decl: dict) -> dict:
 
     # dopo la pipeline
     row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
-    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint", "Trova e maschera i segreti in ogni testo che lascia la macchina o va a un modello.", all=True)
+    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint",
+        "Daodan maschera solo i segreti che Secretlint rileva con le regole consigliate.", all=True)
     row("after", "pafter", "flussi", "flows.py", "regola", "host", "Codice nostro", "Collega chi scrive, chi legge e le azioni dell'utente lungo il grafo.", all=True)
     row("after", "pafter", "file di progetto .daodan", "project_file.py, project_schema.sql", "dato", "host", "SQLite (schema versionato project_schema.sql)", "Salva grafo, flussi, storia delle revisioni, edit manuali, risposte di rete e comandi del progetto.", all=True)
     row("after", "pafter", "embedding", "embedding_worker.py", "strumento", "host", "onnxruntime e tokenizers, facoltativi e offline", "Ricerca per significato sulla mappa.", all=True, status="facoltativo")
@@ -286,7 +289,7 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "catalogo base Linguist": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
+    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
@@ -321,7 +324,7 @@ def tree(decl: dict) -> dict:
             "archi fra moduli": ALWAYS, "legami HTTP statici": ALWAYS, "lacune": ALWAYS,
             "test Playwright del progetto": "se il progetto dichiara test Playwright", "controlli nei test Playwright": "durante i test Playwright del progetto",
             "funzioni partite": "a ogni controllo premuto", "schede e regole di collegamento": "quando la mappa è pronta",
-            "mascheratura dei segreti": "per ogni testo che lascia la macchina o va a un modello", "flussi": "quando gli archi sono freschi",
+            "mascheratura dei segreti": "prima di inviare un testo fuori dalla macchina o a un modello", "flussi": "quando gli archi sono freschi",
             "file di progetto .daodan": "nell'App o con un file .daodan aperto", "embedding": "se attivati",
             "motore di container": "per ogni comando che esegue il progetto", "immagine di base": "per ogni container",
             "proxy e firewall di rete": "per ogni container (preparazione ed esecuzione)",

@@ -20,7 +20,7 @@ const VIEWS: AppView<Mode>[] = [
   { id: 'plan', label: 'Piano', icon: 'structure', command: 'Vai al Piano' },
 ];
 const EVERY = [{ value: ALL, label: 'Tutte le tecnologie' }], GROUPS = groupsOf(DATA);
-const LINE: Record<Mode, string> = { today: 'Come gira oggi nel codice (8 step)', plan: 'Contratto di arrivo: che cosa cambia ancora nel piano' };
+const LINE: Record<Mode, string> = { today: 'Come funziona oggi la pipeline', plan: 'Cosa cambia nel piano' };
 
 function Pipeline() {
   const window_ = useWindow();

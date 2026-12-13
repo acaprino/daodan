@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import functools
 import json
-from pathlib import Path
+from pathlib import Path, PurePath
 import tomllib
 
 from . import register
@@ -104,7 +104,22 @@ def _catalogue() -> dict:
 
 def clear_catalogue_cache() -> None:
     """Drop the cached `linguist-catalog.json` contents after rebuilding the file."""
+    _single_names.cache_clear()
     _catalogue.cache_clear()
+
+
+@functools.cache
+def _single_names(table: str) -> dict[str, str]:
+    return {key.casefold(): names[0] for key, names in _catalogue()[table].items() if len(names) == 1}
+
+
+def unambiguous_formats(path: PurePath) -> tuple[str, ...]:
+    """Single matches among accepted formats, by suffix then file name, ignoring case.
+
+    `linguist_name` also covers unread files and stops at the first matching table.
+    """
+    return tuple(name for table, key in (("extensions", path.suffix), ("filenames", path.name))
+                 if (name := _single_names(table).get(key.casefold())))
 
 
 def linguist_name(path: Path) -> list[str]:
