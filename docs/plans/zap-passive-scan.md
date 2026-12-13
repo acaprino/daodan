@@ -86,6 +86,11 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   tunnel Modal, verificato anche dal controllore esterno.
 - [ ] Ripetere i controlli nel launcher ordinario con i limiti dell'analisi e i servizi
   autorizzati dal progetto. Verificare anche che gli output di Daodan escludano i dati grezzi.
+- [x] [Tenere nella VM il log dell'app](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
+  per il gruppo con richiesta passiva e togliere l'output dell'app pronta dal suo record.
+  Nel driver scrivere `?[query]` al posto di ogni query inviata dal browser, negli errori,
+  nel testo del rapporto e nel log. Verificato in Kiri con Python e Node e con una navigazione
+  fallita. Restano percorsi, etichette, corpi, cookie e query stampate in altra forma.
 - [x] Confrontare [proxy](../../benchmarks/zap-proxy/results/exercise-routing.json) e
   [HAR](../../benchmarks/zap-proxy/results/exercise-archive.json) su base `15dc7a05`.
   Le visite concorrenti, i due GET identici, il POST, i rifiuti HTTP e HTTPS e l'accesso
@@ -225,6 +230,13 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `935a446d` [evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
   Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
   in esecuzione resta il primo risultato con `execution_not_repeated`.
+- [x] [Leggere i file del driver con uno schema JSON](../../benchmarks/zap-proxy/README.md#malformed-driver-files-before-measurement)
+  (`jsonschema`). Un record o un rapporto con tipi sbagliati, campi del motore o annidamento
+  eccessivo vale come assente. Verificati la lacuna pianificata, `app_not_started` e
+  l'assenza di pagine illeggibili salvate.
+- [x] [Conservare la lacuna pianificata](../../benchmarks/zap-proxy/README.md#refused-copies-and-unstarted-requests-before-measurement)
+  quando Kiri rifiuta una copia successiva e quando il piano non avvia la partenza richiesta.
+  Nel primo caso nessuna pagina della corsa fallita resta salvata.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,
@@ -237,6 +249,10 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
 - [x] In `53039946` [ricontrollare le evidenze alla riapertura](../../benchmarks/zap-proxy/README.md#reading-a-received-project-before-measurement)
   nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
   URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
+
+- [x] [Ricontrollare i puntatori delle evidenze](../../benchmarks/zap-proxy/README.md#saved-evidence-pointers-before-measurement)
+  alla riapertura con la stessa regola della scrittura (`/alerts/<indice>`). Il record intero,
+  i conteggi, un puntatore malformato o con zeri iniziali non mostrano avvisi e non interrompono la vista.
 
 - [x] `da459f32` salva un [record di sola lettura per app](../../tests/test_codebase_map_project_rows.py)
   con versione e provenienza dello strumento. La chiave dipende dalla radice dell'app.

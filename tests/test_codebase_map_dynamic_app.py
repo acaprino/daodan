@@ -424,7 +424,9 @@ def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_p
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
     from daodan.core import observed_entries
-    html = "<!doctype html><button onclick=\"document.title='done'\">Click</button>"
+    # The press sends a synthetic secret in a query; both servers log the request line, as they do by default.
+    marker = "PRIVATE-KIRI-QUERY"
+    html = f"<!doctype html><button onclick=\"fetch('/ping?token={marker}');document.title='done'\">Click</button>"
     if runner == "python":
         files = {".python-version": "3.12", "requirements.txt": "", "index.html": html,
                  "web.py": """from pathlib import Path
@@ -443,6 +445,7 @@ fs.mkdirSync('/daodan/out/session');
 fs.writeFileSync('/daodan/out/session/raw.json', '{}');
 fs.writeFileSync('/daodan/out/traffic.har', 'synthetic');
 require('http').createServer((req, res) => {
+  console.log(req.method, req.url);
   res.setHeader('content-type', 'text/html');
   res.end(`""" + html + """`);
 }).listen(0, '127.0.0.1');
@@ -460,8 +463,13 @@ require('http').createServer((req, res) => {
     saved, = observed_entries.apps(manifest, "toy")
     assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
     assert not (out / "out" / "traffic.har").exists() and not (out / "out" / "session").exists()
+    [request] = [r for page in saved["pages"] for control in page["controls"] for r in control.get("requests", ())]
+    assert (request["method"], request["path"]) == ("GET", "/ping")
+    kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
+    assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
+    assert marker not in json.dumps(seen)
     copied = {call.args[2] for call in fetched.call_args_list if call.args[3] in (out, out / "out")}
-    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "app-0.log", "driver-0.log", "explore-0.json")}
+    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "driver-0.log", "explore-0.json")}
 
 
 def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
@@ -499,8 +507,8 @@ def test_requested_outputs_cover_the_whole_execution_and_preserve_original_modul
         {"_index": 4, "explore": False},
     ]}
     assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
-        "app-1.json", "app-1.log", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
-        "app-3.json", "app-3.log", "driver-3.log", "app-4.json", "app-4.log", "driver-4.log",
+        "app-1.json", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
+        "app-3.json", "driver-3.log", "app-4.json", "driver-4.log",
     ]}
 
 
@@ -1793,7 +1801,10 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
                                             ("desktop", "passive_scan_not_piloted")])
 @pytest.mark.parametrize("output", [None, '{"pages": [', '{"passive": {"coverage": "complete"}}',
-                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}'])
+                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}',
+                                     "[" * 100000, '{"pages": [{"url": "/", "controls": "x"}], "totals": {}}',
+                                     '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
+                                     '"state": "pressed", "requests": [{}]}]}], "totals": {}}'])
 def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output):
     from daodan.core import observed_entries, passive
     manifest = tmp_path / "manifest.sqlite"
@@ -1817,6 +1828,51 @@ def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface
     assert gaps == [{"site": "client", "reason": reason}]
     assert apps[0]["pages"] == [] and "passive" not in apps[0]
     assert app.record(manifest, {"apps": [entry]}, tmp_path, "same") == 0
+    assert not observed_entries.apps(manifest, "same")
+
+
+@pytest.mark.parametrize("written", ["[]", "[" * 100000, result(left=[1]), result(state="port_in_use", port=None),
+                                     result(state="exited", exit=1, tail=["x"])])
+def test_a_malformed_driver_record_is_no_result(tmp_path, written):
+    # The project shares the output folder with the driver: what it writes there is no record of a start.
+    seen = observe(tmp_path, Played({"app-0.json": written}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"}))
+    assert seen["state"] == "ran" and [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"], seen
+
+
+def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path):
+    from daodan.core import observed_entries, passive
+    record = {"starts": [start(".", "dev")]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    choices = [{**selected[0], "passive_scan": True}]
+    calls = []
+
+    def refused(project, planned, out_dir, engine=None):
+        explorer(calls)(project, planned, out_dir, engine)  # the file arrived before a later copy was refused
+        return {"state": "failed", "apps": [], "gaps": [{"kind": "container_failed", "detail": "copy refused"}]}
+
+    with mock.patch.object(app, "observe", refused):
+        seen = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                           picked=selected, choices=choices)
+    assert seen["kept"] == 0 and len(calls) == 1
+    rows = observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot")
+    assert [(row["pages"], row["passive_gap"]) for row in rows] == [([], "passive_scan_not_started")]
+    gaps = []
+    assert passive.bind(rows, [], gaps) == [] and gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+
+
+def test_a_requested_start_that_is_not_started_keeps_its_passive_gap(tmp_path):
+    from daodan.core import observed_entries, passive
+    entry = {**start("client", "dev"), "surface": "mobile"}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    planned = app.plan({"starts": [entry]}, explore=True, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert not planned["apps"] and any(g["kind"] == "passive_scan_not_piloted" for g in planned["gaps"])
+    manifest = tmp_path / "manifest.sqlite"
+    assert app.record(manifest, planned, tmp_path, "same") == 0
+    gaps = []
+    assert passive.bind(observed_entries.apps(manifest, "same"), [], gaps) == []
+    assert gaps == [{"site": "client", "reason": "passive_scan_not_piloted"}]
+    assert app.record(manifest, {"apps": [], "gaps": []}, tmp_path, "same") == 0
     assert not observed_entries.apps(manifest, "same")
 
 

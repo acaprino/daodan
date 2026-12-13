@@ -166,8 +166,11 @@ ones in `ACTIVE` and records a gap for the others.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,
-  popups and script examples. Paths, labels, diagnostics and the application's own output
-  can contain sensitive text. This reduction alone does not establish a safe export for traffic.
+  popups and script examples. Every query the browser sent is also written as `?[query]` in
+  the report's free text (Playwright's errors, page errors, page text), in `between_error`
+  and in the app's log ([masking](../services/secrets-and-masking.md)). Paths, labels and the
+  application's other output can still contain sensitive text. This reduction alone does not
+  establish a safe export for traffic.
 - **Auxiliary reads.** The debugger and coverage collector match a script by parsed
   protocol, host and effective port. The reader accepts a separate source map only
   on that origin. It disables automatic redirects in its own Playwright client.

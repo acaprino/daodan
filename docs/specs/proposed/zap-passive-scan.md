@@ -19,7 +19,7 @@ Each new dynamic step removes prior passive results and gaps from the working
 observations before planning, including when execution is skipped. This leaves
 the historical project revisions intact.
 On reopening a project the technical record list and the map validate the
-[reduced reports](../project-file.md#technical_records) again. The map drops
+[reduced reports](../project-file.md#technical_records) and the pointers that cite them again. The map drops
 citations to an invalid report and signals incomplete coverage. This check
 cannot establish the authenticity of a file received from another person.
 
@@ -34,12 +34,23 @@ the shared execution phase as the conservative boundary. An interrupted pilot
 may leave no trusted signal of which actions it took. Preparation remains
 eligible for the ordinary retry.
 
+The engine checks the driver record and the exploration report against a JSON
+Schema before use. The application can write into the same output directory.
+A wrong type, deep nesting or a field only the engine adds counts as no result.
+The planned gap survives. It also survives a run whose later copy Kiri refused,
+which keeps none of that run's pages, and a requested start the plan could not
+launch, such as a deferred surface.
+
 For that same execution group, Kiri receives a separate copy request for each
 planned [driver result or log](../module-preparation-and-start.md#5-what-the-run-reports).
 Daodan never requests the entire output folder for this group. A missing file
 can leave a partial result. A directory, another name or an extra archive
 member fails the copy before extraction. A permitted name gives no guarantee
-about the file's contents. Diagnostics and application logs still require review.
+about the file's contents. The application's own log is not among those names,
+and the app record keeps the application's output only for a failed start.
+Inside the VM the driver writes every query its browser sent as `?[query]` in
+the exploration's free text, its failures and the log. Paths, labels, bodies,
+cookies and a query the application prints in another form still require review.
 
 ## Proposal
 

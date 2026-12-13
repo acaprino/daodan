@@ -577,18 +577,48 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     )
 
 
+_TEXT, _TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
+_LINE = {"type": ["integer", "null"]}
+# What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
+# `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
+# a driver file that carries them is no exploration.
+EXPLORATION = {
+    "type": "object", "required": ["pages"],
+    "properties": {
+        "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+        "gaps": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {"kind": _TEXT}}},
+        "totals": {"type": "object"},
+    },
+    "$defs": {
+        "page": {"type": "object", "required": ["url"], "properties": {
+            "url": _TEXT, "title": _TEXT, "redirected": _TEXT, "errors": _TEXTS,
+            "controls": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
+            {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
+            "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
+            "server_node": _TEXT, "server_python": _TEXT,
+            "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
+                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+            "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
+                "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
+            "handler": {"type": "object", "properties": {
+                "name": _TEXT, "url": _TEXT, "source": {"type": ["string", "null"]}, "line": _LINE,
+                "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
+            "server_sites": {"type": "array", "items": {
+                "type": "object", "required": ["file", "line", "column", "name", "role"], "properties": {
+                    "file": _TEXT, "line": {"type": "integer"}, "column": {"type": ["integer", "null"]},
+                    "name": _TEXT, "role": _TEXT,
+                    "callees": {"type": "array", "items": {"type": "object", "required": ["kind"],
+                                                           "properties": {"kind": _TEXT}}}}}},
+            "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+    },
+}
+
+
 def _exploration(back: Path, number: int) -> dict | None:
-    """A missing or partial browser result must not erase a separate planning gap."""
-    try:
-        explored = json.loads((back / f"explore-{number}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if not isinstance(explored, dict):
-        return None
-    for rows in (explored.get("pages"), explored.get("gaps", [])):
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            return None
-    return explored
+    """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
+    return runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
 
 
 def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
@@ -623,11 +653,12 @@ def _outcome(
 
 
 def _ordinary_outputs(run_plan: dict) -> list[str]:
-    """Only the driver results and diagnostics for the processes in this execution."""
+    """Only the driver results and diagnostics for the processes in this execution. The app's own log stays in
+    the VM: nothing reads it, and it can hold what the browser sent (a query, a body)."""
     names = []
     for idx, one in enumerate(run_plan["apps"]):
         number = one.get("_index", idx)
-        names.extend((f"app-{number}.json", f"app-{number}.log", f"driver-{number}.log"))
+        names.extend((f"app-{number}.json", f"driver-{number}.log"))
         if _app_explore(run_plan, one):
             names.append(f"explore-{number}.json")
         if one.get("build") and not one.get("image"):
@@ -800,26 +831,32 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
     return pages
 
 
-def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
-    """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`."""
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
+    """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
+    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
     held = observed_entries.stored(manifest)
-    roots = (
-        {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
-        | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
-    )
-    # Keep ordinary observations for unselected apps, never an old scan verdict.
+    started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+    roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
+    # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
     apps = [
         observed_entries.ordinary(one) for one in held
-        if one.get("digest") == digest and one.get("root") not in roots
+        if one.get("digest") == digest and one.get("root") not in roots and one.get("pages")
     ]
-    unavailable = {gap["root"]: gap["kind"] for gap in planned.get("gaps", ())
+    unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
+    # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.
+    for root, gap in sorted(unavailable.items()):
+        if root not in started:
+            row = next((one for one in apps if one["root"] == root), None)
+            if row is None:
+                apps.append(row := {"root": root, "digest": digest, "declared_in": gap["path"], "pages": []})
+            row["passive_gap"] = gap["kind"]
     kept = 0
     for number, one in enumerate(planned["apps"]):
         root = posixpath.normpath(one["root"] or ".")
-        explored = _exploration(Path(out_dir) / Path(OUT).name, number)
+        explored = _exploration(Path(out_dir) / Path(OUT).name, number) if read else None
         if explored is not None:
             pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
             kept += 1
@@ -834,7 +871,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
             "digest": digest,
             "declared_in": one["declared_in"],
             "pages": pages,
-            **({"passive_gap": unavailable[root]} if root in unavailable else {}),
+            **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
         })
     apps.sort(key=lambda one: one["root"])
     if apps == held:
@@ -900,7 +937,7 @@ def explore(
         pass
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
-    seen["kept"] = record(manifest, planned, folder, digest)
+    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
     if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")

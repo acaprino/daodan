@@ -327,10 +327,13 @@ def _evidence(db: sqlite3.Connection, analysis_id: int, item: dict) -> int:
         if not record or (version is not None and (type(version) is not int or record[0] != version)):
             raise ProjectError("evidenza senza una versione attiva del record")
         try:
-            pointer = JsonPointer(item["locator"])
-            value = pointer.resolve(json.loads(record[2]))
-            if not isinstance(value, dict) or (record[1] == "zap" and
-                    (len(pointer.parts) != 2 or pointer.parts[0] != "alerts" or not pointer.parts[1].isdecimal())):
+            payload = json.loads(record[2])
+            if record[1] == "zap":
+                from daodan.core import passive
+                value = passive.alert(payload, item["locator"])
+            else:
+                value = JsonPointer(item["locator"]).resolve(payload)
+            if not isinstance(value, dict):
                 raise ProjectError("evidenza con riferimento non valido")
         except (JsonPointerException, KeyError, TypeError, AttributeError) as error:
             raise ProjectError("evidenza con riferimento non valido") from error

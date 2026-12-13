@@ -78,6 +78,13 @@ unexpected archive before extraction. Checking the name alone leaves the
 contents under the application's control, so private data still needs a
 separate storage boundary inside the VM.
 
+Keep the application's log in the VM for that group and drop the app's
+output from the record of a ready start. In the [log trial](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
+both applications printed the query a press sent, and a failed navigation
+put it in Playwright's error. The driver now writes each query it sent as
+`?[query]` before the files leave. This mask covers the query as sent: a
+decoded copy, a body or a cookie needs the separate boundary above.
+
 Require process ownership during HTTP readiness checks. In the [local control](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
 two commands could nominate a different service by printing its address. An app
 that passes readiness acquires no permission for other services.
