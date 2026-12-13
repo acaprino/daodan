@@ -599,15 +599,14 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     from daodan.core import versions
     bundled = preparation.NEEDS["node"]["version"]
     requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
-    pins = [t for t in requested if preparation.EXACT.fullmatch(str(t["version"]))]
-    ranges = [t for t in requested if preparation.is_range(str(t["version"]))]
-    stated = pins + ranges if pins or any(
-        versions.admits("node", t["version"], bundled) is False for t in ranges) else []
+    use_bundled = all(versions.tool_request(str(t["version"])) == "range"
+                      and versions.admits("node", t["version"], bundled) is True for t in requested)
+    stated = [] if use_bundled else requested
     chains = preparation.toolchains(stated)
-    # A range has no major of its own. Ask the interpreter installed inside Kiri.
-    major = str(pins[0]["version"] if pins else bundled).removeprefix("v").split(".")[0]
-    if stated and not pins:
-        major = """$(node -p 'process.versions.node.split(".")[0]')"""
+    # A name such as latest and a range need the interpreter selected inside Kiri.
+    pin = next((str(t["version"]) for t in stated if versions.tool_request(str(t["version"])) == "pin"), "")
+    known = versions.npm_major(bundled if use_bundled else pin)
+    major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
     types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
     found = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
                    if path.suffix in (*SUFFIXES, *components.SUFFIXES)

@@ -64,7 +64,7 @@ import time
 from pathlib import Path
 
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import preparation, versions
 from daodan.core.languages._treesitter import nodes_of_types
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
@@ -839,14 +839,11 @@ def structure(record: dict) -> dict:
 STATED = ("cmake", "bazel", "go")  # the toolchains of the pre-map a build here runs with
 
 
-def _version(text) -> tuple[int, ...]:
-    return tuple(int(part) for part in str(text or "").removeprefix("go").split(".")[:3] if part.isdigit())
-
-
 def newest_above(stated, pin: str) -> dict | None:
     """The newest minimum `stated` above `pin`, which the pin does not meet; None when it meets them all."""
-    above = [item for item in stated or () if _version(item.get("version")) > _version(pin)]
-    return max(above, key=lambda item: _version(item["version"])) if above else None
+    installed = versions.numeric_release(pin)
+    above = [item for item in stated or () if versions.numeric_release(item.get("version")) > installed]
+    return max(above, key=lambda item: versions.numeric_release(item["version"]), default=None)
 
 
 def wanted_cmake(stated) -> dict | None:

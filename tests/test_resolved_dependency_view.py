@@ -50,3 +50,11 @@ def test_runtime_preserves_requested_resolved_installed_and_registry_versions():
     assert view["technologies"][0]["version"] == "18.3.1"
     assert (python["version"], python["resolved_version"], python["installed_version"]) == (">=1", "1.1", "1.2")
     assert transitive["installed_version"] == "17.0.2" and transitive["direct"] is False
+
+
+def test_python_transitive_uses_normalized_release_identity():
+    module = {"resolved_libraries": [{"ecosystem": "pypi", "name": "other-lib", "version": "1.2", "direct": False,
+                                      "path": "app/uv.lock"}],
+              "installed_libraries": [{"ecosystem": "pypi", "name": "other_lib", "version": "1.2.0", "source": "indexer"}]}
+    row, = app_view._dependencies(module)
+    assert (row["resolved_version"], row["installed_version"]) == ("1.2", "1.2.0")

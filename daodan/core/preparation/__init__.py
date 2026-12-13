@@ -13,7 +13,7 @@ import re
 import shlex
 
 from daodan.core import versions
-from daodan.core.versions import narrow_prefix as _fuzzy
+from daodan.core.versions import narrow_prefix as _fuzzy, numeric_release as _release
 from daodan.formats import detection
 
 from . import (
@@ -284,13 +284,6 @@ MISE_HOSTS = {
     "gradle": ("services.gradle.org", *GITHUB),
 }
 MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
-# How a version request is told apart before its tool's own authority reads it (`is_range`): regexes on the request's
-# alphabet, not on a grammar. A whole or partial version, which mise resolves (`24`, `24.3`, `21.0.2+13`); a name,
-# which mise resolves too (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`, `ref:…`); anything else is a range,
-# which only its tool's resolver reads (`RESOLVERS`), an x-range part (`20.x`, `x`) included.
-EXACT = re.compile(r"^v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?$")
-NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.:/-]*$")
-XRANGE = re.compile(r"(^|\.)[xX*](\.|$)")
 # The official resolver of a tool's ranges, run in the container: `(files, command)`, the command printing the newest
 # release that satisfies every range (`node.newest`: npm's semver over mise's list; `python.newest`: uv's PEP 440).
 RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest, "python": python.newest}
@@ -330,16 +323,6 @@ def mised_tools(stated: list[dict]) -> set[str]:
     return {*wanted, *ranges}
 
 
-def is_range(version: str) -> bool:
-    """Whether a version request is a range (`>=20`, `^20.1`, `20.x`, `>=3.10,<4`): neither a whole or partial version
-    nor a name."""
-    return bool(XRANGE.search(version)) or not (EXACT.match(version) or NAME.match(version))
-
-
-def _release(version: str) -> tuple[int, ...]:
-    return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
-
-
 def _imaged(item: dict) -> bool:
     """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
     names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
@@ -364,9 +347,9 @@ def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict
             version = version.removeprefix("go")
         if tool == "node":
             version = node.NVM.get(version, version)
-        ranged = is_range(version)
-        exact = not ranged and EXACT.match(version)
-        ranged = ranged or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
+        kind = versions.tool_request(version)
+        exact = kind == "pin"
+        ranged = kind == "range" or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
         why = (
             "no installer for this tool" if tool not in MISE_HOSTS else
             "no version stated" if not version else

@@ -499,6 +499,10 @@ def test_the_project_runs_on_the_node_it_states_and_the_indexer_on_daodans(sandb
                      toolchains=[{**stated[1], "version": ">=20.1.7 <21"}])
     prepared = box.asked[2]["prepare"][2]
     assert "mise ls-remote node" in prepared and ">=20.1.7 <21" in prepared and "process.versions.node" in prepared
+    typescript.index(project, sandbox["root"] / "work", roots={""},
+                     toolchains=[{**stated[0], "version": "latest"}])
+    prepared = box.asked[3]["prepare"][2]
+    assert "mise install node@latest" in prepared and "process.versions.node" in prepared
 
 
 def test_the_type_packages_follow_the_restore_and_the_prepare_run_lists_those_added(sandbox):

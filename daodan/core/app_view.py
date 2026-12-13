@@ -16,7 +16,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
-from daodan.core import graph_algorithms
+from daodan.core import graph_algorithms, versions
 from daodan.core import node_model
 from daodan.formats import CATALOGUE_PATH, register as file_formats
 from daodan.core.premap.suffix_table import NAMES
@@ -102,18 +102,24 @@ def _dependencies(module: dict) -> list[dict]:
     def requested(item):
         return key(item["ecosystem"], item.get("alias", item["name"]))
 
+    def resolved_key(identity, version):
+        try:
+            return identity, versions.release_key(identity[0], version)
+        except (ValueError, TypeError):
+            return identity, version
+
     direct_counts = Counter(requested(item) for item in installed if item.get("direct", True))
     by_resolution = defaultdict(list)
     for row in rows:
-        if row.get("resolved_version"):
-            by_resolution[key(row["scope"], row["name"]), row["resolved_version"]].append(row)
+        if row["scope"] == "pypi" and row.get("resolved_version"):
+            by_resolution[resolved_key(key(row["scope"], row["name"]), row["resolved_version"])].append(row)
     for item in installed:
         identity = requested(item)
         row = declarations.get(identity) if item.get("direct", True) and direct_counts[identity] == 1 else None
         if row and item.get("path") and row["source"] != item["path"] and not row["source"].startswith(item["path"] + ":"):
             row = None
         if row is None and item["ecosystem"] == "pypi":
-            matches = by_resolution[identity, item["version"]]
+            matches = by_resolution[resolved_key(identity, item["version"])]
             if len(matches) == 1 and "installed_version" not in matches[0]:
                 row = matches[0]
         source = item.get("location") or item["source"]
@@ -210,10 +216,10 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
             "dependencies": _dependencies(module)})
         library_sources = {item["id"]: item for item in module.get("libraries", []) if item.get("id")}
-        versions = defaultdict(set)
+        installed_versions = defaultdict(set)
         for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
             if lib.get("id") and row.get("installed_version"):
-                versions[lib["id"]].add(row["installed_version"])
+                installed_versions[lib["id"]].add(row["installed_version"])
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -224,7 +230,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
                 sign = library_sources.get(ident) or next((s for s in signs if any(_inside(s["path"], path) for path in paths)), {})
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
-                                 **({"version": next(iter(versions[ident]))} if len(versions[ident]) == 1 else {}),
+                                 **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
                                  "unit": root, "state": "recognized", **({"mark": ident} if ident in logos else {})})
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}

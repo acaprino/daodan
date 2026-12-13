@@ -460,7 +460,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
                         "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
-    if version and tuple(int(number) for number in version.split(".")[:2]) not in VERIFIED:
+    if version and versions.numeric_release(version)[:2] not in VERIFIED:
         gaps.append(gap("recorder_unverified",
                         f"{command} ran on Python {version}: the recorder is verified on CPython 3.12 and 3.13, and "
                         "may misplace a with block's exit on another"))

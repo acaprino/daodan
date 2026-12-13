@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from itertools import takewhile
 import json
 from pathlib import Path, PurePosixPath
 import posixpath
@@ -43,6 +42,7 @@ NEED = {
 ENV = None
 # npm's own semver, which the npm of Daodan's Node carries: the judge of the ranges `engines` states.
 SEMVER = f"{T}/node/lib/node_modules/npm/node_modules/semver"
+SATISFIES = shlex.quote(f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
 UNPACK = (f"[ -x {T}/node/bin/node ] || {{ tar --no-same-owner -xzf {IN}/node.tar.gz -C {T}"
           f" && mv {T}/node-v{VERSION}-linux-x64 {T}/node; }}")  # `NEED`'s recipe, where no line ran it yet
 # The newest of the releases on stdin (`mise ls-remote <tool>`) that satisfies every range; none is said as
@@ -291,13 +291,11 @@ def module_lines(one: dict) -> list[str]:
     if not is_node_app(one):
         return []
     node, cwd = f"{T}/node/bin/node", folder(one["root"])
-    judge = shlex.quote(f"process.exit(require('{T}/node/lib/node_modules/npm/node_modules/semver')"
-                        ".satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
     lines = []
     for package, versions, variable, value in VERSION_RULES:
         found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
         lines += [f"v=$(cd {cwd} && {node} -p {found} 2>/dev/null) || v=",
-                  f'if [ -n "$v" ] && {node} -e {judge} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
+                  f'if [ -n "$v" ] && {node} -e {SATISFIES} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
     return lines
 
 
@@ -462,10 +460,7 @@ def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json")
         (str(manifest[field]["lerna"]) for field in DECLARED if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]),
         "",
     )
-    version = _locked_lerna_version(lock, lock_name)
-    head = (version or declared).split("||")[0].strip().split(" ")[0].lstrip("^~=v")
-    digits = "".join(takewhile(str.isdigit, head))
-    return int(digits) if digits else None
+    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name))
 
 
 def _names(patterns: list[str], rel: str) -> bool:
@@ -588,15 +583,13 @@ def corepack_names(target_folder: str, manifests: dict) -> bool:
 
 def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
     """Installable pnpm version from `engines.pnpm` or `pnpm-lock.yaml` format when Corepack finds no declaration."""
-    from daodan.core import preparation as _prep
-
     if corepack_names(target_folder, manifests):
         return None
     version = None
     for root in _parents(target_folder, manifests):
         engines = manifests[root].get("engines")
         version = engines.get("pnpm") if isinstance(engines, dict) else None
-        if isinstance(version, str) and _prep.EXACT.fullmatch(version):
+        if isinstance(version, str) and versioning.tool_request(version) == "pin":
             return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
         if version:
             break
@@ -691,13 +684,10 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
 
 def verify(scope: dict) -> str:
     """Shell predicate verifying that `scope`'s restore succeeded and declared Node/Bun ranges are satisfied."""
-    from daodan.core import preparation as _prep
-
     if scope.get("conflict"):
         return "false"
     checks = [f'test ! -f {scope["failure"]}'] if scope.get("failure") else []
     checks += [f'test -x {scope["bin"]}/{tool}' for tool in scope.get("required", ())]
-    judge = shlex.quote(f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
     for requirement in scope.get("declared", ()):
         version = str(requirement.get("version") or "")
         tool = requirement["tool"]
@@ -709,10 +699,10 @@ def verify(scope: dict) -> str:
                 "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
             )
             checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
-        elif version and (_prep.is_range(version) or _prep.EXACT.fullmatch(version)):
+        elif version and versioning.tool_request(version) != "name":
             checks.append(
                 f"v=$({prefix(scope)}{tool} --version)"
-                f' && {T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}'
+                f' && {T}/node/bin/node -e {SATISFIES} -- "$v" {shlex.quote(version)}'
             )
     return " && ".join(checks) or ":"
 

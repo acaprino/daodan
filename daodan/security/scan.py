@@ -110,7 +110,7 @@ def _release(db, purl, eco, version, evidence):
     for product in _lookup(db, "cycles", purl):
         for row in sorted(product["cycles"], key=lambda r: len(r["cycle"]), reverse=True):
             cycle = row["cycle"]
-            if not all(n.isdecimal() for n in cycle.split(".")) or not (version + ".").startswith(cycle + "."):
+            if not versions.in_cycle(eco, version, cycle):
                 continue
             try:
                 newer = bool(row["latest"]) and parse_version(eco, row["latest"]) > parse_version(eco, version)
@@ -150,6 +150,7 @@ def _uncertain(db, feeds, eco, name, request, site, gaps):
 def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
     gaps = Counter()
     packages = defaultdict(list)
+    reported = {}
     uncertain = []
     for eco, name, version, site in inventory(stack, facts, environment, gaps):
         if eco not in catalog.ECOSYSTEMS:
@@ -161,12 +162,14 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
             uncertain.append((eco, name, version, site))
             continue
         try:
-            parse_version(eco, version)
+            coordinate = (eco, name, versions.release_key(eco, version))
         except (ValueError, TypeError):
             gaps["unresolved_version"] += 1
             uncertain.append((eco, name, version, site))
             continue
-        packages[eco, name, version].append(site)
+        packages[coordinate].append(site)
+        if coordinate not in reported or site["kind"] == "installed":
+            reported[coordinate] = version
     findings, releases, tags = [], [], []
     checked = 0
     with catalog.connect(path) as db:
@@ -182,9 +185,10 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
                 available = row.get("available")
                 candidate = {**site, "name": name, "ecosystem": "npm", "version": available,
                              "installed_version": row["version"], "findings": []}
-                if not available:
+                same = versions.admits("npm", row["tag"], row["version"], dist_tags={row["tag"]: available})
+                if same is None:
                     gaps["unresolved_tag"] += 1
-                elif available != row["version"] and feeds["npm"]["state"] != "missing":
+                elif not same and feeds["npm"]["state"] != "missing":
                     candidate["findings"] = list(_match(db, "npm", name, available, [site], gaps))
                 tags.append(candidate)
         for tool in facts.get("toolchains", ()):
@@ -199,7 +203,9 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
                 continue
             releases.extend(_release(db, "pkg:generic/" + kind, kind, str(selected),
                                      [{"kind": "toolchain", "declared_in": tool.get("declared_in")}]))
-        for (eco, name, version), sites in sorted(packages.items()):
+        for coordinate, sites in sorted(packages.items()):
+            eco, name, _ = coordinate
+            version = reported[coordinate]
             kind = "cargo" if eco == "crates" else eco
             releases.extend(_release(db, f"pkg:{kind}/{quote(name)}", eco, version, sites))
             if feeds[eco]["state"] == "missing":

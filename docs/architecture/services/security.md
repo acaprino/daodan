@@ -130,6 +130,16 @@ port of node-semver for npm ranges. Cargo declarations use the shared SemVer sub
 and implicit caret semantics. A bare Cargo declaration and an exact Cargo resolution have different meanings.
 Tags, private sources and unsupported dialects need the package manager's own resolution.
 
+Use `versions.admits(ecosystem, request, release)` for a declaration. It returns `True`, `False` or `None`
+when evidence is insufficient. Pass `dist_tags` only from the same package and run. For instance,
+`versions.admits("npm", "latest", "20.1.7", dist_tags={"latest": "20.1.8"})` returns `False`.
+That result describes the tag at the time of the check. It says nothing about security on its own.
+
+Use `release_key` to group equivalent release identities across sources. Python's `1.9` and `1.9.0`
+share one finding. Two SemVer builds can have equal precedence and distinct identities. `in_interval`
+compares precedence, including the upper bound only for an inclusive interval. The security adapter
+translates OSV events into these bounds. `tool_request` classifies mise inputs for Kiri and the indexers.
+
 ### Installed versions and moving tags
 
 During a full analysis Kiri restores Node dependencies using the project's manager and lockfiles.

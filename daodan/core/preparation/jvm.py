@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import hashlib
-from itertools import takewhile
 from pathlib import Path
 import posixpath
 import shlex
 
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
+from daodan.core.versions import jdk_major, tool_request
 
 from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
 from .mise import TOOL_VERSIONS
@@ -245,13 +245,6 @@ def vendor_key(name) -> str:
 def mise_version(item: dict) -> str:
     row = JDK_VENDORS.get(jdk_vendor(item.get("vendor")) or "") if item.get("tool") == "java" else None
     return f"{row['mise']}-{item['version']}" if row and row["mise"] else str(item.get("version") or "")
-
-
-def jdk_major(version) -> int | None:
-    """Major version of a project-stated JDK (`21`, `21.0.2`, `21-ea`, `1.8` -> 8), or None."""
-    head = str(version or "").strip().removeprefix("1.")
-    digits = "".join(takewhile(str.isdigit, head))
-    return int(digits) if digits else None
 
 
 def jdk_named(least: int, said: str, stated=(), who: str = "the build", vendor=None) -> tuple[dict, dict | None]:
@@ -622,8 +615,6 @@ def maven_providers(words: list[str]) -> list[str]:
 
 def jvm_build(record: dict, root: str, tool: str) -> dict:
     """Resolve the enclosing Gradle or Maven build folder and declared JDK for a JVM start."""
-    from daodan.core import preparation as _prep
-
     norm = posixpath.normpath(root or ".")
     build = next(
         (held for held, tools in build_tools(record).items() if tool in tools and inside(norm, held)),
@@ -638,7 +629,7 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
         item for item in stated
         if item["tool"] == "java"
         and item["declared_in"].partition("#")[0] in runtime_files
-        and _prep.EXACT.fullmatch(str(item.get("version") or ""))
+        and tool_request(str(item.get("version") or "")) == "pin"
     ]
     pinned = max(runtime_jdks, key=lambda item: (daemon_jdk(item), item["declared_in"].count("/")), default=None)
     return {"root": build, "jdk": pinned or build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}

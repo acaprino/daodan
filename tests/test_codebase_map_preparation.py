@@ -828,7 +828,7 @@ def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_n
     for declared, locked in (("^6.6.2", None), ("^8.0.0", "6.6.2"), (">=6", None)):
         assert plan(declared, locked)["restores"]["lerna"] == ["."], (declared, locked)
     assert [preparation.lerna_major({"devDependencies": {"lerna": r}}, "") for r in
-            ("^6.6.2", "~7", "8.x", "v9.0.0", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, 6, None, None, None]
+            ("^6.6.2", "~7", "8.x", "v9.0.0", "7 || 6", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, None, None, None, None, None]
 
 
 def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():

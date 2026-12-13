@@ -630,3 +630,13 @@ def test_python_observation_refines_only_its_own_environment(local):
     data = scan.report(local, stack, {}, {"packages": {"api": {"our-lib": "1.9"}}, "source": "index"})
     assert [row["evidence"]["module"] for row in data["unresolved"]] == ["tools"]
     assert data["findings"][0]["evidence"][0]["root"] == "api"
+
+
+def test_equivalent_releases_are_checked_once_and_keep_the_observed_spelling(local):
+    stack = {"modules": [{"id": "app", "resolved_libraries": [
+        {"ecosystem": "pypi", "name": "our_lib", "version": "1.9"}]}]}
+    data = scan.report(local, stack, {}, {"packages": {"app": {"our-lib": "1.9.0"}}, "source": "index"})
+    assert data["checked"] == 1
+    finding, = data["findings"]
+    assert finding["version"] == "1.9.0"
+    assert [site["kind"] for site in finding["evidence"]] == ["resolved", "installed"]

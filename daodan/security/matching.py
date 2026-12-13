@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from daodan.core.graph_algorithms import strongly_connected_components
-from daodan.core.versions import parse_version
+from daodan.core.versions import in_interval, parse_version, release_key
 
 
 def _intervals(eco, interval):
@@ -38,12 +38,11 @@ def affected(eco, version, advisory):
     matched = version in advisory["versions"]
     unknown = False
     fixes = set()
-    # SemVer ignores build metadata in precedence. A list of specific compromised releases must retain it.
-    if not matched:
+    if not matched and advisory["versions"]:
+        identity = release_key(eco, version)
         for candidate in advisory["versions"]:
             try:
-                other = parse_version(eco, candidate)
-                if (current == other if eco == "pypi" else str(current) == str(other)):
+                if identity == release_key(eco, candidate):
                     matched = True
                     break
             except ValueError:
@@ -51,9 +50,7 @@ def affected(eco, version, advisory):
     for interval in advisory["ranges"]:
         try:
             for lower, upper, inclusive, fix in _intervals(eco, interval):
-                if lower is not None and current < lower:
-                    continue
-                if upper is not None and (current > upper or (not inclusive and current == upper)):
+                if not in_interval(current, lower, upper, inclusive=inclusive):
                     continue
                 matched = True
                 if fix:

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import takewhile
+import re
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
@@ -33,6 +35,64 @@ def parse_version(eco, value):
     if eco == "crates":
         return SemVer.parse(text)
     raise ValueError("unsupported version ecosystem")
+
+
+def release_key(eco: str, release):
+    """Identity of one artifact. PEP 440 normalizes zeros. SemVer build labels distinguish artifacts."""
+    version = parse_version(eco, release)
+    return str(version) if isinstance(version, SemVer) else version
+
+
+def in_interval(value, lower=None, upper=None, *, inclusive=False) -> bool:
+    """Precedence of parsed releases, with an inclusive lower bound and optional inclusive upper bound."""
+    return ((lower is None or value >= lower) and
+            (upper is None or value < upper or (inclusive and value == upper)))
+
+
+def in_cycle(eco: str, release: str, cycle: str) -> bool:
+    """Numeric product cycles are whole components of the release, so 2.1 cannot match 2.10."""
+    if not narrow_prefix(cycle, cycle):
+        return False
+    value = parse_version(eco, release)
+    if isinstance(value, PythonVersion):
+        if value.epoch:
+            return False
+        parts = value.release
+    else:
+        parts = (value.major, value.minor, value.patch)
+    return ".".join(map(str, parts[:cycle.count(".") + 1])) == cycle
+
+
+# Select a mise input channel using its token alphabet. Only the ecosystem parser interprets a range.
+_TOOL_PIN = re.compile(r"v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?")
+_TOOL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_.:/-]*")
+_WILDCARD = re.compile(r"(^|\.)[xX*](\.|$)")
+
+
+def tool_request(text: str) -> str:
+    """A mise pin can be a series. A name such as lts/* needs native resolution inside Kiri."""
+    if text == "lts/*":
+        return "name"
+    if _WILDCARD.search(text):
+        return "range"
+    if _TOOL_PIN.fullmatch(text):
+        return "pin"
+    return "name" if _TOOL_NAME.fullmatch(text) else "range"
+
+
+def jdk_major(version) -> int | None:
+    """Major version of a project-stated JDK (`21`, `21.0.2`, `21-ea`, `1.8` -> 8), or None."""
+    head = str(version or "").strip().removeprefix("1.")
+    digits = "".join(takewhile(str.isdigit, head))
+    return int(digits) if digits else None
+
+
+def numeric_release(text: str) -> tuple[int, ...]:
+    """The numeric components of Go and CMake minimums or a runtime series. Ignore invalid inputs."""
+    try:
+        return PythonVersion(_text(text).removeprefix("go")).release
+    except (ValueError, TypeError):
+        return ()
 
 
 def narrow_prefix(held: str, other: str) -> str | None:
@@ -136,9 +196,11 @@ class Requirement:
                 bounds.append(("<=" if inclusive else "<") + str(upper))
             window = SpecifierSet(",".join(bounds))
             return any(not spec.is_disjoint(window) for spec in self.alternatives)
-        # node-semver exposes comparator sets but no intersection operation in its Python port.
-        # Each OR arm can first match at the lower edge, a comparator, or its immediate successor.
-        # Test those witnesses with the parser itself, including its prerelease admission rule.
+        return any(in_interval(value, lower, upper, inclusive=inclusive) for value in self._witnesses(lower))
+
+    def _witnesses(self, lower=None):
+        """The Python port exposes comparator sets but no intersection operation. The first accepted
+        release in any arm is a boundary or its successor. npm itself judges prerelease admission."""
         from nodesemver import ANY
         starts = {lower or SemVer(0)}
         for arm in self.npm.set:
@@ -146,13 +208,8 @@ class Requirement:
         for start in starts:
             after = start.replace(prerelease=start.prerelease + ".0") if start.prerelease else start.bump_patch()
             for value in (start, after, start.finalize_version()):
-                if lower is not None and value < lower:
-                    continue
-                if upper is not None and (value > upper or (not inclusive and value == upper)):
-                    continue
                 if self.npm.test(str(value)):
-                    return True
-        return False
+                    yield value
 
 
 @lru_cache(maxsize=1024)
@@ -168,10 +225,28 @@ def requirement(eco: str, stated: str) -> Requirement:
     raise ValueError("unsupported requirement ecosystem")
 
 
-def admits(eco, stated, release) -> bool | None:
-    """Unknown input is not a negative match. Native tools retain ownership of aliases and tags."""
+def admits(eco, stated, release, *, dist_tags=None) -> bool | None:
+    """Match a request against an exact release. Supply only the tags verified for this package and run."""
     try:
+        if eco == "npm" and dist_tags and stated in dist_tags:
+            return release_key(eco, release) == release_key(eco, dist_tags[stated])
         return requirement(eco, stated).accepts(release)
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def npm_major(stated: str, *, locked: str = "") -> int | None:
+    """One selected major, or the only major allowed by every arm. Never trust the first arm of a union."""
+    try:
+        if locked:
+            return parse_version("npm", locked).major
+        constraint = requirement("npm", stated)
+        majors = {value.major for value in constraint._witnesses()}
+        if len(majors) != 1:
+            return None
+        major, = majors
+        # Open ranges may also admit later majors without having a comparator there.
+        return None if constraint.accepts(str(SemVer(major + 1))) else major
     except (ValueError, TypeError, OverflowError):
         return None
 
