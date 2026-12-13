@@ -272,6 +272,37 @@ class FakeEngineTest(unittest.TestCase):
                 entry.linkname = data if kind in ("symlink", "hardlink") else ""
                 bundle.addfile(entry)
 
+    def test_named_outputs_skip_absent_files_and_never_request_the_parent(self):
+        result = self.run_operation(["copy", "/work/src/app.js", "/out/app-0.json",
+                                     "/work/src/app.js", "/out/other.json"], outputs={"/out": ["absent.log", "app-0.json"]})
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual(result["outputs"], [str(self.out / "out" / "app-0.json")])
+        self.assertFalse((self.out / "out" / "other.json").exists())
+        self.assertEqual([call[1].split(":", 1)[1] for call in self.calls() if call[0] == "cp" and call[-1] == "-"],
+                         ["/out/absent.log", "/out/app-0.json"])
+
+    def test_named_outputs_refuse_substitution_or_extra_members(self):
+        named = ("app-0.json", b"{}", "file")
+        extra = ("extra.json", b"{}", "file")
+        for members in [(extra,), (named, extra), (named, named), (("app-0.json", "other", "symlink"),),
+                        (("app-0.json", "", "dir"), ("app-0.json/extra", b"{}", "file"))]:
+            with self.subTest(members=members):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.serve(*members)
+                result = self.run_operation(["exit", "0"], outputs={"/out": ["app-0.json"]})
+                self.assertEqual(result["state"], "failed", result)
+                self.assertIn("expected one regular file", result["cause"])
+                self.assertEqual(list((self.out / "out").iterdir()), [])
+
+    def test_named_outputs_share_the_run_budget(self):
+        with mock.patch.object(container, "OUTPUT_CAP", (self.project / "src/app.js").stat().st_size):
+            result = self.run_operation(["copy", "/work/src/app.js", "/out/one.log", "/work/src/app.js", "/out/two.log"],
+                                        outputs={"/out": ["one.log", "two.log"]})
+        self.assertEqual(result["state"], "failed", result)
+        self.assertIn("over the 0", result["cause"])
+        self.assertEqual(result["outputs"], [str(self.out / "out" / "one.log")])
+        self.assertFalse((self.out / "out" / "two.log").exists())
+
     def test_an_output_holding_anything_but_files_and_folders_is_refused(self):
         for kind, target in (("symlink", "../../outside"), ("symlink", "inside.txt"), ("hardlink", "out/a.txt"),
                              ("fifo", ""), ("device", "")):
@@ -2096,6 +2127,26 @@ def user_settings() -> dict:
 
 @unittest.skipUnless(SMOKE, "set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 class RealEngineSmokeTest(unittest.TestCase):
+    def test_kiri_named_outputs_on_interruption_and_substitution(self):
+        with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:
+            project = Path(scratch) / "project"
+            project.mkdir()
+            for directory in (False, True):
+                out = Path(scratch) / ("directory" if directory else "partial")
+                script = "mkdir /out && echo ready > /out/driver.log && echo marker > /out/extra"
+                if directory:
+                    script += " && mkdir /out/report.json && echo marker > /out/report.json/raw"
+                result = container.run_in_container(
+                    project, ["sh", "-c", script + " && exit 1"], image=ALPINE, engine=engine, keep_engine=True,
+                    out_dir=out, outputs={"/out": ["report.json", "driver.log"]}, memory=256 * 2**20, timeout=30)
+                self.assertEqual(result["state"], "failed" if directory else "done", result)
+                if directory:
+                    self.assertIn("expected one regular file", result["cause"])
+                    self.assertEqual(list((out / "out").iterdir()), [])
+                else:
+                    self.assertEqual(result["exit_code"], 1)
+                    self.assertEqual([p.name for p in (out / "out").iterdir()], ["driver.log"])
+
     def test_preparation_cannot_change_a_staged_execute_script(self):
         with tempfile.TemporaryDirectory(prefix="daodan-staged-command-") as scratch:
             project, out = Path(scratch) / "project", Path(scratch) / "out"

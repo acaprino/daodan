@@ -34,6 +34,13 @@ the shared execution phase as the conservative boundary. An interrupted pilot
 may leave no trusted signal of which actions it took. Preparation remains
 eligible for the ordinary retry.
 
+For that same execution group, Kiri receives a separate copy request for each
+planned [driver result or log](../module-preparation-and-start.md#5-what-the-run-reports).
+Daodan never requests the entire output folder for this group. A missing file
+can leave a partial result. A directory, another name or an extra archive
+member fails the copy before extraction. A permitted name gives no guarantee
+about the file's contents. Diagnostics and application logs still require review.
+
 ## Proposal
 
 **Run ZAP as a passive HTTP proxy in its own Kiri container inside the Linux analysis VM.**

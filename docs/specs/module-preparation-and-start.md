@@ -119,6 +119,11 @@ For each module, in this order; each later step runs only while the module's sta
 - Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
   `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record).
+- For an explicit passive web request the shared execution copies individual files
+  from `/daodan/out`. Use the original module numbers for driver and app logs,
+  app records, `explore-<n>.json` for browser visits, local build logs and
+  scheduled test logs. Recorder directories and other files stay outside this
+  list. Phase logs and image builds keep their separate paths.
 
 ## Control during the preparation
 

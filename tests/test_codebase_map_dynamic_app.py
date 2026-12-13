@@ -420,6 +420,50 @@ def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_p
     assert not (out / "explore.json").exists()
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize("runner", ["python", "node"])
+def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
+    from daodan.core import observed_entries
+    html = "<!doctype html><button onclick=\"document.title='done'\">Click</button>"
+    if runner == "python":
+        files = {".python-version": "3.12", "requirements.txt": "", "index.html": html,
+                 "web.py": """from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+out = Path('/daodan/out')
+(out / 'session').mkdir()
+(out / 'session/raw.json').write_text('{}')
+(out / 'traffic.har').write_text('synthetic')
+ThreadingHTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler).serve_forever()
+"""}
+        argv, declared, unit = ["python", "web.py"], "requirements.txt", "python-project"
+    else:
+        files = {"package.json": '{"name":"toy","scripts":{"start":"node web.js"}}',
+                 "web.js": """const fs = require('fs');
+fs.mkdirSync('/daodan/out/session');
+fs.writeFileSync('/daodan/out/session/raw.json', '{}');
+fs.writeFileSync('/daodan/out/traffic.har', 'synthetic');
+require('http').createServer((req, res) => {
+  res.setHeader('content-type', 'text/html');
+  res.end(`""" + html + """`);
+}).listen(0, '127.0.0.1');
+"""}
+        argv, declared, unit = ["npm", "start"], "package.json#scripts.start", "npm-package"
+    project = write(tmp_path / "toy", files)
+    entry = {**start(".", "start", runner=argv[0]), "declared_in": declared, "surface": "web", "argv": argv}
+    chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+    record = {"starts": [entry], "units": [{"root": ".", "kind": unit, "name": "toy"}]}
+    manifest, out = tmp_path / "manifest.sqlite", tmp_path / "runs"
+    with mock.patch.object(container, "fetch", wraps=container.fetch) as fetched:
+        seen = app.explore(manifest, project, record, "toy", out, picked=[chosen], choices=[chosen])
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    assert seen["apps"][0]["explored"]["pressed"] == 1
+    saved, = observed_entries.apps(manifest, "toy")
+    assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
+    assert not (out / "out" / "traffic.har").exists() and not (out / "out" / "session").exists()
+    copied = {call.args[2] for call in fetched.call_args_list if call.args[3] in (out, out / "out")}
+    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "app-0.log", "driver-0.log", "explore-0.json")}
+
+
 def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
     from daodan.core.dynamic import execution_cache
     entry = start("web", "dev")
@@ -432,7 +476,8 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
     ordinary = planned([selected])
     requested = planned([yes])
     assert ordinary["apps"] == requested["apps"] and len(requested["apps"]) == 1
-    assert requested["replay_execution"] is False
+    assert app._browser_run_options(requested)["replay_execution"] is False
+    assert "outputs" not in app._browser_run_options(ordinary)
     gap, = [g for g in requested["gaps"] if g["kind"].startswith("passive_scan")]
     assert gap["kind"] == "passive_scan_not_started" and gap["root"] == "web"
     assert not execution_cache.reusable([gap])
@@ -444,7 +489,19 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
                  planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
                  planned([{**yes, "kind": "tests"}])):
         assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
-        assert "replay_execution" not in plan
+        assert "passive_requested" not in plan
+
+
+def test_requested_outputs_cover_the_whole_execution_and_preserve_original_module_numbers():
+    planned = {"passive_requested": True, "explore": True, "apps": [
+        {"_index": 1, "build": build("a"), "verify": [{"argv": ["npm", "test"]}, {}]},
+        {"_index": 3, "surface": "desktop", "image": "built", "build": build("c")},
+        {"_index": 4, "explore": False},
+    ]}
+    assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
+        "app-1.json", "app-1.log", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
+        "app-3.json", "app-3.log", "driver-3.log", "app-4.json", "app-4.log", "driver-4.log",
+    ]}
 
 
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():

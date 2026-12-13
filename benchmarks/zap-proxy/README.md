@@ -1284,6 +1284,38 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Kiri output isolation (before measurement)
+
+Run a local Python app and a local Node app with the standard launcher in
+Kiri on Modal. Both add a synthetic file and a nested directory inside the
+ordinary output directory. Ask for the passive option and require the ordinary
+visit, one button press, the missing-isolation gap, and zero transfer of
+undeclared files. Inspect the paths passed to `container.fetch` and the files
+on disk. If the launcher transfers the extra files in both apps, restrict Kiri
+copy requests to named ordinary outputs for the selected run. Test missing
+files, directory substitution, budget accounting and unrelated ordinary runs.
+No scanner is present. This measures file selection only.
+
+In `ap-c1eMKc8nCp5x6UFe9kiWdg` both [applications](../../tests/test_codebase_map_dynamic_app.py)
+left the extra `traffic.har` marker on the host. With named copies each run
+requested only `app-0.json`, `app-0.log`, `driver-0.log` and `explore-0.json`.
+Both retained the click and the isolation gap. Neither the marker nor the
+nested directory appeared in the output folder. The additional ordinary
+visit passed in the same Kiri run (`ap-SPWUYYLCaSv9JtrfuTmI28`, 3 passed in 152.75 s).
+
+The [Kiri file test](../../tests/test_codebase_map_container.py) in
+`ap-W3YXj4X0xidtumuebNDEPU` kept the driver log after a nonzero exit with
+a missing report. A directory in its place failed before extraction. Kiri
+still sends the archive to the temporary copy buffer before validation.
+The related Modal suite (`ap-P1AkkZkUWmsPus1FfgHQoa`, 771 passed,
+23 skipped, 62 subtests passed) covers mixed module numbers, shared limits,
+unexpected names, duplicate members and links with a fake engine.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_fetches_only_named_outputs_for_a_passive_request tests/test_codebase_map_dynamic_app.py::test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation -q --tb=short"
+modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py::RealEngineSmokeTest::test_kiri_named_outputs_on_interruption_and_substitution -q --tb=short"
+```
+
 ### Late network decision (before measurement)
 
 Use the fake Kiri CLI on Modal to simulate a request abandoned before the

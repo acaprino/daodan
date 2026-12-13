@@ -1,7 +1,7 @@
 # Piano di implementazione di ZAP come proxy passivo in Kiri
 
 **Stato al 13 dicembre 2026** · Proposta in [backlog](../backlog.md). **Proxy disabilitato nel prodotto**.
-Z0 verificata. Z1 e Z2 hanno controlli sintetici e una protezione nel motore.
+Z0 verificata. Z1 e Z2 hanno controlli sintetici e protezioni nel motore.
 Z3 è verificata con dati sintetici. Z4 è parziale.
 La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento atteso e
 l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
@@ -187,7 +187,11 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] Offrire la scelta nell'App e in MCP solo dopo la verifica della piattaforma. Nessuna review può autorizzare l'avvio.
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
-  il browser. In `tests/test_codebase_map_container.py` verificare che `fetch` riceva solo gli output ordinari.
+  il browser.
+- [x] [Limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
+  ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
+  le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.
+  Il controllo dei nomi lascia aperta la verifica del contenuto dei file ammessi.
 - [x] In `9bc9e7bb`, nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
   verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
   e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
@@ -212,7 +216,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `6f4146a1` [invalidare gli esiti precedenti](../../benchmarks/zap-proxy/README.md#stale-decisions-across-analyses-before-measurement)
   all'ingresso del passo dinamico. Verificati il passo disabilitato, la scelta assente
   e l'interruzione del launcher con due progetti sintetici sullo stesso snapshot.
-- [x] [Evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
+- [x] In `935a446d` [evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
   Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
   in esecuzione resta il primo risultato con `execution_not_repeated`.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.

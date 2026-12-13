@@ -127,7 +127,10 @@ Symbols are in `container.py` unless another module is named.
     person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
 13. **Outputs** (`fetch`, `unpack`). Each declared output comes back with `cp <container>:<path> -`: regular files
     and folders only, names valid on every system, at most `OUTPUT_CAP` (1 GiB) per run and 300 s per output, never
-    over an existing file.
+    over an existing file. With a folder mapped to filenames, `output_requests` asks
+    for each file separately. Each archive must contain exactly one regular file of
+    the requested name. Missing files are skipped. All copies share the same byte
+    budget. The browser uses this mode for a group with an explicit passive request.
 14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
     `prepare`, `generate`, `steps`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine, limits,
     duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. Environment values are not recorded; known

@@ -878,8 +878,8 @@ def run_processes(
                 container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-                outputs=[OUT],
-                replay_execution=run_plan.get("replay_execution", True),
+                outputs=opts.get("outputs", [OUT]),
+                replay_execution=opts.get("replay_execution", True),
                 **preparation.resources(*experts, shape=(cpus, limit),
                                         env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)

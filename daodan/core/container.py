@@ -1258,8 +1258,28 @@ def sweep(engine: Engine) -> None:
         remove_volumes(engine, entry, 0 if started else held["pid"], names, images, containers, networks)
 
 
+Outputs = list[str] | tuple[str, ...] | dict[str, list[str]]
+
+
+def output_requests(outputs: Outputs, out_dir: Path):
+    """A list requests whole paths. A folder mapped to names requests only those individual files."""
+    for path in outputs:
+        if not isinstance(outputs, dict):
+            yield path, out_dir, False
+            continue
+        name = posixpath.basename(path.rstrip("/"))
+        if name in RUN_FILES or member_parts(name) != [name]:
+            raise RuntimeError(f"output folder {path} refused")
+        folder = out_dir / name
+        folder.mkdir()
+        for leaf in outputs[path]:
+            if member_parts(leaf) != [leaf]:
+                raise RuntimeError(f"output file {leaf} refused")
+            yield posixpath.join(path, leaf), folder, True
+
+
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
-          limits: dict, timeout: float, copy: Path | None, outputs: list[str], out_dir: Path,
+          limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
           entrypoint: str | None = None) -> dict:
@@ -1312,8 +1332,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
         budget = OUTPUT_CAP
-        for path in outputs:
-            files, size = fetch(engine, box, path, out_dir, budget)
+        for path, folder, single_file in output_requests(outputs, out_dir):
+            files, size = fetch(engine, box, path, folder, budget, single_file=single_file)
             row["outputs"] += files
             budget -= size
         if commit and row["outcome"] == "exited" and row["exit_code"] == 0:
@@ -1444,7 +1464,8 @@ def unpack(bundle: tarfile.TarFile, members: list[tarfile.TarInfo], folder: Path
             shutil.copyfileobj(source, handle, 2**20)
 
 
-def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tuple[list[str], int]:
+def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
+          single_file: bool = False) -> tuple[list[str], int]:
     """A declared output brought out as a plain tar, read only up to `budget` bytes of files with `Header`:
     regular files and folders only, their sizes summed before anything is written, then written by `unpack`
     into a fresh empty folder and moved into `out_dir`, never over a file already there. Nothing when it is
@@ -1502,6 +1523,9 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
         try:
             with tarfile.open(fileobj=archive, mode="r:", tarinfo=Header) as bundle:
                 members = bundle.getmembers()
+                if single_file and (len(members) != 1 or not members[0].isfile()
+                                    or member_parts(members[0].name) != [posixpath.basename(path)]):
+                    raise RuntimeError(f"output {path} refused: expected one regular file of that name")
                 odd = [member.name for member in members if not (member.isfile() or member.isdir())]
                 if odd:
                     raise RuntimeError(f"output {path} refused: {', '.join(odd[:3])} are not regular files or folders")
@@ -2129,7 +2153,7 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
 
 
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
-             outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
+             outputs: Outputs = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
              cpus: float | None = None, workers: dict | None = None, registries: tuple[str, ...] = REGISTRIES,
              engine: Engine | str | None = None,
@@ -2455,7 +2479,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # when no output came back. A late approval can still retry preparation.
             execution_started = True
             row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
-                        limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
+                        limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=out_dir,
                         volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
             append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
             result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],

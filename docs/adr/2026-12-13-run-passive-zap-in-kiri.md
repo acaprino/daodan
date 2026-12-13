@@ -71,6 +71,13 @@ start of execution. A late approval would replay every action in the shared
 command. The engine can independently establish when it entered execution,
 even if the browser did not write a report.
 
+Limit that group's copies to individually named driver results and logs.
+In the [output trials](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
+both applications could add files to the exported directory. Reject an
+unexpected archive before extraction. Checking the name alone leaves the
+contents under the application's control, so private data still needs a
+separate storage boundary inside the VM.
+
 Require process ownership during HTTP readiness checks. In the [local control](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
 two commands could nominate a different service by printing its address. An app
 that passes readiness acquires no permission for other services.

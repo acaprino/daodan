@@ -362,7 +362,7 @@ def plan(
     apps: list[dict] = []
     gaps: list[dict] = []
     no_ui_roots: list[str] = []
-    single_execution = False
+    has_passive_request = False
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
         is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
@@ -428,7 +428,7 @@ def plan(
                 })
             apps.append(planned_entry)
             if requested and on == WEB and not entry.get("pilot"):
-                single_execution = True
+                has_passive_request = True
             toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
 
     if not record.get("starts"):
@@ -466,7 +466,7 @@ def plan(
         "explore": explore,
         "seeds": list(seeds),
         "beside": beside,
-        **({"replay_execution": False} if single_execution else {}),
+        **({"passive_requested": True} if has_passive_request else {}),
         **({"no_ui": no_ui_roots} if no_ui_roots else {}),
     }
 
@@ -622,6 +622,20 @@ def _outcome(
     return runner.outcome(one, number, built, ended, back, extra_outcome=extra if explore else None)
 
 
+def _ordinary_outputs(run_plan: dict) -> list[str]:
+    """Only the driver results and diagnostics for the processes in this execution."""
+    names = []
+    for idx, one in enumerate(run_plan["apps"]):
+        number = one.get("_index", idx)
+        names.extend((f"app-{number}.json", f"app-{number}.log", f"driver-{number}.log"))
+        if _app_explore(run_plan, one):
+            names.append(f"explore-{number}.json")
+        if one.get("build") and not one.get("image"):
+            names.append(f"build-{number}.log")
+        names.extend(f"verify-{number}-{i}.log" for i in range(len(one.get("verify", ()))))
+    return names
+
+
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
@@ -642,6 +656,8 @@ def _browser_run_options(run_plan: dict) -> dict:
         "registries": javascript.ARCHIVES if need_browser else (),
         "extra_timeout": EXPLORE if need_browser else 0,
         "keep_root": need_browser,
+        **({"outputs": {OUT: _ordinary_outputs(run_plan)}, "replay_execution": False}
+           if run_plan.get("passive_requested") else {}),
     }
 
 
