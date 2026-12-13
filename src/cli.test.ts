@@ -713,6 +713,30 @@ test.skipIf(!hasBuild)(
   60_000
 );
 
+test('projects only sited host mentions, including child components and safe gaps', async () => {
+  const { code, output, out } = await runCli(
+    {
+      'web/package.json': '{"name":"web"}',
+      'web/client.ts':
+        'const u = "https://user:canary@api.telegram.org.:443/a";\n' +
+        'const v = "https://api.telegram.org/?canary";',
+      'bad.json': '{"url": "https://api.telegram.org/canary",}',
+    },
+    ['--evidence-only']
+  );
+  expect(code).toBe(0);
+  expect(out + JSON.stringify(output)).not.toContain('canary');
+  expect(output?.childs.flatMap((item) => item.mentions ?? [])).toStrictEqual(
+    [1, 2].map((line) => ({
+      tech: 'telegram',
+      host: 'api.telegram.org',
+      path: 'web/client.ts',
+      line,
+    }))
+  );
+  expect(output).toMatchObject({ hostGaps: [{ path: 'bad.json', reason: 'invalid' }] });
+}, 20_000);
+
 test('omits legacy URLs at every level of evidence-only output', async () => {
   const url = 'https://user:example-only@example.org/repo.git';
   const { output, code } = await runCli(
