@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "semver==3.0.4"]
+# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 

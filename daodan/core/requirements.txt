@@ -55,7 +55,11 @@ jsonpointer==3.0.0
 # answer is checked against. Already installed with `mcp`, which depends on it.
 jsonschema>=4.20
 
-# Offline security scans use PEP 440 and SemVer, and authenticate the catalog with Ed25519.
-packaging>=24
+# Shared version decisions for offline checks, installers and toolchain plans.
+packaging>=26.4
 semver==3.0.4
+node-semver==0.9.2
+poetry-core==2.5.0
+
+# Authenticate signed security catalogs.
 cryptography>=43

@@ -1653,3 +1653,89 @@ def test_a_turbo_task_keeps_the_run_s_proxy():
     from daodan.core.preparation import node
     one = {"root": ".", "runner": "npx", "argv": ["npx", "--no", "turbo", "run", "dev"], "family": "node"}
     assert node.TURBO_ENV in node.execute_lines([one]) and "TURBO_ENV_MODE=loose" in node.TURBO_ENV
+
+
+def test_kiri_resolves_a_prefix_and_a_narrower_constraint_together():
+    for tool, target, request, first, second in (
+        ("node", "20", ">=20.1.7 <20.2", ".nvmrc", "package.json#engines"),
+        ("python", "3.12", ">=3.12.5,<3.13", ".python-version", "pyproject.toml"),
+    ):
+        stated = [{"tool": tool, "version": target, "declared_in": first},
+                  {"tool": tool, "version": request, "declared_in": second}]
+        for order in (stated, stated[::-1]):
+            names, result = installed(order)
+            assert result["gaps"] == [] and names == [f'{tool}@"$v"']
+            line = result["lines"][-1]
+            assert request in line and (("==3.12.*" in line) if tool == "python" else " 20)" in line)
+
+
+def test_kiri_refuses_contradictory_pins_before_restore_and_runs_native_verification_before_install():
+    from daodan.core.preparation import node
+
+    def runtime(pin):
+        stated = [{"tool": "node", "version": pin, "declared_in": ".nvmrc"},
+                  {"tool": "node", "version": ">=20.1.7 <21", "declared_in": "package.json#engines"}]
+        return node.plan_runtime(["."], {"npm": ["."]}, {}, lambda rel: "", stated)
+
+    for pin in ("18", "20.1.6"):
+        bad = runtime(pin)
+        scope = bad["scopes"]["."]
+        assert scope["conflict"] and bad["gaps"][0]["kind"] == "toolchain_unavailable"
+        assert node.restore_scoped(scope, "npm ci") == ":" and node.verify(scope) == "false"
+    good = runtime("20.1.8")
+    assert good["gaps"] == []
+    line = node.restore_scoped(good["scopes"]["."], "npm ci")
+    assert line.index(node.SEMVER) < line.index("npm ci") and "DAODAN_RESTORE_FAILURE" in line
+    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") is None
+
+
+def test_python_union_reaches_uv_as_separate_pep440_alternatives():
+    names, found = installed([{"tool": "python", "version": "~3.12 || ^3.14", "declared_in": "pyproject.toml"}])
+    assert names == ['python@"$v"'] and not found["gaps"]
+    line = found["lines"][-1]
+    assert ">=3.12,<3.13" in line and ">=3.14,<4" in line
+    assert "uv python list --only-downloads --all-versions" in line
+
+
+def test_offline_ranges_agree_with_npm_and_guard_the_real_restore_predicate(tmp_path):
+    """Use npm's own semver in the Modal test image. Only a marker replaces the install command."""
+    import subprocess
+    from daodan.core import versions
+    from daodan.core.preparation import node
+
+    executable, npm = shutil.which("node"), shutil.which("npm")
+    if not executable or not npm or os.name == "nt":
+        pytest.skip("needs Node, npm and a POSIX shell")
+    semver = Path(npm).resolve().parents[1] / "node_modules/semver"
+    if not (semver / "package.json").is_file():
+        pytest.skip("the installed npm does not bundle semver at this location")
+    requests = ["^20.1.0", "~20.1", "20.1.x", "19 - 20.1", "19 || >=20.1.5 <20.1.8", "*",
+                "^0.0.4", ">=20.1.7-rc.1 <20.1.7", ">=18 <23", "v20.1.7", "20.1.7+build"]
+    releases = ["0.0.4", "0.0.5", "19.0.1", "20.1.7-rc.2", "20.1.7", "20.1.8", "20.2.0", "24.0.0"]
+    pairs = [[v, r] for v in releases for r in requests]
+    native = subprocess.check_output([executable, "-e",
+        "const s = require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2])"
+        ".map(([v,r]) => s.satisfies(v,r))))", str(semver), json.dumps(pairs)], cwd=tmp_path, timeout=20)
+    for (release, spec), expected in zip(pairs, json.loads(native), strict=True):
+        assert versions.admits("node", spec, release) == expected, (release, spec)
+
+    for label, spec, ok in [("allowed", ">=1", True), ("rejected", "<1", False)]:
+        scope = {"bin": str(Path(executable).parent), "required": ["node"], "failure": str(tmp_path / (label + ".failed")),
+                 "declared": [{"tool": "node", "version": spec}]}
+        command = node.restore_scoped(scope, "touch " + label)
+        command = command.replace(node.SEMVER, str(semver)).replace(f"{node.T}/node/bin/node", executable)
+        subprocess.run(["sh", "-c", command], check=True, cwd=tmp_path, timeout=20)
+        assert (tmp_path / label).exists() == ok and Path(scope["failure"]).exists() != ok
+
+
+def test_uv_selects_the_latest_eligible_branch_of_a_python_union(tmp_path):
+    """The offline uv catalog in the Modal image exercises the same command that runs in Kiri."""
+    import subprocess
+    from daodan.core.preparation import python
+    uv = shutil.which("uv")
+    if not uv or os.name == "nt":
+        pytest.skip("needs uv and a POSIX shell")
+    _, line = python.newest("python", ["~3.11 || ~3.13", ">=3.11.3"], "python", "")
+    line = line.replace(python.UNPACK_UV, ":").replace(f"{python.T}/bin/uv", uv)
+    actual = subprocess.check_output(["sh", "-c", line], cwd=tmp_path, text=True, timeout=30)
+    assert actual.strip().startswith("3.13.")

@@ -12,6 +12,8 @@ import posixpath
 import re
 import shlex
 
+from daodan.core import versions
+from daodan.core.versions import narrow_prefix as _fuzzy
 from daodan.formats import detection
 
 from . import (
@@ -338,17 +340,6 @@ def _release(version: str) -> tuple[int, ...]:
     return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
 
 
-def _fuzzy(held: str, other: str) -> str | None:
-    """mise's fuzzy versions (`node@24` installs the newest 24.x, `mise` «Fuzzy versions»): of two release versions where
-    one is the start of the other, the more precise; None where they ask for different releases, or one is not a plain
-    release (a suffix, a vendor)."""
-    parts = [version.split(".") for version in (held, other)]
-    if not all(part.isdigit() for version in parts for part in version):
-        return None
-    short, long = sorted(parts, key=len)
-    return ".".join(long) if long[:len(short)] == short else None
-
-
 def _imaged(item: dict) -> bool:
     """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
     names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
@@ -361,9 +352,8 @@ def _imaged(item: dict) -> bool:
 
 def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict, list, list]:
     """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
-    into one; the declarations nothing installs; the JDK vendors' hosts. A version is a tool's most specific request,
-    then a name (one release, as mise resolves it), then a range: one beside a more specific one is no second
-    version."""
+    into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree.
+    Names are resolved by mise and checked against the selected runtime in Kiri."""
     wanted, names, ranges, least, second, clashes, gaps, hosts_of = {}, {}, {}, {}, [], [], [], []
     for item in stated:
         tool, version = item.get("tool"), str(item.get("version") or "")
@@ -432,6 +422,19 @@ def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict
         }
         for item, version in second
     ]
+    # A range alongside a pin is still a constraint. Delegate partial intersections to the native
+    # resolver with both requests, so a fuzzy pin can never widen a narrower declaration.
+    for tool in sorted((wanted.keys() & ranges.keys()) - named.keys()):
+        pin = wanted[tool]
+        decisions = {text: versions.constrain_tool(tool, pin, text) for text in ranges[tool]}
+        conflict = next((text for text, decision in decisions.items() if decision == "conflict"), None)
+        if conflict is not None:
+            gaps.append({"kind": "toolchain_unavailable", "tool": tool, "version": pin,
+                         "path": ranges[tool][conflict].get("declared_in"),
+                         "detail": f"{tool} {pin} is incompatible with {conflict}"})
+            del wanted[tool], ranges[tool]
+        elif "resolve" in decisions.values():
+            ranges[tool][wanted.pop(tool)] = {}
     return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted}, gaps, hosts_of
 
 

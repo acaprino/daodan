@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import shlex
 
+from daodan.core import versions as versioning
 from daodan.core.tree_scope import workspace_glob
 from daodan.formats import detection
 
@@ -591,6 +592,7 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
 
     if corepack_names(target_folder, manifests):
         return None
+    version = None
     for root in _parents(target_folder, manifests):
         engines = manifests[root].get("engines")
         version = engines.get("pnpm") if isinstance(engines, dict) else None
@@ -603,7 +605,11 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
         fmt = (pnpm_lock_version(read(lock) or "") or "").partition(".")[0]
     except OSError:
         return None
-    return {"version": PNPM_LOCKS[fmt], "declared_in": lock} if fmt in PNPM_LOCKS else None
+    default = PNPM_LOCKS.get(fmt)
+    # A lockfile describes a format. Do not force its fallback across a narrower engines.pnpm.
+    if default and (not version or versioning.constrain_tool("pnpm", default, version) == "keep"):
+        return {"version": default, "declared_in": lock}
+    return None
 
 
 def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
@@ -658,6 +664,8 @@ def prefix(scope: dict) -> str:
 
 def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
     """Wrap `line` in `scope`'s isolated Node/Corepack environment and failure marker."""
+    if scope.get("conflict"):
+        return ":"  # the toolchain gap already records why this scope cannot restore or run scripts
     env = prefix(scope)
     if scope.get("failure"):
         env += f'DAODAN_RESTORE_FAILURE={scope["failure"]} '
@@ -672,6 +680,12 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
             f"corepack install -g {version} >&2 || {{ echo 'DAODAN-MISSING {version}' >&2;"
             ' touch "$DAODAN_RESTORE_FAILURE"; exit 1; }; '
         )
+    # Refuse the image's fallback binary when installation failed or a declared range is unmet.
+    # This runs inside Kiri, before dependency installation and before any lifecycle script.
+    if scope.get("declared") and scope.get("required"):
+        check = verify({**scope, "failure": ""})
+        marker = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scope.get("failure") else ""
+        activate = f"{{ {check}; }} || {{ {marker}exit 1; }}; " + activate
     return f"{env}sh -c {shlex.quote(activate + line)} || true"
 
 
@@ -695,7 +709,7 @@ def verify(scope: dict) -> str:
                 "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
             )
             checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
-        elif version and _prep.is_range(version):
+        elif version and (_prep.is_range(version) or _prep.EXACT.fullmatch(version)):
             checks.append(
                 f"v=$({prefix(scope)}{tool} --version)"
                 f' && {T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}'

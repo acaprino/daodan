@@ -654,7 +654,7 @@ def _boxed(
     """One project's run inside `session` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
     from daodan.core import container
     from daodan.core import sandbox_factory
-    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
+    from daodan.core import versions
     from daodan.core.indexers import runtime
     prefix = unit["root"]
     here = project_dir / prefix
@@ -806,8 +806,7 @@ def _boxed(
         for code in re.findall(r"DAODAN_UNBOUND (\d+)", text)
     )
     ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [meta.get("python") or None])[-1]
-    numbers = tuple(int(n) for n in re.findall(r"\d+", ran or "")[:3])
-    admitted = observer.admits(str(stated["version"]), numbers) if (stated and numbers) else None
+    admitted = versions.admits("python", stated["version"], ran) if stated and ran else None
     if stated and admitted is False and not any(g.get("kind") == "python_unavailable" for g in gaps):
         gaps.append({
             "kind": "python_unavailable",

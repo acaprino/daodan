@@ -594,11 +594,20 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     # A package another reaches by name (a member, a `file:` dependency) is installed by the restore that reaches it.
     reached = set((members or {}).values())
     gaps += [gap for gap in restored["gaps"] if gap["path"] not in reached]
-    # The project runs on the Node it states at an exact version (mise), else on Daodan's: its `@types/node`.
-    stated = [item for item in toolchains if item.get("tool") == "node"
-              and preparation.EXACT.match(str(item.get("version") or ""))]
+    # Resolve a range that excludes the image just as the dependency installer does. A range
+    # already met by the bundled interpreter needs no additional tool or network permission.
+    from daodan.core import versions
+    bundled = preparation.NEEDS["node"]["version"]
+    requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
+    pins = [t for t in requested if preparation.EXACT.fullmatch(str(t["version"]))]
+    ranges = [t for t in requested if preparation.is_range(str(t["version"]))]
+    stated = pins + ranges if pins or any(
+        versions.admits("node", t["version"], bundled) is False for t in ranges) else []
     chains = preparation.toolchains(stated)
-    major = str(stated[0]["version"] if stated else preparation.NEEDS["node"]["version"]).lstrip("v").split(".")[0]
+    # A range has no major of its own. Ask the interpreter installed inside Kiri.
+    major = str(pins[0]["version"] if pins else bundled).removeprefix("v").split(".")[0]
+    if stated and not pins:
+        major = """$(node -p 'process.versions.node.split(".")[0]')"""
     types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
     found = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
                    if path.suffix in (*SUFFIXES, *components.SUFFIXES)

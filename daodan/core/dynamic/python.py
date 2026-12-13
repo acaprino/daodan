@@ -43,7 +43,8 @@ import shlex
 from pathlib import Path
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, versions
+from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
 
@@ -57,14 +58,11 @@ KEEP_GOING = "--continue-on-collection-errors"
 PYTHON, PYTHON3 = (3, 12, 3), "/usr/bin/python3"  # CPython in the pinned Ubuntu Noble image
 MONITORING = (3, 12)  # sys.monitoring, which the recorder is built on
 VERIFIED = ((3, 12), (3, 13))  # the releases the recorder's placing of a `with` block's exit is verified on
-NEWER = ((3, 12, 0), (3, 12, 99), (3, 13, 0), (3, 14, 0), (3, 15, 0), (3, 20, 0), (4, 0, 0))
 PYTEST = "9.1.1"  # brought where the project declares pytest and its environment does not hold it
 MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
 IN, VENVS = preparation.IN, preparation.VENVS
-BARE = re.compile(r"^v?(\d+(?:\.\d+){0,2})(?:[-+][0-9A-Za-z.-]+)?$")  # a version alone, an image's tag included
-CLAUSE = re.compile(r"\s*(~=|===?|!=|<=|>=|<|>|\^|~)?\s*v?(\d+(?:\.\d+)*)(?:\.\*)?\s*,?")
 UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is unreachable|"
                          r"Temporary failure in name resolution|Name or service not known")
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
@@ -97,31 +95,6 @@ def external(callee: dict) -> dict:
     return {"manager": "python", "package": package.lower().replace("_", "-"), "version": callee.get("version")}
 
 
-def admits(stated: str, version: tuple) -> bool | None:
-    """Whether a stated Python (a version, a range of PEP 440 or Poetry clauses) admits `version`; None when it
-    is not written as versions and operators."""
-    text = BARE.sub(r"\1", stated.strip())
-    found, at = [], 0
-    while at < len(text):
-        clause = CLAUSE.match(text, at)
-        if clause is None or clause.end() == at:
-            return None
-        found.append(clause.group(1, 2))
-        at = clause.end()
-    for operator, numbers in found:
-        want = tuple(int(number) for number in numbers.split("."))
-        whole, same = want + (0,) * (3 - len(want)), version[:len(want)] == want
-        # the numbers a release keeps: all but the last for `~=`, the minor at most for Poetry's `~`, the major for `^`
-        compatible, tilde = max(1, len(want) - 1), min(2, len(want))
-        if not {None: same, "==": same, "===": same, "!=": not same, ">=": version >= whole, ">": version > whole,
-                "<=": version <= whole, "<": version < whole,
-                "~=": version >= whole and version[:compatible] == want[:compatible],
-                "~": version >= whole and version[:tilde] == want[:tilde],
-                "^": version >= whole and version[0] == want[0]}[operator]:
-            return False
-    return bool(found)
-
-
 def _inside(folder: str, root: str) -> bool:
     return root == "." or folder == root or folder.startswith(root + "/")
 
@@ -144,19 +117,18 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
         # A single PEP 440 equality such as ==3.13.* names a toolchain just like the version file's 3.13.
-        clause = CLAUSE.fullmatch(version.strip())
-        bare = BARE.match(clause.group(2) if clause and clause.group(1) == "==" else version.strip())
+        bare = versions.python_series(version)
         admitted = admits(version, PYTHON)
         if bare:
-            numbers = tuple(int(number) for number in bare.group(1).split("."))
+            numbers = tuple(int(number) for number in bare.split("."))
             if numbers[:2] < MONITORING[:len(numbers[:2])]:
                 admitted = False
             elif not admitted:
-                install = install or {**item, "version": bare.group(1)}
+                install = install or {**item, "version": bare}
                 continue
         if admitted is not False:
             continue
-        if bare or not any(admits(version, newer) for newer in NEWER):
+        if bare or versions.python_at_least(version, MONITORING) is False:
             return {"kind": "python_too_old", "path": where,
                     "detail": f"the project states Python {version} ({where}): the recorder needs sys.monitoring, "
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "

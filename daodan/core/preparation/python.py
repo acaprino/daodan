@@ -7,6 +7,7 @@ import posixpath
 import shlex
 import tomllib
 
+from daodan.core import versions
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -116,9 +117,13 @@ PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RU
 # `DAODAN-MISSING` with its cause. uv lists pre-releases with every request, so a final release is one whose
 # version is its own major, minor and patch.
 NEWEST = (
-    "import json, sys\n"
-    "said, spec = sys.argv[1:]\n"
-    "final = [d['version_parts'] for d in json.loads(sys.stdin.read() or '[]') if d['implementation'] == 'cpython'"
+    "import json, subprocess, sys\n"
+    "said, spec, *others = sys.argv[1:]\n"
+    "listed = json.loads(sys.stdin.read() or '[]')\n"
+    "for other in others:\n"
+    f"    listed.extend(json.loads(subprocess.check_output(['{T}/bin/uv', 'python', 'list', '--only-downloads', "
+    "'--all-versions', '--output-format', 'json', '--no-config', '--offline', other])))\n"
+    "final = [d['version_parts'] for d in listed if d['implementation'] == 'cpython'"
     " and d['variant'] == 'default' and d['version'] == '{major}.{minor}.{patch}'.format(**d['version_parts'])]\n"
     "best = max(final, key=lambda p: (p['major'], p['minor'], p['patch']), default=None)\n"
     "if best is None:\n"
@@ -131,10 +136,20 @@ NEWEST = (
 def newest(_tool: str, ranges: list[str], said: str, _mise: str) -> tuple[list, str]:
     """`(files, command)`: the command prints the newest CPython release that every PEP 440 specifier of `ranges`
     admits, judged by the pinned uv over the download list built into it (`uv python list`; no network)."""
-    spec = ",".join(ranges)
+    # uv accepts PEP 440 intersections. Expand Poetry unions before crossing into Kiri.
+    specs = [""]
+    for request in ranges:
+        try:
+            options = versions.python_specs(request, tool=True)
+        except (ValueError, TypeError, OverflowError):
+            options = (request,)  # let uv report a syntax it alone understands
+        if len(specs) * len(options) > 32:
+            return [], f"echo {shlex.quote('DAODAN-MISSING ' + said + ' too many version alternatives')} >&2; false"
+        specs = [",".join(filter(None, (spec, option))) for spec in specs for option in options]
+    specs = [spec or ">=0" for spec in specs]
     return [UV], (f"{{ {UNPACK_UV}; }} >&2 && {T}/bin/uv python list --only-downloads --all-versions"
-                  f" --output-format json --no-config --offline {shlex.quote(spec)}"
-                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {shlex.quote(spec)}")
+                  f" --output-format json --no-config --offline {shlex.quote(specs[0])}"
+                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {shlex.join(specs)}")
 
 
 def used(one: dict) -> bool:
