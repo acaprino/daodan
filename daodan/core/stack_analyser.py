@@ -205,7 +205,7 @@ def _check_size(answer: dict) -> None:
         component = pending.pop()
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "mentions", "hostGaps", "childs"):
+        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)

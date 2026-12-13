@@ -382,7 +382,10 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)
+    hints = [{**hint, "scan": facts.get("inputs_digest")} for hint in recognized.get("host_hints", ())
+             if not service_registry._is_excluded(hint["path"], left_out)]
     return {"schema": SCHEMA, "manifest": manifest.as_posix(), "root": root, "target": target,
+            **({"host_hints": hints} if hints else {}),
             "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
             "technologies": entries, "mentioned": mentioned, "units": units,
             "configured_services": configured, "modules": all_modules,

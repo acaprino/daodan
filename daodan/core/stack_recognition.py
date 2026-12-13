@@ -189,7 +189,8 @@ def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
 
 
 def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],
-           languages: dict[str, str | None], packages: list[dict] | None = None
+           languages: dict[str, str | None], packages: list[dict] | None = None,
+           hints: list[dict] | None = None
            ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
@@ -204,6 +205,15 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
         malformed += 1
         return []
 
+    # A possible completion of a dynamic authority is never a sign, including when no engine is set.
+    for hint in rows(payload, "hostHints"):
+        site = dict(hint) if isinstance(hint, dict) else {}
+        basis = site.pop("basis", None)
+        if basis not in ("domain", "variable") or not (key := _mention(site, known, files)):
+            malformed += 1
+        elif hints is not None and key not in seen and not service_registry._is_excluded(site["path"], excluded):
+            hints.append({**site, "basis": basis, "source": HOST_SOURCE})
+            seen.add(key)
     for issue in rows(payload, "hostGaps"):
         if (isinstance(issue, dict) and isinstance(path := issue.get("path"), str) and path in files
                 and issue.get("reason") in HOST_REASONS):
@@ -271,11 +281,11 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
           *, languages: dict[str, str | None] | None = None,
-          packages: list[dict] | None = None
+          packages: list[dict] | None = None, hints: list[dict] | None = None
           ) -> tuple[list[dict], list[dict]]:
     """Place the component evidence once and attach the registry's metadata."""
     known = {entry["id"]: entry for entry in registry["entries"]}
-    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages)
+    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints)
     return entries_for(signs, known, gaps), gaps
 
 
@@ -364,9 +374,10 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         _failed("stack-analyser", f"{gap.cause} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # Unexpected tool diagnostics can contain source text.
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
-    packages = []
-    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages)
+    packages, hints = [], []
+    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages, hints=hints)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
+            **({"host_hints": hints} if hints else {}),
             **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
 
 
