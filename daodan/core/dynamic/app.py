@@ -340,7 +340,7 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import rank
+    from daodan.core.dynamic import passive_requested, rank
 
     builds: dict[str, dict] = {}
     for entry in sorted(
@@ -370,6 +370,14 @@ def plan(
             if explore and not verify:
                 continue
         on = None if is_no_ui else surface(entry, held)
+        if explore and not is_no_ui and picked is not None and passive_requested(entry, choices):
+            # The ordinary Kiri pod shares the app's network. Only the isolated
+            # benchmark has a verified VM boundary and a private reader today.
+            unsupported = on != WEB or bool(entry.get("pilot"))
+            gaps.append({"kind": "passive_scan_not_piloted" if unsupported else "passive_scan_not_started",
+                         "root": norm_root, "path": entry["declared_in"],
+                         "detail": ("ZAP requires a web browser pilot" if unsupported else
+                                    "ZAP requires a verified isolated Linux VM and a private reader")})
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
@@ -770,10 +778,13 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
         {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
         | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     )
+    # Keep ordinary observations for unselected apps, never an old scan verdict.
     apps = [
-        one for one in held
+        {k: v for k, v in one.items() if k not in ("passive", "passive_gap")} for one in held
         if isinstance(one, dict) and one.get("digest") == digest and one.get("root") not in roots
     ]
+    unavailable = {gap["root"]: gap["kind"] for gap in planned.get("gaps", ())
+                   if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     kept = 0
     for number, one in enumerate(planned["apps"]):
         try:
@@ -781,11 +792,13 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
         except (OSError, ValueError):
             continue
         pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
+        root = posixpath.normpath(one["root"] or ".")
         apps.append({
-            "root": posixpath.normpath(one["root"] or "."),
+            "root": root,
             "digest": digest,
             "declared_in": one["declared_in"],
             "pages": pages,
+            **({"passive_gap": unavailable[root]} if root in unavailable else {}),
         })
         kept += 1
     apps.sort(key=lambda one: one["root"])

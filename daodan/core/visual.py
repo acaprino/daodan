@@ -362,7 +362,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             if f"file:{path}" in entities:
                 memberships.append({"member": f"file:{path}", "group": ref, "view": view})
 
-    envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
+    reports = []
+    envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity, reports)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
     _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest, gaps)
     _finish_relations(entities, relations)
@@ -385,6 +386,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "memberships": sorted(memberships, key=lambda item: (item["view"], item["group"], item["member"])),
         "gaps": gaps,
         "flows": envelope_flows,
+        **({"passive": reports} if reports else {}),
         **({"profiles": declared_profiles} if declared_profiles else {}),
         "technologies": [{"id": item["id"], "name": item["name"], "type": item["type"] or "altro",
                           "category": item["category"], **({"mark": item["id"]} if item["id"] in marked else {}),
@@ -552,7 +554,7 @@ def _link_relations(links: dict) -> list[dict]:
     return out
 
 
-def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list, entity) -> tuple[list[dict], list[dict]]:
+def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list, entity, reports=None) -> tuple[list[dict], list[dict]]:
     """The run's flows, one per entry point, and its links as relations: the static ones (entry points bound to their
     definitions, direct calls, HTTP calls to the declared routes, uses of the services) without a model, and what the
     link rules recorded beside its snapshot add."""
@@ -603,10 +605,15 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                                               "profile", "profile_site", "condition")
                    if key in edge}}
 
+    if reports is not None:
+        reports.extend(links.get("passive", ()))
     for name in links["stores"]:
         ref(f"store:{name}")  # a store is a node of the map even when no flow reaches it
     out = []
     for entry in links["entries"]:
+        if entry.get("passive"):
+            evidence = entities[ref(entry["symbol"])].setdefault("evidence", [])
+            evidence.extend({key: proof[key] for key in ("kind", "record_key", "locator")} for proof in entry["passive"])
         # A known handler can write on other paths even when the binding of this control is unproved.
         if reason := edge_view.uncertainty(entry):
             flow = {"nodes": [entry["symbol"]], "edges": [], "complete": False,
@@ -660,7 +667,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     **({"divergences": divs} if divs else {}),
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
     for gap in links["gaps"]:
-        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']} ({gap['site']})"})
+        count = f" × {gap['count']}" if gap.get("reason") == "alert_without_entry" else ""
+        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']}{count} ({gap['site']})"})
     return out, _link_relations(links)
 
 

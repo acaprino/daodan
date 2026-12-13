@@ -147,6 +147,32 @@ def _dump(db) -> dict:
     return {table: sorted(db.execute(f"SELECT * FROM {table}"), key=repr) for table in tables}
 
 
+def test_artifact_cannot_cite_missing_or_superseded_records(tmp_path):
+    with closing(project_file.open_project(_project(tmp_path), write=True)) as db:
+        def commit(**kwargs):
+            return project_file.commit(db, expected_head=project_file.head(db), kind="analysis", author="ada",
+                                       summary="tool", **kwargs)
+
+        node = _node_row("page", "Home", "schermata")
+        proof = {"kind": "artifact", "locator": "/alerts/0", "record_id": "result"}
+        node["evidence"] = [proof]
+        record = {"kind": "record", "id": "result", "fields": {"kind": "zap", "payload": {"alerts": [{"risk": "Low"}]}}}
+        before = _dump(db)
+        with pytest.raises(ProjectError, match="evidenza"):
+            commit(opened=[node])
+        assert _dump(db) == before
+        commit(opened=[node, record])
+        before = _dump(db)
+        version = project_file.state(db)["result"]["version_id"]
+        with pytest.raises(ProjectError, match="evidenza"):
+            commit(closed=["result"])
+        assert _dump(db) == before
+        node["evidence"] = [{"kind": "artifact", "record_version": version, "locator": "/alerts/0"}]
+        with pytest.raises(ProjectError, match="evidenza"):
+            commit(closed=["result", "page"], opened=[node, record])
+        assert _dump(db) == before
+
+
 def test_a_minimal_project_is_created_and_read_back(tmp_path):
     path = _project(tmp_path)
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]

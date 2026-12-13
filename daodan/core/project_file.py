@@ -10,7 +10,7 @@ of the DDL).
 A row is one object's version as the writer takes it and `state` gives it back: `id` (the stable `object_id`),
 `kind` (`node`, `edge`, `flow`, `variant`, `step`, `gap`, `record`), `provenance`, `fields` (the columns of the
 kind's table, with `attributes` and `payload` as JSON values), `evidence` (`{kind, locator, start_line, end_line,
-symbol, blob_ref}`), and for a variant its `endpoints` (`{role, node_id, description}`), for a step its `edges`
+symbol, blob_ref, record_version}`), and for a variant its `endpoints` (`{role, node_id, description}`), for a step its `edges`
 (object ids, in order) and `transitions` (`{to_step_id, condition}`).
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ COLUMNS = {"node": ("parent_id", "name", "species", "position", "status", "abstr
 REFERENCES = {"node": ("parent_id",), "edge": ("source_id", "target_id"), "flow": ("feature_id",),
               "variant": ("flow_id",), "step": ("variant_id",), "gap": ("subject_id",), "record": ()}
 JSON_COLUMNS = {"attributes": "attributes_json", "payload": "payload_json"}
-EVIDENCE = ("kind", "locator", "start_line", "end_line", "symbol", "blob_ref")
+EVIDENCE = ("kind", "locator", "start_line", "end_line", "symbol", "blob_ref", "record_version")
 PRODUCER_FIELDS = ("origin", "producer", "version", "model")  # who produced a value: the columns of `producers`
 SOURCE = ("repository_uri", "git_commit", "git_committed_at", "tree_sha256", "inventory_policy")
 REVISION_KINDS = ("analysis", "manual", "resolution", "import")
@@ -195,7 +195,7 @@ def _first(db: sqlite3.Connection, path: Path, name: str, source: dict, analysis
                    (str(uuid.uuid4()), analysis_id, author, _now(), "prima analisi"))
         db.execute("INSERT INTO project VALUES (1, ?, ?, 1)", (str(uuid.uuid4()), name))
         producers: dict = {}
-        for row in rows:
+        for row in sorted(rows, key=lambda row: row["kind"] != "record"):
             _open(db, 1, row, analysis_id, producers)
         check(db, 1)
         db.execute("COMMIT")
@@ -261,7 +261,8 @@ def commit(db: sqlite3.Connection, *, expected_head: int, kind: str, author: str
                           (rev, object_id)).rowcount != 1:
                 raise ProjectError(f"nessuna versione aperta da chiudere: {object_id}")
         producers: dict = {}
-        for row in opened:
+        # A new artifact can cite the record created in this very transaction.
+        for row in sorted(opened, key=lambda row: row["kind"] != "record"):
             _open(db, rev, row, analysis_id, producers)
         try:
             for item in edits:
@@ -317,6 +318,25 @@ def _analysis(db: sqlite3.Connection, source: dict, analysis: dict) -> int:
 
 
 def _evidence(db: sqlite3.Connection, analysis_id: int, item: dict) -> int:
+    if item.get("kind") == "artifact":
+        version, target = item.get("record_version"), item.get("record_id")
+        record = db.execute(
+            "SELECT version_id, kind, payload_json FROM versions JOIN technical_records USING (version_id)"
+            " WHERE until_rev IS NULL AND (object_id = ? OR (? IS NULL AND version_id = ?))",
+            (target, target, version)).fetchone()
+        if not record or (version is not None and (type(version) is not int or record[0] != version)):
+            raise ProjectError("evidenza senza una versione attiva del record")
+        try:
+            pointer = JsonPointer(item["locator"])
+            value = pointer.resolve(json.loads(record[2]))
+            if not isinstance(value, dict) or (record[1] == "zap" and
+                    (len(pointer.parts) != 2 or pointer.parts[0] != "alerts" or not pointer.parts[1].isdecimal())):
+                raise ProjectError("evidenza con riferimento non valido")
+        except (JsonPointerException, KeyError, TypeError, AttributeError) as error:
+            raise ProjectError("evidenza con riferimento non valido") from error
+        item = {**item, "record_version": record[0]}
+    elif item.get("record_version") is not None or item.get("record_id") is not None:
+        raise ProjectError("solo un'evidenza artifact può citare un record")
     return db.execute(f"INSERT INTO evidence (analysis_id, {', '.join(EVIDENCE)}) VALUES (?{', ?' * len(EVIDENCE)})",
                       [analysis_id] + [item.get(column) for column in EVIDENCE]).lastrowid
 
@@ -388,6 +408,10 @@ _ACTIVE = ("WITH active AS (SELECT v.version_id, v.object_id, o.kind FROM versio
 def _checks():
     """(cause, query): each query lists the object ids that break the cause at revision `:rev`."""
     yield "la testa non è l'ultima revisione", "SELECT 'project' FROM project WHERE head_rev <> (SELECT max(rev) FROM revisions)"
+    yield ("un'evidenza cita un record non attivo",
+           _ACTIVE + "SELECT a.object_id FROM active a JOIN version_evidence ve USING (version_id)"
+                     " JOIN evidence e USING (evidence_id) WHERE e.record_version IS NOT NULL AND"
+                     " e.record_version NOT IN (SELECT version_id FROM active WHERE kind = 'record')")
     yield ("due intervalli di validità dello stesso oggetto si sovrappongono",
            "SELECT a.object_id FROM versions AS a JOIN versions AS b ON a.object_id = b.object_id AND a.version_id < b.version_id"
            " WHERE a.from_rev < coalesce(b.until_rev, 9e18) AND b.from_rev < coalesce(a.until_rev, 9e18)")
@@ -494,7 +518,10 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
         for version, *values in db.execute(
                 f"SELECT ve.version_id, {', '.join('e.' + column for column in EVIDENCE)} FROM version_evidence AS ve"
                 f" JOIN evidence AS e USING (evidence_id) WHERE ve.version_id IN ({marks}) ORDER BY e.evidence_id", chunk):
-            by_version[version]["evidence"].append(dict(zip(EVIDENCE, values)))
+            item = dict(zip(EVIDENCE, values))
+            if item["record_version"] is None:
+                del item["record_version"]
+            by_version[version]["evidence"].append(item)
         for version, field, *values in db.execute(
                 f"SELECT f.version_id, f.field, {', '.join('p.' + column for column in PRODUCER_FIELDS)} FROM version_fields AS f"
                 f" JOIN producers AS p USING (producer_id) WHERE f.version_id IN ({marks})", chunk):
@@ -539,6 +566,17 @@ def _delta(before: dict[str, dict], rows: list[dict]) -> tuple[list[dict], list[
     incoming = {row["id"]: row for row in rows}
     if len(incoming) != len(rows):
         raise ProjectError("due righe con lo stesso oggetto")
+    # Retain an unchanged citation. A changed record must reopen its citing rows
+    # even when the JSON pointer and the node's other fields stay the same.
+    retained = {}
+    for row in rows:
+        for item in row.get("evidence", ()):
+            target = item.get("record_id")
+            if target and target in before and target in incoming:
+                if target not in retained:
+                    retained[target] = _content(before[target]) == _content(incoming[target])
+                if retained[target]:
+                    item.setdefault("record_version", before[target]["version_id"])
     changed = [row for object_id, row in incoming.items()
                if object_id not in before or _content(before[object_id]) != _content(row)]
     closed = [object_id for object_id in before if object_id not in incoming]

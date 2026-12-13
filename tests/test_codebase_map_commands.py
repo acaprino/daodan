@@ -255,6 +255,24 @@ CHOICE = {"kind": "tests", "root": "./", "runner": "pytest", "source": "ci",
           "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1", "argv": ["pytest", "-q"]}
 
 
+def test_passive_choice_is_local_explicit_and_revocable(checkout):
+    start = {"kind": "starts", "root": "web", "runner": None, "source": "project",
+             "declared_in": "web/package.json", "argv": ["npm", "start"]}
+    yes = {**start, "passive_scan": True}
+    commands.choose(checkout, [yes])
+    assert commands.chosen(checkout) == [yes]
+    for bad in ({"passive_scan": 1}, {"passive_scan": "true"}, {"source": None}, {"argv": None},
+                {"source": "assistant"}, {"kind": "tests"}):
+        with pytest.raises(ValueError, match="passive_scan"):
+            commands.choose(checkout, [{**yes, **bad}])
+    commands.choose(checkout, [{**start, "passive_scan": False}])
+    assert commands.chosen(checkout) == [start]
+    # A new row in a file brought from elsewhere has no matching local approval.
+    with closing(project_file.open_project(egress.project_file_of(checkout), write=True)) as db:
+        project_file.keep_choice(db, [yes], "elsewhere")
+    assert commands.chosen(checkout) is None
+
+
 def test_the_choice_is_none_until_the_button_is_pressed_and_an_empty_one_is_kept_apart_from_the_commands(checkout):
     """Never pressed is None; pressed with nothing ticked is `[]`, which a write and a read keep; the choice is a row of
     its own in the project file, beside the commands, never in the project."""

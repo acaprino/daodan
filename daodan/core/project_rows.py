@@ -44,10 +44,18 @@ def _site(site: str) -> dict:
 
 
 def _evidence(items) -> list[dict]:
-    """Source evidence of the analysis from the envelope's `{path, line}`."""
-    return [{"kind": "source", "locator": item["path"],
-             **({"start_line": item["line"]} if isinstance(item.get("line"), int) and item["line"] >= 1 else {})}
-            for item in items if item.get("path")]
+    """Keep source sites and symbolic references to a record of the same analysis."""
+    out = []
+    for item in items:
+        if item.get("kind") == "artifact":
+            target = "record_key" if "record_key" in item else "record_version"
+            out.append({"kind": "artifact", "locator": item["locator"], target: item[target]})
+        elif item.get("path"):
+            site = {"kind": "source", "locator": item["path"]}
+            if isinstance(item.get("line"), int) and item["line"] >= 1:
+                site["start_line"] = item["line"]
+            out.append(site)
+    return out
 
 
 def _identity(key: str) -> dict:
@@ -178,6 +186,9 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                          "fields": {"subject_id": subject if known else None, "description": description,
                                     "cause": gap["reason"], "remedy": gap.get("remedy")}})
             number += 1
+    if envelope.get("passive"):
+        from daodan.core import project_records
+        rows.extend(project_records.zap(report) for report in envelope["passive"])
     return rows
 
 
@@ -199,6 +210,9 @@ def assign(rows: list[dict], ids: dict[str, str]) -> list[dict]:
     for row in rows:
         new = {**row, "id": ids[row["key"]],
                "fields": {**row["fields"], **{name: ref(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}}
+        if row.get("evidence"):
+            new["evidence"] = [{**item, "record_id": ref(item["record_key"])} if "record_key" in item else item
+                               for item in row["evidence"]]
         if "endpoints" in row:
             new["endpoints"] = [{**item, "node_id": ref(item["node_id"])} for item in row["endpoints"]]
         if "edges" in row:
@@ -419,9 +433,16 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
 # Reading a project file back into the envelope (`daodan/visual@1`) so the app and explorer show it without a run
 
 
-def _evidence_back(items) -> list[dict]:
-    return [{"path": item["locator"], **({"line": item["start_line"]} if item.get("start_line") else {})}
-            for item in items if item.get("kind") == "source" and item.get("locator")]
+def _evidence_back(items, records) -> list[dict]:
+    out = []
+    for item in items:
+        if item["kind"] == "artifact":
+            version = item["record_version"]
+            out.append({"kind": "artifact", "locator": item["locator"], "record_version": version,
+                        **({"record_key": records[version]} if version in records else {})})
+        elif item.get("locator"):
+            out.append({"path": item["locator"], **({"line": item["start_line"]} if item.get("start_line") else {})})
+    return out
 
 
 def _site_back(items) -> str:
@@ -481,6 +502,9 @@ def to_envelope(db) -> dict:
     ).fetchone()
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
+    records = {row["version_id"]: _key(row) for row in rows.values() if row["kind"] == "record" and _key(row)}
+    passive = [{k: v for k, v in row["fields"]["payload"].items() if k != "identity"}
+               for row in rows.values() if row["kind"] == "record" and row["fields"]["kind"] == "zap"]
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
     edits = project_file.edit_details(db, head_rev)
 
@@ -520,7 +544,7 @@ def to_envelope(db) -> dict:
             "status": STATUS_BACK.get(f["status"], f["status"]),
             "concrete": f["abstraction"] == "concreto",
             "provenance": row["provenance"],
-            "evidence": _evidence_back(row.get("evidence", ())),
+            "evidence": _evidence_back(row.get("evidence", ()), records),
             "gaps": [],
         }
         if node_type is not None:
@@ -630,7 +654,7 @@ def to_envelope(db) -> dict:
             "source": src,
             "target": dst,
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
-            "evidence": _evidence_back(row.get("evidence", ())),
+            "evidence": _evidence_back(row.get("evidence", ()), records),
         }
         if f.get("profile") is not None:
             rel["profile"] = f["profile"]
@@ -786,6 +810,7 @@ def to_envelope(db) -> dict:
             **({"pipeline": config["pipeline"]} if isinstance(config.get("pipeline"), dict) else {}),
         },
         "entities": entities,
+        **({"passive": passive} if passive else {}),
         "relations": relations,
         "memberships": memberships,
         "flows": flows,

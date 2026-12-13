@@ -1339,7 +1339,11 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         spec_points, spec_gaps = _spec_routes(spec_rows, [*routes_offered, *declared_points])
         routes_offered += declared_points + spec_points
         gaps += declared_gaps + spec_gaps
-        observed_asked = _observed_route_calls(manifest, store, facts, entries, asking)
+        from daodan.core import observed_entries, passive
+        apps = (observed_entries.apps(manifest, logical_digest(store))
+                if Path(manifest).with_name(observed_entries.FILE).is_file() else [])
+        reports = passive.bind(apps, entries, gaps)
+        observed_asked = _observed_route_calls(apps, store, facts, entries, asking)
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
@@ -1432,6 +1436,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
+            **({"passive": reports} if reports else {}),
             **({"environments": view["environments"]} if view.get("environments") else {}),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
@@ -1487,7 +1492,7 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py",
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
                  SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
@@ -1647,16 +1652,13 @@ def _observed_route_targets(entries: list[dict], routes_offered: list[dict]) -> 
     return targets
 
 
-def _observed_route_calls(manifest: Path, store, facts, entries: list[dict], asking: str) -> list[dict]:
+def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], asking: str) -> list[dict]:
     """HTTP requests captured when the browser pressed a control (`observed-controls.json`, `T3.B.17`), keyed with
     `REST.key` from the control's source node in the snapshot (isolated handler, else first project function run during
     the press, else the declaring manifest file) and carrying control, request and server call tree (`T3.B.20`)."""
     import posixpath
     from urllib.parse import urlsplit, urlunsplit
     from daodan.core import observed_entries
-    if not Path(manifest).with_name(observed_entries.FILE).is_file():
-        return []
-    apps = observed_entries.apps(manifest, logical_digest(store))
     if not apps:
         return []
     files = set(store.iter_paths())

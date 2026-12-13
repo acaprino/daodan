@@ -263,6 +263,11 @@ def _choice(project: str, given: dict) -> dict:
             raise ValueError(f"{key} must be a nonempty string, or null: {given[key]!r}")
     out = {"kind": kind, "root": _root(project, given.get("root", ".")), "runner": given.get("runner"),
            "source": source, "declared_in": given.get("declared_in"), "argv": None if argv is None else list(argv)}
+    passive = given.get("passive_scan", False)
+    if type(passive) is not bool or (passive and (kind != "starts" or not argv or source in (None, "assistant"))):
+        raise ValueError("passive_scan requires an explicit start command and a boolean choice")
+    if passive:
+        out["passive_scan"] = True  # part of the locally approved fingerprint of the entire choice
     if "env_profile" in given:
         profile = given["env_profile"]
         if profile is not None and profile not in ENV_PROFILES:

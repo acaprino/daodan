@@ -58,7 +58,7 @@ def _inventory(links, graph):
         ident = graph.card_id(entry, label)
         cards[ident] = {"row": index, "card_id": ident, "handler": entry["symbol"], "event": entry.get("event") or entry.get("shape") or entry["kind"],
                         **{k: entry[k] for k in ("kind", "source", "site", "column", "declared_in",
-                                                 "handler_source", "handler_confidence", "reader") if k in entry},
+                                                 "handler_source", "handler_confidence", "reader", "passive") if k in entry},
                         **({"label": label} if label else {})}
     return cards
 

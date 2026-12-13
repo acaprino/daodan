@@ -25,7 +25,7 @@ from pathlib import Path
 from daodan.core import card_store
 
 PRODUCER = "daodan/records@1"
-KINDS = ("card", "flow_card", "map_node", "map_flow", "map_area", "entry_review")
+KINDS = ("card", "flow_card", "map_node", "map_flow", "map_area", "entry_review", "zap")
 FLOW_CARDS, SYSTEM_MAP, ENTRY_REVIEWS = "flow-cards.json", "system-map.json", "entry-reviews.sqlite"
 # Who writes each kind: the MCP tool that keeps it, asked by an assistant.
 WRITERS = {"card": "meta_code", "flow_card": "flow_card", "map_node": "system_map", "map_flow": "system_map",
@@ -36,7 +36,21 @@ _CARD_DIGESTS = ("body_hash", "interface_hash", "effects_hash", "callee_digest")
 # and evidence follow.
 EDITABLE = {"card": (*card_store.CARD_TEXT_KEYS, *card_store.CARD_LIST_KEYS), "flow_card": ("name", "type", "text"),
             "map_node": ("name", "type"), "map_flow": ("name", "types", "intent", "outcome"), "map_area": (),
-            "entry_review": ("disposition", "reason")}
+            "entry_review": ("disposition", "reason"), "zap": ()}
+
+
+def zap(report: dict) -> dict:
+    """One immutable tool result per app. The transient HTTP port is never an identity."""
+    from daodan.core import passive
+    key = "zap:" + report["root"]
+    payload = passive.checked(report)
+    missing = report.get("alert_without_entry", 0)
+    if type(missing) is not int or not 0 <= missing <= len(payload["alerts"]):
+        raise ValueError("invalid unmatched alert count")
+    payload.update(root=report["root"], alert_without_entry=missing)
+    return {"key": key, "kind": "record", "provenance": "tool",
+            "sources": {"payload": {"origin": "tool", "producer": "ZAP", "version": report["version"]}},
+            "fields": {"kind": "zap", "payload": {**payload, "identity": {"producer": PRODUCER, "key": key}}}}
 
 
 def _row(kind: str, ident: str, payload: dict, evidence=()) -> dict:

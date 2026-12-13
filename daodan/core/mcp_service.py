@@ -970,6 +970,8 @@ class MapService:
             links = flow_model.cached_links(manifest.path, saved_rules)
             if start is None:
                 return {"status": "ok", "run_id": run_id, "entries": links["entries"][:limit],
+                        **({"passive": [{k: v for k, v in report.items() if k != "alerts"}
+                                        for report in links["passive"][:limit]]} if links.get("passive") else {}),
                         "entry_count": len(links["entries"]), "routes": links["routes"],
                         "stores": {name: {key: len(value) for key, value in store.items()}
                                    for name, store in list(links["stores"].items())[:limit]},

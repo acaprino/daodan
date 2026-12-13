@@ -334,6 +334,62 @@ def _id(db, key, rev=None):
     return found
 
 
+def test_versioned_tool_evidence_survives_reopen_change_and_removal(tmp_path):
+    from daodan.core import project_records
+    hashes = {"src/a.py": A}
+    path = tmp_path / "alerts.daodan"
+    analysis = {"daodan_version": "test", "config": {}}
+
+    def rows(risk, locator="/alerts/0"):
+        graph, _ = _tree({"a.py": A})
+        node = next(n for n in graph["entities"] if n["type"] == "file")
+        node["evidence"] = [{"path": "src/a.py", "line": 1}]
+        alerts = []
+        if risk:
+            alerts.append({"rule": "10020", "risk": risk, "method": "GET", "url": "/", "name": "Fixture",
+                           "confidence": "Medium", "cwe": 1021})
+            node["evidence"].append({"kind": "artifact", "record_key": "zap:ui", "locator": locator})
+        graph["passive"] = [{"version": "2.17.1", "root": "ui", "coverage": "complete", "alerts": alerts}]
+        return project_rows.from_envelope(graph, hashes)
+
+    project_file.create(path, name="demo", source=_source(hashes), analysis=analysis,
+                        rows=project_rows.assign(rows("Low"), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        def again(incoming):
+            return project_file.analyse(db, rows=incoming, hashes=hashes, source=_source(hashes),
+                                        analysis=analysis, author="daodan")
+        reopened = project_rows.to_envelope(db)
+        node = next(n for n in reopened["entities"] if n["type"] == "file")
+        assert node["evidence"][0] == {"path": "src/a.py", "line": 1}
+        assert node["evidence"][1]["record_key"] == "zap:ui"
+        assert reopened["passive"][0]["alerts"][0]["risk"] == "Low"
+        assert reopened["passive"][0]["counts"] == {"Low": 1}
+        assert again(rows("Low")) == 2
+        assert again(rows("High")) == 3
+        for invalid in ("/alerts/1", "/alerts/-", "/identity", "wrong", "/alerts/0/risk"):
+            with pytest.raises(project_file.ProjectError, match="evidenza"):
+                again(rows("Medium", invalid))
+            assert project_file.head(db) == 3
+        assert again(rows(None)) == 4
+    with closing(project_file.open_project(path)) as db:
+        node_id = _id(db, "file:src/a.py")
+        target = _id(db, "zap:ui")
+        versions = []
+        for rev, risk in enumerate(("Low", "Low", "High", None), 1):
+            current = project_file.state(db, rev)
+            version = current[target]["version_id"]
+            cited = current[node_id]["evidence"]
+            versions.append(version)
+            report, = project_records.kept(db, rev, "zap")
+            assert report["sources"]["payload"]["producer"] == "ZAP"
+            if risk:
+                assert report["payload"]["alerts"][0]["risk"] == risk
+                assert cited[1]["record_version"] == version
+            else:
+                assert not report["payload"]["alerts"] and len(cited) == 1
+        assert len(set(versions)) == 3 and versions[0] == versions[1]
+
+
 def test_a_rename_with_the_same_content_keeps_the_id_and_its_symbols_follow(tmp_path):
     path = _start(tmp_path, {"payment.py": PAYMENT, "other.py": OTHER}, ["payment.py::pay"])
     with closing(project_file.open_project(path, write=True)) as db:

@@ -396,6 +396,55 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 
 # --- the plan --------------------------------------------------------------------------------------------------
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_path):
+    from daodan.core import observed_entries
+    project = write(tmp_path / "toy", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "index.html": """<!doctype html><button onclick="document.title='done'">Click</button>""",
+    })
+    entry = {**start(".", "start", runner="python"), "declared_in": "requirements.txt",
+             "surface": "web", "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    record = {"starts": [entry], "units": [{"root": ".", "kind": "python-project", "name": "toy"}]}
+    manifest = tmp_path / "manifest.sqlite"
+    out = tmp_path / "runs"
+    seen = app.explore(manifest, project, record, "toy", out, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    row, = seen["apps"]
+    assert row["state"] == "ready" and row["explored"]["pressed"] == 1, seen
+    assert [g["kind"] for g in seen["gaps"] if g["kind"].startswith("passive_scan")] == ["passive_scan_not_started"]
+    saved, = observed_entries.apps(manifest, "toy")
+    assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
+    assert not (out / "explore.json").exists()
+
+
+def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
+    from daodan.core.dynamic import execution_cache
+    entry = start("web", "dev")
+    selected = {**entry, "kind": "starts", "source": "project"}
+    yes = {**selected, "passive_scan": True}
+
+    def planned(choices, picks=(selected,), explore=True, **extra):
+        return app.plan({"starts": [{**entry, **extra}]}, explore=explore, picked=picks, choices=choices)
+
+    ordinary = planned([selected])
+    requested = planned([yes])
+    assert ordinary["apps"] == requested["apps"] and len(requested["apps"]) == 1
+    gap, = [g for g in requested["gaps"] if g["kind"].startswith("passive_scan")]
+    assert gap["kind"] == "passive_scan_not_started" and gap["root"] == "web"
+    assert not execution_cache.reusable([gap])
+    assert not execution_cache.reusable([{"kind": "passive_scan_not_finished"}])
+    unsupported = planned([yes], surface="desktop")
+    assert any(g["kind"] == "passive_scan_not_piloted" for g in unsupported["gaps"])
+    for plan in (ordinary, planned(None, None, passive_scan=True), planned([yes], []), planned([yes], explore=False),
+                 planned([yes], None), planned([{**yes, "argv": ["npm", "changed"]}]), planned([yes, selected]),
+                 planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
+                 planned([{**yes, "kind": "tests"}])):
+        assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
+
+
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():
     record = {"starts": [start(".", "dev"), start(".", "start"), start("web", "dev", port=5000)]}
     planned = app.plan(record)
@@ -1627,7 +1676,9 @@ def test_on_modal_the_vite_fixture_starts_with_its_declared_command_and_stops_cl
 def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entries(tmp_path):
     from daodan.core import observed_entries
     pages = [{"url": "http://localhost:5173/", "controls": [{"role": "button", "name": "Save", "state": "pressed"}]}]
-    played = Played({"app-0.json": result(), "explore-0.json": json.dumps({"totals": {}, "pages": pages, "gaps": []})},
+    # A project can write a file in its own output. That cannot forge a trusted tool report.
+    played = Played({"app-0.json": result(), "explore-0.json": json.dumps({"totals": {}, "pages": pages, "gaps": [],
+                                                                         "passive": {"coverage": "complete"}})},
                     {"execute.log": "DAODAN-APP 0 exit 0 40\n"})
     observe(tmp_path, played, explore=True)
     manifest = tmp_path / "manifest.sqlite"
@@ -1658,6 +1709,33 @@ def explorer(calls: list):
         (back / "explore-0.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
         return {"state": "ran", "apps": [{"state": "ready"}], "gaps": [{"kind": "explore_cap", "detail": "stopped"}]}
     return observe
+
+
+def test_an_explicit_passive_request_never_reuses_a_visit_or_supplies_the_next_ordinary_one(tmp_path):
+    from daodan.core import observed_entries, passive
+    entry = start(".", "dev")
+    record = {"starts": [entry]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    choices = [{**selected[0], "passive_scan": True}]
+    calls = []
+
+    def run(choice=None):
+        return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                           picked=selected, choices=choice)
+    with mock.patch.object(app, "observe", explorer(calls)):
+        run()
+        assert run()["reused"]
+        assert not run(choices).get("reused")
+        assert not run(choices).get("reused")
+        gaps = []
+        assert passive.bind(observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot"), [], gaps) == []
+        assert gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+        assert not run().get("reused")
+        assert run()["reused"]
+        rows = observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot")
+        assert rows and "passive_gap" not in rows[0]
+    assert len(calls) == 4
+    assert [any(g["kind"] == "passive_scan_not_started" for g in p["gaps"]) for p in calls] == [False, True, True, False]
 
 
 def test_preselected_pipeline_start_verifies_native_suites(tmp_path):

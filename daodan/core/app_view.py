@@ -366,6 +366,9 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     unassigned = _unassigned(entities, files, owner)
     nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref]} for ref, item in nodes.items()}
     nodes = {ref: item for ref, item in nodes.items() if item["level"] in effective_shown}
+    if envelope.get("passive"):
+        from daodan.core import passive
+        passive.present(envelope, nodes)
     ends = {**nodes, **{group["id"]: group for group in opened}}
     relations = _view_relations(envelope, read, profile)
     edges = _edges(relations, ends, owner)
