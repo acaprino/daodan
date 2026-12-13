@@ -124,6 +124,8 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
   e la politica di rete. Ricavare l'origine HTTP dall'app pronta. Con app HTTPS
   lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
+  `passive_route.admitted` legge solo le specifiche dei servizi della corsa e le righe di Kiri, pronte e con
+  le porte verificate ([prova](../../tests/test_passive_route.py)). Manca la prova in Kiri con il percorso acceso.
 - [x] Interrompere [avvio, visita e lettura](../../benchmarks/zap-proxy/results/exercise-interrupt.json)
   su base `15dc7a05`. Provare separatamente la [coda con due messaggi](../../benchmarks/zap-proxy/results/exercise-pending.json).
   Dopo la terminazione forzata del processo proprietario, Kiri rimuove le risorse registrate

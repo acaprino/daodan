@@ -193,9 +193,10 @@ alternative preserved both redirects and recorded a thirteenth entry for a cache
 A [separate router experiment](../../../benchmarks/zap-proxy/README.md#local-redirect-results)
 preserved both 200 responses with private links to two exact local destinations declared
 by the fixture. The undeclared combination stayed blocked and ZAP saw just the original
-twelve exchanges. This is an alternative to sending all other traffic to egress. Before
-adoption, verify how authorised application services can be identified independently of
-page content or redirects. Never infer permission from a loopback address alone.
+twelve exchanges. The owner adopted these links on 2026-12-13 ([ADR](../../adr/2026-12-13-run-passive-zap-in-kiri.md)).
+`passive_route.admitted` identifies the authorised services from the run's own service specs and
+Kiri's rows (ready, with the ports Kiri checked), independently of page content or redirects.
+A loopback address alone grants nothing.
 
 The [recovery series](../../../benchmarks/zap-proxy/README.md#recovery-results) used
 run-specific port approvals on two fixtures. Both detected a secondary service that

@@ -20,6 +20,13 @@ application's exact HTTP origin to ZAP and other destinations, including CONNECT
 existing egress proxy. This avoids creating or transferring HAR files. Never intercept TLS, replay
 requests, crawl or scan actively. Only masked evidence may leave the VM.
 
+**Amendment (owner's decision, 2026-12-13).** Besides the origin and egress, the router opens private
+links to the run's other local services: only those Kiri reports ready in this run, at the ports
+Kiri checked accepted a connection, under the names the pod gives them
+(`daodan/core/dynamic/passive_route.py`). A redirect, a page, an open port or an earlier run grants
+no link. A service ready by its health check alone, with no checked port, gets none and is a limit.
+Every other destination still goes to egress.
+
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback
 with it or with each other. In the benchmark, three HAProxy instances use private Unix sockets

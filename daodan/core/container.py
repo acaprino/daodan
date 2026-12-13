@@ -1892,6 +1892,8 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 item["ports"] = exposed(run, row["pinned"])
             if not item["ports"] or reached(run, network, item["ports"]):
                 row["outcome"] = "ready"
+                if item["ports"]:  # what Kiri checked, and the passive route admits (`passive_route.admitted`)
+                    row["ports"] = item["ports"]
             elif late:
                 row.update(outcome="failed", cause=f"its ports {' '.join(item['ports'])} accepted no connection in "
                                                    f"{limit} s")
@@ -2352,7 +2354,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 for item in served:
                     append_record(record, {**mask_row(item, hide), "engine": found.name})
                 if services:
-                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause")
+                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause", "ports")
                                            if key in item} for item in served]
                     said.services.extend(result["services"])
 
