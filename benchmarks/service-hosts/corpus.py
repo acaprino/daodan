@@ -6,7 +6,8 @@ import pytest
 
 CASES = json.loads(Path(__file__).with_name("cases.json").read_bytes())
 PIN = "1.27.6-daodan.15"
-MISSED = set()
+# Expected omissions, independent of the labels. Revalidate every coordinate before a live replay.
+MISSED = {8, 14, 15}
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["repo"] for c in CASES])

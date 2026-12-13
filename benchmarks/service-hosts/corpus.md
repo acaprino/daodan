@@ -35,3 +35,27 @@ subdomains. Exclude it from binary scores and report its disposition separately.
 Recommend automatic filtering only if it removes false candidates without losing a true
 candidate on these rows. Recommend broader rollout only with independent validation.
 Keep all model output separate from facts regardless of the result.
+
+## Reproduction on Modal
+
+Use the named-tests option of `modal.yml` with
+`benchmarks/service-hosts/corpus.py benchmarks/service-hosts/review.py -s`.
+The first stage uses the same archive filter as [the original measurement](README.md).
+It keeps regular files up to 2,000,000 bytes with the suffixes of the fixtures in
+`measure.py` and the listed aliases. The archive sample omits `.pyw`, `.sample` and
+`.template`. No annotated site has those suffixes. The normal inventory and exclusions
+then apply. Use the first snapshot write, `file_inventory.write`, the input that
+`stack_recognition.run` reads. This skips unrelated semantic analysis in the benchmark.
+Costs describe these inventories. They exclude archive downloads, inventory creation
+and Node installation.
+
+Each `HOST-CASE` line gives repository, inventoried files, scanner time in milliseconds,
+peak Node RSS in KiB, total literal mentions, total dynamic candidates and the signal at
+the annotated site. A host read error on that file or a malformed evidence contract
+invalidates the measurement. Other sites are unlabelled and excluded from scoring.
+
+After validating the scanner results, run `--live-llm benchmarks/service-hosts/review.py -m live_llm -s`
+on Modal for the opt-in task. The isolated worker receives the frozen projection of the
+verified cases. It checks every masked row against the allowlist before dispatch and
+blocks any second request. `HOST-SCORES` gives all binary rows followed by the dynamic
+subset. An absent cost field means the model client supplied no dollar amount.
