@@ -142,16 +142,16 @@ def run(engine, work, service, mode, data, index, *, approved=None):
             container.checked(cli("volume", "create", volume), "archive volume")
             options["volumes"] = [volume + ":/recordings"]
         elif mode != "direct":
-            start = isolate.start
+            start = isolate.zap.start
 
-            def cancel(engine, image, *args):
-                result = start(engine, image, *args)
+            def cancel(engine, image, *args, **kwargs):
+                result = start(engine, image, *args, **kwargs)
                 if mode == "startup" and image == bench.BARE:
                     data["started"] = True
                     raise InterruptedError("fixture cancellation")
                 return result
 
-            with patch.object(isolate, "start", cancel):
+            with patch.object(isolate.zap, "start", cancel):
                 options["network"], network = isolate.separate(
                     engine, options, bench.BARE, bench.START, env, LIMITS, health=HEALTH,
                     local=3001 if mode == "local" else None)

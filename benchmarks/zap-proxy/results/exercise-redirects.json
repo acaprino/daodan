@@ -10,17 +10,17 @@
  "registry": {
   "mcr.microsoft.com": {
    "reply": "once",
-   "seconds": 17.158,
+   "seconds": 5.444,
    "after": "ask"
   },
   "ghcr.io": {
    "reply": "once",
-   "seconds": 2.298,
+   "seconds": 5.006,
    "after": "ask"
   },
   "docker.io": {
    "reply": "once",
-   "seconds": 0.453,
+   "seconds": 0.573,
    "after": "ask"
   },
   "registry.npmjs.org": {
@@ -29,7 +29,7 @@
   }
  },
  "direct": {
-  "vm_kib": 779584,
+  "vm_kib": 709144,
   "reader": {
    "destinations": true,
    "served": 12,
@@ -38,7 +38,7 @@
    "cache": 1,
    "passed": true
   },
-  "seconds": 10.459,
+  "seconds": 14.032,
   "cleanup": true,
   "exit": 0,
   "refused": [
@@ -75,7 +75,7 @@
   "completed": true
  },
  "isolated": {
-  "vm_kib": 1334272,
+  "vm_kib": 1260820,
   "tmp_kib": 194548,
   "reader": {
    "destinations": false,
@@ -97,6 +97,10 @@
     8090
    ],
    "enabled": 62,
+   "queue_left": 0,
+   "queue_errors": 0,
+   "queue_state": "drained",
+   "queue_seconds": 1.004,
    "messages": 12,
    "empty": true,
    "history": "25b2b5a8c7dd8d624cddb24d79f5c95a3f0501e20f9655a90ced81e871348c64",
@@ -110,7 +114,7 @@
    },
    "passed": true
   },
-  "seconds": 30.004,
+  "seconds": 28.421,
   "cleanup": true,
   "exit": 0,
   "refused": [
@@ -157,7 +161,7 @@
   "completed": true
  },
  "local": {
-  "vm_kib": 1288220,
+  "vm_kib": 1270852,
   "tmp_kib": 194548,
   "reader": {
    "destinations": true,
@@ -179,6 +183,10 @@
     8090
    ],
    "enabled": 62,
+   "queue_left": 0,
+   "queue_errors": 0,
+   "queue_state": "drained",
+   "queue_seconds": 1.004,
    "messages": 12,
    "empty": true,
    "history": "25b2b5a8c7dd8d624cddb24d79f5c95a3f0501e20f9655a90ced81e871348c64",
@@ -192,7 +200,7 @@
    },
    "passed": true
   },
-  "seconds": 28.282,
+  "seconds": 28.813,
   "cleanup": true,
   "exit": 0,
   "refused": [

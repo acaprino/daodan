@@ -1645,3 +1645,41 @@ stopped VM never removes. The trial now names its cgroup at random and creates
 no folder; the preflight starts in `/`. The repeat passed every check
 (`ap-mWjVIsosNU4r1moLV9fUOo`). The Z1 handoff, whose preflight now starts in `/`,
 was not run again.
+
+### The isolated layout in the engine (before measurement)
+
+The four containers, three socket volumes and the recheck before the visit move
+from this benchmark into Daodan's engine (`daodan/core/dynamic/zap.py`), not yet
+wired into the launcher. The HAProxy configurations and ZAP's key become files
+copied into each container before it starts, never text a shell reads; the toy
+links and the shared-namespace arm of `kiri_compare` stay here. On a fake engine
+([tests](../../tests/test_codebase_map_zap.py)) a name with `$()`, a backtick, a
+newline, `{`, `#`, `%` or a quote must reach no configuration, the origin must
+need both its URL and its Host, CONNECT must never reach ZAP, a failed start or
+a published port must leave nothing before the ordinary visit, and a leftover
+must raise and keep the receipt. Then `--exercise redirects` and
+`--exercise resilient-bun` must give the same verdicts as before on the moved
+code. If either differs, keep the benchmark's own layout and find the cause
+before the launcher uses the engine's.
+
+The first real run failed before ZAP started (`ap-LeKYqAQHqbQZq2vDUqzIns`): the
+files went to Kiri's `cp` from an in-memory buffer, and a command line reads its
+standard input from a file of the system. They now go through a temporary file,
+and the fake engine refuses a buffer. On the moved code every engine and
+benchmark test passed (`ap-yWUcuEf5pOgBGK9x8gcWqC`; its one failure was a test
+of the reader below, fixed before that slice) and
+[`--exercise redirects`](results/exercise-redirects.json) passed all eleven
+checks (`ap-fhDNSG0DiMPQnP9bXeddrm`): direct 200/200, isolated without links
+403/403, isolated with the two links 200/200, three namespaces and the socket
+volumes removed. [`--exercise resilient-bun`](results/exercise-resilient-bun.json)
+passed all seventeen checks over its seven cases (`ap-rPRy1t8uWPf5BIdcAWDnaN`):
+stale, failed and stopped services and ZAP lost at startup gave the ordinary
+visit with `passive_scan_not_started`, ZAP lost after the visit gave
+`passive_scan_not_finished`, the healthy run was complete, and every receipt was
+removed.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_zap.py benchmarks/zap-proxy -q"
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
+```

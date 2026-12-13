@@ -27,6 +27,16 @@ Kiri checked accepted a connection, under the names the pod gives them
 no link. A service ready by its health check alone, with no checked port, gets none and is a limit.
 Every other destination still goes to egress.
 
+**Amendment (owner's decision, 2026-12-13): every app.** «Deve guardare qualsiasi app»: the passive path
+covers every web app the exploration visits, apps started as a process (`npm run dev` and the like) as well
+as image apps. The browser still shares no container, volume or network namespace with project code. A
+process app keeps the server-side function recording it has today; the design that keeps both is open and
+the process app keeps its gap until it is measured in Kiri.
+
+The engine holds the layout (`daodan/core/dynamic/zap.py`): the HAProxy configurations and ZAP's key are
+files copied into each container before it starts, never text a shell reads, and each name in them is a
+checked host of letters, digits, `-`, `.` and `_`.
+
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback
 with it or with each other. In the benchmark, three HAProxy instances use private Unix sockets
