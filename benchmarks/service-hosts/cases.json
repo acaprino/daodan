@@ -1,0 +1,22 @@
+[
+  {"repo":"PiniShv/MergeStory","commit":"8558dbfc71fcacf16c0bda761240d95f78729a25","path":"packages/engine/src/narration/openai.ts","line":10,"tech":"openai","host":"api.openai.com","basis":"variable","truth":"yes","proof":9},
+  {"repo":"teydra/OpenAutark","commit":"ce4b3938a93333c6c4955317599eb959c04fa332","path":"apps/desktop/src/runtime/bridges/telegram-api.ts","line":10,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"yes","proof":9},
+  {"repo":"rawdash/rawdash","commit":"5391ee01875797b3868261a94364fd014c33bbca","path":"packages/connectors/openai/src/openai.ts","line":27,"tech":"openai","host":"api.openai.com","basis":"variable","truth":"yes","proof":26},
+  {"repo":"egornomic/feedfold","commit":"405d6bd910250bdc3771cbd4ba9d3dc042210365","path":"src/server/telegram-feed.ts","line":31,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"no","proof":7},
+  {"repo":"diffary/chanel_radar","commit":"c4440095d56b6fe57f83c786025bf917ab8c6e60","path":"app/scraper.py","line":144,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"no","proof":13},
+  {"repo":"csjophon/AIi18n","commit":"c6f72f73036685e7e1729735ee11760c2404f218","path":"app/backend/services/openai.py","line":78,"tech":"openai","host":"api.openai.com","basis":"variable","truth":"no","proof":76},
+  {"repo":"manusa/electronim","commit":"83f7ff85fcb65b2a9f0e5c0ba4065458fa7d649e","path":"src/service-manager/__tests__/redirect.test.js","line":163,"tech":"openai","host":"api.openai.com","basis":"domain","truth":"no","proof":158},
+  {"repo":"InspectorHub/OpenInspection","commit":"92262ec3f35f53c12ecda5da4280a82bc4f36074","path":"server/lib/messaging/twilio.ts","line":58,"tech":"twilio","host":"api.twilio.com","basis":"domain","truth":"mixed","proof":[74,104]},
+  {"repo":"ma2za/telegram-llm-bot","commit":"fe2d377276eed06ff1cad9305911cff7b4debad4","path":"src/telegram_llm_bot/app.py","line":25,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"yes","proof":24},
+  {"repo":"ramseyroot/skeleton-crew","commit":"59898825a69bd5192bbfcbd1708074a1407dc174","path":"src/adapters/reporter/telegram/index.ts","line":46,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"yes","proof":14},
+  {"repo":"levi-xy/vantage","commit":"30d5c080c7c8df2f6ff1bedad76a7d0e647ce0c8","path":"backend/app/alerts/channels.py","line":223,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"yes","proof":40},
+  {"repo":"qertis/telegram-bot-api-express","commit":"af008e88bcf5ad1106815ff08e52be77b1ff3b01","path":"index.js","line":367,"tech":"telegram","host":"api.telegram.org","basis":"variable","truth":"yes","proof":6},
+  {"repo":"experientiallabs/experiential","commit":"ff5076f7ad33674dbf2dadc8a539887a04d60b9c","path":"exp/runtime/gateway/batch/providers.py","line":308,"tech":"openai","host":"api.openai.com","basis":"variable","truth":"yes","proof":60},
+  {"repo":"Yeraze/meshmonitor","commit":"06060d04ab3e88baef320cbd5efb913b3aef49bb","path":"src/utils/scriptSource.ts","line":80,"tech":"github","host":"api.github.com","basis":"variable","truth":"yes","proof":26},
+  {"repo":"OpenDigitalProductFactory/opendigitalproductfactory","commit":"2d690b901fd3a6e53c4289a1b04f367ba24f372a","path":"apps/web/lib/verify/provider-ancestry.ts","line":61,"tech":"github","host":"api.github.com","basis":"variable","truth":"yes","proof":10},
+  {"repo":"telegraf/telegraf","commit":"4fb0a27b994cdc8e01148c333d772e7c1ced0631","path":"src/core/network/fetch-client.ts","line":46,"tech":"telegram","host":"api.telegram.org","basis":"literal","truth":"yes","proof":46},
+  {"repo":"grammyjs/grammY","commit":"7289258184855e5fcd33615a95cae1712b2388d0","path":"src/core/client.ts","line":247,"tech":"telegram","host":"api.telegram.org","basis":"literal","truth":"yes","proof":247},
+  {"repo":"openai/openai-node","commit":"c407729b6b24a1752ff38ab63407c4bd5703be7d","path":"tests/sdk-behavior.test.ts","line":24,"tech":"openai","host":"api.openai.com","basis":"literal","truth":"yes","proof":24},
+  {"repo":"healthchecks/healthchecks","commit":"6c05a7adf266efb70f9517727bef9ea8b2bbf52f","path":"hc/integrations/po/tests/test_notify.py","line":12,"tech":"pushover","host":"api.pushover.net","basis":"literal","truth":"yes","proof":12},
+  {"repo":"atuinsh/atuin","commit":"fd95859eb5caf78850914493641c56f1f7481312","path":"crates/atuin-client/src/settings.rs","line":64,"tech":"atuin-sync","host":"api.atuin.sh","basis":"literal","truth":"yes","proof":64}
+]
