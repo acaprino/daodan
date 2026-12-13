@@ -327,7 +327,9 @@ the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysi
 | `attributes_json` | a JSON object, default `{}` | `identity` and the details |
 
 Every edge has its own object id even between the same ends: two calls between the same nodes are two edges. The
-grade is part of what identifies an edge, so an edge whose grade changes is a new edge.
+grade is no part of what identifies an edge: an edge whose grade changes is the same edge with a new version. The
+edge a flow step walks is the exception still open: its key names the grade, so a change of the step's confidence
+gives it a new id.
 
 The App writes three sorts of edges (`project_rows.from_envelope`):
 
