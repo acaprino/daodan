@@ -4,12 +4,13 @@ import { dependencies } from '../loader.js';
 import { Payload } from '../payload/index.js';
 
 import type { BaseProvider } from '../provider/base.js';
-import type { Declaration, HostGap } from '../types/index.js';
+import type { Declaration, HostGap, HostHint } from '../types/index.js';
 import type { SupportedDeps } from '../types/rule.js';
 
 export interface AnalyserOptions {
   provider: BaseProvider;
   onHostGap?: (gap: HostGap) => void;
+  onHostHint?: (hint: HostHint) => void;
   /** Packages, images and actions another tool already read from the project. They go through the same rules. */
   declarations?: Declaration[];
 }

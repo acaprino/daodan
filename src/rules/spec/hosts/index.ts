@@ -4,14 +4,14 @@ import { parse } from 'dotenv';
 import { LineCounter, parseAllDocuments, visit } from 'yaml';
 
 import { grammars, sourceValues } from './source.js';
-import { endpointHosts } from '../../../loader.js';
+import { endpointHosts, rulesDotEnv } from '../../../loader.js';
 import { envTemplate } from '../dotenv/index.js';
 import { MAX_SOURCE_BYTES } from '../manifestTokens.js';
 
-import type { Emit } from './source.js';
+import type { Emit, Slot } from './source.js';
 import type { AnalyserOptions } from '../../../analyser/index.js';
 import type { ProviderFile } from '../../../provider/base.js';
-import type { HostMention } from '../../../types/index.js';
+import type { HostHint, HostMention } from '../../../types/index.js';
 
 const configFile = /\.(?:json|ya?ml)$/i;
 // Standalone file-name policy. An explicit caller perimeter already selects the project files.
@@ -63,7 +63,7 @@ function template(content: string, emit: Emit): void {
   }
 }
 
-function hostname(value: string, partial: boolean): string | undefined {
+function hostname(value: string, partial: boolean, hint = false): string | undefined {
   const scheme = value.slice(0, 8).toLowerCase();
   if (!scheme.startsWith('http://') && scheme !== 'https://') return;
   const start = scheme === 'https://' ? 8 : 7;
@@ -81,6 +81,7 @@ function hostname(value: string, partial: boolean): string | undefined {
   if (partial && !['/', '?', '#'].some((c) => value.includes(c, start))) return;
   try {
     const url = new URL(value);
+    if (hint && (url.username || url.password)) return;
     // Reject substitutions in config userinfo. A literal password may itself contain a dollar.
     if ([url.username, url.password].some((part) => part.includes('%7B') || part.includes('%7D')))
       return;
@@ -90,9 +91,33 @@ function hostname(value: string, partial: boolean): string | undefined {
   }
 }
 
+// Let WHATWG check the authority with a stand-in label. Only a unique catalogue pair can leave here.
+function candidate(prefix: string, slot: Slot): Pick<HostHint, 'basis' | 'host' | 'tech'> | undefined {
+  if (!['https://', 'http://'].includes(prefix.toLowerCase())) return;
+  const name = hostname(prefix + 'slot' + slot.tail, slot.partial, true);
+  if (!name) return;
+  const basis = name === 'slot' ? 'variable' : 'domain';
+  if (basis === 'domain' && (!name.startsWith('slot.') || name.split('.').length < 3)) return;
+  const matches = [];
+  if (basis === 'variable') {
+    for (const rule of rulesDotEnv) {
+      const match = rule([slot.name]);
+      if (!match) continue;
+      const { tech, hosts } = match[0];
+      for (const host of hosts ?? []) matches.push({ tech, host });
+    }
+  } else {
+    for (const [host, owners] of endpointHosts) {
+      if (host.slice(host.indexOf('.')) !== name.slice(4)) continue;
+      for (const tech of owners) matches.push({ tech, host });
+    }
+  }
+  if (matches.length === 1) return { ...matches[0], basis };
+}
+
 export async function findHostMentions(
   files: ProviderFile[],
-  { provider, onHostGap: onGap }: AnalyserOptions
+  { provider, onHostGap: onGap, onHostHint: onHint }: AnalyserOptions
 ): Promise<HostMention[]> {
   const results: HostMention[] = [];
   if (endpointHosts.size === 0) return results;
@@ -144,8 +169,15 @@ export async function findHostMentions(
       }
       if (!content.includes('://') && (grammar || !content.includes('\\'))) continue;
       const seen = new Set<string>();
-      const emit: Emit = (value, { line, partial = false }) => {
+      const emit: Emit = (value, { line, partial = false, slot }) => {
         const host = hostname(value, partial);
+        if (!host && onHint && slot) {
+          const hint = candidate(value, slot);
+          if (!hint) return;
+          const key = hint.basis + ':' + hint.host + ':' + line;
+          if (!seen.has(key)) onHint({ ...hint, path: relative, line });
+          seen.add(key);
+        }
         if (!host) return;
         const owners = endpointHosts.get(host);
         if (!owners || seen.has(host + ':' + line)) return;
