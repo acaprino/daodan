@@ -59,10 +59,7 @@ type Result = { outcome?: 'total' | 'partial' | 'none'; reused?: boolean };
 export type PlanStep = Result & {
   id: string; state: StepState; executes: 'no' | 'container'; stops: boolean; cause?: string | null; remedy?: string | null;
   started_at?: string; ended_at?: string;
-  security?: {
-    state: 'ready' | 'partial' | 'unavailable'; reason?: string; checked?: number; findings: number; possible: number; releases: number;
-    alerts: { ecosystem: string; name: string; version: string; id: string; malware: boolean }[];
-  };
+  security?: import('./security.ts').Receipt;
   requested?: boolean;
   work?: (Result & { analyzer: string; root: string; runner?: string | null; target?: string; state: string;
     declared_in?: string | null; tests?: { path: string; state: 'passed' | 'failed' | 'not_run'; exit?: number }[] })[];

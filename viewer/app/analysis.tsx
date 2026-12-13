@@ -51,7 +51,7 @@ export function AnalysisScreen() {
   const rows = pathRows(s);
   if (rows.length === 1 && stage === REPOSITORY && !s.planGraph) return <RepositoryScreen path={null} />;
   const at = rows.findIndex(row => row.id === stage);
-  const path = panes === 1 && rows.length > 1 && <Cell grow><Fold key={view} label="Percorso di analisi" summary={at >= 0 ? `Passo ${at + 1} di ${rows.length}` : undefined}>
+  const path = panes === 1 && rows.length > 1 && <Cell grow><Fold key={view} label="Percorso di analisi" summary={at > 0 ? `Passo ${at} di ${rows.length - 1}` : 'Scelta della repository'}>
     <ScrollArea bounded aria-label="Passi dell’analisi" pad="sm"><Path /></ScrollArea>
   </Fold></Cell>;
   if (!s.planGraph && wholeGraph(s)) return <PlanStepScreen path={false} />;

@@ -164,7 +164,7 @@ def runtime_stack(manifest: Path) -> dict:
     if not manifest.with_name("engine-edges.sqlite").is_file():
         return record
     from daodan.core import engine_pass
-    environment, _ = engine_pass.indexed_python_environment(manifest)
+    environment, _, _ = engine_pass.indexed_dependencies(manifest)
     if not environment:
         return record
     graph = modules.load_graph(modules.graph_name(manifest))

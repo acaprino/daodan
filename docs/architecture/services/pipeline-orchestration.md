@@ -74,6 +74,9 @@ the code meets it.
    re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
    `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
 
+Assembly has one independent successor. When it fails, `_run_steps` runs the selected dependency check
+once and preserves the assembly failure. Cancellation skips that finalization.
+
 Snapshot writes, refreshes and `mcp_service` pass `discovery_only=True`. This selects steps 3–5 and 9.
 The detached pass (`resolve_edges --pass`) runs every step. Both finish with the same
 [dependency check](../steps/09-check-dependencies.md), even after a module cache hit.

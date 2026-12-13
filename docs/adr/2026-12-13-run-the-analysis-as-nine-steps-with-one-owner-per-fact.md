@@ -28,11 +28,13 @@ workspace. Advisories can also change while all project inputs remain identical.
   reads that step's record. Where the owner could not establish a fact, the step that needs it uses a fallback and
   writes the fallback beside the datum.
 - Every step declares `NAME`, `INPUTS`, `OUTPUTS`, `EXECUTES` and `WITHOUT`. A failure the step foresees
-  (`StepFailed`) stops the run with its cause and remedy. An unforeseen error stops it where `WITHOUT` is `None`,
-  because the later steps need the step; otherwise `WITHOUT` is the remedy logged with the error, and the run goes on
-  (`pipeline._run`). One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
+  (`StepFailed`) stops dependent work and records a cause and remedy. An unexpected error propagates
+  when `WITHOUT` is `None`. Otherwise the runner logs `WITHOUT` as the remedy and continues.
+  One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
   records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer.
-  Steps 8 and 9 always run when selected.
+  The independent final check also runs after an assembly failure when selected. The runner reports the
+  original failure and propagates an unexpected assembly exception after the check. An explicit stop at
+  assembly or an interruption ends the run there.
 - Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
   raises without them. Everything a step could not do is a gap with its cause, and its remedy where the code knows
   one.
@@ -41,8 +43,8 @@ workspace. Advisories can also change while all project inputs remain identical.
   build-tool sources of `find_modules` (`premap._chosen`, `daodan/data/build-tools.json`) and for the framework
   sources of `find_entry_points` (`registry_build.READERS`).
 - The module graph (`modules.json`) has two writes, both by `daodan/core/modules.py`:
-  - `find_modules` writes its structure (`modules.ensure_structure`, then `modules.sync_with_premap` with the
-    pre-map's units): the modules and their members, with no symbol read and no `imports` or `calls` edge, marked
+  - `find_modules` writes its structure (`modules.ensure_structure` with the pre-map's units
+    and the shared inventory): the modules and their members, with no symbol read and no `imports` or `calls` edge, marked
     `structure_only`;
   - `modules.ensure_graph`, which every reader of the whole graph calls, adds the `imports` and `calls` edges
     (`modules._complete`); on a missing or stale graph it derives the whole graph first (`modules.write_graph`). The
@@ -65,7 +67,7 @@ workspace. Advisories can also change while all project inputs remain identical.
   `flow_paths` or the MCP service) writes it; the others read it.
 - `check_dependencies` owns the security verdict. In a full pass it follows assembly. A discovery-only pass
   runs steps 3–5 and 9. Both use the same local catalog and the same recorded inputs. The check reads step 4's
-  records and any current installed packages from step 6. Step 7 is optional. Neither a route join nor a
+  records, current installed packages and referenced coordinates from step 6. Step 7 is optional. Neither a route join nor a
   successful graph verdict is required. Only step 9 replaces `security.json` beside the manifest.
 - A preventive decision must precede the install it protects. Kiri omits the npm restore and rebuild of a root
   whose effective lock identifies a public release matching a malware advisory. This narrower decision uses
@@ -127,6 +129,7 @@ workspace. Advisories can also change while all project inputs remain identical.
 
 ## Related
 
+- [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)

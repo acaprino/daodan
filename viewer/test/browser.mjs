@@ -33,7 +33,7 @@ try {
   // The steps of the analysis: the path (Repository, then the steps of the plan), the step on the screen, its title, its foot, and what
   // opens in place.
   const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
-  const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, `${at + 1}. ${name}`]));
+  const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, at ? `${at}. ${name}` : name]));
   const failing = id => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause: 'memoria', remedy: undefined } : one)) });
   const path = main.getByRole('list', { name: 'Percorso di analisi', exact: true });
   const step = name => path.getByRole('listitem').filter({ hasText: new RegExp(name) });
@@ -453,7 +453,7 @@ try {
     assert.ok(await fits());
     await mobileViews.getByRole('button', { name: /^Analisi/ }).click();
     await panel('Repository').waitFor();
-    await main.getByText(`Passo 1 di ${STEPS.length}`, { exact: true }).waitFor();
+    await main.getByText('Scelta della repository', { exact: true }).waitFor();
     assert.ok(await fits());
     const narrowPlace = await footAt();
     const onward = async names => {
@@ -461,7 +461,7 @@ try {
         await forward('Continua').click();
         await panel(name).waitFor();
         await onTitle(name);
-        await main.getByText(`Passo ${STEPS.indexOf(name) + 1} di ${STEPS.length}`, { exact: true }).waitFor();
+        await main.getByText(`Passo ${STEPS.indexOf(name)} di ${STEPS.length - 1}`, { exact: true }).waitFor();
         assert.deepEqual([await fits(), await footAt()], [true, narrowPlace]);
       }
     };
@@ -482,7 +482,7 @@ try {
     await panel('Moduli').waitFor();
     await stage('Moduli').focus();
     await page.setViewportSize({ width: 390, height: 820 });  // as a zoom does
-    await main.getByText(`Passo 5 di ${STEPS.length}`, { exact: true }).waitFor();
+    await main.getByText(`Passo 4 di ${STEPS.length - 1}`, { exact: true }).waitFor();
     await onContent();
     await page.setViewportSize({ width: 1280, height: 850 });
     await stage('Moduli').waitFor();
@@ -813,6 +813,24 @@ try {
     const security = stepPanel('Sicurezza dipendenze');
     await security.getByText('Copertura parziale').waitFor();
     await security.getByText('npm · lib-ciao@20.1.7 · MAL-test').waitFor();
+    await button(security, 'Ricontrolla dipendenze').click();
+    await security.getByText('Ricontrollo sul catalogo locale').waitFor();
+    const searchReport = security.getByRole('searchbox', { name: 'Cerca nel rapporto' });
+    await searchReport.fill('MAL-test-6');
+    await security.getByRole('button', { name: /MAL-test-6/ }).click();
+    await security.getByText(/web\/package-lock.json/).waitFor();
+    await searchReport.fill('latest');
+    await security.getByRole('button', { name: /latest/ }).click();
+    await security.getByText(/Installata · 20.1.7/).waitFor();
+    await button(security, 'Torna al risultato salvato').click();
+    await security.getByText('Risultato salvato con l’analisi').waitFor();
+    // A failed report write has a reason but no counts or alerts.
+    const unavailable = { state: 'unavailable', reason: 'stale dependency evidence, refresh the snapshot first' };
+    const steps = planDone.steps.map(s => s.id === 'check_dependencies' ? { ...s, outcome: 'none', security: unavailable } : s);
+    await serve({ run: { pass: { state: 'fresh' }, plan: { ...planDone, steps } } });
+    await security.getByText('Dipendenze non verificate').waitFor();
+    await serve({});
+    await security.getByText('Copertura parziale').waitFor();
     await forward('Apri il grafo').click();
     await screen('Grafo');
     await onContent();
@@ -1230,8 +1248,9 @@ try {
     await button(overview, 'Grafo del codice').click();
     await thing('Client').waitFor();
     await tab('Panoramica').click();
-    await overview.getByRole('button', { name: '2 informazioni mancanti' }).click();
+    await overview.getByRole('button', { name: '3 informazioni mancanti' }).click();
     await detail('Che cosa manca').getByText(/go: no observer/).waitFor();
+    await detail('Che cosa manca').getByText(/Copertura parziale/).waitFor();
     await page.keyboard.press('Escape');
     for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
     await overview.getByRole('button', { name: /^Client/ }).click();
@@ -2474,7 +2493,7 @@ try {
     await win.evaluate(() => window.setServerState({}));
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
     await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').length === 2);
-    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con lacune.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
+    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con avvisi sulle dipendenze.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
     await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
     await win.keyboard.press('Space');
     await asks('other.example.com');
@@ -2522,7 +2541,7 @@ try {
     // The synthesis has the link too.
     await win.evaluate(() => localStorage.setItem('daodan-app-v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('daodan-app-v3')), screen: 'analysis', analysisStage: 'assemble_graph' })));
     await win.reload();
-    await win.getByRole('region', { name: '9. Grafo finale', exact: true }).waitFor();
+    await win.getByRole('region', { name: '8. Grafo finale', exact: true }).waitFor();
     await toMap();
     assert.equal(win.context().pages().length, 1);
     await win.context().close();

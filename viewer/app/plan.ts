@@ -23,6 +23,7 @@ const WHAT: Record<string, string> = {
   find_entry_points: 'Trova da dove parte il programma: rotte, comandi, attività pianificate.',
   link_calls: 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.',
   run_and_observe: 'Esegue test e app nel container e registra le chiamate reali.',
+  check_dependencies: 'Confronta le dipendenze raccolte con gli avvisi del catalogo locale.',
   assemble_graph: 'Unisce i risultati e segnala che cosa manca.',
 };
 // The title of a step and what it does; a step there are no words for is named by its id.
@@ -56,9 +57,11 @@ const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
   if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: 'Non eseguita', why: 'Analisi dinamica disattivata.', tone: undefined };
   if (step.state === 'done' && step.security) {
-    const { state, findings } = step.security;
+    const { state, findings, registry } = step.security;
     if (state === 'unavailable') return { status: 'done', said: 'Verifica non disponibile', why: '', tone: 'warning' };
     if (findings) return { status: 'done', said: plural(findings, 'segnalazione', 'segnalazioni'), why: '', tone: 'danger' };
+    if (registry) return { status: 'done', said: 'Avvisi sui tag npm', why: '', tone: 'warning' };
+    if (state === 'partial') return { status: 'done', said: 'Verifica parziale', why: '', tone: 'warning' };
   }
   if (step.state === 'done' && step.outcome) {
     if (step.outcome === 'none') return { status: 'error', said: OUTCOME.none, why: step.cause ?? '', tone: 'danger' };
@@ -192,6 +195,9 @@ export function gapRows(s: Run & Pick<Snapshot, 'graph'>): GapRow[] {
   const plan = planOf(s), rows: GapRow[] = [];
   const alone = (what: string, detail: string) => rows.push({ what, detail, line: detail });
   const named = (what: string, detail: string) => rows.push({ what, detail, line: `${what}: ${detail}` });
+  const security = plan?.steps.find(step => step.state === 'done' && step.security)?.security;
+  if (security && security.state !== 'ready') named('Sicurezza dipendenze',
+    security.state === 'partial' ? 'Copertura parziale' : 'Verifica non disponibile');
   for (const gap of plan?.gaps ?? []) alone(GAP[gap.kind] ?? 'Analisi', gap.detail);
   for (const step of plan?.steps ?? []) if (step.state === 'failed') named(wordsOf(step.id).title, cause(step) || 'non riuscita');
   for (const action of plan?.actions ?? []) {
@@ -236,6 +242,8 @@ export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null &&
 // Coverage is shared by the status row and the desktop notice. A finished plan can still have gaps.
 function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
   if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
+  if (planOf(s)?.steps.some(step => step.state === 'done' && (step.security?.findings || step.security?.registry)))
+    return 'Analisi completata con avvisi sulle dipendenze';
   return gapRows({ server: s.server, graph: s.graph ?? null }).length ? 'Analisi completata con lacune' : 'Analisi completata';
 }
 

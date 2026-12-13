@@ -178,12 +178,18 @@ class Requirement:
     ecosystem: str
     alternatives: tuple[SpecifierSet, ...] = ()
     npm: object = None
+    prerelease_bounds: object = None
 
     def accepts(self, release):
         value = parse_version(self.ecosystem, release)
         if self.npm is not None:
-            return self.npm.test(str(value))
+            return self._allows(value)
         return any(spec.contains(value) for spec in self.alternatives)
+
+    def _allows(self, value):
+        # The default mode checks admission to a prerelease line. The inclusive mode also
+        # compares partial upper bounds at -0. Both conditions must hold for a prerelease.
+        return self.npm.test(str(value)) and (not value.prerelease or self.prerelease_bounds.test(str(value)))
 
     def intersects(self, lower=None, upper=None, *, inclusive=False):
         """Is any release permitted inside [lower, upper) or [lower, upper]? Never select it for installation."""
@@ -205,7 +211,7 @@ class Requirement:
         for start in starts:
             after = start.replace(prerelease=start.prerelease + ".0") if start.prerelease else start.bump_patch()
             for value in (start, after, start.finalize_version()):
-                if self.npm.test(str(value)):
+                if self._allows(value):
                     yield value
 
 
@@ -218,7 +224,9 @@ def requirement(eco: str, stated: str) -> Requirement:
     if eco in NODE_TOOLS or eco == "crates":
         # npm's native semver runs only in Kiri. The standalone host uses its Python port.
         from nodesemver import Range
-        return Requirement(eco, npm=Range(_cargo(text) if eco == "crates" else text, loose=False))
+        spec = _cargo(text) if eco == "crates" else text
+        return Requirement(eco, npm=Range(spec, loose=False),
+                           prerelease_bounds=Range(spec, loose=False, include_prerelease=True))
     raise ValueError("unsupported requirement ecosystem")
 
 

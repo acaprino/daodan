@@ -214,10 +214,11 @@ def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
     )
 
 
-def newest(tool: str, ranges: list[str], said: str, mise: str) -> tuple[list, str]:
+def newest(tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
     """`(files, command)`: the command prints the newest release of `tool` mise lists that satisfies every one of the
     npm `ranges`, judged by npm's own semver on Daodan's Node (`SEMVER`)."""
-    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} ls-remote {tool} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
+    query = "latest " + shlex.quote(f"{tool}@{named}") if named else f"ls-remote {tool}"
+    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} {query} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
                     f" {SEMVER} {shlex.quote(said)} {shlex.join(ranges)}")
 
 
@@ -389,12 +390,18 @@ def _workspaces(manifest: dict, yaml_text: str, manager: str) -> list[str]:
     return [item for raw in packages if isinstance(raw, str) for item in [raw.strip()] if item]
 
 
-def _lerna(text: str) -> dict:
+def _json_object(text: str) -> dict | None:
+    """The npm reader records unreadable sites. Preparation can still plan other roots."""
     try:
         data = json.loads(text)
-    except ValueError:
-        return {"packages": []}
-    if not isinstance(data, dict):
+    except (ValueError, RecursionError, TypeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _lerna(text: str) -> dict:
+    data = _json_object(text)
+    if data is None:
         return {"packages": []}
     commands = data.get("command")
     overrides = commands.get("bootstrap") if isinstance(commands, dict) else None
@@ -413,14 +420,12 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> st
     if not lock:
         return ""
     if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
-        try:
-            data = json.loads(lock)
-        except ValueError:
-            return ""
-        if not isinstance(data, dict):
-            return ""
-        locked = (data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
-        return str(locked.get("version") or "") if isinstance(locked, dict) else ""
+        data = _json_object(lock) or {}
+        for table, name in (("packages", "node_modules/lerna"), ("dependencies", "lerna")):
+            entries = data.get(table)
+            if isinstance(entries, dict) and isinstance(locked := entries.get(name), dict):
+                return str(locked.get("version") or "")
+        return ""
     if lock_name == "pnpm-lock.yaml":
         data = _load_yaml(lock)
         if not isinstance(data, dict):
@@ -496,10 +501,7 @@ def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
     if name == "pnpm-lock.yaml":
         data = _load_yaml(text)
     else:
-        try:
-            data = json.loads(text)
-        except ValueError:
-            return []
+        data = _json_object(text)
     if not isinstance(data, dict):
         return []
     if name == "package.json":
@@ -713,10 +715,9 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     for rel in files:
         if posixpath.basename(rel) == "package.json":
             try:
-                manifest = json.loads(read(rel))
+                manifest = _json_object(read(rel)) or {}
             except (OSError, ValueError):
-                manifest = None
-            manifest = manifest if isinstance(manifest, dict) else {}
+                manifest = {}
             manifests[folder_of(rel)] = manifest
             manager = str(manifest.get("packageManager") or "").split("@")[0]
             if manager:
@@ -764,11 +765,11 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
     # Apply before both the install and the later lifecycle commands, including scoped restores.
     from daodan.core.premap import npm_lock
-    from daodan.security import scan
+    from daodan.security import preflight
     for root, rel in sorted(npm_lock.effective_locks(files).items()):
         if roots.get(root) != "npm" or root in blocked:
             continue
-        if gap := scan.npm_preflight(rel, read):
+        if gap := preflight.npm_preflight(rel, read):
             local.append({**gap, "path": root})
             if gap["kind"] == "malicious_dependency_refused":
                 blocked.add(root)

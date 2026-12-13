@@ -418,10 +418,10 @@ def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict
             del wanted[tool], ranges[tool]
         elif "resolve" in decisions.values():
             ranges[tool][wanted.pop(tool)] = {}
-    return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted}, gaps, hosts_of
+    return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted or tool in named}, gaps, hosts_of
 
 
-def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: str, resolve: str = "") -> str:
+def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: str, resolve: str = "", *, required=False) -> str:
     """The line installing `tool` at `version` with mise and wrapping its programs in `bin_dir`; with `version` None,
     at the release `resolve` leaves in `$v`. A failure says `DAODAN-MISSING <said>`."""
     word, inner = (f"{tool}@{version}",) * 2 if version else (f'{tool}@"$v"', f"{tool}@'\"$v\"'")
@@ -430,8 +430,10 @@ def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: 
         f" printf '#!/bin/sh\\nexec env {mise_cmd} x {inner} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
         f" && chmod 755 {bin_dir}/$n; done; done"
     )
-    return (f"{{ {resolve}{mise_cmd} install {word} >&2 && {wrap}; }}"
-            f" || echo {shlex.quote(f'DAODAN-MISSING {said}')} >&2")
+    failure = f"echo {shlex.quote(f'DAODAN-MISSING {said}')} >&2"
+    if required:
+        failure = f"{{ {failure}; exit 1; }}"
+    return f"{{ {resolve}{mise_cmd} install {word} >&2 && {wrap}; }} || {failure}"
 
 
 def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
@@ -448,9 +450,13 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
     # the ranges first: their resolvers run on Daodan's own uv, before a stated `uv` is wrapped in `T/bin`
     for tool, asked in sorted(ranges.items()):
         said = f"{tool}@{','.join(''.join(text.split()) for text in asked)}"  # one word, as `MISSING` reads it
-        needed, newest = RESOLVERS[tool](tool, asked, said, mise_cmd)
+        name = wanted.pop(tool, None)
+        if name:
+            said += "," + name
+        needed, newest = RESOLVERS[tool](tool, asked, said, mise_cmd, named=name)
         files += [file for file in needed if file not in files]
-        lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && "))
+        # Never fall back to the image's runtime when the selected channel violates the range.
+        lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && ", required=bool(name)))
     for tool, version in sorted(wanted.items()):
         lines.append(_install(tool, version, f"{tool}@{version}", mise_cmd, bin_dir))
     chosen = sorted({*wanted, *ranges})

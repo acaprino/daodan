@@ -10,6 +10,15 @@ const semver = npm('semver')
 const { breadth } = npm('treeverse')
 const registry = 'https://registry.npmjs.org'
 
+function publicTarball(value) {
+  try {
+    const url = new URL(value)
+    return url.origin === registry && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 function request(edge) {
   try {
     const spec = npa.resolve(edge.name, edge.spec)
@@ -40,7 +49,7 @@ function inventory(root, owner, queries) {
       }
       const location = path.relative(process.cwd(), node.realpath)
       if (location.startsWith('..') || !location.split(path.sep).includes('node_modules')) continue
-      if (node.resolved && !node.resolved.startsWith(registry + '/')) {
+      if (node.resolved && !publicTarball(node.resolved)) {
         missing++
         continue
       }

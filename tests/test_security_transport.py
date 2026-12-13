@@ -94,3 +94,24 @@ def test_direct_tls_does_not_dial_a_nonpublic_answer(monkeypatch):
     monkeypatch.setattr(transport, "connect_public", lambda *args, **kw: None)
     with pytest.raises(ValueError, match="public address"):
         transport._dial(("updates.example.org", 443), 5)
+
+
+def test_subscription_token_stays_on_the_mirror_and_only_known_digests_are_requested(monkeypatch):
+    requests = []
+
+    def respond(self, request, **kwargs):
+        requests.append((request.full_url, request.get_header("Authorization")))
+        return Response(b"ok")
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", respond)
+    base = "https://updates.example.org/team"
+    fetch = transport.subscriber(base, token="subscription")
+    digest = "f" * 64
+    url = f"{base}/v1/by-sha256/{digest}/npm.jsonl.gz"
+    fetch(url, io.BytesIO())
+    for bad in (url.replace(digest, digest[1:]), url.replace(digest, "z" * 64),
+                url.replace("npm.", "unknown."), url + "?query", sources.FEEDS["epss"]):
+        with pytest.raises(ValueError):
+            fetch(bad, io.BytesIO())
+    transport.download(sources.FEEDS["kev"], io.BytesIO())
+    assert requests == [(url, "Bearer subscription"), (sources.FEEDS["kev"], None)]

@@ -472,7 +472,7 @@ class CheckDependencies:
         summary = scan.run(context.manifest)
         message = summary.get("reason") or (f"{summary['checked']} dependencies checked, "
                                             f"{summary['findings']} matches, {summary['possible']} possible, "
-                                            f"{summary['releases']} release notices")
+                                            f"{summary['registry']} tag warnings, {summary['releases']} release notices")
         context.bus.emit("log", f"Dependency security ({summary['state']}): {message}",
                          step=CheckDependencies.NAME, security=summary)
         return summary
@@ -569,7 +569,24 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     chosen = STEPS[names.index(start) if start else 0:names.index(stop) + 1 if stop else len(STEPS)]
     if discovery_only:  # snapshot and interactive scans do not index, observe or assemble
         chosen = tuple(step for step in chosen if step not in (LinkCalls, RunAndObserve, AssembleGraph))
+    _run_steps(context, chosen)
     results = context.results
+    report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
+    if report.get("pass") and assembled is not None and "failed" not in assembled:
+        from daodan.core import engine_pass
+        # `pipeline_complete`: the run reached the union, so `engine_pass.pass_state` does not start it again (a step
+        # that fails the same way would fail on every start). The verdict also accounts for recorded gaps.
+        failed = {name: said["failed"] for name, said in results.items() if isinstance(said, dict) and "failed" in said}
+        report.update(failed_steps=failed, module_graph=assembled["module_graph"], assembly=assembled["assembly"],
+                      complete=assembled["assembly"]["state"] == "ready")
+        report["pipeline_complete"] = True
+        engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
+    return results
+
+
+def _run_steps(context: Context, chosen: tuple) -> None:
+    results, bus = context.results, context.bus
+    manifest, fast_scan, run_commands = context.manifest, context.fast_scan, context.run_commands
     for step in chosen:
         if step is FindModules and not fast_scan:
             from daodan.core import container, dynamic, egress
@@ -593,12 +610,17 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
             bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
                      remedy=failure.remedy)
             results[step.NAME] = {"failed": failure.cause, "remedy": failure.remedy}
+            if step is AssembleGraph and CheckDependencies in chosen:
+                continue
             break
         except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
             cause = f"{type(error).__name__}: {error}"
             if step.WITHOUT is None:
                 bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
                          remedy="an error the step does not foresee: report it with its cause")
+                if step is AssembleGraph and CheckDependencies in chosen:
+                    # Keep the original fatal graph error and still publish this pass's security result.
+                    _run_steps(context, (CheckDependencies,))
                 raise
             bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,
                      remedy=step.WITHOUT)
@@ -620,17 +642,6 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
             continue
         bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS), **decision,
                  **({"failed": failed} if failed else {}))
-    report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
-    if report.get("pass") and assembled is not None and "failed" not in assembled:
-        from daodan.core import engine_pass
-        # `pipeline_complete`: the run reached the union, so `engine_pass.pass_state` does not start it again (a step
-        # that fails the same way would fail on every start). The verdict also accounts for recorded gaps.
-        failed = {name: said["failed"] for name, said in results.items() if isinstance(said, dict) and "failed" in said}
-        report.update(failed_steps=failed, module_graph=assembled["module_graph"], assembly=assembled["assembly"],
-                      complete=assembled["assembly"]["state"] == "ready")
-        report["pipeline_complete"] = True
-        engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
-    return results
 
 
 def _fresh(step, context: Context) -> dict | None:

@@ -147,11 +147,8 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
     return [(eco, name, path, line, item.get("version")) for eco, name, path, line, item in package_sites(manifest, facts)]
 
 
-def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | None, int | None, dict]]:
-    """Each declaration site with the package fact that supplied its version, conditions and sources."""
-    raw = facts.get("packages")
-    if raw is None and "sources" not in facts:
-        raw = package_facts(manifest)
+def package_declarations(raw) -> list[tuple[str, str, str | None, int | None, dict]]:
+    """Expand only recorded declarations and their central use sites. No snapshot or project access."""
     out: list[tuple[str, str, str | None, int | None, dict]] = []
     for item in raw or ():
         for place in [item.get("declared_in"), *(item.get("used_in") or ())]:
@@ -164,6 +161,15 @@ def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | Non
                                 {**item, **site, "version_from": item["declared_in"]}))
             else:
                 out.append((item["ecosystem"], item["name"], path, line, item))
+    return out
+
+
+def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | None, int | None, dict]]:
+    """Each declaration site with the package fact that supplied its version, conditions and sources."""
+    raw = facts.get("packages")
+    if raw is None and "sources" not in facts:
+        raw = package_facts(manifest)
+    out = package_declarations(raw)
     seen = {("docker", declared_image(name), path) for eco, name, path, *_ in out if eco == "docker"}
     for service in facts.get("services") or ():
         if service.get("image"):

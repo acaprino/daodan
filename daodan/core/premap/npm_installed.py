@@ -8,7 +8,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from daodan.core import preparation, versions
 from daodan.core.premap import npm_lock
 
-NAME, VERSION, RANK = "npm-installed", "daodan/premap/v1", "model"
+NAME, VERSION, RANK = "npm-installed", "daodan/premap/v2", "model"
 SCRIPT = "npm_installed.cjs"
 ROOTS = "npm_roots.json"
 REFRESH_SECONDS = 900
@@ -59,7 +59,7 @@ def read(context, commands, results):
     roots = json.loads(commands[0]["inputs"][ROOTS])
     try:
         data = json.loads(answer["stdout"]) if answer["returncode"] == 0 else None
-    except ValueError:
+    except (ValueError, RecursionError):
         data = None
     received = {r["root"]: r for r in (data if isinstance(data, list) else ())
                 if isinstance(r, dict) and isinstance(r.get("root"), str)}

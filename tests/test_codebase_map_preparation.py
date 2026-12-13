@@ -1636,9 +1636,13 @@ def test_a_version_beside_a_range_is_installed_and_a_range_no_resolver_reads_is_
     """The most specific request of a tool is installed: a version, then a name, then a range; one beside a more
     specific one is no second version. A range of a tool whose ranges no resolver reads is a gap that says so."""
     engines = {"tool": "node", "version": ">=20", "declared_in": "package.json#engines"}
-    for beside, asked in (("24", "node@24"), ("lts/*", "node@lts")):
-        names, found = installed([engines, {"tool": "node", "version": beside, "declared_in": ".nvmrc"}])
-        assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    names, found = installed([engines, {"tool": "node", "version": "24", "declared_in": ".nvmrc"}])
+    assert names == ["node@24"] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    for channel, asked in (("lts/*", "node@lts"), ("latest", "node@latest")):
+        names, found = installed([engines, {"tool": "node", "version": channel, "declared_in": ".nvmrc"}])
+        assert names == ['node@"$v"'] and preparation.NODE in found["files"]
+        [line] = [line for line in found["lines"] if " install " in line]
+        assert f"mise latest {asked} | " in line and "'>=20'" in line and "exit 1" in line
     names, found = installed([{"tool": "node", "version": "lts/iron", "declared_in": ".nvmrc"},
                               {"tool": "node", "version": "20.19.0", "declared_in": ".node-version"}])
     assert names == ["node@20.19.0"] and found["gaps"] == []

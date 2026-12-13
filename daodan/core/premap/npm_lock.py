@@ -14,7 +14,8 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v6", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v7", "reader"
+PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
@@ -114,7 +115,7 @@ def locked(packages, path, *, public_only=False):
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
         if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
-                or entry.get("resolved") and origin(entry["resolved"]) != "https://registry.npmjs.org"):
+                or entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY):
             ignored += 1
             continue
         locked.append({"name": name, "version": version, "path": path,

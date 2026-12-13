@@ -437,11 +437,13 @@ In `shop/`:
 ## Step 9 of 9 · `check_dependencies` · dependency security
 
 Daodan checks the releases selected in the build model, npm lockfiles and installed packages recorded by Kiri
-or the Python indexer. A test run is optional. For example, if Kiri recorded `lib-ciao@20.1.7` and `latest`
+or the Python indexer. The check also uses external packages identified at indexed reference sites.
+A test run is optional. For example, if Kiri recorded `lib-ciao@20.1.7` and `latest`
 now points to `20.1.8`, the report still checks the installed `20.1.7`. A declaration such as `^20.1.0` alone
 can only yield a possible match.
 
-The App shows coverage and alerts under **Sicurezza dipendenze**. The full report is `security.json` beside
+The App shows coverage and alerts under **Sicurezza dipendenze**. Choose **Ricontrolla dipendenze**
+to search all current results by package, advisory or file and inspect the source dates. The saved report is `security.json` beside
 the snapshot. See [step 9](../architecture/steps/09-check-dependencies.md) and the
 [catalog setup](../architecture/services/security.md).
 
@@ -460,18 +462,18 @@ request on each surface and which limits are accepted: [Safety model](safety-mod
 
 ## How an analysis is started, and where its results live
 
-The same steps run from four entry points. Each runs steps 1–5 in its own process and leaves steps 6–8 to the engine
+The same steps run from four entry points. Each runs steps 1–5 and 9 in its own process. Steps 6–9 run in the engine
 pass (`engine_pass.ensure_edges`): a detached process that runs the whole pipeline, skips what is fresh, and adds each
 language's edges as its stage ends.
 
-| Entry point | Project | Steps 1–5, in the calling process | Steps 6–8 |
+| Entry point | Project | Steps 1–5 and 9, in the calling process | Steps 6–9 |
 |---|---|---|---|
 | `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Steps 1–2, then 3–5 with their container commands | Engine pass (`--no-engine` skips it; `--run-commands none` or `preselected`) |
 | MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Steps 1–2, then a fast scan of 3–5 | Engine pass, which also runs the container commands the fast scan left |
 | The App: `daodan app` | A public GitHub repository and branch, cloned shallowly into the App's work folder | As MCP | Engine pass; a pass the person starts again runs what they chose (`chosen`) |
 | After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Steps 1–2, reusing unchanged files, then a fast scan of 3–5 | Engine pass |
 
-A fast scan runs steps 3–5 with the host readers only. The container commands of steps 4 and 5 are left `not_run`,
+A fast scan uses the host readers for steps 3–5 and then checks dependencies offline. The container commands of steps 4 and 5 are left `not_run`,
 with the gap `model_not_run`, until the engine pass runs them.
 
 - **Where the records live.** Every record of a run sits beside its snapshot `manifest.sqlite`, with the event
@@ -481,7 +483,7 @@ with the gap `model_not_run`, until the engine pass runs them.
   reading of files whose bytes did not change; a new MCP or App run reads every file. Steps 3–5 are skipped when their
   records are fresh. Step 6 skips fresh analyzers and reuses cached indexes whose inputs did not change. Step 7 reuses
   test runs that reached their end
-  ([ADR](../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)). Step 8 always runs.
+  ([ADR](../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)). Steps 8 and 9 run whenever selected.
 
 ---
 

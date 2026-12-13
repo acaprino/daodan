@@ -133,7 +133,7 @@ NEWEST = (
 )
 
 
-def newest(_tool: str, ranges: list[str], said: str, _mise: str) -> tuple[list, str]:
+def newest(_tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
     """`(files, command)`: the command prints the newest CPython release that every PEP 440 specifier of `ranges`
     admits, judged by the pinned uv over the download list built into it (`uv python list`; no network)."""
     # uv accepts PEP 440 intersections. Expand Poetry unions before crossing into Kiri.
@@ -147,9 +147,11 @@ def newest(_tool: str, ranges: list[str], said: str, _mise: str) -> tuple[list, 
             return [], f"echo {shlex.quote('DAODAN-MISSING ' + said + ' too many version alternatives')} >&2; false"
         specs = [",".join(filter(None, (spec, option))) for spec in specs for option in options]
     specs = [spec or ">=0" for spec in specs]
-    return [UV], (f"{{ {UNPACK_UV}; }} >&2 && {T}/bin/uv python list --only-downloads --all-versions"
-                  f" --output-format json --no-config --offline {shlex.quote(specs[0])}"
-                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {shlex.join(specs)}")
+    resolve = f'channel=$({mise} latest {shlex.quote(f"python@{named}")}) && ' if named else ""
+    requests = [shlex.quote(spec) + (',=="$channel"' if named else "") for spec in specs]
+    return [UV], (f"{{ {UNPACK_UV}; }} >&2 && {resolve}{T}/bin/uv python list --only-downloads --all-versions"
+                  f" --output-format json --no-config --offline {requests[0]}"
+                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {' '.join(requests)}")
 
 
 def used(one: dict) -> bool:
