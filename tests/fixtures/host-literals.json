@@ -1,0 +1,17 @@
+{
+  "client.py": "# \"https://api.telegram.org\"\nu = f\"https://api.telegram.org/{token}\"",
+  "client.js": "// \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/${token}`;",
+  "client.ts": "// \"https://api.telegram.org\"\nconst u: string = `https://api.telegram.org/${token}`;",
+  "client.tsx": "// \"https://api.telegram.org\"\nconst u = <X url=\"https://api.telegram.org/\" />;",
+  "client.cs": "// \"https://api.telegram.org\"\nvar u = $\"https://api.telegram.org/{token}\";",
+  "client.ex": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\"",
+  "client.go": "package main // \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/`",
+  "client.java": "// \"https://api.telegram.org\"\nclass A { String u = \"https://api.telegram.org/\"; }",
+  "client.kt": "// \"https://api.telegram.org\"\nval u = \"https://api.telegram.org/$token\"",
+  "client.php": "<?php // \"https://api.telegram.org\"\n$u = \"https://api.telegram.org/$token\";",
+  "client.rs": "// \"https://api.telegram.org\"\nconst U: &str = r#\"https://api.telegram.org/\"#;",
+  "client.rb": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\"",
+  "client.swift": "// \"https://api.telegram.org\"\nlet u = \"https://api.telegram.org/\\(token)\"",
+  "client.dart": "// \"https://api.telegram.org\"\nconst u = \"https://api.telegram.org/$token\";",
+  "client.vue": "<!-- \"https://api.telegram.org\" -->\n<script lang=\"ts\">const u = \"https://api.telegram.org/\"</script>\n<template><a href=\"https://api.telegram.org/path\"></a></template>"
+}

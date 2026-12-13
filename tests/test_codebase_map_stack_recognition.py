@@ -357,6 +357,26 @@ def test_a_fork_that_fails_leaves_a_gap_without_rescanning(manifest, monkeypatch
     assert answer["found"] == [] and answer["ran"] == []
 
 
+@pytest.mark.parametrize("response", [{}, {"mentions": [], "hostGaps": []}, {"evidence": "canary", "childs": []}])
+def test_an_invalid_root_is_not_a_successful_empty_scan(manifest, monkeypatch, response):
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: response)
+    record = stack_recognition.run(manifest, REGISTRY)
+    assert record["ran"] == [] and stack_recognition.tools(record) is None
+    assert record["gaps"][0]["kind"] == "checker_failed" and "canary" not in str(record)
+
+
+def test_lone_surrogates_cannot_prevent_publishing_valid_mentions(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, FILES)
+    bad = evidence("redis", "package", "\ud800", "/api/requirements.txt")
+    response = {**FORK, "evidence": [bad], "declarations": [
+        {"source": "stack-analyser", "type": "npm", "name": "\ud800", "path": "api/pay.py"}]}
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: response)
+    record = stack_recognition.ensure(manifest, REGISTRY)
+    assert record["gaps"] == [{"kind": "evidence_malformed", "count": 2}]
+    assert [entry["id"] for entry in record["found"]] == ["stripe"]
+    assert stack_recognition.recorded(manifest) == record
+
+
 def test_failure_cleaning_the_verified_copy_publishes_no_signs(manifest, started, tmp_path, monkeypatch):
     @contextlib.contextmanager
     def failing_cleanup(**kwargs):

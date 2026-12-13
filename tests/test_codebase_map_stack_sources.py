@@ -95,6 +95,18 @@ def test_a_kept_host_retains_provenance_only_for_the_same_scanner_inputs(scan, m
     assert scan(3, answer(checkers=[]))["mentioned"] == []
 
 
+def test_a_modified_attribution_cannot_inject_or_retain_a_host_on_failure(scan, manifest):
+    site = sign("web/package.json", "api.telegram.org", stack_recognition.HOST_SOURCE,
+                kind="host", strength="mentioned")
+    previous = scan(1, answer([entry("telegram", site)], ran=["stack-analyser"]))
+    unrelated = manifest.parent / "outside.json"
+    unrelated.write_text("{}", encoding="utf-8")
+    previous["mentioned"][0]["signs"][0].update(path=str(unrelated), scan=["canary"])
+    technologies.path(manifest).write_text(json.dumps(previous), encoding="utf-8")
+    assert technologies._read(manifest, previous["inputs_digest"]) is None
+    assert scan(2, answer(checkers=[]))["mentioned"] == []
+
+
 def test_a_kept_sign_leaves_with_its_file(scan, manifest):
     scan(1, answer([entry("redis", sign("web/package.json", "redis"))], ran=["stack-analyser"]))
     assert signs_of(scan(2, answer(checkers=[])), "redis") == [("stack-analyser", "web/package.json", 1, "scan-1")]
@@ -224,7 +236,7 @@ def test_missing_bundled_parser_retries_on_a_new_scan_not_on_every_read(manifest
 
     def scanner(*args, **kwargs):
         calls.append(1)
-        return {"mentions": [], "hostGaps": [{"path": "web/package.json", "reason": "parser"}]}
+        return {"childs": [], "evidence": [], "mentions": [], "hostGaps": [{"path": "web/package.json", "reason": "parser"}]}
 
     monkeypatch.setattr(stack_analyser, "run", scanner)
     first = stack_recognition.ensure(manifest)

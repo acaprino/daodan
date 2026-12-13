@@ -77,6 +77,8 @@ def test_stub_detect_accepts_stack_record_and_emits_explicit_unavailable_gap():
 def test_mentioned_endpoints_never_select_a_ui_stack_or_a_snippet():
     mention = {"sign": "host", "value": "api.telegram.org", "path": "client.ts", "line": 2, "strength": "mentioned"}
     package = {"sign": "package", "value": "react", "path": "package.json", "strength": "declared"}
+    site = ui.StackEntry("telegram", (ui.StackSign("host", "api.telegram.org", "client.ts", 2),))
+    assert ui.normalize_stack([site, site.to_dict()]) == ()
     entries = ui.normalize_stack({"found": [{"id": "telegram", "signs": [mention]},
                                             {"id": "react", "signs": [mention, package]}]})
     assert [(entry.id, [s.path for s in entry.signs]) for entry in entries] == [("react", ["package.json"])]

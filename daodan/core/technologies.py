@@ -24,15 +24,12 @@ from __future__ import annotations
 from collections import Counter
 import hashlib
 import json
-import os
 import sys
-import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core.build_units import _family  # noqa: E402
-from daodan.core import confinement  # noqa: E402
 from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes  # noqa: E402
 from daodan.core import modules  # noqa: E402
@@ -248,7 +245,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     # The stack's perimeter is the snapshot's; what the pre-map leaves out besides (a submodule) is no sign of the project.
     found = [{**entry, "signs": [_placed(s, declared) for s in signs]} for entry in recognized["found"]
              if (signs := [s for s in entry["signs"] if not service_registry._is_excluded(s.get("path"), left_out)])]
-    merged, kept = merge(found, set(recognized.get("ran") or ()), None if recognized.get("ran") else recorded(manifest),
+    previous = None if recognized.get("ran") else stack_recognition.verified_record(path(manifest), SCHEMA)
+    merged, kept = merge(found, set(recognized.get("ran") or ()), previous,
                          facts.get("inputs_digest"), registry=registry, stack_digest=recognized["inputs_digest"],
                          exists=lambda rel: Path(root, rel).is_file() and not service_registry._is_excluded(rel, left_out))
     entries, mentioned = [], []
@@ -381,11 +379,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
 
 
 def _read(manifest: Path, digest: str) -> dict | None:
-    try:
-        record = json.loads(path(manifest).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if (isinstance(record, dict) and record.get("schema") == SCHEMA and record.get("inputs_digest") == digest
+    record = stack_recognition.verified_record(path(manifest), SCHEMA)
+    if (record.get("inputs_digest") == digest
             and "checkers" in record and "configured_services" in record):
         return record
     return None
@@ -448,15 +443,6 @@ def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
     facts = premap.ensure(manifest) if facts is None else facts
     record = _read(manifest, _inputs(manifest, registry, facts, stack)[0])
     if record is None:
-        target = path(manifest)
-        confinement.reject_link_chain(target)
         record = derive(manifest, registry, facts)
-        descriptor, name = tempfile.mkstemp(prefix=".technologies-", dir=target.parent)
-        try:
-            with os.fdopen(descriptor, "wb") as stream:
-                stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-            os.replace(name, target)
-        except BaseException:
-            Path(name).unlink(missing_ok=True)
-            raise
+        stack_recognition.publish_record(path(manifest), record)
     return record

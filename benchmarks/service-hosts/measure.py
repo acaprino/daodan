@@ -20,23 +20,7 @@ BASELINE = {
     "healthchecks": "d52542ed4750133c3f3483e710e6e735338e4f8455dee91b7a61b638b5f737b5",
     "caprine": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 }
-SOURCES = {
-    "client.py": "# \"https://api.telegram.org\"\nu = f\"https://api.telegram.org/{token}\"",
-    "client.js": "// \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/${token}`;",
-    "client.ts": "// \"https://api.telegram.org\"\nconst u: string = `https://api.telegram.org/${token}`;",
-    "client.tsx": "// \"https://api.telegram.org\"\nconst u = <X url=\"https://api.telegram.org/\" />;",
-    "client.cs": "// \"https://api.telegram.org\"\nvar u = $\"https://api.telegram.org/{token}\";",
-    "client.ex": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\"",
-    "client.go": "package main // \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/`",
-    "client.java": "// \"https://api.telegram.org\"\nclass A { String u = \"https://api.telegram.org/\"; }",
-    "client.kt": "// \"https://api.telegram.org\"\nval u = \"https://api.telegram.org/$token\"",
-    "client.php": "<?php // \"https://api.telegram.org\"\n$u = \"https://api.telegram.org/$token\";",
-    "client.rs": "// \"https://api.telegram.org\"\nconst U: &str = r#\"https://api.telegram.org/\"#;",
-    "client.rb": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\"",
-    "client.swift": "// \"https://api.telegram.org\"\nlet u = \"https://api.telegram.org/\\(token)\"",
-    "client.dart": "// \"https://api.telegram.org\"\nconst u = \"https://api.telegram.org/$token\";",
-    "client.vue": "<!-- \"https://api.telegram.org\" -->\n<script lang=\"ts\">const u = \"https://api.telegram.org/\"</script>\n<template><a href=\"https://api.telegram.org/path\"></a></template>"
-}
+SOURCES = json.loads((ROOT / "tests/fixtures/host-literals.json").read_bytes())
 SOURCES.update({
     "endpoint.json": '{"url": "https://user:canary@api.telegram.org.:443/query?canary"}',
     "endpoint.yaml": "---\nurl: https://api.telegram.org/one\n---\nurl: https://api.telegram.org/two",

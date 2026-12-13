@@ -387,9 +387,11 @@ def normalize_stack(stack: object) -> tuple[StackEntry, ...]:
             entry = StackEntry(id=ident, signs=signs)  # type: ignore[arg-type]
         else:
             raise ValueError("each stack item must be a StackEntry, technology id string, or mapping")
-        bucket = merged.setdefault(entry.id, {})
+        if not entry.signs:
+            merged.setdefault(entry.id, {})
         for sign in entry.signs:
-            bucket[(sign.sign, sign.value, sign.path, sign.line)] = sign
+            if sign.sign not in ("host", "env"):
+                merged.setdefault(entry.id, {})[(sign.sign, sign.value, sign.path, sign.line)] = sign
     return tuple(
         StackEntry(
             id=ident,

@@ -90,6 +90,17 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
     return tuple(sorted(skip)), tuple(sorted(n for n in ignore if not _refused("ignore", n))), gaps
 
 
+def _identifier(value: object) -> bool:
+    """JSON admits lone UTF-16 surrogates. They cannot be stored in a UTF-8 snapshot."""
+    if not isinstance(value, str) or "://" in value:
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _item(item) -> tuple | None:
     """The key of an evidence item, `(tech, kind, value, path, line, source)`; None when it is not an object, lacks a key
     or holds a value of the wrong kind."""
@@ -99,7 +110,7 @@ def _item(item) -> tuple | None:
         item.get(name) for name in ("tech", "kind", "value", "path", "line", "source"))
     # Only the separate mentions array may supply an endpoint. Identifiers cannot contain a URL.
     ok = (kind in ("package", "image", "action", "terraform", "file", "extension", "source", "env")
-          and all(isinstance(text, str) and "://" not in text for text in (value, path, source, tech or ""))
+          and all(_identifier(text) for text in (value, path, source, tech or ""))
           and isinstance(tech, (str, type(None))) and (line is None or type(line) is int and line > 0))
     return key if ok else None
 
@@ -143,12 +154,11 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
         return None
     kind, name, path = (item.get(k) for k in ("type", "name", "path"))
     line = item.get("line")
-    if (not all(isinstance(s, str) and s.strip() for s in (kind, name, path))
+    if (not all(_identifier(s) and s.strip() for s in (kind, name, path))
             or kind not in stack_analyser.ECOSYSTEMS or path not in files or "#" in path
             or service_registry._is_excluded(path, excluded)
             or (line is not None and (type(line) is not int or line < 1))
-            or "://" in name or any(k in item and (not isinstance(item[k], str) or "://" in item[k])
-                                  for k in ("version", "marker"))):
+            or any(k in item and not _identifier(item[k]) for k in ("version", "marker"))):
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in ("version", "marker") if item.get(key)}
@@ -343,8 +353,8 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
             except ValueError as error:
                 raise container.Gap(str(error), "refresh the snapshot before recognizing technologies") from error
             answer = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
-            if not isinstance(answer, dict):
-                raise container.Gap("expected a stack object", "verify the stack-analyser installation")
+            if not isinstance(answer, dict) or not all(isinstance(answer.get(k), list) for k in ("childs", "evidence")):
+                raise container.Gap("invalid stack component", "verify the stack-analyser installation")
         payload = answer
         checkers.append({"checker": "stack-analyser", "state": "ran"})
         ran.append("stack-analyser")
@@ -412,7 +422,12 @@ def _replace(target: Path, data: bytes) -> None:
 
 
 def _publish(manifest: Path, record: dict) -> None:
-    target = path(manifest).absolute()
+    publish_record(path(manifest), record)
+
+
+def publish_record(target: Path, record: dict) -> None:
+    """Publish a stack or attribution record atomically and retain its digest outside the snapshot."""
+    target = target.absolute()
     data = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     if len(data) > MAX_RECORD_BYTES:
         raise container.Gap(f"stack record exceeds {MAX_RECORD_BYTES} bytes", "analyze a smaller project")
@@ -429,9 +444,13 @@ def _publish(manifest: Path, record: dict) -> None:
 
 
 def recorded(manifest: Path) -> dict:
+    return verified_record(path(manifest), SCHEMA)
+
+
+def verified_record(target: Path, schema: str) -> dict:
     """Read only the exact bytes published from validated evidence. A missing receipt is a cache miss."""
     try:
-        target = path(manifest).absolute()
+        target = target.absolute()
         expected = _temporary.get(target)
         if expected is None:
             receipt = _receipt(target)
@@ -445,7 +464,7 @@ def recorded(manifest: Path) -> dict:
         record = json.loads(read[1])
     except (OSError, ValueError, RecursionError):
         return {}
-    return record if isinstance(record, dict) and record.get("schema") == SCHEMA else {}
+    return record if isinstance(record, dict) and record.get("schema") == schema else {}
 
 
 def for_inventory(manifest: Path, digest: str) -> dict:

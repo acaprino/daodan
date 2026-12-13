@@ -28,7 +28,7 @@ def test_only_sited_declarations_cross_the_stack_boundary():
 def test_recovery_invalidates_the_pre_map_even_with_unchanged_tool_ids(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
     sources = (premap.stack_packages,)
-    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {"childs": [], "evidence": [], "mentions": [], "hostGaps": []})
     record = stack_recognition.ensure(manifest)
     assert not premap.write(manifest, sources).get("packages")
     assert premap.state(manifest, sources)["state"] == "fresh"
@@ -46,7 +46,7 @@ def test_recovery_invalidates_the_pre_map_even_with_unchanged_tool_ids(tmp_path,
 def test_changed_cache_is_never_used_even_with_valid_paths_and_unchanged_inventory(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "cache"))
-    scan = Mock(return_value={"declarations": [
+    scan = Mock(return_value={"childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
         {"source": "stack-analyser", "type": "npm", "name": "real", "path": "package.json"}]})
     monkeypatch.setattr(stack_analyser, "run", scan)
     record = stack_recognition.ensure(manifest)
@@ -67,7 +67,7 @@ def test_changed_cache_is_never_used_even_with_valid_paths_and_unchanged_invento
 
 def test_cache_link_is_refused_even_when_its_bytes_are_authentic(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, {"main.py": "pass"})
-    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {"childs": [], "evidence": [], "mentions": [], "hostGaps": []})
     record = stack_recognition.ensure(manifest)
     target = stack_recognition.path(manifest)
     outside = target.rename(tmp_path / "outside")
@@ -83,7 +83,7 @@ def test_cache_link_is_refused_even_when_its_bytes_are_authentic(tmp_path, monke
 
 def test_read_only_cache_loses_trust_on_restart_and_checks_size_before_decoding(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, {"main.py": "pass"})
-    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {"childs": [], "evidence": [], "mentions": [], "hostGaps": []})
     monkeypatch.setattr(stack_recognition, "_temporary", {})
     monkeypatch.setattr(stack_recognition, "_receipt", lambda target: manifest / "digest")  # parent is a file
     record = stack_recognition.ensure(manifest)
