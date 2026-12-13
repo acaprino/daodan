@@ -101,7 +101,8 @@ establish whether an incident occurred. Check the original advisory before choos
 | Evidence | Coverage |
 | --- | --- |
 | `resolved` | Python and Rust packages in Daodan's module resolutions, with directness, source path and platform markers where supplied |
-| `installed` | Python distributions reported by the indexer, with their environment root |
+| `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
+| `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
 | `locked` | npm package-lock v2/v3 packages table. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
@@ -109,6 +110,8 @@ Suppose the only affected release is `lib-ciao@20.1.7` on npm.
 
 | Evidence for that package | Outcome |
 | --- | --- |
+| Kiri installed `20.1.7` from `latest`, which now points to `20.1.8` | The installed copy matches. The new tag target leaves that finding in place. |
+| Kiri installed `20.1.8` and `latest` now points to `20.1.7` | The tag target has a warning. The installed copy is unaffected by this advisory. |
 | The lock selects `20.1.7` | `findings` contains the advisory and its evidence. |
 | The lock selects `20.1.8` | This advisory does not match that resolution. |
 | Only `^20.1.0` or `20.1.x` is declared | `unresolved` lists the possible match, including `20.1.7`. |
@@ -126,6 +129,28 @@ releases from requests. It uses PEP 440 and Poetry constraints for Python, SemVe
 port of node-semver for npm ranges. Cargo declarations use the shared SemVer subset with comma conjunction
 and implicit caret semantics. A bare Cargo declaration and an exact Cargo resolution have different meanings.
 Tags, private sources and unsupported dialects need the package manager's own resolution.
+
+### Installed versions and moving tags
+
+During a full analysis Kiri restores Node dependencies using the project's manager and lockfiles.
+The `npm-installed` reader uses npm's Arborist to read the actual package files, ignoring the hidden lockfile.
+It follows direct and transitive dependencies per workspace. The module's `libraries` retain the request and
+any direct npm lock selection. `installed_libraries` records versions, locations and observation times.
+The stack includes Python packages when the matching index is current. The installed versions describe
+that analysis environment. A production deployment may have different platform choices or build options.
+
+For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
+aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
+proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
+the installed evidence and reports a gap. Local links, private registries and layouts without readable
+`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete.
+
+A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
+`security scan --watch` use the recorded evidence offline. The watcher can see new advisories between
+analyses. Moving a tag alone cannot change a recorded installation. Registry-only warnings stay separate
+from the scan exit code for affected versions.
+
+### Toolchains
 
 Kiri preparation uses the same comparisons for Node, Bun and Python toolchain requests. A narrower range
 can constrain a series. A conflicting pin produces a toolchain gap. In the container, npm's semver and uv
@@ -147,6 +172,10 @@ Customer deployments must separately respect each data source's terms, including
 
 ## Verification
 
-Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_transport.py tests/test_versions.py -q"`.
+Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
 The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
 It only downloads public data and transfers the resulting feeds to a second cache over loopback.
+
+For the live npm restore and tag check, run
+`modal run tests/modal_pytest.py --command "env DAODAN_NPM_LIVE=1 python -B -m pytest -q tests/test_npm_installed.py"`.
+It uses a synthetic manifest and disables lifecycle scripts.

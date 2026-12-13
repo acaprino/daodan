@@ -72,11 +72,11 @@ def _dependencies(module: dict) -> list[dict]:
     """Keep a declaration beside its resolved direct version when the package identity gives a unique pairing."""
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
-             **({"version": item["version"]} if item.get("version") else {})}
+             **({"version": item["version"]} if item.get("version") else {}),
+             **({"state": "declared_resolved", "resolved_version": item["locked_version"], "direct": True,
+                 "resolution_source": item["lock_path"]} if item.get("locked_version") else {})}
             for item in module.get("libraries", [])]
     resolved = module.get("resolved_libraries") or []
-    if not resolved:
-        return rows
 
     def key(ecosystem, name):
         return ecosystem, package_key(ecosystem, name)
@@ -94,6 +94,38 @@ def _dependencies(module: dict) -> list[dict]:
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
         row.update({field: item[field] for field in ("marker", "sources") if field in item})
+    installed = module.get("installed_libraries", ())
+    if not installed:
+        return rows
+    # Match direct requests within the owning manifest. Distinct transitive installations
+    # retain their location even when a direct request has the very same name.
+    def requested(item):
+        return key(item["ecosystem"], item.get("alias", item["name"]))
+
+    direct_counts = Counter(requested(item) for item in installed if item.get("direct", True))
+    by_resolution = defaultdict(list)
+    for row in rows:
+        if row.get("resolved_version"):
+            by_resolution[key(row["scope"], row["name"]), row["resolved_version"]].append(row)
+    for item in installed:
+        identity = requested(item)
+        row = declarations.get(identity) if item.get("direct", True) and direct_counts[identity] == 1 else None
+        if row and item.get("path") and row["source"] != item["path"] and not row["source"].startswith(item["path"] + ":"):
+            row = None
+        if row is None and item["ecosystem"] == "pypi":
+            matches = by_resolution[identity, item["version"]]
+            if len(matches) == 1 and "installed_version" not in matches[0]:
+                row = matches[0]
+        source = item.get("location") or item["source"]
+        if row is None:
+            row = {"name": item["name"], "scope": item["ecosystem"], "state": "installed", "source": source}
+            rows.append(row)
+        row.update(installed_version=item["version"], installation_source=source)
+        row.update({field: item[field] for field in ("direct", "tag", "observed_at") if field in item})
+        if "alias" in item:
+            row["package_name"] = item["name"]
+        if "available" in item:
+            row["available_version"] = item["available"]
     return rows
 
 
@@ -178,6 +210,10 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
             "dependencies": _dependencies(module)})
         library_sources = {item["id"]: item for item in module.get("libraries", []) if item.get("id")}
+        versions = defaultdict(set)
+        for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
+            if lib.get("id") and row.get("installed_version"):
+                versions[lib["id"]].add(row["installed_version"])
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -188,6 +224,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
                 sign = library_sources.get(ident) or next((s for s in signs if any(_inside(s["path"], path) for path in paths)), {})
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
+                                 **({"version": next(iter(versions[ident]))} if len(versions[ident]) == 1 else {}),
                                  "unit": root, "state": "recognized", **({"mark": ident} if ident in logos else {})})
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}

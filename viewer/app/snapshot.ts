@@ -9,6 +9,7 @@ import type { Kept } from './storage.ts';
 
 export type Dependency = {
   name: string; scope: string; state: string; source: string; version?: string; resolved_version?: string; resolution_source?: string; direct?: boolean;
+  installed_version?: string; installation_source?: string; tag?: string; available_version?: string; observed_at?: number; package_name?: string;
 };
 export type Unit = {
   id: string; name: string; kind: string; root: string; manifest?: string; status: string; parent?: string; description?: string; dependencies: Dependency[];

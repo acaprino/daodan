@@ -87,7 +87,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
-        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "npm-installed": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "autotools-model": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
         "project-files": "not_needed",
@@ -1494,7 +1494,7 @@ def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
     assert {source.NAME for source in premap.SOURCES} - named <= kept  # renovate, compose, noir, cmake...
     assert premap._chosen(None, None) == premap.SOURCES
     assert {source.NAME for source in premap._chosen(None, ["nodejs"])} & named == {"npm", "npm-files", "npm-tests",
-                                                                                   "npm-start"}
+                                                                                   "npm-start", "npm-installed"}
 
 
 def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventory(tmp_path):
@@ -1515,7 +1515,7 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
     assert premap.state(manifest)["state"] == "stale"
     record = premap.ensure(manifest)
     stated = {s["source"].partition("@")[0] for s in record["sources"]}
-    assert not {"npm", "npm-files", "npm-tests", "npm-start"} & stated and {"go", "renovate"} <= stated
+    assert not {"npm", "npm-files", "npm-tests", "npm-start", "npm-installed"} & stated and {"go", "renovate"} <= stated
     assert premap.state(manifest)["state"] == "fresh"
     stack(["golang"], inventory="another")
     assert premap.state(manifest)["state"] == "stale"  # every source again

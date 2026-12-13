@@ -40,7 +40,7 @@ from daodan.core import python_manifests  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
-                    gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
+                    gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
@@ -52,7 +52,7 @@ LISTED = "list_files"  # the source of the files the snapshot's header leaves ou
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
-           angular_workspace, npm, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
+           angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
@@ -60,6 +60,7 @@ SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm
 BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
+    "node_installations": (("root",),),
     "node_declarations": (("root",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
@@ -819,6 +820,9 @@ def freshness(record: dict, runner) -> dict:
     """The state of a record already bound to the present snapshot and sources (the pre-map, or another record `_run` made):
     with a runner, stale while model commands are left `not_run`, unless an explicitly disabled container is their recorded
     cause, and once the answer about a host a source asked for changed (`_asked`)."""
+    if runner is not None and any(time.time() - unit["observed_at"] >= npm_installed.REFRESH_SECONDS
+                                  for unit in record.get("node_installations", ())):
+        return {"state": "stale", "reason": "refresh the Node restore and npm dist-tags in Kiri"}
     if runner is not None and _asked(record):
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
     if runner is not None and (any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", []))

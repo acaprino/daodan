@@ -223,8 +223,10 @@ const DEPENDENCY_COLUMNS: readonly DataColumn<DependencyRow>[] = [
   { id: 'name', header: 'Dipendenza', grow: true, sortValue: row => row.dependency.name.toLowerCase(), cell: row => <Text variant="strong" truncate>{row.dependency.name}</Text> },
   { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => row.module },
   { id: 'wanted', header: 'Richiesta', sortValue: row => row.dependency.version ?? '', cell: ({ dependency: { version } }) => (version ? <Text mono>{version}</Text> : <Text variant="note">—</Text>) },
-  { id: 'installed', header: 'Installata', sortValue: row => row.dependency.resolved_version ?? '',
+  { id: 'resolved', header: 'Risolta', sortValue: row => row.dependency.resolved_version ?? '',
     cell: ({ dependency: { resolved_version } }) => (resolved_version ? <Text mono>{resolved_version}</Text> : <Text variant="note">—</Text>) },
+  { id: 'installed', header: 'Installata', sortValue: row => row.dependency.installed_version ?? '',
+    cell: ({ dependency: { installed_version } }) => (installed_version ? <Text mono>{installed_version}</Text> : <Text variant="note">—</Text>) },
   { id: 'scope', header: 'Gestore', sortValue: row => row.dependency.scope, cell: row => <Text variant="soft">{row.dependency.scope}</Text> },
 ];
 const DEPENDENCIES = { query: '', scope: ALL };

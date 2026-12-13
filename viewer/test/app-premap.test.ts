@@ -103,15 +103,18 @@ test('a dependency says the version wanted, the one installed and the relation, 
   const said = (dependency: any) => dependencyFacts({ id: 'x', unitId: 'web', module: 'web', dependency }).map(fact => fact.value);
   assert.deepEqual(said(declared), ['web', 'npm', '^1', 'package.json:3', 'Non nota']);
   assert.deepEqual(said({ ...declared, version: undefined }), ['web', 'npm', 'Non indicata', 'package.json:3', 'Non nota']);
-  assert.deepEqual(said(both), ['web', 'npm', '^1', 'package.json:3', '1.2', 'package-lock.json', 'Diretta']);
-  assert.deepEqual(said(resolved), ['web', 'pypi', '—', '2.0', 'uv.lock', 'Transitiva']);
+  assert.deepEqual(said(both), ['web', 'npm', '^1', 'package.json:3', '1.2', 'package-lock.json', 'Non nota', 'Diretta']);
+  assert.deepEqual(said(resolved), ['web', 'pypi', '—', '2.0', 'uv.lock', 'Non nota', 'Transitiva']);
+  assert.deepEqual(said({ ...declared, version: 'latest', installed_version: '20.1.7', installation_source: 'node_modules/Alfa',
+    tag: 'latest', available_version: '20.1.8' }), ['web', 'npm', 'latest', 'package.json:3', '20.1.7', 'node_modules/Alfa', '20.1.8']);
 });
 
-test('the modules say of how many dependencies the version installed is not known', () => {
+test('the modules count missing versions across both sources', () => {
   const of = (...list: any[]) => { const rows = dependencyRows([unit('web', { dependencies: list })]); return modulesVerdict(rows, 1); };
   assert.deepEqual([of(both).tone, of(both).title], ['success', '1 modulo e 1 dipendenza.']);
-  assert.deepEqual([of(declared).tone, of(declared).title], ['warning', '1 modulo e 1 dipendenza: di nessuna si conosce la versione installata.']);
-  assert.equal(of(declared, both, both).title, '1 modulo e 3 dipendenze: di 1 non si conosce la versione installata.');
+  assert.deepEqual([of(declared).tone, of(declared).title], ['warning', '1 modulo e 1 dipendenza. Manca una versione precisa.']);
+  assert.equal(of(declared, both, both).title, '1 modulo e 3 dipendenze. Manca una versione precisa.');
+  assert.equal(of({ ...declared, installed_version: '1.2.3' }).tone, 'success');
   assert.deepEqual([of().tone, of().text], ['success', '']);
 });
 

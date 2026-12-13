@@ -1640,7 +1640,7 @@ def cmd_files(args: argparse.Namespace) -> int:
 def cmd_technologies(args: argparse.Namespace) -> int:
     from daodan.core import technologies
     try:
-        payload = technologies.ensure(Path(args.manifest))
+        payload = technologies.runtime_stack(Path(args.manifest))
     except (OSError, ValueError, KeyError) as error:
         print(json.dumps({"error": str(error)}, separators=(",", ":")), file=sys.stderr)
         return 2

@@ -92,7 +92,9 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
     with open_snapshot(manifest) as store:
         root, target = store["root"], store.get("target") or "."
         value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
-                 facts.get("packages"), facts.get("package_graphs"), facts.get("services"), facts.get("configured_services"),
+                 facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
+                 facts.get("node_installations"),
+                 facts.get("services"), facts.get("configured_services"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target
 
@@ -147,6 +149,34 @@ def python_roots(module: dict) -> list[str]:
     if module["provenance"] == "virtual" or (module["provenance"] == "build" and "python" in module.get("ecosystems", ())):
         return module["paths"]
     return []
+
+
+def python_installed(module, environment):
+    return [{"ecosystem": "pypi", "name": name, "version": version,
+             "root": root, "source": environment["source"]}
+            for root in python_roots(module)
+            for name, version in sorted(environment["packages"].get(root, {}).items())]
+
+
+def runtime_stack(manifest: Path) -> dict:
+    """Overlay the current indexer's Python evidence without writing it into its own input."""
+    record = ensure(manifest)
+    if not manifest.with_name("engine-edges.sqlite").is_file():
+        return record
+    from daodan.core import flows
+    environment, _ = flows.cached_python_environment(manifest)
+    if not environment:
+        return record
+    graph = modules.load_graph(modules.graph_name(manifest))
+    packages = {m["id"]: python_installed(m, environment) for m in graph["modules"]}
+
+    def enrich(unit):
+        installed = packages.get(unit["id"])
+        if not installed:
+            return unit
+        return {**unit, "installed_libraries": [*unit.get("installed_libraries", ()), *installed]}
+
+    return {**record, **{key: [enrich(unit) for unit in record[key]] for key in ("modules", "units")}}
 
 
 def _resolved_libraries(graph: dict, member: int) -> list[dict]:
@@ -236,6 +266,10 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     else:
         graph = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"]))
     configured = _configured_services(facts, left_out)
+    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): row
+              for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
+    installations = {(Path(tree["root"]) / "package.json").as_posix(): tree
+                     for tree in facts.get("node_installations", ())}
     resolved_members = {}
     for model in facts.get("package_graphs", ()):
         for i, node in enumerate(model["nodes"]):
@@ -312,6 +346,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }
+            if eco == "npm" and (pin := locked.get((pkg_path, "node_modules/" + pkg_name))):
+                libraries[key].update(locked_version=pin["version"], lock_path=pin["path"])
         libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
         item = {
             **named, "kind": unit["kind"],
@@ -324,6 +360,14 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         }
         if unit["provenance"] in modules.PHYSICAL:
             paths = set(unit.get("manifests", ()))
+            manifests = paths | {lib["path"] for lib in libs if lib["ecosystem"] == "npm"}
+            installed = [{"ecosystem": "npm", "source": "npm-installed", "root": tree["root"],
+                          "path": rel, "observed_at": tree["observed_at"], **package}
+                         for rel in sorted(manifests & installations.keys())
+                         if not service_registry._is_excluded(rel, left_out)
+                         for tree in [installations[rel]] for package in tree["installed"]]
+            if installed:
+                item["installed_libraries"] = installed
             for folder in python_roots(unit):
                 paths.update(requirements.get(folder, ()))
             resolutions = [member for p in sorted(paths) if not service_registry._is_excluded(p, left_out)

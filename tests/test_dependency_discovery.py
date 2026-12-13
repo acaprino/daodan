@@ -212,6 +212,12 @@ def _assert_saved_environment(manifest, producer):
         "path": "snapshot/manifest.sqlite", "format": "sqlite", "storage_version": STORAGE_VERSION}}))
     modules.sync_with_premap(manifest, premap.load_record(manifest))
     envelope = visual.build_envelope(run)
+    from daodan.core import technologies
+    stack = technologies.runtime_stack(manifest)
+    for field in ("modules", "units"):
+        [owner] = [row for row in stack[field] if row.get("installed_libraries")]
+        assert any(p["name"] == "build-helper" and p["version"] == "1.2.3" for p in owner["installed_libraries"])
+    assert not any(row.get("installed_libraries") for row in technologies.recorded(manifest)["modules"])
     path = run / "example.daodan"
     project_file.create(path, name="demo", source={"git_commit": "a" * 40},
                         analysis={"daodan_version": "test", "config": {}},

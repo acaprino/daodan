@@ -30,3 +30,23 @@ def test_a_declaration_with_multiple_direct_versions_keeps_its_own_row():
     rows = _view([("shared", "2.1", True), ("shared", "2.2", True)])
     assert [row["state"] for row in rows] == ["declared", "declared", "resolved", "resolved"]
     assert [row["resolved_version"] for row in rows[2:]] == ["2.1", "2.2"]
+
+
+def test_runtime_preserves_requested_resolved_installed_and_registry_versions():
+    module = {"id": "app", "name": "app", "paths": ["app"], "technologies": ["react"], "libraries": [
+        {"id": "react", "name": "react", "ecosystem": "npm", "version": "latest", "path": "app/package.json", "line": 2},
+        {"name": "other_lib", "ecosystem": "pypi", "version": ">=1", "path": "app/pyproject.toml"}],
+        "resolved_libraries": [{"ecosystem": "pypi", "name": "other-lib", "version": "1.1", "direct": True,
+                                "path": "app/uv.lock"}],
+        "installed_libraries": [
+            {"ecosystem": "npm", "name": "react", "version": "18.3.1", "direct": True, "location": "node_modules/react",
+             "path": "app/package.json", "tag": "latest", "available": "19.0.0", "observed_at": 123},
+            {"ecosystem": "npm", "name": "react", "version": "17.0.2", "direct": False,
+             "location": "node_modules/a/node_modules/react"},
+            {"ecosystem": "pypi", "name": "other-lib", "version": "1.2", "source": "indexer"}]}
+    view = app_view.premap({"modules": [module], "technologies": [{"name": "React", "id": "react"}]}, {}, {})
+    direct, python, transitive = view["units"][0]["dependencies"]
+    assert (direct["version"], direct["installed_version"], direct["available_version"]) == ("latest", "18.3.1", "19.0.0")
+    assert view["technologies"][0]["version"] == "18.3.1"
+    assert (python["version"], python["resolved_version"], python["installed_version"]) == (">=1", "1.1", "1.2")
+    assert transitive["installed_version"] == "17.0.2" and transitive["direct"] is False

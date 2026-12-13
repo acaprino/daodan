@@ -115,6 +115,8 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     "uv": {"files": [preparation.UV],
            "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
     "npm": {"files": [NODE], "setup": [UNPACK["node"]], "runs_on": ("node",)},
+    "npm-installed": {"files": [NODE, (None, None, "npm_installed.cjs")], "setup": [UNPACK["node"]],
+                      "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     "nx": {"files": [NODE, (None, None, nx.SCRIPT)],
            "setup": [UNPACK["node"], f"cp {IN}/{nx.SCRIPT} {T}/{nx.SCRIPT}"],
            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},

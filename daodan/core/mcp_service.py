@@ -801,7 +801,7 @@ class MapService:
             _, _, manifest, _ = self._bound_run(run_id)
             if gate := snapshot.query_gate(manifest.path):
                 return gate
-            record = technologies.ensure(manifest.path)
+            record = technologies.runtime_stack(manifest.path)
             if module is None:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],

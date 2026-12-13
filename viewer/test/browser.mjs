@@ -317,13 +317,13 @@ try {
     await card('node').waitFor();
     await stage('Moduli').click();
     await panel('Moduli').waitFor();
-    await main.getByText(/2 moduli e 2 dipendenze: di 1 non si conosce la versione installata\.$/).waitFor();
+    await main.getByText(/2 moduli e 2 dipendenze\. Manca una versione precisa\.$/).waitFor();
     const dependency = name => rowsOf('Dipendenze').filter({ hasText: name });
-    assert.match(await dependency('left-pad').innerText(), /left-pad\s+web\s+\^1\.3\.0\s+—\s+runtime/);
-    assert.match(await dependency('tiny').innerText(), /tiny\s+web\s+—\s+2\.0\.1\s+npm/);
+    assert.match(await dependency('left-pad').innerText(), /left-pad\s+web\s+\^1\.3\.0\s+—\s+—\s+runtime/);
+    assert.match(await dependency('tiny').innerText(), /tiny\s+web\s+—\s+2\.0\.1\s+—\s+npm/);
     await dependency('tiny').click();
     await details('Dipendenza').getByRole('heading', { name: 'tiny', exact: true }).waitFor();
-    assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
+    assert.match(await details('Dipendenza').innerText(), /Versione risolta\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Versione installata\s*Non nota\s*Relazione\s*Transitiva/);
     const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
     await folded('Dipendenze', 'Moduli').click();  // beside the details the tree folds above the list, as it is
     for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open

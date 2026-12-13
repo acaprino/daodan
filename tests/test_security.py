@@ -600,3 +600,33 @@ def test_declaration_only_scan_reaches_the_user_with_the_specific_release(local,
     assert result["state"] == "partial" and not result["findings"]
     assert any(row["name"] == "lib-ciao" and row["candidates"][0]["version"] == "20.1.7"
                for row in result["unresolved"] if row["candidates"])
+
+
+@pytest.mark.parametrize("installed,available", [("2.1.0", "2.1.1"), ("2.1.1", "2.1.0"), ("2.1.0", "2.1.0"),
+                                                  ("2.1.0", None)])
+def test_tag_moves_do_not_relabel_a_kiri_installation(local, installed, available):
+    declaration = {"ecosystem": "npm", "name": "chosen", "version": "latest", "path": "web/package.json"}
+    stack = {"modules": [{"id": "web", "libraries": [declaration]}]}
+    package = {"name": "@scope/example", "alias": "chosen", "tag": "latest", "version": installed,
+               "location": "node_modules/chosen", "direct": True, **({"available": available} if available else {})}
+    facts = {"node_installations": [{"root": "web", "observed_at": 123, "installed": [package]}]}
+    report = scan.report(local, stack, facts)
+    assert not report["unresolved"] and report["checked"] == 1
+    assert bool(report["findings"]) == (installed == "2.1.0")
+    if report["findings"]:
+        assert report["findings"][0]["evidence"][0]["kind"] == "installed"
+    [tag] = report["tags"]
+    assert tag["version"] == available and tag["installed_version"] == installed and tag["observed_at"] == 123
+    assert bool(tag["findings"]) == (available == "2.1.0" and installed != available)
+    assert bool(report["gaps"].get("unresolved_tag")) == (available is None)
+    # A same-named dependency declared elsewhere remains independent.
+    stack["modules"].append({"id": "other", "libraries": [{**declaration, "path": "other/package.json"}]})
+    assert scan.report(local, stack, facts)["unresolved"][0]["evidence"]["module"] == "other"
+
+
+def test_python_observation_refines_only_its_own_environment(local):
+    stack = {"modules": [{"id": root, "libraries": [{"ecosystem": "pypi", "name": "our_lib",
+               "path": root + "/requirements.txt", "version": ">=1"}]} for root in ("api", "tools")]}
+    data = scan.report(local, stack, {}, {"packages": {"api": {"our-lib": "1.9"}}, "source": "index"})
+    assert [row["evidence"]["module"] for row in data["unresolved"]] == ["tools"]
+    assert data["findings"][0]["evidence"][0]["root"] == "api"

@@ -14,8 +14,29 @@ from daodan.security.matching import affected
 
 def inventory(stack, facts, environment, gaps):
     """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation."""
-    locks = {(Path(row["path"]).with_name("package.json").as_posix(), row["location"].removeprefix("node_modules/"))
-             for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
+    failures = {"model_failed", "source_failed", "source_unavailable"}
+    if any(g.get("source", "").startswith("npm-installed@") and g["kind"] in failures
+           for g in facts.get("gaps", ())):
+        gaps["node_installation_unavailable"] += 1
+    selected = {(Path(row["path"]).with_name("package.json").as_posix(), row["location"].removeprefix("node_modules/"))
+                for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
+    for tree in facts.get("node_installations", ()):
+        if tree.get("partial"):
+            gaps["incomplete_node_installation"] += 1
+        for row in tree["installed"]:
+            if row["direct"]:
+                selected.add(((Path(tree["root"]) / "package.json").as_posix(), row.get("alias", row["name"])))
+            yield "npm", row["name"], row["version"], {
+                "kind": "installed", "root": tree["root"], "observed_at": tree["observed_at"],
+                **{k: row[k] for k in ("direct", "location", "alias", "tag") if k in row}}
+    python = (environment or {}).get("packages", {})
+    distributions = {(root, catalog.key("pypi", name)) for root, packages in python.items() for name in packages}
+
+    def observed(eco, name, path):
+        if eco == "pypi" and path:
+            return (Path(path).parent.as_posix(), catalog.key(eco, name)) in distributions
+        return eco == "npm" and (path, name) in selected
+
     represented = set()
     for module in stack.get("modules", ()):
         resolved = module.get("resolved_libraries", ())
@@ -29,7 +50,7 @@ def inventory(stack, facts, environment, gaps):
                 **{k: row[k] for k in ("path", "direct", "marker", "sources") if k in row}}
         for row in module.get("libraries", ()):
             represented.add((row["ecosystem"], catalog.key(row["ecosystem"], row["name"]), row.get("path")))
-            if row["ecosystem"] == "npm" and (row.get("path"), row["name"]) in locks:
+            if observed(row["ecosystem"], row["name"], row.get("path")):
                 continue
             if (row["ecosystem"], catalog.key(row["ecosystem"], row["name"])) not in seen:
                 yield row["ecosystem"], row["name"], row.get("version"), {
@@ -45,7 +66,7 @@ def inventory(stack, facts, environment, gaps):
             path, line = service_registry._split_declared_in(row.get("declared_in"))
             if eco not in catalog.ECOSYSTEMS or service_registry._is_excluded(path, excluded):
                 continue
-            if (eco, catalog.key(eco, name), path) in represented or (eco == "npm" and (path, name) in locks):
+            if (eco, catalog.key(eco, name), path) in represented or observed(eco, name, path):
                 continue
             yield eco, name, row.get("version"), {"kind": "declared", "path": path, "line": line}
     for declaration in facts.get("node_declarations", ()):
@@ -53,7 +74,7 @@ def inventory(stack, facts, environment, gaps):
             yield "npm", row["name"], row.get("version"), {
                 "kind": "locked", "path": row["path"], "location": row["location"]}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
-    for root, packages in (environment or {}).get("packages", {}).items():
+    for root, packages in python.items():
         for name, version in packages.items():
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
 
@@ -146,11 +167,26 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
             uncertain.append((eco, name, version, site))
             continue
         packages[eco, name, version].append(site)
-    findings, releases = [], []
+    findings, releases, tags = [], [], []
     checked = 0
     with catalog.connect(path) as db:
         feeds = catalog.status(db)
         unresolved = [_uncertain(db, feeds, *row, gaps) for row in uncertain]
+        for tree in facts.get("node_installations", ()):
+            for row in tree["installed"]:
+                if "tag" not in row:
+                    continue
+                name = catalog.key("npm", row["name"])
+                site = {"kind": "registry", "tag": row["tag"], "root": tree["root"],
+                        "observed_at": tree["observed_at"], **({"alias": row["alias"]} if "alias" in row else {})}
+                available = row.get("available")
+                candidate = {**site, "name": name, "ecosystem": "npm", "version": available,
+                             "installed_version": row["version"], "findings": []}
+                if not available:
+                    gaps["unresolved_tag"] += 1
+                elif available != row["version"] and feeds["npm"]["state"] != "missing":
+                    candidate["findings"] = list(_match(db, "npm", name, available, [site], gaps))
+                tags.append(candidate)
         for tool in facts.get("toolchains", ()):
             kind = tool.get("tool")
             if kind not in ("node", "python"):
@@ -179,32 +215,21 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
             "state": "partial" if gaps or any(f["state"] != "ready" for f in feeds.values()) else "ready",
             "inputs_digest": stack.get("inputs_digest"), "premap_digest": facts.get("inputs_digest"),
             "feeds": feeds, "attribution": catalog.SOURCES,
-            "gaps": gaps, "unresolved": unresolved, "findings": findings, "releases": releases}
+            "gaps": gaps, "tags": tags, "unresolved": unresolved, "findings": findings, "releases": releases}
 
 
 def _unavailable(reason):
     return {"schema": "daodan/security/v1", "state": "unavailable", "reason": reason,
-            "unresolved": [], "findings": [], "releases": []}
+            "tags": [], "unresolved": [], "findings": [], "releases": []}
 
 
 def _analyze(path, manifest, stack, facts, environment=None):
     if not isinstance(stack, dict) or "modules" not in stack:
         return _unavailable("module evidence missing")
-    edges = manifest.with_name("engine-edges.sqlite")
     missing = False
-    if environment is None and edges.is_file():
+    if environment is None and manifest.with_name("engine-edges.sqlite").is_file():
         from daodan.core import flows
-        rules = manifest.with_name("flow-rules.json")
-        for target in (edges, rules, manifest.with_name("flow-links.json")):
-            confinement.reject_link_chain(target)
-        try:
-            kept = flows.read_cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
-        except (OSError, ValueError):
-            kept = None
-        if kept:
-            environment = kept[1].get("environments", {}).get("python")
-        else:
-            missing = True
+        environment, missing = flows.cached_python_environment(manifest)
     result = report(path, stack, facts, environment)
     if missing:
         result["gaps"]["installed_evidence_unavailable"] = 1

@@ -327,9 +327,30 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
             container_runner.runner(manifest)([command("go")])
 
 
+def test_installed_packages_use_the_restore_in_kiri(tmp_path, no_download):
+    project, manifest = manifest_of(tmp_path, {
+        "package.json": json.dumps({"name": "demo", "dependencies": {"lib-ciao": "latest"},
+                                    "scripts": {"prepare": "touch executed"}})})
+    sources = (premap.npm_lock, premap.npm_installed)
+    offline = premap.write(manifest, sources=sources)
+    assert not offline.get("node_installations")
+    assert any(g["kind"] == "model_not_run" for g in offline["gaps"])
+    tree = {"root": ".", "installed": [{"name": "lib-ciao", "version": "20.1.7", "direct": True,
+                                        "tag": "latest", "available": "20.1.8", "location": "node_modules/lib-ciao"}]}
+    calls, fake = recorder([{"returncode": 0, "stdout": json.dumps([tree]), "stderr": ""}])
+    with mock.patch.object(container, "run_commands", fake):
+        record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    setup, probe = calls[0]["commands"]
+    assert "npm install --ignore-scripts" in setup["argv"][-1]
+    assert probe["tool"] == "npm-installed" and probe["argv"][1].endswith("/npm_installed.cjs")
+    assert record["node_installations"][0]["installed"] == tree["installed"]
+    assert not (project / "executed").exists()
+
+
 def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
-             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
+             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm,
+             "npm-installed": premap.npm_installed, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
              "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
@@ -352,6 +373,7 @@ CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one pro
     "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
+    "npm-installed": ("js-npm-single", premap.npm_installed),
     "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),
     "cmake": ("sys-cmake-targets", premap.cmake),
     "meson": ("sys-meson", premap.meson), "bazel": ("sys-bazel", premap.bazel),
@@ -381,6 +403,9 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
                       "gaps": record["gaps"][:5]}, indent=1)[:3000])
     assert [s["state"] for s in record["sources"]] == ["ran"] * len(sources), record["sources"]
     assert not [g for g in record["gaps"] if g["kind"] in ("source_failed", "model_failed")]
+    if tool == "npm-installed":
+        [tree] = record["node_installations"]
+        assert {(p["name"], p["version"]) for p in tree["installed"]} == {("lodash", "4.17.21"), ("ms", "2.1.3")}
     if tool == "noir":
         assert any(r["method"] == "GET" and r["path"] == "/api/health" for r in entry_points.noir.recorded(manifest))
     if tool == "next":

@@ -276,7 +276,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             target_entity = entities[by_id[unit["id"]]]
             if unit["technologies"]:
                 target_entity["technologies"] = unit["technologies"]
-            for field in ("frameworks", "libraries", "resolved_libraries", "services", "tools"):
+            for field in ("frameworks", "libraries", "resolved_libraries", "installed_libraries", "services", "tools"):
                 if unit.get(field) is not None:
                     target_entity[field] = unit[field]
 
@@ -570,12 +570,10 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     if environment:
         from daodan.core import technologies
         for module in graph.get("modules", []):
-            installed = [{"ecosystem": "pypi", "name": name, "version": version,
-                          "root": root, "source": environment["source"]}
-                         for root in technologies.python_roots(module)
-                         for name, version in sorted(environment["packages"].get(root, {}).items())]
+            installed = technologies.python_installed(module, environment)
             if installed:
-                entities[by_id[module["id"]]]["installed_libraries"] = installed
+                entity = entities[by_id[module["id"]]]
+                entity["installed_libraries"] = [*entity.get("installed_libraries", ()), *installed]
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
     store_types = links.get("store_types", {})
 
