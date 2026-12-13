@@ -15,19 +15,18 @@ logo carries the entry's id in `mark`, as in the envelope (`visual.build_envelop
 """
 from __future__ import annotations
 
-import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
-from daodan.core import node_model  # noqa: E402
+from daodan.core import graph_algorithms, node_model  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import system_map  # noqa: E402
 from daodan.core.node_model import NATURES  # noqa: E402
 
 RENAMED = {"funzioni": "logico", "infrastruttura": "fisico"}  # old names, refused with their new names (`T2.D.2`)
-MAX_PATHS = 2000
 
 
 def natures_asked(levels) -> list[str]:
@@ -67,63 +66,229 @@ def _item(node: dict) -> dict:
 GRADES = ("declared", "proved")  # an arrow's grade: the weakest of its steps', weakest first
 
 
+class _State(NamedTuple):
+    node: str
+    status: str
+    via: tuple = ()
+    profile: str | None = None
+    conflict: bool = False
+    back: str | None = None
+
+
+def _cycles(hidden, leaving, incoming):
+    """Tarjan on hidden vertices. Suppress detours that must repeat an entry or exit."""
+    def targets(n):
+        return (e["to"] for e in leaving[n])
+
+    trees, rest = {}, set()
+    for group in graph_algorithms.strongly_connected_components(hidden, targets):
+        if len(group) < 2:
+            continue
+        inside = set(group)
+        entries = [n for n in group if incoming[n] - inside]
+        exits = [n for n in group if any(t not in inside for t in targets(n))]
+        # A strongly connected component over an undirected tree has both directions of
+        # each link. Remembering the previous vertex suffices to exclude every detour.
+        if sum(len(incoming[n] & inside) for n in group) == 2 * (len(group) - 1) and all(
+                t in incoming[n] for n in group for t in targets(n) if t in inside):
+            trees.update(dict.fromkeys(group, group[0]))
+            continue
+        entry = entries[0] if len(entries) == 1 else None
+        exit_node = exits[0] if len(exits) == 1 else None
+        for n in group:
+            leaving[n] = [e for e in leaving[n] if e["to"] not in inside or
+                          (n != exit_node and e["to"] != entry)]
+        rest.update(group)
+    # A ring with a single entrance or exit is now a DAG.
+    hard = {n for group in graph_algorithms.strongly_connected_components(rest, targets) if len(group) > 1 for n in group}
+    return trees, hard
+
+
 def _contract(visible: set[str], steps: list[dict], entities: set[str],
               grades: tuple = GRADES) -> tuple[list[dict], list[dict]]:
-    """Arrows between shown nodes through hidden ones, and the gaps where a path does not hold. An arrow has the
-    grade of its weakest step (`grades`, weakest first; one not listed is weaker still): the app's graph passes its
-    own statuses."""
+    """Collect all supported proofs up to the next visible vertex, separately by grade and profile."""
+    if len(visible) < 2 or not steps:
+        return [], []
+    incoming = defaultdict(set)
+    for edge in steps:
+        if edge["from"] != edge["to"]:
+            incoming[edge["to"]].add(edge["from"])
+    live = graph_algorithms.reachable(visible, lambda n: incoming[n])
     leaving = defaultdict(list)
-    for step in steps:
-        leaving[step["from"]].append(step)
-    arrows, gaps, budget = {}, {}, MAX_PATHS
-    for start in sorted(visible):
-        stack = [(start, [], {start})]
-        while stack:  # depth-first enumeration of the simple paths from `start`, within the path budget
-            node, path, seen = stack.pop()
-            for step in leaving.get(node, []):
-                if step["to"] in seen:
+    for edge in steps:
+        if edge["to"] in live and edge["from"] != edge["to"]:
+            leaving[edge["from"]].append(edge)
+    cycles = _cycles(live - visible, leaving, incoming)
+    ranks = {grade: i for i, grade in enumerate(grades)}
+    arrows, gaps = [], []
+    for start in sorted(visible & leaving.keys()):
+        found, missing = _project(start, visible, leaving, entities, ranks, cycles)
+        arrows.extend(found)
+        gaps.extend(missing)
+
+    def order(row):
+        return (row["from"], row["to"], row.get("status", ""), row.get("profile", ""),
+                row.get("conflict", False), row.get("reason", ""))
+
+    return sorted(arrows, key=order), sorted(gaps, key=order)
+
+
+def _project(start, visible, leaving, entities, ranks, cycles):
+    """BFS on a product graph. Prefixes with the same labels share their continuations.
+
+    NetworkX and rustworkx all_simple_paths enumerate every combination of branches.
+    We need one simple witness per contributing transition, regardless of path multiplicity.
+    """
+    trees, hard = cycles
+    parents, children = defaultdict(list), defaultdict(list)
+    origin = _State(start, "")
+
+    def advance(state):
+        if state.node in visible and state != origin:
+            return
+        for edge in leaving[state.node]:
+            node = edge["to"]
+            if node == start or node == state.back:
+                continue
+            profile = edge.get("profile") or state.profile
+            if state.profile and state.profile != profile:
+                continue
+            problems = ()
+            if edge["status"] == "refused":
+                problems = (f"step {state.node} -> {node} is refused",)
+            if state.via and edge["via"] and set(state.via).isdisjoint(edge["via"]):
+                problems += (f"{state.node}: {', '.join(state.via)} is written and "
+                             f"{', '.join(edge['via'])} is read, and no link joins the two",)
+            status = edge["status"]
+            if problems or state.status == "refused":
+                status = "refused"
+            elif state != origin and ranks.get(state.status, -1) <= ranks.get(status, -1):
+                status = state.status
+            via = tuple(edge["via"]) if node in entities and node not in visible else ()
+            back = state.node if node in trees and trees[node] == trees.get(state.node) else None
+            target = _State(node, status, via, profile, state.conflict or bool(edge.get("conflict")), back)
+            parents[target].append((state, edge, problems))
+            children[state].append(target)
+            yield target
+
+    states = graph_algorithms.breadth_first_search([origin], advance)
+    arrows, gaps = [], []
+    for end in states:
+        if end == origin or end.node not in visible:
+            continue
+        cone = graph_algorithms.breadth_first_search([end], lambda s: (p for p, _, _ in parents[s]))
+        cyclic = any(s.node in hard for s in cone)
+        evidence, reported = {}, set()
+        for target in cone:
+            for prev, edge, problems in parents[target]:
+                if end.status == "refused":
+                    if not problems or reported.issuperset(problems):
+                        continue
+                elif not cyclic:
+                    # Several labels may reach the same edge at different depths.
+                    depth = states[prev][0]
+                    if id(edge) not in evidence or depth < evidence[id(edge)][0]:
+                        evidence[id(edge)] = (depth, edge)
                     continue
-                if not budget:
-                    gaps[(start, "", "budget")] = {"from": start, "to": "", "through": [],
-                                                   "reason": f"path budget of {MAX_PATHS} steps spent: paths not followed"}
-                    break
-                budget -= 1
-                taken = path + [step]
-                if step["to"] in visible:
-                    _close(start, step["to"], taken, entities, arrows, gaps, grades)
-                else:
-                    stack.append((step["to"], taken, seen | {step["to"]}))
-    out = []
-    for arrow in arrows.values():
-        out.append({**arrow, "data": "; ".join(dict.fromkeys(d for d in arrow["data"] if d)),
-                    "asserts": [k for k in system_map.ARROW_KINDS if k in arrow["asserts"]],
-                    "via": sorted(arrow["via"]), "proof": list({tuple(p.items()): p for p in arrow["proof"]}.values()),
-                    "through": list(dict.fromkeys(arrow["through"]))})
-    order = lambda r: (r["from"], r["to"], r.get("status", ""), r.get("reason", ""))  # noqa: E731
-    return sorted(out, key=order), sorted(gaps.values(), key=order)
+                elif id(edge) in evidence:
+                    continue
+                path = _witness(prev, target, states, cone, parents, children)
+                if path is None:
+                    continue
+                left, right = path
+                parts = [*_parts(left, parents), (prev, edge, problems), *_parts(right, parents)]
+                if problems:
+                    reasons = dict.fromkeys(reason for _, _, causes in parts for reason in causes)
+                    reported.update(reasons)
+                    gaps.append({"from": start, "to": end.node, "reason": "; ".join(reasons),
+                                 "through": _through([e for _, e, _ in parts], end.node)})
+                    continue
+                # The same witness certifies every transition along the path.
+                for depth, (_, part, _) in enumerate(parts):
+                    if id(part) not in evidence or depth < evidence[id(part)][0]:
+                        evidence[id(part)] = (depth, part)
+        if evidence:
+            ordered = sorted(evidence.values(), key=lambda item: item[0])
+            arrows.append(_arrow(start, end, [edge for _, edge in ordered]))
+    return arrows, gaps
 
 
-def _close(start: str, end: str, taken: list[dict], entities: set[str], arrows: dict, gaps: dict,
-           grades: tuple = GRADES) -> None:
-    through = [s["to"] for s in taken[:-1]] + [n for s in taken for n in s["through"]]
-    reasons = [f"step {s['from']} -> {s['to']} is refused" for s in taken if s["status"] == "refused"]
-    for entering, leaving in zip(taken, taken[1:]):
-        if entering["to"] in entities and entering["via"] and leaving["via"] and not set(entering["via"]) & set(leaving["via"]):
-            reasons.append(f"{entering['to']}: {', '.join(entering['via'])} is written and {', '.join(leaving['via'])} "
-                           "is read, and no link joins the two")
-    if reasons:
-        gap = {"from": start, "to": end, "reason": "; ".join(reasons), "through": list(dict.fromkeys(through))}
-        gaps.setdefault((start, end, gap["reason"]), gap)
-        return
-    status = min((s["status"] for s in taken), key=lambda grade: grades.index(grade) if grade in grades else -1)
-    arrow = arrows.setdefault((start, end, status), {"from": start, "to": end, "data": [], "status": status,
-                                                     "asserts": set(), "via": set(), "proof": [], "through": []})
-    for step in taken:
-        arrow["data"].append(step["data"])
-        arrow["asserts"].update(step["asserts"])
-        arrow["via"].update(step["via"])
-        arrow["proof"] += step["proof"]
-    arrow["through"] += through
+def _chain(state, tree):
+    path = []
+    while state is not None:
+        path.append(state)
+        state = tree[state][1]
+    return path
+
+
+def _parts(path, parents):
+    for a, b in zip(path, path[1:]):
+        yield next(t for t in parents[b] if t[0] == a)
+
+
+def _repetition(left, right):
+    seen = {}
+    for side, part in enumerate((left, right)):
+        for state in part:
+            if state.node in seen:
+                return seen[state.node], (side, state)
+            seen[state.node] = (side, state)
+    return None
+
+
+def _witness(prev, target, states, cone, parents, children):
+    """Conflict-based search (Sharon et al.). Join a prefix and suffix at the required edge.
+
+    A repeated physical vertex invalidates a walk. Every simple solution excludes at least one
+    of the two occurrences, so branch on those exclusions and rerun BFS only where constrained.
+    """
+    start = next(iter(states))
+    end = next(iter(cone))
+    pending = [(frozenset(), frozenset())]
+    tried = set()
+    while pending:
+        before, after = pending.pop()
+        if (before, after) in tried:
+            continue
+        tried.add((before, after))
+        prefix = (graph_algorithms.breadth_first_search([start], lambda s: (
+            t for t in children[s] if t in cone and t not in before and t.node not in before)) if before else states)
+        if prev not in prefix:
+            continue
+        suffix = (graph_algorithms.breadth_first_search([end], lambda s: (
+            p for p, _, _ in parents[s] if p not in after and p.node not in after)) if after else cone)
+        if target not in suffix:
+            continue
+        left, right = _chain(prev, prefix), _chain(target, suffix)
+        repeated = _repetition(left, right)
+        if not repeated:
+            return left[::-1], right
+        # Across halves the whole vertex must be absent on one side.
+        # Within a half only the two conflicting labels are exclusive.
+        across = repeated[0][0] != repeated[1][0]
+        for half, item in repeated:
+            ban = item.node if across else item
+            if half == 0 and ban not in (start, prev, start.node, prev.node):
+                pending.append((before | {ban}, after))
+            if half == 1 and ban not in (target, end, target.node, end.node):
+                pending.append((before, after | {ban}))
+    return None
+
+
+def _through(edges, end):
+    return list(dict.fromkeys([e["to"] for e in edges if e["to"] != end] + [n for e in edges for n in e["through"]]))
+
+
+def _arrow(start, end, edges):
+    asserted = {kind for e in edges for kind in e["asserts"]}
+    return {"from": start, "to": end.node, "status": end.status,
+            **({"profile": end.profile} if end.profile else {}),
+            **({"conflict": True} if end.conflict else {}),
+            "data": "; ".join(dict.fromkeys(e["data"] for e in edges if e["data"])),
+            "asserts": [kind for kind in system_map.ARROW_KINDS if kind in asserted],
+            "via": sorted({v for e in edges for v in e["via"]}),
+            "proof": list({tuple(p.items()): p for e in edges for p in e["proof"]}.values()),
+            "through": _through(edges, end.node)}
 
 
 def _step(arrow: dict) -> dict:

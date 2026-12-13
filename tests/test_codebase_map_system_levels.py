@@ -73,12 +73,11 @@ class LevelTests(unittest.TestCase):
         self.assertNotIn(("Cliente", "Checkout"), {(a["from"], a["to"]) for a in people["arrows"]})
         self.assertIn(("Cliente", "Checkout"), {(g["from"], g["to"]) for g in people["gaps"]})
 
-    def test_a_path_budget_that_runs_out_is_a_gap(self):
-        budget = system_levels.MAX_PATHS
-        system_levels.MAX_PATHS = 1
-        self.addCleanup(setattr, system_levels, "MAX_PATHS", budget)
-        people = self.view(["persone"])
-        self.assertTrue(any("budget" in g["reason"] for g in people["gaps"]))
+    def test_repeated_alternatives_do_not_cut_off_the_other_end_of_the_flow(self):
+        expanded = copy.deepcopy(self.m)
+        flow = next(f for f in expanded["flows"] if f["name"] == PAY)
+        flow["arrows"] *= 2100
+        assert system_levels.view(expanded, PAY, ["persone"]) == self.view(["persone"])
 
     def test_an_external_node_with_a_registry_logo_carries_its_mark(self):
         marked = system_levels.service_registry.marked()
