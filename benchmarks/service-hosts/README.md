@@ -28,7 +28,7 @@ hardware-independent speed claim or pass/fail based on elapsed time.
 - Cold means a new process with the pinned tools already installed. Record median elapsed ms
   for staging, scanner and normalization, and maximum process RSS in KiB via Linux `getrusage`.
   Python's high water can include memory inherited from the fixture process. Never sum the peaks.
-  Count inventory files, not all files in the upstream repository.
+  Count only the files selected for the inventory.
 
 ## What changed
 
@@ -57,11 +57,12 @@ The same input does not create another history observation on a cache hit.
 
 ### Custom code that remains
 
-- Against `620d71688`, the five Daodan runtime modules for the scanner, recognition, registry,
+- Against `82199a43d`, the five Daodan runtime modules for the scanner, recognition, registry,
   host detection and attribution changed by +154/−270 lines including deletion of `registry_hosts.py`.
   The fork's two host modules total 298 lines including grammar maps and comments (previously 167).
-  Tree-sitter supplies the syntax, not the set of string node names, Vue script language, Dart delimiters,
-  or the boundary beyond which interpolation cannot change an authority. The adapter uses AST positions,
+  Across those seven files the net change is +15 lines. The gain is a single detector. Tree-sitter supplies
+  syntax. Selecting literal nodes, Vue script language, Dart delimiters and safe interpolation boundaries
+  still requires grammar-specific knowledge. The adapter uses AST positions,
   skips comments and never expands project values. Only a fixed prefix through `/`, `?` or `#` permits
   a dynamic tail. No pattern scans source text for strings.
 - JSON.parse has no source positions. YAML provides scalar locations after JSON validation. dotenv
@@ -130,3 +131,41 @@ All 28 old Python sites have identical service, host, file and line in the new o
 comparison, with no independent ground truth for undiscovered real URLs. All three projects had an existing
 `evidence_outside_snapshot` gap on ordinary evidence, with no host gap. The fixture has one expected
 `invalid` gap. `measure.py` now requires both identical production/API sites and the recorded real-project digests.
+
+### Elapsed time and memory
+
+The cells give **median milliseconds / peak Node KiB / peak Python worker KiB**. Each pair compares
+three independent starts on the same runtime. Use [the original Modal image run](https://github.com/acaprino/daodan/actions/runs/49124754904),
+[the product runtime replay](https://github.com/acaprino/daodan/actions/runs/49129962244) at `ff84f1c78` and
+[the .14 replay](https://github.com/acaprino/daodan/actions/runs/49129345044) at `517d0031c`.
+The original fork plus Python and the new fork see the same real files. The full synthetic set gained
+Ruby and Dart. The two Node versions produce exactly the same new sites.
+
+| Sample | .12 on Node 22.23.4 | .14 on Node 22.23.4 | .12 on Node 24.22.3 | .14 on Node 24.22.3 |
+|---|---:|---:|---:|---:|
+| All grammars | 475 / 129352 / 119136 | 5067 / 442516 / 119032 | 427 / 152764 / 119128 | 1713 / 3421500 / 115996 |
+| Atuin | 1710 / 143172 / 264528 | 1909 / 166504 / 264504 | 1550 / 173124 / 264968 | 1735 / 189816 / 264504 |
+| Healthchecks | 2364 / 143880 / 264528 | 3471 / 283756 / 264504 | 2182 / 174564 / 264968 | 3361 / 422096 / 264504 |
+| Caprine | 407 / 127772 / 264528 | 557 / 165684 / 264504 | 357 / 150804 / 264968 | 448 / 187000 / 264504 |
+
+A single host pass saves a second implementation. It also brings the cost of loading and parsing
+with the bundled grammars. The .14 CLI peaked at 432 MiB on the product Node and 3.26 GiB on the
+Modal image Node in the multi-language fixture. The same issue was visible on
+[.13](https://github.com/acaprino/daodan/actions/runs/49127997940). The 1 GiB old-space limit bounds
+only that part of V8's heap. Native and WASM allocations can take the process beyond it. A heap kill, parser failure or timeout
+cannot count as proof of absence. On real samples the Node peak rose from 141 to 277 MiB on
+the product runtime. Median whole-step time rose by 199 ms for Atuin, 1,107 ms for Healthchecks and
+150 ms for Caprine. These are small samples on separate Modal containers. They measure cold starts
+and do not isolate the cost of each parser.
+
+### Remote tests
+
+- [Baseline Daodan](https://github.com/acaprino/daodan/actions/runs/49123979232) passed 215 focused tests.
+  [The new CLI expectation](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49124285806)
+  and [the new integration expectation](https://github.com/acaprino/daodan/actions/runs/49125222885)
+  failed on the old behavior.
+- [Full suite at the .14 pin](https://github.com/acaprino/daodan/actions/runs/49129345459) passed
+  6,060 tests and 1,613 subtests across 32 groups, with 234 skips, 9 warnings and no failures.
+  The execution canary confirmed that the installed CLI read the project and skipped all six traps.
+  The [pipeline rebuild](https://github.com/acaprino/daodan/actions/runs/49130269946) used the integrated
+  Build Units revision and checked the generated scanner entry against the committed data.
