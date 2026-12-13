@@ -1,167 +1,128 @@
 import path from 'node:path';
 
+import { parse } from 'dotenv';
 import { LineCounter, parseAllDocuments, visit } from 'yaml';
 
+import { grammars, sourceValues } from './source.js';
 import { endpointHosts } from '../../../loader.js';
 import { envTemplate } from '../dotenv/index.js';
+import { MAX_SOURCE_BYTES } from '../manifestTokens.js';
 
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
-import type { HostMention } from '../../../types/index.js';
+import type { HostGap, HostMention } from '../../../types/index.js';
 
-const sourceFile = /\.(?:[cm]?[jt]sx?|py|rb|php|exs?|rs|go|cs|kts?|java|swift|dart|vue)$/i;
 const configFile = /\.(?:json|ya?ml)$/i;
+// Standalone file-name policy. An explicit caller perimeter already selects the project files.
 const excluded =
-  /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|node_modules|vendor|generated)(?:\/|$)|(?:[.-](?:test|spec|min|generated)|(?:^|\/)test_[^/]*)\.[^.]+$|(?:lock|shrinkwrap)\.(?:json|ya?ml)$|(?:^|\/)(?:package|composer)\.json$/i;
-const maxFileSize = 500_000;
+  /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|node_modules|vendor|generated)(?:\/|$)|(?:[.-](?:test|spec|min|generated)|(?:^|\/)test_[^/]*)\.[^.]+$|(?:^|\/)(?:package|composer)\.json$/i;
+const locks = new Set(['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'composer.lock']);
 
-// Consume comments and complete strings so that a quoted URL in a comment, docstring or
-// another string cannot become a standalone endpoint. Hash comments depend on the language.
-/** Receives each candidate value with the line it starts on. */
-type Emit = (value: string, line: number) => void;
+type Emit = (value: string, line: number, partial?: boolean) => void;
 
-function sourceValues(content: string, { name, emit }: { name: string; emit: Emit }): void {
-  const hash = /\.(?:py|rb|php|exs?)$/i.test(name);
-  const slashComments = !/\.(?:py|rb|exs?)$/i.test(name);
-  const literals =
-    /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\[^\n]|[^"\\\r\n])*"|'(?:\\[^\n]|[^'\\\r\n])*'|\u0060(?:\\[\s\S]|[^\u0060\\])*\u0060/;
-  const comments = /<!--[\s\S]*?(?:-->|$)|\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*/;
-  const tokens = new RegExp(
-    (hash ? String.raw`#[^\n]*|` : '') +
-      (slashComments ? comments.source + '|' : '') +
-      literals.source,
-    'g'
-  );
-  let line = 1;
-  let cursor = 0;
-  for (const match of content.matchAll(tokens)) {
-    for (; cursor < match.index; cursor++) {
-      if (content[cursor] === '\n') line++;
-    }
-    if (/^["'\u0060]https?:\/\//i.test(match[0])) {
-      emit(match[0].slice(1, -1), line);
-    }
-  }
-}
-
-function configValues(content: string, { name, emit }: { name: string; emit: Emit }): void {
-  if (name.toLowerCase().endsWith('.json')) {
-    try {
-      JSON.parse(content);
-    } catch {
-      return;
-    }
+function configuration(content: string, name: string, emit: Emit): boolean {
+  if (name.endsWith('.json')) {
+    // YAML supplies source positions but accepts documents that JSON rejects.
+    const data: unknown = JSON.parse(content);
+    if (data && typeof data === 'object' && 'schema' in data && typeof data.schema === 'string' &&
+        (data.schema.startsWith('daodan/service-registry/') || data.schema.startsWith('daodan/registry-additions/'))) return true;
   }
   const lineCounter = new LineCounter();
-  let docs: ReturnType<typeof parseAllDocuments>;
-  try {
-    docs = parseAllDocuments(content, { lineCounter, logLevel: 'silent' });
-  } catch {
-    // The parser recurses: a file nested deep enough overflows its stack. Such a file names no endpoint.
-    return;
-  }
+  const docs = parseAllDocuments(content, { lineCounter, logLevel: 'silent' });
   for (const doc of docs) {
     if (doc.errors.length > 0) continue;
     visit(doc, {
-      // eslint-disable-next-line @typescript-eslint/naming-convention -- the node type name the yaml visitor expects
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- yaml visitor node type
       Scalar: (key, node) => {
-        if (key !== 'key' && typeof node.value === 'string' && node.range) {
+        if (key !== 'key' && typeof node.value === 'string' && node.range)
           emit(node.value, lineCounter.linePos(node.range[0]).line);
-        }
       },
     });
   }
+  return docs.every((doc) => doc.errors.length === 0);
 }
 
-function envValues(content: string, emit: Emit): void {
+function template(content: string, emit: Emit): void {
+  // dotenv returns no locations. Require the same assignment in the document and on the cited line.
+  const values = parse(content);
   for (const [index, line] of content.split('\n').entries()) {
-    const match = /^\s*(?:export\s+)?[\w.-]+\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))/.exec(line);
-    if (!match) continue;
-    // Only the group of the quoting that matched is set.
-    const [, double, single, bare] = match as (string | undefined)[];
-    emit(double ?? single ?? bare ?? '', index + 1);
+    for (const [key, value] of Object.entries(parse(line))) {
+      if (values[key] === value) emit(value, index + 1);
+    }
   }
 }
 
-/** Files read at the same time: enough to hide the latency of each read, few enough to stay far from the descriptor limit. */
-const concurrentReads = 16;
-
-async function readCandidate(file: ProviderFile, provider: BaseProvider): Promise<null | string> {
+function hostname(value: string, partial: boolean): string | undefined {
+  const scheme = value.slice(0, 8).toLowerCase();
+  if (!scheme.startsWith('http://') && scheme !== 'https://') return;
+  const start = scheme === 'https://' ? 8 : 7;
+  // WHATWG repairs extra slashes, backslashes and embedded control characters.
+  if (value[start] === '/' || value.includes('\\') || value.includes('\n') ||
+      value.includes('\r') || value.includes('\t') || value.trim() !== value) return;
+  // A later interpolation or escape can still change an unfinished authority.
+  if (partial && !['/', '?', '#'].some((c) => value.includes(c, start))) return;
   try {
-    return await provider.open(file.fp, maxFileSize);
+    const url = new URL(value);
+    if (url.username.includes('$') || url.password.includes('$')) return;
+    return url.hostname.endsWith('.') ? url.hostname.slice(0, -1) : url.hostname;
   } catch {
-    // A provider can list a source but be unable to read its metadata or content.
-    return null;
+    return;
   }
-}
-
-interface Candidate {
-  file: ProviderFile;
-  relative: string;
-  env: boolean;
-  config: boolean;
-}
-
-function scanContent(
-  content: null | string,
-  { file: { name }, relative, env, config }: Candidate
-): HostMention[] {
-  const results: HostMention[] = [];
-  if (!content || content.length > maxFileSize || content.includes('\0')) return results;
-  let possible = false;
-  for (const candidate of content.matchAll(/https?:\/\/([a-z\d.-]+)/gi)) {
-    if (endpointHosts.has(candidate[1].toLowerCase())) {
-      possible = true;
-      break;
-    }
-  }
-  if (!possible) return results;
-
-  const seen = new Set<string>();
-  const emit: Emit = (value, line) => {
-    // Inspect only the literal authority. Reject escaped or computed hosts, userinfo and
-    // lookalike suffixes. Never put paths, queries, fragments or credentials in the output.
-    const authority = /^https?:\/\/([a-z\d.-]+)(?::(\d{1,5}))?(?:[/?#]|$)/i.exec(value);
-    if (!authority || (authority[2] && Number(authority[2]) > 65_535)) return;
-    const host = authority[1].toLowerCase();
-    if (seen.has(host)) return;
-    seen.add(host);
-    for (const tech of endpointHosts.get(host) ?? []) {
-      results.push({ tech, host, path: relative, line });
-    }
-  };
-
-  if (env) envValues(content, emit);
-  else if (config) configValues(content, { name, emit });
-  else sourceValues(content, { name, emit });
-  return results;
 }
 
 export async function findHostMentions(
   files: ProviderFile[],
-  provider: BaseProvider
+  provider: BaseProvider,
+  onGap?: (gap: HostGap) => void
 ): Promise<HostMention[]> {
   const results: HostMention[] = [];
   if (endpointHosts.size === 0) return results;
-
-  const candidates: Candidate[] = [];
+  const candidates = [];
   for (const file of files) {
-    const { name } = file;
-    const env = envTemplate.test(name);
-    const config = configFile.test(name);
-    if (file.type !== 'file' || (!env && !config && !sourceFile.test(name))) continue;
+    const name = file.name.toLowerCase();
+    const env = envTemplate.test(file.name);
+    const grammar = grammars.get(path.extname(name).slice(1));
+    if (file.type !== 'file' || locks.has(name) || (!env && !grammar && !configFile.test(name))) continue;
     const relative = path.relative(provider.basePath, file.fp).split(path.sep).join('/');
-    if (relative.startsWith('../') || path.isAbsolute(relative) || excluded.test(relative))
-      continue;
-    candidates.push({ file, relative, env, config });
+    if (relative.startsWith('../') || path.isAbsolute(relative) ||
+        (provider.skipDirs === undefined && excluded.test(relative))) continue;
+    candidates.push({ file, relative, grammar, env, name });
   }
 
-  // A batch is scanned before the next is read, so at most `concurrentReads` contents are held at once.
-  // Results keep the order of the listing, whatever order the reads finished in.
-  for (let start = 0; start < candidates.length; start += concurrentReads) {
-    const batch = candidates.slice(start, start + concurrentReads);
-    const contents = await Promise.all(batch.map(({ file }) => readCandidate(file, provider)));
-    for (const [index, candidate] of batch.entries())
-      results.push(...scanContent(contents[index], candidate));
+  // At most eight 2 MB files in flight. Parse in order and release each tree immediately.
+  for (let start = 0; start < candidates.length; start += 8) {
+    const batch = candidates.slice(start, start + 8);
+    const contents = await Promise.all(batch.map(({ file }) =>
+      provider.open(file.fp, MAX_SOURCE_BYTES).catch(() => null)));
+    for (const [index, { file, relative, grammar, env, name }] of batch.entries()) {
+      const content = contents[index];
+      if (content === null) {
+        const stat = await provider.stat(file.fp).catch(() => null);
+        onGap?.({ path: relative, reason: stat && stat.size > MAX_SOURCE_BYTES ? 'too-large' : 'unreadable' });
+        continue;
+      }
+      if (Buffer.byteLength(content) > MAX_SOURCE_BYTES || content.includes('\0')) {
+        onGap?.({ path: relative, reason: content.includes('\0') ? 'unreadable' : 'too-large' });
+        continue;
+      }
+      if (!content.includes('://') && (grammar || !content.includes('\\'))) continue;
+      const seen = new Set<string>();
+      const emit: Emit = (value, line, partial = false) => {
+        const host = hostname(value, partial);
+        if (!host) return;
+        const owners = endpointHosts.get(host);
+        if (!owners || seen.has(host + ':' + line)) return;
+        seen.add(host + ':' + line);
+        for (const tech of owners) results.push({ tech, host, path: relative, line });
+      };
+      try {
+        if (grammar) await sourceValues(content, grammar, emit);
+        else if (env) template(content, emit);
+        else if (!configuration(content, name, emit)) onGap?.({ path: relative, reason: 'invalid' });
+      } catch {
+        // Parser diagnostics may contain the entire line, including credentials.
+        onGap?.({ path: relative, reason: grammar ? 'parser' : 'invalid' });
+      }
+    }
   }
   return results;
 }

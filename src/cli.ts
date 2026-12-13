@@ -17,7 +17,7 @@ import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
 import { registeredRules } from './register.js';
 
-import type { AnalyserJson, Declaration } from './types/index.js';
+import type { AnalyserJson, Declaration, HostGap } from './types/index.js';
 
 import './autoload.js';
 
@@ -25,8 +25,8 @@ import './autoload.js';
 const program: Command = new Command();
 
 /** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
-function findings({ evidence, declarations, childs }: AnalyserJson): object {
-  return { evidence, declarations, childs: childs.map((child) => findings(child)) };
+function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
+  return { evidence, declarations, mentions, childs: childs.map((child) => findings(child)) };
 }
 
 /** Splits a comma-separated option value. Entries are trimmed and empty ones dropped, so `""` is an empty list. */
@@ -127,7 +127,7 @@ program
   )
   .option('-o, --output <FILENAME>', 'output json to a file', 'output.json')
   .option('--flat', 'flatten the output', false)
-  .option('--evidence-only', 'write only evidence and sited declarations for each component', false)
+  .option('--evidence-only', 'write evidence, declarations, host mentions and gaps only', false)
   .option(
     '--declarations <FILE>',
     'JSON file with an array of declarations that other tools already read'
@@ -270,7 +270,8 @@ program
         ignorePaths: perimeter.ignore,
         skipDirs: perimeter.skipDirs,
       });
-      const res = await analyser({ provider, declarations });
+      const hostGaps: HostGap[] = [];
+      const res = await analyser({ provider, declarations, onHostGap: (gap) => hostGaps.push(gap) });
       spinner.succeed('Analysed');
 
       const output = options.flat ? flatten(res, { merge: true }) : res;
@@ -279,7 +280,7 @@ program
         const json = output.toJson(provider.basePath, true);
         await writeAtomically(
           outputFile,
-          options.evidenceOnly ? JSON.stringify(findings(json)) : JSON.stringify(json, undefined, 2)
+          options.evidenceOnly ? JSON.stringify({ ...findings(json), hostGaps }) : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {
         fail(`Output "${outputFile}":`, (err as Error).message);

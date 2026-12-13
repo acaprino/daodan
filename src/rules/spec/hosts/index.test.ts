@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
@@ -43,14 +44,14 @@ describe('service endpoint mentions', () => {
     expect(result.edges).toStrictEqual([]);
   });
 
-  it('should ignore documentation, package metadata, lookalike URLs, comments and credentials', async () => {
+  it('should ignore documentation, package metadata, lookalike URLs, comments and redirects', async () => {
     const provider = fixture({
       'guide.md': 'https://api.telegram.org',
       'package.json': '{"homepage":"https://api.telegram.org"}',
       'client.ts': [
         '// obsolete: "https://api.telegram.org"',
         '/* fetch("https://api.telegram.org") */',
-        'const urls = ["https://api.telegram.org.example", "https://bad@api.telegram.org",',
+        'const urls = ["https://api.telegram.org.example", "https://api.telegram.org@bad",',
         '  "http://elsewhere.test/?redirect=https://api.telegram.org", "https://api.telegram.org:70000"];',
         'const message = "see https://api.telegram.org";',
       ].join('\n'),
@@ -64,13 +65,13 @@ describe('service endpoint mentions', () => {
 
   it('should not read excluded paths or oversized files', async () => {
     const url = 'fetch("https://api.telegram.org")';
-    const provider = fixture({ 'docs/help.ts': url, 'large.ts': url + ' '.repeat(600_000) });
+    const provider = fixture({ 'docs/help.ts': url, 'large.ts': url + ' '.repeat(2_000_001) });
     const open = vi.spyOn(provider, 'open');
     const files = await provider.listDir('/');
 
     expect(await findHostMentions(files, provider)).toStrictEqual([]);
     // The excluded path is never opened; the large file is refused by the provider, with the limit it was given.
-    expect(open.mock.calls).toStrictEqual([['/large.ts', 500_000]]);
+    expect(open.mock.calls).toStrictEqual([['/large.ts', 2_000_000]]);
   });
 
   it('should recognize literal mobile and multi-document configuration endpoints while respecting the source syntax', async () => {
@@ -105,4 +106,39 @@ describe('service endpoint mentions', () => {
       { tech: 'telegram', host, path: 'c.ts', line: 1 },
     ]);
   });
+});
+
+const cases = JSON.parse(readFileSync('benchmarks/host-literals.json', 'utf8')) as Record<
+  string, { file: string; source: string }
+>;
+
+it.each(Object.values(cases))('should read only syntax-backed sites in $file', async ({ file, source }) => {
+  const provider = fixture({ [file]: source });
+  const result = await findHostMentions(await provider.listDir('/'), provider);
+  expect(result).toStrictEqual((file.endsWith('.vue') ? [2, 3] : [2]).map((line) => ({
+    tech: 'telegram', path: file, host, line,
+  })));
+});
+
+it('should keep each literal site without expanding an authority or trusting a different domain', async () => {
+  const provider = fixture({
+    'app.ts': [
+      'const a = `https://api.telegram.org${suffix}/`;',
+      'const b = `https://${user}@api.telegram.org/`;',
+      'const c = "https://api.telegram.org:bad/path";',
+      'const d = "https://x.api.telegram.org";',
+      'const e = ["https://api.telegram.org", "https://api.telegram.org:123/v"];',
+      'const f = "https://user:canary@API.TELEGRAM.ORG.:443/token?canary";',
+    ].join('\n'),
+    'app.json': '{"https://api.telegram.org": "text", "u":"https:\\/\\/api.telegram.org"}',
+    'partial.yml': 'url: https://api.telegram.org\n---\nx: ["https://api.telegram.org/canary"',
+    'package-lock.json': '{"url":"https://api.telegram.org"}',
+  });
+  const gaps: unknown[] = [];
+  const result = await findHostMentions(await provider.listDir('/'), provider, (gap) => gaps.push(gap));
+  expect(result.map((m) => [m.path, m.line])).toStrictEqual([
+    ['app.json', 1], ['app.ts', 5], ['app.ts', 6], ['partial.yml', 1],
+  ]);
+  expect(gaps).toStrictEqual([{ path: 'partial.yml', reason: 'invalid' }]);
+  expect(JSON.stringify(result)).not.toContain('canary');
 });

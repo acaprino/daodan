@@ -30,6 +30,7 @@ import type {
   Dependency,
   Evidence,
   EvidenceItem,
+  HostGap,
   HostMention,
 } from '../types/index.js';
 import type { AllowedLicenses } from '../types/licenses.js';
@@ -106,7 +107,7 @@ export class Payload implements Analyser {
    * Analyze a folder recursively.
    * It will modify the current Payload.
    */
-  async recurse(provider: BaseProvider, filePath: string): Promise<void> {
+  async recurse(provider: BaseProvider, filePath: string, onHostGap?: (gap: HostGap) => void): Promise<void> {
     const files = await provider.listDir(filePath);
 
     const modules = new Set<Payload>();
@@ -155,7 +156,9 @@ export class Payload implements Analyser {
     ctx.addTechs(matched);
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
-    ctx.mentions.push(...(await findHostMentions(files, provider)));
+    for (const mention of await findHostMentions(files, provider, onHostGap)) {
+      ctx.mentions.push(mention);
+    }
 
     // Recursively dive in folders
     const skipDirs = provider.skipDirs ?? IGNORED_DIVE_PATHS;
@@ -170,7 +173,7 @@ export class Payload implements Analyser {
 
       const fp = path.join(filePath, file.name);
 
-      await ctx.recurse(provider, fp);
+      await ctx.recurse(provider, fp, onHostGap);
     }
   }
 

@@ -29,15 +29,18 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
-      - run: npm install --ignore-scripts --package-lock-only --no-audit --no-fund
+      - run: npm ci
+      - run: npm run prebuild
+      - run: npx eslint src/rules/spec/hosts src/cli.ts src/cli.test.ts src/payload/index.ts --fix
+        continue-on-error: true
+      - run: git diff -- src > format.patch
       - uses: actions/upload-artifact@v4
         with:
-          name: lock
-          path: package-lock.json
-      - run: npm ci
-      - run: node benchmarks/host-trees.mjs
-      - run: npm run prebuild && npx vitest run src/cli.test.ts -t 'projects only sited' --coverage.enabled=false
-      - run: npm run prebuild
+          name: format
+          path: format.patch
+      - run: npm run build
+        continue-on-error: true
+      - run: npx vitest run src/rules/spec/hosts src/cli.test.ts -t 'projects only sited|should' --coverage.enabled=false
       - run: npm run lint
       - run: npm run build
       - run: npx vitest run --coverage.enabled=false

@@ -20,6 +20,11 @@ export interface HostMention {
   line: number;
 }
 
+export interface HostGap {
+  path: string;
+  reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';
+}
+
 export type EvidenceKind =
   | 'action'
   | 'env'
