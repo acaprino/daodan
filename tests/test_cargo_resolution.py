@@ -147,3 +147,6 @@ def test_a_crate_without_a_lockfile_keeps_the_declared_model_and_says_how_to_res
     gap, = result["gaps"]
     assert gap["kind"] == "model_partial" and gap["cause"] == "no usable Cargo.lock"
     assert "Cargo.lock" in gap["remedy"] and result["facts"]["units"]
+    offline = {**locked, "result": {**locked["result"], "stderr": "error: failed to get `serde` as a dependency"}}
+    gap, = read([offline, plain])["gaps"]
+    assert gap["kind"] == "model_partial" and "cause" not in gap and "serde" in gap["detail"]
