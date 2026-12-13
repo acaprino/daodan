@@ -676,3 +676,14 @@ def test_julia_dependency_uuid_is_not_a_release(tmp_path):
     packages = _versions(tmp_path, {"Project.toml": project}, module_graph)
     assert packages["julia", "Example", "Project.toml"] is None
 
+
+def test_composer_platform_names_match_without_backtracking_on_a_long_requirement():
+    import time
+
+    from daodan.core.premap.renovate import COMPOSER_PLATFORM
+
+    start = time.perf_counter()
+    assert not COMPOSER_PLATFORM.match("ext-" + "a" * 5000 + "!")
+    assert time.perf_counter() - start < 1
+    assert all(COMPOSER_PLATFORM.match(name) for name in ("php", "ext-pdo_mysql", "lib-icu-uc", "composer-plugin-api"))
+    assert not any(COMPOSER_PLATFORM.match(name) for name in ("ext-", "ext-a__b", "ext-a-", "monolog/monolog"))
