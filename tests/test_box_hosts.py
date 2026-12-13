@@ -45,6 +45,31 @@ def test_pipeline_reviews_verified_mentions_once_without_promoting_or_rescanning
     assert not any("telegram" in unit["services"] for unit in stack["units"])
 
 
+def test_dynamic_hints_reach_only_the_review_and_always_stay_inferred(
+        real_stack, secretlint_token, tmp_path, monkeypatch):
+    from daodan.core.delegated_tasks import hosts
+    project = tmp_path / "input"
+    project.mkdir()
+    (project / "client.ts").write_text('const url = `https://${TELEGRAM_HOST}/bot/${canary}`;')
+    (project / "bot.py").write_text('u = f"https://{canary}.telegram.org/"\nv = f"https://{canary}@api.telegram.org/"')
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    engine = Said('{"reviews":[{"site":1,"context":"candidate"},{"site":2,"context":"test"}]}')
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
+    monkeypatch.setenv("DAODAN_TASK_HOSTS", '{"engine":"remote","endpoint":"analysis"}')
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
+    stack = technologies.runtime_stack(manifest)
+    proposals = stack["host_review"]["output"]["proposals"]
+    assert {(p["basis"], p["path"]) for p in proposals} == {("variable", "client.ts"), ("domain", "bot.py")}
+    assert all(p["strength"] == "inferred" and p["tech"] == "telegram" and p["host"] == "api.telegram.org"
+               and p["source"] == stack_recognition.HOST_SOURCE and p["scan"] and p["line"] == 1 for p in proposals)
+    assert all(e["id"] != "telegram" for group in ("mentioned", "technologies") for e in stack[group])
+    assert not stack["configured_services"] and not any("telegram" in u["services"] for u in stack["units"])
+    assert len(engine.tasks) == 1
+    assert len(hosts.given(manifest)["sites"]) == 2
+    assert all(value not in json.dumps(stack) + engine.tasks[0]["prompt"] for value in ("TELEGRAM_HOST", "canary"))
+
+
 def mention(path="src/client.py", line=3):
     return {"sign": "host", "value": "api.telegram.org", "path": path, "line": line, "strength": "mentioned",
             "source": stack_recognition.HOST_SOURCE, "scan": "origin"}

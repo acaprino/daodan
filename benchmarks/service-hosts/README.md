@@ -15,6 +15,15 @@ Compare median of three fresh stack runs excluding inventory creation and downlo
 peak RSS for Node and the Python worker separately, candidate files and gaps. No
 hardware-independent speed claim or pass/fail based on elapsed time.
 
+## Dynamic candidates
+
+Keep the static oracle and per-project digests unchanged. Separately require two distinct
+catalogue candidates, one based on a fixed DNS suffix and one based on a variable rule.
+Neither may create a literal site. Dynamic userinfo, malformed ports, appended domains
+and unrelated variables must add zero candidates. Compare all candidate tuples across
+three fresh workers and both Node versions. On real projects report candidates separately.
+Their presence cannot establish a true endpoint or count as an improvement in recall.
+
 ## Reproduction and decision
 
 - Run the manual `modal.yml` workflow on a revision with `run=tests` and

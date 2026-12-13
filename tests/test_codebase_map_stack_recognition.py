@@ -403,6 +403,20 @@ def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch, err
     assert answer["ran"] == [] and answer["found"] == []
 
 
+def test_dynamic_candidates_only_reach_the_private_review_input(manifest, monkeypatch):
+    hint = {**FORK["mentions"][0], "basis": "domain"}
+    bad = [None, {**hint, "basis": "https://canary"}, {**hint, "line": False},
+           {**hint, "path": "outside.py"}, {**hint, "tech": "redis"},
+           {**hint, "host": "https://api.stripe.com/?canary"}, {**hint, "url": "canary"}]
+    payload = {**FORK, "mentions": [], "hostHints": [hint, hint, *bad]}
+    monkeypatch.setattr(stack_analyser, "run", lambda *_a, **_kw: payload)
+    record = stack_recognition.ensure(manifest, REGISTRY)
+    assert record["host_hints"] == [{**hint, "source": stack_recognition.HOST_SOURCE}]
+    assert not any(e["id"] == "stripe" for e in record["found"])
+    assert {"kind": "evidence_malformed", "count": len(bad)} in record["gaps"]
+    assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
+
+
 def test_partial_results_keep_only_catalogued_mentions_on_verified_files(manifest, monkeypatch):
     site = FORK["mentions"][0]
     bad = [None, [], {**site, "host": "https://api.stripe.com/?canary"}, {**site, "tech": "redis"},
