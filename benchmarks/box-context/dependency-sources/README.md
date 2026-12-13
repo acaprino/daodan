@@ -255,7 +255,7 @@ Il perimetro comprende le fonti di `premap.SOURCES` che emettono `packages` o `p
 
 | File | Che cosa fornisce oggi | Decisione e possibile riuso |
 |---|---|---|
-| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Cargo e Compose e filtra dipendenze interne | Conservare il grafo e il filtro. Confrontare separatamente le regole per Cargo, Ruby, Mix e Swift con manifest del fork e strumenti nativi. Cargo normalizza i vincoli e serve anche il testo originale. |
+| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Compose e filtra dipendenze interne. Le tabelle Cargo vengono dal fork dalla .16 | Conservare il grafo e il filtro. Confrontare separatamente le regole per Ruby, Mix e Swift con manifest del fork e strumenti nativi. |
 | `python_build.py` | Dichiarazioni nei progetti gestiti da uv, cartelle sorgenti, registri e comandi di avvio | Riusa già `build_units.python_dependencies`. Prima di accorpare verificare la divisione di lavoro su `uv.lock`, i gruppi opzionali e i progetti senza lock. |
 | `requirements.py` | `pip-requirements-parser`, inclusioni, vincoli, percorsi locali, indici, righe e input per uv | Conservare il parser mantenuto. Ridurre la trasformazione che scarta informazioni già lette da pip. |
 | `npm_lock.py` | Manifest npm, righe JSON via Tree-sitter, registri, link locali e avvisi sugli script | Primo candidato al riuso dei nomi e delle versioni del fork. Tenere le posizioni e i controlli finché manca una fonte equivalente. Anche `npm.py` usa il lettore. |
