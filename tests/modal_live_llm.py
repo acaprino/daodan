@@ -106,6 +106,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench") ->
     cpu=2,
     memory=4096,
     timeout=900,
+    region="eu",
     secrets=[modal.Secret.from_name("daodan-llm")],
     single_use_containers=True,
 )
