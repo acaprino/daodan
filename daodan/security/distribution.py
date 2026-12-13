@@ -9,6 +9,7 @@ import os
 import stat
 import tempfile
 import time
+import urllib.error
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -44,8 +45,9 @@ def signing_key(path: Path):
         return Ed25519PrivateKey.from_private_bytes(path.read_bytes())
 
 
-def resource(feed):
-    return f"/v1/{feed}.jsonl.gz"
+def resource(feed, digest=None):
+    prefix = f"by-sha256/{digest}/" if digest else ""
+    return f"/v1/{prefix}{feed}.jsonl.gz"
 
 
 def _bundle(db, feed, expected):
@@ -61,10 +63,10 @@ def _bundle(db, feed, expected):
     return stream.getvalue()
 
 
-def publish(path, key, previous):
+def publish(path, key, previous, *, immutable=False):
     """Build a full immutable generation before switching the HTTP handler to it."""
     files, feeds = {}, {}
-    with catalog.connect(path) as db:
+    with catalog.edition(path) as db:
         if catalog.is_replica(db):
             raise ValueError("cannot publish a mirror cache")
         for feed, row in catalog.status(db).items():
@@ -82,6 +84,14 @@ def publish(path, key, previous):
         raise ValueError("no catalog sources available")
     notice = Path(__file__).with_name("NOTICE.txt").read_text(encoding="utf-8")
     index = {"schema": FORMAT, "issued": int(time.time()), "feeds": feeds, "sources": sources.SOURCES, "notice": notice}
+    if immutable:
+        # Keep the last two generations by reference. Unchanged bytes are shared, legacy paths stay current.
+        index["immutable"] = True
+        old = json.loads(previous[INDEX][1])["feeds"] if previous else {}
+        for feed, row in old.items():
+            files[resource(feed, row["sha256"])] = previous[resource(feed)]
+        for feed, row in feeds.items():
+            files[resource(feed, row["sha256"])] = files[resource(feed)]
     _validate(index)
     body = json.dumps(index, sort_keys=True).encode()
     files[INDEX] = key.sign(body).hex(), body
@@ -148,20 +158,42 @@ def _rows(stream):
             yield pair
 
 
-def sync(path, server, public_key, *, fetch=None):
+class _EditionChanged(ValueError):
+    """Only a vanished bundle or digest mismatch warrants reading the signed manifest again."""
+
+
+def sync(path, server, public_key, *, fetch=None, token=None):
     """Authenticate before parsing. Stage and hash downloads before the single atomic SQL commit."""
     url = transport.mirror(server)
     key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key))
     public_key = key.public_bytes_raw().hex()
-    fetch = fetch or transport.subscriber(url)
+    fetch = fetch or transport.subscriber(url, token=token)
     index = _manifest(fetch, url, key)
-    with catalog.writer(path) as db, ExitStack() as stack:
+    with catalog.writer(path) as db:
+        try:
+            return _apply(db, fetch, url, public_key, index)
+        except _EditionChanged:
+            fresh = _manifest(fetch, url, key)
+            if fresh["feeds"] == index["feeds"] or fresh["issued"] < index["issued"]:
+                raise
+            return _apply(db, fetch, url, public_key, fresh)
+
+
+def _apply(db, fetch, url, public_key, index):
+    with ExitStack() as stack:
         staged = {}
         for feed in list(_changes(db, index, public_key)):
             stream = stack.enter_context(tempfile.TemporaryFile())
-            fetch(url + resource(feed), stream)
-            if hashlib.file_digest(stream, "sha256").hexdigest() != index["feeds"][feed]["sha256"]:
-                raise ValueError("invalid feed digest")
+            digest = index["feeds"][feed]["sha256"]
+            try:
+                fetch(url + resource(feed, digest if index.get("immutable") is True else None), stream)
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+                error.close()
+                raise _EditionChanged("feed edition expired") from error
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise _EditionChanged("invalid feed digest")
             stream.seek(0)
             staged[feed] = stream
         _validate(index)

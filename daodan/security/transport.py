@@ -117,11 +117,15 @@ def _copy(response, output, limit, deadline):
     return response.headers
 
 
-def _get(url, output, *, limit, etag=None, local=False):
+def _get(url, output, *, limit, etag=None, local=False, token=None):
     network_guard.validate_url(url, allow_local=local, allow_http=local)
     handlers = [urllib.request.ProxyHandler({})] if local else [_PublicHTTPS()]
     opener = urllib.request.build_opener(_Redirect(), *handlers)
     headers = {"User-Agent": "Daodan-security/1"}
+    if token is not None:
+        if not token or len(token) > 256 or not token.isascii() or not token.isprintable() or " " in token:
+            raise ValueError("invalid mirror token")
+        headers["Authorization"] = "Bearer " + token
     if etag:
         headers["If-None-Match"] = etag
     deadline = time.monotonic() + 240
@@ -149,15 +153,23 @@ def download(url, output, etag=None):
     return _get(url, output, limit=limit, etag=etag)
 
 
-def subscriber(base):
+def subscriber(base, *, token=None):
     """A downloader bound to the mirror's index and public feeds, including its configured path."""
     root = mirror(base)
     local = urlsplit(root).hostname in LOOPBACK
     index = root + "/v1/index.json"
     files = {f"{root}/v1/{feed}.jsonl.gz" for feed in FEEDS}
 
+    def immutable(url):
+        prefix = root + "/v1/by-sha256/"
+        if not url.startswith(prefix):
+            return False
+        digest, _, name = url[len(prefix):].partition("/")
+        return (len(digest) == 64 and set(digest) <= set("0123456789abcdef")
+                and root + "/v1/" + name in files)
+
     def fetch(url, stream):
-        if url != index and url not in files:
+        if url != index and url not in files and not immutable(url):
             raise ValueError("unknown mirror resource")
-        return _get(url, stream, limit=INDEX_LIMIT if url == index else DOWNLOAD_LIMIT, local=local)
+        return _get(url, stream, limit=INDEX_LIMIT if url == index else DOWNLOAD_LIMIT, local=local, token=token)
     return fetch

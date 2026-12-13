@@ -251,12 +251,20 @@ def _status_inventory(manifest: Path, store_path: Path) -> tuple:
         return saved
     with open_snapshot(manifest) as store:
         if store.format != "sqlite" or store.connection is None:
-            return store.format, (), {}, None, None
-        binding, stale = None, None
+            return store.format, (), {}, None, None, ()
+        binding, stale, external = None, None, {}
         if store_path.is_file():
             _edges, loaded, reason = read_edge_store(store_path, store)
             binding, stale = (loaded, None) if reason is None else (None, reason)
-        value = store.format, pass_languages(store.connection), no_analyzer(store.connection), binding, stale
+            # Keep one site per package and source file, never cache the whole edge population.
+            for edge in _edges or ():
+                package = edge.get("external")
+                if not package or edge.get("confidence") == "uncertain" or not edge.get("reference_id"):
+                    continue
+                identity = (edge["language"], edge["file"], package["manager"], package["package"], package["version"])
+                external.setdefault(identity, {**package, "language": edge["language"], "path": edge["file"]})
+        value = (store.format, pass_languages(store.connection), no_analyzer(store.connection), binding,
+                 stale, tuple(external.values()))
     if key is not None and stale is None and stamps() == before:
         with _EDGE_STATUS_LOCK:
             if len(_EDGE_STATUS) >= 8:
@@ -265,27 +273,37 @@ def _status_inventory(manifest: Path, store_path: Path) -> tuple:
     return value
 
 
-def indexed_python_environment(manifest: Path) -> tuple[dict | None, bool]:
-    """Current installed distributions and whether the index has a gap. Never build links or run an analyzer."""
+def indexed_dependencies(manifest: Path) -> tuple[dict | None, list[dict], bool]:
+    """Return installed Python distributions, external references and incomplete index coverage.
+
+    Read the same bound revision for all languages. A stale producer invalidates only its own evidence.
+    """
     from daodan.core import confinement
     path = default_edge_store(manifest)
     if not path.is_file():
-        return None, False
-    confinement.reject_link_chain(path)
+        return None, [], False
     try:
-        _, served, _, binding, stale = _status_inventory(manifest, path)
+        confinement.reject_link_chain(path)
+        _, served, _, binding, stale, external = _status_inventory(manifest, path)
         if stale or not binding:
-            return None, True
-        entry = (binding.get("languages") or {}).get("python")
-        if not entry:
-            return None, "python" in served
-        if not from_source("python", entry) or not configured_languages(manifest, {"python": entry}):
-            return None, True
-        packages = entry["indexer"].get("installed_packages")
+            return None, [], True
+        entries = binding.get("languages") or {}
+        needed = {row["language"] for row in external}
+        if "python" in entries or "python" in served:
+            needed.add("python")
+        usable = configured_languages(manifest, {
+            lang: entries[lang] for lang in needed if lang in entries
+            and entries[lang].get("state") in ("fresh", "partial") and from_source(lang, entries[lang])
+        })
+        missing = any(usable.get(lang, {}).get("state") != "fresh" for lang in needed)
+        references = [{**row, "source": usable[row["language"]]["engine"]}
+                      for row in external if row["language"] in usable]
+        entry = usable.get("python", {})
+        packages = entry.get("indexer", {}).get("installed_packages")
         environment = {"source": entry["engine"], "packages": packages} if packages else None
-        return environment, entry.get("state") != "fresh"
+        return environment, references, missing
     except (OSError, ValueError, KeyError, TypeError):
-        return None, True
+        return None, [], True
 
 
 def edge_state(manifest: Path) -> dict:
@@ -303,7 +321,7 @@ def edge_state(manifest: Path) -> dict:
     manifest = Path(manifest)
     store_path = default_edge_store(manifest)
     base = {"edges_store": store_path.as_posix()}
-    storage_format, served, unserved, binding, stale = _status_inventory(manifest, store_path)
+    storage_format, served, unserved, binding, stale, _ = _status_inventory(manifest, store_path)
     if storage_format != "sqlite":
         return {**base, "state": "unavailable", "format": storage_format,
                 "reason": "a JSON manifest holds no reference table"}

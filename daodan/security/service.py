@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from daodan.security import catalog, distribution, runtime
+from daodan.security.access import Access
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -18,6 +20,13 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/readyz":
             status, health = self.server.readiness(files)
             self._send(status, json.dumps(health).encode())
+        elif self.path == "/metrics":
+            metrics = {**self.server.access.metrics(), **self.server.readiness(files)[1]}
+            self._send(200, json.dumps(metrics).encode())
+        elif not self.path.startswith("/v1/"):
+            self._send(404, b'{"state":"unknown"}')
+        elif (status := self.server.access.authorize(self.headers.get("Authorization", ""))) != 200:
+            self._send(status, b'{"state":"denied"}')
         elif self.path in files:
             token, data = files[self.path]
             self._send(200, data, signature=token if self.path == distribution.INDEX else None,
@@ -30,7 +39,13 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def _send(self, status, data, *, signature=None, compressed=False):
+        if self.path.startswith("/v1/"):
+            self.server.access.record(status)
         self.send_response(status)
+        if status == 401:
+            self.send_header("WWW-Authenticate", "Bearer")
+        elif status == 429:
+            self.send_header("Retry-After", str(3600 - int(time.time()) % 3600))
         if signature:
             self.send_header(distribution.SIGNATURE, signature)
         self.send_header("Content-Type", "application/gzip" if compressed else "application/json")
@@ -44,7 +59,8 @@ class Handler(BaseHTTPRequestHandler):
 class Publisher(ThreadingHTTPServer):
     """Bound concurrent transfers. The reverse proxy handles external TLS and customer access."""
 
-    def __init__(self, port):
+    def __init__(self, port, *, access_file=None):
+        self.access = Access(access_file)
         self.slots = threading.BoundedSemaphore(16)
         self.files = {}
         self.failed = False
@@ -80,7 +96,7 @@ class Publisher(ThreadingHTTPServer):
         try:
             if not cached:
                 catalog.update(path)
-            edition = distribution.publish(path, key, self.files)
+            edition = distribution.publish(path, key, self.files, immutable=True)
         except Exception:
             self.failed = True
             raise
@@ -89,9 +105,9 @@ class Publisher(ThreadingHTTPServer):
         return self.readiness(edition)[1]
 
 
-def serve(path, port, interval):
+def serve(path, port, interval, *, access_file=None):
     key = distribution.signing_key(path.with_name("signing.key"))
-    with Publisher(port) as server:
+    with Publisher(port, access_file=access_file) as server:
         runtime.emit({"url": f"http://127.0.0.1:{server.server_port}", "public_key": key.public_key().public_bytes_raw().hex()})
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:

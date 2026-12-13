@@ -236,6 +236,7 @@ def test_explicit_cold_start_and_toolchain_release(tmp_path, local, monkeypatch)
     with catalog.connect(empty, write=True):
         pass
     with catalog.connect(local, write=True) as db, db:
+        db.execute("UPDATE feeds SET count=count+1 WHERE feed='cycles'")
         db.execute("INSERT INTO records VALUES (?,?,?)", ("cycles", "pkg:generic/python", json.dumps({
             "product": "python", "cycles": [{"cycle": "3.10", "latest": "3.10.8", "eol": False}]})))
     facts = {"toolchains": [{"tool": "python", "declared_in": ".python-version", "version": version}
@@ -260,7 +261,7 @@ def test_live_public_feeds_and_signed_round_trip(tmp_path):
     assert all(s["state"] == "ready" and s["count"] > 0 for s in current.values())
     key = distribution.signing_key(tmp_path / "private.key")
     with service.Publisher(0) as server:
-        server.files = distribution.publish(source, key, {})
+        server.refresh(source, key, cached=True)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             synced = distribution.sync(client, f"http://127.0.0.1:{server.server_port}",
@@ -667,8 +668,8 @@ def test_check_runs_once_after_assembly_without_http_links(local, tmp_path, monk
     monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"languages": {}})
     monkeypatch.setattr(pipeline.RunAndObserve, "run", observe)
     monkeypatch.setattr(flows, "cached_links", unavailable)
-    monkeypatch.setattr(engine_pass, "indexed_python_environment",
-                        lambda m: ({"source": "index", "packages": {".": {"our-lib": "1.9"}}}, False))
+    monkeypatch.setattr(engine_pass, "indexed_dependencies",
+                        lambda m: ({"source": "index", "packages": {".": {"our-lib": "1.9"}}}, [], False))
     seen = []
     result = pipeline.run(manifest, listeners=[seen.append], fast_scan=True,
                           run_commands="none" if dynamic == "disabled" else "preselected")
@@ -695,12 +696,12 @@ def test_python_installations_come_from_the_bound_index_without_route_cache(monk
     manifest.with_name("engine-edges.sqlite").touch()
     entry = {"state": "fresh", "engine": "scip-python", "indexer": {"installed_packages": {".": {"our-lib": "1.9"}}}}
     binding = {"languages": {"python": entry}}
-    monkeypatch.setattr(engine_pass, "_status_inventory", lambda *args: ("sqlite", ["python"], {}, binding, None))
+    monkeypatch.setattr(engine_pass, "_status_inventory", lambda *args: ("sqlite", ["python"], {}, binding, None, ()))
     monkeypatch.setattr(engine_pass, "from_source", lambda *args: True)
-    assert engine_pass.indexed_python_environment(manifest) == (
-        {"source": "scip-python", "packages": {".": {"our-lib": "1.9"}}}, False)
+    assert engine_pass.indexed_dependencies(manifest) == (
+        {"source": "scip-python", "packages": {".": {"our-lib": "1.9"}}}, [], False)
     monkeypatch.setattr(engine_pass, "from_source", lambda *args: False)
-    assert engine_pass.indexed_python_environment(manifest) == (None, True)
+    assert engine_pass.indexed_dependencies(manifest) == (None, [], True)
 
 
 @pytest.mark.parametrize("lock", ["package-lock.json", "npm-shrinkwrap.json"])
@@ -762,3 +763,184 @@ def test_unassigned_declarations_outside_supported_feeds_limit_coverage(local):
         {"ecosystem": "maven", "name": "org.example:library", "version": "1.0.0", "declared_in": "pom.xml"}]})
     assert data["checked"] == 1 and data["findings"][0]["id"] == "MAL-a"
     assert data["state"] == "partial" and data["gaps"]["unsupported_ecosystem"] == 1
+
+
+@pytest.mark.security_integration
+def test_a_changed_catalog_is_verified_before_reuse(local, tmp_path, monkeypatch):
+    from daodan.security.preflight import npm_preflight
+    lock = json.dumps({"packages": {"node_modules/@scope/example": {
+        "version": "2.1.0", "resolved": "https://registry.npmjs.org:443/example.tgz"}}})
+    assert npm_preflight("package-lock.json", lambda _: lock)["kind"] == "malicious_dependency_refused"
+    key = distribution.signing_key(tmp_path / "secret")
+    previous = distribution.publish(local, key, {})
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("DELETE FROM records WHERE feed='npm'")
+        db.commit()
+        assert npm_preflight("package-lock.json", lambda _: lock)["kind"] == "dependency_check_unavailable"
+        with pytest.raises(ValueError, match="incomplete"):
+            scan.report(local, {"modules": []}, {})
+        with pytest.raises(ValueError, match="incomplete"):
+            distribution.publish(local, key, previous)
+        assert cli.main(["status"]) == 2
+
+
+def test_missing_reader_and_independent_marker_are_visible_even_with_a_healthy_module(local):
+    base = {"ecosystem": "pypi", "name": "our-lib", "path": "pyproject.toml"}
+    module = {"id": "test", "libraries": [{**base, "marker": "win32", "version": "==1.9"}],
+              "resolved_libraries": [{**base, "marker": "linux", "version": "2.0"}]}
+    gaps = [{"kind": "manifest_unreadable", "source": "npm-files@v4", "path": "b/package.json"},
+            {"kind": "model_failed", "source": "cargo@1", "path": "Cargo.toml"}]
+    result = scan.report(local, {"modules": [module]}, {"gaps": gaps},
+                         {"source": "index", "packages": {".": {"our-lib": "2.0"}}})
+    assert result["state"] == "partial" and result["checked"] == 1
+    assert result["gaps"]["model_failed"] == result["gaps"]["manifest_unreadable"] == 1
+    [missing] = result["unresolved"]
+    assert missing["evidence"]["marker"] == "win32" and missing["candidates"]
+
+
+@pytest.mark.security_integration
+@pytest.mark.parametrize("stop", [None, "assemble_graph"])
+def test_a_fatal_graph_error_survives_the_independent_check(tmp_path, monkeypatch, stop):
+    from daodan.core import pipeline
+    manifest = tmp_path / "manifest.sqlite"
+
+    def fail(context):
+        raise RuntimeError("assembly failed")
+
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", fail)
+    events = []
+    with pytest.raises(RuntimeError, match="assembly failed"):
+        pipeline.run(manifest, start="assemble_graph", stop=stop, listeners=[events.append])
+    assert len([e for e in events if "security" in e["data"]]) == int(stop is None)
+    assert manifest.with_name("security.json").is_file() == (stop is None)
+
+
+@pytest.mark.security_integration
+def test_bound_external_dependency_is_checked_without_running_a_resolver(local, tmp_path, monkeypatch):
+    from daodan.core import analyzer_strategy, edge_store, engine_pass, pipeline, semantic_store, snapshot
+    from daodan.core.snapshot_store import open_snapshot
+    project, manifest = tmp_path / "web", tmp_path / "map/manifest.sqlite"
+    project.mkdir()
+    (project / "index.ts").write_text("import {action} from '@scope/example';\nfunction use(){ return action(); }\n")
+    (project / "package.json").write_text('{"name":"web","dependencies":{"other":"1.0.0"}}')
+    snapshot.read_project(project, manifest)
+    pipeline.run(manifest, discovery_only=True, fast_scan=True)
+    spec = engine_pass.ENGINE_LANGUAGES["typescript"]
+    version = analyzer_strategy.adapter_for(spec.indexer).expected_version({})
+    entry = {"engine": f"{spec.name}@{version}", "indexer": {"version": version}, "state": "fresh",
+             "adapter_digest": engine_pass.adapter_fingerprint(spec.indexer)}
+    with open_snapshot(manifest) as store:
+        binding = edge_store.store_binding(store, manifest, store.metadata["parser_fingerprint"], {"typescript": entry}, {})
+        with semantic_store.semantic_reader(store) as sem:
+            rid, file, caller = sem.execute("SELECT id,file,caller FROM sem_references WHERE kind='call'").fetchone()
+        edge = {"reference_id": rid, "file": file, "caller": caller, "l0": 1, "c0": 23, "kind": "call",
+                "language": "typescript", "symbol": "scip-typescript npm @scope/example 2.1.0 action().",
+                "external": {"manager": "npm", "package": "@scope/example", "version": "2.1.0"},
+                "payload": {}, "verdict": "external", "resolver": "scip-typescript", "confidence": "confirmed"}
+        edge_store.write_edge_store(edge_store.default_edge_store(manifest), [edge], binding)
+    [alert] = scan.snapshot(manifest)["findings"]
+    assert alert["id"] == "MAL-a" and alert["evidence"][0]["kind"] == "referenced"
+    monkeypatch.setattr(engine_pass, "from_source", lambda *_: False)
+    stale = scan.snapshot(manifest)
+    assert not stale["findings"] and stale["gaps"]["installed_evidence_unavailable"]
+
+
+def test_replacement_during_sync_retains_the_signed_generation(local, tmp_path):
+    key = distribution.signing_key(tmp_path / "secret")
+    public = key.public_key().public_bytes_raw().hex()
+    with service.Publisher(0) as server:
+        server.refresh(local, key, cached=True)
+        old = server.files
+        _update(local, {"npm": _zip(_record("npm", "MAL-second", "other", versions=["1.0.0"]))})
+        server.refresh(local, key, cached=True)
+        index = json.loads(old[distribution.INDEX][1])
+        route = distribution.resource("npm", index["feeds"]["npm"]["sha256"])
+        assert server.files[route] == old[route] != server.files[distribution.resource("npm")]
+        server.files = {**server.files, distribution.INDEX: old[distribution.INDEX]}
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            target = tmp_path / "device/data.db"
+            distribution.sync(target, f"http://127.0.0.1:{server.server_port}", public)
+            with catalog.edition(target) as db:
+                assert scan._lookup(db, "npm", "@scope/example")[0]["id"] == "MAL-a"
+        finally:
+            server.shutdown()
+
+
+def test_legacy_mirror_retries_once_when_its_signed_manifest_changes(local, tmp_path):
+    key = distribution.signing_key(tmp_path / "secret")
+    old = distribution.publish(local, key, {})
+    _update(local, {"npm": _zip(_record("npm", "MAL-new", "other", versions=["1.0.0"]))})
+    new = distribution.publish(local, key, {})
+    manifests = iter([old, new])
+
+    def fetch(url, stream):
+        route = url.removeprefix("https://mirror.example.org")
+        files = next(manifests) if route == distribution.INDEX else new
+        tag, body = files[route]
+        stream.write(body)
+        stream.seek(0)
+        return {distribution.SIGNATURE: tag}
+
+    dest = tmp_path / "replica/data.db"
+    distribution.sync(dest, "https://mirror.example.org", key.public_key().public_bytes_raw().hex(), fetch=fetch)
+    with catalog.edition(dest) as db:
+        assert scan._lookup(db, "npm", "other")[0]["id"] == "MAL-new"
+
+
+def test_access_quota_revocation_and_token_file(local, tmp_path, monkeypatch, capsys):
+    grants, secret = tmp_path / "grants.json", tmp_path / "consumer.token"
+    secret.write_text("test-only-token\n")
+    digest = hashlib.sha256(secret.read_text().strip().encode()).hexdigest()
+    grant = {"account": "test", "expires": int(time.time()) + 600, "hourly_requests": len(catalog.FEEDS) + 1}
+    grants.write_text(json.dumps({digest: grant}))
+    key = distribution.signing_key(tmp_path / "private.key")
+    with service.Publisher(0, access_file=grants) as server:
+        server.refresh(local, key, cached=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def request(route=distribution.INDEX, token="test-only-token"):
+            conn = http.client.HTTPConnection(*server.server_address, timeout=3)
+            try:
+                conn.request("GET", route, headers={"Authorization": "Bearer " + token} if token else {})
+                response = conn.getresponse()
+                return response.status, response.read()
+            finally:
+                conn.close()
+
+        try:
+            monkeypatch.setattr(catalog, "database", lambda: tmp_path / "customer/database")
+            assert request(token="")[0] == 401 and request(token="wrong")[0] == 403
+            assert cli.main(["sync", "--server", f"http://127.0.0.1:{server.server_port}", "--public-key",
+                             key.public_key().public_bytes_raw().hex(), "--token-file", str(secret)]) == 0
+            assert request()[0] == 429
+            grant["expires"] = 1
+            grants.write_text(json.dumps({digest: grant}))
+            assert request()[0] == 403
+            grants.write_text("{}")
+            assert request()[0] == 403
+            grants.write_text("{")
+            assert request()[0] == 503
+            metrics = json.loads(request("/metrics", "")[1])
+            assert metrics["responses"]["429"] == 1 and metrics["active_accounts"] == 1
+            logs = capsys.readouterr()
+            assert "test-only-token" not in logs.out + logs.err + str(metrics)
+        finally:
+            server.shutdown()
+
+
+def test_private_catalog_copy_and_fresh_restore_with_independent_keys(local, tmp_path, monkeypatch, capsys):
+    backup = tmp_path / "archive/catalog.db"
+    assert cli.main(["public-key"]) == 0
+    before = json.loads(capsys.readouterr().out)["public_key"]
+    assert cli.main(["backup", "--out", str(backup)]) == 0
+    assert cli.main(["backup", "--out", str(backup)]) == 2
+    dest = tmp_path / "fresh/data.db"
+    monkeypatch.setattr(catalog, "database", lambda: dest)
+    assert cli.main(["restore", "--from", str(backup)]) == 0
+    assert catalog.verify(dest) == catalog.verify(local)
+    assert cli.main(["restore", "--from", str(backup)]) == 2
+    assert not dest.with_name("signing.key").exists()
+    capsys.readouterr()
+    assert cli.main(["public-key"]) == 0
+    assert json.loads(capsys.readouterr().out)["public_key"] != before

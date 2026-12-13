@@ -4,12 +4,14 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from daodan.core import confinement
+from daodan.core.database_identity import database_stamp
 from daodan.core.shared import shared_cache_dir
 from daodan.security import sources
 from daodan.security.sources import ECOSYSTEMS, FEEDS, SOURCES, key
@@ -90,17 +92,43 @@ def status(db):
     return by_feed
 
 
-def verify(path):
-    """Check integrity and coverage without modifying or contacting any source."""
+def _validate(db):
+    if [row[0] for row in db.execute("PRAGMA quick_check")] != ["ok"]:
+        raise ValueError("catalog integrity check failed")
+    counts = dict(db.execute("SELECT feed, count(*) FROM records GROUP BY feed"))
+    for feed, row in status(db).items():
+        if counts.get(feed, 0) != (row.get("count") or 0) or (row.get("checked") and not row.get("count")):
+            raise ValueError(f"incomplete local feed: {feed}")
+
+
+# The SQLite reader pins one snapshot. Cache only successful checks bracketed by the same
+# database, journal and WAL identity. A writer racing the first read disables reuse.
+_validated = {}
+_gate = threading.Lock()
+
+
+@contextmanager
+def edition(path):
+    path = Path(path)
     with connect(path) as db:
-        if [row[0] for row in db.execute("PRAGMA quick_check")] != ["ok"]:
-            raise ValueError("catalog integrity check failed")
-        feeds = status(db)
-        counts = dict(db.execute("SELECT feed, count(*) FROM records GROUP BY feed"))
-        for feed, row in feeds.items():
-            if counts.get(feed, 0) != (row.get("count") or 0):
-                raise ValueError(f"incomplete local feed: {feed}")
-        return feeds
+        with _gate:
+            before = database_stamp(path)
+            db.execute("SELECT count(*) FROM feeds").fetchone()
+            stamp = database_stamp(path)
+            if not stamp or stamp != before or _validated.get(path) != stamp:
+                _validate(db)
+                if stamp and before == stamp == database_stamp(path):
+                    if len(_validated) >= 8:
+                        _validated.clear()
+                    _validated[path] = stamp
+        yield db
+
+
+def verify(path):
+    """Force an uncached verification for explicit operator checks."""
+    with connect(path) as db:
+        _validate(db)
+        return status(db)
 
 
 def replace(db, feed, rows):
@@ -159,3 +187,28 @@ def update(path: Path, *, fetch=None):
             finally:
                 stream.close()
         return status(db)
+
+
+def copy_catalog(source: Path, destination: Path):
+    """SQLite's online backup includes committed WAL data. Publish a checked copy without replacing any cache."""
+    confinement.reject_link_chain(destination.parent)
+    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with confinement.project_lock(destination.parent.resolve(), timeout=0):
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            if confinement.reject_link(Path(str(destination) + suffix)) is not None:
+                raise ValueError("use a new destination for the catalog copy")
+        with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+            temp = Path(folder) / "catalog.sqlite"
+            temp.touch(mode=0o600)
+            with edition(source) as reader:
+                target = sqlite3.connect(temp)
+                try:
+                    reader.backup(target)
+                    target.execute("PRAGMA journal_mode=DELETE")
+                    target.row_factory = sqlite3.Row
+                    _validate(target)
+                    feeds = status(target)
+                finally:
+                    target.close()
+            os.link(temp, destination)
+            return feeds

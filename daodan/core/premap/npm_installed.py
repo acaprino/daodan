@@ -8,7 +8,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from daodan.core import preparation, versions
 from daodan.core.premap import npm_lock
 
-NAME, VERSION, RANK = "npm-installed", "daodan/premap/v1", "model"
+NAME, VERSION, RANK = "npm-installed", "daodan/premap/v2", "model"
 SCRIPT = "npm_installed.cjs"
 ROOTS = "npm_roots.json"
 REFRESH_SECONDS = 900

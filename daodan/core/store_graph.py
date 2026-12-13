@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import functools
-import os
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
+from daodan.core.database_identity import database_stamp, source_stamp
 from daodan.core import snapshot
 from daodan.core.snapshot_store import file_headers, logical_digest, _pack, _unpack
 from daodan.core.semantic_store import semantic_reader, install_edge_view
@@ -20,37 +20,6 @@ NOTES = [
     "Coverage gaps and truncation prevent completeness claims; an empty incoming list does not prove a symbol unused.",
     "Read the selected source and check each edge's recorded provenance before making claims about runtime behavior.",
 ]
-
-
-def source_stamp(path):
-    """File identity and last content/metadata change. An unavailable change clock disables reuse."""
-    stat = path.stat()
-    change = stat.st_ctime_ns
-    if os.name == "nt":
-        # Windows stat's ctime is the creation time. Get the filesystem change time so that
-        # replacing bytes and restoring their mtime still invalidates the verified identity.
-        import ctypes
-        import msvcrt
-        with path.open("rb") as handle:
-            info = (ctypes.c_int64 * 5)()  # FILE_BASIC_INFO: four timestamps and file attributes
-            ok = ctypes.windll.kernel32.GetFileInformationByHandleEx(
-                ctypes.c_void_p(msvcrt.get_osfhandle(handle.fileno())), 0, ctypes.byref(info), ctypes.sizeof(info))
-            change = info[3] if ok else 0
-    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, change)
-
-
-def database_stamp(path):
-    """The database and each sidecar that can change the bytes SQLite reads."""
-    stamps = []
-    for candidate in (path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-journal")):
-        try:
-            stamp = source_stamp(candidate)
-        except FileNotFoundError:
-            stamp = None
-        if stamp is not None and not (stamp[1] and stamp[-1]):
-            return None
-        stamps.append(stamp)
-    return tuple(stamps) if stamps[0] is not None else None
 
 
 def _identity(data):

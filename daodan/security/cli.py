@@ -31,12 +31,17 @@ def _arguments(argv):
     update = commands.add_parser("update", help="refresh from public sources without opening a listening port")
     commands.add_parser("status", help="show the age and availability of each source")
     commands.add_parser("verify", help="check the local database and record counts offline")
+    commands.add_parser("backup", help="copy the verified database to a new file").add_argument("--out", type=Path, required=True)
+    commands.add_parser("restore", help="restore into a fresh cache").add_argument("--from", dest="backup", type=Path, required=True)
+    commands.add_parser("public-key", help="initialize or read the publisher key and print its public half")
     check = commands.add_parser("scan", help="recheck the dependencies of an existing Daodan snapshot offline")
     check.add_argument("manifest", type=Path)
     check.add_argument("--watch", action="store_true", help="emit changed verdicts every ten seconds as JSON lines")
     server = commands.add_parser("serve", help="update continuously and serve a signed catalog on loopback")
     server.add_argument("--port", type=int, default=8765)
+    server.add_argument("--access-file", type=Path, help="customer grants keyed by bearer token SHA-256")
     client = commands.add_parser("sync", help="receive a signed catalog without submitting dependencies")
+    client.add_argument("--token-file", type=Path, help="file containing the mirror bearer token")
     client.add_argument("--server", required=True)
     client.add_argument("--public-key", required=True, help="trusted Ed25519 public key in hex")
     for command in (client, update):
@@ -61,22 +66,31 @@ def _execute(args):
         return 1 if result["findings"] else 0 if result["state"] == "ready" else 2
 
     path = catalog.database()
+    if args.action == "public-key":
+        from daodan.security.distribution import signing_key
+        key = signing_key(path.with_name("signing.key"))
+        runtime.emit({"public_key": key.public_key().public_bytes_raw().hex()})
+        return 0
     if args.action == "serve":
         from daodan.security.service import serve
-        serve(path, args.port, args.interval)
+        serve(path, args.port, args.interval, access_file=args.access_file)
         return 0
     if args.action == "sync":
-        from daodan.security import distribution
+        from daodan.security import access, distribution
 
     def inspect():
         if args.action == "sync":
-            feeds = distribution.sync(path, args.server, args.public_key)
+            feeds = distribution.sync(path, args.server, args.public_key, token=access.bearer(args.token_file))
+        elif args.action == "backup":
+            return {"catalog": str(args.out), "feeds": catalog.copy_catalog(path, args.out.absolute())}
+        elif args.action == "restore":
+            feeds = catalog.copy_catalog(args.backup.absolute(), path)
         elif args.action == "update":
             feeds = catalog.update(path)
         elif args.action == "verify":
             feeds = catalog.verify(path)
         else:
-            with catalog.connect(path) as db:
+            with catalog.edition(path) as db:
                 feeds = catalog.status(db)
         return {"catalog": str(path), "feeds": feeds}
 

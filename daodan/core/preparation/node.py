@@ -214,10 +214,11 @@ def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
     )
 
 
-def newest(tool: str, ranges: list[str], said: str, mise: str) -> tuple[list, str]:
+def newest(tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
     """`(files, command)`: the command prints the newest release of `tool` mise lists that satisfies every one of the
     npm `ranges`, judged by npm's own semver on Daodan's Node (`SEMVER`)."""
-    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} ls-remote {tool} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
+    query = "latest " + shlex.quote(f"{tool}@{named}") if named else f"ls-remote {tool}"
+    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} {query} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
                     f" {SEMVER} {shlex.quote(said)} {shlex.join(ranges)}")
 
 
@@ -764,11 +765,11 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
     # Apply before both the install and the later lifecycle commands, including scoped restores.
     from daodan.core.premap import npm_lock
-    from daodan.security import scan
+    from daodan.security import preflight
     for root, rel in sorted(npm_lock.effective_locks(files).items()):
         if roots.get(root) != "npm" or root in blocked:
             continue
-        if gap := scan.npm_preflight(rel, read):
+        if gap := preflight.npm_preflight(rel, read):
             local.append({**gap, "path": root})
             if gap["kind"] == "malicious_dependency_refused":
                 blocked.add(root)

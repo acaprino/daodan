@@ -406,6 +406,17 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     if tool == "npm-installed":
         [tree] = record["node_installations"]
         assert {(p["name"], p["version"]) for p in tree["installed"]} == {("lodash", "4.17.21"), ("ms", "2.1.3")}
+        from daodan.security import catalog, scan
+        cache = tmp_path / "test" / "catalog.sqlite"
+        advisory = {"id": "MAL-synthetic", "source": "MAL", "versions": ["2.1.3"], "modified": "2026-01-01",
+                    "aliases": [], "ranges": []}
+        with catalog.writer(cache) as db, db:
+            count = catalog.replace(db, "npm", [("ms", advisory)])
+            catalog.record(db, "npm", None, 1, 1, count)
+        report = scan.report(cache, {"modules": []}, record)
+        assert report["checked"] == 2
+        [finding] = report["findings"]
+        assert finding["id"] == "MAL-synthetic" and finding["evidence"][0]["kind"] == "installed"
     if tool == "noir":
         assert any(r["method"] == "GET" and r["path"] == "/api/health" for r in entry_points.noir.recorded(manifest))
     if tool == "next":

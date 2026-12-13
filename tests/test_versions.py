@@ -109,3 +109,36 @@ def test_major_is_inferred_only_if_unambiguous(request_text, expected):
 @pytest.mark.parametrize("release, major", [("1.8", 8), ("21-ea", 21), ("21.0.2+13", 21), ("latest", None)])
 def test_jdk_series(release, major):
     assert versions.jdk_major(release) == major
+
+
+@pytest.mark.security_integration
+def test_offline_constraints_against_npm_on_modal():
+    """Compare partial bounds, prereleases and unions with the semver in the pinned npm."""
+    import itertools
+    import json
+    from pathlib import Path
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("needs the pinned Node image on Modal")
+    semver = Path(shutil.which("node")).resolve().parents[1] / "lib/node_modules/npm/node_modules/semver"
+    if not semver.is_dir():
+        pytest.skip("needs npm's own semver")
+    labels = ("0", "0.0", "0.0.0", "0.0.1", "0.1", "0.1.1", "1", "1.x", "1.2.*", "1.0", "1.0.0", "1.0.0-alpha",
+              "1.2", "1.2.3", "1.2.3-pre", "1.2.3-pre.1", "1.2.3+build", "1.2.3-pre.2+build", "1.3.0-beta.1",
+              "2.0.0-beta.2", "2", "*", "x", "v1.2.3", "2.x", "2.3.x")
+    specs = [op + v for op in ("", "^", "~", "<", ">", "<=", ">=", "=") for v in labels]
+    specs += [a + " - " + b for a in labels for b in ("1", "1.2", "2.x", "2.0.0", "2.0.0-beta.2")]
+    specs += [a + " " + b for a in (">=0.0.0", ">0.0.0", ">=1", ">=1.2.3-beta", ">=1.2.3", ">=1.2.3-0",
+                                    ">=1.2.3-0 <1.2.3 ||")
+              for b in ("<1", "<1.2", "<2", "<=2.0.0", "2.x", "^2", "~2.1", ">3")]
+    releases = [f"{a}.{b}.{c}{suffix}" for a, b, c in itertools.product(range(4), range(4), (0, 1, 3, 4))
+                for suffix in ("", "-alpha", "-pre.1", "-pre.3", "-rc.3", "+build")]
+    js = """const s=require(process.argv[1]), [specs,rels]=JSON.parse(require('fs').readFileSync(0,'utf-8'));
+            console.log(JSON.stringify(specs.map(q=>rels.map(v=>s.satisfies(v,q)))))"""
+    result = subprocess.run(["node", "-e", js, str(semver)], input=json.dumps([specs, releases]),
+                            text=True, capture_output=True, check=True, timeout=60)
+    for spec, expected in zip(specs, json.loads(result.stdout), strict=True):
+        for release, accepted in zip(releases, expected, strict=True):
+            assert versions.admits("npm", spec, release) is accepted, (spec, release)
