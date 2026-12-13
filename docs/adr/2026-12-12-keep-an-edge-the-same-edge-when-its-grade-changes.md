@@ -29,9 +29,10 @@ the same edge.
   removed and added.
 - Two edges that the grade alone told apart would become one. Measured on the reference corpus: 116,166 active edges,
   none told apart by the grade alone.
-- Open: the edge a flow step walks still names its grade inside its key (`step:<verb>:<grade>:…`,
-  `project_rows.from_envelope`), and the key is part of the signature. Such an edge still gets a new id when the
-  step's confidence changes.
+- The edge a flow step walks names its grade inside its key (`step:<verb>:<grade>:…`, `project_rows.from_envelope`).
+  The key only tells apart, inside one analysis, two steps that walk the same call with different confidence; an edge
+  is matched by its signature, never by its key, so a step whose confidence changes walks the same edge, with a new
+  version.
 
 ## Evidence
 
@@ -40,6 +41,8 @@ the same edge.
 - [`daodan/core/project_rows.py`](../../daodan/core/project_rows.py), `_signature` and `match`
 - [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py),
   `test_the_example_of_the_spec_rename_reanalyse_conflict_and_resolution`
+- [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py),
+  `test_a_step_whose_confidence_changes_walks_the_same_edge_with_a_new_version`
 
 ## Related
 

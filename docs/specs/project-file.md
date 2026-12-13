@@ -328,8 +328,8 @@ the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysi
 
 Every edge has its own object id even between the same ends: two calls between the same nodes are two edges. The
 grade is no part of what identifies an edge: an edge whose grade changes is the same edge with a new version. The
-edge a flow step walks is the exception still open: its key names the grade, so a change of the step's confidence
-gives it a new id.
+edge a flow step walks names the grade in its key, which only tells apart two steps of one analysis that walk the same
+call with different confidence; it is matched by its signature like every edge.
 
 The App writes three sorts of edges (`project_rows.from_envelope`):
 
