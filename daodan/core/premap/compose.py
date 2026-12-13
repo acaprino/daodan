@@ -41,6 +41,7 @@ import shlex
 
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
+from daodan.core.build_units import _table
 from daodan.core.module_inventory import StaleSource
 from daodan.core.premap import make, npm_lock, shell
 
@@ -467,10 +468,18 @@ def facts(found: list[tuple[str, list[str]]], cwd: str, **more) -> list[dict]:
     return entries
 
 
-def reader(context):
+class Reader:
     """A checkout file's text by its path: the snapshot's, else the file on disk the snapshot leaves out (a script
     with no suffix), links not followed; None for no file."""
-    def read(rel: str) -> str | None:
+    def __init__(self, context):
+        self.context = context
+
+    def scripts(self, rel: str) -> dict:
+        documents, _ = npm_lock.package_documents(self.context)
+        return _table(documents.get(posixpath.dirname(rel) or ".", {}).get("scripts"))
+
+    def __call__(self, rel: str) -> str | None:
+        context = self.context
         try:
             path = confinement.safe_subpath(context.root, rel)
             key = path.relative_to(context.root).as_posix()
@@ -482,7 +491,6 @@ def reader(context):
             raise
         except (OSError, ValueError):
             return None
-    return read
 
 
 def scripts(context) -> tuple[list[dict], list[dict]]:
@@ -490,19 +498,17 @@ def scripts(context) -> tuple[list[dict], list[dict]]:
     script each `tests` entry names (`<package.json>#scripts.<name>`) and its `pre` script, which npm runs first,
     in the package's folder; a gap for one that runs Compose in a way its words do not say."""
     found, gaps, seen = [], [], set()
+    read = Reader(context)
     for entry in (getattr(context, "stated", None) or {}).get("tests") or ():
         rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
         if not name or posixpath.basename(rel) != "package.json" or (rel, name) in seen:
             continue
         seen.add((rel, name))
-        documents, _ = npm_lock.package_documents(context)
-        declared = documents.get(posixpath.dirname(rel) or ".", {}).get("scripts")
-        if not isinstance(declared, dict):
-            continue
+        declared = read.scripts(rel)
         for script in (f"pre{name}", name):
             text = declared.get(script)
             if isinstance(text, str):
-                more, said = started(f"{rel}#scripts.{script}", text, entry["root"], reader(context))
+                more, said = started(f"{rel}#scripts.{script}", text, entry["root"], read)
                 found, gaps = found + facts(more, entry["root"]), gaps + said
     return found, gaps
 

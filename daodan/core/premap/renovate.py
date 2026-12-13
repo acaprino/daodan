@@ -78,9 +78,9 @@ from urllib.parse import urlsplit
 
 from jsonpointer import JsonPointer, resolve_pointer
 
-from daodan.core import build_units
+from daodan.core import build_units, python_manifests
 from daodan.core.preparation import system_packages
-from daodan.core.premap import compose, npm_tests, shell
+from daodan.core.premap import compose, npm_lock, npm_tests, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
@@ -257,10 +257,8 @@ def commands(context):
 def _yarn_locks(context) -> list[str]:
     """The inventoried `yarn.lock` beside each package manifest."""
     locks = []
-    for rel in sorted(context.inventory.files):
-        if PurePosixPath(rel).name != "package.json":
-            continue
-        folder = posixpath.dirname(rel) or "."
+    documents, _ = npm_lock.package_documents(context)
+    for folder in documents:
         lock = posixpath.join(folder, "yarn.lock") if folder != "." else "yarn.lock"
         if lock in context.inventory.headers:
             locks.append(lock)
@@ -397,8 +395,8 @@ def _composed_tests(script: str, tests: list[dict], read) -> list[tuple[dict, st
         programs = {word.rsplit("/", 1)[-1] for word in words}
         for entry in tests if words else ():
             rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
+            text = read.scripts(rel).get(name) if name else None
             try:
-                text = (json.loads(read(rel) or "{}").get("scripts") or {}).get(name) if name else None
                 said = shell.commands(text) if isinstance(text, str) else None
                 own = said[0][1] if said and len(said) == 1 else []
             except (ValueError, AttributeError):
@@ -420,13 +418,9 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
                 for sets, command in compose.assigned(text or "") if not _composed(command)
                 and not system_packages.installer(command) and system_packages.requested(command) is None]
     package = posixpath.normpath(posixpath.join(cwd, "package.json"))
-    try:
-        scripts = json.loads(read(package) or "{}").get("scripts") or {}
-    except (ValueError, AttributeError):
-        scripts = {}
 
-    def starts(name: str) -> set:
-        text = scripts.get(name) if isinstance(scripts, dict) else None
+    def starts(name: str, scripts: dict) -> set:
+        text = scripts.get(name)
         return {(where, runner) for where, runner, _, _ in npm_tests._starts(text, scripts)} if isinstance(text, str) \
             else set()
 
@@ -434,8 +428,9 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     for entry in tests:
         rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
         if name and rel == package:
+            scripts = read.scripts(package)
             running = [sets for sets, command in commands for run in [_npm_script(command, scripts)]
-                       if run and (run == name or starts(name) & starts(run))]
+                       if run and (run == name or starts(name, scripts) & starts(run, scripts))]
         elif entry.get("runner") not in (None, *PACKAGE_MANAGERS) and (
                 _inside(cwd, entry.get("root") or ".") or _inside(entry.get("root") or ".", cwd)):
             running = [sets for sets, command in commands
@@ -1043,16 +1038,17 @@ def workflow_triggers(file, document):
     return found
 
 
-def _constraints(path: str, text: str, constraints: dict) -> list[dict]:
+def _constraints(context, path: str, constraints: dict) -> list[dict]:
     """Keep Renovate constraints only at matching declaration fields in this file.
 
     An inherited value, a lockfile deduction, or a mention in prose has no declaration here.
     """
     file = PurePosixPath(path).name
     fields = {
-        "pyproject.toml": (tomllib.loads, {"python": ("/tool/poetry/dependencies/python",
-                                                     "/tool/poetry/dependencies/python/version",
-                                                     "/project/requires-python")}),
+        "pyproject.toml": (lambda text: python_manifests.document(context.inventory, path, text),
+                           {"python": ("/tool/poetry/dependencies/python",
+                                       "/tool/poetry/dependencies/python/version",
+                                       "/project/requires-python")}),
         "Pipfile": (tomllib.loads, {"python": ("/requires/python_version", "/requires/python_full_version")}),
         "pubspec.yaml": (build_units._yaml, {"dart": ("/environment/sdk",), "flutter": ("/environment/flutter",)}),
         "composer.json": (json.loads, {"php": ("/require/php", "/config/platform/php")}),
@@ -1060,12 +1056,14 @@ def _constraints(path: str, text: str, constraints: dict) -> list[dict]:
         "Cargo.toml": (tomllib.loads, {"rust": ("/package/rust-version", "/workspace/package/rust-version")}),
     }
     if file == "package.json":
-        data = json.loads(text)
+        data = npm_lock.manifests(context).get(posixpath.dirname(path) or ".")
+        if data is None:
+            raise ValueError("unreadable package manifest")
         declared = {name: tuple(JsonPointer.from_parts([section, name]).path for section in ("engines", "volta"))
                     for name in constraints}
     elif file in fields:
         parse, declared = fields[file]
-        data = parse(text)
+        data = parse(context.inventory.text(path))
     else:
         raise LookupError(f"no constraint fields for {file}")
     found = []
@@ -1083,7 +1081,7 @@ def read(context, commands, results):
     workflows = next((r for c, r in zip(commands, results) if c.get("argv") == ["sh", "-c", EACH]), None)
     yarn = next((r for c, r in zip(commands, results) if (c.get("argv") or [])[2:4] == [YARN_LOCKS, YARN_NAME]), None)
     tests = (getattr(context, "stated", None) or {}).get("tests") or []
-    declared, gaps = _workflows(workflows, compose.reader(context), tests) if workflows else ({}, [])
+    declared, gaps = _workflows(workflows, compose.Reader(context), tests) if workflows else ({}, [])
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
     declarations = []
@@ -1098,12 +1096,6 @@ def read(context, commands, results):
     repository = (report.get("repositories") or {}).get("local") or {}
     if _closed(report):  # ended by Renovate's error handling, nothing read
         return {"facts": declared, "gaps": [*gaps, _ended(repository)]}
-
-    def text(rel: str) -> str:
-        try:
-            return context.inventory.text(rel)
-        except (KeyError, OSError, ValueError):
-            return ""
 
     toolchains, packages, seen_pkgs, central, uses = [], declared.pop("packages", []), set(), {}, []
     graph = getattr(context, "graph", None) or {}  # pub's SDKs, as the module graph read them (`build_units`)
@@ -1163,8 +1155,8 @@ def read(context, commands, results):
                            if not key.startswith("%") and (_tool(key), path) not in known and isinstance(value, str)}
             if constraints:
                 try:
-                    toolchains.extend(_constraints(path, text(path), constraints))
-                except (LookupError, ImportError, ValueError, RecursionError) as error:
+                    toolchains.extend(_constraints(context, path, constraints))
+                except (LookupError, ImportError, OSError, ValueError, RecursionError) as error:
                     why = (str(error) if isinstance(error, LookupError) else
                            "the YAML parser is unavailable" if isinstance(error, ImportError) else
                            "the format parser could not read the file")

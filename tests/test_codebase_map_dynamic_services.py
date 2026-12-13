@@ -1411,7 +1411,7 @@ def test_the_readers_on_the_host_read_an_environment_file_as_any_file_of_the_pro
     an `.env` the snapshot records as of any other file; nothing of it runs."""
     with context_of(tmp_path, {"ci.sh": "#!/bin/sh\n. ./.env\ndocker compose up -d db\n",
                                ".env": "#!/bin/sh\ndocker compose up -d x\n"}) as context:
-        read = compose.reader(context)
+        read = compose.Reader(context)
         assert "up -d x" in read(".env") and "up -d x" in read("./.env") and "docker compose" in read("ci.sh")
         found, said = compose.started("ci.sh", read("ci.sh"), ".", read)
     assert "db" in [argv[-1] for _, argv in found] and not said

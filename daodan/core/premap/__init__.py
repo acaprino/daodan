@@ -576,7 +576,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:
-        value.append("ci-prerequisites-v3")
+        value.append("ci-prerequisites-v4")
         value.append("workflow-triggers-v4")
         value.append("yarn-origins-v1")
         value.append("package-roles-v1")

@@ -251,7 +251,8 @@ def test_gemspec_and_bundle_keep_their_own_sites(tmp_path):
 
 
 def test_node_sources_share_one_decode_per_manifest_and_inventory(tmp_path, monkeypatch):
-    package = json.dumps({"dependencies": {"demo": "1"}, "scripts": {"test": "jest", "start": "node app.js"}})
+    package = json.dumps({"engines": {"node": ">=18"}, "dependencies": {"demo": "1"},
+                          "scripts": {"test": "jest", "start": "node app.js"}})
     broken = '{"token": "private",'
     manifest = project(tmp_path, {"package.json": package, "bad/package.json": broken})
     decoded = []
@@ -268,7 +269,14 @@ def test_node_sources_share_one_decode_per_manifest_and_inventory(tmp_path, monk
             context = premap.Context(manifest, store)
             assert premap.npm_start.run(context)
             context.stated = premap.npm_tests.run(context)["facts"]
-            premap.compose.scripts(context)
+            files = {"npm": [{"packageFile": "package.json", "extractedConstraints": {"node": ">=18"}}]}
+            report = {"repositories": {"local": {"packageFiles": files}}}
+            workflow = {"jobs": {"tests": {"steps": [{"run": "npm test"}]}}}
+            answers = [{"returncode": 0, "stdout": json.dumps(report)},
+                       {"returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}]
+            commands = [{}, {"argv": ["sh", "-c", premap.renovate.EACH]}]
+            ci = premap.renovate.read(context, commands, answers)
+            assert ci["facts"]["toolchains"] == [{"tool": "node", "version": ">=18", "declared_in": "package.json"}]
             assert premap.npm.commands(context)
             [install] = premap.npm_installed.commands(context)
             assert json.loads(install["inputs"][premap.npm_installed.ROOTS]) == ["."]
@@ -286,7 +294,7 @@ def test_package_script_reader_stays_inside_the_project(tmp_path):
     with modules.open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
         (context.root / "ci").write_text("npm test", encoding="utf-8")
-        read = premap.compose.reader(context)
+        read = premap.compose.Reader(context)
         assert read("ci") == "npm test"
         assert read("../outside") is None
         assert read(str(outside)) is None

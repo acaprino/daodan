@@ -52,8 +52,11 @@ def manifests(context) -> dict[str, dict]:
     documents, gaps = package_documents(context)
     if not gaps:
         return documents
-    invalid = {str(PurePosixPath(gap["path"]).parent) for gap in gaps}
-    return {root: doc for root, doc in documents.items() if root not in invalid}
+    inventory = context.inventory
+    if not hasattr(inventory, "_npm_readable"):
+        invalid = {str(PurePosixPath(gap["path"]).parent) for gap in gaps}
+        inventory._npm_readable = {root: doc for root, doc in documents.items() if root not in invalid}
+    return inventory._npm_readable
 
 
 def dependencies(manifest: dict):
