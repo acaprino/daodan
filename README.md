@@ -101,6 +101,13 @@ declarations without invoking project builds. In the JSON, `techs` contains dete
 A mention's `path` is relative to the analysed root with no leading slash (`src/a.ts`), while an evidence `path`
 starts with one (`/src/a.ts`), as in the upstream format.
 
+### Manifest declarations in the JSON output
+
+Each component can include `declarations` for external packages, actions and images, including names with no
+catalogue match. Each has a type, name, project-relative path and source. Readers can also report the line,
+declared version constraint and Python environment marker. Flattening keeps the original manifest paths.
+Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
+
 ### Declarations read by other tools
 
 Another tool may already have read packages, images or actions from the project. `--declarations <FILE>` takes

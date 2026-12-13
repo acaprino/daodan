@@ -15,6 +15,12 @@ function addImage(pl: Payload, { value, file }: { value: unknown; file: string }
   const { name, version } = imageReference(image);
   if (!name || /[\s$]/.test(name)) return;
   pl.dependencies.push(['docker', name, version]);
+  pl.declare({
+    type: 'docker',
+    name,
+    path: file,
+    version: version === 'latest' ? undefined : version,
+  });
   pl.addDependencyTechs([imageRepository(image)], { type: 'docker', file });
 }
 
@@ -33,6 +39,7 @@ function addAction(pl: Payload, { uses, file }: { uses: unknown; file: string })
   if (!action) return;
   const [, name, version] = action;
   pl.dependencies.push(['githubAction', name, version]);
+  pl.declare({ type: 'githubAction', name, path: file, version });
   pl.addDependencyTechs([name], { type: 'githubAction', file: file });
 }
 

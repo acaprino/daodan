@@ -26,6 +26,7 @@ import type { BaseProvider } from '../provider/base.js';
 import type {
   Analyser,
   AnalyserJson,
+  Declaration,
   Dependency,
   Evidence,
   EvidenceItem,
@@ -51,6 +52,7 @@ export class Payload implements Analyser {
   public reason: Set<string>;
   public evidence: Analyser['evidence'] = [];
   public mentions: HostMention[] = [];
+  #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
   #evidenceKeys = new Set<string>();
   /**
@@ -337,7 +339,25 @@ export class Payload implements Analyser {
     }
   }
 
+  /** The external requirement at its own manifest, before lock resolution or component merging.
+   * Never infer a site from a component's paths or copy a direct URL as a version. */
+  declare({ type, name, path: file, version, ...site }: Omit<Declaration, 'source'>): void {
+    if (!name || !file) return;
+    const item: Declaration = {
+      type,
+      name,
+      path: file,
+      source: 'stack-analyser',
+      ...(version && !version.includes(':') && !version.includes('/') && !version.includes('@')
+        ? { version }
+        : {}),
+      ...site,
+    };
+    this.#declarations.set(JSON.stringify(item), item);
+  }
+
   combineDependencies(pl: Payload): void {
+    for (const [key, item] of pl.#declarations) this.#declarations.set(key, item);
     if (pl.dependencies.length === 0) return;
     let state = this.#dependencyKeys;
     if (state?.list !== this.dependencies || state.size !== this.dependencies.length) {
@@ -404,6 +424,7 @@ export class Payload implements Analyser {
       dependencies: this.dependencies,
     });
     cp.techs = new Set(this.techs);
+    cp.#declarations = new Map(this.#declarations);
     cp.reason = new Set(this.reason);
     cp.evidence = this.evidence.map((item) => ({ ...item }));
     cp.#evidenceKeys = new Set(this.#evidenceKeys);
@@ -426,7 +447,7 @@ export class Payload implements Analyser {
    *
    * @param root Absolute path to remove from output
    */
-  toJson(root = ''): AnalyserJson {
+  toJson(root = '', includeDeclarations = false): AnalyserJson {
     return {
       id: this.id,
       name: this.name,
@@ -438,7 +459,7 @@ export class Payload implements Analyser {
       inComponent: this.inComponent ? this.inComponent.id : null,
       childs: this.childs
         .map((service) => {
-          return service.toJson(root);
+          return service.toJson(root, includeDeclarations);
         })
         .sort((a, b) => {
           return a.name > b.name ? 1 : -1;
@@ -447,6 +468,13 @@ export class Payload implements Analyser {
       languages: this.languages,
       licenses: [...this.licenses.values()],
       dependencies: this.dependencies,
+      ...(includeDeclarations &&
+        this.#declarations.size > 0 && {
+          declarations: [...this.#declarations.values()].map((item) => ({
+            ...item,
+            path: cleanPath([item.path], root)[0].replace(/^\//, ''),
+          })),
+        }),
       reason: [...this.reason.values()],
       evidence: this.evidence
         .map((item) => ({

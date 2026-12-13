@@ -40,6 +40,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
 
   let name = 'virtual';
   let requirements = new Map<string, string>();
+  const declared = new Map<string, string>();
   for (const file of [manifest, lock]) {
     if (!file) continue;
     const text = await provider.open(file.fp);
@@ -50,6 +51,9 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
       if (file === manifest) {
         if (typeof data.name === 'string') name = data.name;
         requirements = manifestRequirements(data);
+        for (const [pkg, version] of requirements) {
+          if (!version.startsWith('sdk:')) declared.set(pkg, version);
+        }
       } else if (isRecord(data.packages)) {
         for (const [key, spec] of Object.entries(data.packages)) {
           if (!isRecord(spec)) continue;
@@ -74,6 +78,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
     folderPath: source.fp,
     ecosystem: 'pub',
     requirements,
+    declared,
     file: source.fp,
   });
   payload.addTech('dart', {

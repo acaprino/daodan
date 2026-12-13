@@ -270,7 +270,7 @@ program
         // The base the provider writes its paths with, which is what has to come off them.
         await writeAtomically(
           outputFile,
-          JSON.stringify(output.toJson(provider.basePath), undefined, 2)
+          JSON.stringify(output.toJson(provider.basePath, true), undefined, 2)
         );
       } catch (err) {
         fail(`Output "${outputFile}":`, (err as Error).message);

@@ -103,6 +103,7 @@ export const detectHexComponent: ComponentMatcher = async (files, provider) => {
     const { name, packages } = readManifest(
       manifest ? (await provider.open(manifest.fp)) || '' : ''
     );
+    const declared = new Map(packages);
     if (lock) {
       for (const [id, version] of lockedHex((await provider.open(lock.fp)) || '')) {
         if (!manifest || packages.has(id)) packages.set(id, version);
@@ -114,6 +115,7 @@ export const detectHexComponent: ComponentMatcher = async (files, provider) => {
         folderPath: file.fp,
         ecosystem: 'hex',
         requirements: packages,
+        declared,
         file: file.fp,
       });
       pl.addTech('elixir', {

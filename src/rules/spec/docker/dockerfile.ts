@@ -42,6 +42,12 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       const { name, version } = imageReference(reference);
       if (!name || name === 'scratch' || name.includes('$')) continue;
       component.dependencies.push(['docker', name, version]);
+      component.declare({
+        type: 'docker',
+        name,
+        path: file.fp,
+        version: version === 'latest' ? undefined : version,
+      });
       declared.push(imageRepository(reference));
     }
     component.addDependencyTechs(declared, { type: 'docker', file: file.fp });

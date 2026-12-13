@@ -136,6 +136,12 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
             version = `path:${spec.path}${pinned === '' ? '' : `:${pinned}`}`;
           } else {
             external.add(name);
+            pl.declare({
+              type: 'rust',
+              name,
+              path: file.fp,
+              version: initial === value ? pinned : undefined,
+            });
             // Cargo writes git, branch and rev as strings; the first non-empty reference wins.
             const git = typeof spec.git === 'string' ? spec.git : '';
             const reference = [spec.branch, spec.rev].find(

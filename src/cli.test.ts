@@ -710,3 +710,96 @@ test.skipIf(!hasBuild)(
   },
   60_000
 );
+
+test('keeps declarations at their own files even without a rule or after flattening', async () => {
+  const { output, code } = await runCli(
+    {
+      'web/package.json': JSON.stringify({
+        name: 'web',
+        dependencies: {
+          'unknown-pkg': '^2',
+          local: 'workspace:*',
+          remote: 'git+https://example.org/a.git',
+        },
+      }),
+      'api/package.json': JSON.stringify({ name: 'api', dependencies: { 'unknown-pkg': '^3' } }),
+      'api/requirements.txt':
+        '# options\nexample==1 ; sys_platform == "win32"\nexample>=2,<4 ; sys_platform != "win32"\n',
+      'app/go.mod':
+        'module app\nrequire example.org/pkg v1.2.3\nrequire local v1.0.0\nreplace local => ../api\n',
+    },
+    ['--flat']
+  );
+
+  expect(code).toBe(0);
+
+  const items = output?.declarations;
+
+  expect(items).toHaveLength(6);
+  expect(items).toStrictEqual(
+    expect.arrayContaining([
+      {
+        type: 'npm',
+        name: 'unknown-pkg',
+        version: '^2',
+        path: 'web/package.json',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'npm',
+        name: 'unknown-pkg',
+        version: '^3',
+        path: 'api/package.json',
+        source: 'stack-analyser',
+      },
+      { type: 'npm', name: 'remote', path: 'web/package.json', source: 'stack-analyser' },
+      {
+        type: 'python',
+        name: 'example',
+        version: '==1',
+        marker: 'sys_platform == "win32"',
+        line: 2,
+        path: 'api/requirements.txt',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'python',
+        name: 'example',
+        version: '>=2,<4',
+        marker: 'sys_platform != "win32"',
+        line: 3,
+        path: 'api/requirements.txt',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'golang',
+        name: 'example.org/pkg',
+        version: 'v1.2.3',
+        path: 'app/go.mod',
+        source: 'stack-analyser',
+      },
+    ])
+  );
+}, 20_000);
+
+test('a lock pin never replaces a manifest constraint or becomes a declaration', async () => {
+  const { output } = await runCli(
+    {
+      'mobile/pubspec.yaml': 'name: mobile\ndependencies:\n  deps: ^2.0.0\n',
+      'mobile/pubspec.lock':
+        'packages:\n  deps:\n    dependency: direct main\n    version: 2.2.1\n',
+      'other/pubspec.lock':
+        'packages:\n  extra:\n    dependency: direct main\n    version: 1.0.0\n',
+    },
+    []
+  );
+
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toContainEqual({
+    type: 'pub',
+    name: 'deps',
+    version: '^2.0.0',
+    path: 'mobile/pubspec.yaml',
+    source: 'stack-analyser',
+  });
+  expect(output?.declarations ?? []).toHaveLength(0);
+}, 20_000);

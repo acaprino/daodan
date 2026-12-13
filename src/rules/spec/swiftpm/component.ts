@@ -136,6 +136,7 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
       tokens(manifest ? (await provider.open(manifest.fp)) || '' : '', 'swift'),
       remotes
     );
+    const declared = new Map(packages);
     if (resolved) {
       for (const [id, pin] of pins((await provider.open(resolved.fp)) || '')) {
         if (manifest && !packages.has(id)) continue;
@@ -150,6 +151,7 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
         folderPath: file.fp,
         ecosystem: 'swiftpm',
         requirements: packages,
+        declared,
         file: file.fp,
       });
       pl.addDependencyTechs([...remotes.values()], { type: 'swiftpm', file: file.fp });
