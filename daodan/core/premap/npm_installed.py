@@ -6,7 +6,7 @@ import time
 from pathlib import PurePosixPath, PureWindowsPath
 
 from daodan.core import preparation, versions
-from daodan.core.premap import npm_lock, npm_start
+from daodan.core.premap import npm_lock
 
 NAME, VERSION, RANK = "npm-installed", "daodan/premap/v1", "model"
 SCRIPT = "npm_installed.cjs"
@@ -15,7 +15,7 @@ REFRESH_SECONDS = 900
 
 
 def commands(context):
-    manifests = npm_start._manifests(context)
+    manifests = npm_lock.manifests(context)
     if not any(dep for pkg in manifests.values() for dep in npm_lock.dependencies(pkg)):
         return []
     # Parents first, including workspace roots that declare no dependencies themselves.

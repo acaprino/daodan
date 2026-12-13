@@ -14,7 +14,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v5", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v6", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
@@ -29,11 +29,31 @@ def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
         if not isinstance(data, dict):
             raise ValueError("not an object")
         return data
-    except ValueError:
+    except (ValueError, RecursionError):
         # Parser errors can include the source line and its credentials.
         gaps.append({"kind": "manifest_unreadable", "path": path,
                      "detail": f"Cannot read {path} as a mapping. Check the file syntax and refresh the snapshot."})
         return {}
+
+
+def package_documents(context) -> tuple[dict[str, dict], list[dict]]:
+    """One read-only mapping per snapshot folder. Keep bad sites for lock evidence and npm diagnostics."""
+    inventory = context.inventory
+    if not hasattr(inventory, "_npm_documents"):
+        gaps = []
+        documents = {str(PurePosixPath(rel).parent): _document(inventory, rel, gaps)
+                     for rel in inventory.files if PurePosixPath(rel).name == "package.json"}
+        inventory._npm_documents = documents, gaps
+    return inventory._npm_documents
+
+
+def manifests(context) -> dict[str, dict]:
+    """Only readable manifests can supply scripts or roots to restore."""
+    documents, gaps = package_documents(context)
+    if not gaps:
+        return documents
+    invalid = {str(PurePosixPath(gap["path"]).parent) for gap in gaps}
+    return {root: doc for root, doc in documents.items() if root not in invalid}
 
 
 def dependencies(manifest: dict):
@@ -106,14 +126,13 @@ def locked(packages, path, *, public_only=False):
 
 def run(context):
     inventory = context.inventory
-    manifests = [rel for rel in inventory.files if PurePosixPath(rel).name == "package.json"]
-    if not manifests:
+    documents, unread = package_documents(context)
+    if not documents:
         return None
     locks = effective_locks(inventory.files)
-    declarations, signs, gaps = [], [], []
-    for rel in manifests:
-        root = str(PurePosixPath(rel).parent)
-        manifest = _document(inventory, rel, gaps)
+    declarations, signs, gaps = [], [], list(unread)
+    for root, manifest in documents.items():
+        rel = _join(root, "package.json")
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)

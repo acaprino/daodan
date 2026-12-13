@@ -34,14 +34,15 @@ Compose is a `compose_not_read` gap.
 from __future__ import annotations
 
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 import posixpath
 import re
 import shlex
 
 from daodan.core import confinement
-from daodan.core import graph_algorithms
-from daodan.core.premap import make, shell
+from daodan.core import graph_algorithms, source_files
+from daodan.core.module_inventory import StaleSource
+from daodan.core.premap import make, npm_lock, shell
 
 
 def is_compose_file(name: str) -> bool:
@@ -471,13 +472,14 @@ def reader(context):
     with no suffix), links not followed; None for no file."""
     def read(rel: str) -> str | None:
         try:
-            if rel in context.inventory.headers:
-                return context.inventory.text(rel)
-            path = Path(context.root) / rel
-            confinement.reject_link_chain(path)
-            if not path.is_file():
-                return None
-            return path.read_text(encoding="utf-8", errors="replace")
+            path = confinement.safe_subpath(context.root, rel)
+            key = path.relative_to(context.root).as_posix()
+            if key in context.inventory.headers:
+                return context.inventory.text(key)
+            source = confinement.read_source(context.root, path, source_files.MAX_FILE_BYTES)
+            return source[1].decode("utf-8", errors="replace") if source else None
+        except StaleSource:
+            raise
         except (OSError, ValueError):
             return None
     return read
@@ -493,10 +495,10 @@ def scripts(context) -> tuple[list[dict], list[dict]]:
         if not name or posixpath.basename(rel) != "package.json" or (rel, name) in seen:
             continue
         seen.add((rel, name))
-        try:
-            declared = json.loads(context.inventory.text(rel)).get("scripts") or {}
-        except (KeyError, OSError, ValueError, AttributeError):
-            continue  # an unreadable manifest is the module graph's gap
+        documents, _ = npm_lock.package_documents(context)
+        declared = documents.get(posixpath.dirname(rel) or ".", {}).get("scripts")
+        if not isinstance(declared, dict):
+            continue
         for script in (f"pre{name}", name):
             text = declared.get(script)
             if isinstance(text, str):

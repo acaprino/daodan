@@ -19,11 +19,10 @@ a `test` that runs `jest` adds nothing), and a CI workflow is not read.
 """
 from __future__ import annotations
 
-import json
-from pathlib import PurePosixPath
 import posixpath
 
-from daodan.core.premap import shell
+from daodan.core.module_inventory import _join
+from daodan.core.premap import npm_lock, shell
 
 NAME, VERSION, RANK = "npm-tests", "daodan/premap/v8", "reader"
 WATCH = {"jest": {"--watch", "--watchAll"}, "vitest": {"--watch"}, "mocha": {"--watch", "-w"},
@@ -159,16 +158,11 @@ def _others(rel: str, root: str, scripts: dict, test: bool) -> tuple[list[dict],
 
 def run(context):
     tests, gaps = [], []
-    for rel in context.inventory.files:
-        if PurePosixPath(rel).name != "package.json":
-            continue
-        try:
-            scripts = json.loads(context.inventory.text(rel)).get("scripts")
-        except (ValueError, AttributeError):
-            continue  # npm-files reports an unreadable manifest
+    for root, manifest in npm_lock.manifests(context).items():
+        scripts = manifest.get("scripts")
         if not isinstance(scripts, dict):
             continue
-        root = str(PurePosixPath(rel).parent)
+        rel = _join(root, "package.json")
         parsed = {name: steps for name, script in scripts.items() if isinstance(script, str) and script.strip()
                   if (steps := shell.package_script(script, f"{rel}#scripts.{name}", gaps)) is not None}
         script = parsed.get("test") or []

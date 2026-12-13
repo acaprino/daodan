@@ -16,7 +16,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.premap import command_nodes
+from daodan.core.premap import command_nodes, npm_lock
 
 NAME, VERSION, RANK = "lerna", "daodan/premap/v2", "model"
 COMMAND_NODES = True
@@ -63,6 +63,7 @@ def read(context, commands, results):
         key = "graph" if "--graph" in cmd["argv"] else "json"
         by_cwd.setdefault(cmd["cwd"], {})[key] = res
 
+    documents, _ = npm_lock.package_documents(context)
     workspaces, units, listings, gaps = [], [], [], []
     for workspace, answers in sorted(by_cwd.items()):
         marker = posixpath.normpath(posixpath.join(workspace, WORKSPACE))
@@ -113,10 +114,7 @@ def read(context, commands, results):
             if deps:
                 unit["depends_on"] = deps
             units.append(unit)
-            try:
-                pkg = json.loads(context.inventory.text(pkg_rel) or "{}")
-            except ValueError:
-                pkg = {}
+            pkg = documents.get(root, {})
             if isinstance(pkg.get("scripts"), dict):
                 scripts_found.update(k for k, v in pkg["scripts"].items() if isinstance(k, str) and isinstance(v, str))
 

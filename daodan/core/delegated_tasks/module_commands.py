@@ -106,7 +106,7 @@ def _parents(root: str) -> set[str]:
 def _nodes(project: commands.Project, manifest: Path, store, record=None) -> tuple[list[dict], dict, list[str]]:
     """Prefer the pre-map's native listings. Fill absent or partial listings with static evidence."""
     from daodan.core import premap
-    from daodan.core.premap import command_nodes, compose, dockerfile, npm_start
+    from daodan.core.premap import command_nodes, compose, dockerfile, npm_lock, npm_start
     from daodan.core.snapshot_store import inventory_digest
 
     context = premap.Context(manifest, store)
@@ -114,7 +114,7 @@ def _nodes(project: commands.Project, manifest: Path, store, record=None) -> tup
     if record.get("binding"):
         record = command_nodes.bound(record, (inventory_digest(store), store["root"]))
     native = command_nodes.listings(record, project.text)
-    managers = npm_start.named(npm_start._manifests(context))
+    managers = npm_start.named(npm_lock.manifests(context))
     nodes, variables, gaps = [], {}, []
     sources = {source.NAME for source in premap.SOURCES if getattr(source, "COMMAND_NODES", False)}
     for gap in record.get("gaps") or ():

@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import posixpath
-from pathlib import PurePosixPath
 
 from daodan.core import preparation
 from daodan.core.premap import npm_lock, npm_start
@@ -41,26 +40,21 @@ HOSTS = ["node", "-e",
          "} process.stdout.write(JSON.stringify([...hosts]));"]
 
 
-def _parent(rel: str) -> str:
-    return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
 def _join(folder: str, name: str) -> str:
     value = posixpath.normpath(name if folder == "." else f"{folder}/{name}")
     return "." if value in ("", ".") else value
 
 
 def commands(context):
-    folders = sorted({_parent(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "package.json"},
-                     key=lambda f: (f.count("/"), f))
+    manifests, _ = npm_lock.package_documents(context)
+    folders = sorted(manifests, key=lambda f: (f.count("/"), f))
     if not folders:
         return None
     env = {"npm_config_update_notifier": "false"}
-    manifests = npm_start._manifests(context)
     return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"}] + [
         {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
         for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS, HOSTS)
-        if argv != HOSTS or npm_lock.needs_host_parser(manifests.get(folder, {}))]
+        if argv != HOSTS or npm_lock.needs_host_parser(manifests[folder])]
 
 
 def _strings(value) -> list[str]:
@@ -111,7 +105,7 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
 
 
 def read(context, commands, results):
-    manifests = npm_start._manifests(context)
+    manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict] = {}
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
