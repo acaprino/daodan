@@ -30,6 +30,12 @@ Proposed, not implemented. The owner's direction of 13 December 2026: static cod
 discarding, the model builds the environment and start plan, the person approves, and Kiri executes and reports the
 errors back to the model, which corrects the plan.
 
+Three invariants hold over every part below (the owner, 13 December 2026):
+
+- The model cannot widen its own authorisations.
+- The model cannot redefine what success means.
+- Every revision can be compared with the previous one and with the baseline plan.
+
 1. **Code gathers and reports. It does not decide.**
    - Each module's evidence is the per-module text `module_commands` v6 already builds
      (`daodan/core/delegated_tasks/module_commands.py`, `prepared`). It is extended with every CI job and step, the
@@ -55,13 +61,26 @@ errors back to the model, which corrects the plan.
      (`system_packages._package_name`). Daodan has no index of Ubuntu names, so APT rejects an unknown name in Kiri for
      that one item.
    - The verbs with no consumer leave the prompt: the plan is the validation.
-3. **The person approves a plan.**
+3. **The person approves the plan, its goals and its perimeter.**
    - The App shows each item with the exact text Kiri will run, the evidence it cites or rests on, and the hosts it
      may need.
-   - An approval is a `command_choice` row whose fingerprint covers the plan revision's ordered items. It is kept and
+   - With the plan the person approves, for each module, the **goals**: the suites and starts to reach, taken from the
+     baseline plan and from what the model adds. They also approve the **perimeter**: the precise list of changes a
+     correction may make alone. That list holds the versions allowed for each toolchain, APT packages by name from the
+     Ubuntu archive, restores by specialist and folder, and the items of the approved plan.
+   - Being written in the repository is not being authorised. An evidence entry the person did not approve is outside
+     the perimeter.
+   - An approval is a `command_choice` row whose fingerprint covers the items, goals and perimeter. It is kept and
      checked on the person's computer as today (`commands.choose`, `commands.chosen`, `egress.approved`). Revisions and
      reports live in the planner's record. The `.daodan` format version rises once.
-   - `preselected` (MCP, the command line) runs only the baseline plan.
+   - Who can start the model:
+
+     | Mode | Plan that runs | Correction |
+     | --- | --- | --- |
+     | App, person present | the approved plan | batches of three inside the approved perimeter, then a confirmation |
+     | Detached pass the App starts after the approval | the approved plan | the first batch inside the approved perimeter, then the revision waits |
+     | MCP, command line (`preselected`) | the baseline plan only | none: the model is not started |
+     | Benchmark | the model's plan | batches confirmed only by an explicit flag, recorded `by: flag` |
 4. **Kiri executes and reports each item.** This holds with or without a model.
    - A failed item ends that item, not the run. The items after it in the same module are `not_run`, with the failed
      item as their cause.
@@ -73,10 +92,12 @@ errors back to the model, which corrects the plan.
 5. **The model corrects, in batches of three the person renews.** The owner's rule of 13 December 2026: three
    automatic retries, then the person confirms and three more, and so on until the module works or the person stops.
    - On a failed item the planner receives the plan revision and the report, and answers a new revision.
-   - A revision runs without a new approval only inside a closed perimeter: it changes a toolchain version among those
-     mise lists, an APT package name, a restore by an existing preparation specialist (the specialist's own command,
-     never one the model writes), or an item already in the evidence or already approved. A revision with a
-     constructed or a new command waits for the person, whatever the count.
+   - A revision runs without a new approval only if it stays inside the perimeter approved with the plan. Anything else
+     waits for the person, whatever the count: a constructed or new command, an evidence entry not approved, a version
+     or a package outside the list. A restore is always the specialist's own command, never one the model writes.
+   - The goals do not change. A module succeeds only when every approved goal is reached. A revision that removes, skips
+     or replaces a goal leaves the perimeter and waits for the person. The report still counts that goal as missed.
+   - Each revision carries its difference from the previous revision and from the baseline plan, and the App shows it.
    - A batch is three automatic rounds per module. After the third the person sees the last report and the next
      revision, and either confirms another batch of three or ends the loop. The loop has no other end than success or
      the person's stop.
@@ -86,9 +107,8 @@ errors back to the model, which corrects the plan.
    - An item that ends with `host_denied` or `approval_required` is not corrected. The module waits with that gap, and
      the model never sees the host or the refusal. A connection the App holds open is a wait, not a failure.
    - All rounds belong to one analysis, so a host answered once holds across them.
-   - Where nobody can confirm (MCP, the command line, a detached pass), the loop runs the first batch inside the
-     perimeter and then the revision waits with `plan_revision_unapproved`; the App offers it on the next open. A
-     benchmark confirms batches only with an explicit flag, recorded `by: flag`.
+   - The modes are those of the table in point 3. In a detached pass the revision after the first batch waits with
+     `plan_revision_unapproved`, and the App offers it on the next open.
    - The loop runs inside `run_and_observe`, which owns the executed plan. A revision's key is its input digest plus
      the report digest.
 6. **Without an engine nothing is lost.**
@@ -97,13 +117,21 @@ errors back to the model, which corrects the plan.
    - With an engine, each model revision names the baseline revision it starts from. The model never replaces the
      baseline in silence.
 7. **Measure before promoting.**
-   - The planner stays behind its setting until it passes a gate, written in `benchmarks/module-runtime/README.md`
-     before any run. Each of a small and a large model must pass on its own: modules with a ready start or a verifying
-     suite reach at least the baseline plus X; no project loses a ready module or a verifying suite the baseline had;
-     and characters sent and Kiri minutes stay at most Y times the baseline.
-   - The loop is promoted apart from the planner, by comparing the model with correction to the model without it.
-   - The small model is enough if it stays within 10 points of the large one.
-   - The CI reader's binding rules are removed only where the measure shows the plan does at least as well.
+   - The planner stays behind its setting until it passes a gate written in `benchmarks/module-runtime/README.md`
+     before any run. The metrics are separate, with the owner's initial thresholds, calibrated before the runs:
+     modules with a verified start +10 points over the baseline, suites that really ran +10 points, zero regressions
+     against the baseline, Kiri minutes at most twice the baseline, and +5 points for correction against no correction.
+   - The model's budget is absolute: at most B characters per module and per round, with B written in the rule. The
+     baseline sends nothing to a model, so no multiple of its cost can bound it.
+   - The goals of each module are fixed before the run. A goal removed, skipped or replaced counts as missed.
+   - Each configuration runs three times. A threshold passes on the median, and regressions must be zero in every run.
+     Each of a small and a large model must pass on its own. The small model is enough if it stays within 10 points of
+     the large one.
+   - A pilot comes right after the planner exists, before the App and the loop: five varied projects, the model's plan
+     without correction against the baseline. The work goes on only if the model's plan does at least as well, with no
+     regression.
+   - The CI reader's binding rules are removed only where the measure shows the plan does at least as well. The
+     baseline plan stays complete.
 
 ## Alternatives considered
 

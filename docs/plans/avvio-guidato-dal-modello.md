@@ -1,6 +1,7 @@
 # Piano: ambiente e avvio dei moduli pianificati dal modello, corretti dal rapporto di Kiri
 
-**Stato al 13 dicembre 2026** · Proposta. Nessuna riga di codice finché il proprietario non approva questo piano.
+**Stato al 13 dicembre 2026** · Il proprietario ha approvato F0, M e F1. Il resto è approvato alle tre invarianti
+qui sotto, ora scritte anche nell'ADR.
 L'[ADR](../adr/2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
 motiva la scelta. I percorsi sono relativi a `daodan/core/`.
 
@@ -14,6 +15,12 @@ all'App solo come un'altra proposta accanto all'originale, e la differenza fra c
 ha lettori (`delegated_tasks/commands.py:640-678`, `752-807`). Il compito gira una volta, prima di eseguire qualsiasi
 cosa, e nessun esito di Kiri torna mai a lui (`pipeline/__init__.py:285-301`). Il lavoro vero lo fanno regole scritte
 a mano sulla forma dei workflow.
+
+**Tre invarianti (il proprietario, 13 dicembre).** Valgono per ogni fase dopo F1.
+
+1. Il modello non può ampliare da solo le proprie autorizzazioni.
+2. Il modello non può ridefinire che cosa significa aver avuto successo.
+3. Ogni revisione si confronta con la precedente e con il piano di base.
 
 ## 1. La revisione è ancora valida su develop
 
@@ -68,13 +75,17 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 
 | Fase | Dipende da | Stima | Risultato verificabile |
 |---|---|---|---|
-| F0 · Prerequisiti e rapporto per voce | Nessuna | 3 giorni | Le riproduzioni dei rilievi «prerequisito» passano invertite; il rapporto per voce ha un test sul motore finto |
-| M · Regola di decisione | Nessuna | Mezza giornata | Commit con X, Y e la clausola di rimozione, prima di ogni corsa |
-| F1 · Evidenze per modulo | F0 | 2 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
-| F2 · Il modello pianifica | F1, M | 3 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
-| F3 · La persona approva il piano | F2 | 2 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione è l'impronta della revisione |
-| F4 · Correzione | F0, F3 | 2-3 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
-| F5 · Misura e decisione | F4 | 1-2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande |
+| F0 · Prerequisiti e rapporto per voce | Nessuna | 4-5 giorni | Le riproduzioni dei rilievi «prerequisito» passano invertite; il rapporto per voce ha un test sul motore finto |
+| M · Regola di decisione | Nessuna | Mezza giornata | Commit con le soglie e la clausola di rimozione, prima di ogni corsa |
+| F1 · Evidenze per modulo | F0 | 2-3 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
+| F2 · Il modello pianifica | F1, M | 3-4 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
+| P · Prova pilota | F2 | 1 giorno più Modal | Piano del modello contro piano di base su cinque repository, prima di investire in F3 e F4 |
+| F3 · La persona approva piano, obiettivi e perimetro | P | 3-4 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione copre piano, obiettivi e perimetro |
+| F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
+| F5 · Misura e decisione | F4 | 2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
+
+Totale: 18-24 giorni di sviluppo, attese di CI e Modal escluse. Persistenza, invalidazione del riuso, autorizzazioni e
+ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### F0 · Prerequisiti e rapporto per voce
 
@@ -101,11 +112,26 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 
 ### M · La regola di decisione, scritta prima
 
-- [ ] In `benchmarks/module-runtime/README.md`, «Decision rule», con i numeri X e Y scritti prima: ognuno dei due
-      modelli, da solo, porta i moduli con un avvio pronto o una suite che verifica ad almeno il piano di base più X;
-      nessun progetto perde un modulo pronto o una suite che il piano di base aveva; caratteri inviati e minuti di Kiri
-      restano al più Y volte il piano di base. La correzione si promuove a parte (modello con correzione contro modello
-      senza). Il modello piccolo basta se resta entro 10 punti dal grande. Un commit che precede ogni corsa.
+- [ ] In `benchmarks/module-runtime/README.md`, «Decision rule», un commit che precede ogni corsa. Metriche separate,
+      con le soglie iniziali del proprietario, da calibrare prima delle prove e non dopo:
+
+      | Metrica | Soglia |
+      |---|---:|
+      | Moduli con avvio verificato | +10 punti percentuali sul piano di base |
+      | Suite eseguite davvero (almeno un test eseguito) | +10 punti percentuali |
+      | Regressioni rispetto al piano di base (un modulo pronto o una suite che si perde) | 0 |
+      | Minuti di Kiri | al più 2 volte il piano di base |
+      | Guadagno della correzione (con contro senza) | +5 punti percentuali |
+      | Caratteri inviati al modello | al più B per modulo e per giro, B scritto qui |
+
+- [ ] Il bilancio del modello è assoluto: il piano di base non manda nulla al modello, quindi nessun multiplo del suo
+      costo ha senso.
+- [ ] Ogni configurazione gira tre volte. Una soglia passa sulla mediana delle tre; le regressioni devono essere zero in
+      ognuna.
+- [ ] Ognuno dei due modelli, piccolo e grande, deve passare da solo. Il piccolo basta se resta entro 10 punti dal
+      grande.
+- [ ] Gli obiettivi di ogni modulo (le suite e gli avvii che il piano di base dichiara) si fissano prima della corsa e
+      si contano tutti: una suite tolta, saltata o sostituita conta come mancata.
 - [ ] L'insieme proposto dalla revisione: normcap, healthchecks, mealie, paperless-ngx, spotify-player, codex-monitor,
       supersonic, tiny-rdm, pdfsam, docuseal, lldap, halloy, alacritty, czkawka, radicale, whisper-webui.
 
@@ -141,15 +167,37 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
       leggono una forma sola. Ogni revisione del modello nomina la revisione di base da cui parte.
 - [ ] Il compito resta dietro la sua impostazione finché F5 non lo promuove.
 
-### F3 · La persona approva il piano
+### P · Prova pilota, subito dopo F2
+
+- [ ] Su cinque repository dell'insieme di M, diversi fra loro: normcap (Python, interfaccia desktop), healthchecks
+      (Django), paperless-ngx (web con servizi), alacritty (Rust), lldap (Rust con interfaccia web).
+- [ ] Il piano del modello senza correzione contro il piano di base, eseguiti in Kiri dal benchmark con il flag
+      `by: flag`; obiettivi fissati prima, con le metriche di M, tre ripetizioni, modello piccolo e grande.
+- [ ] Si prosegue con F3 e F4 solo se il piano del modello fa almeno quanto il piano di base, senza regressioni. Se
+      no, ci si ferma e si rivede F1 o F2 prima di investire nel viewer e nel ciclo. F5 resta la valutazione definitiva.
+
+### F3 · La persona approva piano, obiettivi e perimetro
 
 - [ ] L'App mostra ogni voce con il testo esatto che Kiri eseguirà, l'evidenza che cita o su cui poggia e gli host che
       può chiedere (chiude C05.2, C06.2). Solo componenti di Sigrid nella shell di Imago.
-- [ ] L'approvazione è una riga `command_choice` la cui impronta copre le voci ordinate della revisione, verificata sul
+- [ ] Insieme al piano la persona approva, per ogni modulo:
+  - **gli obiettivi**: le suite e gli avvii da raggiungere, presi dal piano di base e da ciò che aggiunge il modello;
+  - **il perimetro**: l'elenco preciso delle modifiche che una correzione può fare da sola. Le versioni ammesse per
+    ogni toolchain, i pacchetti apt (dall'archivio Ubuntu, per nome), i restore per specialista e cartella, e le
+    voci del piano approvato.
+- [ ] Essere documentato nel repository non equivale a essere autorizzato: una voce dell'evidenza che la persona non
+      ha approvato non è nel perimetro.
+- [ ] L'approvazione è una riga `command_choice` la cui impronta copre voci, obiettivi e perimetro, verificata sul
       computer della persona (`commands.choose`, `commands.chosen`, `egress.approved`). Revisioni e rapporti stanno nel
       record del pianificatore. La versione del formato `.daodan` sale una volta.
-- [ ] `preselected` (MCP, riga di comando) esegue solo il piano di base.
+- [ ] Chi può attivare il modello:
 
+      | Modalità | Piano eseguito | Correzione |
+      |---|---|---|
+      | App, persona presente | il piano approvato | blocchi di tre dentro il perimetro approvato, poi conferma |
+      | Passaggio staccato avviato dall'App dopo l'approvazione | il piano approvato | il primo blocco dentro il perimetro approvato, poi la revisione aspetta |
+      | MCP, riga di comando (`preselected`) | solo il piano di base | nessuna: il modello non si attiva |
+      | Benchmark | il piano del modello | blocchi confermati solo dal flag esplicito, registrato `by: flag` |
 ### F4 · Correzione
 
 - [ ] La coda del log va al modello solo dopo `container.masker` e poi Secretlint, fail-closed, con un tetto di
@@ -157,24 +205,28 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 - [ ] Il pianificatore riceve la revisione e il rapporto e risponde una revisione nuova.
 - [ ] Regola del proprietario (13 dicembre): tre tentativi automatici, poi la persona conferma e altri tre, e così via
       finché il modulo funziona o la persona si ferma. Nessun'altra fine.
-- [ ] Gira da sola solo una revisione dentro il perimetro chiuso: versione di una toolchain fra quelle di mise, nome di
-      un pacchetto apt, restore di uno specialista esistente (il suo comando, mai uno scritto dal modello), una voce già
-      nell'evidenza o già approvata. Un comando costruito o nuovo aspetta la persona, a qualsiasi giro.
+- [ ] Gira da sola solo una revisione che resta dentro il perimetro approvato in F3 (invariante 1). Tutto il resto
+      aspetta la persona, a qualsiasi giro: un comando costruito, un comando nuovo, una voce dell'evidenza non
+      approvata, una versione o un pacchetto fuori dall'elenco.
+- [ ] Gli obiettivi non cambiano (invariante 2). Il modulo riesce solo quando tutti gli obiettivi approvati sono
+      raggiunti. Una revisione che toglie, salta o sostituisce un obiettivo esce dal perimetro e aspetta la persona, e
+      nel rapporto quell'obiettivo resta contato come mancato.
+- [ ] Ogni revisione porta la differenza con la precedente e con il piano di base, e l'App la mostra (invariante 3).
 - [ ] Dopo il terzo giro l'App mostra l'ultimo rapporto e la revisione successiva: «Altri 3 tentativi» o «Termina».
       Il blocco finisce prima, e chiede, quando la stessa voce fallisce due volte allo stesso modo (stesso tipo di
       lacuna, codice d'uscita e digest della coda). Ogni blocco riporta chiamate al modello e minuti di Kiri.
 - [ ] Una voce che finisce con `host_denied` o `approval_required` non si corregge, e il modello non vede l'host. Una
       connessione che l'App tiene aperta è un'attesa, non un fallimento.
-- [ ] Senza chi conferma (MCP, riga di comando, passaggio staccato) gira il primo blocco dentro il perimetro, poi la
-      revisione aspetta con `plan_revision_unapproved` e l'App la offre alla prossima apertura. Il benchmark conferma i
-      blocchi solo con un flag esplicito, registrato `by: flag`. Tutti i giri di un modulo sono una sola analisi per gli
-      host.
+- [ ] Le modalità sono quelle della tabella di F3. In un passaggio staccato, dopo il primo blocco la revisione aspetta
+      con `plan_revision_unapproved` e l'App la offre alla prossima apertura. Tutti i giri di un modulo sono una sola
+      analisi per gli host.
 - [ ] Si riesegue solo il modulo corretto. La chiave del riuso porta il digest dell'input e del rapporto (C12).
 
 ### F5 · Misura e decisione
 
 - [ ] La corsa del corpus su Modal: piano di base, modello senza correzione, modello con correzione; modello piccolo e
-      grande con `janura-bench`. Le richieste di rete si approvano una volta per analisi.
+      grande con `janura-bench`; tre ripetizioni; obiettivi fissati prima. Le richieste di rete si approvano una volta
+      per analisi.
 - [ ] Se la regola passa: con un motore configurato l'App offre per default il piano del modello; le regole di legame
       di `premap/renovate.py` si riducono a ciò che serve al piano di base. Se non passa: il compito resta spento e la
       parte che non paga si toglie.
@@ -183,13 +235,16 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 
 ## 4. Decisioni del proprietario
 
-- **Correzioni (13 dicembre).** Dentro il perimetro chiuso, blocchi di tre tentativi automatici; dopo ogni blocco la
-  persona conferma altri tre o termina, finché il modulo funziona. Vedi F4.
+- **Correzioni (13 dicembre).** Blocchi di tre tentativi automatici; dopo ogni blocco la persona conferma altri tre o
+  termina, finché il modulo funziona. Vedi F4.
+- **Revisione del piano (13 dicembre).** Approvate F0, M e F1. Il perimetro e gli obiettivi si approvano all'inizio con
+  il piano. La regola M ha metriche separate, un bilancio assoluto per il modello e tre ripetizioni. La prova pilota P
+  viene prima di F3. Il piano di base resta completo anche in futuro. Il resto è approvato alle tre invarianti.
 
 Ancora aperta:
 
-1. **Il piano di base senza modello** resta la preselezione di oggi, con le correzioni di F0. Dopo la misura si decide
-   se ridurre le regole di legame anche per chi non ha un modello.
+1. **Le regole di legame del piano di base.** Il piano di base resta completo. Dopo la misura si decide se le regole di
+   legame scritte a mano si riducono anche per chi non ha un modello.
 
 ## 5. Rischi
 
