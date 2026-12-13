@@ -2647,10 +2647,13 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         server.server_close()
 
 
-def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(levels, tmp_path):
+def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(
+        levels, tmp_path, monkeypatch):
     """`/api/app/project/records` lists the Meta-Code cards of the head; a card's field has its history and is
     confirmed by its key and pointer, as a node's name is, and the revision names the card."""
     from daodan.core import card_store, snapshot_store
+    # Other tests write cards on the same module-scoped snapshot.
+    monkeypatch.setattr(card_store, "default_cards_path", lambda manifest: tmp_path / "cards.sqlite")
     app = recording(levels, tmp_path)
     run_dir = levels.root / "runs" / "levels"
     manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))

@@ -747,7 +747,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
         assert analyse() == 4
         (conflict,) = project_file.conflicts(db)
         assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "Runs the nightly job"}
-        assert conflict["provenance"] == {"origin": "model", "producer": "meta_code"}  # the payload's producer
+        assert conflict["provenance"] == {"analysis": 3, "origin": "model", "producer": "meta_code"}
         assert project_records.kept(db, kind="card")[0]["payload"]["purpose"] == "Runs the job"
         assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="alfio") == 5
         # R6: the system map is gone and a store cannot be read: their records end, with a gap that says why
