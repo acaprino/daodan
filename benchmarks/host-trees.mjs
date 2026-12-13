@@ -6,7 +6,7 @@ import { Language, Parser } from 'web-tree-sitter';
 const resolve = createRequire(import.meta.url).resolve;
 const literals = JSON.parse(await readFile(new URL('host-literals.json', import.meta.url), 'utf8'));
 await Parser.init();
-for (const [name, { source }] of Object.entries(literals)) {
+for (const [name, { source }] of Object.entries(literals).sort((a, b) => a[1].file.localeCompare(b[1].file))) {
   const language = await Language.load(resolve(`@lumis-sh/wasm-${name}/tree-sitter-${name}.wasm`));
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source);
