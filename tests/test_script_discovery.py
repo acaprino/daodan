@@ -52,8 +52,7 @@ def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_d
     stack = {"schema": stack_recognition.SCHEMA, "inventory_digest": record["binding"]["inventory_digest"],
              "found": [{"id": "tkinter", "signs": [sign]},
                        {"id": "streamlit", "signs": [{**sign, "path": "web/main.py", "value": "streamlit"}]}]}
-    path = stack_recognition.path(manifest)
-    path.write_text(json.dumps(stack), encoding="utf-8")
+    stack_recognition._publish(manifest, stack)
     task = commands.given(manifest, premap_record=record)
     assert task["gui_imports"] == {"main.py": [{"tech": "tkinter", "import": "tkinter", "line": 3}]}
     assert [s["argv"] for s in task["found"]["starts"]] == [["window"]]
@@ -63,9 +62,9 @@ def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_d
     assert dynamic.preselected(offered) == offered and not marker.exists()
 
     sign["line"] = 4
-    path.write_text(json.dumps(stack), encoding="utf-8")
+    stack_recognition._publish(manifest, stack)
     assert commands.state(manifest, premap_record=record, environment={}) == "stale"
-    path.write_text(json.dumps({**stack, "inventory_digest": "another snapshot"}), encoding="utf-8")
+    stack_recognition._publish(manifest, {**stack, "inventory_digest": "another snapshot"})
     assert "gui_imports" not in commands.given(manifest, premap_record=record)
     assert premap.state(manifest, sources=sources)["state"] == "fresh"
 
@@ -76,11 +75,11 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
         "viewer.py": script, "launcher.py": "from viewer import run\nrun()\n",
         "README.md": "Run the desktop viewer with python launcher.py\n",
     })
-    stack_recognition.path(manifest).write_text(json.dumps({
+    stack_recognition._publish(manifest, {
         "schema": stack_recognition.SCHEMA, "inventory_digest": record["binding"]["inventory_digest"],
         "found": [{"id": "tkinter", "signs": [{"sign": "source", "source": "stack-analyser",
                                                "path": "viewer.py", "value": "tkinter", "line": 1}]}],
-    }), encoding="utf-8")
+    })
     assert not script_discovery.proposed(manifest, record).get("starts")
     launch = command(argv=["python", "launcher.py"], declared_in="README.md:1", has="python launcher.py",
                      runner="python", surface="desktop", port=None)

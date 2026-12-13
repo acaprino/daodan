@@ -37,16 +37,26 @@ def test_dockerfile_and_compose_keep_the_original_registry_and_owning_publisher(
     context = Context(manifest, events.Bus(), fast_scan=True)
     RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
     facts = json.loads(Path(FindModules.run(context)["premap"]).read_text(encoding="utf-8"))
-    packages = {d["name"] for d in facts["packages"] if d["ecosystem"] == "docker"}
-    assert packages == {"postgres", "private.example:5000/library/postgres", "custom/redis"}
+    # The static scan already sees the original repositories. BuildKit still owns stage resolution.
+    images = [p for p in facts["packages"] if p["ecosystem"] == "docker"]
+    assert {p["name"] for p in images if premap._file(p["declared_in"]) == "compose.yaml"} == {
+        "postgres", "private.example:5000/library/postgres", "custom/redis"}
+    dockerfile = [p for p in images if premap._file(p["declared_in"]) == "Dockerfile"]
+    assert {p["name"] for p in dockerfile} == {
+        "redis", "mirror.example/redis", "localhost:5000/playwright", "mcr.microsoft.com/playwright"}
+    assert len(images) == 7 and all(p["sources"][0].startswith("stack-analyser@") for p in dockerfile)
     assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in facts["gaps"])
     stages = [{"line": n, "base": base} for n, base in enumerate((
         "registry-1.docker.io/library/redis:7", "mirror.example/redis", "localhost:5000/playwright",
         "mcr.microsoft.com/playwright:v1"), 1)]
-    replay = premap.dockerfile.read(None, [{"argv": ["daodan-dockerfile", "Dockerfile", "{}"]}], [
-        {"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
-    facts.update(docker_builds=replay["facts"]["docker_builds"])
-    facts["packages"].extend(replay["facts"]["packages"])
+
+    def replay(commands):
+        return [{"returncode": 0, "stdout": json.dumps({"builds": []} if cmd["argv"][0] == "sh" else {"stages": stages}),
+                 "stderr": ""} for cmd in commands]
+
+    facts = premap.write(manifest, sources=(premap.module_graph, premap.dockerfile, premap.stack_packages), runner=replay)
+    merged = [p for p in facts["packages"] if premap._file(p["declared_in"]) == "Dockerfile"]
+    assert len(merged) == 4 and all(len(p["sources"]) == 2 and "#L" in p["declared_in"] for p in merged)
     stack = technologies.ensure(manifest, facts=facts)
     packages = {d["name"] for d in facts["packages"] if d["ecosystem"] == "docker"}
     assert packages == {"postgres", "private.example:5000/library/postgres", "custom/redis",

@@ -435,8 +435,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core.dynamic import APP, app
     found = {}
     try:
-        if stack_recognition.state(manifest) == "fresh":
-            record = stack_recognition.recorded(manifest)
+        if record := stack_recognition.fresh(manifest):
             checker = next((c for c in record.get("checkers", ()) if c.get("checker") == "stack-analyser"), {})
             state = ({"state": "done"} if checker.get("state") == "ran" else
                      {"state": "failed", "cause": checker.get("reason")} if checker else {"state": "pending"})

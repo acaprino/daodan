@@ -42,7 +42,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
-                    poetry, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
+                    poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -53,7 +53,7 @@ DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its com
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
-           sbt, dotnet)
+           sbt, dotnet, stack_packages)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
 # names runs only for a tool the stack found (`_chosen`); the others run on every project.
@@ -117,6 +117,7 @@ class Context:
         self.inventory = modules._Inventory(store)
         self._graph = None
         self.stated: dict = {}
+        self.stack: dict = {}
 
     @property
     def graph(self) -> dict:
@@ -141,10 +142,10 @@ def _canonical(value) -> str:
     return json.dumps(value, sort_keys=True)
 
 
-def _same(facet: str, field: str, a, b) -> bool:
+def _same(facet: str, field: str, a, b, ecosystem=None) -> bool:
     # Names fold as PEP 503 does: uv prints `acme-cli` for `acme_cli`; a unit's name is compared only between
     # entries of the same root and kind.
-    if (facet, field) == ("units", "name") and a and b:
+    if field == "name" and (facet == "units" or (facet == "packages" and ecosystem == "pypi")) and a and b:
         return normalize_pypi_name(a) == normalize_pypi_name(b)
     if (facet, field) in (("toolchains", "declared_in"), ("packages", "declared_in")) and a and b:
         return str(a).split("#", 1)[0] == str(b).split("#", 1)[0]
@@ -171,7 +172,7 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
             "#" in str(value) and "#" not in str(holder[name])):  # the same file, and its line
         holder[name] = value
-    elif not _same(facet, field, holder[name], value):
+    elif not _same(facet, field, holder[name], value, entry.get("ecosystem")):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
 
@@ -231,17 +232,67 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
-def _add(facet: str, entries: list[dict], item: dict, source: str, identity: dict) -> None:
-    match = None
+def package_variant(item: dict):
+    """Multiple jobs can use the same action at different refs within one workflow."""
+    return item.get("version") if item.get("ecosystem") == "github-actions" else item.get("marker")
+
+
+def _package_matcher(entries: list[dict], source: str):
+    """Hash join on package identity. A reader can confirm each previous declaration only once.
+    Index the exact condition and version as well as either unspecified (Ellipsis means any)."""
+    def site(item):
+        ecosystem, name = item["ecosystem"], item["name"]
+        return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
+                _file(item.get("declared_in")))
+
+    def keys(item):
+        base = site(item)
+        for variant in (package_variant(item) or None, ...):
+            for version in (item.get("version") or None, ...):
+                yield base, variant, version
+
+    index: dict[tuple, set[int]] = {}
+    for i, entry in enumerate(entries):
+        if source not in entry["sources"] and entry.get("declared_in") is not None:
+            for key in keys(entry):
+                index.setdefault(key, set()).add(i)
+
+    def match(item):
+        if not index or item.get("declared_in") is None:
+            return None
+        base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
+        found = index.get((base, variant, ...))
+        if found:
+            if len(found) > 1 and version:
+                found = index.get((base, variant, version))
+        else:
+            # Only an unmarked declaration can corroborate a different condition.
+            fallback = None if variant else ...
+            found = index.get((base, fallback, version or ...))
+            if not found and version:
+                found = index.get((base, fallback, None))
+        if not found or len(found) != 1:
+            return None
+        i = next(iter(found))
+        for key in keys(entries[i]):
+            index[key].remove(i)
+        return entries[i]
+
+    return match
+
+
+def _match(facet: str, entries: list[dict], item: dict, source: str, identity: dict):
     for level in identity[facet]:
         if any(item.get(field) is None for field in level):
             continue
         found = [e for e in entries if source not in e["sources"]
-                 and all(field in e and _same(facet, field, e[field], item[field]) for field in level)]
-        if len(found) == 1:
-            match = found[0]
+                 and all(field in e and _same(facet, field, e[field], item[field], item.get("ecosystem")) for field in level)]
         if found:
-            break
+            return found[0] if len(found) == 1 else None
+    return None
+
+
+def _add(facet: str, entries: list[dict], item: dict, source: str, match: dict | None) -> None:
     if match is None:
         match = {"sources": [], "_from": {}}
         entries.append(match)
@@ -262,7 +313,7 @@ def _covered(parts: list[dict]) -> dict[tuple, str]:
             for path in paths}
 
 
-def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
+def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = False) -> dict:
     """The facts of `parts` (`{"source", "rank", "facts", "covers"}`) as one entry per fact, each facet one of `identity`
     (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring.
     `covers` (`{kind: [paths]}`, `_covered`) is where a source answers for every unit or gap of a kind: a unit of that
@@ -274,9 +325,14 @@ def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
         for facet, items in (parts[i].get("facts") or {}).items():
             if facet not in identity:
                 raise ValueError(f"{parts[i]['source']}: no facet {facet} in the record")
+            if for_model and facet == "packages":  # model commands consume structure and tools, never package results
+                continue
             entries = out.setdefault(facet, [])
+            source = parts[i]["source"]
+            lookup = _package_matcher(entries, source) if facet == "packages" else None
             for item in items:
-                _add(facet, entries, item, parts[i]["source"], identity)
+                match = lookup(item) if lookup else _match(facet, entries, item, source, identity)
+                _add(facet, entries, item, source, match)
     for entries in out.values():
         for entry in entries:
             entry.pop("_from")
@@ -466,9 +522,11 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
             and (store.get("excluded") or []) == binding.get("excluded")
 
 
-def _inputs(digest, root, sources) -> str:
+def _inputs(digest, root, sources, stack=None) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7",
              "compose-dotenv-v2"]
+    if stack_packages in sources:
+        value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -603,10 +661,9 @@ def _chosen(sources, tools) -> tuple:
     return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)
 
 
-def _tools(manifest: Path, digest: str):
-    """The build tools the stack step found for the inventory of `digest` (`stack_recognition.named`)."""
+def _stack(manifest: Path, digest: str):
     from daodan.core import stack_recognition
-    return stack_recognition.named(manifest, digest)
+    return stack_recognition.for_inventory(manifest, digest)
 
 
 # The remedy of a source's gap by its kind, where the source states none (`_explain`): only kinds whose remedy does not
@@ -636,7 +693,7 @@ def _explain(gap: dict) -> dict:
     return {"cause": gap.get("detail") or gap["kind"], "remedy": remedy, **gap}
 
 
-def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None) -> dict:
+def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
     `root` the project's absolute path where it ran; `tools`, the build tools the stack found, chooses the sources
@@ -644,10 +701,12 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     sources = _chosen(sources, tools)
     context = Context(manifest, store)
     digest = inventory_digest(store)
+    if stack_packages in sources:
+        context.stack = _stack(manifest, digest) if stack is None else stack
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
     for i in readers + [i for i in range(len(sources)) if i not in readers]:
-        context.stated = {} if i in readers else join([part for _, part, _ in ran.values() if part])
+        context.stated = {} if i in readers else join([part for _, part, _ in ran.values() if part], for_model=True)
         toolchains = context.stated.get("toolchains", ())
         # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
         refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
@@ -672,7 +731,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     record = {"schema": SCHEMA,
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
-              "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
+              "inputs_digest": _inputs(digest, store["root"], sources, context.stack), "sources": statuses, **join(parts)}
     # The build configuration and requirements files augment locked units. They can supply model inputs
     # without creating a project when uv has supplied none. A requirements-only unit has its own manifest.
     locked = python_manifests.uv_manifests(context.inventory)
@@ -705,7 +764,8 @@ def write(manifest: Path, sources=None, runner=None, report=None) -> dict:
     confinement.reject_link_chain(target)
     with open_snapshot(manifest) as store:
         stamp = _snapshot_stamp(manifest)
-        record = derive(manifest, store, sources, runner, report, _tools(manifest, inventory_digest(store)))
+        stack = _stack(manifest, inventory_digest(store))
+        record = derive(manifest, store, sources, runner, report, stack.get("tools"), stack=stack)
         if inventory_digest(store) != record["binding"]["inventory_digest"] or _snapshot_stamp(manifest) != stamp:
             raise ValueError("snapshot changed during the pre-map; retry")
         record["binding"]["snapshot_stamp"] = stamp
@@ -734,9 +794,10 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     except (OSError, ValueError) as error:
         return {**report, "state": "corrupt", "reason": str(error)}
     binding = record.get("binding") or {}
-    sources = _chosen(sources, _tools(manifest, binding.get("inventory_digest")))
     digest = binding.get("inventory_digest")
-    inputs = _inputs(digest, binding.get("root"), sources)
+    stack = _stack(manifest, digest)
+    sources = _chosen(sources, stack.get("tools"))
+    inputs = _inputs(digest, binding.get("root"), sources, stack)
     if record.get("inputs_digest") != inputs or not binding_matches(manifest, binding):
         return {**report, "state": "stale", "reason": "snapshot or sources changed since the pre-map"}
     return {**report, **freshness(record, runner)}

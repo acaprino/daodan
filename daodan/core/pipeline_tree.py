@@ -144,10 +144,11 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Framework, librerie, strumenti di build e servizi, ognuno con il file che lo prova. Legge file, non esegue nulla.", all=True)
+    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Riconosce le tecnologie e registra le dipendenze dichiarate nei file, anche fuori catalogo. Legge i file senza eseguire il progetto.", all=True)
     row("s3", "p3", "menzioni di host", "registry_hosts.py", "regola", "host", "Codice nostro sull'anagrafica dei servizi", "Un host di un servizio noto in un URL dei sorgenti è una menzione, non una prova.", all=True)
 
     # 4 moduli (find_modules)
+    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
     row("s4", "p4", "lettori dei manifest", "build_units.py", "lettore", "host", "Circa 35 lettori scritti a mano, uno per tipo di manifest", "Le unità di build da package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml e altri. È ciò che fa i moduli senza container.", fam=["npm", "python", "jvm", "go", "cargo", "dotnet", "native"], status="doppione con lo stack: da decidere", declared="modules.py")
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti e gli script di avvio che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),
@@ -194,7 +195,7 @@ def tree(decl: dict) -> dict:
     for name, file, kind, where, tool, does, fam in B:
         row("s4", "p4", name, "premap/" + file, kind, where, tool, does, fam=fam, declared=name)
     row("s4", "p4", "gitmodules", "premap/gitmodules.py", "lettore", "host", ".gitmodules", "I submodule Git dichiarati.", all=True, declared="gitmodules")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "I pacchetti dichiarati per ogni gestore: un terzo lettore degli stessi manifest.", all=True, status="doppione: da misurare", declared="renovate")
+    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
 
     # 5 punti di ingresso (find_entry_points)
@@ -310,6 +311,7 @@ def tree(decl: dict) -> dict:
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
             "lettori degli ingressi": "per ogni file letto",
             "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS, "menzioni di host": "per ogni URL nei sorgenti",
+            "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",
             "dialetti CSS": "se ci sono fogli Sass, Less, Stylus o Tailwind", "lettore dell'indice": "per ogni indice prodotto",
@@ -347,7 +349,7 @@ def tree(decl: dict) -> dict:
             r["when"] = WHEN.get(name, "")
         r["when_plan"] = ("se il passo 3 ha trovato " + FOUND[name]) if name in FOUND else r["when"]
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
-              "s3": "stack-recognition.json, con il file che prova ogni voce", "s4": "modules.json, premap.json e technologies.json",
+              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json e technologies.json",
               "s5": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s6": "gli archi provati (engine-edges.sqlite)",
               "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",

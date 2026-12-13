@@ -147,14 +147,19 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
     """(ecosystem, name, path, line, version) from the pre-map's `packages`, `services` and `docker_builds`; `version`,
     the package fact's (as its manifest writes it), None for none and for an image. A package a central file
     declares is also at each file that uses it (`used_in`), with the central version: the module's link to it."""
+    return [(eco, name, path, line, item.get("version")) for eco, name, path, line, item in package_sites(manifest, facts)]
+
+
+def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | None, int | None, dict]]:
+    """Each declaration site with the package fact that supplied its version, conditions and sources."""
     raw = facts.get("packages")
     if raw is None and "sources" not in facts:
         raw = package_facts(manifest)
-    out: list[tuple[str, str, str | None, int | None, str | None]] = []
+    out: list[tuple[str, str, str | None, int | None, dict]] = []
     for item in raw or ():
         for place in [item.get("declared_in"), *(item.get("used_in") or ())]:
             path, line = _split_declared_in(place)
-            out.append((item["ecosystem"], item["name"], path, line, item.get("version")))
+            out.append((item["ecosystem"], item["name"], path, line, item))
     seen = {("docker", declared_image(name), path) for eco, name, path, *_ in out if eco == "docker"}
     for service in facts.get("services") or ():
         if service.get("image"):
@@ -162,7 +167,7 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
             img = declared_image(service["image"])
             if img and ("docker", img, path) not in seen:
                 seen.add(("docker", img, path))
-                out.append(("docker", img, path, None, None))
+                out.append(("docker", img, path, None, {}))
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
         for stage in premap.dockerfile.external_stages(build):
@@ -171,7 +176,7 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
                 img = declared_image(base)
                 if img and ("docker", img, dockerfile) not in seen:
                     seen.add(("docker", img, dockerfile))
-                    out.append(("docker", img, dockerfile, stage.get("line"), None))
+                    out.append(("docker", img, dockerfile, stage.get("line"), {}))
     return out
 
 

@@ -253,9 +253,8 @@ class RecognizeStack:
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh (`stack_recognition.state`); else None."""
         from daodan.core import stack_recognition
-        if stack_recognition.state(context.manifest, retry_failed=True) != "fresh":
-            return None
-        return RecognizeStack.summary(context.manifest, stack_recognition.recorded(context.manifest))
+        record = stack_recognition.fresh(context.manifest, retry_failed=True)
+        return RecognizeStack.summary(context.manifest, record) if record is not None else None
 
     @staticmethod
     def summary(manifest: Path, record: dict) -> dict:

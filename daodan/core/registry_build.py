@@ -80,10 +80,7 @@ RUNE_BRANDS = ("runeicons-brands", "0.1.0")
 _MARK_VERSIONS = {"simple-icons": SIMPLE_ICONS[1], "rune-brands": RUNE_BRANDS[1]}
 CNCF_COMMIT = "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
 AGENT = "daodan-registry-build"
-# stack-analyser dependency types, as ecosystems (`stack_recognition` reads them the other way round).
-ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
-              "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
-              "terraform.resource": "terraform-resource", "deno": "deno"}
+ECOSYSTEMS = stack_analyser.ECOSYSTEMS
 # stack-analyser technology types, as node types; the ones not here are projects of type `altro`.
 SERVICE_TYPES = {"db": "database", "storage": "database", "queue": "coda", "messaging": "coda",
                  "auth": "autenticazione", "payment": "gateway"}

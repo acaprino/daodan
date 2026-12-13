@@ -1,0 +1,207 @@
+"""The stack step supplies package facts, including declarations outside its technology catalogue."""
+import json
+from unittest.mock import Mock
+
+import pytest
+
+from test_codebase_map_stack_recognition import snapshot_of
+
+from daodan.core import app_view, confinement, premap, service_registry, stack_analyser, stack_recognition, technologies
+
+
+SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
+
+
+def test_only_sited_declarations_cross_the_stack_boundary():
+    item = {"type": "npm", "name": "unknown", "path": "package.json", "source": "stack-analyser"}
+    packages = []
+    _, gaps = stack_recognition.found(
+        {"dependencies": [["npm", "guessed", "1.0"]], "childs": [{"declarations": [item]}],
+         "declarations": [item, {**item, "path": "../package.json"}, {**item, "line": True},
+                          {**item, "path": "vendor/package.json"}, {**item, "source": "other"},
+                          {**item, "type": "unknown"}, {**item, "version": []}]},
+        {"entries": []}, {"package.json", "vendor/package.json"}, ("vendor",), packages=packages)
+    assert packages == [{"ecosystem": "npm", "name": "unknown", "declared_in": "package.json"}]
+    assert {"kind": "evidence_malformed", "count": 6} in gaps
+
+
+def test_recovery_invalidates_the_pre_map_even_with_unchanged_tool_ids(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
+    sources = (premap.stack_packages,)
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    record = stack_recognition.ensure(manifest)
+    assert not premap.write(manifest, sources).get("packages")
+    assert premap.state(manifest, sources)["state"] == "fresh"
+    record.update(packages=[{"ecosystem": "npm", "name": "demo-lib", "declared_in": "package.json"}],
+                  package_source=stack_analyser.VERSION)
+    stack_recognition._publish(manifest, record)
+    assert premap.state(manifest, sources)["state"] == "stale"
+    [item] = premap.write(manifest, sources)["packages"]
+    assert item["sources"] == [SOURCE]
+    for changed in ({"inventory_digest": "different"}, {"package_source": "older"}, {"ran": []}):
+        stack_recognition._publish(manifest, {**record, **changed})
+        assert not premap.write(manifest, sources).get("packages")
+
+
+def test_changed_cache_is_never_used_even_with_valid_paths_and_unchanged_inventory(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "cache"))
+    scan = Mock(return_value={"declarations": [
+        {"source": "stack-analyser", "type": "npm", "name": "real", "path": "package.json"}]})
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    record = stack_recognition.ensure(manifest)
+    target = stack_recognition.path(manifest)
+    [original] = record["packages"]
+    for edited in ([{**original, "name": "changed"}], [{**original, "declared_in": "../outside"}], [None]):
+        target.write_text(json.dumps({**record, "packages": edited}))
+        assert stack_recognition.recorded(manifest) == {}
+        assert stack_recognition.state(manifest) == "stale"
+        assert not premap.write(manifest, (premap.stack_packages,)).get("packages")
+        assert stack_recognition.ensure(manifest) == record
+    assert scan.call_count == 4
+    stack_recognition._receipt(target).unlink()
+    assert stack_recognition.recorded(manifest) == {}
+    assert stack_recognition.ensure(manifest) == record
+    assert scan.call_count == 5
+
+
+def test_cache_link_is_refused_even_when_its_bytes_are_authentic(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"main.py": "pass"})
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    record = stack_recognition.ensure(manifest)
+    target = stack_recognition.path(manifest)
+    outside = target.rename(tmp_path / "outside")
+    try:
+        target.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation unavailable")
+    assert stack_recognition.recorded(manifest) == {}
+    with pytest.raises(confinement.ConfinementError):
+        stack_recognition.ensure(manifest)
+    assert json.loads(outside.read_bytes()) == record
+
+
+def test_read_only_cache_loses_trust_on_restart_and_checks_size_before_decoding(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"main.py": "pass"})
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {})
+    monkeypatch.setattr(stack_recognition, "_temporary", {})
+    monkeypatch.setattr(stack_recognition, "_receipt", lambda target: manifest / "digest")  # parent is a file
+    record = stack_recognition.ensure(manifest)
+    assert stack_recognition.recorded(manifest) == record
+    with monkeypatch.context() as cap:
+        cap.setattr(stack_recognition, "MAX_RECORD_BYTES", 1)
+        assert stack_recognition.recorded(manifest) == {}
+    stack_recognition._temporary.clear()
+    assert stack_recognition.recorded(manifest) == {}
+
+
+def test_real_cli_keeps_private_git_urls_out_of_the_file(real_stack, tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    url = "git+https://user:example-only@example.org/repo.git"
+    (project / "package.json").write_text(json.dumps({"name": "app", "dependencies": {"demo": url}}))
+    answer = stack_analyser.run(project)
+    assert "example-only" not in json.dumps(answer)
+    assert '"dependencies":' not in json.dumps(answer)
+    assert '"demo"' in json.dumps(answer)
+
+
+def test_large_package_join_preserves_sites_conditions_and_source_multiplicity(monkeypatch):
+    rows = [{"ecosystem": "pypi", "name": f"Demo_Lib_{i}", "declared_in": "requirements.txt",
+             "marker": 'sys_platform == "win32"'} for i in range(2500)]
+    copies = [{**row, "name": row["name"].lower().replace("_", "-"), "declared_in": "requirements.txt#L2"}
+              for row in reversed(rows)]
+    parts = [{"rank": "reader", "source": "a", "facts": {"packages": rows}},
+             {"rank": "scanner", "source": "b", "facts": {"packages": copies + [copies[0]]}}]
+    original = premap._same
+    comparisons = 0
+
+    def counted(*args):
+        nonlocal comparisons
+        comparisons += 1
+        return original(*args)
+
+    monkeypatch.setattr(premap, "_same", counted)
+    assert "packages" not in premap.join(parts, for_model=True)
+    joined = premap.join(parts)["packages"]
+    assert comparisons < 10 * len(rows)
+    assert len(joined) == len(rows) + 1 and joined[-1]["sources"] == ["b"]
+    assert all(p["sources"] == ["a", "b"] and p["declared_in"].endswith("#L2") for p in joined[:-1])
+
+
+def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {
+        "web/package.json": '{"name":"web","dependencies":{"outside-catalogue":"^2","local":"workspace:*"}}',
+        "api/package.json": '{"name":"api","dependencies":{"outside-catalogue":"^3"}}',
+        "service/go.mod": "module example.com/app\nrequire example.com/other v1.2.3\n",
+    })
+    stack = stack_recognition.ensure(manifest)
+    assert "stack-analyser" in stack["ran"], stack["gaps"]
+    scan = Mock(side_effect=AssertionError("second scan"))
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    facts = premap.write(manifest, (premap.stack_packages,))
+    assert {(p["ecosystem"], p["name"], p["declared_in"], p["version"]) for p in facts["packages"]} == {
+        ("npm", "outside-catalogue", "web/package.json", "^2"),
+        ("npm", "outside-catalogue", "api/package.json", "^3"),
+        ("go", "example.com/other", "service/go.mod", "v1.2.3")}
+    assert len(facts["packages"]) == 3
+    assert all(p["sources"] == [SOURCE] for p in facts["packages"])
+    assert premap.state(manifest, (premap.stack_packages,))["state"] == "fresh"
+    scan.assert_not_called()
+
+
+def test_an_unconditional_reader_can_confirm_only_the_matching_variant():
+    site = {"ecosystem": "pypi", "name": "Demo_Lib", "version": "==2", "declared_in": "pyproject.toml#L3"}
+    rows = premap.join([
+        {"rank": "reader", "source": "reader", "facts": {"packages": [site]}},
+        {"rank": "scanner", "source": SOURCE, "facts": {"packages": [
+            {**site, "name": "demo-lib", "version": "==1", "marker": 'sys_platform == "win32"'},
+            {**site, "name": "demo-lib", "marker": 'sys_platform != "win32"'}]}}])["packages"]
+    assert len(rows) == 2
+    assert {p["marker"]: (p["version"], p["sources"]) for p in rows} == {
+        'sys_platform == "win32"': ("==1", [SOURCE]),
+        'sys_platform != "win32"': ("==2", ["reader", SOURCE])}
+    assert not any(p.get("conflicts") for p in rows)
+
+
+def test_real_workflow_keeps_each_action_ref_and_merges_only_matching_sources(real_stack, tmp_path):
+    path = ".github/workflows/test.yml"
+    manifest = snapshot_of(tmp_path, {path: "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                      "      - uses: org/tool@stable\n      - uses: org/tool@nightly\n"
+                                      "      - uses: org/tool@stable\n"})
+    stack = stack_recognition.ensure(manifest)
+    [nightly] = [p for p in stack["packages"] if p["version"] == "nightly"]
+    facts = premap.join([{"rank": "reader", "source": "reader", "facts": {"packages": [nightly]}},
+                         {"rank": "scanner", "source": SOURCE, "facts": {"packages": stack["packages"]}}])
+    assert len(facts["packages"]) == 2
+    assert {p["version"]: p["sources"] for p in facts["packages"]} == {
+        "nightly": ["reader", SOURCE], "stable": [SOURCE]}
+
+
+def test_real_stack_and_pip_keep_both_markers_through_the_view(real_stack, tmp_path):
+    manifest = snapshot_of(tmp_path, {
+        "requirements.txt": "# conditions\nDemo_Lib==1 ; sys_platform == 'win32'\ndemo-lib>=2,<4 ; sys_platform != 'win32'\n",
+        "main.py": "print('demo')\n",
+    })
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.module_graph, premap.requirements, premap.stack_packages))
+    assert len(facts["packages"]) == 2
+    assert all(SOURCE in p["sources"] and premap.label(premap.requirements) in p["sources"]
+               and not p.get("conflicts") for p in facts["packages"])
+    stack = technologies.derive(manifest, service_registry.load(), facts)
+    [module] = [m for m in stack["units"] if m["libraries"]]
+    rows = app_view._dependencies(module)
+    assert {(row["source"], row["marker"], row["version"]) for row in rows} == {
+        ("requirements.txt:2", 'sys_platform == "win32"', "==1"),
+        ("requirements.txt:3", 'sys_platform != "win32"', "<4,>=2")}
+    assert all(SOURCE in row["declaration_sources"] for row in rows)
+    module["resolved_libraries"] = [{"name": "demo-lib", "ecosystem": "pypi", "version": "1", "direct": True,
+                                     "marker": 'sys_platform == "win32"', "path": "uv.lock"}]
+    assert {row["marker"]: row["state"] for row in app_view._dependencies(module)} == {
+        'sys_platform == "win32"': "declared_resolved", 'sys_platform != "win32"': "declared"}
+    module["installed_libraries"] = [{"name": "demo_lib", "ecosystem": "pypi", "version": "1.0", "source": "indexer"}]
+    rows = app_view._dependencies(module)
+    assert len(rows) == 2
+    assert {row["marker"]: row.get("installed_version") for row in rows} == {
+        'sys_platform == "win32"': "1.0", 'sys_platform != "win32"': None}
+    assert all(SOURCE in row["declaration_sources"] for row in rows)

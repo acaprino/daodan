@@ -49,8 +49,9 @@ def test_the_fork_is_started_outside_the_project_without_the_caller_s_node_varia
     monkeypatch.setenv("NODE_PATH", str(project / "node_modules"))
     result = stack_analyser.run(project, declarations=[DECLARATION], skip_dirs=(), ignore=("gen",))
     [call] = fake_stack_analyser.calls(program)
-    assert Path(call["argv"][0]) == cli and cli.is_absolute() and program.is_absolute()
-    assert call["argv"][1] == str(project.resolve())
+    assert call["argv"][0] == f"--max-old-space-size={stack_analyser.MAX_HEAP_MIB}"
+    assert Path(call["argv"][1]) == cli and cli.is_absolute() and program.is_absolute()
+    assert call["argv"][2] == str(project.resolve()) and "--evidence-only" in call["argv"]
     assert not {"--skip-dirs", "--ignore"} & set(call["argv"])
     assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": ["gen"]}
     assert not Path(call["cwd"]).resolve().is_relative_to(project.resolve())
@@ -76,7 +77,7 @@ def test_without_declarations_the_option_is_not_passed(started):
     stack_analyser.run(project)
     [call] = fake_stack_analyser.calls(program)
     assert not {"--declarations", "--skip-dirs", "--ignore"} & set(call["argv"])
-    assert call["argv"][2:4] == ["--output", call["argv"][3]] and not (program.parent / "declarations.json").exists()
+    assert call["argv"][3] == "--output" and not (program.parent / "declarations.json").exists()
     assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": []}
 
 
@@ -96,7 +97,7 @@ def test_the_catalogue_is_what_the_fork_writes(started):
     _project, program, cli = started
     assert stack_analyser.catalogue() == fake_stack_analyser.CATALOGUE
     [call] = fake_stack_analyser.calls(program)
-    assert Path(call["argv"][0]) == cli and call["argv"][1] == "--catalogue" and len(call["argv"]) == 3
+    assert call["argv"][:3] == [stack_analyser.HEAP_OPTION, str(cli), "--catalogue"] and len(call["argv"]) == 4
     assert not {"--output", "--perimeter"} & set(call["argv"])
 
 
@@ -156,7 +157,21 @@ def test_nothing_is_left_in_the_temporary_folder(started, monkeypatch):
     assert len(folders) == 2 and not any(folder.exists() for folder in folders)
 
 
-@pytest.mark.parametrize("mode, words", [("fail", ("exit 1", "the fake failed")), ("garbage", ("not JSON",)),
+def test_failed_cleanup_is_visible_in_the_gap(started, monkeypatch):
+    project, _, _ = started
+    clean = stack_analyser.tempfile.TemporaryDirectory.cleanup
+
+    def failed(folder):
+        clean(folder)
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(stack_analyser.tempfile.TemporaryDirectory, "cleanup", failed)
+    with pytest.raises(container.Gap, match="could not be removed") as gap:
+        stack_analyser.run(project)
+    assert "daodan-stack-" in gap.value.remedy
+
+
+@pytest.mark.parametrize("mode, words", [("fail", ("exit 1", "heap limit")), ("garbage", ("not JSON",)),
                                          ("sleep", ("no answer", "2 s"))])
 def test_a_run_that_fails_is_a_gap_with_its_cause(mode, words, started, monkeypatch):
     project, _program, _cli = started
@@ -165,6 +180,36 @@ def test_a_run_that_fails_is_a_gap_with_its_cause(mode, words, started, monkeypa
     with pytest.raises(container.Gap) as gap:
         stack_analyser.run(project)
     assert all(word in gap.value.cause for word in words) and gap.value.remedy
+    assert "the fake failed" not in gap.value.cause  # never echo project-controlled stderr
+
+
+def test_output_budget_is_checked_before_json_decoding(started, monkeypatch):
+    project, _, _ = started
+    monkeypatch.setattr(stack_analyser, "MAX_OUTPUT_BYTES", 1)
+    for call in (lambda: stack_analyser.run(project), stack_analyser.catalogue):
+        with pytest.raises(container.Gap, match="exceeds 1 bytes"):
+            call()
+
+
+def test_over_budget_is_a_failed_checker_without_partial_package_facts(started, tmp_path, monkeypatch):
+    from daodan.core import stack_recognition
+    from test_codebase_map_stack_recognition import snapshot_of
+
+    manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 1)
+    record = stack_recognition.ensure(manifest)
+    assert "stack-analyser" not in record["ran"] and record["tools"] is None
+    assert "registry_hosts" in record["ran"] and "packages" not in record
+    assert any(g["kind"] == "checker_failed" and "exceeds" in g["detail"] for g in record["gaps"])
+
+
+def test_item_budget_includes_every_nested_component_before_normalization(monkeypatch):
+    answer = {"evidence": [{}], "childs": [{"declarations": [{}]}, {"childs": [{"declarations": [{}]}]}]}
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 7)
+    stack_analyser._check_size(answer)
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 6)
+    with pytest.raises(container.Gap, match="exceeds 6 items"):
+        stack_analyser._check_size(answer)
 
 
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):

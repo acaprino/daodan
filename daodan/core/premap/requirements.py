@@ -24,7 +24,7 @@ from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v6", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v7", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -291,7 +291,7 @@ def run(context):
             unit["depends_on"] = sorted(depends)
         units.append(unit)
     packages: list[dict] = []
-    seen_pkgs: set[tuple[str, str]] = set()
+    seen_pkgs = set()
     for rel in files:
         if rel in constraints:
             continue
@@ -301,8 +301,11 @@ def run(context):
                 continue
             norm = normalize_pypi_name(req.name)
             version = str(req.specifier) if req.specifier else None
-            if (norm, rel) not in seen_pkgs:
-                seen_pkgs.add((norm, rel))
+            marker = req.dumps_marker().lstrip("; ")
+            key = norm, rel, marker
+            if key not in seen_pkgs:
+                seen_pkgs.add(key)
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
+                                 **({"marker": marker} if marker else {}),
                                  **({"version": version} if version else {})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {})}, "gaps": gaps}

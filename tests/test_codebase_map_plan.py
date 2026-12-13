@@ -654,7 +654,7 @@ def test_an_app_the_person_or_the_assistant_starts_is_an_explore_action_with_who
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "api").mkdir(parents=True)
     (project / "web").mkdir()
@@ -702,7 +702,7 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "api").mkdir(parents=True)
     key = str(project.resolve())
@@ -750,7 +750,7 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, None)
     actions = {action["target"]["root"]: action for action in found["explore"]}
     assert {root: (action["state"], action.get("gap"), action["target"]["surface"])
@@ -862,7 +862,7 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "web").mkdir(parents=True)
     key = str(project.resolve())
@@ -911,7 +911,7 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     actions = {action["target"]["root"]: action for action in planning._found(manifest, {}, {}, [], lambda *_: None)["explore"]}
     assert actions["desk"]["state"] != "not_possible" and actions["desk"]["target"]["surface"] == "webview"
     assert (actions["mob"]["state"], actions["mob"]["gap"]) == ("not_possible", "ui_execution_deferred:android")
@@ -980,7 +980,7 @@ def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_p
     monkeypatch.setattr(premap, "state", lambda m: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda m: record)
     monkeypatch.setattr(entry_points, "state", lambda m: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda m: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda m: None)
 
     from daodan.core import container, dynamic
     from unittest.mock import patch

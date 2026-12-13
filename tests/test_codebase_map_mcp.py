@@ -931,6 +931,17 @@ class MapServiceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.service.artifact("example", "01-structure.md")
 
+    def test_the_stack_record_cannot_be_a_link(self):
+        self.create()
+        stack = self.run_dir / "snapshot/stack.json"
+        stack.unlink(missing_ok=True)
+        try:
+            stack.symlink_to(self.run_dir / "state.json")
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaises(ValueError):
+            self.service.status("example")
+
     def test_windows_reparse_path_is_refused_without_symlink_privileges(self):
         original = Path.lstat
         def lstat(path, *args, **kwargs):

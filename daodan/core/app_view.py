@@ -72,6 +72,8 @@ def _dependencies(module: dict) -> list[dict]:
     """Keep a declaration beside its resolved direct version when the package identity gives a unique pairing."""
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
+             **({"marker": item["marker"]} if item.get("marker") else {}),
+             **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {}),
              **({"state": "declared_resolved", "resolved_version": item["locked_version"], "direct": True,
                  "resolution_source": item["lock_path"]} if item.get("locked_version") else {})}
@@ -81,10 +83,13 @@ def _dependencies(module: dict) -> list[dict]:
     def key(ecosystem, name):
         return ecosystem, package_key(ecosystem, name)
 
-    declarations = {key(row["scope"], row["name"]): row for row in rows}
-    direct = Counter(key(item["ecosystem"], item["name"]) for item in resolved if item["direct"])
+    def variant(item):
+        return key(item.get("scope") or item["ecosystem"], item["name"]), item.get("marker")
+
+    declarations = {variant(row): row for row in rows}
+    direct = Counter(variant(item) for item in resolved if item["direct"])
     for item in resolved:
-        identity = key(item["ecosystem"], item["name"])
+        identity = variant(item)
         declared = declarations.get(identity)
         if declared is not None and item["direct"] and direct[identity] == 1:
             row = declared
@@ -115,7 +120,8 @@ def _dependencies(module: dict) -> list[dict]:
             by_resolution[resolved_key(key(row["scope"], row["name"]), row["resolved_version"])].append(row)
     for item in installed:
         identity = requested(item)
-        row = declarations.get(identity) if item.get("direct", True) and direct_counts[identity] == 1 else None
+        row = (declarations.get((identity, item.get("marker")))
+               if item.get("direct", True) and direct_counts[identity] == 1 else None)
         if row and item.get("path") and row["source"] != item["path"] and not row["source"].startswith(item["path"] + ":"):
             row = None
         if row is None and item["ecosystem"] == "pypi":

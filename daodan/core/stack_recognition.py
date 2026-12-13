@@ -18,6 +18,9 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
+from packaging.markers import InvalidMarker, Marker
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import confinement  # noqa: E402
@@ -34,7 +37,9 @@ SCHEMA, FILE = "daodan/stack/v2", "stack.json"
 SOURCES = ("stack-analyser", "registry_hosts")  # the sources of the signs this step makes
 SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}  # the evidence kinds that are a package sign
 MAX_STACK_COPY_BYTES = 512 * 1024 * 1024
+MAX_RECORD_BYTES = 64 * 1024 * 1024  # normalized signs, registry metadata and host mentions
 _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by this process: not derived again here
+_temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cache is unavailable
 
 
 def _left_out(facts) -> tuple[str, ...]:
@@ -133,11 +138,42 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
+def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
+    """Only explicit declarations of the verified copy. The component's legacy triples have no site."""
+    if not isinstance(item, dict) or item.get("source") != "stack-analyser":
+        return None
+    kind, name, path = (item.get(k) for k in ("type", "name", "path"))
+    line = item.get("line")
+    if (not all(isinstance(s, str) and s.strip() for s in (kind, name, path))
+            or kind not in stack_analyser.ECOSYSTEMS or path not in files or "#" in path
+            or service_registry._is_excluded(path, excluded)
+            or (line is not None and (type(line) is not int or line < 1))
+            or any(k in item and not isinstance(item[k], str) for k in ("version", "marker"))):
+        return None
+    ecosystem = stack_analyser.ECOSYSTEMS[kind]
+    fields = {key: item[key] for key in ("version", "marker") if item.get(key)}
+    if ecosystem == "pypi":
+        name = service_registry.package_key(ecosystem, name)
+        try:
+            if "marker" in fields:
+                fields["marker"] = str(Marker(fields["marker"]))
+            if "version" in fields:
+                fields["version"] = str(SpecifierSet(fields["version"]))
+        except InvalidMarker:
+            return None
+        except InvalidSpecifier:
+            pass  # Poetry also accepts constraints outside PEP 440.
+    return {"ecosystem": ecosystem, "name": name, "declared_in": f"{path}#L{line}" if line else path,
+            **fields}
+
+
 def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
-           languages: dict[str, str | None]) -> tuple[dict[str, list[dict]], list[dict]]:
+           languages: dict[str, str | None], packages: list[dict] | None = None
+           ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
     evidence, malformed, pending = {}, 0, [payload]
+    seen = set()
     while pending:
         component = pending.pop()
         childs, items = (component.get("childs") or [], component.get("evidence") or []) if isinstance(component, dict) \
@@ -146,6 +182,19 @@ def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
             malformed += 1
             continue
         pending.extend(childs)
+        if packages is not None:
+            declarations = component.get("declarations", [])
+            if isinstance(declarations, list):
+                for item in declarations:
+                    if package := _package(item, files, excluded):
+                        key = tuple(package.items())
+                        if key not in seen:
+                            seen.add(key)
+                            packages.append(package)
+                    else:
+                        malformed += 1
+            else:
+                malformed += 1
         for item in items:
             key = _item(item)
             if key is None:
@@ -183,11 +232,12 @@ def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
 
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
-          mentions: list[tuple[str, dict]] = (), *, languages: dict[str, str | None] | None = None
+          mentions: list[tuple[str, dict]] = (), *, languages: dict[str, str | None] | None = None,
+          packages: list[dict] | None = None
           ) -> tuple[list[dict], list[dict]]:
     """The entries of the tool's `payload` as registry entries with their signs, and the gaps; `mentions`
     are signs already made, `(entry id, sign)`. An id the registry lacks comes out with its own name and a gap."""
-    signs, gaps = _signs(payload, files, excluded, languages or {})
+    signs, gaps = _signs(payload, files, excluded, languages or {}, packages)
     for ident, sign in mentions:
         signs.setdefault(ident, []).append(sign)
     known, out = {entry["id"]: entry for entry in registry["entries"]}, []
@@ -281,8 +331,10 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
             gaps += [{**gap, "checker": "host"} for gap in answer.get("gaps") or ()]
         except Exception as error:  # a checker's failure is its gap, never the end of the others
             _failed("host", f"{type(error).__name__}: {error}", checkers, gaps)
-        entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages)
-    return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": sorted(ran)}
+        packages = []
+        entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages, packages=packages)
+    return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": sorted(ran),
+            **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
 
 
 def ids(record: dict, categories=None) -> list[str] | None:
@@ -316,21 +368,72 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), digest
 
 
-def recorded(manifest: Path) -> dict:
-    """The record beside `manifest`, as written (`ensure` derives it, this only reads): empty when there is none, or not of
-    this schema."""
+def _receipt(target: Path) -> Path:
+    """Keep the expected hash outside the mutable snapshot, bound to its location and the pinned scanner."""
+    from daodan.core.shared import shared_cache_dir
+    key = hashlib.sha256(os.fsencode(os.path.normcase(target)) + stack_analyser.SHA256.encode()).hexdigest()
+    return shared_cache_dir() / "stack-records" / key
+
+
+def _replace(target: Path, data: bytes) -> None:
+    confinement.reject_link_chain(target)
+    descriptor, name = tempfile.mkstemp(prefix=".stack-", dir=target.parent)
     try:
-        record = json.loads(path(manifest).read_text(encoding="utf-8"))
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(data)
+        os.replace(name, target)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+
+
+def _publish(manifest: Path, record: dict) -> None:
+    target = path(manifest).absolute()
+    data = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if len(data) > MAX_RECORD_BYTES:
+        raise container.Gap(f"stack record exceeds {MAX_RECORD_BYTES} bytes", "analyze a smaller project")
+    _replace(target, data)
+    digest = hashlib.sha256(data).digest()
+    try:
+        receipt = _receipt(target)
+        confinement.reject_link_chain(receipt.parent)
+        receipt.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _replace(receipt, digest)
+        _temporary.pop(target, None)
     except (OSError, ValueError):
+        _temporary[target] = digest  # without a durable receipt a later process must derive it again
+
+
+def recorded(manifest: Path) -> dict:
+    """Read only the exact bytes published from validated evidence. A missing receipt is a cache miss."""
+    try:
+        target = path(manifest).absolute()
+        expected = _temporary.get(target)
+        if expected is None:
+            receipt = _receipt(target)
+            saved = confinement.read_source(receipt.parent, receipt, hashlib.sha256().digest_size)
+            if saved is None:
+                return {}
+            expected = saved[1]
+        read = confinement.read_source(target.parent, target, MAX_RECORD_BYTES)
+        if read is None or hashlib.sha256(read[1]).digest() != expected:
+            return {}
+        record = json.loads(read[1])
+    except (OSError, ValueError, RecursionError):
         return {}
     return record if isinstance(record, dict) and record.get("schema") == SCHEMA else {}
+
+
+def for_inventory(manifest: Path, digest: str) -> dict:
+    """The stack record for this exact inventory, or no evidence at all."""
+    record = recorded(manifest)
+    return record if digest and record.get("inventory_digest") == digest else {}
 
 
 def named(manifest: Path, digest: str) -> list[str] | None:
     """The build tools of the record beside `manifest` (`tools`) when it was derived from the inventory of `digest`;
     None without one: every source of `find_modules` runs."""
-    record = recorded(manifest)
-    return record.get("tools") if record.get("inventory_digest") == digest else None
+    return for_inventory(manifest, digest).get("tools")
 
 
 def found_ids(manifest: Path, digest: str) -> list[str] | None:
@@ -374,18 +477,29 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
     return record
 
 
+def fresh(manifest: Path, registry: dict | None = None, *, retry_failed: bool = False) -> dict | None:
+    """Return the same record that passed the freshness check, without reopening it."""
+    manifest = Path(manifest).absolute()
+    confinement.reject_link_chain(manifest)
+    if not path(manifest).exists(follow_symlinks=False):
+        return None
+    digest, _ = _inputs(manifest, registry or service_registry.load())
+    return _read(manifest, digest, retry_failed=retry_failed)
+
+
 def state(manifest: Path, registry: dict | None = None, *, retry_failed: bool = False) -> str:
     """fresh, stale or missing; a read."""
-    manifest = Path(manifest).resolve()
-    if not path(manifest).is_file():
+    if fresh(manifest, registry, retry_failed=retry_failed):
+        return "fresh"
+    if not path(manifest).exists(follow_symlinks=False):
         return "missing"
-    digest, _ = _inputs(manifest, registry or service_registry.load())
-    return "fresh" if _read(manifest, digest, retry_failed=retry_failed) else "stale"
+    return "stale"
 
 
 def ensure(manifest: Path, registry: dict | None = None, *, retry_failed: bool = False) -> dict:
     """The record of `manifest` (`run`, with `tools`), derived and written again when it is not fresh."""
-    manifest = Path(manifest).resolve()
+    manifest = Path(manifest).absolute()
+    confinement.reject_link_chain(manifest)
     registry = registry or service_registry.load()
     digest, inventory = _inputs(manifest, registry)
     record = _read(manifest, digest, retry_failed=retry_failed)
@@ -395,13 +509,6 @@ def ensure(manifest: Path, registry: dict | None = None, *, retry_failed: bool =
         answer = run(manifest, registry)
         record = {"schema": SCHEMA, "inputs_digest": digest, "inventory_digest": inventory, **answer,
                   "tools": tools(answer)}
-        descriptor, name = tempfile.mkstemp(prefix=".stack-", dir=target.parent)
-        try:
-            with os.fdopen(descriptor, "wb") as stream:
-                stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-            os.replace(name, target)
-        except BaseException:
-            Path(name).unlink(missing_ok=True)
-            raise
+        _publish(manifest, record)
         _derived.add((str(target), digest))
     return record

@@ -170,7 +170,7 @@ def test_shared_workflow_reports_packages_only_on_the_module_that_runs_the_suite
     libraries = {m["paths"][0]: m["libraries"] for m in stack["units"]}
     assert libraries["ui"] == libraries["."] == []
     assert libraries["api"] == [{"ecosystem": "apt", "name": "graphviz", "path": WORKFLOW,
-                                 "line": None, "declared_in": site}]
+                                 "line": None, "declared_in": site, "sources": [premap.label(renovate)]}]
     assert [m["paths"] for m in graph["modules"] if "graphviz" in m["external"]] == [["api"]]
     assert technologies.state(manifest, facts=facts) == "fresh"
     assert technologies.state(manifest, facts={**facts, "packages": []}) == "stale"

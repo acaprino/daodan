@@ -326,7 +326,7 @@ class MapService:
         names = {*snapshot.PHASE_FILES, "knowledge/navigation.md", "knowledge/documentation-leads.md",
                  "comment_health.md", "changes.md", "snapshot/engine-edges.sqlite", "snapshot/retrieval.sqlite",
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
-                 "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
+                 "snapshot/stack.json", "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
                  "snapshot/premap.json", "snapshot/security.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
                  "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",

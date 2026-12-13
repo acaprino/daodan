@@ -43,7 +43,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 9  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 10  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -246,7 +246,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     recognized = stack_recognition.ensure(manifest, registry)
     digest, root, target = _inputs(manifest, registry, facts, recognized)
     left_out = stack_recognition._left_out(facts)
-    packages = service_registry.step1_packages(manifest, facts)
+    packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
     for eco, pkg_name, pkg_path, pkg_line, _ in packages:
         if pkg_path and pkg_line:
@@ -327,12 +327,13 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         services = [e["id"] for e in matched if e.get("category") == "service"]
         tools = [e["id"] for e in matched if e.get("category") == "tool"]
         libraries = {}
-        for eco, pkg_name, pkg_path, pkg_line, version in raw_packages:
+        for eco, pkg_name, pkg_path, pkg_line, declaration in raw_packages:
             targets = scoped.get((eco, pkg_name, pkg_path))
             attached = unit["id"] in targets if targets is not None else pkg_path in owned
             if not attached or _versions_only(pkg_path):
                 continue
-            key = (eco, service_registry.package_key(eco, pkg_name))
+            version = declaration.get("version")
+            key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration))
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
             if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
@@ -342,6 +343,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
+                **{k: declaration[k] for k in ("marker", "sources") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),

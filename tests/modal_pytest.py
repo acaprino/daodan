@@ -98,9 +98,9 @@ FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.r
 # again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
 # folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
 # serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.10/"
-                  "stack-analyzer-daodan-1.27.6-daodan.10.tgz",
-                  "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d", "/opt/stack-analyser")
+STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.12/"
+                  "stack-analyzer-daodan-1.27.6-daodan.12.tgz",
+                  "f53a02387ed900eb631cb2d582b7426dc0752913e2a6c7a338949f37a1937666", "/opt/stack-analyser")
 FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                         "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
                         % STACK_ANALYSER)

@@ -84,7 +84,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
-        "buildkit": "not_needed",
+        "buildkit": "not_needed", "stack-analyser": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
         "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "npm-installed": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
@@ -1508,8 +1508,8 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
         digest = inventory_digest(store)
 
     def stack(tools, inventory=digest):
-        stack_recognition.path(manifest).write_text(json.dumps({
-            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory, "tools": tools}), encoding="utf-8")
+        stack_recognition._publish(manifest, {
+            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory, "tools": tools})
 
     stack(["golang"])
     assert premap.state(manifest)["state"] == "stale"

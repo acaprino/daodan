@@ -116,11 +116,10 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
                 for command in commands]
 
     def stack(ids, inventory=digest, ran="ran"):
-        stack_recognition.path(manifest).write_text(json.dumps({
+        stack_recognition._publish(manifest, {
             "schema": stack_recognition.SCHEMA, "inventory_digest": inventory,
             "checkers": [{"checker": "stack-analyser", "state": ran}],
-            "found": [{"id": ident, "category": "framework", "signs": [{"source": "stack-analyser"}]} for ident in ids]}),
-            encoding="utf-8")
+            "found": [{"id": ident, "category": "framework", "signs": [{"source": "stack-analyser"}]} for ident in ids]})
 
     stack(["nodejs"])
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
