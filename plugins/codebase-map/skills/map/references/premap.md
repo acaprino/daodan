@@ -119,6 +119,16 @@ source does not give is no conflict. `config` joins key by key
 
 A facet or field no source gives is absent, never empty.
 
+The CI reader reports installations in `prepares` with `root`, `argv` and `declared_in`, like starts and tests.
+When the working directory differs from the module root, `cwd` preserves it. A shared step can serve several suites.
+Each literal APT package contributes a `packages` entry at the same root and workflow step. That root links
+the dependency to a unique module even when its workflow is shared. The stack keeps the workflow as evidence.
+For these `ci_steps`, `packages` lists the literal names to install before restore. The remaining `run` text
+stays in its original phase. GitHub's expression evaluator checks the runner and Linux conditions.
+An installation without an identified test has `optional: true` on its step, command, package and stack entry.
+It stays out of the module's confirmed dependency list. It runs only
+when selected, as does a proposal added by the model after the pre-map.
+
 ## Views for the indexer stage
 
 `premap.python_runs(record)`: one scip-python run per outermost Python root,

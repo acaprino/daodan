@@ -29,6 +29,12 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 ### 2. Preparation
 
+- [CI prerequisites](../adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) come from
+  GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
+  require selection for the module. Kiri installs literal Ubuntu packages before the restore and retains the
+  prepared image for execution. Other selected commands run with the CI steps after the restore.
+  The Python specialist targets the interpreter of the selected suite or app, including inherited environments
+  and isolated environments created for scripts with no manifest.
 - The script installs the tools, then the declared toolchains
   ([ADR](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)), then restores the dependencies
   ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints

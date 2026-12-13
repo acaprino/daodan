@@ -72,34 +72,38 @@ setting. A `failed` record is never fresh. A `stub` is kept and becomes stale on
 
 ## The `commands` task
 
-For each module, how the dynamic step starts it live and runs its tests
-([ADR](../../../docs/adr/2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)). The
-pre-map already states the starts and tests each build tool declares; the model confirms them, corrects them, or adds
-the ones missing from the module's files. `VERSION` is 6 and the record is `commands-box.json`.
+For each module, how the dynamic step prepares, starts and tests it
+([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
+pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
+can construct a missing installation from project evidence. `VERSION` is 8 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
-  processes that start each module (at most 8 a module, then a count); `found`, the pre-map's starts and tests;
+  processes that start each module (at most 8 a module, then a count), `found`, the pre-map's starts, tests and installations,
   `evidence`, per unit (`""` is the whole system) the index of files that may write a command, each a path and a size
-  with no text; `evidence_partial`, why the index is incomplete, or `null`; optional `calls`, the invocations the
-  project's own tool lists; optional `gui_imports`, the desktop toolkit imports of a unit's sources.
+  with no text. A module also sees the indexed files declaring its commands outside its folder.
+  `evidence_partial` explains an incomplete index. Optional fields include `calls` for invocations listed by
+  the project's tools and `gui_imports` for desktop toolkit imports in the unit's source files.
 - **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
   in 24,000 characters all are read; otherwise a first call picks from the index
   ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)). File lines carry
   their numbers. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
-- **Output**: `commands`, each with `kind` (`ASKED`: `starts` or `tests`), `status` (`confirmed`, `corrected`,
+- **Output**: `commands`, each with `kind` (`starts`, `tests` or `prepares`), `status` (`confirmed`, `corrected`,
   `added`), `root`, `argv`, `source` (the keys of `SOURCES`: `ci`, `project`, `convention`, `proposal`),
   `declared_in`, `has`, `rests_on`, `why`, `surface`, `port`, `runner`, and the `unit` Daodan adds; `gaps`, each `kind`
-  and `why`, for a unit that does not start or has no tests. `SOURCES` maps the first three sources to the stored
+  and `why`, for a missing prerequisite, start or test. `SOURCES` maps the first three sources to the stored
   grade `dichiarato` (declared) and `proposal` to `proposto` (proposed).
 - **Checks**: a command is dropped with `box_commands_dropped` when `argv` is empty or holds a control character,
   `root` is no folder of the project, the port is out of range, the cited line (3 lines around it) does not hold
-  `has`, or a proposal rests on a place the project lacks. Other gaps: `box_evidence_partial`, and
+  `has`, or a proposal rests on a place the project lacks. A confirmed installation must match a complete
+  finding by module root, arguments and source. A correction or addition cites the command and explains it.
+  An inferred installation uses `proposal` with its evidence in `rests_on`. Other gaps: `box_evidence_partial`, and
   `box_places_unchecked` when no project was given.
 - **In the pipeline**: `run_and_observe` asks the task before it runs anything (`RunAndObserve.discover_commands`,
-  `script_discovery.assist`), on every pass. `commands.merged` then offers the record's starts and tests to the plan
+  `script_discovery.assist`), on every pass. `commands.merged` then offers the record's commands to the plan
   as `proposto`, by `assistant`, `proposed_by` `daodan.box.commands`, never preselected: none runs until the person
-  confirms it. A folder whose command the person set is left as it is. See
+  confirms it. A new installation appears under the module's CI steps and needs a fresh choice if its arguments
+  change. A folder whose command the person set is left as it is. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.

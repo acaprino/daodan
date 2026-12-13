@@ -687,6 +687,12 @@ def _service_gaps(started: list[dict], planned: list[dict], paths: dict, entry: 
     return [gap(name, image, f"it did not start: {cause}") for name, image, cause in failed]
 
 
+def _runnable_step(item: dict) -> dict:
+    """No proposal metadata or CI expressions are part of the command sent to Kiri."""
+    return {key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell", "packages")
+            if item.get(key)}
+
+
 def ci_steps(record: dict, runs: list[dict]) -> dict:
     """The steps the project's CI jobs run before the tests of `runs` (the pre-map's `ci_steps` whose `tests` is a
     run's `declared_in`), as `container.beside` takes them, once each and in each job's order: `steps`, each
@@ -702,15 +708,13 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
                        "of theirs is one the project's CI never sees"} for tests in sorted(wanted) if ran
             and tests not in ran]
 
-    def order(item: dict) -> tuple:
-        where, _, number = item["declared_in"].rpartition(".steps.")
-        return where, int(number) if number.isdigit() else 0
-
     steps, seen, env, apart = [], set(), {}, set()
-    for item in sorted((item for item in record.get("ci_steps") or () if item.get("tests") in wanted), key=order):
-        if item["declared_in"] in seen:
+    linked = (item for item in record.get("ci_steps") or () if item.get("tests") in wanted and not item.get("optional"))
+    for item in sorted(linked, key=_step_order):
+        identity = item["declared_in"], bool(item.get("test"))
+        if identity in seen:
             continue
-        seen.add(item["declared_in"])
+        seen.add(identity)
         if item.get("test"):
             notes, computed = [], set(item.get("computed") or ())
             for key, value in (item.get("env") or {}).items():
@@ -730,8 +734,7 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
             gaps.append({"kind": "ci_step_not_run", "path": item["declared_in"],
                          "detail": f"{item['declared_in']}{name}: {item['cause']}: it does not run before the tests"})
         else:
-            steps.append({key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell")
-                          if item.get(key)})
+            steps.append(_runnable_step(item))
     return {"steps": steps, "gaps": gaps, "env": env}
 
 
@@ -846,6 +849,27 @@ def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str |
     return None
 
 
+def _test_roots(record):
+    return {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
+            for t in record.get("tests") or () if t.get("declared_in")}
+
+
+def _slot_steps(record, root, declared_in, roots):
+    """Choose the binding for this suite (then folder) before collapsing a shared CI site."""
+    def priority(item):
+        suite = item.get("tests")
+        return _step_order(item), bool(declared_in and suite != declared_in), roots.get(suite) != root
+
+    seen = set()
+    for item in sorted(record.get("ci_steps") or (), key=priority):
+        if item.get("optional") and item["cwd"] != root:
+            continue
+        key = item.get("declared_in"), bool(item.get("test"))
+        if key[0] and key not in seen:
+            seen.add(key)
+            yield item
+
+
 def variables_of(record: dict, project: Path | str | None, kind: str, root: str, runner: str | None = None,
                  choice: dict | None = None, user_values: dict[str, str] | None = None,
                  tracked: dict | None = None, declared_in: str | None = None, cached_examples: dict | None = None) -> dict:
@@ -863,11 +887,10 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     from daodan.core import container
     norm = posixpath.normpath(root or ".")
     slot_runner = runner if kind == "tests" else None
-    test_roots = {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
-                  for t in record.get("tests") or () if t.get("declared_in")}
+    test_roots = _test_roots(record)
     job_roots: dict[str, set[str]] = collections.defaultdict(set)
     for item in record.get("ci_steps") or ():
-        if item.get("declared_in"):
+        if item.get("declared_in") and not item.get("optional"):
             job_roots[_job_prefix(item["declared_in"])].add(test_roots.get(item.get("tests"), "."))
 
     by_var: dict[str, list[dict]] = {}
@@ -897,15 +920,13 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                       "other_folder": is_other, **({"folder": other_dir} if is_other else {})})
 
     # 2. CI test steps env (exact folder first, other folders included with other_folder=True and never preselected)
-    seen_steps: set[str] = set()
     pre_steps: list[dict] = []
     explicit_steps = choice.get("ci_steps") if choice and "ci_steps" in choice else None
-    for item in sorted(record.get("ci_steps") or (), key=_step_order):
-        path = item.get("declared_in") or ""
-        if not path or path in seen_steps:
-            continue
-        seen_steps.add(path)
+    for item in _slot_steps(record, norm, declared_in, test_roots):
+        path = item["declared_in"]
         step_root = norm if (declared_in and item.get("tests") == declared_in) else test_roots.get(item.get("tests"), ".")
+        if item.get("optional"):
+            step_root = item["cwd"]
         is_other = step_root != norm
         if item.get("test"):
             computed = set(item.get("computed") or ())
@@ -918,10 +939,13 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                           **({"step_name": item["name"]} if item.get("name") else {}),
                           **({"_own": True} if declared_in and item.get("tests") == declared_in else {})})
         elif not item.get("cause"):
-            pre_ok = not is_other
+            pre_ok = not is_other and not item.get("optional")
+            if kind == "tests" and declared_in and item.get("tests") != declared_in:
+                pre_ok = False
             pre_steps.append({
                 "declared_in": path,
                 **({"name": item["name"]} if item.get("name") else {}),
+                **{key: item[key] for key in ("packages", "by", "grade", "proposed_by") if item.get(key)},
                 "cwd": item.get("cwd") or ".",
                 "folder": step_root,
                 "other_folder": is_other,
@@ -992,6 +1016,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
 
     return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
+            **({"declared_in": declared_in} if declared_in else {}),
             "default_profile": default_profile, "profile": active_profile,
             "items": items, "ci_steps": pre_steps, **({"gaps": gaps} if gaps else {})}
 
@@ -1037,13 +1062,9 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
                 dotenv_env.append((name, rel))
 
     wanted_steps = {s["declared_in"] for s in bundle.get("ci_steps") or () if s.get("chosen")}
-    steps, seen = [], set()
-    for item in sorted(record.get("ci_steps") or (), key=_step_order):
-        path = item.get("declared_in")
-        if path in wanted_steps and path not in seen and not item.get("test") and not item.get("cause"):
-            seen.add(path)
-            steps.append({key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell")
-                          if item.get(key)})
+    candidates = _slot_steps(record, bundle.get("root", "."), bundle.get("declared_in"), _test_roots(record))
+    steps = [_runnable_step(item) for item in candidates
+             if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
     return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps}
 
 

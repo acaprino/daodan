@@ -168,6 +168,15 @@ def beside(
                 user_vars.append((root, var_name))
         if c and "ci_steps" in c:
             explicit_steps = True
+        elif one.get("verify") and choices:
+            # A selected suite may require an extra installation before verification in the same container.
+            paths = {suite["path"] for suite in one["verify"]}
+            selected = {path for choice in choices if choice.get("kind") == "tests" and choice.get("source")
+                        and choice.get("root") == root and choice.get("declared_in") in paths
+                        for path in choice.get("ci_steps") or ()}
+            for step in record.get("ci_steps") or ():
+                if step.get("optional") and step["cwd"] == root and step["declared_in"] in selected:
+                    resolved["steps"].append(dynamic._runnable_step(step))
         for st in resolved["steps"]:
             if st not in chosen_steps:
                 chosen_steps.append(st)
@@ -227,6 +236,7 @@ def restored(project: Path, planned: dict) -> dict:
     paths: dict[str, str] = {}
     checks: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    steps = (planned.get("beside") or {}).get("steps") or []
     gaps: list[dict] = []
     jvm_scripts: list[str] = []
     jvm_files: list[tuple] = []
@@ -246,6 +256,8 @@ def restored(project: Path, planned: dict) -> dict:
         paths.update(part.get("paths") or {})
         checks.update(part.get("checks") or {})
         interpreters.update(part.get("interpreters") or {})
+        if part and steps and (bind := getattr(technology, "install_steps", None)):
+            steps = bind(steps, part.get("interpreters") or {})
         gaps.extend(part.get("gaps", ()))
         jvm_scripts.extend(part.get("jvm", ()))
         jvm_files.extend(part.get("jvm_files", ()))
@@ -262,6 +274,7 @@ def restored(project: Path, planned: dict) -> dict:
         "paths": paths,
         "checks": checks,
         "interpreters": interpreters,
+        "steps": steps,
         "gaps": gaps,
         "jvm": jvm_scripts,
         "jvm_files": jvm_files,
@@ -793,7 +806,7 @@ def run_processes(
             toolchains=run_plan.get("node_toolchains") or (),
         )
         restore_lines, shared = node_preparation.options(
-            restored_node, () if scoped else run_plan.get("toolchains") or (), ())
+            restored_node, () if scoped else run_plan.get("toolchains") or (), (), steps=beside_cfg.get("steps"))
         others = restored(project, run_plan)
         runtime = restored_node.get("runtime") or {}
         others["node"] = runtime
@@ -846,7 +859,7 @@ def run_processes(
         progress = module_runtime.Progress(runnable_apps, report) if report else None
         cpus, limit = shape(project)  # read once: the script's CPUs, the container's memory and the limit a gap says
         with container.phase_reporting(progress), \
-                container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
+                container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
