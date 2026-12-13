@@ -327,7 +327,7 @@ class MapService:
                  "comment_health.md", "changes.md", "snapshot/engine-edges.sqlite", "snapshot/retrieval.sqlite",
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
                  "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
-                 "snapshot/premap.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
+                 "snapshot/premap.json", "snapshot/security.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
                  "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",
                  "snapshot/brief-runtime-yaml.json",
@@ -782,6 +782,15 @@ class MapService:
                            for e in graph["edges"]],
                     gaps=graph["gaps"], notes=graph["notes"])
             return summary
+
+    def security(self, run_id):
+        """Compare the bound snapshot with the latest local security catalog."""
+        from daodan.security import scan
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(manifest.path):
+                return gate
+            return {"run_id": run_id, **scan.snapshot(manifest.path)}
 
     def stack(self, run_id, module=None):
         """Step 2 stack (`frameworks`, `libraries`, `services`, `tools`) for every module or one selected module."""

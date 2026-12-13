@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0"]
+# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "semver==3.0.4"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 
@@ -508,6 +508,10 @@ class App:
             return service.flows(run, effect_offset=int(query.get("offset", 0)), limit=int(query.get("limit", 20)))
         return service.flows(run, trace_id=query.get("id"), trace_offset=int(query.get("offset", 0)),
                              limit=int(query.get("limit", 20)))
+
+    def security(self, query: dict) -> dict:
+        service, run = self._active()
+        return service.security(run)
 
     def premap(self, query: dict) -> dict:
         """The pre-map as the page draws it: the stack's units and libraries beside the snapshot's files."""
@@ -1406,6 +1410,7 @@ class App:
         routes = {**explorer_routes, "/api/runs": runs_route, "/api/events": events_route,
                   "/api/view": view_route, "/api/flow": flow_route, "/api/symbols": symbols_route,
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
+                  "/api/app/security": self.security,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
                   "/api/app/source": self.source,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,

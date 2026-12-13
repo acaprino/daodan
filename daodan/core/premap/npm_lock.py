@@ -14,7 +14,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v3", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
@@ -63,6 +63,30 @@ def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     return {address for url in urls if isinstance(url, str) and (address := origin(url))}
 
 
+def _locked(packages, root, declaration):
+    """Reuse the packages table already read for script warnings. npm query only describes
+    workspaces here. A lock entry is evidence of selection, never an installed package.
+    """
+    locked = []
+    ignored = 0
+    for location, raw in packages.items():
+        entry = _table(raw)
+        if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
+            continue
+        name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
+        version = entry.get("version")
+        if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
+                or entry.get("resolved") and origin(entry["resolved"]) != "https://registry.npmjs.org"):
+            ignored += 1
+            continue
+        locked.append({"name": name, "version": version, "path": _join(root, "package-lock.json"),
+                       "location": location})
+    if locked:
+        declaration["locked"] = locked
+    if ignored:
+        declaration["ignored_lock_entries"] = ignored
+
+
 def run(context):
     inventory = context.inventory
     manifests = [rel for rel in inventory.files if PurePosixPath(rel).name == "package.json"]
@@ -85,6 +109,7 @@ def run(context):
         origins = _registries(inventory, root, packages, gaps)
         declaration = {}
         _described(declaration, manifest)
+        _locked(packages, root, declaration)
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):

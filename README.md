@@ -25,7 +25,10 @@ are defined in the [glossary](docs/concepts/glossary.md).
   ([ADR](docs/adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
   model output decides an edge are in the [safety model](docs/overview/safety-model.md)). On request, Daodan
   also runs the project's tests and apps in its container and records the calls they make.
-- **Queries over MCP.** A coding agent asks the map instead of reading the tree, through up to 28 `codebase_map_*`
+- **[Dependency security](docs/architecture/services/security.md).** Run `daodan security serve` to keep a local
+  catalog of advisories, malicious packages and support cycles. Project scans check exact versions offline.
+  A second installation can subscribe to signed updates without sharing its package list.
+- **Queries over MCP.** A coding agent asks the map through the `codebase_map_*`
   tools: search, outline, hash-verified reads, modules, flows, edit impact and more.
 - **Review.** The `senior-review` plugin reviews files, a diff, a pull request, a plan or a document on a finished map
   of the project. Each finding cites a file and line, and each eligible finding faces one fresh adversarial verifier

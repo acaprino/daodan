@@ -54,3 +54,8 @@ jsonpointer==3.0.0
 # JSON Schema validation of a black box's answer (`boxes.well_formed`): the schema the engine decodes to is the one the
 # answer is checked against. Already installed with `mcp`, which depends on it.
 jsonschema>=4.20
+
+# Offline security scans use PEP 440 and SemVer, and authenticate the catalog with Ed25519.
+packaging>=24
+semver==3.0.4
+cryptography>=43

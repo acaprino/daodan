@@ -88,6 +88,12 @@ def _inventory_only(manifest: Path) -> bool:
         raise StepFailed(f"the snapshot cannot be read: {error}", "write the snapshot again") from error
 
 
+def _security_event(context, step, summary):
+    message = summary.get("reason") or (f"{summary.get('checked', 0)} dependencies checked, "
+                                        f"{summary['findings']} matches, {summary['releases']} release notices")
+    context.bus.emit("log", f"Dependency security ({summary['state']}): {message}", step=step, security=summary)
+
+
 class FindModules:
     NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
     EXECUTES = "container"  # the model commands (`container_runner`)
@@ -157,7 +163,10 @@ class FindModules:
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
         """What `run` gives, from its records: `found` is the technologies' record, or the cause they failed with."""
         from daodan.core import premap
-        return {"modules": len(synced["modules"]), "graph": graph["graph"], "action": graph.get("action"),
+        from daodan.security import scan
+        security = scan.run(manifest, found, record)
+        return {**({"security": security} if security else {}),
+                "modules": len(synced["modules"]), "graph": graph["graph"], "action": graph.get("action"),
                 "units": len(record["units"]), "gaps": len(record["gaps"]), "premap": str(premap.path(manifest)),
                 **({"technologies": len(found["technologies"])} if isinstance(found, dict) else
                    {"technologies_failed": found})}
@@ -412,6 +421,16 @@ class AssembleGraph:
             say(detail, {"kind": "routes-unavailable", "detail": detail,
                          "remedy": "analyze again to compute links from the snapshot"})
             return None
+        if environment := links.get("environments", {}).get("python"):
+            from daodan.core import premap, technologies
+            from daodan.security import scan
+            try:
+                if security := scan.run(context.manifest, technologies.recorded(context.manifest),
+                                        premap.load_record(context.manifest), environment):
+                    _security_event(context, AssembleGraph.NAME, security)
+            except (OSError, ValueError) as error:
+                context.bus.emit("log", "Dependency evidence unavailable", step=AssembleGraph.NAME, level="warning",
+                                 cause=str(error), remedy="refresh the snapshot and retry the security scan")
         for gap in links.get("source_gaps") or ():
             detail = gap.get("detail") or f"entry source {gap.get('source') or 'unknown'}: {gap['kind']}"
             say(detail, {**gap, "detail": detail})
@@ -555,6 +574,8 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
                 bus.emit("log", "environment examples unavailable", step=step.NAME, level="warning",
                          cause=str(error), remedy="check Git and Docker Compose availability and analyze again")
         if (done := _fresh(step, context)) is not None:
+            if step is FindModules and done.get("security"):
+                _security_event(context, step.NAME, done["security"])
             bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME, outputs=list(step.OUTPUTS),
                      reason="inputs unchanged")
             results[step.NAME] = done
@@ -564,6 +585,8 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
         failed = None
         try:
             results[step.NAME] = step.run(context)
+            if step is FindModules and results[step.NAME].get("security"):
+                _security_event(context, step.NAME, results[step.NAME]["security"])
         except StepFailed as failure:
             bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
                      remedy=failure.remedy)

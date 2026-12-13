@@ -1803,6 +1803,12 @@ def cmd_write(args: argparse.Namespace) -> int:
         else:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
+            if security := scanned.get("security"):
+                print(f"security: {security['state']}, {security.get('findings', 0)} findings, "
+                      f"{security.get('releases', 0)} release notices -> "
+                      f"{security.get('path') or security.get('reason')}")
+            else:
+                print("security: not checked (run daodan security update to install the local catalog)")
     if not getattr(args, "no_engine", False):
         engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
                                             allow_all_hosts=getattr(args, "allow_all_hosts", False))

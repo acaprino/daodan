@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20"]
+# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20", "semver==3.0.4"]
 # ///
 """Local stdio access to the project-bound Codebase Map service.
 
@@ -302,6 +302,12 @@ def create_server(
     async def codebase_map_stack(ctx: Context, run_id: str, module: str | None = None) -> dict:
         """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog."""
         return await _invoke(ctx, service.stack, run_id, module=module)
+
+    @expose(annotations=read_only)
+    async def codebase_map_security(ctx: Context, run_id: str) -> dict:
+        """Recheck selected dependency versions in this run against local advisories and release cycles.
+        A match is evidence of a version only. Inspect the gaps, the feed age and the package source."""
+        return await _invoke(ctx, service.security, run_id)
 
     @server.resource("daodan://project/live")
     def codebase_map_live_resource() -> str:
