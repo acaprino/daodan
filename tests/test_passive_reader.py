@@ -119,6 +119,11 @@ def test_without_enabled_rules_or_with_an_open_api_nothing_is_read():
             return super().__call__(path, True, **kw)
     with pytest.raises(ValueError, match="key"):
         reading(Open([]))
+
+    class Closed(Zap):  # a request without the key left unanswered is no answer either
+        def __call__(self, path, key=True, **kw):
+            return {"status": None} if not key else super().__call__(path, True, **kw)
+    assert reading(Closed([]))["key_status"] is None and "report" in reading(Closed([]))
     disabled = Zap([])
     rules = [{**rule, "enabled": "false"} for rule in RULES]
     original = disabled.__call__
@@ -126,3 +131,18 @@ def test_without_enabled_rules_or_with_an_open_api_nothing_is_read():
                                                   if path == "pscan/view/scanners" else original(path, key, **kw))
     with pytest.raises(ValueError, match="passive rules"):
         reading(disabled_call)
+
+
+@pytest.mark.parametrize("loopback,failure", [(True, "key"), (False, "network")])
+def test_the_reader_s_line_names_the_check_that_failed_and_nothing_else(tmp_path, monkeypatch, loopback, failure):
+    class Open(Zap):
+        def __call__(self, path, key=True, **kw):
+            return super().__call__(path, True, **kw)
+    config = tmp_path / "reader.json"
+    config.write_text(json.dumps({"zap_port": 8090, "key": "k" * 64, "origin": sorted(ORIGIN), "version": "2.17.1",
+                                  "secret": "s" * 64, "paths": []}), encoding="utf-8")
+    monkeypatch.setattr(zap_reader, "caller", lambda base, key: Open([]))
+    monkeypatch.setattr(zap_reader, "loopback_only", lambda: loopback)
+    line = zap_reader.main(str(config))
+    assert line == {"loopback_only": loopback, "passed": False, "failure": failure,
+                    **({"key_status": 200} if loopback else {})} and not config.exists()

@@ -48,6 +48,9 @@ class Refused(ValueError):
     """The session holds something the reader may not export: nothing of it leaves."""
 
 
+CHECKS = ("network", "version", "key", "passive rules")  # the reader's own checks, named in its line on failure
+
+
 def check(condition, name):
     if not condition:
         raise ValueError(name)
@@ -197,7 +200,9 @@ def read(config: dict, api, result: dict, **clock) -> None:
     while (api("core/view/version").get("json") or {}).get("version") != version:
         check(time.monotonic() < until, "version")
         time.sleep(0.5)
-    check(api("core/view/version", False)["status"] not in (200, None), "key")
+    # The API refuses a request without the key; an unanswered one is no answer either (as the benchmark measured).
+    result["key_status"] = api("core/view/version", False)["status"]
+    check(result["key_status"] != 200, "key")
     rules = (api("pscan/view/scanners").get("json") or {}).get("scanners") or []
     result["enabled"] = sum(str(rule.get("enabled")).lower() == "true" for rule in rules)
     check(result["enabled"] > 0, "passive rules")
@@ -254,7 +259,8 @@ def main(path="/work/reader.json") -> dict:
     except InterruptedError:
         raise
     except Exception as error:  # the line is the only output: a cause by name, never a message
-        result.update(passed=False, failure=result.get("failure") or type(error).__name__)
+        named = type(error) is ValueError and error.args and error.args[0] in CHECKS
+        result.update(passed=False, failure=result.get("failure") or (error.args[0] if named else type(error).__name__))
     finally:
         api("core/action/shutdown", timeout=5)
     return result

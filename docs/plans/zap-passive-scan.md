@@ -216,7 +216,10 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   esaurita o un processo ucciso per memoria danno `passive_scan_not_finished`.
   [Prova](../../tests/test_passive_run.py) con le fasi come doppioni (526 test verdi su Modal,
   `ap-KAy0cZSR6E5GYZyjnC84JZ`; rosso del gancio su `bd2e8335`: `TypeError` su `after_execute`).
-  Restano aperti: la prova in Kiri del percorso intero e le app processo, che condividono il container del
+  In Kiri su Modal un'app immagine sintetica arriva a copertura `complete` con avvisi ridotti e nessun valore
+  della query nei file conservati (`ap-FvSUgGrwlSqDQeCgCOKDBJ`, [quattro corse](../../benchmarks/zap-proxy/README.md#image-app-behind-zap-in-real-kiri-before-measurement)):
+  la prima ha trovato che la scelta passiva non valeva per un avvio da immagine, corretto.
+  Restano aperti i picchi di memoria e le app processo, che condividono il container del
   browser e mantengono la lacuna finché il loro percorso non è misurato (decisione del proprietario: ogni app).
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node

@@ -421,6 +421,42 @@ def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_p
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path):
+    from daodan.core import egress, observed_entries
+    marker = "PRIVATE-ZAP-QUERY"
+    project = write(tmp_path / "toy", {
+        "Dockerfile": f"FROM {container.PROXY_IMAGE}\nCOPY index.html /srv/\nEXPOSE 8000\n"
+                      'CMD ["python3", "-m", "http.server", "8000", "--directory", "/srv"]\n',
+        "index.html": f"<!doctype html><button onclick=\"fetch('/index.html?token={marker}');"
+                      "document.title='done'\">Click</button>"})
+    entry = {**image_start(".", service=None, port=8000), "surface": "web"}
+    chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+    manifest, out = tmp_path / "manifest.sqlite", tmp_path / "runs"
+    # A public host Kiri asks for is answered "once" for this analysis alone, and recorded (AGENTS.md, Kiri tests).
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, {"starts": [entry]}, "toy", out, picked=[chosen], choices=[chosen])
+        print("ZAP_IMAGE_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    print("ZAP_IMAGE_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    assert seen["apps"][0]["explored"]["pressed"] == 1, seen
+    saved, = observed_entries.apps(manifest, "toy")
+    print("ZAP_IMAGE_SAVED", json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    for found in out.rglob("passive-*.json"):
+        print("ZAP_IMAGE_VERDICT", found.read_text(encoding="utf-8"), flush=True)
+    for found in out.rglob(container.RECORD_NAME):
+        for row in map(json.loads, found.read_text(encoding="utf-8").splitlines()):
+            if row.get("phase", "").startswith(("probe", "browser", "reader", "zap", "router", "edge", "relay")):
+                print("ZAP_IMAGE_PHASE", json.dumps({k: row.get(k) for k in (
+                    "phase", "outcome", "exit_code", "cause", "seconds", "network")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
+    assert saved["passive"]["alerts"] and all(a["url"].startswith("/") for a in saved["passive"]["alerts"])
+    kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
+    assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
+    assert not list(out.rglob("passive-*.json.tmp")) and not list(out.rglob("reader-*.log"))
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
     from daodan.core import observed_entries
@@ -503,7 +539,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
 @pytest.mark.parametrize("linux", [True, False])
 def test_an_image_app_goes_behind_zap_after_the_execution_and_a_process_app_keeps_its_gap(tmp_path, linux):
     from daodan.core.dynamic import passive_run
-    image = {**start("web", "image", runner="docker"), "surface": "web", "image": {"image": "shop"}, "port": 8080}
+    image = {**image_start("web", service=None, port=8080), "surface": "web"}  # no `argv`: its Dockerfile is its words
     process = {**start("site", "dev"), "surface": "web"}
     picked = [{**one, "kind": "starts", "source": "project"} for one in (image, process)]
     with mock.patch.object(app.zap, "platform", return_value=linux):
@@ -526,6 +562,10 @@ def test_an_image_app_goes_behind_zap_after_the_execution_and_a_process_app_keep
     _, execute = runner_module.build_scripts(planned, [])
     assert f"echo 'DAODAN-PASSIVE {number}'" in execute and f"driver-{number}.log" not in execute
     assert passive_run.marked(f"DAODAN-PASSIVE {number}\nDAODAN-PASSIVE x\n") == {number}
+    chosen = {**picked[0], "passive_scan": True}
+    assert dynamic.passive_requested(image, [chosen])
+    assert not dynamic.passive_requested(image, [{**chosen, "mode": "dev"}])  # another start at the same place
+    assert not dynamic.passive_requested(image, [{**chosen, "declared_in": "other/Dockerfile"}])
 
 
 @pytest.mark.parametrize("written,expected", [

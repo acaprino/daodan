@@ -107,6 +107,14 @@ def reader_copy(target: Path, config: dict) -> Path:
     return target
 
 
+def noted(run: dict, row: dict) -> dict:
+    """`row` of a passive phase on the run's record, as an execution's is: what ran, where and how it ended; never
+    its environment or its log, which the reader's phase removes."""
+    container.append_record(Path(run["out_dir"]) / container.RECORD_NAME, {key: row[key] for key in (
+        "phase", "image", "network", "limits", "outcome", "exit_code", "cause", "duration_seconds") if key in row})
+    return row
+
+
 def _line(row: dict) -> dict:
     """The one JSON line a reader phase printed, or {}."""
     try:
@@ -145,14 +153,14 @@ class Visits:
                 secret: str | None) -> dict:
         copy = browser_copy(work / f"browser-{number}.tar", secret)
         try:
-            row = container.phase(
+            row = noted(run, container.phase(
                 run["engine"], f"browser-{number}", image=BROWSER_IMAGE,
                 command=["node", "/work/explore.cjs", INSIDE, str(number), "/work", str(app["port"]),
                          str(self.seconds), "--pod", json.dumps(app.get("seeds") or [])],
                 network=network, limits=run["limits"], timeout=self.seconds + 960, copy=copy, out_dir=run["out_dir"],
                 outputs=[INSIDE], flags=container.RESTORE,
                 env={"HOME": "/tmp", "PLAYWRIGHT_BROWSERS_PATH": "/work/ms-playwright",
-                     "DAODAN_PLAYWRIGHT": "/work/playwright-core", **env})
+                     "DAODAN_PLAYWRIGHT": "/work/playwright-core", **env}))
         finally:
             copy.unlink(missing_ok=True)
         folder = Path(run["out_dir"]) / posixpath.basename(INSIDE)
@@ -179,11 +187,11 @@ class Visits:
         found = passive_route.admitted(f"daodan-app-{number}", run["services"], run["rows"])
         if found["port"] is None or found["port"] != app["port"]:
             return self.ordinary(run, number, app, work, "; ".join(found["limits"]) or "the app has no checked port")
-        probe = container.phase(engine, f"probe-{number}", image=container.PROXY_IMAGE,
+        probe = noted(run, container.phase(engine, f"probe-{number}", image=container.PROXY_IMAGE,
                                 command=["python3", "-I", "/work/zap_reader.py"], network=run["network"], env={},
                                 limits={"memory": 64 * 2**20, "pids": 16, "cpus": 1}, timeout=30, out_dir=run["out_dir"],
                                 copy=reader_copy(work / f"probe-{number}.tar", {"mode": "probe", "port": app["port"]}),
-                                outputs=[], flags=container.RESTORE)
+                                outputs=[], flags=container.RESTORE))
         origin = _line(probe).get("origin")
         if origin != "http":
             return self.ordinary(run, number, app, work, "the app's origin is HTTPS: no certificate is installed"
@@ -207,11 +215,11 @@ class Visits:
             killed = zap.killed(engine, route["scanner"])  # before the reader, whose last call stops ZAP
             config = {"zap_port": zap.zap_port(found["port"]), "key": route["key"], "secret": secret,
                       "origin": found["authorities"], "version": ZAP_VERSION, "paths": self.paths(run, number)}
-            reader = container.phase(engine, f"reader-{number}", image=container.PROXY_IMAGE,
+            reader = noted(run, container.phase(engine, f"reader-{number}", image=container.PROXY_IMAGE,
                                      command=["python3", "-I", "/work/zap_reader.py"],
                                      network="container:" + route["scanner"], env={}, limits=zap.LIMITS, timeout=180,
                                      copy=reader_copy(work / f"reader-{number}.tar", config), out_dir=run["out_dir"],
-                                     outputs=[], flags=container.RESTORE)
+                                     outputs=[], flags=container.RESTORE))
             (work / f"reader-{number}.tar").unlink(missing_ok=True)
             read = _line(reader)
         return self.verdict(run, number, read, killed)
@@ -237,7 +245,10 @@ class Visits:
         except (OSError, ValueError, AttributeError):
             seen = None
         if not read.get("passed") or not isinstance(report, dict):
-            return {"gap": NOT_FINISHED, "detail": f"ZAP's reading: {read.get('failure') or 'no answer'}"}
+            said = [f"{key} {read[key]}" for key in ("key_status", "queue_state", "enabled")
+                    if type(read.get(key)) is int or read.get(key) in ("timeout", "unavailable", "invalid", "drained")]
+            return {"gap": NOT_FINISHED, "detail": "; ".join([f"ZAP's reading: {read.get('failure') or 'no answer'}",
+                                                              *said])}
         complete = (report.get("coverage") == "complete" and not killed and isinstance(seen, list)
                     and read.get("digest") == sorted(seen))
         report = {**report, "coverage": "complete" if complete else NOT_FINISHED}

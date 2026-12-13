@@ -1752,3 +1752,26 @@ not yet run.
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_passive_run.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_dynamic_services.py -q"
 ```
+
+### Image app behind ZAP in real Kiri (before measurement)
+
+One synthetic image app (`python3 -m http.server` from Daodan's pinned Python
+image, one button that fetches `/index.html?token=<marker>`), with the passive
+choice, in the launcher on Kiri in a Modal VM
+([test](../../tests/test_codebase_map_dynamic_app.py),
+`test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report`).
+Decision rule, written before the run: coverage `complete`, at least one alert,
+every alert on a path that starts with `/`, one press, and the marker in no
+file the run keeps. The public registry hosts were answered "once" for that
+analysis alone and recorded (`registry-1.docker.io`, `auth.docker.io`,
+`production.cloudfront.docker.com`).
+
+| Run | Result | Cause | Change |
+|---|---|---|---|
+| `ap-TOXE7X7PMr0CxSfKXO6Wvl` | ordinary visit, no verdict | an image start has no `argv`, so `dynamic.passive_requested` never matched its choice | an image start is named by its declaration (`mode` "image") |
+| `ap-yrP742yKqiakpBOI0f6W3J` | `passive_scan_not_finished` | the reader said only `ValueError`; probe, browser and reader phases all exited 0 | the passive phases go on the run's record; the reader names the check |
+| `ap-e1FomOIksYJA3hiMtXD75h` | `passive_scan_not_finished` | the reader's `key` check also refused an unanswered request without the key | as the benchmark measured, only a 200 without the key fails it; the status is in the line |
+| `ap-FvSUgGrwlSqDQeCgCOKDBJ` | `complete`, 7+ alerts (CSP, anti-clickjacking, X-Content-Type-Options, server header, URL disclosure) | | test passed, marker in no kept file |
+
+The alert on `/index.html` keeps the path alone (`exact: false` where the
+exported request was masked). Memory peaks are not measured yet.
