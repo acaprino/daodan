@@ -72,13 +72,13 @@ def sample(name, project):
                 target.write_bytes(archive.extractfile(member).read())
 
 
-def measure(manifest):
+def measure(manifest, node):
     import resource
     from unittest.mock import patch
     from daodan.core import stack_analyser, stack_recognition
 
     cli = Path(os.environ["DAODAN_STACK_ANALYSER"])
-    with patch.object(stack_analyser, "_installed", return_value=(cli, Path(shutil.which("node")))):
+    with patch.object(stack_analyser, "_installed", return_value=(cli, Path(node))):
         started = time.perf_counter()
         record = stack_recognition.run(manifest)
         elapsed = time.perf_counter() - started
@@ -105,7 +105,7 @@ def test_measure(tmp_path, name):
         files = [rel for rel, _ in store.iter_listed()]
     readings = []
     for _ in range(3):
-        command = [sys.executable, "-B", __file__, str(manifest)]
+        command = [sys.executable, "-B", __file__, str(manifest), shutil.which("node")]
         result = subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True)
         readings.append(json.loads(result.stdout))
     sites = readings[0]["sites"]
@@ -132,6 +132,14 @@ def test_measure(tmp_path, name):
           "only Daodan", [s for s in sites if s not in api][:30], flush=True)
     assert api == sites
     if name == "literals":
+        from daodan.core.indexers import runtime
+
+        # The Modal test image and the product pin different Node releases.
+        pinned = runtime.node(project) / "node"
+        result = subprocess.run([*command[:-1], pinned], cwd=ROOT, timeout=360, capture_output=True, check=True)
+        other = json.loads(result.stdout)
+        assert other["sites"] == sites
+        print("HOST-PIN", runtime.NODE_VERSION, "node_kib", other["node_kib"], "ms", other["ms"], flush=True)
         assert actual == EXPECTED
         assert len(actual) == len(sites)
     else:
@@ -140,4 +148,4 @@ def test_measure(tmp_path, name):
 
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
-    measure(Path(sys.argv[1]))
+    measure(Path(sys.argv[1]), sys.argv[2])
