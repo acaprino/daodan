@@ -10,7 +10,10 @@ for (const [name, { source }] of Object.entries(literals)) {
   const language = await Language.load(resolve(`@lumis-sh/wasm-${name}/tree-sitter-${name}.wasm`));
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source);
-  console.log('Grammar', name, tree.rootNode.toString());
+  if (process.argv.includes('--memory')) {
+    const { rss, external } = process.memoryUsage();
+    console.log('HOST-RSS', name, Math.round(rss / 1024), Math.round(external / 1024), process.resourceUsage().maxRSS);
+  } else console.log('Grammar', name, tree.rootNode.toString());
   tree.delete();
   parser.delete();
 }

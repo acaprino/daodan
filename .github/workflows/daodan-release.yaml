@@ -30,6 +30,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - run: npm ci
+      - run: node benchmarks/host-trees.mjs --memory
       - run: node --check benchmarks/verify-package.mjs
       - run: npm run prebuild
       - run: npm run lint
