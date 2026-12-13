@@ -336,7 +336,7 @@ def _id(db, key, rev=None):
 
 @pytest.mark.parametrize("root,filename", [("ui", "a.py"), ("client/web", "page.ts")])
 @pytest.mark.parametrize("change", ["extra", "url", "identity", "locator-whole", "locator-counts", "locator-syntax",
-                                    "locator-index"])
+                                    "locator-index", "locator-huge"])
 def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, root, filename, change):
     import json
     from daodan.core import project_records
@@ -361,7 +361,7 @@ def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, r
             payload["root"] = "PRIVATE-FIELD"
         else:  # a pointer the binder never writes: the whole record, its counts, no leading slash, a leading zero
             locator = {"locator-whole": "", "locator-counts": "/counts", "locator-syntax": "alerts/0",
-                       "locator-index": "/alerts/00"}[change]
+                       "locator-index": "/alerts/00", "locator-huge": "/alerts/" + "9" * 5000}[change]
             db.execute("UPDATE evidence SET locator=? WHERE kind='artifact'", (locator,))
         db.execute("UPDATE technical_records SET payload_json=? WHERE version_id=?", (json.dumps(payload), version))
         db.commit()

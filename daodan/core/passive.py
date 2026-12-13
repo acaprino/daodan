@@ -102,10 +102,10 @@ def alert(report: dict, locator) -> dict | None:
         parts = pointer.parts
         # jsonpointer reads `00` as 0: an index the binder writes has no leading zero.
         index = parts[1] if len(parts) == 2 and parts[0] == "alerts" else ""
-        if not (index.isascii() and index.isdecimal()) or index != str(int(index)):
+        if not (index.isascii() and index.isdecimal()) or (index.startswith("0") and index != "0"):
             return None
         found = pointer.resolve(report, None)
-    except (JsonPointerException, TypeError, AttributeError):
+    except (JsonPointerException, TypeError, AttributeError, ValueError):  # ValueError: an index of 4,300+ digits
         return None
     return found if isinstance(found, dict) else None
 

@@ -1522,7 +1522,11 @@ failed on both roots: the whole record and its counts appeared as alerts,
 `alerts/0` raised from the pointer parser and `jsonpointer` read `00` as the
 first alert. With `passive.alert` they show no alert and the file node keeps
 no artifact citation (`ap-XR9Hk4fzFWEfte0H33825o`, 234 passed with the project,
-delivery and dynamic suites).
+delivery and dynamic suites). A review then found that an index of 5,000 digits
+made `jsonpointer` raise `ValueError` from Python's integer limit, before and
+after that change (`ap-lGC7AvAS2SqSTO2mkgx9TH`). The check now refuses a leading
+zero without converting the index, and `ValueError` counts as no alert
+(`ap-CtzBo6dQubzIAntCzGiWbq`, 86 passed with the project and delivery suites).
 
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_rows.py tests/test_codebase_map_project_file.py benchmarks/zap-proxy/test_delivery.py -q"
