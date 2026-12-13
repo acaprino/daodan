@@ -1,4 +1,4 @@
-"""The analysis pipeline: its steps in one place, in order, up to the complete graph.
+"""The analysis pipeline: its steps in one place, in order, through dependency security.
 
 Each step has the same contract: `NAME`, `INPUTS` (what it reads, written by the steps before it), `OUTPUTS`
 (what it writes), `WITHOUT` (what the pipeline does when the step fails: None where the steps after it need it and
@@ -6,9 +6,9 @@ stop, else the words that say how it goes on), `EXECUTES` (where what it runs ru
 "container" in Daodan's container) and `run(context)`; it says what it does on the context's event bus
 (`pipeline.events`). The snapshot is the pipeline's input; the flows read the complete graph after it.
 
-The eight ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The eight steps»): `list_files`
+The nine ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The nine steps»): `list_files`
 (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline, the snapshot they write is
-its input; the six others are its steps (`STEPS`):
+its input; the seven others are its steps (`STEPS`):
 
 3. `recognize_stack`: the frameworks, libraries, tools and services the project's files show, recognized by the pinned
    stack-analyser release on the files `list_files` keeps, executing nothing of the project
@@ -42,15 +42,18 @@ its input; the six others are its steps (`STEPS`):
    the languages no analyzer lists, the calls between two analyzers' languages. It counts the routes the static
    links join, with no rule of the model (`flows.cached_links`), and says the HTTP calls no route answers.
 
+9. `check_dependencies`: compare recorded module and index evidence against the local catalog. No graph,
+   HTTP links, project execution or dynamic observation required. Discovery-only runs end here too.
+
 Steps 3–5 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
 fresh (one `summary` per step, for both). `_run` asks it before `run` and, when it answers, says `step.skipped` and does
-not run the step; `link_calls` and `run_and_observe` skip per analyzer, `assemble_graph` always runs. A step whose result
+not run the step. Steps 6 and 7 skip per analyzer. Steps 8 and 9 run whenever selected. A step whose result
 says `skipped` ends with `step.skipped` too. A deliberate skip carries its cause and needs no remedy.
 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/pipeline-contract.md, «The eight steps».
+See docs/specs/pipeline-contract.md, «The nine steps».
 """
 from __future__ import annotations
 
@@ -86,13 +89,6 @@ def _inventory_only(manifest: Path) -> bool:
         raise
     except (OSError, ValueError) as error:  # a missing, unreadable or refused store
         raise StepFailed(f"the snapshot cannot be read: {error}", "write the snapshot again") from error
-
-
-def _security_event(context, step, summary):
-    message = summary.get("reason") or (f"{summary.get('checked', 0)} dependencies checked, "
-                                        f"{summary['findings']} matches, {summary.get('possible', 0)} possible, "
-                                        f"{summary['releases']} release notices")
-    context.bus.emit("log", f"Dependency security ({summary['state']}): {message}", step=step, security=summary)
 
 
 class FindModules:
@@ -164,10 +160,7 @@ class FindModules:
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
         """What `run` gives, from its records: `found` is the technologies' record, or the cause they failed with."""
         from daodan.core import premap
-        from daodan.security import scan
-        security = scan.run(manifest, found, record)
-        return {**({"security": security} if security else {}),
-                "modules": len(synced["modules"]), "graph": graph["graph"], "action": graph.get("action"),
+        return {"modules": len(synced["modules"]), "graph": graph["graph"], "action": graph.get("action"),
                 "units": len(record["units"]), "gaps": len(record["gaps"]), "premap": str(premap.path(manifest)),
                 **({"technologies": len(found["technologies"])} if isinstance(found, dict) else
                    {"technologies_failed": found})}
@@ -421,9 +414,6 @@ class AssembleGraph:
             say(detail, {"kind": "routes-unavailable", "detail": detail,
                          "remedy": "analyze again to compute links from the snapshot"})
             return None
-        from daodan.security import scan
-        if security := scan.indexed(context.manifest, links.get("environments", {}).get("python")):
-            _security_event(context, AssembleGraph.NAME, security)
         for gap in links.get("source_gaps") or ():
             detail = gap.get("detail") or f"entry source {gap.get('source') or 'unknown'}: {gap['kind']}"
             say(detail, {**gap, "detail": detail})
@@ -469,8 +459,24 @@ class AssembleGraph:
                          "examples": conflicts["examples"], "detail": detail}, language)
 
 
-STEPS = (RecognizeStack, FindModules, FindEntryPoints, LinkCalls, RunAndObserve, AssembleGraph)
-# The eight ids in order: the first two run before the pipeline (`snapshot.read_project`), the others are `STEPS`.
+class CheckDependencies:
+    NAME, INPUTS, OUTPUTS = "check_dependencies", ("snapshot", "premap", "technologies", "edges"), ("security",)
+    WITHOUT, EXECUTES = "the graph stays available; retry daodan security scan on the snapshot", "no"
+
+    @staticmethod
+    def run(context: Context) -> dict:
+        from daodan.security import scan
+        summary = scan.run(context.manifest)
+        message = summary.get("reason") or (f"{summary['checked']} dependencies checked, "
+                                            f"{summary['findings']} matches, {summary['possible']} possible, "
+                                            f"{summary['releases']} release notices")
+        context.bus.emit("log", f"Dependency security ({summary['state']}): {message}",
+                         step=CheckDependencies.NAME, security=summary)
+        return summary
+
+
+STEPS = (RecognizeStack, FindModules, FindEntryPoints, LinkCalls, RunAndObserve, AssembleGraph, CheckDependencies)
+# The nine ids in order: the first two run before the pipeline (`snapshot.read_project`), the others are `STEPS`.
 IDS = ("list_files", "read_code", *(step.NAME for step in STEPS))
 
 # What the pipeline is given, the snapshot `read_project` wrote (its inventory, and the files read): every other input of a
@@ -486,8 +492,9 @@ class StepFailed(Exception):
 
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
         report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none",
-        allow_all_hosts: bool = False) -> dict:
-    """`_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
+        allow_all_hosts: bool = False, discovery_only: bool = False) -> dict:
+    """Discovery-only callers select 3–5 and 9. Explicit start/stop bounds still apply.
+    `_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
     from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
     "once" or "no" serves every step of the next analysis and ends with it. `allow_all_hosts` is the command line's
     `--dangerously-allow-all-hosts` (`egress.analysis`): the journal says so when the analysis starts and, when it
@@ -508,7 +515,7 @@ def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | N
             _flagged(manifest, listeners, first)
         try:
             return _run(manifest, listeners, start=start, stop=stop, report_path=report_path, fast_scan=fast_scan,
-                        run_commands=run_commands)
+                        run_commands=run_commands, discovery_only=discovery_only)
         finally:
             if flagged:  # before the analysis's answers end with it
                 _flagged(manifest, listeners, stop if stop in names else names[-1], egress.answered(project))
@@ -534,7 +541,8 @@ def _flagged(manifest: Path, listeners, step: str, answers: list[dict] | None = 
              step=step, level="warning", cause=cause, remedy=remedy, allow_all_hosts=True, answers=answers)
 
 
-def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool, run_commands: str = "none") -> dict:
+def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool,
+         run_commands: str = "none", discovery_only: bool = False) -> dict:
     """The steps in order on the snapshot `manifest`, from `start` through `stop` (default: all), with
     `listeners` on the bus and the journal beside it; each step's result by its name. A step that fails says
     why and stops the ones after it: its result is `{"failed": cause, "remedy": ...}`. One the others can do
@@ -556,6 +564,8 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     context = Context(manifest, bus, report_path, fast_scan=fast_scan, runner=None if fast_scan else _runner(manifest),
                       run_commands=run_commands)
     chosen = STEPS[names.index(start) if start else 0:names.index(stop) + 1 if stop else len(STEPS)]
+    if discovery_only:  # snapshot and interactive scans do not index, observe or assemble
+        chosen = tuple(step for step in chosen if step not in (LinkCalls, RunAndObserve, AssembleGraph))
     results = context.results
     for step in chosen:
         if step is FindModules and not fast_scan:
@@ -567,8 +577,6 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
                 bus.emit("log", "environment examples unavailable", step=step.NAME, level="warning",
                          cause=str(error), remedy="check Git and Docker Compose availability and analyze again")
         if (done := _fresh(step, context)) is not None:
-            if step is FindModules and done.get("security"):
-                _security_event(context, step.NAME, done["security"])
             bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME, outputs=list(step.OUTPUTS),
                      reason="inputs unchanged")
             results[step.NAME] = done
@@ -578,8 +586,6 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
         failed = None
         try:
             results[step.NAME] = step.run(context)
-            if step is FindModules and results[step.NAME].get("security"):
-                _security_event(context, step.NAME, results[step.NAME]["security"])
         except StepFailed as failure:
             bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
                      remedy=failure.remedy)
@@ -628,7 +634,7 @@ def _fresh(step, context: Context) -> dict | None:
     """What a step with `fresh` gave last time, read from its records, when they are fresh: the one place that decides
     whether a step runs. The fingerprints stay their records' owners'; a record that cannot be read is not fresh, and
     the step that runs says why. `link_calls` and `run_and_observe` skip per analyzer (`analyzer.finished` with
-    `fresh`), and `assemble_graph` always runs: `runtime` reads its gaps from the journal's last union."""
+    `fresh`). Steps 8 and 9 run whenever selected. The runtime view reads the last assembly from the journal."""
     if not hasattr(step, "fresh"):
         return None
     try:

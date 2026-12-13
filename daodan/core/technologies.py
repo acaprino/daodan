@@ -163,8 +163,8 @@ def runtime_stack(manifest: Path) -> dict:
     record = ensure(manifest)
     if not manifest.with_name("engine-edges.sqlite").is_file():
         return record
-    from daodan.core import flows
-    environment, _ = flows.cached_python_environment(manifest)
+    from daodan.core import engine_pass
+    environment, _ = engine_pass.indexed_python_environment(manifest)
     if not environment:
         return record
     graph = modules.load_graph(modules.graph_name(manifest))

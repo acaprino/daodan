@@ -1,0 +1,1 @@
+export{n as javascript}from"./chunk-NJLYUSUU-CZ1xHc2M.js";

@@ -1,7 +1,7 @@
 # Step 06 · `link_calls` — Call resolution
 
 > **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-9--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -48,7 +48,7 @@ valid. The analyzer still prepares its own environment for the selected target.
 ### Contract departures
 
 The step's inputs, output, `EXECUTES`, `WITHOUT` and per-analyzer skipping match
-[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps). One departure from «one owner per fact»:
+[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps). One departure from «one owner per fact»:
 
 - **A stage can derive the pre-map.** `index_stage` takes the pre-map with `premap.ensure`, which derives and writes
   `premap.json`, the record of Step 4, when the one beside the manifest is not fresh. In a pipeline run Step 4 has
@@ -171,6 +171,9 @@ Each analyzer reads only its own index, so a call between two separately indexed
 Step 8 reports it as `not-joined`.
 
 ## Handoffs
+
+- [09 · `check_dependencies`](09-check-dependencies.md) reads installed Python distributions directly from the
+  validated index metadata. A missing HTTP link cache has no bearing on the installed packages.
 
 - [07 · `run_and_observe`](07-run-and-observe.md) plans an observer only for a language with a fresh graph and
   writes observed edges into the same store (`code_graph.write_observed`), which close holes.

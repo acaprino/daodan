@@ -54,7 +54,7 @@ Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-a
 
 ### Contract departures
 
-None: the [pipeline contract](../../specs/pipeline-contract.md) covers the eight steps of the map, and the review
+None: the [pipeline contract](../../specs/pipeline-contract.md) covers the nine steps of the map, and the review
 runs after them on a finished map. What the code leaves to the operating texts is listed under
 [Verification panel and cost guard](#verification-panel-and-cost-guard-code-and-prompts).
 

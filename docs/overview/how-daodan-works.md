@@ -13,7 +13,7 @@ decision record in [`docs/adr/`](../adr/README.md). Terms are defined in the [gl
 
 ## The picture
 
-An analysis is eight steps, always in this order ([ADR](../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
+An analysis is nine steps, always in this order ([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
 again. Between steps 3 and 4 a plan picks the adapters that steps 4–7 run for this project.
 
@@ -58,10 +58,14 @@ flowchart TD
     S8["8 · assemble_graph<br/>module edges, HTTP links, gaps"] --> Out[("Graph: the snapshot<br/>and the records beside it")]
   end
 
+  R8 --> S9["9 · check_dependencies<br/>local catalog + recorded versions"] --> Report[("security.json")]
+  P4 -.-> S9
+  P6 -.-> S9
+
   classDef host fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
   classDef box fill:#f0fdf4,stroke:#16a34a,color:#14532d
   classDef plan fill:#fefce8,stroke:#ca8a04,color:#713f12
-  class S1,S2,S3,H4,H5,H6,H7,S8 host
+  class S1,S2,S3,H4,H5,H6,H7,S8,S9 host
   class C4,C5,C6,C7 box
   class Plan plan
 ```
@@ -79,10 +83,11 @@ Blue runs on the host and executes nothing of the project. Green runs in the con
 | 6 | `link_calls` | Which definition does each call reach? | Stage order, reading each index, the coverage check | Package restores and the SCIP indexers | `engine-edges.sqlite`, `engine-report.json` | [06 · Call resolution](../architecture/steps/06-link-calls.md) |
 | 7 | `run_and_observe` | What runs when the tests run or the app's controls are pressed? | The `commands` task, the list of runnable offers | Tests under call recorders, the app and its exploration, only when asked | `commands-box.json`, `dynamic-runs/offered.json`; when asked, observed edges and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
 | 8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | The whole step | — | Module edges in `modules.json`, the gaps, the event `graph.ready` | [08 · Graph assembly](../architecture/steps/08-assemble-graph.md) |
+| 9 | `check_dependencies` | Which recorded versions match advisories, and which remain uncertain? | The whole step | — | `security.json` | [09 · Dependency security](../architecture/steps/09-check-dependencies.md) |
 
-In the code, `pipeline.IDS` (`daodan/core/pipeline/__init__.py`) lists the eight ids. `snapshot.read_project` runs
+In the code, `pipeline.IDS` (`daodan/core/pipeline/__init__.py`) lists the nine ids. `snapshot.read_project` runs
 steps 1 and 2 (`file_inventory.write`, then `snapshot.write_reading`) and publishes the snapshot. `pipeline.run` runs
-the other six on it: the classes of `pipeline.STEPS`, from `RecognizeStack` to `AssembleGraph`. Each class declares
+the seven classes of `pipeline.STEPS` from `RecognizeStack` to `CheckDependencies`. Each class declares
 its `INPUTS`, its `OUTPUTS`, `WITHOUT` (whether the run goes on when it fails) and `EXECUTES` (`no`, or `container`).
 The run's events (`step.started`, `step.skipped`, `gap`, `graph.ready`, …) go to the journal `pipeline-events.jsonl`
 beside the snapshot ([Pipeline orchestration](../architecture/services/pipeline-orchestration.md)).
@@ -145,7 +150,7 @@ shop/
 
 ---
 
-## Step 1 of 8 · `list_files`: list and classify project files
+## Step 1 of 9 · `list_files`: list and classify project files
 
 Nothing is indexed yet. Every later step needs one file list with known languages and without the noise of
 `node_modules/`.
@@ -175,7 +180,7 @@ In `shop/`:
 
 ---
 
-## Step 2 of 8 · `read_code`: parse symbols, imports, and call sites
+## Step 2 of 9 · `read_code`: parse symbols, imports, and call sites
 
 Step 1 produced the file list and the languages. Later steps need function spans, imports and call sites, read from
 syntax trees without running anything.
@@ -203,7 +208,7 @@ In `shop/`:
 
 ---
 
-## Step 3 of 8 · `recognize_stack`: detect build tools, frameworks, and services
+## Step 3 of 9 · `recognize_stack`: detect build tools, frameworks, and services
 
 The files are read, while the ecosystems `shop/` uses are still unknown. Steps 4 and 5 need to know which build tools
 and frameworks exist before they start any tool. Step 3 reads only the inventory
@@ -270,7 +275,7 @@ For `shop/`:
 
 ---
 
-## Step 4 of 8 · `find_modules`: build the module and command model
+## Step 4 of 9 · `find_modules`: build the module and command model
 
 The router chose the build adapters for `shop/`. Steps 5–7 need the workspace boundaries, the toolchains, the restored
 packages and the test and start commands. Step 4 asks the build tools for them
@@ -303,7 +308,7 @@ In `shop/`:
 
 ---
 
-## Step 5 of 8 · `find_entry_points`: find routes and UI entry handlers
+## Step 5 of 9 · `find_entry_points`: find routes and UI entry handlers
 
 Modules, toolchains and functions are known. Step 5 finds where external requests or clicks enter the code and binds
 each entry to a function of the snapshot
@@ -330,7 +335,7 @@ In `shop/`:
 
 ---
 
-## Step 6 of 8 · `link_calls`: resolve call targets with compilers
+## Step 6 of 9 · `link_calls`: resolve call targets with compilers
 
 Step 2 recorded the call sites and step 4 the build units and toolchains, but typed, overloaded and cross-file calls
 are still unresolved. Each language's SCIP indexer, built on the compiler's own analysis, writes an index in SCIP
@@ -367,7 +372,7 @@ In `shop/`:
 
 ---
 
-## Step 7 of 8 · `run_and_observe`: observe real tests and live UI (opt-in)
+## Step 7 of 9 · `run_and_observe`: observe real tests and live UI (opt-in)
 
 The static call graph is complete, but calls through dynamic dispatch and handlers wired at runtime stay unproven.
 Running the declared tests and pressing the app's controls in the container records what executes
@@ -401,11 +406,11 @@ In `shop/`:
 
 ---
 
-## Step 8 of 8 · `assemble_graph`: join modules, routes, and gaps
+## Step 8 of 9 · `assemble_graph`: join modules, routes, and gaps
 
 The snapshot, modules, routes, compiler edges and any observed edges are on disk. One last pass on the host joins
 module and HTTP edges, records every blind spot and marks the graph ready. The step keeps no record of its own
-([ADR](../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
+([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
 
 - **Input:** the snapshot, `modules.json`, `entry-points.json`, `engine-edges.sqlite` and step 7's results.
 - **Where:** host only.
@@ -421,11 +426,24 @@ module and HTTP edges, records every blind spot and marks the graph ready. The s
 | **8.2 · Coverage gaps** | Records per language: no graph (`no-graph`), files not in the index (`files-missing`), tests that did not run to their end (`tests-not-run`), files no test executed (`files-not-executed`), no observed edge (`not-observed`) and observed edges that contradict a proven one (`observed-conflict`). |
 | **8.3 · Unserved languages and seams** | Records languages without an analyzer (`no-analyzer`) and pairs of languages indexed apart that call each other, such as Java and Kotlin or Python and C (`not-joined`, [ADR](../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)). |
 | **8.4 · Join HTTP calls to routes** | Matches HTTP client calls, and the wrappers proven to make them, to step 5's routes by method and path ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)). The calls no single route answers are the gap `routes-not-joined`. |
-| **8.5 · Seal the graph** | Emits `graph.ready` (`graph.failed` when the module graph is not fresh) with each language's state. The engine pass then marks `engine-report.json` `pipeline_complete`. |
+| **8.5 · Seal the graph** | Emits `graph.ready` (`graph.failed` when the module graph is not fresh) with each language's state. The runner marks `engine-report.json` `pipeline_complete` after the selected steps finish. |
 
 In `shop/`:
 - Connects `web/app/api/orders/route.ts::POST` through HTTP `POST /orders` to `api/orders/service.py::create_order`
   and emits `graph.ready`.
+
+---
+
+## Step 9 of 9 · `check_dependencies` · dependency security
+
+Daodan checks the releases selected in the build model, npm lockfiles and installed packages recorded by Kiri
+or the Python indexer. A test run is optional. For example, if Kiri recorded `lib-ciao@20.1.7` and `latest`
+now points to `20.1.8`, the report still checks the installed `20.1.7`. A declaration such as `^20.1.0` alone
+can only yield a possible match.
+
+The App shows coverage and alerts under **Sicurezza dipendenze**. The full report is `security.json` beside
+the snapshot. See [step 9](../architecture/steps/09-check-dependencies.md) and the
+[catalog setup](../architecture/services/security.md).
 
 ---
 

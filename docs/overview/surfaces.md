@@ -73,7 +73,7 @@ no function to the App.
 `daodan app [--work DIR] [--port N]` starts one local server on `127.0.0.1` and prints the address of its page, which
 carries an access token. The server (`daodan/core/app.py`) serves two pages, both in Italian:
 
-- **The App** (`/app/`): choose a repository and branch, follow the eight steps, read the graph, the code, the entry
+- **The App** (`/app/`): choose a repository and branch, follow the nine steps, read the graph, the code, the entry
   points and the calls, answer network requests, state or confirm commands, configure the engine and ask it
   questions, and open, save or review the project file.
 - **The map** (`/`): the explorer of one run's graph, with its flows and node details. In the window the two pages
