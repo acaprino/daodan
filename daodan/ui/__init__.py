@@ -340,7 +340,7 @@ def _signs_from_component_tree(payload: Mapping[str, object]) -> tuple[StackEntr
                 raise ValueError("evidence item must be an object")
             tech = raw.get("tech")
             kind = raw.get("kind")
-            if not tech or kind == "extension":
+            if not tech or kind in ("extension", "host", "env"):
                 continue
             sign = _sign_from_mapping(raw)
             key = (sign.sign, sign.value, sign.path, sign.line)
@@ -380,7 +380,11 @@ def normalize_stack(stack: object) -> tuple[StackEntry, ...]:
             raw_signs = item.get("signs") or ()
             if isinstance(raw_signs, (str, bytes)) or not isinstance(raw_signs, Sequence):
                 raise ValueError("entry signs must be a sequence")
-            entry = StackEntry(id=ident, signs=tuple(_sign_from_mapping(s) for s in raw_signs))  # type: ignore[arg-type]
+            signs = tuple(_sign_from_mapping(s) for s in raw_signs
+                          if not isinstance(s, Mapping) or s.get("strength") != "mentioned")
+            if raw_signs and not signs:
+                continue
+            entry = StackEntry(id=ident, signs=signs)  # type: ignore[arg-type]
         else:
             raise ValueError("each stack item must be a StackEntry, technology id string, or mapping")
         bucket = merged.setdefault(entry.id, {})

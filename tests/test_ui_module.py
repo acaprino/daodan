@@ -74,6 +74,14 @@ def test_stub_detect_accepts_stack_record_and_emits_explicit_unavailable_gap():
     assert serialized["gaps"][0]["kind"] == ui.STUB_GAP_KIND
 
 
+def test_mentioned_endpoints_never_select_a_ui_stack_or_a_snippet():
+    mention = {"sign": "host", "value": "api.telegram.org", "path": "client.ts", "line": 2, "strength": "mentioned"}
+    package = {"sign": "package", "value": "react", "path": "package.json", "strength": "declared"}
+    entries = ui.normalize_stack({"found": [{"id": "telegram", "signs": [mention]},
+                                            {"id": "react", "signs": [mention, package]}]})
+    assert [(entry.id, [s.path for s in entry.signs]) for entry in entries] == [("react", ["package.json"])]
+
+
 def test_normalize_stack_accepts_raw_stack_analyser_component_tree_and_id_lists():
     raw_payload = {
         "childs": [

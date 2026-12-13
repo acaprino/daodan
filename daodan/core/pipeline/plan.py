@@ -440,7 +440,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
             state = ({"state": "done"} if checker.get("state") == "ran" else
                      {"state": "failed", "cause": checker.get("reason")} if checker else {"state": "pending"})
             found["recognize"] = [_action("recognize_stack:stack-analyser", "recognize_stack", "recognize",
-                                          {"technologies": len(record.get("found", ()))}, False, False, state)]
+                                          {"technologies": len(stack_recognition.ids(record) or ())}, False, False, state)]
         for kind, owner in (("model", premap), ("entries", entry_points)):
             if owner.state(manifest)["state"] != "fresh":
                 continue

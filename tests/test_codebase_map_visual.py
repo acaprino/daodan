@@ -468,7 +468,7 @@ class LinkRelationTests(unittest.TestCase):
 class ServiceNodeTests(unittest.TestCase):
     """A service the stack recognises is an external node with its name, type and mark, used by the files that show
     it; a framework is the stack of a module, not a node, and a service only mentioned in a line is no node. A line
-    mentions a service by a host of its in a URL (`registry_hosts`): Lemon Squeezy, declared too, and Pushbullet."""
+    mentions a service by a host of its in a URL (stack-analyser): Lemon Squeezy, declared too, and Pushbullet."""
 
     MANIFEST = ('{\n  "name": "shop",\n  "version": "1.0.0",\n  "dependencies": {\n    "express": "^4.18.0",\n'
                 '    "stripe": "^14.0.0",\n    "@adobe/aio-lib-analytics": "^3.0.0",\n    "lemonsqueezy.ts": "^0.1.0"\n'
@@ -511,9 +511,9 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual((stripe["status"], declared["status"], declared["counts"], declared["evidence"]),
                          ("inferred", "inferred", {"uses": 1}, [{"path": "package.json", "line": self.line}]))
         self.assertEqual(declared["generators"], ["analysis"])
-        # a line that names it, in a file that does not declare it, is a use the graph keeps uncertain
-        mentioned = uses["uses:file:src/pay.js->external:lemonsqueezy uncertain"]
-        self.assertEqual((mentioned["status"], mentioned["evidence"]), ("uncertain", [{"path": "src/pay.js", "line": 1}]))
+        # A declaration elsewhere does not turn a file's URL into a use.
+        self.assertFalse(any(edge["source"] == "file:src/pay.js" and edge["target"] == "external:lemonsqueezy"
+                             for edge in uses.values()))
 
     def test_the_app_graph_draws_the_node_beside_the_groups_used_by_the_group_of_each_file(self):
         graph = visual_app_graph(self.envelope)
@@ -525,7 +525,7 @@ class ServiceNodeTests(unittest.TestCase):
         uses = {(edge["source"], edge["target"], edge["status"]): edge for edge in graph["edges"] if "uses" in edge["counts"]}
         self.assertEqual(uses[("directory:.", "external:stripe", "inferred")]["evidence"],
                          [{"kind": "uses", "path": "package.json", "line": self.line}])
-        self.assertEqual(uses[("directory:src", "external:lemonsqueezy", "uncertain")]["counts"], {"uses": 1})
+        self.assertNotIn(("directory:src", "external:lemonsqueezy", "uncertain"), uses)
 
     def test_an_entry_without_a_mark_is_a_node_all_the_same_with_no_image_to_ask(self):
         adobe = self.refs["external:adobe.analytics"]

@@ -1,9 +1,9 @@
 """The `stack` step by stack-analyser on the files `list_files` keeps: the tool's evidence comes out as the registry entries
-(each with its signs), with the host mentions it adds; it runs before `find_modules` and takes no fact of the pre-map
+(each with its signs), including separate host mentions; it runs before `find_modules` and takes no fact of the pre-map
 (spec `pipeline-contract.md`, «The eight steps»).
 
 `perimeter` names the folders and files the tool must not enter (only folders are listed on the disk, never entered when
-the snapshot holds nothing in them), `found` reads its evidence, `run` runs it and adds the host mentions, `ensure` keeps
+the snapshot holds nothing in them), `found` reads its evidence, `run` runs it on a verified copy, `ensure` keeps
 its record beside the snapshot (`stack.json`) and `tools` names the build tools it found, which choose the sources of
 `find_modules` (`premap.BUILD_TOOLS`). A failure of the tool or a malformed evidence item is a gap with its cause, never an
 error: the others still come out.
@@ -14,7 +14,6 @@ import hashlib
 import json
 import os
 import posixpath
-import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -27,14 +26,12 @@ from daodan.core import confinement  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
-from daodan.core.languages._treesitter import get_parser  # noqa: E402
-from daodan.core.registry_hosts import check_hosts  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
-from daodan.core.module_inventory import _Inventory  # noqa: E402
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 
-SCHEMA, FILE = "daodan/stack/v2", "stack.json"
-SOURCES = ("stack-analyser", "registry_hosts")  # the sources of the signs this step makes
+SCHEMA, FILE = "daodan/stack/v3", "stack.json"
+HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
+HOST_REASONS = ("invalid", "parser", "too-large", "unreadable")
 SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}  # the evidence kinds that are a package sign
 MAX_STACK_COPY_BYTES = 512 * 1024 * 1024
 MAX_RECORD_BYTES = 64 * 1024 * 1024  # normalized signs, registry metadata and host mentions
@@ -100,8 +97,10 @@ def _item(item) -> tuple | None:
         return None
     tech, kind, value, path, line, source = key = tuple(
         item.get(name) for name in ("tech", "kind", "value", "path", "line", "source"))
-    ok = (all(isinstance(text, str) for text in (kind, value, path, source)) and isinstance(tech, (str, type(None)))
-          and isinstance(line, (int, type(None))))
+    # Only the separate mentions array may supply an endpoint. Identifiers cannot contain a URL.
+    ok = (kind in ("package", "image", "action", "terraform", "file", "extension", "source", "env")
+          and all(isinstance(text, str) and "://" not in text for text in (value, path, source, tech or ""))
+          and isinstance(tech, (str, type(None))) and (line is None or type(line) is int and line > 0))
     return key if ok else None
 
 
@@ -148,7 +147,8 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
             or kind not in stack_analyser.ECOSYSTEMS or path not in files or "#" in path
             or service_registry._is_excluded(path, excluded)
             or (line is not None and (type(line) is not int or line < 1))
-            or any(k in item and not isinstance(item[k], str) for k in ("version", "marker"))):
+            or "://" in name or any(k in item and (not isinstance(item[k], str) or "://" in item[k])
+                                  for k in ("version", "marker"))):
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in ("version", "marker") if item.get(key)}
@@ -167,35 +167,63 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
             **fields}
 
 
-def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
+def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
+    """Trust only a site in the inventory and the exact pair exported by the pinned catalogue."""
+    if not isinstance(item, dict) or item.keys() != {"tech", "host", "path", "line"}:
+        return None
+    tech, host, path, line = item["tech"], item["host"], item["path"], item["line"]
+    if (not all(isinstance(s, str) for s in (tech, host, path)) or path not in files
+            or type(line) is not int or line < 1 or host not in known.get(tech, {}).get("hosts", ())):
+        return None
+    return tech, "host", host, path, line, HOST_SOURCE
+
+
+def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],
            languages: dict[str, str | None], packages: list[dict] | None = None
            ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
     evidence, malformed, pending = {}, 0, [payload]
-    seen = set()
+    seen, gaps = set(), []
+
+    def rows(component: dict, field: str) -> list:
+        nonlocal malformed
+        values = component.get(field, [])
+        if isinstance(values, list):
+            return values
+        malformed += 1
+        return []
+
+    for issue in rows(payload, "hostGaps"):
+        if (isinstance(issue, dict) and isinstance(path := issue.get("path"), str) and path in files
+                and issue.get("reason") in HOST_REASONS):
+            if not service_registry._is_excluded(path, excluded):
+                gaps.append({"kind": "host_values_unreadable", "path": path, "reason": issue["reason"]})
+        else:
+            malformed += 1
     while pending:
         component = pending.pop()
-        childs, items = (component.get("childs") or [], component.get("evidence") or []) if isinstance(component, dict) \
-            else (None, None)
-        if not (isinstance(childs, list) and isinstance(items, list)):
+        if not isinstance(component, dict):
             malformed += 1
             continue
-        pending.extend(childs)
-        if packages is not None:
-            declarations = component.get("declarations", [])
-            if isinstance(declarations, list):
-                for item in declarations:
-                    if package := _package(item, files, excluded):
-                        key = tuple(package.items())
-                        if key not in seen:
-                            seen.add(key)
-                            packages.append(package)
-                    else:
-                        malformed += 1
+        pending.extend(rows(component, "childs"))
+        if "hostGaps" in payload and "mentions" not in component and component is not payload:
+            malformed += 1
+        for item in rows(component, "mentions"):
+            if key := _mention(item, known, files):
+                evidence[key] = None
             else:
                 malformed += 1
-        for item in items:
+        if packages is not None:
+            for item in rows(component, "declarations"):
+                if package := _package(item, files, excluded):
+                    key = tuple(package.items())
+                    if key not in seen:
+                        seen.add(key)
+                        packages.append(package)
+                else:
+                    malformed += 1
+        for item in rows(component, "evidence"):
             key = _item(item)
             if key is None:
                 malformed += 1
@@ -224,23 +252,26 @@ def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
         if key not in placed:
             placed.add(key)
             signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
-                                               "line": line, "strength": "mentioned" if kind == "env" else "declared",
+                                               "line": line, "strength": "mentioned" if kind in ("env", "host") else "declared",
                                                "source": source})
-    return signs, ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
+    return signs, gaps + ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
         [{"kind": "evidence_outside_snapshot", "count": len(outside), "paths": sorted(set(outside))[:5]}] if outside else []
     ) + ([{"kind": "evidence_malformed", "count": malformed}] if malformed else [])
 
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
-          mentions: list[tuple[str, dict]] = (), *, languages: dict[str, str | None] | None = None,
+          *, languages: dict[str, str | None] | None = None,
           packages: list[dict] | None = None
           ) -> tuple[list[dict], list[dict]]:
-    """The entries of the tool's `payload` as registry entries with their signs, and the gaps; `mentions`
-    are signs already made, `(entry id, sign)`. An id the registry lacks comes out with its own name and a gap."""
-    signs, gaps = _signs(payload, files, excluded, languages or {}, packages)
-    for ident, sign in mentions:
-        signs.setdefault(ident, []).append(sign)
-    known, out = {entry["id"]: entry for entry in registry["entries"]}, []
+    """Place the component evidence once and attach the registry's metadata."""
+    known = {entry["id"]: entry for entry in registry["entries"]}
+    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages)
+    return entries_for(signs, known, gaps), gaps
+
+
+def entries_for(signs: dict[str, list[dict]], known: dict, gaps: list[dict]) -> list[dict]:
+    """Use current registry names also for retained signs from a previous scan."""
+    out = []
     for ident in sorted(signs):
         if ident not in known:
             gaps.append({"kind": "not_in_registry", "entry": ident})
@@ -250,7 +281,7 @@ def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, .
                     "category": category, "type": entry.get("type"), "site": entry.get("site"),
                     "mark": entry.get("mark"), "source": "registry",
                     "signs": sorted(signs[ident], key=lambda s: (s["sign"], s["path"] or "", s["line"] or 0, s["value"]))})
-    return out, gaps
+    return out
 
 
 def _failed(checker: str, reason: str, checkers: list[dict], gaps: list[dict]) -> None:
@@ -288,14 +319,10 @@ def _scanner_input(root: Path, copy: Path, expected: dict[str, str | None], excl
 
 
 def run(manifest: Path, registry: dict | None = None) -> dict:
-    """`{"found", "checkers", "gaps", "ran"}` for `manifest`, from the tool's evidence on the snapshot's files and the host
-    mentions; the perimeter leaves out what the snapshot's header excludes (`file_inventory.excluded`). `ran` is the
-    sources whose signs this run made, sorted: `stack-analyser` when the tool ran, `registry_hosts` when the host check
-    did. A failure of the tool is a gap with its cause and remedy; the host mentions stay. The snapshot's store is closed
-    while the tool runs."""
+    """One external run on the verified inventory. A failed scanner supplies no new signs."""
     manifest = Path(manifest)
     registry = registry or service_registry.load()
-    checkers, gaps, payload, mentions, ran = [], [], {}, [], set()
+    checkers, gaps, payload, ran = [], [], {}, []
     with open_snapshot(manifest) as store:  # the files the inventory lists: the stack is read from the inventory alone
         root, left_out = Path(store["root"]), _left_out(store)
         expected, languages = {}, {}
@@ -311,29 +338,25 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="daodan-stack-source-") as directory:
             copy = Path(directory)
-            _scanner_input(root, copy, expected, fork_excluded)
-            payload = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
+            try:
+                _scanner_input(root, copy, expected, fork_excluded)
+            except ValueError as error:
+                raise container.Gap(str(error), "refresh the snapshot before recognizing technologies") from error
+            answer = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
+            if not isinstance(answer, dict):
+                raise container.Gap("expected a stack object", "verify the stack-analyser installation")
+            payload = answer
         checkers.append({"checker": "stack-analyser", "state": "ran"})
-        ran.add("stack-analyser")
+        ran.append("stack-analyser")
+        if "mentions" not in payload or "hostGaps" not in payload:
+            gaps.append({"kind": "host_contract_missing"})
     except container.Gap as gap:
         _failed("stack-analyser", f"{gap.cause} ({gap.remedy})", checkers, gaps)
-    except Exception as error:  # nothing the tool meets ends the step
-        _failed("stack-analyser", f"{type(error).__name__}: {error}", checkers, gaps)
-    with open_snapshot(manifest) as store:
-        inventory = _Inventory(store)
-        try:
-            answer = check_hosts(registry["entries"], service_registry.Project(
-                [], files, lambda rel: service_registry._lines(inventory, rel)))
-            mentions = [(ident, {"sign": "host", "value": value, "path": path, "line": line, "strength": "mentioned",
-                                 "source": "registry_hosts"}) for ident, value, path, line in answer["signs"]]
-            checkers.append({"checker": "host", "state": "ran"})
-            ran.add("registry_hosts")
-            gaps += [{**gap, "checker": "host"} for gap in answer.get("gaps") or ()]
-        except Exception as error:  # a checker's failure is its gap, never the end of the others
-            _failed("host", f"{type(error).__name__}: {error}", checkers, gaps)
-        packages = []
-        entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages, packages=packages)
-    return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": sorted(ran),
+    except Exception as error:  # Unexpected tool diagnostics can contain source text.
+        _failed("stack-analyser", type(error).__name__, checkers, gaps)
+    packages = []
+    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages)
+    return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
             **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
 
 
@@ -344,7 +367,8 @@ def ids(record: dict, categories=None) -> list[str] | None:
         return None
     return sorted({entry["id"] for entry in record.get("found") or ()
                    if (categories is None or entry.get("category") in categories)
-                   and any(sign.get("source") == "stack-analyser" for sign in entry.get("signs") or ())})
+                   and any(sign.get("source") == "stack-analyser" and sign.get("strength") == "declared"
+                           for sign in entry.get("signs") or ())})
 
 
 def tools(record: dict) -> list[str] | None:
@@ -464,14 +488,11 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
     record = recorded(manifest)
     if record.get("inputs_digest") != digest or "found" not in record:
         return None
-    # A grammar may have been placed since a previous run recorded its absence.
-    missing = {g["language"] for g in record.get("gaps", ()) if g.get("kind") == "source_grammar_unavailable"}
-    if any(get_parser(language) is not None for language in missing):
-        return None
     # Node or the network may have come since the tool failed, unless this process remembers the failure or derived this
     # record itself: a timeout or an exit with an error is not remembered as an install is.
     if (not stack_analyser._failed and (retry_failed or (str(path(manifest)), digest) not in _derived)
-            and any(g.get("kind") == "checker_failed" and g.get("checker") == "stack-analyser"
+            and any(g.get("kind") in ("checker_failed", "host_contract_missing", "evidence_malformed")
+                    or g.get("kind") == "host_values_unreadable" and g.get("reason") in ("parser", "unreadable")
                     for g in record.get("gaps", ()))):
         return None
     return record

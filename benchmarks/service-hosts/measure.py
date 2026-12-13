@@ -68,7 +68,6 @@ def sample(name, project):
 
 def measure(manifest):
     import resource
-    import shutil
     from unittest.mock import patch
     from daodan.core import stack_analyser, stack_recognition
 
@@ -123,6 +122,10 @@ def test_measure(tmp_path, name):
     api = sorted(json.loads(result.stdout.splitlines()[-1]))
     print("HOST-API", name, len(api), "only API", [s for s in api if s not in sites][:30],
           "only Daodan", [s for s in sites if s not in api][:30], flush=True)
+    assert api == sites
+    if name == "literals":
+        assert actual == {(path, line) for path, line in EXPECTED if path in files}
+        assert len(actual) == len(sites)
 
 
 if __name__ == "__main__":

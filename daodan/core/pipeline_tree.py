@@ -144,8 +144,7 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Riconosce le tecnologie e registra le dipendenze dichiarate nei file, anche fuori catalogo. Legge i file senza eseguire il progetto.", all=True)
-    row("s3", "p3", "menzioni di host", "registry_hosts.py", "regola", "host", "Codice nostro sull'anagrafica dei servizi", "Un host di un servizio noto in un URL dei sorgenti è una menzione, non una prova.", all=True)
+    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Un URL è solo una menzione del servizio.", all=True)
 
     # 4 moduli (find_modules)
     row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
@@ -310,7 +309,7 @@ def tree(decl: dict) -> dict:
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
             "lettori degli ingressi": "per ogni file letto",
-            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS, "menzioni di host": "per ogni URL nei sorgenti",
+            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS,
             "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",

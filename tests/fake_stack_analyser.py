@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-ANSWER = {"name": "main", "path": ["/"], "techs": ["react"], "childs": [],
+ANSWER = {"mentions": [], "hostGaps": [], "name": "main", "path": ["/"], "techs": ["react"], "childs": [],
           "evidence": [{"tech": "react", "kind": "package", "value": "react", "path": "/package.json",
                         "source": "stack-analyser"}]}
 CATALOGUE = [{"tech": "react", "name": "React", "type": "framework", "dependencies": [{"type": "npm", "name": "react"}]}]

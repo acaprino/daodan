@@ -357,14 +357,15 @@ def test_a_fork_that_fails_leaves_a_gap_without_rescanning(manifest, monkeypatch
     assert answer["found"] == [] and answer["ran"] == []
 
 
-def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch):
+@pytest.mark.parametrize("error", [RuntimeError, ValueError, OSError])
+def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch, error):
     def broken(project, **kwargs):
-        raise RuntimeError("https://user:canary@api.stripe.com")
+        raise error("https://user:canary@api.stripe.com")
 
     monkeypatch.setattr(stack_analyser, "run", broken)
     answer = stack_recognition.run(manifest, REGISTRY)
     assert answer["checkers"][0]["state"] == "failed"
-    assert "RuntimeError" in str(answer) and "canary" not in str(answer)
+    assert error.__name__ in str(answer) and "canary" not in str(answer)
     assert answer["ran"] == [] and answer["found"] == []
 
 
@@ -428,7 +429,7 @@ def test_a_malformed_evidence_item_is_counted_not_raised():
     payload = component(good, *broken, childs=[component(*broken[:1]), "child", {"evidence": 5}])
     out, gaps = stack_recognition.found(payload, registry(REDIS), {"a.toml"}, ())
     assert [(s["path"], s["line"]) for s in out[0]["signs"]] == [("a.toml", 2)]
-    assert gaps == [{"kind": "evidence_malformed", "count": len(broken) + 3}]
+    assert gaps == [{"kind": "evidence_malformed", "count": len(broken) + 4}]
 
 
 def test_a_perimeter_entry_the_fork_would_refuse_is_left_out_with_a_gap(tmp_path, started, monkeypatch):

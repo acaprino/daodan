@@ -308,7 +308,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                     _call(relations, source, target, call)
 
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
-    # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
+    # registry proposes, with type, site and mark, linked only to declaring files.
     from daodan.core import service_registry
     marked = service_registry.marked()
     for item in stack["technologies"]:
@@ -321,11 +321,11 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         entity(ref, "external", item["name"], location="external", node_type=item["type"], site=item["site"],
                mark=item["id"] if item["id"] in marked else None, **proposed)
         for sign in technologies.sites(item["signs"]):
-            source, certain = f"file:{sign['path']}", sign["strength"] == "declared"
-            if source in entities:
-                key = f"uses:{source}->{ref}" + ("" if certain else " uncertain")
+            source = f"file:{sign['path']}"
+            if source in entities and sign["strength"] == "declared":
+                key = f"uses:{source}->{ref}"
                 used = relations.setdefault(key, {"ref": key, "kind": "uses", "source": source, "target": ref, "counts": {"uses": 0},
-                                                  "status": "confirmed" if certain else "uncertain", "evidence": []})
+                                                  "status": "confirmed", "evidence": []})
                 used["counts"]["uses"] += 1
                 used["evidence"] = [*used["evidence"], {"path": sign["path"], "line": sign["line"]}][:20]
 

@@ -1490,7 +1490,7 @@ def _working_state(published: Path, working: Path, pstate: dict) -> tuple[dict, 
                      engine=pstate.get("engine", True))
         for stale in (working / "snapshot").glob("manifest.*"):
             stale.unlink()
-        # The stack record goes too: the fast scan keeps the signs of the sources only a full scan runs.
+        # A failed refresh can keep the published scanner's sites with their original scan.
         for carried in ("proposals.json", "technologies.json"):
             if (published / "snapshot" / carried).is_file():
                 shutil.copy2(published / "snapshot" / carried, working / "snapshot" / carried)

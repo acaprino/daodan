@@ -259,7 +259,7 @@ class RecognizeStack:
     @staticmethod
     def summary(manifest: Path, record: dict) -> dict:
         from daodan.core import stack_recognition
-        return {"technologies": len(record["found"]), "tools": record["tools"], "path": str(stack_recognition.path(manifest))}
+        return {"technologies": len(stack_recognition.ids(record) or ()), "tools": record["tools"], "path": str(stack_recognition.path(manifest))}
 
 
 class LinkCalls:

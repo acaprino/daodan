@@ -23,9 +23,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.12"
+VERSION = "1.27.6-daodan.13"
 URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
-SHA256 = "f53a02387ed900eb631cb2d582b7426dc0752913e2a6c7a338949f37a1937666"  # of the `.tgz` above
+SHA256 = "4f2051e3d4ce37dcbb5d70625019ae5e0b5860d0916d71e634a42fe43f736e90"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -35,7 +35,7 @@ TIMEOUT = 300  # seconds for one project, start included; the real run time is n
 MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed checker, never an empty stack.
 HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
-MAX_ITEMS = 100_000  # components, declarations and evidence across the whole tree, before normalization
+MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
 UNSET = "NODE_"  # what Node reads as its own options or module paths
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
@@ -205,7 +205,7 @@ def _check_size(answer: dict) -> None:
         component = pending.pop()
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "childs"):
+        for field in ("evidence", "declarations", "mentions", "hostGaps", "childs"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)

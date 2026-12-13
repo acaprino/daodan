@@ -11,21 +11,18 @@ project shows of the registry's technologies is recognized by `stack_recognition
 """
 from __future__ import annotations
 
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import sys
 import threading
 from pathlib import Path, PurePosixPath
-from typing import NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import premap  # noqa: E402
 from daodan.core.premap.module_graph import declared_image, package_facts  # noqa: E402
 from daodan.core.mark_svg import MAX_MARK, clean_svg, safe_member  # noqa: E402
-from daodan.core.module_inventory import _Inventory  # noqa: E402
 
 REGISTRY = SCRIPT_DIR.parent / "data" / "service-registry.json"
 _CACHE_LOCK = threading.Lock()
@@ -185,24 +182,8 @@ def entry_category(entry: dict) -> str:
     return entry.get("category") or ("service" if entry.get("kind") == "service" else "framework")
 
 
-class Project(NamedTuple):
-    """What a checker reads, without what the pre-map excludes: the declared packages and images
-    (`step1_packages`), the files, and a file's lines."""
-    packages: list[tuple[str, str, str | None, int | None, str | None]]
-    files: list[str]
-    lines: Callable[[str], list[str]]
-
-
 def package_key(ecosystem: str, name: str) -> str:
     """Compare PyPI distribution names by PEP 503 and Docker images by repository identity."""
     if ecosystem == "docker":
         return declared_image(name)
     return premap.normalize_pypi_name(name) if ecosystem == "pypi" else name.lower()
-
-
-def _lines(inventory: _Inventory, rel: str) -> list[str]:
-    """A file's lines; none from a file changed since the inventory or that cannot be read."""
-    try:
-        return inventory.text(rel).split("\n")
-    except ValueError:
-        return []

@@ -14,10 +14,9 @@ languages, toolchains, frameworks, declared libraries (cataloged or not), extern
 For build modules with a native package graph, `resolved_libraries` records the reachable external packages
 and their exact versions. A resolved package can be conditional on a target or feature.
 An entry with no `declared` sign, only lines of text that mention it, is no module's: it stays in `mentioned` with its
-signs. Every sign carries its `source` and the `scan` (the pre-map's `inputs_digest`) that produced it: a scan replaces the
-signs of the sources it ran and keeps those of the stack step's other sources while their file exists and the pre-map does
-not leave it out (`merge`), and says what it kept (`signs_kept`). The record follows the stack step's: one derived again
-there is derived again here. `checkers` gives each checker's status (`stack-analyser`, `host`)
+signs. Every sign carries its `source` and the `scan` (the pre-map's `inputs_digest`) that produced it: a successful scan replaces
+the signs. A failed scanner can retain previous sites that still exist, labelled with their scan and a
+`signs_kept` gap. Host mentions also require the same verified scanner inputs. `checkers` gives the scanner's status
 and `gaps` what they could not establish. The process: docs/architecture/steps/03-recognize-stack.md.
 """
 from __future__ import annotations
@@ -69,7 +68,8 @@ def sites(signs: list[dict]) -> list[dict]:
     for sign in signs:
         where = (sign.get("sign"), sign.get("path"))
         if sign.get("line") or where not in lined:
-            out.setdefault((*where, sign.get("line") or sign.get("value")), dict(sign))
+            value = sign.get("value") if sign["sign"] == "host" or not sign.get("line") else None
+            out.setdefault((*where, sign.get("line"), value), dict(sign))
     return sorted(out.values(), key=lambda s: (s["sign"], s["path"] or "", not s["line"], s["line"] or 0, s["value"]))
 
 
@@ -196,36 +196,30 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"] or "", row.get("marker", "")))
 
 
-def _sign_key(ident: str, sign: dict) -> tuple:
-    return ident, *(sign.get(key) for key in ("sign", "value", "path", "line", "source"))
-
-
-def merge(found: list[dict], ran: set[str], previous: dict | None, scan: str, exists, registry: dict) -> tuple[list[dict], list[dict]]:
-    """The entries of this scan's `found`, each sign with its `scan`, and those of the `previous` record whose source is
-    one of the stack step's (`stack_recognition.SOURCES`) not in `ran` (the label up to `@`) and whose file `exists`. A
-    sign with no path is kept; one with no source (a record of another shape) or of another source is not, nor one this
-    scan made too. A kept entry has the registry's data of now. A gap says
-    what was kept."""
-    now = {e["id"]: {**e, "signs": [{**s, "scan": scan} for s in e["signs"]]} for e in found}
-    made = {_sign_key(e["id"], s) for e in found for s in e["signs"]}
-    kept, sources, scans = {}, set(), set()
+def merge(found: list[dict], ran: set[str], previous: dict | None, scan: str, exists, registry: dict,
+          stack_digest: str) -> tuple[list[dict], list[dict]]:
+    """One scanner now owns all signs. Only a failed scan can inherit a previous observation."""
+    if "stack-analyser" in ran or found:
+        return [{**e, "signs": [{**s, "scan": scan} for s in e["signs"]]} for e in found], []
+    known = {entry["id"]: entry for entry in registry["entries"]}
+    kept, scans, gaps = {}, set(), []
     for old in [*(previous or {}).get("technologies", ()), *(previous or {}).get("mentioned", ())]:
         for sign in old.get("signs") or ():
-            name = (sign.get("source") or "").partition("@")[0]
-            if (name in stack_recognition.SOURCES and name not in ran and _sign_key(old["id"], sign) not in made
-                    and (not sign.get("path") or exists(sign["path"]))):
+            if sign.get("sign") == "host":
+                if (not stack_digest or previous.get("stack_digest") != stack_digest
+                        or sign.keys() != {"sign", "path", "line", "source", "strength", "value", "scan"}
+                        or sign.get("source") != stack_recognition.HOST_SOURCE or sign["strength"] != "mentioned"
+                        or type(sign["line"]) is not int or sign["line"] < 1 or not sign["path"]
+                        or sign["value"] not in known.get(old["id"], {}).get("hosts", ())):
+                    continue
+            elif sign.get("source") != "stack-analyser":
+                continue
+            if not sign.get("path") or exists(sign["path"]):
                 kept.setdefault(old["id"], []).append(sign)
-                sources.add(name)
                 scans.add(sign.get("scan"))
-    for ident in kept:
-        if ident in now:
-            now[ident]["signs"] += kept[ident]
-    entries, gaps = stack_recognition.found({}, registry, set(), (), [(i, s) for i in kept if i not in now for s in kept[i]])
-    entries = [*now.values(), *entries]
-    for item in entries:
-        item["signs"].sort(key=lambda s: (s["sign"], s["path"] or "", s["line"] or 0, s["value"]))
-    return sorted(entries, key=lambda e: e["id"]), gaps + (
-        [{"kind": "signs_kept", "sources": sorted(sources), "scans": sorted(scans, key=str)}] if kept else [])
+    if kept:
+        gaps.append({"kind": "signs_kept", "sources": ["stack-analyser"], "scans": sorted(scans, key=str)})
+    return stack_recognition.entries_for(kept, known, gaps), gaps
 
 
 def _placed(sign: dict, declared: dict) -> dict:
@@ -254,8 +248,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     # The stack's perimeter is the snapshot's; what the pre-map leaves out besides (a submodule) is no sign of the project.
     found = [{**entry, "signs": [_placed(s, declared) for s in signs]} for entry in recognized["found"]
              if (signs := [s for s in entry["signs"] if not service_registry._is_excluded(s.get("path"), left_out)])]
-    merged, kept = merge(found, set(recognized.get("ran") or ()), recorded(manifest),
-                         facts.get("inputs_digest"), registry=registry,
+    merged, kept = merge(found, set(recognized.get("ran") or ()), None if recognized.get("ran") else recorded(manifest),
+                         facts.get("inputs_digest"), registry=registry, stack_digest=recognized["inputs_digest"],
                          exists=lambda rel: Path(root, rel).is_file() and not service_registry._is_excluded(rel, left_out))
     entries, mentioned = [], []
     for found in merged:
@@ -380,7 +374,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)
     return {"schema": SCHEMA, "manifest": manifest.as_posix(), "root": root, "target": target,
-            "inputs_digest": digest, "technologies": entries, "mentioned": mentioned, "units": units,
+            "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
+            "technologies": entries, "mentioned": mentioned, "units": units,
             "configured_services": configured, "modules": all_modules,
             "checkers": recognized["checkers"], "gaps": [*recognized["gaps"], *kept]}
 

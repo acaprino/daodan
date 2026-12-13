@@ -60,13 +60,12 @@ def signs_of(record, ident):
             for s in e["signs"]]
 
 
-def test_a_scan_keeps_the_signs_of_the_sources_it_did_not_run(scan):
+def test_a_scan_replaces_legacy_registry_host_signs(scan):
     scan(1, answer([entry("fastapi", sign("web/package.json", "fastapi", "registry_hosts"),
-                          sign("api/requirements.txt", "fastapi", line=1))], ran=["registry_hosts", "stack-analyser"]))
+                          sign("api/requirements.txt", "fastapi"))], ran=["stack-analyser"]))
     record = scan(2, answer([entry("fastapi", sign("api/requirements.txt", "fastapi", line=2))], ran=["stack-analyser"]))
-    assert sorted(signs_of(record, "fastapi")) == [("registry_hosts", "web/package.json", 1, "scan-1"),
-                                                   ("stack-analyser", "api/requirements.txt", 2, "scan-2")]
-    assert {"kind": "signs_kept", "sources": ["registry_hosts"], "scans": ["scan-1"]} in record["gaps"]
+    assert signs_of(record, "fastapi") == [("stack-analyser", "api/requirements.txt", 2, "scan-2")]
+    assert not record["gaps"]
 
 
 def test_a_sign_of_a_source_the_step_no_longer_has_is_not_kept(scan):
@@ -85,27 +84,30 @@ def test_a_source_that_ran_replaces_its_signs(scan):
     assert not any(g["kind"] == "signs_kept" for g in record["gaps"])
 
 
-def test_a_technology_stays_while_it_has_a_sign(scan):
-    scan(1, answer([entry("redis", sign("web/package.json", "redis", "registry_hosts"),
-                          sign("api/requirements.txt", "redis"))], ran=["registry_hosts", "stack-analyser"]))
-    record = scan(2, answer(ran=["stack-analyser"]))
-    assert signs_of(record, "redis") == [("registry_hosts", "web/package.json", 1, "scan-1")]
-    assert [e["name"] for e in record["technologies"]] == ["Redis"]  # the registry of now gives the name, not the record
+def test_a_kept_host_retains_provenance_only_for_the_same_scanner_inputs(scan, monkeypatch):
+    source = f"stack-analyser@{stack_analyser.VERSION}"
+    site = sign("web/package.json", "api.telegram.org", source, kind="host", strength="mentioned")
+    scan(1, answer([entry("telegram", site)], ran=["stack-analyser"]))
+    kept = scan(2, answer(checkers=[]))
+    assert kept["mentioned"][0]["signs"] == [{**site, "scan": "scan-1"}]
+    assert kept["technologies"] == []
+    monkeypatch.setattr(stack_analyser, "SHA256", "9" * 64)
+    assert scan(3, answer(checkers=[]))["mentioned"] == []
 
 
 def test_a_kept_sign_leaves_with_its_file(scan, manifest):
-    scan(1, answer([entry("redis", sign("web/package.json", "redis", "registry_hosts"))], ran=["registry_hosts"]))
-    assert signs_of(scan(2, answer(ran=["stack-analyser"])), "redis") == [("registry_hosts", "web/package.json", 1, "scan-1")]
+    scan(1, answer([entry("redis", sign("web/package.json", "redis"))], ran=["stack-analyser"]))
+    assert signs_of(scan(2, answer(checkers=[])), "redis") == [("stack-analyser", "web/package.json", 1, "scan-1")]
     (manifest.parents[1] / "app/web/package.json").unlink()
-    record = scan(3, answer(ran=["stack-analyser"]))
+    record = scan(3, answer(checkers=[]))
     assert record["technologies"] == [] and not any(g["kind"] == "signs_kept" for g in record["gaps"])
 
 
 def test_without_the_tool_the_previous_signs_stay_and_a_gap_says_why(scan):
-    scan(1, answer([entry("fastapi", sign("api/requirements.txt", "fastapi"))], ran=["registry_hosts", "stack-analyser"]))
+    scan(1, answer([entry("fastapi", sign("api/requirements.txt", "fastapi"))], ran=["stack-analyser"]))
     failed = {"checker": "stack-analyser", "state": "failed", "reason": "no Node"}
     cause = {"kind": "checker_failed", "checker": "stack-analyser", "detail": "no Node"}
-    record = scan(2, answer(ran=["registry_hosts"], gaps=[cause], checkers=[failed]))
+    record = scan(2, answer(ran=[], gaps=[cause], checkers=[failed]))
     assert signs_of(record, "fastapi") == [("stack-analyser", "api/requirements.txt", 1, "scan-1")]
     assert cause in record["gaps"] and failed in record["checkers"]
     assert {"kind": "signs_kept", "sources": ["stack-analyser"], "scans": ["scan-1"]} in record["gaps"]
@@ -146,7 +148,7 @@ def test_a_record_the_tool_failed_for_is_stale_once_this_process_remembers_no_fa
     failure (`stack_analyser._failed`) does not."""
     failed = {"checker": "stack-analyser", "state": "failed", "reason": "no Node"}
     cause = {"kind": "checker_failed", "checker": "stack-analyser", "detail": "no Node"}
-    scan(1, answer(ran=["registry_hosts"], gaps=[cause], checkers=[failed]))
+    scan(1, answer(ran=[], gaps=[cause], checkers=[failed]))
     facts = {"packages": [], "excluded": [{"path": "skipped-1/", "why": "test"}], "inputs_digest": "scan-1"}
     monkeypatch.setattr(stack_recognition, "_derived", set())  # a later process
     monkeypatch.setattr(stack_analyser, "_failed", {})
@@ -161,7 +163,7 @@ def test_a_failure_that_is_not_an_install_is_derived_once_per_process(scan, mani
     failed = {"checker": "stack-analyser", "state": "failed", "reason": "no answer within 300 s"}
     cause = {"kind": "checker_failed", "checker": "stack-analyser", "detail": "no answer within 300 s"}
     monkeypatch.setattr(stack_analyser, "_failed", {})
-    scan(1, answer(ran=["registry_hosts"], gaps=[cause], checkers=[failed]))
+    scan(1, answer(ran=[], gaps=[cause], checkers=[failed]))
     facts = {"packages": [], "excluded": [{"path": "skipped-1/", "why": "test"}], "inputs_digest": "scan-1"}
     assert technologies.state(manifest, facts=facts) == "fresh"
     runs = []
@@ -173,21 +175,18 @@ def test_a_failure_that_is_not_an_install_is_derived_once_per_process(scan, mani
 
 
 def test_a_kept_sign_leaves_when_the_premap_leaves_its_file_out(scan, manifest, monkeypatch):
-    scan(1, answer([entry("redis", sign("api/requirements.txt", "redis", "registry_hosts"))], ran=["registry_hosts"]))
-    monkeypatch.setattr(stack_recognition, "run", lambda *args, **kwargs: answer(ran=["stack-analyser"]))
+    scan(1, answer([entry("redis", sign("api/requirements.txt", "redis"))], ran=["stack-analyser"]))
+    monkeypatch.setattr(stack_recognition, "run", lambda *args, **kwargs: answer(checkers=[]))
     stack_recognition.path(manifest).unlink()
     record = technologies.ensure(manifest, facts={"packages": [], "inputs_digest": "scan-2",
                                                   "excluded": [{"path": "api/", "why": "generated"}]})
     assert record["technologies"] == [] and not any(g["kind"] == "signs_kept" for g in record["gaps"])
 
 
-def test_a_kept_sign_this_scan_made_again_is_there_once(scan):
-    """A sign of a source outside `ran` that this scan made too is the sign of now, once."""
-    redis = entry("redis", sign("web/package.json", "redis", "registry_hosts"))
-    scan(1, answer([redis], ran=["registry_hosts"]))
-    scan(2, answer([redis], ran=["stack-analyser"]))
-    record = scan(3, answer([redis], ran=["stack-analyser"]))
-    assert signs_of(record, "redis") == [("registry_hosts", "web/package.json", 1, "scan-3")]
+def test_two_hosts_of_the_same_service_on_one_line_are_two_sites():
+    a, b = [sign("api.py", host, kind="host", strength="mentioned")
+            for host in ("api.opsgenie.com", "api.eu.opsgenie.com")]
+    assert technologies.sites([a, b, a]) == [b, a]
 
 
 def test_reading_the_state_writes_no_premap(scan, manifest):
@@ -220,17 +219,17 @@ def test_a_site_is_a_line_of_a_file_and_the_tool_s_reading_of_a_declared_file_is
         ("package.json", 4, "@sentry/node"), ("package.json", 5, "@sentry/react")]
 
 
-def test_a_grammar_placed_later_makes_the_record_stale(tmp_path, monkeypatch):
-    """A record written while the host check had no grammar for a source (`source_grammar_unavailable`) is derived
-    again once the grammar is there."""
-    from daodan.core import registry_hosts
-    manifest = snapshot_of(tmp_path, {"api/client.py": 'URL = "https://api.telegram.org/bot"\n'})
-    facts = {"packages": [], "inputs_digest": "scan-1"}
-    monkeypatch.setattr(registry_hosts.ts, "get_parser", lambda _grammar: None)
-    monkeypatch.setattr(stack_recognition, "get_parser", lambda _grammar: None)
+def test_missing_bundled_parser_retries_on_a_new_scan_not_on_every_read(manifest, monkeypatch):
+    calls = []
 
-    record = technologies.ensure(manifest, facts=facts)
-    assert {"python"} == {g["language"] for g in record["gaps"] if g["kind"] == "source_grammar_unavailable"}
-    assert technologies.state(manifest, facts=facts) == "fresh"
-    monkeypatch.undo()  # the grammar is placed
-    assert technologies.state(manifest, facts=facts) == "stale"
+    def scanner(*args, **kwargs):
+        calls.append(1)
+        return {"mentions": [], "hostGaps": [{"path": "web/package.json", "reason": "parser"}]}
+
+    monkeypatch.setattr(stack_analyser, "run", scanner)
+    first = stack_recognition.ensure(manifest)
+    assert first["gaps"][0]["reason"] == "parser"
+    assert stack_recognition.ensure(manifest) == first
+    assert len(calls) == 1
+    stack_recognition.ensure(manifest, retry_failed=True)
+    assert len(calls) == 2
