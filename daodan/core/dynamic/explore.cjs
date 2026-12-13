@@ -143,7 +143,7 @@ async function fillForm(page, locator) {
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
       else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (VALUES[field.type] || 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
-    } catch (error) { filled.push({ type: field.type, name: field.name, error: String(error.message).split('\n')[0].slice(0, 160) }); }
+    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
   }
   const invalid = await locator.evaluate(button => button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
     .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : []);
@@ -362,14 +362,12 @@ async function exchangesOf(context, cdp, origin) {
 // Every query this run's browser asked for. Text written out of the VM shows it as `?[query]`: Playwright's errors
 // carry the address they failed on, an app logs or throws the URL it was sent. `container.masker` cannot: it runs on
 // the host after the copy and knows the values of `.env` files only. Error text and logs have no grammar to parse.
-// shortcut: the query as the browser sent it, from `?` up to a blank, quote or bracket (a trailing character is left
-// out); a query the app prints decoded, without its `?` or cut otherwise stays as written.
+// Each query is replaced as written, longest first so a shorter one never cuts a longer one, and before any text is
+// shortened: a cut query no longer equals the one sent.
+// shortcut: the query as the browser sent it; one the app prints decoded, without its `?` or cut stays as written.
 const QUERIES = new Set();
 const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
-const hide = text => String(text).replace(/\?[^\s"'`<>()[\]{}]+/g, found => {
-  for (let end = found.length; end > 1; end--) if (QUERIES.has(found.slice(0, end))) return `?[query]${found.slice(end)}`;
-  return found;
-});
+const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
 
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
@@ -497,8 +495,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
+      // a context sees its popups' requests too; Tauri's window has no context events, and no popup
+      (counted ? context : page).on('request', request => sent(request.url()));
       page.on('request', request => {
-        sent(request.url());
         if (!['fetch', 'xhr'].includes(request.resourceType())) return;
         const url = reported(request.url());
         if (!url) return;
@@ -506,7 +505,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
       });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
-      page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));
+      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
@@ -651,7 +650,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           // Playwright's call log says why a click waited (`<div id=banner> intercepts pointer events`): keep that line too
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
-          Object.assign(entry, { state: 'failed', reason: (lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
+          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
         } finally { if (loaded) tab.count(entry); }
       };
       let active = 0;

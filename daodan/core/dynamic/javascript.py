@@ -128,7 +128,7 @@ def external(callee: dict) -> dict:
     states (as the static graph names it); runtime modules and builtins belong to the runtime at the
     version that ran; code of neither is its file, with no version."""
     if callee["kind"] == "package":
-        return {"manager": "npm", "package": callee["module"], "version": callee.get("version")}
+        return {"manager": "npm", "package": callee.get("module") or "unknown", "version": callee.get("version")}
     package = (callee.get("package", "node") if callee["kind"] in ("runtime", "native")
                else callee.get("module") or "unknown")
     return {"manager": "node", "package": package, "version": callee.get("version")}

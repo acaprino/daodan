@@ -747,6 +747,31 @@ def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
         assert "PRIVATE-" not in text
 
 
+def test_bracketed_long_and_popup_queries_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A query with brackets, one longer than the text the driver keeps, and one only a popup sends."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (req.url.startsWith('/list?')) return res.end(`<!doctype html><title>list</title>
+        <button onclick="window.open('/share?filter[owner]=PRIVATE-P')">Share</button>`);
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>other</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    seeds = ["/detail?token=PRIVATE-Q&pad=" + "x" * 400, "/list?ids[]=PRIVATE-B"]
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=seeds)
+    [detail] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = detail["controls"]
+    assert press["state"] == "failed" and "?[query]" in press["reason"] and detail["errors"], press
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /list?[query]" in log and "GET /share?[query]" in log, log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
 def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_path, browser):
     """Network, cache, service worker, a cut body and another origin, in the press's own visit."""
     server = """const http = require('http'), fs = require('fs');

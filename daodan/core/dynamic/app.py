@@ -602,15 +602,11 @@ EXPLORATION = {
                 "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
             "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
                 "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
-            "handler": {"type": "object", "properties": {
+            "handler": {"type": "object", "required": ["name", "url", "line"], "properties": {
                 "name": _TEXT, "url": _TEXT, "source": {"type": ["string", "null"]}, "line": _LINE,
                 "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
-            "server_sites": {"type": "array", "items": {
-                "type": "object", "required": ["file", "line", "column", "name", "role"], "properties": {
-                    "file": _TEXT, "line": {"type": "integer"}, "column": {"type": ["integer", "null"]},
-                    "name": _TEXT, "role": _TEXT,
-                    "callees": {"type": "array", "items": {"type": "object", "required": ["kind"],
-                                                           "properties": {"kind": _TEXT}}}}}},
+            # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
+            "server_sites": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
     },
 }
@@ -767,7 +763,8 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                     if control.get("state") != "pressed":
                         continue
                     joined: dict[tuple, dict] = {}
-                    raw_sites = control.get("server_sites") or []
+                    formed = javascript._formed if observer is javascript else dynamic.well_formed
+                    raw_sites = [site for site in control.get("server_sites") or () if formed(site)]
                     if observer and raw_sites:
                         if observer is javascript:
                             node = control.get("server_node")

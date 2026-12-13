@@ -1562,3 +1562,34 @@ seen. The comparison with ZAP history stays open.
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_entries_observed.py tests/test_codebase_map_flows_observed.py -q"
 ```
+
+### Review of masking and driver files (before measurement)
+
+A review of the four commits above reported three ways around them. In the
+product driver on Modal, seed a query with brackets, one longer than the 200
+and 320 characters the driver keeps of a page error and a failure reason, and
+press a button that opens a popup with its own query. With the engine double,
+give a pressed control a handler without a name and, joined on a real snapshot,
+a server site without callees, with a callee missing its file or module, or
+with no line. If a marker reaches the report, the app log or the app record,
+or a file that meets the schema stops the join or a single site voids the
+pages, replace each sent query as written, longest first and before any cut,
+record the queries of the whole browser context, require the handler's fields
+and keep only the sites the recorder contract accepts
+(`dynamic.well_formed`, `javascript._formed`).
+
+On the code before the change (`ap-C9vFyQduvt6QXSNACpfOKW`) all seven new
+cases failed. The failed press's reason was cut inside the long query and kept
+`token=PRIVATE-Q`. The handler without a name was saved as a visit. The join
+raised `KeyError` on `callees`, on a project callee's `file` and on a package
+callee's `module`, and a site with no line voided the exploration. After the
+change the driver, app, entry and flow suites passed except one case
+(`ap-jjkMRv1KYhBuoNssAZMJjQ`, 247 passed): the recorder contract accepts a
+package callee without a module, which the JavaScript reader then indexed. The
+reader now names that package `unknown`, as it already did for code of no
+package, and the four join cases passed (`ap-san4hd7G1wlrGT9LnuRuRO`). The popup
+query reached the app log as `GET /share?[query]`.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_app.py -q -k 'bracketed_long or malformed_server_site or interrupted_output'"
+```
