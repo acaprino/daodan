@@ -572,16 +572,29 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     )
 
 
-def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
-    command = f"{_command(one)} in {one['root']}"
+def _exploration(back: Path, number: int) -> dict | None:
+    """A missing or partial browser result must not erase a separate planning gap."""
     try:
         explored = json.loads((back / f"explore-{number}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return None
+    if not isinstance(explored, dict):
+        return None
+    for rows in (explored.get("pages"), explored.get("gaps", [])):
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            return None
+    return explored
+
+
+def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
+    command = f"{_command(one)} in {one['root']}"
+    explored = _exploration(back, number)
+    if explored is None or not isinstance(explored.get("totals"), dict):
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],
             "detail": (
-                f"{command} is up and the exploration wrote nothing: "
+                f"{command} is up and the exploration produced no usable result: "
                 f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
             ),
         }]
@@ -787,12 +800,17 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     kept = 0
     for number, one in enumerate(planned["apps"]):
-        try:
-            explored = json.loads((Path(out_dir) / Path(OUT).name / f"explore-{number}.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
         root = posixpath.normpath(one["root"] or ".")
+        explored = _exploration(Path(out_dir) / Path(OUT).name, number)
+        if explored is not None:
+            pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
+            kept += 1
+        elif root in unavailable:
+            # The plan's isolation decision survives a failed or interrupted pilot.
+            # Never count the gap as a visit or reuse the previous run's pages.
+            pages = []
+        else:
+            continue
         apps.append({
             "root": root,
             "digest": digest,
@@ -800,7 +818,6 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
             "pages": pages,
             **({"passive_gap": unavailable[root]} if root in unavailable else {}),
         })
-        kept += 1
     apps.sort(key=lambda one: one["root"])
     if apps == held:
         return kept

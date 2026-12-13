@@ -1689,6 +1689,36 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
 
 
+@pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
+                                            ("desktop", "passive_scan_not_piloted")])
+@pytest.mark.parametrize("output", [None, '{"pages": [', '{"passive": {"coverage": "complete"}}',
+                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}'])
+def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output):
+    from daodan.core import observed_entries, passive
+    manifest = tmp_path / "manifest.sqlite"
+    entry = {**start("client", "dev"), "surface": surface}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    planned = app.plan({"starts": [entry]}, explore=True, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert any(g["kind"] == reason for g in planned["gaps"])
+    observed_entries.write(manifest, [{"digest": "same", "root": "client", "pages": [{"url": "/old"}],
+                                      "passive": {"coverage": "complete"}}])
+    if output is not None:
+        back = tmp_path / Path(app.OUT).name
+        back.mkdir()
+        (back / "explore-0.json").write_text(output, encoding="utf-8")
+    fields, errors = app._explore_extra_outcome(entry, 0, {}, tmp_path / Path(app.OUT).name)
+    assert fields == {} and errors[0]["kind"] == "explore_failed"
+    assert app.record(manifest, planned, tmp_path, "same") == 0
+    apps = observed_entries.apps(manifest, "same")
+    gaps = []
+    assert passive.bind(apps, [], gaps) == []
+    assert gaps == [{"site": "client", "reason": reason}]
+    assert apps[0]["pages"] == [] and "passive" not in apps[0]
+    assert app.record(manifest, {"apps": [entry]}, tmp_path, "same") == 0
+    assert not observed_entries.apps(manifest, "same")
+
+
 def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
     from daodan.core import observed_entries
     (tmp_path / observed_entries.FILE).write_text('{"apps": [{"root": "web", "digest": "old", "pages": []}]}',
