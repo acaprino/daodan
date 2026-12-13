@@ -248,3 +248,46 @@ def test_gemspec_and_bundle_keep_their_own_sites(tmp_path):
                                   "lib.gemspec": 'Gem::Specification.new do |s|\n  s.name = "lib"\nend\n'})
     facts = premap.write(manifest, (premap.module_graph,))
     assert {u["kind"]: u["manifest"] for u in facts["units"]} == {"gem": "lib.gemspec", "bundler-project": "Gemfile"}
+
+
+def test_node_sources_share_one_decode_per_manifest_and_inventory(tmp_path, monkeypatch):
+    package = json.dumps({"dependencies": {"demo": "1"}, "scripts": {"test": "jest", "start": "node app.js"}})
+    broken = '{"token": "private",'
+    manifest = project(tmp_path, {"package.json": package, "bad/package.json": broken})
+    decoded = []
+    decode = json.JSONDecoder.decode
+
+    def counted(self, text, *args, **kwargs):
+        if text in (package, broken):
+            decoded.append(text)
+        return decode(self, text, *args, **kwargs)
+
+    monkeypatch.setattr(json.JSONDecoder, "decode", counted)
+    with modules.open_snapshot(manifest) as store:
+        for count in (1, 2):
+            context = premap.Context(manifest, store)
+            assert premap.npm_start.run(context)
+            context.stated = premap.npm_tests.run(context)["facts"]
+            premap.compose.scripts(context)
+            assert premap.npm.commands(context)
+            [install] = premap.npm_installed.commands(context)
+            assert json.loads(install["inputs"][premap.npm_installed.ROOTS]) == ["."]
+            result = premap.npm_lock.run(context)
+            [gap] = result["gaps"]
+            assert gap["path"] == "bad/package.json" and "private" not in str(gap)
+            assert result["facts"]["packages"][0]["declared_in"] == "package.json#L1"
+            assert (decoded.count(package), decoded.count(broken)) == (count, count)
+
+
+def test_package_script_reader_stays_inside_the_project(tmp_path):
+    manifest = project(tmp_path, {"package.json": "{}"})
+    outside = tmp_path / "outside"
+    outside.write_text("outside", encoding="utf-8")
+    with modules.open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        (context.root / "ci").write_text("npm test", encoding="utf-8")
+        read = premap.compose.reader(context)
+        assert read("ci") == "npm test"
+        assert read("../outside") is None
+        assert read(str(outside)) is None
+        assert read(r"..\outside") is None
