@@ -6,76 +6,51 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
-from daodan.security import catalog
-
-
-def _version(eco, value):
-    if eco == "pypi":
-        from packaging.version import Version
-        return Version(value)
-    from semver import Version
-    return Version.parse(value)
-
-
-def affected(eco, version, advisory):
-    """Match OSV's union of explicit versions and intervals. The version libraries own ordering;
-    neither implements OSV's introduced sentinel, last_affected, limit or reintroduction events.
-    A fix is the upper boundary of a matching interval, never a promise that an upgrade is safe.
-    """
-    exact = version in advisory["versions"]
-    current = _version(eco, version)
-    unknown = False
-    matched, fixes = exact, set()
-    for interval in advisory["ranges"]:
-        try:
-            events = []
-            for event in interval["events"]:
-                [(kind, text)] = event.items()
-                if kind not in ("introduced", "fixed", "limit", "last_affected"):
-                    raise ValueError("unsupported event")
-                value = None if kind == "introduced" and text == "0" else _version(eco, text)
-                events.append((value, kind, text))
-            active = False
-            for value, kind, text in sorted(events, key=lambda e: (e[0] is not None, e[0])):
-                if kind == "introduced":
-                    if value is not None and current < value:
-                        break
-                    active = True
-                elif current < value or (kind == "last_affected" and current == value):
-                    if active and kind == "fixed":
-                        fixes.add(text)
-                    break
-                else:
-                    active = False
-            matched |= active
-        except (ValueError, TypeError, KeyError):
-            unknown = True
-    if not matched and (unknown or not (advisory["ranges"] or advisory["versions"])):
-        raise ValueError("uncomparable affected versions")
-    return matched, sorted(fixes)
+from daodan.core import confinement, versions
+from daodan.core.versions import parse_version
+from daodan.security import catalog, matching
+from daodan.security.matching import affected
 
 
 def inventory(stack, facts, environment, gaps):
     """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation."""
     locks = {(Path(row["path"]).with_name("package.json").as_posix(), row["location"].removeprefix("node_modules/"))
              for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
+    represented = set()
     for module in stack.get("modules", ()):
         resolved = module.get("resolved_libraries", ())
         seen = set()
         for row in resolved:
             eco, name = row["ecosystem"], row["name"]
             seen.add((eco, catalog.key(eco, name)))
-            yield eco, name, row["version"], {
+            represented.add((eco, catalog.key(eco, name), row.get("path")))
+            yield eco, name, row.get("version"), {
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct", "marker", "sources") if k in row}}
         for row in module.get("libraries", ()):
+            represented.add((row["ecosystem"], catalog.key(row["ecosystem"], row["name"]), row.get("path")))
             if row["ecosystem"] == "npm" and (row.get("path"), row["name"]) in locks:
                 continue
             if (row["ecosystem"], catalog.key(row["ecosystem"], row["name"])) not in seen:
-                gaps["declarations_without_resolution"] += 1
+                yield row["ecosystem"], row["name"], row.get("version"), {
+                    "kind": "declared", "module": module["id"],
+                    **{k: row[k] for k in ("path", "line", "optional") if k in row}}
+    # Fast scans may find a declaration before any native model assigns it to a build module.
+    # These are the same external package facts and exclusion rules used by technologies.derive.
+    if facts.get("packages"):
+        from daodan.core import service_registry, stack_recognition
+        excluded = stack_recognition._left_out(facts)
+        for row in facts["packages"]:
+            eco, name = row["ecosystem"], row["name"]
+            path, line = service_registry._split_declared_in(row.get("declared_in"))
+            if eco not in catalog.ECOSYSTEMS or service_registry._is_excluded(path, excluded):
+                continue
+            if (eco, catalog.key(eco, name), path) in represented or (eco == "npm" and (path, name) in locks):
+                continue
+            yield eco, name, row.get("version"), {"kind": "declared", "path": path, "line": line}
     for declaration in facts.get("node_declarations", ()):
         for row in declaration.get("locked", ()):
-            yield "npm", row["name"], row["version"], {
+            yield "npm", row["name"], row.get("version"), {
                 "kind": "locked", "path": row["path"], "location": row["location"]}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
     for root, packages in (environment or {}).get("packages", {}).items():
@@ -89,30 +64,24 @@ def _lookup(db, feed, name):
 
 
 def _match(db, eco, name, version, evidence, gaps):
-    groups = {}
+    matches = []
     for advisory in _lookup(db, eco, name):
         try:
             hit, fixes = affected(eco, version, advisory)
         except ValueError:
             gaps["uncomparable_advisories"] += 1
             continue
-        if not hit:
-            continue
-        ids = sorted({advisory["id"], *advisory["aliases"]})
-        cves = [i for i in ids if i.startswith("CVE-")]
-        primary = next(iter(cves), next((i for i in ids if i.startswith("GHSA-")), advisory["id"]))
-        entry = groups.setdefault(primary, {"id": primary, "ecosystem": eco, "name": name, "version": version,
-                                            "evidence": evidence, "sources": {}, "malware": False, "kev": {}, "epss": {}})
-        entry["malware"] |= advisory["source"] == "MAL"
+        if hit:
+            matches.append((advisory, fixes))
+    for primary, cves, records in matching.groups(matches):
+        entry = {"id": primary, "ecosystem": eco, "name": name, "version": version,
+                 "evidence": evidence, "sources": records, "kev": {}, "epss": {},
+                 "malware": any(r["source"] == "MAL" for r in records.values())}
         for cve in cves:
             for feed in ("kev", "epss"):
                 if data := _lookup(db, feed, cve):
                     entry[feed][cve] = data[0]
-        record = entry["sources"].setdefault(advisory["id"], {
-            "url": "https://osv.dev/vulnerability/" + advisory["id"], "source": advisory["source"],
-            "severity": advisory["severity"], "modified": advisory["modified"], "fixed": []})
-        record["fixed"] = sorted(set(record["fixed"]) | set(fixes))
-    return groups.values()
+        yield entry
 
 
 def _release(db, purl, eco, version, evidence):
@@ -123,7 +92,7 @@ def _release(db, purl, eco, version, evidence):
             if not all(n.isdecimal() for n in cycle.split(".")) or not (version + ".").startswith(cycle + "."):
                 continue
             try:
-                newer = bool(row["latest"]) and _version(eco, row["latest"]) > _version(eco, version)
+                newer = bool(row["latest"]) and parse_version(eco, row["latest"]) > parse_version(eco, version)
             except (TypeError, ValueError):
                 newer = False
             if row["eol"] or newer:
@@ -132,30 +101,68 @@ def _release(db, purl, eco, version, evidence):
             break
 
 
+def _uncertain(db, feeds, eco, name, request, site, gaps):
+    """Indicate which declarations deserve investigation without upgrading them to confirmed matches."""
+    item = {"ecosystem": eco, "name": name, "evidence": site, "candidates": []}
+    if not request:
+        return {**item, "reason": "missing_version"}
+    try:
+        constraint = versions.requirement(eco, request)
+    except (ValueError, TypeError, OverflowError):
+        # Unparsed text can contain registry credentials or a local path.
+        return {**item, "reason": "unsupported_version"}
+    item["requirement"] = request
+    if feeds[eco]["state"] == "missing":
+        return {**item, "reason": "missing_feed"}
+    for record in _lookup(db, eco, name):
+        try:
+            overlap = matching.possible(constraint, record)
+        except ValueError:
+            gaps["uncomparable_advisories"] += 1
+            continue
+        if overlap:
+            item["candidates"].append({"id": record["id"], "malware": record["source"] == "MAL", **overlap})
+    item["candidates"].sort(key=lambda row: (not row["malware"], row["id"]))
+    return {**item, "reason": "possible_match" if item["candidates"] else "not_resolved"}
+
+
 def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
     gaps = Counter()
     packages = defaultdict(list)
+    uncertain = []
     for eco, name, version, site in inventory(stack, facts, environment, gaps):
         if eco not in catalog.ECOSYSTEMS:
             gaps["unsupported_ecosystem"] += 1
             continue
+        name = catalog.key(eco, name)
+        if site["kind"] == "declared":
+            gaps["declarations_without_resolution"] += 1
+            uncertain.append((eco, name, version, site))
+            continue
         try:
-            _version(eco, version)
+            parse_version(eco, version)
         except (ValueError, TypeError):
             gaps["unresolved_version"] += 1
+            uncertain.append((eco, name, version, site))
             continue
-        packages[eco, catalog.key(eco, name), version].append(site)
+        packages[eco, name, version].append(site)
     findings, releases = [], []
     checked = 0
     with catalog.connect(path) as db:
         feeds = catalog.status(db)
+        unresolved = [_uncertain(db, feeds, *row, gaps) for row in uncertain]
         for tool in facts.get("toolchains", ()):
-            if tool.get("tool") in ("node", "python") and isinstance(tool.get("version"), str):
-                version = tool["version"]
-                if len(version.split(".")) == 3 and all(x.isdecimal() for x in version.split(".")):
-                    releases.extend(_release(db, "pkg:generic/" + tool["tool"],
-                                             "npm" if tool["tool"] == "node" else "pypi", version,
-                                             [{"kind": "toolchain", "declared_in": tool["declared_in"]}]))
+            kind = tool.get("tool")
+            if kind not in ("node", "python"):
+                continue
+            try:
+                selected = parse_version(kind, tool.get("version"))
+            except ValueError:
+                continue
+            if kind == "python" and len(selected.release) != 3:
+                continue
+            releases.extend(_release(db, "pkg:generic/" + kind, kind, str(selected),
+                                     [{"kind": "toolchain", "declared_in": tool.get("declared_in")}]))
         for (eco, name, version), sites in sorted(packages.items()):
             kind = "cargo" if eco == "crates" else eco
             releases.extend(_release(db, f"pkg:{kind}/{quote(name)}", eco, version, sites))
@@ -172,7 +179,37 @@ def report(path: Path, stack: dict, facts: dict, environment=None) -> dict:
             "state": "partial" if gaps or any(f["state"] != "ready" for f in feeds.values()) else "ready",
             "inputs_digest": stack.get("inputs_digest"), "premap_digest": facts.get("inputs_digest"),
             "feeds": feeds, "attribution": catalog.SOURCES,
-            "gaps": gaps, "findings": findings, "releases": releases}
+            "gaps": gaps, "unresolved": unresolved, "findings": findings, "releases": releases}
+
+
+def _unavailable(reason):
+    return {"schema": "daodan/security/v1", "state": "unavailable", "reason": reason,
+            "unresolved": [], "findings": [], "releases": []}
+
+
+def _analyze(path, manifest, stack, facts, environment=None):
+    if not isinstance(stack, dict) or "modules" not in stack:
+        return _unavailable("module evidence missing")
+    edges = manifest.with_name("engine-edges.sqlite")
+    missing = False
+    if environment is None and edges.is_file():
+        from daodan.core import flows
+        rules = manifest.with_name("flow-rules.json")
+        for target in (edges, rules, manifest.with_name("flow-links.json")):
+            confinement.reject_link_chain(target)
+        try:
+            kept = flows.read_cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+        except (OSError, ValueError):
+            kept = None
+        if kept:
+            environment = kept[1].get("environments", {}).get("python")
+        else:
+            missing = True
+    result = report(path, stack, facts, environment)
+    if missing:
+        result["gaps"]["installed_evidence_unavailable"] = 1
+        result["state"] = "partial"
+    return result
 
 
 def run(manifest, stack, facts, environment=None):
@@ -184,37 +221,46 @@ def run(manifest, stack, facts, environment=None):
         if not path.is_file():
             if not target.exists():
                 return None
-            result = {"state": "unavailable", "reason": "catalog missing"}
-        elif not isinstance(stack, dict) or "modules" not in stack:
-            result = {"state": "unavailable", "reason": "module evidence missing"}
+            result = _unavailable("catalog missing")
         else:
-            result = report(path, stack, facts, environment)
+            result = _analyze(path, Path(manifest), stack, facts, environment)
     except Exception as error:
-        result = {"state": "unavailable", "reason": f"{type(error).__name__}: {error}"}
+        result = _unavailable(f"{type(error).__name__}: {error}")
     try:
         _write_json_atomic(target, result)
     except (OSError, ValueError) as error:
         return {"state": "unavailable", "reason": str(error)}
     return {**{k: result[k] for k in ("state", "checked", "reason") if k in result},
-            "findings": len(result.get("findings", ())), "releases": len(result.get("releases", ())),
-            "path": str(target)}
+            "findings": len(result["findings"]), "releases": len(result["releases"]),
+            "possible": sum(bool(item["candidates"]) for item in result["unresolved"]), "path": str(target)}
+
+
+def indexed(manifest, environment):
+    """Refresh the sidecar with the Python indexer's evidence after graph assembly."""
+    from daodan.core import premap, technologies
+    manifest = Path(manifest)
+    try:
+        if manifest.with_name("engine-edges.sqlite").is_file() and catalog.database().is_file():
+            return run(manifest, technologies.recorded(manifest), premap.load_record(manifest), environment or {})
+    except (OSError, ValueError) as error:
+        return {"state": "unavailable", "reason": str(error)}
+    return None
 
 
 def snapshot(manifest: Path):
-    """Refresh the verdict against current feeds, never re-run the build or the indexers."""
-    if not catalog.database().is_file():
-        return {"state": "unavailable", "reason": "run daodan security update or sync first", "findings": []}
-    from daodan.core import confinement, flows, premap, technologies
-    for target in (manifest, technologies.path(manifest), manifest.with_name("flow-rules.json"),
-                   manifest.with_name("flow-links.json"), manifest.with_name("engine-edges.sqlite")):
-        confinement.reject_link_chain(target)
-    facts = premap.load_record(manifest)
-    if not premap.binding_matches(manifest, facts["binding"]) or technologies.state(manifest, facts=facts) != "fresh":
-        raise ValueError("stale dependency evidence, refresh the snapshot first")
-    stack = technologies.recorded(manifest)
-    environment = None
-    if manifest.with_name("engine-edges.sqlite").is_file():
-        source = manifest.with_name("flow-rules.json")
-        links = flows.cached_links(manifest, flows.load_rules(source) if source.is_file() else [])
-        environment = links.get("environments", {}).get("python")
-    return report(catalog.database(), stack, facts, environment)
+    """Recheck only existing, current evidence. A cache miss must never start another analyzer."""
+    try:
+        path = catalog.database()
+        if not path.is_file():
+            return _unavailable("run daodan security update or sync first")
+        confinement.reject_link_chain(manifest)
+        if not manifest.is_file():
+            return _unavailable("snapshot missing")
+        from daodan.core import premap, technologies
+        confinement.reject_link_chain(technologies.path(manifest))
+        facts = premap.load_record(manifest)
+        if not premap.binding_matches(manifest, facts["binding"]) or technologies.state(manifest, facts=facts) != "fresh":
+            return _unavailable("stale dependency evidence, refresh the snapshot first")
+        return _analyze(path, manifest, technologies.recorded(manifest), facts)
+    except Exception as error:
+        return _unavailable(f"{type(error).__name__}: {error}")

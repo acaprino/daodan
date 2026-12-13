@@ -1536,10 +1536,8 @@ def _links_languages(manifest: Path, store=None) -> list[str]:
     return engine_pass.pass_languages(store.connection) if store.connection is not None else []
 
 
-def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
-    """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
-    from daodan.core import modules
-    manifest = Path(manifest)
+def read_cached_links(manifest: Path, rules: list[dict]):
+    """Return a current (key, links) pair or None without materializing any missing inputs."""
     destination = manifest.with_name("flow-links.json")
     try:
         kept = json.loads(destination.read_text(encoding="utf-8"))
@@ -1547,9 +1545,19 @@ def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
         stamp = _links_stamp(manifest)
         if (isinstance(languages, list) and all(s is None or s[-1] for s in stamp)
                 and kept.get("key") == _links_key(rules, stamp, languages)):
-            return (kept["key"], kept["links"]) if with_key else kept["links"]
+            return kept["key"], kept["links"]
     except (OSError, KeyError, TypeError, ValueError):
         pass
+    return None
+
+
+def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
+    """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
+    from daodan.core import modules
+    manifest = Path(manifest)
+    destination = manifest.with_name("flow-links.json")
+    if kept := read_cached_links(manifest, rules):
+        return kept if with_key else kept[1]
     # link_facts also reads the module graph. Materialize it before stamping a cache miss so its first publication
     # or a refreshed ledger does not trigger a second full pass over the references.
     for _ in range(2):

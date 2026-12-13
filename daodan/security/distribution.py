@@ -1,8 +1,4 @@
-"""One-way, project-independent replication. Only the server holds an Ed25519 signing key.
-
-A signed manifest authenticates the compressed feeds. Unlike copying an open SQLite
-file this works across WAL checkpoints, and clients only fetch changed data.
-"""
+"""One-way replication. A signed manifest commits to the compressed bytes of each source."""
 from __future__ import annotations
 
 import gzip
@@ -10,36 +6,58 @@ import hashlib
 import io
 import json
 import os
+import stat
 import tempfile
-import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import ExitStack
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from daodan.security import catalog
+from daodan.core import confinement
+from daodan.security import catalog, sources, transport
 
 FORMAT = "daodan/security-feed/v1"
+INDEX = "/v1/index.json"
+SIGNATURE = "X-Daodan-Signature"
 
 
 def signing_key(path: Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        key = Ed25519PrivateKey.generate()
-        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as stream:
-            stream.write(key.private_bytes_raw())
-    if path.is_symlink() or (os.name != "nt" and path.stat().st_mode & 0o077):
-        raise ValueError("the signing key must be private")
-    return Ed25519PrivateKey.from_private_bytes(path.read_bytes())
+    """Install a complete, private key once. Never replace an existing trust root."""
+    path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with confinement.project_lock(path.parent.resolve(), timeout=0):
+        info = confinement.reject_link(path)
+        if info is None:
+            key = Ed25519PrivateKey.generate()
+            fd, temp = tempfile.mkstemp(dir=path.parent)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(key.private_bytes_raw())
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.link(temp, path)
+            finally:
+                Path(temp).unlink(missing_ok=True)
+            return key
+        if not stat.S_ISREG(info.st_mode) or info.st_size != 32 or (os.name != "nt" and info.st_mode & 0o077):
+            raise ValueError("the signing key must be a private, 32-byte file")
+        return Ed25519PrivateKey.from_private_bytes(path.read_bytes())
 
 
-def _bundle(db, feed):
+def resource(feed):
+    return f"/v1/{feed}.jsonl.gz"
+
+
+def _bundle(db, feed, expected):
     stream = io.BytesIO()
+    rows = db.execute("SELECT name,payload FROM records WHERE feed=? ORDER BY name,rowid", (feed,))
+    count = 0
     with gzip.GzipFile(fileobj=stream, mode="wb", compresslevel=3, mtime=0) as compressed:
-        for name, payload in db.execute("SELECT name,payload FROM records WHERE feed=? ORDER BY name,rowid", (feed,)):
+        for name, payload in rows:
             compressed.write(f"[{json.dumps(name)},{payload}]\n".encode())
+            count += 1
+    if not count or count != expected:
+        raise ValueError(f"incomplete local feed: {feed}")
     return stream.getvalue()
 
 
@@ -47,106 +65,114 @@ def publish(path, key, previous):
     """Build a full immutable generation before switching the HTTP handler to it."""
     files, feeds = {}, {}
     with catalog.connect(path) as db:
+        if catalog.is_replica(db):
+            raise ValueError("cannot publish a mirror cache")
         for feed, row in catalog.status(db).items():
             if not row.get("checked"):
                 continue
-            url = f"/v1/{feed}.jsonl.gz"
-            token = (row["etag"], row["updated"])
+            url = resource(feed)
+            token = row["etag"], row["updated"], row["count"]
             if row["etag"] and url in previous and previous[url][0] == token:
                 files[url] = previous[url]
             else:
-                files[url] = token, _bundle(db, feed)
+                files[url] = token, _bundle(db, feed, row["count"])
             feeds[feed] = {"sha256": hashlib.sha256(files[url][1]).hexdigest(), "count": row["count"],
                            "checked": row["checked"], "updated": row["updated"], "failed": bool(row["error"])}
-    body = json.dumps({"schema": FORMAT, "issued": int(time.time()), "feeds": feeds,
-                       "sources": catalog.SOURCES, "notice": Path(__file__).with_name("NOTICE.txt").read_text(encoding="utf-8")},
-                      sort_keys=True).encode()
-    files["/v1/index.json"] = key.sign(body).hex(), body
+    if not feeds:
+        raise ValueError("no catalog sources available")
+    notice = Path(__file__).with_name("NOTICE.txt").read_text(encoding="utf-8")
+    index = {"schema": FORMAT, "issued": int(time.time()), "feeds": feeds, "sources": sources.SOURCES, "notice": notice}
+    _validate(index)
+    body = json.dumps(index, sort_keys=True).encode()
+    files[INDEX] = key.sign(body).hex(), body
     return files
 
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        if not self.server.files:
-            self.send_error(503, "Catalog is still being prepared")
-            return
-        item = self.server.files.get(self.path)
-        if not item:
-            self.send_error(404)
-            return
-        token, data = item
-        self.send_response(200)
-        if self.path == "/v1/index.json":
-            self.send_header("X-Daodan-Signature", token)
-            self.send_header("Content-Type", "application/json")
-        else:
-            self.send_header("Content-Type", "application/gzip")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-
-def serve(path, port, interval):
-    key = signing_key(path.with_name("signing.key"))
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        server.files = publish(path, key, {}) if path.exists() else {}
-        print(json.dumps({"url": f"http://127.0.0.1:{server.server_port}",
-                          "public_key": key.public_key().public_bytes_raw().hex()}), flush=True)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            while True:
-                started = time.monotonic()
-                feeds = catalog.update(path)
-                server.files = publish(path, key, server.files)
-                print(json.dumps(feeds), flush=True)
-                time.sleep(max(1, interval - (time.monotonic() - started)))
-        finally:
-            server.shutdown()
-
-
-def sync(path, server, public_key, *, fetch=catalog.download):
-    parts = urlsplit(server)
-    if (parts.scheme != "https" and not (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1"))
-            or not parts.hostname or parts.username or parts.query or parts.fragment):
-        raise ValueError("use an HTTPS server or loopback HTTP")
-    url = server.rstrip("/")
-    key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key))
-    with tempfile.TemporaryFile() as stream:
-        headers = fetch(url + "/v1/index.json", stream)
-        body = stream.read(65537)
-        if len(body) > 65536:
-            raise ValueError("manifest too large")
-        key.verify(bytes.fromhex(headers["X-Daodan-Signature"]), body)
-    index = json.loads(body)
-    if index["schema"] != FORMAT or not -300 <= time.time() - index["issued"] <= catalog.STALE:
-        raise ValueError("unsupported, expired or future catalog")
-    if not index["feeds"] or not set(index["feeds"]) <= catalog.FEEDS.keys():
+def _validate(index):
+    if not isinstance(index, dict) or index.get("schema") != FORMAT:
+        raise ValueError("unsupported catalog schema")
+    issued, feeds = index.get("issued"), index.get("feeds")
+    if type(issued) is not int or not -300 <= time.time() - issued <= catalog.STALE:
+        raise ValueError("expired or future catalog")
+    if not isinstance(feeds, dict) or not feeds or not feeds.keys() <= sources.FEEDS.keys():
         raise ValueError("invalid catalog sources")
-    with catalog.connect(path, write=True) as db, db:
-        db.execute("BEGIN IMMEDIATE")
-        existing = catalog.status(db)
-        for feed, row in index["feeds"].items():
-            local = existing[feed]
-            if row["checked"] < (local.get("checked") or 0) or row["updated"] < (local.get("updated") or 0):
-                raise ValueError("catalog rollback refused")
-            tag = "sha256:" + row["sha256"]
-            if local.get("etag") != tag:
-                with tempfile.TemporaryFile() as stream:
-                    fetch(f"{url}/v1/{feed}.jsonl.gz", stream)
-                    if hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
-                        raise ValueError("invalid feed digest")
-                    stream.seek(0)
-                    db.execute("DELETE FROM records WHERE feed=?", (feed,))
-                    with gzip.GzipFile(fileobj=stream) as raw:
-                        count = db.executemany("INSERT INTO records VALUES (?,?,?)", (
-                            (feed, name, json.dumps(payload, allow_nan=False))
-                            for name, payload in map(json.loads, raw))).rowcount
-                    if count < 1 or count != row["count"]:
-                        raise ValueError("record count mismatch")
-            db.execute("INSERT OR REPLACE INTO feeds VALUES (?,?,?,?,?,?)",
-                       (feed, tag, row["checked"], row["updated"], row["count"],
-                        "upstream update failed" if row["failed"] else None))
-        for feed in catalog.FEEDS.keys() - index["feeds"].keys():
-            db.execute("UPDATE feeds SET error='source missing from server' WHERE feed=?", (feed,))
+    for row in feeds.values():
+        if not isinstance(row, dict) or any(type(row.get(k)) is not int for k in ("checked", "updated", "count")):
+            raise ValueError("invalid feed metadata")
+        digest = row.get("sha256")
+        if (not 0 < row["updated"] <= row["checked"] <= issued or not 0 < row["count"] <= 10_000_000
+                or type(row.get("failed")) is not bool or not isinstance(digest, str)
+                or len(digest) != 64 or not set(digest) <= set("0123456789abcdef")):
+            raise ValueError("invalid feed metadata")
+
+
+def _manifest(fetch, url, key):
+    stream = io.BytesIO()
+    headers = fetch(url + INDEX, stream)
+    body = stream.read(transport.INDEX_LIMIT + 1)
+    if len(body) > transport.INDEX_LIMIT:
+        raise ValueError("manifest too large")
+    key.verify(bytes.fromhex(headers.get(SIGNATURE, "")), body)
+    index = json.loads(body)
+    _validate(index)
+    return index
+
+
+def _changes(db, index, public_key):
+    last = db.execute("SELECT public_key,issued FROM replica").fetchone()
+    if not last and not catalog.is_replica(db) and db.execute("SELECT 1 FROM feeds WHERE checked IS NOT NULL").fetchone():
+        raise ValueError("use a separate DAODAN_SECURITY_DIR for a signed mirror")
+    if last and last["public_key"] != public_key:
+        raise ValueError("mirror key changed: provision a separate trusted cache")
+    if last and last["issued"] > index["issued"]:
+        raise ValueError("catalog rollback refused")
+    existing = catalog.status(db)
+    for feed, row in index["feeds"].items():
+        local = existing[feed]
+        if any(row[k] < (local.get(k) or 0) for k in ("checked", "updated")):
+            raise ValueError("catalog rollback refused")
+        if local.get("etag") == "sha256:" + row["sha256"]:
+            if local["count"] != row["count"]:
+                raise ValueError("record count mismatch")
+            if db.execute("SELECT count(*) FROM records WHERE feed=?", (feed,)).fetchone()[0] == row["count"]:
+                continue
+        yield feed
+
+
+def _rows(stream):
+    with gzip.GzipFile(fileobj=stream) as raw:
+        for line in sources.bounded_lines(raw):
+            pair = json.loads(line)
+            if not isinstance(pair, list) or len(pair) != 2:
+                raise ValueError("invalid feed row")
+            yield pair
+
+
+def sync(path, server, public_key, *, fetch=None):
+    """Authenticate before parsing. Stage and hash downloads before the single atomic SQL commit."""
+    url = transport.mirror(server)
+    key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key))
+    public_key = key.public_bytes_raw().hex()
+    fetch = fetch or transport.subscriber(url)
+    index = _manifest(fetch, url, key)
+    with catalog.writer(path) as db, ExitStack() as stack:
+        staged = {}
+        for feed in list(_changes(db, index, public_key)):
+            stream = stack.enter_context(tempfile.TemporaryFile())
+            fetch(url + resource(feed), stream)
+            if hashlib.file_digest(stream, "sha256").hexdigest() != index["feeds"][feed]["sha256"]:
+                raise ValueError("invalid feed digest")
+            stream.seek(0)
+            staged[feed] = stream
+        _validate(index)
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            for feed, row in index["feeds"].items():
+                if feed in staged and catalog.replace(db, feed, _rows(staged[feed])) != row["count"]:
+                    raise ValueError("record count mismatch")
+                catalog.record(db, feed, "sha256:" + row["sha256"], row["checked"], row["updated"], row["count"],
+                               "upstream update failed" if row["failed"] else None)
+            for feed in sources.FEEDS.keys() - index["feeds"].keys():
+                db.execute("UPDATE feeds SET error='source missing from server' WHERE feed=?", (feed,))
+            db.execute("INSERT OR REPLACE INTO replica VALUES (1,?,?)", (public_key, index["issued"]))
         return catalog.status(db)

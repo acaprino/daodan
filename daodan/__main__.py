@@ -3,7 +3,7 @@
     daodan app [--work DIR] [--port N]        the standalone app (`--desktop`: as Daodan's window starts it)
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
     daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
-    daodan security update | serve | sync | status | scan MANIFEST   dependency security
+    daodan security update | serve | sync | status | verify | scan MANIFEST   dependency security
     daodan secrets check | classify PATH...   the standalone secret and environment file classifier
     daodan ui check | detect <stack.json>     the standalone UI detection and start-command module
     daodan delegate commands MANIFEST|INPUT.json   run a delegated task with the configured tool

@@ -1298,7 +1298,8 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
     try:
         port = server.server_address[1]
         assert request(port, "/app/")[0] == 200 and request(port, "/api/app/state", token=None)[0] == 403
-        for path in ("/api/runs", "/api/app/premap", "/api/app/graph"):
+        assert request(port, "/api/app/security", token=None)[0] == 403
+        for path in ("/api/runs", "/api/app/premap", "/api/app/graph", "/api/app/security"):
             assert request(port, path) == (400, {"error": "no repository is selected"})
         alone = stream(port, "run=app-000000000000&after=3&max_seconds=1")  # before a selection: the state alone
         assert [(name, data["job"]["state"], data["context"]) for name, data in alone] == [("app", "idle", None)]
@@ -1341,6 +1342,8 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
                     for item in (*data["run_events"]["events"], *data["run_events"]["pipeline"]["events"])}
         assert [name for name, _ in again][:2] == ["app", "snapshot"] and not delivered(again) & delivered(seen)
         assert [run["run_id"] for run in request(port, "/api/runs")[1]["runs"]] == ["app-aaaaaaaaaaaa"]
+        code, security = request(port, "/api/app/security")
+        assert code == 200 and security["run_id"] == state["context"]["run_id"]
         premap = request(port, "/api/app/premap")[1]
         assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)

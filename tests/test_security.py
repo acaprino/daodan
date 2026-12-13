@@ -1,8 +1,11 @@
 """Public feeds and two synthetic applications. No project code or live service is needed."""
 import gzip
+import hashlib
+import http.client
 import io
 import json
 import os
+import sqlite3
 import threading
 import time
 import zipfile
@@ -10,7 +13,7 @@ import zipfile
 import pytest
 from cryptography.exceptions import InvalidSignature
 
-from daodan.security import catalog, cli, distribution, scan
+from daodan.security import catalog, cli, distribution, scan, service
 
 
 def _record(eco, ident, name, *, events=None, versions=(), aliases=(), withdrawn=False):
@@ -155,7 +158,7 @@ def test_signed_sync_no_project_requests_and_no_rollback_or_tampering(local, tmp
 
 def test_loopback_service_and_client(local, tmp_path):
     key = distribution.signing_key(tmp_path / "secret")
-    with distribution.ThreadingHTTPServer(("127.0.0.1", 0), distribution.Handler) as server:
+    with service.Publisher(0) as server:
         server.files = distribution.publish(local, key, {})
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -176,6 +179,8 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     project = tmp_path / "app"
     folder = project / prefix
     folder.mkdir(parents=True)
+    marker = tmp_path / "executed"
+    (folder / "offline.py").write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
     (folder / "package.json").write_text(json.dumps({"name": "app", "dependencies": {"alias": "^2"}}))
     (folder / "package-lock.json").write_text(json.dumps({"lockfileVersion": 3, "packages": {
         "": {"version": "1.0.0"},
@@ -200,6 +205,19 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     again = pipeline.run(manifest, stop="find_modules", fast_scan=True)["find_modules"]
     assert again["action"] == "none" and again["security"]["findings"] == 0
     assert not json.loads(path.read_text())["findings"]
+    from daodan.core import flows
+    monkeypatch.setattr(flows, "cached_links", lambda *args: pytest.fail("must not build missing links"))
+    manifest.with_name("engine-edges.sqlite").touch()
+    manifest.with_name("flow-links.json").write_text("{}")
+    result = scan.snapshot(manifest)
+    assert result["state"] == "partial" and result["gaps"]["installed_evidence_unavailable"] == 1
+    assert manifest.with_name("flow-links.json").read_text() == "{}"
+    assert not marker.exists()
+    broken = tmp_path / "broken.db"
+    broken.write_bytes(b"damaged")
+    monkeypatch.setattr(catalog, "database", lambda: broken)
+    assert scan.snapshot(manifest)["state"] == "unavailable"
+    assert cli.main(["scan", str(manifest)]) == 2
 
 
 def test_catalog_failure_does_not_break_module_discovery(local, monkeypatch, tmp_path):
@@ -239,7 +257,7 @@ def test_live_public_feeds_and_signed_round_trip(tmp_path):
     print("Source refresh", json.dumps(current))
     assert all(s["state"] == "ready" and s["count"] > 0 for s in current.values())
     key = distribution.signing_key(tmp_path / "private.key")
-    with distribution.ThreadingHTTPServer(("127.0.0.1", 0), distribution.Handler) as server:
+    with service.Publisher(0) as server:
         server.files = distribution.publish(source, key, {})
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -296,3 +314,289 @@ def test_bound_service_uses_active_project_and_offline_catalog(local, tmp_path):
     assert found["run_id"] == "example" and found["findings"][0]["id"] == "MAL-a"
     with pytest.raises(ValueError):
         service.security("../another")
+
+
+def _mirror(client, key, files, *, inspect=None):
+    """Serve a synthetic signed edition, optionally observing the database during the transfer."""
+    def fetch(url, stream):
+        route = url.removeprefix("https://mirror.example.org")
+        if inspect:
+            inspect(route)
+        tag, body = files[route]
+        stream.write(body)
+        stream.seek(0)
+        return {distribution.SIGNATURE: tag}
+
+    return distribution.sync(client, "https://mirror.example.org", key.public_key().public_bytes_raw().hex(),
+                             fetch=fetch)
+
+
+def _resign(key, files, index):
+    body = json.dumps(index).encode()
+    files[distribution.INDEX] = key.sign(body).hex(), body
+
+
+@pytest.mark.parametrize("change", ["expired", "future", "regression", "count", "hash", "flag", "unknown"])
+def test_signed_but_invalid_manifest_never_starts_a_transfer(local, tmp_path, change):
+    key = distribution.signing_key(tmp_path / "secret")
+    files = distribution.publish(local, key, {})
+    index = json.loads(files[distribution.INDEX][1])
+    row = index["feeds"]["npm"]
+    if change == "expired":
+        index["issued"] -= catalog.STALE + 1
+    elif change == "future":
+        index["issued"] += 600
+    elif change == "regression":
+        row["updated"] = row["checked"] + 1
+    elif change == "count":
+        row["count"] = True
+    elif change == "hash":
+        row["sha256"] = "z" * 64
+    elif change == "flag":
+        row["failed"] = 1
+    else:
+        index["feeds"]["other"] = row
+    _resign(key, files, index)
+    requested = []
+    client = tmp_path / "client.db"
+    with pytest.raises(ValueError):
+        _mirror(client, key, files, inspect=requested.append)
+    assert requested == [distribution.INDEX] and not client.exists()
+
+
+def test_no_sql_lock_during_transfers_and_signer_pinning_survives_restart(local, tmp_path):
+    key = distribution.signing_key(tmp_path / "secret")
+    client = tmp_path / "replica/cache.db"
+    original = distribution.publish(local, key, {})
+    checked = []
+
+    def inspect(route):
+        if route != distribution.INDEX:
+            db = sqlite3.connect(client, timeout=0)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                db.rollback()
+                checked.append(route)
+            finally:
+                db.close()
+
+    _mirror(client, key, original, inspect=inspect)
+    assert len(checked) == len(catalog.FEEDS)
+    newer = dict(original)
+    index = json.loads(original[distribution.INDEX][1])
+    index["issued"] += 1
+    _resign(key, newer, index)
+    _mirror(client, distribution.signing_key(tmp_path / "secret"), newer)
+    with pytest.raises(ValueError, match="rollback"):
+        _mirror(client, key, original)
+    replacement = distribution.signing_key(tmp_path / "second")
+    with pytest.raises(ValueError, match="key changed"):
+        _mirror(client, replacement, distribution.publish(local, replacement, {}))
+    with pytest.raises(ValueError, match="signed mirror"):
+        _update(client, {})
+    with pytest.raises(ValueError, match="publish"):
+        distribution.publish(client, key, {})
+
+
+@pytest.mark.parametrize("bad_row", [["CVE-2000-0001", 1.5], ["CVE-2000-0001"], {"name": "CVE-2000-0001"}])
+def test_bad_row_rolls_back_every_source_even_after_valid_hashes(local, tmp_path, bad_row):
+    key = distribution.signing_key(tmp_path / "secret")
+    client = tmp_path / "client.db"
+    files = distribution.publish(local, key, {})
+    _mirror(client, key, files)
+    index = json.loads(files[distribution.INDEX][1])
+    for name, row in [("kev", ["CVE-2000-0001", "2026-03-10"]), ("epss", bad_row)]:
+        body = gzip.compress(json.dumps(row).encode())
+        files[distribution.resource(name)] = None, body
+        index["feeds"][name]["sha256"] = hashlib.sha256(body).hexdigest()
+    index["feeds"] = {name: index["feeds"][name] for name in ("kev", "epss")}
+    _resign(key, files, index)
+    with pytest.raises(ValueError, match="invalid"):
+        _mirror(client, key, files)
+    with catalog.connect(client) as db:
+        assert scan._lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
+        assert scan._lookup(db, "epss", "CVE-2000-0001") == [0.42]
+        assert all(r["state"] == "ready" for r in catalog.status(db).values())
+
+
+def test_verify_repair_and_partial_mirror(local, tmp_path, capsys):
+    key = distribution.signing_key(tmp_path / "secret")
+    files = distribution.publish(local, key, {})
+    client = tmp_path / "client.db"
+    _mirror(client, key, files)
+    with catalog.connect(client, write=True) as db, db:
+        db.execute("DELETE FROM records WHERE feed='kev'")
+    with pytest.raises(ValueError, match="incomplete"):
+        catalog.verify(client)
+    requested = []
+    _mirror(client, key, files, inspect=requested.append)
+    assert requested == [distribution.INDEX, distribution.resource("kev")]
+    assert catalog.verify(client)["kev"]["count"] == 1
+    index = json.loads(files[distribution.INDEX][1])
+    del index["feeds"]["kev"]
+    _resign(key, files, index)
+    assert _mirror(client, key, files)["kev"]["state"] == "error"
+    with catalog.connect(client) as db:
+        assert scan._lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
+    assert cli.main(["verify"]) == 0
+    assert json.loads(capsys.readouterr().out)["feeds"]["npm"]["count"] == 1
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("DELETE FROM records WHERE feed='npm'")
+    assert cli.main(["verify"]) == 2
+    assert "incomplete" in capsys.readouterr().err
+    assert _update(local, {})["npm"]["state"] == "error"
+    assert _update(local, _feeds())["npm"]["state"] == "ready"
+
+
+def test_overlapping_cycles_are_refused_and_writer_is_released(local):
+    from daodan.core.confinement import ProjectBusy
+    with catalog.writer(local):
+        with pytest.raises(ProjectBusy):
+            _update(local, {})
+    assert _update(local, {})["npm"]["state"] == "ready"
+
+
+def test_publisher_readiness_last_good_and_recovery(local, tmp_path, monkeypatch):
+    key = distribution.signing_key(tmp_path / "secret")
+    with service.Publisher(0) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def request(route, method="GET"):
+            conn = http.client.HTTPConnection(*server.server_address, timeout=3)
+            try:
+                conn.request(method, route)
+                response = conn.getresponse()
+                return response.status, response.read()
+            finally:
+                conn.close()
+
+        try:
+            assert request("/healthz")[0] == 200 and request("/readyz")[0] == 503
+            assert request(distribution.INDEX)[0] == 503 and request("/signing.key")[0] == 404
+            server.refresh(local, key, cached=True)
+            original = request(distribution.INDEX)
+            assert request("/readyz")[0] == 200 and request(distribution.INDEX, "HEAD") == (200, b"")
+            with pytest.raises(sqlite3.Error):
+                server.refresh(tmp_path / "missing.db", key, cached=True)
+            assert request("/readyz")[0] == 503 and request(distribution.INDEX) == original
+            server.refresh(local, key, cached=True)
+            assert request("/readyz")[0] == 200
+            now = time.time()
+            monkeypatch.setattr(time, "time", lambda: now + catalog.STALE + 1)
+            code, data = request("/readyz")
+            assert code == 503 and set(json.loads(data)["feeds"].values()) == {"stale"}
+        finally:
+            server.shutdown()
+
+
+def test_unattended_update_retries_after_failure_and_stops_cleanly(local, monkeypatch, capsys):
+    results = iter([OSError("disk unavailable"), catalog.verify(local)])
+
+    def refresh(path):
+        result = next(results, None)
+        if result is None:
+            raise KeyboardInterrupt
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(catalog, "update", refresh)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    assert cli.main(["update", "--watch"]) == 0
+    output = capsys.readouterr()
+    assert json.loads(output.err)["error"] == "OSError"
+    assert json.loads(output.out)["feeds"]["crates"]["state"] == "ready"
+
+
+def test_catalog_isolation(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAODAN_SECURITY_DIR", "relative")
+    with pytest.raises(ValueError, match="absolute"):
+        catalog.database()
+    monkeypatch.setenv("DAODAN_SECURITY_DIR", str(tmp_path))
+    assert catalog.database().parent == tmp_path
+
+
+def test_bridge_aliases_normalized_python_versions_and_incomparable_bounds(local):
+    _update(local, {"pypi": _zip(
+        _record("pypi", "PYSEC-x", "our-lib", versions=["1.9.0"], aliases=["GHSA-a"]),
+        _record("pypi", "GHSA-a", "Our.Lib", versions=["1.9"], aliases=["CVE-2000-0001"]),
+        _record("pypi", "GHSA-other", "our-lib", events=[{"introduced": "unreadable"}]))})
+    stack = {"modules": [{"id": "test", "resolved_libraries": [
+        {"ecosystem": "pypi", "name": "our_lib", "version": "1.9"}]}]}
+    data = scan.report(local, stack, {})
+    [finding] = data["findings"]
+    assert set(finding["sources"]) == {"PYSEC-x", "GHSA-a"}
+    assert finding["id"] == "CVE-2000-0001" and finding["epss"][finding["id"]] == 0.42
+    assert data["state"] == "partial" and data["gaps"]["uncomparable_advisories"] == 1
+    assert scan.affected("npm", "1.0.0+build", {"versions": ["1.0.0"], "ranges": []}) == (False, [])
+
+
+def test_lib_ciao_only_selected_versions_are_findings(local):
+    _update(local, {"npm": _zip(_record("npm", "MAL-ciao", "lib-ciao", versions=["20.1.7"]),
+                                 _record("npm", "GHSA-old", "lib-ciao", events=[
+                                     {"introduced": "19.0.0"}, {"fixed": "20.0.0"}]))})
+    def declared(spec):
+        return {"ecosystem": "npm", "name": "lib-ciao", "version": spec, "path": "package.json"}
+
+    stack = {"modules": [{"id": "test", "libraries": [declared("^20.1.0")]}]}
+    data = scan.report(local, stack, {})
+    assert data["state"] == "partial" and not data["findings"] and data["checked"] == 0
+    [uncertain] = data["unresolved"]
+    assert uncertain["candidates"] == [{"id": "MAL-ciao", "malware": True, "version": "20.1.7"}]
+    for request, reason in [("20.1.7", "possible_match"), ("19.x", "possible_match"), ("20.1.8", "not_resolved"),
+                            ("latest", "unsupported_version"), (None, "missing_version")]:
+        stack["modules"][0]["libraries"] = [declared(request)]
+        assert scan.report(local, stack, {})["unresolved"][0]["reason"] == reason
+    stack["modules"][0]["libraries"] = [declared("^20.1.0")]
+    for version, count in [("20.1.7", 1), ("20.1.8", 0)]:
+        facts = {"node_declarations": [{"locked": [{"name": "lib-ciao", "version": version,
+                  "location": "node_modules/lib-ciao", "path": "package-lock.json"}]}]}
+        result = scan.report(local, stack, facts)
+        assert not result["unresolved"] and result["checked"] == 1 and len(result["findings"]) == count
+
+
+def test_cli_publishes_last_edition_during_an_outage(local, tmp_path, monkeypatch):
+    from daodan.security import runtime
+    events, errors = [], []
+
+    def interrupted(path):
+        raise OSError("offline")
+
+    def first_pause(seconds):
+        boot = events[0]
+        feeds = distribution.sync(tmp_path / "consumer/data.db", boot["url"], boot["public_key"])
+        assert feeds["npm"]["state"] == "ready"
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(catalog, "update", interrupted)
+    monkeypatch.setattr(runtime, "emit", events.append)
+    monkeypatch.setattr(runtime, "failure", errors.append)
+    monkeypatch.setattr(time, "sleep", first_pause)
+    assert cli.main(["serve", "--port", "0"]) == 0
+    assert len(errors) == 1 and str(errors[0]) == "offline"
+    assert (local.parent / "signing.key").is_file()
+
+
+def test_a_replica_cannot_replace_the_publishers_database(local, tmp_path):
+    key = distribution.signing_key(tmp_path / "secret")
+    files = distribution.publish(local, key, {})
+    with pytest.raises(ValueError, match="separate"):
+        _mirror(local, key, files)
+    assert catalog.verify(local)["npm"]["count"] == 1
+
+
+@pytest.mark.security_integration
+def test_declaration_only_scan_reaches_the_user_with_the_specific_release(local, tmp_path):
+    from daodan.core import snapshot, pipeline
+    _update(local, {"npm": _zip(_record("npm", "MAL-ciao", "lib-ciao", versions=["20.1.7"]))})
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "package.json").write_text(json.dumps({"name": "demo", "dependencies": {"lib-ciao": "^20.1.0"}}))
+    manifest = tmp_path / "out/manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    summary = pipeline.run(manifest, stop="find_modules", fast_scan=True)["find_modules"]["security"]
+    result = scan.snapshot(manifest)
+    assert summary["findings"] == 0 and summary["possible"] >= 1, (result.get("gaps"), result.get("unresolved"))
+    assert result["state"] == "partial" and not result["findings"]
+    assert any(row["name"] == "lib-ciao" and row["candidates"][0]["version"] == "20.1.7"
+               for row in result["unresolved"] if row["candidates"])

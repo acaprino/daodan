@@ -90,7 +90,8 @@ def _inventory_only(manifest: Path) -> bool:
 
 def _security_event(context, step, summary):
     message = summary.get("reason") or (f"{summary.get('checked', 0)} dependencies checked, "
-                                        f"{summary['findings']} matches, {summary['releases']} release notices")
+                                        f"{summary['findings']} matches, {summary.get('possible', 0)} possible, "
+                                        f"{summary['releases']} release notices")
     context.bus.emit("log", f"Dependency security ({summary['state']}): {message}", step=step, security=summary)
 
 
@@ -421,16 +422,9 @@ class AssembleGraph:
             say(detail, {"kind": "routes-unavailable", "detail": detail,
                          "remedy": "analyze again to compute links from the snapshot"})
             return None
-        if environment := links.get("environments", {}).get("python"):
-            from daodan.core import premap, technologies
-            from daodan.security import scan
-            try:
-                if security := scan.run(context.manifest, technologies.recorded(context.manifest),
-                                        premap.load_record(context.manifest), environment):
-                    _security_event(context, AssembleGraph.NAME, security)
-            except (OSError, ValueError) as error:
-                context.bus.emit("log", "Dependency evidence unavailable", step=AssembleGraph.NAME, level="warning",
-                                 cause=str(error), remedy="refresh the snapshot and retry the security scan")
+        from daodan.security import scan
+        if security := scan.indexed(context.manifest, links.get("environments", {}).get("python")):
+            _security_event(context, AssembleGraph.NAME, security)
         for gap in links.get("source_gaps") or ():
             detail = gap.get("detail") or f"entry source {gap.get('source') or 'unknown'}: {gap['kind']}"
             say(detail, {**gap, "detail": detail})

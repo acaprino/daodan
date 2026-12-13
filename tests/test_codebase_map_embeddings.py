@@ -296,7 +296,7 @@ class EmbeddingTests(unittest.TestCase):
         for system, vendor in [('Windows', 'Daodan'), ('Linux', 'daodan')]:
             with self.subTest(system=system):
                 self.fake_model(self.root / system / vendor / 'models' / worker.MODEL_NAME / worker.MODEL_REVISION)
-                with mock.patch.object(worker, 'WINDOWS', system == 'Windows'), mock.patch.dict(
+                with mock.patch('daodan.core.shared.WINDOWS', system == 'Windows'), mock.patch.dict(
                     os.environ, {'LOCALAPPDATA': str(self.root / system), 'XDG_CACHE_HOME': str(self.root / system)}):
                     with self.assertRaisesRegex(ValueError, 'digest'):
                         worker.GemmaProvider()

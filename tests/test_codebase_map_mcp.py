@@ -1235,6 +1235,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
     else:
         tools = [(name, list(inspect.signature(tool).parameters)) for name, tool in server._tools.items()]
     assert "codebase_map_status" in dict(tools)
+    assert set(dict(tools)["codebase_map_security"]) - {"ctx"} == {"run_id"}
     for name, parameters in tools:
         words = " ".join([name, *parameters]).lower()
         assert not any(word in words for word in ("egress", "approv", "respond", "reply", "host")), name
