@@ -560,8 +560,6 @@ def _build_edges(inventory: _Inventory, modules: list[dict], units: list[dict], 
             if normalized in path_names:
                 continue
             targets = by_name.get((family, normalized), set()) - {module["id"]}
-            if family == "go":
-                targets = {t for t in targets if set(module["registered_by"]) & set(edges.by_id[t]["registered_by"])}
             if len(targets) == 1:
                 path = _declaration_path(module, name)
                 edges.add("declares", module["id"], next(iter(targets)), "confirmed",
@@ -668,7 +666,11 @@ def _graph(store, inventory: _Inventory, modules: list[dict], edge_list: list[di
 
 def _build_units(inventory: _Inventory):
     """The manifests' units merged per directory, the workspaces that register them, one build module each."""
-    units, gaps = _read_units(inventory)
+    # The pre-map and the published graph share a single verified inventory for this step.
+    if not hasattr(inventory, "_declarations"):
+        inventory._declarations = _read_units(inventory)
+    units, unread = inventory._declarations
+    gaps = list(unread)
     by_directory = _merge_units(units)
     _register_members(inventory, by_directory, gaps)
     return units, by_directory, [_build_module(inventory, merged, by_directory) for merged in by_directory.values()], gaps
@@ -684,13 +686,14 @@ def build_graph(inventory: _Inventory) -> dict:
     _ownership(inventory, modules, by_id, gaps)
     edges = _Edges(by_id)
     _build_edges(inventory, modules, units, {key: m["id"] for key, m in zip(by_directory, modules)}, edges)
-    return {"modules": modules, "edges": edges.listed(), "gaps": gaps}
+    return {"modules": modules, "edges": edges.listed(), "gaps": gaps,
+            "packages": [p for unit in units for p in unit.get("packages", ())]}
 
 
-def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> dict:
+def derive(store, *, ledger: list[dict] | None = None, edges: bool = True, inventory=None) -> dict:
     """Derive the module graph of a snapshot; deterministic for the same inputs. With `edges=False` no symbol is read
     and the graph has no `imports` and `calls` edges."""
-    inventory = _Inventory(store)
+    inventory = inventory or _Inventory(store)
     units, by_directory, build_modules, gaps = _build_units(inventory)
     modules = [*build_modules, *_virtual_source_tree(inventory, build_modules),
                *_declared_modules(inventory, store, ledger, gaps, edges)]
@@ -772,9 +775,9 @@ def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, di
     return scopes
 
 
-def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
+def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=None) -> dict:
     """Align a derived module graph with pre-map model units, excluded paths and inherited toolchains."""
-    inventory = _Inventory(store)
+    inventory = inventory or _Inventory(store)
     modules = [dict(m) for m in graph["modules"]]
     excluded_paths = [item["path"].rstrip("/") for item in premap_record.get("excluded") or [] if item.get("path")]
     by_root_family: dict[tuple[str, str], dict] = {}
@@ -993,6 +996,6 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     edge_list = edges.listed()
     updated = {**graph, "gaps": gaps, "modules": modules, "edges": edge_list,
                "coverage": _coverage_summary(inventory, modules, edge_list)}
-    if premap_digest(premap_record):
-        updated["premap_digest"] = premap_digest(premap_record)
+    if digest := premap_digest(premap_record):
+        updated["premap_digest"] = digest
     return updated

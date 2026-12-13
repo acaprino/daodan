@@ -16,7 +16,8 @@ from pathlib import Path, PurePosixPath
 import tomllib
 
 from daodan.core import modules, python_manifests
-from daodan.core.build_units import MODEL_MANIFESTS, normalize_pypi_name
+from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
+from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
 from daodan.core.premap import compose
 
 try:
@@ -27,7 +28,7 @@ except metadata.PackageNotFoundError:
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
-    "deno": "npm",
+    "npm": "npm", "maven": "maven", "gradle": "maven", "sbt": "maven",
     "python": "pypi", "cargo": "crates", "go": "go",
     "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
     "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
@@ -153,8 +154,8 @@ def facts(graph: dict) -> dict:
     return {"units": units, "workspace": list(workspaces.values()), "dependencies": dependencies}
 
 
-def _own(name: str, ecosystem: str | None) -> str:
-    return normalize_pypi_name(name) if ecosystem in (None, "pypi") else name.casefold()
+def _own(name: str, ecosystem: str) -> str:
+    return normalize_pypi_name(name) if ecosystem == "pypi" else name.casefold()
 
 
 def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]:
@@ -162,36 +163,33 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
     workspace member or directory (`graph`), and a sign of any ecosystem at a unit's manifest whose name that unit's
     `depends_on` holds as a unit of the project (`units`: the edges the model sources state, Go's `replace`, Cargo's
     path dependencies, npm's links, the Maven and Gradle reactors; no file is read again). An image is never a unit."""
-    names = {_own(u["name"], None) for u in units if u.get("name")}
-    edges = {(u["manifest"], _own(d, None)) for u in units if u.get("manifest")
-             for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
-    edges |= {(u["manifest"], d.casefold()) for u in units if u.get("manifest")
-              for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
-    python = {m["id"]: m for m in graph["modules"] if "python" in m.get("ecosystems", ())}
-    if edges:
-        # Conditional sources can declare both a directory and a remote distribution under the same name.
-        edges.difference_update((path, normalize_pypi_name(dep["name"])) for m in python.values()
-                                for dep in m["path_dependencies"] if dep.get("remote") for path in m["manifests"])
-        packages = [p for p in packages if p["ecosystem"] == "docker" or not isinstance(p.get("name"), str)
-                    or ((p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in edges]
+    def namespace(unit):
+        family = _family(PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""))
+        return PACKAGE_ECOSYSTEM.get(family, family)
 
+    names = {(namespace(u), _own(u["name"], namespace(u))) for u in units if u.get("name")}
     local = set()
-    for edge in graph["edges"]:
-        if edge["kind"] != "declares" or edge["source"] not in python or edge["target"] not in python:
+    for unit in units:
+        if unit.get("manifest"):
+            eco = namespace(unit)
+            for dep in unit.get("depends_on") or ():
+                if isinstance(dep, str) and (eco, key := _own(dep, eco)) in names:
+                    local.add((eco, unit["manifest"], key))
+
+    # A conditional source can name both a directory and an external distribution.
+    for module in graph["modules"]:
+        if "python" not in module.get("ecosystems", ()):
             continue
-        source, target = python[edge["source"]], python[edge["target"]]
-        target_name = normalize_pypi_name(target["name"])
-        external = {normalize_pypi_name(name) for name in source["external"]}
-        workspace = {_root(source), *source["registered_by"]} & {_root(target), *target["registered_by"]}
-        for dep in source["path_dependencies"]:
+        external = {normalize_pypi_name(name) for name in module["external"]}
+        for dep in module["path_dependencies"]:
             name = normalize_pypi_name(dep["name"])
-            if name not in external and (dep["path"] == _root(target) or
-                                         (dep.get("workspace") and workspace and name == target_name)):
-                local.update((rel, name) for rel in source["manifests"] if PurePosixPath(rel).name == "pyproject.toml")
-    if not local:
-        return packages
-    return [p for p in packages if p["ecosystem"] != "pypi" or
-            ((p.get("declared_in") or "").partition("#")[0], normalize_pypi_name(p["name"])) not in local]
+            for rel in module["manifests"]:
+                if dep.get("remote"):
+                    local.discard(("pypi", rel, name))
+                elif name not in external and PurePosixPath(rel).name == "pyproject.toml":
+                    local.add(("pypi", rel, name))
+    return [p for p in packages if not isinstance(p.get("name"), str) or
+            (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
 
 
 def _cargo_requirements(text: str):
@@ -210,7 +208,7 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     """Declared package and container image signs from manifests, pubspec SDKs and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
     units = [m for m in graph["modules"] if m["provenance"] == "build"]
-    packages: list[dict] = []
+    packages = list(graph.get("packages", ()))
     seen: set[tuple[str, str, str]] = set()
 
     def add(ecosystem: str, name: str, path: str, line: int | None, version: str | None = None) -> None:
@@ -226,8 +224,9 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     for unit in units:
         ecosystems = sorted({PACKAGE_ECOSYSTEM[e] for e in unit.get("ecosystems", []) if e in PACKAGE_ECOSYSTEM})
         for ecosystem in ecosystems:
-            # Python signs are resolved per declaring manifest by external_packages after joining all readers.
-            dependencies = unit["dependencies"] if ecosystem == "pypi" else unit["external"]
+            if ecosystem == "pypi":  # Python declarations keep their own markers and groups before the unit merge.
+                continue
+            dependencies = unit["external"]
             for path, names in unit.get("declarations", {}).items():
                 versions = (unit.get("versions") or {}).get(path, {})
                 for name in sorted(set(dependencies).intersection(names)):

@@ -87,9 +87,10 @@ def check_case(tmp_path, case):
 
 
 def test_every_registered_reader_has_a_case():
-    readers = {*modules.READERS.values(), *modules.SUFFIX_READERS.values()}
-    static = {key for key, case in READERS.items() if "model_manifests" not in case}
-    assert {reader.__name__ for _, reader in readers} == static
+    paths = [Path(rel) for case in READERS.values() for rel in case["files"]]
+    registrations = {*modules.READERS.values(), *modules.SUFFIX_READERS.values()}
+    assert registrations == {modules.READERS.get(p.name) or modules.SUFFIX_READERS.get(p.suffix)
+                             for p in paths if p.name in modules.READERS or p.suffix in modules.SUFFIX_READERS}
 
 
 @pytest.mark.parametrize("reader", sorted(READERS))

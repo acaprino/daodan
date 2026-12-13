@@ -4,7 +4,7 @@ from daodan.core import build_units
 
 
 def test_gemfile_binds_multiline_arguments_to_the_call():
-    unit, = build_units._gemfile(None, "app/Gemfile", """
+    unit, = build_units._ruby(None, "app/Gemfile", """
 # gem 'comment', path: 'wrong'
 other.gem 'wrong'
 gem('local',
@@ -21,7 +21,7 @@ gem computed_name
 
 
 def test_gemspec_uses_the_block_parameter_and_skips_interpolated_requirements():
-    unit, = build_units._gemspec(None, "example.gemspec", """
+    unit, = build_units._ruby(None, "example.gemspec", """
 Gem::Specification.new do |spec|
   other.name = 'wrong'
   spec.name = "example"
@@ -141,21 +141,21 @@ def test_zon_does_not_take_a_nested_name_for_the_package():
 
 
 def test_cabal_registration_does_not_infer_package_names_or_dependencies():
-    unit, = build_units._cabal(None, "lib/different.cabal", "name: example\nlibrary\n  build-depends: base\n")
+    unit, = build_units._registration(None, "lib/different.cabal", "name: example\nlibrary\n  build-depends: base\n")
     assert unit["directory"] == "lib" and unit["name"] is None and not unit["dependencies"]
     gap, = unit["gaps"]
     assert gap["kind"] == "manifest_partial" and "Cabal" in gap["detail"] and "build-depends" in gap["remedy"]
 
 
 def test_dune_registration_leaves_the_project_name_unknown():
-    unit, = build_units._dune(None, "ml/dune-project", "(lang dune 3.0)\n(package (name other))\n(name project)\n")
+    unit, = build_units._registration(None, "ml/dune-project", "(lang dune 3.0)\n(package (name other))\n(name project)\n")
     assert unit["directory"] == "ml" and unit["name"] is None
     gap, = unit["gaps"]
     assert gap["kind"] == "manifest_partial" and "Dune" in gap["detail"] and "top-level name" in gap["remedy"]
 
 
 def test_ruby_declarations_under_a_condition_or_with_two_requirements_have_no_version():
-    unit, = build_units._gemfile(None, "Gemfile", """
+    unit, = build_units._ruby(None, "Gemfile", """
 if ENV["RAILS"] == "7"
   gem "rails", "~> 7.0"
 else

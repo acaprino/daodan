@@ -116,18 +116,16 @@ def run(context):
             lines = {}
             gaps.append({"kind": "manifest_unreadable", "path": rel,
                          "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
-        seen = set()
         for field, name, spec in dependencies(manifest):
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
             if address := origin(spec):
                 origins.add(address)
-            if name in seen:
-                continue
-            seen.add(name)
+
             line = lines.get((field, name))
-            sign = {"ecosystem": "npm", "name": name, "declared_in": f"{rel}#L{line}" if line else rel}
+            sign = {"ecosystem": "npm", "name": name, "group": field,
+                    "declared_in": f"{rel}#L{line}" if line else rel}
             if spec and ":" not in spec and "/" not in spec:
                 sign["version"] = spec
             signs.append(sign)

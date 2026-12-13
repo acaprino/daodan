@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from packaging.utils import canonicalize_name
 
 from daodan.core import python_manifests
+from daodan.core.python_manifests import table as _table
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _posix
 
 
@@ -75,10 +76,6 @@ def msbuild_version(node) -> str | None:
     return None
 
 
-def _table(value) -> dict:
-    return value if isinstance(value, dict) else {}
-
-
 def _family(ecosystem: str) -> str:
     return {"pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
             "melos": "pub", "stack": "cabal"}.get(ecosystem, ecosystem)
@@ -109,11 +106,18 @@ def _described(record: dict, table) -> None:
         record["description"] = value.strip()[:200]
 
 
-def _pnpm_workspace(inv, rel, text):
+def _yaml_workspace(inv, rel, text):
+    tool = READERS[PurePosixPath(rel).name][0]
     data = _yaml(text)
     raw = data.get("packages")
-    packages = [p for p in raw if isinstance(p, str)] if isinstance(raw, list) else []
-    return [_unit(rel, "pnpm-workspace", None, members=packages)]
+    members = []
+    for item in raw if isinstance(raw, list) else ():
+        if tool == "stack" and isinstance(item, dict):
+            item = item.get("location")
+        if isinstance(item, str):
+            members.append(item)
+    name = data.get("name") if tool == "melos" else None
+    return [_unit(rel, tool + "-workspace", name if isinstance(name, str) else None, members=members)]
 
 
 def jsonc(text: str) -> dict:
@@ -148,6 +152,7 @@ def _deno(inv, rel, text):
     data = jsonc(text)
     unit = _unit(rel, "deno-package", data.get("name") if isinstance(data.get("name"), str) else None)
     imports = dict(_table(data.get("imports")))
+    external = {}
     requested = data.get("importMap")
     if isinstance(requested, str) and (requested.startswith("/") or ":" in requested):
         unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": rel,
@@ -161,15 +166,13 @@ def _deno(inv, rel, text):
                 raise ValueError("outside the snapshot")
             external = _table(jsonc(inv.text(import_map)).get("imports"))
             imports.update(external)
-            unit["dependency_files"] = {key: import_map for key in external}
         except ValueError as error:
             unit.setdefault("gaps", []).append({"kind": "manifest_unreadable", "path": import_map,
                                                 "detail": f"Deno import map: {error}",
                                                 "remedy": "Supply a local JSON import map."})
     # A key is an alias, never a package name. A value is a path (./, /) or names its package in Deno's specifier
     # syntax (npm:, jsr:, https:), which JSON does not read; Deno rejects any other address.
-    unit["dependencies"] = []
-    for path in sorted({unit.get("dependency_files", {}).get(key, rel) for key, value in imports.items()
+    for path in sorted({import_map if key in external else rel for key, value in imports.items()
                         if isinstance(value, str) and value.startswith(("npm:", "jsr:", "http:", "https:"))}):
         unit.setdefault("gaps", []).append({
             "kind": "deno_specifier_unread", "path": path, "cause": "Deno specifier parser unavailable",
@@ -197,8 +200,9 @@ def _nx_project(inv, rel, text):
                   dependencies=sorted({d for d in deps if isinstance(d, str)}) if isinstance(deps, list) else [])]
 
 
-def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict], set[str]]:
-    names, versions, gaps, remote = set(), {}, [], set()
+def _python_requirements(groups, inv, rel: str) -> tuple[list[dict], list[dict], set[str]]:
+    # packaging supplies both parts. A name -> version table loses conditional alternatives.
+    packages, gaps, remote = [], [], set()
     for where, items in groups:
         if items is None:
             if where.startswith("setup."):
@@ -227,7 +231,11 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict], 
                              "detail": f"{where}[{index}] is not a valid PEP 508 requirement.",
                              "remedy": "Supply a complete requirement with a package name."})
                 continue
-            names.add(req.name)
+            line = inv.line_of(rel, value) if inv is not None else None
+            packages.append({"ecosystem": "pypi", "name": req.name, "group": where,
+                             "declared_in": f"{rel}#L{line}" if line else rel,
+                             **({"marker": str(req.marker)} if req.marker else {}),
+                             **({"version": str(req.specifier)} if req.specifier else {})})
             if req.url:
                 try:
                     if urlsplit(req.url).scheme not in ("", "file"):
@@ -237,14 +245,12 @@ def _python_requirements(groups) -> tuple[set[str], dict[str, str], list[dict], 
                                  "detail": f"{where}[{index}] has an invalid URL.",
                                  "remedy": "Correct the direct reference URL in the requirement."})
                     remote.add(req.name)  # a broken URL does not license a match by name
-            if req.specifier:
-                versions.setdefault(req.name, str(req.specifier))
-    return names, versions, gaps, remote
+    return packages, gaps, remote
 
 
-def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict], set[str]]:
+def python_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dict], set[str]]:
     """Declared dependencies, independent of the installed packages uv or Poetry resolves."""
-    names, versions, gaps, remote = _python_requirements(python_manifests.lists(data))
+    packages, gaps, remote = _python_requirements(python_manifests.lists(data), inv, rel)
     dynamic = _table(data.get("project")).get("dynamic")
     for field in ("dependencies", "optional-dependencies"):
         if isinstance(dynamic, list) and field in dynamic:  # PEP 621: the build backend supplies the field
@@ -252,19 +258,37 @@ def python_dependencies(data: dict) -> tuple[set[str], dict[str, str], list[dict
                          "detail": f"project.{field} is dynamic: the build backend computes it.",
                          "remedy": f"Declare project.{field} statically, or check the build backend's configuration."})
     for where, group in python_manifests.poetry_tables(data):
-        for name in _names(group):
-            if name != "python" or where != "tool.poetry.dependencies":
-                names.add(name)
-        for name, spec in _versions(group).items():
-            if name in names:
-                versions.setdefault(name, spec)
-    return names, versions, gaps, remote
+        for name, specs in group.items():
+            if name == "python" and where == "tool.poetry.dependencies":
+                continue
+            line = inv.line_of(rel, name) if inv is not None else None
+            for spec in specs if isinstance(specs, list) else [specs]:
+                table = _table(spec)
+                if isinstance(table.get("path"), str):
+                    continue  # Local declarations belong to path_dependencies, even alongside a registry alternative.
+                version = spec if isinstance(spec, str) else table.get("version")
+                marker = ""
+                conditions = {k: table[k] for k in ("markers", "python", "platform") if k in table}
+                if conditions:
+                    # Poetry combines all three conditions. Never pass it paths, URLs or project configuration.
+                    from poetry.core.factory import Factory
+                    try:
+                        marker = str(Factory.create_dependency(name, conditions).marker)
+                    except (ValueError, TypeError, AttributeError):
+                        gaps.append({"kind": "manifest_unreadable", "cause": "invalid Poetry constraint",
+                                     "detail": f"Invalid condition in {where}.{name}.",
+                                     "remedy": "Correct the Poetry marker, Python or platform constraint."})
+                packages.append({"ecosystem": "pypi", "name": name, "group": where,
+                                 "declared_in": f"{rel}#L{line}" if line else rel,
+                                 **({"version": version} if isinstance(version, str) and version else {}),
+                                 **({"marker": marker} if marker else {})})
+    return packages, gaps, remote
 
 
 def _python_unit(rel, name, parsed):
-    deps, versions, gaps, remote = parsed
+    packages, gaps, remote = parsed
     return _unit(rel, "python-package", name if isinstance(name, str) and name else None,
-                 dependencies=sorted(deps), versions=versions, gaps=gaps,
+                 dependencies=sorted({p["name"] for p in packages}), packages=packages, gaps=gaps,
                  path_dependencies=[{"name": dep, "path": None, "remote": True} for dep in sorted(remote)])
 
 
@@ -275,7 +299,7 @@ def _pyproject(inv, rel, text):
     project, tool = _table(data.get("project")), _table(data.get("tool"))
     poetry, uv = _table(tool.get("poetry")), _table(tool.get("uv"))
     name = project.get("name") or poetry.get("name")
-    unit = _python_unit(rel, name, python_dependencies(data))
+    unit = _python_unit(rel, name, python_dependencies(data, inv, rel))
     _described(unit, project)
     if unit["description"] is None:
         _described(unit, poetry)
@@ -287,7 +311,10 @@ def _pyproject(inv, rel, text):
     declared = {_dependency_name(dep, "python") for dep in unit["dependencies"]}
     for where, dep, source in python_manifests.sources(data):
         if _dependency_name(dep, "python") not in declared:
-            continue
+            if where == "tool.uv.sources":
+                continue
+            unit["dependencies"].append(dep)
+            declared.add(_dependency_name(dep, "python"))
         if isinstance(source.get("path"), str):
             unit["path_dependencies"].append({"name": dep, "path": _join(unit["directory"], source["path"])})
         elif where == "tool.uv.sources" and source.get("workspace") is True:
@@ -302,14 +329,14 @@ def _setup_cfg(inv, rel, text):
         return []
     parser, groups = python_manifests.setup_cfg(text)
     name = parser.get("metadata", "name", fallback=None)
-    return [_python_unit(rel, name.strip() if name else None, _python_requirements(groups))]
+    return [_python_unit(rel, name.strip() if name else None, _python_requirements(groups, inv, rel))]
 
 
 def _setup_py(inv, rel, text):
     if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
         return []
     values = python_manifests.setup_keywords(text)
-    unit = _python_unit(rel, values.get("name"), _python_requirements(python_manifests.setup_groups(values)))
+    unit = _python_unit(rel, values.get("name"), _python_requirements(python_manifests.setup_groups(values), inv, rel))
     if not unit["name"]:
         unit["gaps"].append({"kind": "not_executed", "cause": "no static name",
                              "detail": "No single setup() call supplies a literal package name.",
@@ -361,9 +388,11 @@ RUBY_BRANCHES = {"if", "unless", "elsif", "else", "case", "case_match", "when", 
                  "rescue", "rescue_modifier", "ensure"}
 
 
-def _ruby(unit, text, *, specification=False):
+def _ruby(inv, rel, text):
     from daodan.core.manifest_syntax import tree
 
+    specification = PurePosixPath(rel).name != "Gemfile"
+    unit = _unit(rel, "ruby-gem" if specification else "ruby-bundle")
     root, said, picked = tree("ruby", text)
     branches = [(node.start_byte, node.end_byte) for node in picked(root, sorted(RUBY_BRANCHES))]
     receiver = ""
@@ -438,14 +467,6 @@ def _ruby(unit, text, *, specification=False):
     return [unit]
 
 
-def _gemspec(inv, rel, text):
-    return _ruby(_unit(rel, "ruby-gem"), text, specification=True)
-
-
-def _gemfile(inv, rel, text):
-    return _ruby(_unit(rel, "ruby-bundle"), text)
-
-
 def _pubspec(inv, rel, text):
     data = _yaml(text)
     unit = _unit(rel, "dart-package", data.get("name") if isinstance(data.get("name"), str) else None)
@@ -474,14 +495,6 @@ def _pubspec(inv, rel, text):
         unit["kind"] = "dart-workspace"
         unit["members"] = [w for w in workspace if isinstance(w, str)]
     return [unit]
-
-
-def _melos(inv, rel, text):
-    data = _yaml(text)
-    raw = data.get("packages")
-    packages = [p for p in raw if isinstance(p, str)] if isinstance(raw, list) else []
-    return [_unit(rel, "melos-workspace", data.get("name") if isinstance(data.get("name"), str) else None,
-                  members=packages)]
 
 
 def _swift_call(node, said):
@@ -680,25 +693,17 @@ def _mix(inv, rel, text):
     return [unit]
 
 
-def _cabal(inv, rel, text):
-    # Evaluated: the Cabal library (`cabal`) needs GHC in the container and is no pre-map source; the pinned
-    # tree-sitter-language-pack has no Cabal grammar. The register's «Manifest coverage» keeps the row.
-    unit = _unit(rel, "cabal-package")
-    _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
-                  "Check name and build-depends in the .cabal file, including the component and conditional sections.")
+def _registration(inv, rel, text):
+    # Cabal and dune describe need GHC / OCaml and the pinned grammar pack supplies neither grammar.
+    if PurePosixPath(rel).name == "dune-project":
+        unit = _unit(rel, "dune-project")
+        _manifest_gap(unit, "No Dune model or dune-project grammar is available for the project name.",
+                      "Check the top-level name stanza in dune-project.")
+    else:
+        unit = _unit(rel, "cabal-package")
+        _manifest_gap(unit, "No Cabal model or .cabal grammar is available for the package name and build dependencies.",
+                      "Check name and build-depends in the .cabal file, including the component and conditional sections.")
     return [unit]
-
-
-def _stack(inv, rel, text):
-    data = _yaml(text)
-    members = []
-    raw = data.get("packages")
-    for item in raw if isinstance(raw, list) else ():
-        if isinstance(item, str):
-            members.append(item)
-        elif isinstance(item, dict) and isinstance(item.get("location"), str):
-            members.append(item["location"])
-    return [_unit(rel, "stack-workspace", None, members=members)]
 
 
 def _terraform(inv, rel, text):
@@ -830,15 +835,6 @@ def _julia(inv, rel, text):
     return [unit]
 
 
-def _dune(inv, rel, text):
-    # Evaluated: `dune describe` needs OCaml and Dune in the container and is no pre-map source; the pinned pack has
-    # no Dune grammar, and its S-expression grammars lex other languages. The register keeps the row.
-    unit = _unit(rel, "dune-project")
-    _manifest_gap(unit, "No Dune model or dune-project grammar is available for the project name.",
-                  "Check the top-level name stanza in dune-project.")
-    return [unit]
-
-
 def _buf(inv, rel, text):
     data = _yaml(text)
     modules = [m for m in data.get("modules") or [] if isinstance(m, dict) and isinstance(m.get("path"), str)]
@@ -859,21 +855,21 @@ def _daodan_plugin(inv, rel, text):
 
 
 READERS: dict[str, tuple[str, object]] = {
-    "pnpm-workspace.yaml": ("pnpm", _pnpm_workspace),
+    "pnpm-workspace.yaml": ("pnpm", _yaml_workspace),
     "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
     "project.json": ("nx", _nx_project), "pyproject.toml": ("python", _pyproject),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
-    "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
-    "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
-    "mix.exs": ("mix", _mix), "stack.yaml": ("stack", _stack),
+    "composer.json": ("composer", _composer), "Gemfile": ("bundler", _ruby),
+    "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _yaml_workspace), "Package.swift": ("swiftpm", _package_swift),
+    "mix.exs": ("mix", _mix), "stack.yaml": ("stack", _yaml_workspace),
     "build.zig.zon": ("zig", _zig),
     "Project.toml": ("julia", _julia),
-    "dune-project": ("dune", _dune), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
+    "dune-project": ("dune", _registration), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
 }
 
 
 SUFFIX_READERS = {".vcxproj": ("msbuild", _vcxproj), ".vcproj": ("msbuild", _vcxproj),
-                  ".gemspec": ("rubygems", _gemspec), ".cabal": ("cabal", _cabal), ".tf": ("terraform", _terraform)}
+                  ".gemspec": ("rubygems", _ruby), ".cabal": ("cabal", _registration), ".tf": ("terraform", _terraform)}
 
 
 # A filename only schedules the model or explains a missing fact. It never names a unit.

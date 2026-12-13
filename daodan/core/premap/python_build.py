@@ -88,10 +88,8 @@ def run(context):
     locked = python_manifests.uv_manifests(inventory)
 
     def declarations(rel, parsed):
-        deps, versions, unread, _ = parsed
-        packages.extend({"ecosystem": "pypi", "name": dep, "declared_in": rel,
-                         **({"version": versions[dep]} if dep in versions else {})}
-                        for dep in sorted(deps))
+        declared, unread, _ = parsed
+        packages.extend(declared)
         gaps.extend({"path": rel, **gap} for gap in unread)
 
     for rel in inventory.files:
@@ -105,7 +103,7 @@ def run(context):
             if name == "pyproject.toml":
                 data = tomllib.loads(text)
                 if rel in locked:
-                    declarations(rel, build_units.python_dependencies(data))
+                    declarations(rel, build_units.python_dependencies(data, inventory, rel))
                 found, mapping = _pyproject(data)
                 origins = _origins(data)
                 if mapping:
@@ -132,7 +130,7 @@ def run(context):
             elif name == "setup.cfg":
                 parser, groups = python_manifests.setup_cfg(text)
                 if _join(root, "pyproject.toml") in locked:
-                    declarations(rel, build_units._python_requirements(groups))
+                    declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 value = parser.get("options", "package_dir", fallback="")
                 chunks = value.splitlines() if "\n" in value else value.split(",")
                 mapping = {}
@@ -147,7 +145,7 @@ def run(context):
                 values = python_manifests.setup_keywords(text)
                 groups = list(python_manifests.setup_groups(values))
                 if _join(root, "pyproject.toml") in locked:
-                    declarations(rel, build_units._python_requirements(groups))
+                    declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
                 mapping = values.get("package_dir", {})
                 if not isinstance(mapping, dict) or not all(isinstance(k, str) and isinstance(v, str)

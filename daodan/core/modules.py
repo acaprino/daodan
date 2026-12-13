@@ -42,7 +42,7 @@ from daodan.core.module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PRO
                            derive, enrich_with_premap, premap_digest, complete_edges)
 
 GRAPH_FILE = "modules.json"
-UNIT_RESOLUTION = "unit-resolution.32"
+UNIT_RESOLUTION = "unit-resolution.33"
 VIEW_FILE = "modules.md"
 MAX_BRIEF_SYMBOLS = 2000
 
@@ -105,13 +105,16 @@ def graph_state(manifest: Path) -> dict:
             current = _inputs_digest(manifest, store)
         except ValueError as error:
             return {**report, "state": "stale", "reason": f"proposals ledger unreadable: {error}", "modules": len(graph["modules"])}
+    stamp = _edges_stamp(manifest)
+    if graph.get("premap_stamp") != stamp[-1]:
+        return {**report, "state": "stale", "reason": "the pre-map changed since the structure was written"}
     if graph.get("inputs_digest") == current:
         # The structure binds to the inventory; `imports` and `calls` read the symbols, so to the reading as well, and
         # `calls` the edge store: one a stage or a run wrote since has edges the graph does not hold.
         with open_snapshot(manifest) as store:
             edges_current = (not graph.get("structure_only")
                              and graph["binding"].get("logical_digest") == logical_digest(store)
-                             and graph.get("edges_stamp") == _edges_stamp(manifest))
+                             and graph.get("edges_stamp") == stamp)
         return {**report, "state": "fresh", "modules": len(graph["modules"]), **({} if edges_current else {"structure_only": True})}
     return {**report, "state": "stale", "reason": "snapshot or proposals changed since the graph was derived",
             "modules": len(graph["modules"])}
@@ -138,7 +141,7 @@ def _publish(graph: dict, manifest: Path) -> None:
             raise
 
 
-def write_graph(manifest: Path, *, edges: bool = True) -> dict:
+def write_graph(manifest: Path, *, edges: bool = True, record=None, inventory=None) -> dict:
     """Derive and publish `modules.json` and `modules.md` beside the manifest; with `edges=False` the structure only
     (no symbol read, no `imports` and `calls`), marked `structure_only`. The pre-map beside the manifest, when it is
     this snapshot's, adds its model units as `sync_with_premap` does."""
@@ -152,18 +155,24 @@ def write_graph(manifest: Path, *, edges: bool = True) -> dict:
             previous = load_graph(graph_path)
         except ValueError:
             previous = None
-    record = _premap_record(manifest)
+    stamp = _edges_stamp(manifest)
+    if record is None:
+        record = _premap_record(manifest)
     with open_snapshot(manifest) as store:
-        before, stamp = _inputs_digest(manifest, store), _edges_stamp(manifest)  # the store's, before its edges are read
-        graph = derive(store, ledger=load_ledger(manifest), edges=edges and record is None)
+        before = _inputs_digest(manifest, store)
+        if inventory is not None and inventory.digest != inventory_digest(store):
+            raise ValueError("snapshot changed before module derivation; retry")
+        inventory = inventory or _Inventory(store)
+        graph = derive(store, ledger=load_ledger(manifest), edges=edges and record is None, inventory=inventory)
         graph["inputs_digest"] = before
+        graph["premap_stamp"] = stamp[-1]
         if edges and record is None:
             graph["edges_stamp"] = stamp
         else:
             graph["structure_only"] = True
         if record is not None:  # the units only a build tool's model states are modules `derive` alone does not give
-            graph = enrich_with_premap(store, graph, record)
-        if _inputs_digest(manifest, store) != before:
+            graph = enrich_with_premap(store, graph, record, inventory=inventory)
+        if _inputs_digest(manifest, store) != before or stamp[-1] != _edges_stamp(manifest)[-1]:
             raise ValueError("snapshot or ledger changed during derivation; retry")
     graph["changes"] = _changes(graph, previous)
     _publish(graph, manifest)
@@ -187,22 +196,26 @@ def _premap_record(manifest: Path) -> dict | None:
         return None
 
 
-def _ensured(manifest: Path, before: dict, edges: bool) -> dict:
+def _ensured(manifest: Path, before: dict, edges: bool, **inputs) -> dict:
     try:
-        graph = write_graph(manifest, edges=edges)
+        graph = write_graph(manifest, edges=edges, **inputs)
     except (OSError, ValueError) as error:
         return {**before, "state": "failed", "action": "none", "reason": str(error)}
     return {**graph_state(manifest), "action": "rebuilt" if before["state"] != "stale" else "refreshed",
             "changes": graph["changes"]}
 
 
-def ensure_structure(manifest: Path) -> dict:
+def ensure_structure(manifest: Path, *, record=None, inventory=None) -> dict:
     """What `scan` writes: the graph without `imports` and `calls` (no symbol is read), marked `structure_only`.
     A fresh graph, whole or not, stays as it is."""
     before = graph_state(manifest)
     if before["state"] == "fresh":
-        return {**before, "action": "none"}
-    return _ensured(manifest, before, edges=False)
+        if record is None:
+            return {**before, "action": "none"}
+        digest = premap_digest(record)
+        if digest and load_graph(Path(before["graph"])).get("premap_digest") == digest:
+            return {**before, "action": "none"}
+    return _ensured(manifest, before, edges=False, record=record, inventory=inventory)
 
 
 def _complete(manifest: Path, before: dict) -> dict:
@@ -253,29 +266,11 @@ def ensure_graph(manifest: Path, *, check: bool = False) -> dict:
 
 
 def sync_with_premap(manifest: Path, premap_record: dict) -> dict:
-    """Align `modules.json` and `modules.md` with pre-map model units, exclusions and toolchains."""
-    manifest = Path(manifest).resolve()
-    ensured = ensure_structure(manifest)
+    """Align the module graph with the supplied model, including callers with an in-memory pre-map."""
+    ensured = ensure_structure(manifest, record=premap_record)
     if ensured["state"] != "fresh":
         raise ValueError(f"module graph is {ensured['state']}: {ensured.get('reason', '')}")
-    graph_path, view_path = graph_name(manifest), Path(manifest).with_name(VIEW_FILE)
-    _plain(graph_path)
-    _plain(view_path)
-    previous = load_graph(graph_path)
-    if premap_digest(premap_record) and previous.get("premap_digest") == premap_digest(premap_record):
-        return previous
-    with open_snapshot(manifest) as store:
-        before = _inputs_digest(manifest, store)
-        base = derive(store, ledger=load_ledger(manifest), edges=False)
-        base["inputs_digest"] = before
-        base["structure_only"] = True  # the edges are `ensure_graph`'s second write
-        graph = enrich_with_premap(store, base, premap_record)
-        if _inputs_digest(manifest, store) != before:
-            raise ValueError("snapshot or ledger changed during pre-map sync; retry")
-    graph["changes"] = _changes(graph, previous)
-    _publish(graph, manifest)
-    return graph
-
+    return load_graph(Path(ensured["graph"]))
 
 # ---------------------------------------------------------------- query
 

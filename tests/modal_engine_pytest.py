@@ -25,8 +25,8 @@ REMOTE = "/repo"
 image = (modal.Image.debian_slim(python_version="3.13")
          .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
                       "procps", "kmod", "util-linux", "xz-utils", "git")
-         .pip_install("pytest", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
-                      "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0"))
+         .pip_install("pytest")
+         .pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt")))
 if (REPO / "AGENTS.md").is_file():
     for folder in ("daodan", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,

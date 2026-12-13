@@ -756,11 +756,11 @@ def logical_digest(store: SnapshotStore, *, ensure_ascii: bool = True, keys=None
     return digest.hexdigest()
 
 
-def inventory_digest(store: SnapshotStore) -> str:
+def inventory_digest(store: SnapshotStore, *, listed=None) -> str:
     """What a reading that looks at no symbol depends on: the header's `schema`, `root`, `target` and `scope`, and each
     file's `path`, `raw_hash` and `language`, from the inventory, else from the files' headers: the same value either
     way. Another parser's identity changes the logical digest, not this."""
-    rows = sorted(store.iter_listed())
+    rows = sorted(store.iter_listed() if listed is None else listed)
     value = [[store.get(key) for key in ("schema", "root", "target", "scope")],
              [[path, row.get("raw_hash"), row.get("language")] for path, row in rows]]
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)

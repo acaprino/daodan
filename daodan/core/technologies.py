@@ -43,7 +43,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 10  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 11  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -94,7 +94,7 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
         value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
                  facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
                  facts.get("node_installations"),
-                 facts.get("services"), facts.get("configured_services"),
+                 facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target
 
@@ -333,7 +333,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
             if not attached or _versions_only(pkg_path):
                 continue
             version = declaration.get("version")
-            key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration))
+            key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration),
+                   pkg_path, declaration.get("group"), version)
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
             if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
@@ -343,7 +344,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
-                **{k: declaration[k] for k in ("marker", "sources") if declaration.get(k)},
+                **{k: declaration[k] for k in ("marker", "sources", "group", "role", "conflicts") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),

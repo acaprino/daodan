@@ -107,18 +107,21 @@ class FindModules:
         from daodan.core import ui_context
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
-        graph = modules.ensure_structure(manifest)
-        if graph["state"] != "fresh":
-            raise StepFailed(f"the module graph is {graph['state']}: {graph.get('reason', '')}",
-                             "write the snapshot again")
-        bus.emit("log", f"module graph: {graph.get('modules', 0)} modules", step=FindModules.NAME, level="debug")
+        from daodan.core.snapshot_store import open_snapshot
 
         def source(status: dict, done: int, total: int) -> None:
             bus.progress(FindModules.NAME, done, total, phase=status["source"],
                          message=f"{status['source']}: {status['state']}")
 
-        record = premap.ensure(manifest, report=source, runner=context.runner)
-        synced = modules.sync_with_premap(manifest, record)
+        with open_snapshot(manifest) as store:
+            inventory = modules._Inventory(store)
+            record = premap.ensure(manifest, report=source, runner=context.runner, inventory=inventory)
+            graph = modules.ensure_structure(manifest, record=record, inventory=inventory)
+        if graph["state"] != "fresh":
+            raise StepFailed(f"the module graph is {graph['state']}: {graph.get('reason', '')}",
+                             "write the snapshot again")
+        synced = modules.load_graph(Path(graph["graph"]))
+        bus.emit("log", f"module graph: {len(synced['modules'])} modules", step=FindModules.NAME, level="debug")
         for gap in record.get("gaps", []):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindModules.NAME, gap=gap)
         try:  # the technologies of each module, with the file that declares them: the analysis needs none

@@ -111,10 +111,10 @@ class Context:
     (`module_derive.build_graph`, in memory: no `modules.json`); for a model command's source, `stated`, the facts
     the sources that ran before it state, joined (`compose` reads the steps `renovate` reads)."""
 
-    def __init__(self, manifest: Path, store):
+    def __init__(self, manifest: Path, store, inventory=None):
         self.manifest, self.store = Path(manifest), store
         self.root = Path(store["root"])
-        self.inventory = modules._Inventory(store)
+        self.inventory = inventory or modules._Inventory(store)
         self._graph = None
         self.stated: dict = {}
         self.stack: dict = {}
@@ -523,7 +523,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7",
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v2", "model-gaps-v7",
              "compose-dotenv-v2"]
     if stack_packages in sources:
         value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
@@ -693,13 +693,13 @@ def _explain(gap: dict) -> dict:
     return {"cause": gap.get("detail") or gap["kind"], "remedy": remedy, **gap}
 
 
-def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None) -> dict:
+def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None, inventory=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
     `root` the project's absolute path where it ran; `tools`, the build tools the stack found, chooses the sources
     (`_chosen`)."""
     sources = _chosen(sources, tools)
-    context = Context(manifest, store)
+    context = Context(manifest, store, inventory)
     digest = inventory_digest(store)
     if stack_packages in sources:
         context.stack = _stack(manifest, digest) if stack is None else stack
@@ -757,15 +757,18 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     return record
 
 
-def write(manifest: Path, sources=None, runner=None, report=None) -> dict:
+def write(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
     """Derive and publish `premap.json` beside the manifest."""
     manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)
     with open_snapshot(manifest) as store:
         stamp = _snapshot_stamp(manifest)
-        stack = _stack(manifest, inventory_digest(store))
-        record = derive(manifest, store, sources, runner, report, stack.get("tools"), stack=stack)
+        digest = inventory_digest(store)
+        if inventory is not None and inventory.digest != digest:
+            raise ValueError("snapshot changed before the pre-map; retry")
+        stack = _stack(manifest, digest)
+        record = derive(manifest, store, sources, runner, report, stack.get("tools"), stack=stack, inventory=inventory)
         if inventory_digest(store) != record["binding"]["inventory_digest"] or _snapshot_stamp(manifest) != stamp:
             raise ValueError("snapshot changed during the pre-map; retry")
         record["binding"]["snapshot_stamp"] = stamp
@@ -907,7 +910,7 @@ def freshness(record: dict, runner) -> dict:
     return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 
-def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
+def ensure(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
     """The pre-map of `manifest`, derived again when it is not fresh; with a runner, also when model commands were
     left `not_run` (the whole pre-map again: the join needs every source's part). One kept with a runner asks again what
     still waits for an answer (`ask_again`)."""
@@ -916,4 +919,4 @@ def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
         if runner is not None:
             ask_again(record)
         return record
-    return write(manifest, sources, runner, report)
+    return write(manifest, sources, runner, report, inventory=inventory)
