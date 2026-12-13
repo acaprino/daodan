@@ -28,7 +28,7 @@ test('no plan gives no graph, and an initial preview plan builds two clean paral
   const g = planGraphOf(of(preview))!;
   assert.deepEqual(g.nodes.map(n => n.id), [
     'step:list_files', 'step:read_code', 'recognize_stack', 'find_modules', 'find_entry_points',
-    'step:link_calls', 'step:run_and_observe', 'assemble_graph',
+    'step:link_calls', 'step:run_and_observe', 'assemble_graph', 'step:check_dependencies',
   ]);
   assert.ok(g.nodes.every(n => n.state === undefined));
   const edgeIds = new Set(g.edges.map(e => e.id));
@@ -36,7 +36,7 @@ test('no plan gives no graph, and an initial preview plan builds two clean paral
     'step:list_files->step:read_code', 'step:list_files->recognize_stack',
     'recognize_stack->find_modules', 'find_modules->find_entry_points',
     'step:read_code->step:link_calls', 'step:link_calls->step:run_and_observe',
-    'find_entry_points->assemble_graph', 'step:run_and_observe->assemble_graph',
+    'find_entry_points->assemble_graph', 'step:run_and_observe->assemble_graph', 'assemble_graph->step:check_dependencies',
   ]) assert.ok(edgeIds.has(expected), `missing ${expected}`);
   assert.deepEqual(g.legend.map(entry => entry.label), ['Dipendenza diretta', 'Ordine della pipeline']);
 });
@@ -116,7 +116,7 @@ test('no-analyzer gaps, left-out steps and partial or custom plans stay well-for
   assert.equal(g.nodes.find(n => n.id === 'run_and_observe:pytest')?.dimmed, true);
   assert.equal(g.nodes.find(n => n.id === 'run_and_observe:app:web')?.dimmed, true);
 
-  // Seven-step plan without `run_and_observe` plus an unknown trailing step.
+  // Eight-step plan without `run_and_observe` plus an unknown trailing step.
   const custom: Plan = {
     ...PLAN,
     steps: [
@@ -127,7 +127,7 @@ test('no-analyzer gaps, left-out steps and partial or custom plans stay well-for
   const cg = planGraphOf(of(custom))!;
   assert.equal(cg.nodes.some(n => n.id.startsWith('run_and_observe')), false);
   assert.equal(cg.meta.get('gap:no-observer:go')?.stepId, 'link_calls');
-  assert.ok(cg.edges.some(e => e.id === 'assemble_graph->step:publish'));
+  assert.ok(cg.edges.some(e => e.id === 'check_dependencies->step:publish'));
   assert.equal(cg.edges.some(e => e.id === 'step:publish->assemble_graph'), false);
 });
 

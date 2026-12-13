@@ -1,7 +1,7 @@
 # Step 01 · `list_files` — File inventory
 
 > **Pipeline position:** Step 1 (`list_files`, runs before `pipeline.STEPS` via `snapshot.read_project`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-8--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-9--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
 
 ## Responsibility
 
@@ -25,7 +25,7 @@ detecting a language again. What the inventory is and who reads it is in the
 
 ### Contract departures
 
-None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
 
 ## Mechanics
 

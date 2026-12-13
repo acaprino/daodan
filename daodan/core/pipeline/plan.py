@@ -189,12 +189,13 @@ def plan(rows) -> dict:
 
 # The kinds of action, a closed list, each with its step and whether it may run the project's code (only ever in the
 # container: an action's `project_code` holds only where its `container` does).
-ACTIONS = ("read", "recognize", "model", "entries", "resolve", "observe", "explore", "assemble")
+ACTIONS = ("read", "recognize", "model", "entries", "resolve", "observe", "explore", "assemble", "security")
 KINDS = {"read": (READ_CODE, False), "recognize": ("recognize_stack", False), "model": ("find_modules", True),
          "entries": ("find_entry_points", True), "resolve": (LINK_CALLS, True), "observe": (RUN_AND_OBSERVE, True),
-         "explore": (RUN_AND_OBSERVE, True), "assemble": ("assemble_graph", False)}
+         "explore": (RUN_AND_OBSERVE, True), "assemble": ("assemble_graph", False),
+         "security": ("check_dependencies", False)}
 NODE_KIND = {READ_CODE: "read", LINK_CALLS: "resolve", RUN_AND_OBSERVE: "observe"}
-STEPWIDE = ("recognize", "model", "entries", "assemble")  # the steps with no adapter: one action each
+STEPWIDE = ("recognize", "model", "entries", "assemble", "security")  # the steps with no adapter: one action each
 STATES = ("pending", "running", "done", "failed", "skipped")  # a step's; an action adds these
 ACTION_STATES = (*STATES, "not_possible", "awaiting_approval")
 DOWNLOADS = {"kind": "download_size_unknown",
@@ -204,7 +205,7 @@ DOWNLOADS = {"kind": "download_size_unknown",
 def current(manifest, *, recorded=None, history: bool = False) -> dict:
     """The one plan of the snapshot `manifest`, computed at each call from its owners (no file of its own):
 
-    - `steps`: the eight ids in order, each `{id, state, executes, stops}`, `state` one of `STATES` (with `cause` and
+    - `steps`: the nine ids in order, each `{id, state, executes, stops}`, `state` one of `STATES` (with `cause` and
       `remedy` when failed, and `started_at` and `ended_at` where the journal has them): `list_files` and `read_code`
       from the store's header (`reading`), the others from the journal (`events.read`); `executes` is the step's
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
@@ -529,7 +530,7 @@ def _events(step: str, analyzer: str, begun: dict, recorded: list[dict]) -> dict
 
 
 def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) -> tuple[list[dict], dict]:
-    """The eight steps with their state, and the journal's index where each of the pipeline's began last. A step's last
+    """The nine steps with their state, and the journal's index where each of the pipeline's began last. A step's last
     event decides its state; one older than the last event of a step before it belongs to an analysis before, and the
     step is `pending` in this one. A step of the pipeline carries its times from the journal: `started_at`, the `at` of
     its `step.started` or `step.skipped`, and `ended_at`, the `at` of its `step.finished`, `step.failed` or
@@ -596,6 +597,9 @@ def _results(by_id: dict, actions: list[dict], begun: dict, recorded: list[dict]
         if name not in begun or number < begun[name] or name not in by_id:
             continue
         step, data = by_id[name], event.get("data") or {}
+        if name == "check_dependencies" and (security := data.get("security")):
+            step["outcome"] = {"ready": "total", "partial": "partial", "unavailable": "none"}[security["state"]]
+            step["security"] = {key: value for key, value in security.items() if key != "path"}
         if event["kind"] in ("graph.ready", "graph.failed") and data.get("assembly"):
             step["outcome"] = {"ready": "total", "partial": "partial", "failed": "none"}[data["assembly"]["state"]]
         if event["kind"] == "gap" and (gap := data.get("gap")):

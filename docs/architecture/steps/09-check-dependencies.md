@@ -1,0 +1,48 @@
+# Step 09 · `check_dependencies` — Dependency security
+
+> **Pipeline position** Last selected step of a full or discovery-only analysis  
+> **Guide** [How Daodan works](../../overview/how-daodan-works.md#step-9-of-9--check_dependencies--dependency-security) · [Architecture](../README.md)
+
+## Responsibility
+
+Compare the releases collected across the project with a single local catalog edition. A package can be affected
+even if no test imports it. The check runs on the host without starting the project, querying a registry,
+rebuilding a graph or depending on HTTP routes.
+
+## Contract
+
+| Property | Behavior |
+|---|---|
+| Owner | [`CheckDependencies.run`](../../../daodan/core/pipeline/__init__.py) calls [`scan.run`](../../../daodan/security/scan.py) |
+| Inputs | The snapshot, step 4's pre-map and module technologies, any current installed packages recorded by step 6 and the local catalog |
+| Outputs | `security.json` beside the manifest and a summary on the step's journal event |
+| Full run | After step 8, including when step 7 was skipped or failed and the graph is static |
+| Discovery only | After steps 3–5. A subsequent full pass replaces the report using the evidence then available. |
+| Explicit range | `start` and `stop` bound the selected steps. `start="check_dependencies"` runs only this check. |
+| Freshness | Each selected check reads the current catalog even if the build model came from the cache |
+| Failure | The security outcome is independent of graph completeness. An unexpected check failure leaves the graph usable. |
+
+## Evidence
+
+1. Validate the pre-map binding and the module technology record against the snapshot.
+2. Read the Python environment from the snapshot-bound edge store. Check the indexer's identity and model
+   options. An obsolete or unreadable index leaves a gap. A partial index can still supply usable distributions.
+3. Group equivalent selections by ecosystem, normalized name and release identity. Keep their distinct
+   evidence sites. A declared range alone can give a possible match. An npm tag observed in Kiri can have a
+   different target from the installed copy. Registry-only findings stay with that tag.
+4. Match against the local catalog and replace the report atomically. The plan exposes coverage, counts and
+   the first five alerts. The full report retains every match, the unresolved requests and the feed states.
+
+`ready` means the check completed for the supported evidence. It can contain findings. `partial` means
+coverage has gaps. `unavailable` means the check could not establish a result. An absent catalog replaces
+any previous findings with that state. A failed write is reported in the journal and can leave an older
+file on disk. A matching advisory establishes neither execution nor exploitation.
+
+## Handoffs
+
+- [Module discovery](04-find-modules.md) owns the build model and Node observations. [Call resolution](06-link-calls.md)
+  owns the Python index. A successful [graph assembly](08-assemble-graph.md) adds no security prerequisite.
+- [Catalog operations](../services/security.md) explains the preventive npm check, coverage by ecosystem,
+  updating the catalog and watching a saved snapshot. A watcher can detect a new advisory without rerunning Kiri.
+- [Pipeline decision](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) and
+  [tests](../../../tests/test_security.py).

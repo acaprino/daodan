@@ -6,7 +6,7 @@
 
 ## Responsibility
 
-Run the six pipeline steps in order on one snapshot, record what each does in the event journal, and decide which
+Run the seven pipeline steps in order on one snapshot, record what each does in the event journal, and decide which
 adapters run: the sources of steps 4 and 5 from the technologies step 3 recognized, the analyzers of step 6 and the
 observers of step 7 from the snapshot's languages. The same modules compute the plan that the App, MCP and the
 command line show.
@@ -23,7 +23,7 @@ command line show.
 
 The step contract, the order, the failure table, the freshness rules, the event fields and the keys of the plan are
 normative in the [pipeline contract](../../specs/pipeline-contract.md)
-([ADR](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); this page describes how
+([ADR](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); this page describes how
 the code meets it.
 
 - **Reads:** the snapshot `manifest.sqlite` that `list_files` and `read_code` wrote before the pipeline
@@ -45,8 +45,8 @@ the code meets it.
 
 - **`fast_scan`.** `Context.fast_scan` is not in the contract. With it the run has no container runner
   (`Context.runner` is `None`): a source of step 4 or 5 that has commands ends `not_run` with the gap `model_not_run`.
-  The MCP run creation (`mcp_service`) and the snapshot refresh (`snapshot.py`) use it for the slice that stops at
-  `find_entry_points`; the engine pass then runs the whole pipeline with a runner.
+  The MCP run creation and the snapshot refresh use it for discovery. The engine pass can then run the
+  whole pipeline with a runner.
 - **Other step names.** `events.read` also accepts the six names of `events.LEGACY` (`stack`, `scan`, `parse`,
   `analyze`, `dynamic`, `union`) in a journal and returns the step id for each.
 - **Closing open steps.** `events.close_open` closes every step and analyzer the journal shows started and not ended,
@@ -57,7 +57,7 @@ the code meets it.
 
 ### Running the steps
 
-`pipeline.run(manifest, listeners, start, stop, report_path, fast_scan, run_commands)`:
+`pipeline.run(manifest, listeners, start, stop, report_path, fast_scan, run_commands, discovery_only)`:
 
 1. Opens two scopes for the whole analysis: `node_preparation.analysis()`, which keeps the shared Node restore volumes,
    and `egress.analysis(project)`, so the answers `once` and `no` last for this analysis and end with it. The project
@@ -74,8 +74,9 @@ the code meets it.
    re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
    `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
 
-Callers: `daodan snapshot write`, the snapshot refresh and `mcp_service` run the slice up to `find_entry_points`;
-`resolve_edges --pass`, the detached pass that `engine_pass.ensure_edges` starts, runs every step.
+Snapshot writes, refreshes and `mcp_service` pass `discovery_only=True`. This selects steps 3–5 and 9.
+The detached pass (`resolve_edges --pass`) runs every step. Both finish with the same
+[dependency check](../steps/09-check-dependencies.md), even after a module cache hit.
 `engine_pass.pass_state` reads `pipeline_complete` so a pass that reached the end is not started again, and
 `engine_pass._close_steps` calls `events.close_open` when a pass is stopped, when a new snapshot replaces the one being
 analyzed, and before a new pass starts.
@@ -133,7 +134,7 @@ by `daodan snapshot plan`.
   state of their last `step.*` event. An event older than the last event of an earlier step belongs to a previous
   analysis, and the step is `pending`.
 - **Actions.** One per node of `plan(stored(store))`. Steps 3 to 5 give one per tool or source of their fresh records
-  (`_found`), else one for the step; step 8 gives one; each app of a fresh record gives an `explore` action. The state
+  (`_found`), else one for the step; steps 8 and 9 give one each. Each app of a fresh record gives an `explore` action. The state
   comes from the `analyzer.*` events after the step began, and from `egress` (`_asked`): `awaiting_approval` with the
   waiting hosts, or `not_possible` with `host_denied`.
 - **Policy** (`_policy`). `egress.load`, `container.unavailable`, `commands.memory_gb` and `dynamic.runner.automatic`.
@@ -155,7 +156,7 @@ in [08 · `assemble_graph`](../steps/08-assemble-graph.md); the gap record is de
 
 - **Steps** read `context.results` of the steps before them: [03](../steps/03-recognize-stack.md),
   [04](../steps/04-find-modules.md), [05](../steps/05-find-entry-points.md), [06](../steps/06-link-calls.md),
-  [07](../steps/07-run-and-observe.md), [08](../steps/08-assemble-graph.md).
+  [07](../steps/07-run-and-observe.md), [08](../steps/08-assemble-graph.md), [09](../steps/09-check-dependencies.md).
 - **Surfaces** read the plan and follow the journal ([Surfaces](../../overview/surfaces.md)).
 - **Container and network.** `_runner` and the plan's policy rest on
   [Container isolation and egress firewall](container-and-egress.md).

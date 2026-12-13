@@ -1,7 +1,7 @@
-# Run the analysis as eight steps with one owner per fact
+# Run the analysis as nine steps with one owner per fact
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-13
 
 ## Context
 
@@ -14,12 +14,16 @@ reading and the edge store, which `link_calls` and `run_and_observe` write after
 modules. The assembled graph gathers what every other step left, so a record of its own would be a second copy of
 facts whose owners already store them.
 
+A package may be selected in a lockfile, restored into a workspace or identified only during indexing. Whether
+a person chooses to run tests or the HTTP linker can match a route has no bearing on the version in that
+workspace. Advisories can also change while all project inputs remain identical.
+
 ## Decision
 
-- The analysis has eight steps with stable semantic ids, used by code, events, the journal and the App: `list_files`,
+- The analysis has nine steps with stable semantic ids, used by code, events, the journal and the App: `list_files`,
   `read_code`, `recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`,
-  `assemble_graph` (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`). The numbers 1 to 8 are presentation order
-  only. `list_files` and `read_code` write the snapshot in `snapshot.read_project`; the other six are `pipeline.STEPS`.
+  `assemble_graph`, `check_dependencies` (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`). The numbers 1 to 9
+  are presentation order only. `list_files` and `read_code` write the snapshot in `snapshot.read_project`; the other seven are `pipeline.STEPS`.
 - One competence per step and one owner per fact. A step never rediscovers what an earlier step established: it
   reads that step's record. Where the owner could not establish a fact, the step that needs it uses a fallback and
   writes the fallback beside the datum.
@@ -27,7 +31,8 @@ facts whose owners already store them.
   (`StepFailed`) stops the run with its cause and remedy. An unforeseen error stops it where `WITHOUT` is `None`,
   because the later steps need the step; otherwise `WITHOUT` is the remedy logged with the error, and the run goes on
   (`pipeline._run`). One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
-  records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer, and step 8 always runs.
+  records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer.
+  Steps 8 and 9 always run when selected.
 - Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
   raises without them. Everything a step could not do is a gap with its cause, and its remedy where the code knows
   one.
@@ -58,9 +63,20 @@ facts whose owners already store them.
   and the fingerprints of the analyzers' adapters (`flows._links_key`, `engine_pass.adapter_fingerprint`). Whichever
   caller needs them first (`AssembleGraph.routes` in a run; outside it `visual._flows`, the system map, the brief,
   `flow_paths` or the MCP service) writes it; the others read it.
+- `check_dependencies` owns the security verdict. In a full pass it follows assembly. A discovery-only pass
+  runs steps 3–5 and 9. Both use the same local catalog and the same recorded inputs. The check reads step 4's
+  records and any current installed packages from step 6. Step 7 is optional. Neither a route join nor a
+  successful graph verdict is required. Only step 9 replaces `security.json` beside the manifest.
+- A preventive decision must precede the install it protects. Kiri omits the npm restore and rebuild of a root
+  whose effective lock identifies a public release matching a malware advisory. This narrower decision uses
+  the same matcher. A possible overlap, a moving tag or an ordinary vulnerability cannot justify that refusal.
+  The final check still covers the lock, other roots and other supported ecosystems.
 
 ## Alternatives considered
 
+- Run the check inside module discovery. The Python indexer may still add installed distributions.
+- Run the check inside HTTP linking or the optional observer. Either can leave a complete inventory unchecked.
+- Wait for a complete inventory before reporting. A failed restore would hide the packages already known.
 - Keep the six steps: rejected; `scan` mixed the build model with entry points, and the stack came after the step
   that needed it.
 - Make `list_files` and `read_code` steps of the orchestrator: not done; their callers keep `snapshot.read_project`,
@@ -73,6 +89,10 @@ facts whose owners already store them.
 
 ## Consequences
 
+- The plan records coverage and findings separately from graph completeness. A missing catalog is an unavailable
+  check. A partial index retains the usable evidence. A catalog update can change a result on a cache hit.
+- Rechecking a saved snapshot requires neither project execution nor a new graph. The watcher can see new
+  advisories but cannot discover a new installation. A new analysis refreshes the inventory.
 - Journals written with the old names are read through one table, `events.LEGACY`.
 - The order follows the owners: `find_entry_points` runs after `read_code`, `recognize_stack` and `find_modules`,
   because it needs symbols, frameworks and restored packages.
@@ -91,8 +111,11 @@ facts whose owners already store them.
 
 ## Evidence
 
+- [Step 09 · `check_dependencies`](../architecture/steps/09-check-dependencies.md) and
+  [security integration tests](../../tests/test_security.py)
+
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md)
-- [`pipeline-contract.md`](../specs/pipeline-contract.md), «Principles» and «The eight steps»
+- [`pipeline-contract.md`](../specs/pipeline-contract.md), «Principles» and «The nine steps»
 - [Step 04 · `find_modules`](../architecture/steps/04-find-modules.md) and
   [Step 08 · `assemble_graph`](../architecture/steps/08-assemble-graph.md)
 - [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) (`_run`, `_fresh`, `AssembleGraph`,

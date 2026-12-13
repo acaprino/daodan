@@ -1,7 +1,7 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-9--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
 
 ## Responsibility
 
@@ -15,7 +15,7 @@ closes holes the static steps left and proves which functions a control of the i
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
-| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as eight steps with one owner per fact](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
+| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
 | **Default** | `run_commands = "none"`: the `commands` task runs, then the step plans every alternative, asks for no container engine, starts no container and ends `step.skipped`. `chosen` with no saved choice ends the same way ([Run project commands for observation only when the person asks](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)) |
@@ -27,7 +27,7 @@ gave it. How one module is prepared, built, tested and started is the contract o
 
 ### Contract departures
 
-Where the code departs from [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps):
+Where the code departs from [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps):
 
 - **A model engine inside the step.** The contract says a step knows no model engine. `discover_commands` runs the
   `commands` task, and `delegated_tasks.ensure` resolves the task's engine from its setting in the environment. The

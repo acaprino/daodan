@@ -1,6 +1,6 @@
 # Pipeline contract
 
-This page is normative: it states who owns each fact of an analysis, in which order the eight steps run, how a command
+This page is normative: it states who owns each fact of an analysis, in which order the nine steps run, how a command
 is known, what the plan holds and how the App follows it. It states what the code does. How each step works is in
 [`docs/architecture/`](../architecture/README.md); the words used here are in the
 [glossary](../concepts/glossary.md); the files a step writes are described in
@@ -9,9 +9,9 @@ is known, what the plan holds and how the App follows it. It states what the cod
 ## Problem
 
 An analysis has many parts: listing files, reading code, recognizing technologies, finding modules and entry points,
-resolving calls, running tests and assembling a graph. When two parts establish the same fact, their answers diverge
+resolving calls, running tests, assembling a graph and checking dependencies. When two parts establish the same fact, their answers diverge
 and nobody knows which one holds. The contract gives each fact one owner and a fixed order
-([Run the analysis as eight steps with one owner per fact](../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
+([Run the analysis as nine steps with one owner per fact](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
 
 ## Principles
 
@@ -29,9 +29,9 @@ and nobody knows which one holds. The contract gives each fact one owner and a f
    Without a container the step records a gap with its cause.
 7. **What could not be done is written down** as a [gap](../concepts/gaps.md) with cause and remedy.
 
-## The eight steps
+## The nine steps
 
-The step ids are stable: code, events, the journal and the App use them (`pipeline.IDS`). The numbers 1 to 8 give the
+The step ids are stable: code, events, the journal and the App use them (`pipeline.IDS`). The numbers 1 to 9 give the
 order, not the identity. The plan is not a step ([The plan](#the-plan)).
 
 | # | Id | Owns | Reads | Writes | Runs project code |
@@ -44,6 +44,7 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 | 6 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
 | 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
+| 9 | `check_dependencies` | Dependency security | `snapshot`, `premap`, `technologies`, current `edges` when available, local catalog | `security.json` and the security summary in the journal | No |
 
 The «Runs project code» column is the step's `EXECUTES`: `no`, or `container` for Daodan's container
 ([Container isolation and egress firewall](../architecture/services/container-and-egress.md)). No step runs anything
@@ -63,12 +64,15 @@ What each step may not do:
 - `run_and_observe` runs only what the caller asked (`run_commands`) and never a command graded `proposto`
   (proposed) that the person did not confirm.
 - `assemble_graph` executes nothing and changes no fact of another step: it joins them and reports what is missing.
+- `check_dependencies` reads stored evidence only. No project execution, network access, graph construction
+  or optional observation is required. Report coverage and the number of matches are separate results.
 
 The architecture pages give each step's sources, mechanics and gaps:
 [01](../architecture/steps/01-list-files.md) · [02](../architecture/steps/02-read-code.md) ·
 [03](../architecture/steps/03-recognize-stack.md) · [04](../architecture/steps/04-find-modules.md) ·
 [05](../architecture/steps/05-find-entry-points.md) · [06](../architecture/steps/06-link-calls.md) ·
-[07](../architecture/steps/07-run-and-observe.md) · [08](../architecture/steps/08-assemble-graph.md).
+[07](../architecture/steps/07-run-and-observe.md) · [08](../architecture/steps/08-assemble-graph.md) ·
+[09](../architecture/steps/09-check-dependencies.md).
 For each language, build tool and framework, [`docs/pipeline/`](../pipeline/index.html) lists what each step uses; it
 is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 
@@ -76,8 +80,9 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 
 - `list_files` (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline. The
   snapshot they write is the pipeline's input (`pipeline.INPUTS`: `inventory`, `snapshot`).
-- The pipeline runs the six other steps in the order of `pipeline.STEPS`. A caller may run a slice (`start`, `stop`)
-  that names steps of `STEPS` only.
+- The pipeline runs the seven other steps in the order of `pipeline.STEPS`. A caller may run a slice (`start`, `stop`)
+  that names steps of `STEPS` only. With `discovery_only=True`, the runner selects steps 3–5 and 9 within that
+  range. Step 9 uses any existing current index. It can run alone with `start="check_dependencies"`.
 - Every input of a step other than the snapshot is the output of a step before it.
 - `link_calls` is the first step that needs the files read: a store that holds only its inventory stops it.
 
@@ -92,6 +97,7 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 | `link_calls` | Yes | The run stops |
 | `run_and_observe` | No | The run goes on; the graph is the static one |
 | `assemble_graph` | Yes | The run stops |
+| `check_dependencies` | No | Record unavailable coverage and the reason. The graph verdict stands. |
 
 A step raises `StepFailed(cause, remedy)` to stop the run whatever its `WITHOUT`.
 
@@ -99,7 +105,8 @@ A step raises `StepFailed(cause, remedy)` to stop the run whatever its `WITHOUT`
 
 - `recognize_stack`, `find_modules` and `find_entry_points` are not run when their records are fresh: the step ends
   with `step.skipped` (`reason: "inputs unchanged"`) and its result is read from its records.
-- `link_calls` and `run_and_observe` skip per analyzer or observer; `assemble_graph` always runs.
+- `link_calls` and `run_and_observe` skip per analyzer or observer. Steps 8 and 9 run whenever selected.
+  A cached build model does not imply a current security catalog.
 - `run_and_observe` is opt-in: with `run_commands` `none`, the default, it plans, runs nothing and ends with
   `step.skipped` and its cause
   ([Run project commands for observation only when the person asks](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
@@ -181,7 +188,7 @@ write their records.
 
 | Key | Content |
 |---|---|
-| `steps` | The eight ids in order, each `{id, state, executes, stops}`; `cause` and `remedy` when failed, `started_at` and `ended_at` where the journal has them |
+| `steps` | The nine ids in order, each `{id, state, executes, stops}`; `cause` and `remedy` when failed, `started_at` and `ended_at` where the journal has them |
 | `policy` | `network` (`canonical`, `approved`, `blocked`, `other: "ask"`, `answered_in: "app"`), `container` (`engine: "daodan"`, or `"off"` with `cause` and `remedy`), `memory_gb` (`kept`, `default`) |
 | `actions` | Each `{id, step, kind, target, project_code, container, state}` |
 | `gaps` | The plan's gaps: `no-analyzer`, `no-observer`, and always `download_size_unknown` (no source gives the size of a download before it runs) |
@@ -191,12 +198,15 @@ write their records.
 | step `state` | `pending`, `running`, `done`, `failed`, `skipped` |
 | step `executes` | `no`, `container` |
 | step `stops` | `true` where the steps after it need it |
-| action `kind` | `read`, `recognize`, `model`, `entries`, `resolve`, `observe`, `explore`, `assemble` |
+| action `kind` | `read`, `recognize`, `model`, `entries`, `resolve`, `observe`, `explore`, `assemble`, `security` |
 | action `state` | The step states, plus `not_possible` (with `cause` and `remedy`) and `awaiting_approval` (with `hosts`) |
 | action `project_code` | `true` only where `container` is `true` |
 
 Rules:
 
+- Step 9's `security` summary distinguishes `ready`, `partial` and `unavailable`. The corresponding
+  `outcome` is `total`, `partial` or `none`. Coverage is independent of the number of advisories.
+  The summary omits the local report path and retains at most five alerts.
 - An action's `target` is counts and names (languages, files, a folder), never a list of paths.
 - An `observe` or `explore` action carries `alternatives`, the commands that can run in its slots, each with
   `preselected` and `chosen`; `none_chosen`, the slots the person chose to leave empty; and `variables`, the

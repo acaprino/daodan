@@ -1,7 +1,7 @@
 # Step 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
 ## Responsibility
 
@@ -269,6 +269,8 @@ UI events belong to Step 5.
 
 ## Handoffs
 
+- [09 · `check_dependencies`](09-check-dependencies.md) reads the recorded versions, including npm locks,
+  installed packages and registry tag observations. Kiri also performs a narrower [pre-installation check](../services/security.md#before-an-npm-restore).
 - [05 · `find_entry_points`](05-find-entry-points.md) reads `premap.json` for toolchains, declared `packages` and the
   restores a source refused (`preparation.refusals`).
 - [06 · `link_calls`](06-link-calls.md) reads the build units, the toolchains and the Dockerfile stages.

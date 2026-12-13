@@ -1549,7 +1549,7 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
         index = retrieval.ensure_index(manifest)
         if index["state"] != "fresh":
             raise ValueError(f"index: {index['state']}: {index.get('reason', '')}")
-        piped = pipeline.run(manifest, stop=pipeline.FindEntryPoints.NAME, fast_scan=True)
+        piped = pipeline.run(manifest, discovery_only=True, fast_scan=True)
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             raise ValueError(f"modules: {scanned['failed']}")
@@ -1794,7 +1794,7 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME,
+        piped = pipeline.run(Path(args.out), discovery_only=True,
                              allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
@@ -1803,12 +1803,13 @@ def cmd_write(args: argparse.Namespace) -> int:
         else:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
-            if security := scanned.get("security"):
+            security = piped.get(pipeline.CheckDependencies.NAME, {})
+            if "checked" in security:
                 print(f"security: {security['state']}, {security.get('findings', 0)} findings, "
                       f"{security.get('releases', 0)} release notices -> "
                       f"{security.get('path') or security.get('reason')}")
             else:
-                print("security: not checked (run daodan security update to install the local catalog)")
+                print("security: not checked:", security.get("reason") or security.get("failed") or "no report")
     if not getattr(args, "no_engine", False):
         engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
                                             allow_all_hosts=getattr(args, "allow_all_hosts", False))

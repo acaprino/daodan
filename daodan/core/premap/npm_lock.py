@@ -14,7 +14,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v4", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
@@ -63,7 +63,20 @@ def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     return {address for url in urls if isinstance(url, str) and (address := origin(url))}
 
 
-def _locked(packages, root, declaration):
+def effective_locks(files):
+    """npm gives shrinkwrap precedence. Preserve the caller's spelling for its file reader."""
+    locks = {}
+    for rel in files:
+        if not rel.endswith(("package-lock.json", "npm-shrinkwrap.json")):
+            continue
+        path = PurePosixPath(rel)
+        root = str(path.parent)
+        if path.name == "npm-shrinkwrap.json" or (path.name == "package-lock.json" and root not in locks):
+            locks[root] = rel
+    return locks
+
+
+def locked(packages, path, *, public_only=False):
     """Reuse the packages table already read for script warnings. npm query only describes
     workspaces here. A lock entry is evidence of selection, never an installed package.
     """
@@ -73,18 +86,22 @@ def _locked(packages, root, declaration):
         entry = _table(raw)
         if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
             continue
+        if public_only and not entry.get("resolved"):
+            continue
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
         if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
                 or entry.get("resolved") and origin(entry["resolved"]) != "https://registry.npmjs.org"):
             ignored += 1
             continue
-        locked.append({"name": name, "version": version, "path": _join(root, "package-lock.json"),
+        locked.append({"name": name, "version": version, "path": path,
                        "location": location})
+    declaration = {}
     if locked:
         declaration["locked"] = locked
     if ignored:
         declaration["ignored_lock_entries"] = ignored
+    return declaration
 
 
 def run(context):
@@ -92,13 +109,15 @@ def run(context):
     manifests = [rel for rel in inventory.files if PurePosixPath(rel).name == "package.json"]
     if not manifests:
         return None
+    locks = effective_locks(inventory.files)
     declarations, signs, gaps = [], [], []
     for rel in manifests:
         root = str(PurePosixPath(rel).parent)
         manifest = _document(inventory, rel, gaps)
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
-        lock = _document(inventory, _join(root, "package-lock.json"), gaps)
+        lock_path = locks.get(root)
+        lock = _document(inventory, lock_path, gaps) if lock_path else {}
         packages = _table(lock.get("packages"))
         theirs = sorted(key.rsplit("node_modules/", 1)[-1] for key, entry in packages.items()
                         if key and _table(entry).get("hasInstallScript"))
@@ -109,7 +128,7 @@ def run(context):
         origins = _registries(inventory, root, packages, gaps)
         declaration = {}
         _described(declaration, manifest)
-        _locked(packages, root, declaration)
+        declaration.update(locked(packages, lock_path))
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):

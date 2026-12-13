@@ -95,7 +95,7 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    browser. The interface is in Italian.
 2. Enter the address of a public GitHub repository, `https://github.com/<owner>/<name>`, and choose a branch. The App
    offers `main` first, then `master`, then the repository's default. It takes no login.
-3. The App clones that branch (one commit, no submodules) and runs the eight steps. One repository and branch is
+3. The App clones that branch (one commit, no submodules) and runs the nine steps. One repository and branch is
    active at a time.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
@@ -133,7 +133,10 @@ daodan snapshot plan OUT/manifest.sqlite
 - `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
 - `write` runs steps 1–5 and returns. Steps 6–8 go on in a background process. `--no-engine` skips them.
   `--run-commands preselected` also runs, in the container, the test and start command preselected for each folder.
-- `plan` prints the plan as JSON: the eight steps with their state, the actions and the gaps.
+- For dependency alerts, run `daodan security update --watch` under the account running Daodan. Step 9 uses
+  the resulting local catalog even on a static analysis. See [Dependency security](../architecture/services/security.md)
+  for rechecking an existing snapshot.
+- `plan` prints the plan as JSON: the nine steps with their state, the actions and the gaps.
 
 Choose an `OUT` folder outside the project. Where each record of `OUT` comes from is in
 [How Daodan works](how-daodan-works.md#how-an-analysis-is-started-and-where-its-results-live).

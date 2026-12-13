@@ -51,7 +51,7 @@ export type Command = {
   kind: CommandKind; root: string; argv: string[]; by: 'user' | 'assistant'; grade: 'confermato' | 'proposto';
   author: string; stated_at: string; port?: number; surface?: string; runner?: string; proposed_by?: 'assistant';
 };
-// The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the eight steps in order with their state, what a run
+// The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the nine steps in order with their state, what a run
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
 // `plan.ACTION_STATES`, `plan.ACTIONS`); `viewer/test/plan.json` is checked against them.
 export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
@@ -59,13 +59,17 @@ type Result = { outcome?: 'total' | 'partial' | 'none'; reused?: boolean };
 export type PlanStep = Result & {
   id: string; state: StepState; executes: 'no' | 'container'; stops: boolean; cause?: string | null; remedy?: string | null;
   started_at?: string; ended_at?: string;
+  security?: {
+    state: 'ready' | 'partial' | 'unavailable'; reason?: string; checked?: number; findings: number; possible: number; releases: number;
+    alerts: { ecosystem: string; name: string; version: string; id: string; malware: boolean }[];
+  };
   requested?: boolean;
   work?: (Result & { analyzer: string; root: string; runner?: string | null; target?: string; state: string;
     declared_in?: string | null; tests?: { path: string; state: 'passed' | 'failed' | 'not_run'; exit?: number }[] })[];
   actions?: Pick<PlanAction, 'id' | 'kind' | 'state' | 'outcome' | 'reused' | 'cause' | 'remedy'>[];
   problems?: { kind?: string; cause?: string; remedy?: string; analyzer?: string; language?: string }[];
 };
-export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble';
+export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble' | 'security';
 export type PlanAction = Result & {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string; surface?: string | null };

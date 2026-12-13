@@ -13,7 +13,7 @@ pins of the tools. What each one is for is a line of Italian written here, by it
 not there, and a page's data that is not what `build` writes. The page is `viewer/pipeline/` (Sigrid's `Steps` and `ItemList`),
 built by the Viewer workflow into `docs/pipeline/`.
 
-Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The eight steps»). The tie
+Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The nine steps»). The tie
 between a language and its build tools, and between a framework and its languages, is this file's own (`CHOICES`).
 
     python pipeline_tree.py build
@@ -258,6 +258,9 @@ def tree(decl: dict) -> dict:
     row("s8", "p8", "legami HTTP statici", "flows.py, http_wrappers.py, data/http-clients.json", "regola", "host", "Tabella client HTTP (data/http-clients.json) e wrapper provati dal compilatore (http_wrappers.py)", "Collega le chiamate HTTP statiche alle rotte offerte da find_entry_points e segnala le chiamate senza rotta.", all=True)
     row("s8", "p8", "lacune", "pipeline/__init__.py", "regola", "host", "Codice nostro", "Dice cosa manca: file fuori dall'indice, linguaggi senza analizzatore, chiamate fra linguaggi separati, copertura osservata e controlli UI.", all=True)
 
+    # 9 sicurezza delle dipendenze (check_dependencies)
+    row("s9", "p9", "sicurezza delle dipendenze", "../security/scan.py, versions.py", "regola", "host", "Catalogo locale di sicurezza", "Distingue versioni installate, risolte e dichiarate. Segnala compromissioni, vulnerabilità, aggiornamenti e limiti della verifica.", all=True)
+
     # dopo la pipeline
     row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
     row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint", "Trova e maschera i segreti in ogni testo che lascia la macchina o va a un modello.", all=True)
@@ -284,7 +287,7 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "catalogo base Linguist": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
+    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "catalogo base Linguist": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
@@ -351,10 +354,10 @@ def tree(decl: dict) -> dict:
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
               "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json e technologies.json",
               "s5": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s6": "gli archi provati (engine-edges.sqlite)",
-              "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "after": "flussi, schede e file .daodan",
+              "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "s9": "security.json", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",
               "p4": "il modello di build: moduli, dipendenze, comandi", "p5": "i punti di ingresso, legati alle funzioni",
-              "p6": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo"}
+              "p6": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo", "p9": "security.json"}
 
     for r in rows:
         r["ver"] = decl["versions"].get(r["name"], "")
@@ -367,6 +370,7 @@ def tree(decl: dict) -> dict:
                        ("s6", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
                        ("s7", "Esecuzione", "run_and_observe", "Facoltativo (spento di partenza): test e app scelti nel container, ciò che viene chiamato davvero."),
                        ("s8", "Grafo finale", "assemble_graph", "Unisce archi fra moduli, legami HTTP statici, copertura osservata e dice cosa manca."),
+                       ("s9", "Sicurezza dipendenze", "check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),
                        ("after", "Dopo la pipeline", "flussi, schede e file .daodan", "Ingressi tree-sitter, flussi, schede del modello, mascheratura segreti, file .daodan."),
                        ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")],
              "plan": [("p1", "Elenco dei file", "1_list_files", "Percorre la cartella. Di ogni file: hash e linguaggio."),
@@ -377,6 +381,7 @@ def tree(decl: dict) -> dict:
                       ("p6", "Chiamate", "6_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
                       ("p7", "Esecuzione", "7_run_and_observe", "Facoltativo: test e app scelti nel container, ciò che viene chiamato davvero."),
                       ("p8", "Grafo finale", "8_assemble_graph", "Unisce e dice cosa manca."),
+                      ("p9", "Sicurezza dipendenze", "9_check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),
                       ("pafter", "Dopo la pipeline", "flussi, schede e file .daodan", "Flussi, schede del modello e file .daodan, sul grafo completo."),
                       ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")]}
     LANG_NAMES = {"python": "Python", "java": "Java", "javascript": "JavaScript", "typescript": "TypeScript", "sql": "SQL", "plsql": "PL/SQL", "rust": "Rust", "go": "Go", "css": "CSS e dialetti", "kotlin": "Kotlin", "csharp": "C#", "vue": "Vue (.vue)", "svelte": "Svelte (.svelte)", "astro": "Astro (.astro)", "markup": "HTML e template", "c": "C", "cpp": "C++"}

@@ -386,7 +386,7 @@ class CodebaseMapWireTests(unittest.TestCase):
         self.assertEqual(set(state["plan"]), {"steps", "policy", "actions", "gaps"})
         self.assertEqual([step["id"] for step in state["plan"]["steps"]], [
             "list_files", "read_code", "recognize_stack", "find_modules", "find_entry_points", "link_calls",
-            "run_and_observe", "assemble_graph"])
+            "run_and_observe", "assemble_graph", "check_dependencies"])
         self.assertNotIn("pipeline", state)
 
     def test_invalid_arguments_and_incomplete_publication_are_tool_errors(self):

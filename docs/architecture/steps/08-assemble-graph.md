@@ -1,7 +1,7 @@
 # Step 08 · `assemble_graph` — Graph assembly
 
-> **Pipeline position:** Step 8 (`assemble_graph`, last step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Pipeline position:** Step 8 (`assemble_graph`, followed by [dependency security](09-check-dependencies.md))  
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-9--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -16,7 +16,7 @@ out, the languages no analyzer lists, the calls between separately indexed langu
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (the result of Step 7), and `flow-rules.json` when it is beside the manifest |
-| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run the analysis as eight steps with one owner per fact](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)): `pipeline._run` writes its verdict into `engine-report.json` |
+| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)): `pipeline._run` writes its verdict into `engine-report.json` |
 | **Executes project code** | Never (`EXECUTES = "no"`) |
 | **Failure** | Fatal at the step's boundary (`WITHOUT = None`). Inside it, one language's unreadable report and links that cannot be computed are gaps that stop no other report. A module graph that is not fresh is a gap too: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`pipeline._fresh`): `pipeline.runtime()` reads the runtime gaps from the journal's last `graph.ready` or `graph.failed` |
@@ -32,7 +32,7 @@ included.
 - **An input the step does not declare.** `AssembleGraph.INPUTS` does not name `premap`; `flows.link_facts` reads
   `premap.json` for the declared entries (`flow_entries.evidence`) and the deployment profiles
   (`profile_flows.load_profiles`).
-- **The join is a shared cache.** The join [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps)
+- **The join is a shared cache.** The join [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps)
   gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json`, which any reader may write first
   (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it. The cache key
   (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which

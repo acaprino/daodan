@@ -26,8 +26,9 @@ are defined in the [glossary](docs/concepts/glossary.md).
   model output decides an edge are in the [safety model](docs/overview/safety-model.md)). On request, Daodan
   also runs the project's tests and apps in its container and records the calls they make.
 - **[Dependency security](docs/architecture/services/security.md).** Run `daodan security update --watch` to maintain
-  an offline catalog. Daodan checks resolved releases and reports possible matches for unresolved constraints
-  separately. Use `daodan security serve` to distribute signed updates without collecting project inventories.
+  an offline catalog. [Step 9](docs/architecture/steps/09-check-dependencies.md) checks the collected versions
+  even when observation is off. Open `security.json` beside the snapshot for findings and coverage.
+  Use `daodan security serve` to distribute signed updates without collecting project inventories.
 - **Queries over MCP.** A coding agent asks the map through the `codebase_map_*`
   tools: search, outline, hash-verified reads, modules, flows, edit impact and more.
 - **Review.** The `senior-review` plugin reviews files, a diff, a pull request, a plan or a document on a finished map

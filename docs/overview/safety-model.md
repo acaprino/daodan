@@ -75,6 +75,17 @@ Where the container cannot start, every step that needs it ends in a gap that st
 on the host still works. The full list of such cases is in
 [Platforms without a container](../architecture/services/container-and-egress.md#platforms-without-a-container).
 
+## Dependency security
+
+Before scheduling an npm restore, Kiri can omit a root when its effective lock identifies a public release
+flagged as malware in the local catalog. This safeguard needs a catalog and a known release. It covers
+Daodan's own npm preparation commands. It cannot cover arbitrary install commands in a project's scripts.
+Keep the container boundary in place regardless of the result.
+
+[Step 9](../architecture/steps/09-check-dependencies.md) checks the collected versions even on static runs.
+A missing catalog leaves the check unavailable. Only the [catalog updater](../architecture/services/security.md)
+contacts advisory providers. An installed package does not establish that the project executed it.
+
 ## Network
 
 Every phase that runs project code sits on an internal network whose only way out is Daodan's egress proxy

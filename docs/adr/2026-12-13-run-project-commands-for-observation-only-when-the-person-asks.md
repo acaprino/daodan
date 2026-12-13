@@ -58,7 +58,7 @@ grade stays `proposto`. If its arguments change, `dynamic._same` requires a new 
 - A direct invocation can reuse a locally approved selection without another click in the App.
 - A command that disappears before replay leaves a `chosen_command_gone` gap and a failed item in the result.
   Other completed commands then give a partial result.
-- Each analysis revision stores the eight step states and their action results in `analyses.config_json.pipeline`.
+- Each analysis revision stores the nine step states and their action results in `analyses.config_json.pipeline`.
   The dynamic step keeps the boolean `requested` separately. The outcome of completed work is `total`,
   `partial` or `none`. A requested run with no successful activity has outcome `none`. A completed suite
   counts as executed even if an assertion fails. A timeout does not count as completion. An app records each
@@ -77,6 +77,6 @@ grade stays `proposto`. If its arguments change, `dynamic._same` requires a new 
 - [Keep each stated command as a log, with its source and author, and trust only what the person approved](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)
 - [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)

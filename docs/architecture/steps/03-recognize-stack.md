@@ -1,7 +1,7 @@
 # Step 03 · `recognize_stack` — Stack recognition
 
 > **Pipeline position:** Step 3 (`recognize_stack`, first step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-3-of-9--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -25,7 +25,7 @@ With `tools: null` every source of Steps 4 and 5 runs.
 
 ### Contract departures
 
-None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
 
 ## Mechanics
 

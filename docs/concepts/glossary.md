@@ -179,7 +179,7 @@ the same page as the App's map. See [Surfaces](../overview/surfaces.md#mcp-serve
 build manifest, the group of build tools that share one ecosystem; see
 [Manifests that share a folder](modules.md#manifests-that-share-a-folder).
 
-**Fast scan.** A run of steps 3 to 5 with the host readers only: every container command is left `not_run`. See
+**Fast scan.** A run of steps 3 to 5 and 9 with the host readers only: every container command is left `not_run`. See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
 **Flow.** A path through the map that starts at an entry point and follows links: calls, routes, store writes and
@@ -305,8 +305,9 @@ recorder. See [07 · Dynamic observation](../architecture/steps/07-run-and-obser
 folders, most dot folders and links, and says what it left out. See
 [01 · File inventory](../architecture/steps/01-list-files.md).
 
-**Pipeline.** The eight steps of an analysis, always in the same order: `list_files`, `read_code`,
-`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`. See
+**Pipeline.** The nine steps of an analysis, always in the same order: `list_files`, `read_code`,
+`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`,
+`check_dependencies`. See
 [How Daodan works](../overview/how-daodan-works.md) and the [pipeline contract](../specs/pipeline-contract.md).
 
 **Plan.** The list of what an analysis will run on this project: which adapter on which files, whether it needs the
@@ -350,7 +351,7 @@ a manifest, an observation. See [Entry points](flows-and-links.md#entry-points).
 [The artifacts](data-model.md#the-artifacts).
 
 **Refresh.** The update of the working run after the source changed: only the changed files are read again, then
-steps 3 to 5 run and the engine pass starts. See
+steps 3 to 5 and 9 run and the engine pass starts. See
 [Working run and published run](data-model.md#working-run-and-published-run).
 
 **Registry (service registry).** The shipped catalog of technologies, frameworks, tools and external services that
@@ -445,7 +446,7 @@ weaker of its two nodes. See
 
 **Step.** Two meanings. A *pipeline step* is one of the eight stages of the pipeline: it answers one question, owns
 its facts and declares whether it executes anything in the container; see
-[The eight steps](../specs/pipeline-contract.md#the-eight-steps) and
+[The nine steps](../specs/pipeline-contract.md#the-nine-steps) and
 [the architecture index](../architecture/README.md). A *flow step* is one edge a flow walks, from a source to a
 target, with its verb and its site; see [Map model](map-model.md#flows).
 

@@ -1551,24 +1551,6 @@ def read_cached_links(manifest: Path, rules: list[dict]):
     return None
 
 
-def cached_python_environment(manifest: Path) -> tuple[dict | None, bool]:
-    """The indexed packages and whether a previous index is missing its current links. Never rebuild them."""
-    from daodan.core import confinement
-    edges = manifest.with_name("engine-edges.sqlite")
-    if not edges.is_file():
-        return None, False
-    rules = manifest.with_name("flow-rules.json")
-    for target in (edges, rules, manifest.with_name("flow-links.json")):
-        confinement.reject_link_chain(target)
-    try:
-        kept = read_cached_links(manifest, load_rules(rules) if rules.is_file() else [])
-    except (OSError, ValueError):
-        kept = None
-    if not kept:
-        return None, True
-    return kept[1].get("environments", {}).get("python"), False
-
-
 def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
     """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
     from daodan.core import modules

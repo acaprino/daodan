@@ -14,7 +14,7 @@ boundary.
 
 ## What Daodan does
 
-Daodan analyzes a repository in eight fixed steps ([How Daodan works](how-daodan-works.md)). Each step uses the
+Daodan analyzes a repository in nine fixed steps ([How Daodan works](how-daodan-works.md)). Each step uses the
 official tool for what it reads:
 
 - tree-sitter grammars for source code;
@@ -23,6 +23,8 @@ official tool for what it reads:
 - the frameworks' tools and OWASP Noir for routes;
 - the compilers' SCIP indexers for calls;
 - only when asked, the project's own tests and app, run under call recorders.
+
+The final [dependency check](../architecture/steps/09-check-dependencies.md) also runs on static analyses.
 
 Every fact keeps the file, and where known the line, that it comes from. Whatever no tool could establish is written as
 a *gap*, with its cause and, where there is one, a remedy. Terms are defined in the

@@ -6,7 +6,9 @@ const assets = new URL('../../daodan/assets/', import.meta.url);
 export const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
 // The plan of the run, as the server gives it (`plan.json`, under way), and the same plan once every step is done.
 export const plan = JSON.parse(await readFile(new URL('./plan.json', import.meta.url)));
-export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done' })),
+export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done',
+    ...(step.id === 'check_dependencies' ? { security: { state: 'partial', checked: 12, findings: 1, possible: 0, releases: 1,
+      alerts: [{ ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test', malware: true }] } } : {}) })),
   actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
 // What the fixture lacks for the details: evidence as the server writes it, and lists longer than what is in sight at first.
 const parts = Array.from({ length: 9 }, (_, n) => `web/part${n}.tsx`);

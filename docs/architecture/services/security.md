@@ -20,11 +20,14 @@ daodan security scan /path/to/run/manifest.sqlite
 daodan security scan /path/to/run/manifest.sqlite --watch
 ```
 
-- Module discovery writes `security.json` beside the manifest, including on a module cache hit. Graph assembly
-  checks again when the Python index supplies installed distributions. The report describes that scan.
+- [Step 9](../steps/09-check-dependencies.md) writes `security.json` beside the manifest once per pass.
+  Snapshot discovery runs steps 3–5 and 9. The full pass checks again after step 8 using all recorded evidence,
+  even with the dynamic observer off, a failed observer, a module cache hit or unavailable HTTP links.
+  The App's **Sicurezza dipendenze** page shows that pass's coverage, counts and up to five alerts.
+  A missing catalog is reported as `unavailable`. Install or sync the catalog and recheck the snapshot.
 - The standalone scan, the App's authenticated `GET /api/app/security` for the active run and the MCP tool
   `codebase_map_security(run_id)` recompute against the local catalog. A stale snapshot requires a new analysis.
-  An unavailable index cache leaves `installed_evidence_unavailable` in the report. Scanning never rebuilds it.
+  An unusable existing Python index leaves `installed_evidence_unavailable` in the report. Scanning never rebuilds it.
 - `scan --watch` checks the saved evidence every ten seconds and emits one JSON line initially and when the
   findings, support notices, coverage or source availability change. A project edit still requires a new snapshot.
 - A single scan exits with 1 for matching advisories, 2 for incomplete coverage or errors without matches
@@ -91,7 +94,25 @@ PrivateTmp=yes
 WantedBy=default.target
 ```
 
+## Before an npm restore
+
+Kiri's Node preparation checks the effective npm lockfile against the local catalog before scheduling the
+restore and lifecycle scripts. An explicit public npm registry URL and an exact selection matching a MAL
+advisory remove that root from the restore and rebuild commands. The gap `malicious_dependency_refused`
+names the file, release and advisory. Other roots keep their own plans. Replace the affected selection in the
+project and refresh the snapshot to retry.
+
+This safeguard covers Daodan's planned npm restores. It cannot cover arbitrary install commands in project
+scripts, other package managers, unlocked requests or an unverified origin. It leaves ordinary vulnerability
+advisories to the final report. An unreadable lock or catalog yields `dependency_check_unavailable` and the
+restore can proceed. Without a local catalog there is no preventive match. Keep the updater running and
+inspect `daodan security status` before relying on coverage. No new Kiri egress permission is needed.
+
 ## How to read an alert
+
+Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes
+to `gaps.unsupported_ecosystem` even if a build module has yet to claim it. This makes coverage partial.
+A zero finding count with partial coverage leaves those dependencies unverified.
 
 A match describes a package name, ecosystem and selected version. Verify the origin for mirrors, forks and
 private packages. Review the condition and the referenced code before concluding that a vulnerability is
@@ -103,7 +124,7 @@ establish whether an incident occurred. Check the original advisory before choos
 | `resolved` | Python and Rust packages in Daodan's module resolutions, with directness, source path and platform markers where supplied |
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | npm package-lock v2/v3 packages table. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 Suppose the only affected release is `lib-ciao@20.1.7` on npm.

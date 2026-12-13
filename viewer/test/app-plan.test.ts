@@ -38,14 +38,14 @@ test('the steps are those of the plan, in its order, with the words of the page 
   const rows = planSteps(of(PLAN), Date.parse('2026-11-28T10:02:10Z'));
   assert.deepEqual(rows.map(row => row.id), PLAN.steps.map(step => step.id));
   assert.deepEqual(rows.map(row => row.label), ['Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate',
-    'Esecuzione', 'Grafo finale']);
-  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo']);
-  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '0 s', '1 min 0 s', '', '']);
+    'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze']);
+  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo', 'todo']);
+  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '0 s', '1 min 0 s', '', '', '']);
   assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
-  // A plan of seven has seven steps: the app keeps no list of its own.
-  const seven = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
-  assert.deepEqual(planSteps(of(seven)).map(row => row.id), seven.steps.map(step => step.id));
-  assert.equal(planCount(of(seven)), '5 di 7 passi completati');
+  // A plan of eight has eight steps: the app keeps no list of its own.
+  const eight = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
+  assert.deepEqual(planSteps(of(eight)).map(row => row.id), eight.steps.map(step => step.id));
+  assert.equal(planCount(of(eight)), '5 di 8 passi completati');
   // A step the page has no words for is named by its id; no plan, no steps.
   assert.deepEqual(wordsOf('publish'), { title: 'publish', what: '' });
   assert.deepEqual(planSteps(of(null)), []);
@@ -58,7 +58,7 @@ test('a step under way says how far it is, and one that failed says why and what
   assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone, rows[5].count, rows[5].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
   assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
-  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / 8));
+  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / PLAN.steps.length));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');
 });
@@ -91,7 +91,7 @@ test('a step that ran nothing says why and what to do, not that it is up to date
   const row = planSteps(of(left)).find(step => step.id === 'run_and_observe')!;
   assert.deepEqual([row.status, row.said, row.tone, row.why], ['skipped', 'Saltata', undefined, `${cause} · Rimedio: ${remedy}`]);
   assert.equal(row.note, `Saltata · ${cause} · Rimedio: ${remedy}`);
-  assert.equal(planCount(of(left)), '6 di 8 passi completati');
+  assert.equal(planCount(of(left)), '6 di 9 passi completati');
 });
 
 test('an action says what it does, where it runs, and an action waiting names its hosts', () => {
@@ -148,7 +148,7 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
 });
 
 test('the status row follows the plan, and the policy is said before anything runs', () => {
-  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / 8) });
+  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / PLAN.steps.length) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
   assert.deepEqual(statusOf(over), { state: 'Analisi incompleta', tone: 'warning', text: 'Un passo non è riuscito', percent: null });
   const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));

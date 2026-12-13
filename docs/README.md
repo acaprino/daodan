@@ -63,7 +63,7 @@ the contract. Every step and service page has the same sections: responsibility,
 | Page | Content |
 |---|---|
 | [Specifications](specs/README.md) | The index of the normative specifications and of the proposals |
-| [Pipeline contract](specs/pipeline-contract.md) | The eight steps and the facts each one owns, the plan |
+| [Pipeline contract](specs/pipeline-contract.md) | The nine steps and the facts each one owns, the plan |
 | [Project file](specs/project-file.md) | The SQLite format of `.daodan` |
 | [Visual envelope](specs/visual-envelope.md) | The fields of `daodan/visual@1` |
 | [Module preparation and start](specs/module-preparation-and-start.md) | Preparing and starting a module in the container |

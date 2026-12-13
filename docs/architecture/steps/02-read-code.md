@@ -1,7 +1,7 @@
 # Step 02 · `read_code` — Code reader
 
 > **Pipeline position:** Step 2 (`read_code`, runs before `pipeline.STEPS` via `snapshot.read_project` / `snapshot.write_reading`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-2-of-9--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -28,7 +28,7 @@ failed index leaves the snapshot usable: `mcp_service` emits `index_failed`.
 
 ### Contract departures
 
-None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
 
 ## Mechanics
 
