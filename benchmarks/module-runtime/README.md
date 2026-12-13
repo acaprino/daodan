@@ -15,6 +15,7 @@ On that run the folder also measures the parameters of the containers the module
 | Python desktop apps | Do the system packages and the window probe make real Python desktop apps of three toolkits ready? |
 | System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
+| Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
 
 ## Component
 
@@ -166,6 +167,37 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   89, and the commands kept (`comandi_llm`) fall by no more than 5%, from 113. Projects where the gateway does not
   answer leave both sides of the comparison. Otherwise version 5 returns.
 
+- **Model-planned environment and start** (plan
+  [`docs/plans/avvio-guidato-dal-modello.md`](../../docs/plans/avvio-guidato-dal-modello.md), written 13 December
+  2026 before any run of it; the thresholds are the owner's starting ones, calibrated before the runs and never
+  after). The base plan is the preselection with no model. Before a run, each project's goals are fixed: the suites
+  and starts the base plan declares for each module, and those the model adds. Every goal is counted: a suite or a
+  start removed, skipped or replaced counts as missed.
+
+  | Metric | Threshold, against the base plan |
+  | --- | ---: |
+  | Modules with a verified start (`ready`) | +10 percentage points |
+  | Suites actually run (at least one test executed, not `no_tests`) | +10 percentage points |
+  | Regressions (a module ready or a suite run by the base plan that the model's plan loses) | 0 |
+  | Minutes of Kiri | at most 2 times |
+  | Gain of the correction (model with correction against model without) | +5 percentage points |
+  | Characters sent to the model | at most B = 120 000 per module and per round |
+
+  - B is absolute, because the base plan sends nothing to the model and no multiple of its cost means anything: two
+    calls of `module_commands.CALL_CHARS` (60 000), the text and the one request for more it may make.
+  - Each configuration runs three times. A threshold passes on the median of the three; regressions must be zero in
+    each of them.
+  - The small and the large model of `janura-bench` each pass on their own. The small one is enough if it stays
+    within 10 points of the large one.
+  - Projects: normcap, healthchecks, mealie, paperless-ngx, spotify-player, codex-monitor, supersonic, tiny-rdm,
+    pdfsam, docuseal, lldap, halloy, alacritty, czkawka, radicale, whisper-webui. The pilot, before the App's
+    approval and the correction, runs five of them: normcap, healthchecks, paperless-ngx, alacritty, lldap; it goes
+    on only if the model's plan does at least as well as the base plan with no regression.
+  - Network requests are answered once per analysis (`approve_network`, `by: flag`).
+  - If the rule passes, with an engine the App offers the model's plan by default and the hand-written binding rules
+    of `premap/renovate.py` shrink to what the base plan needs. If it does not, the task stays off and the part that
+    does not pay is removed.
+
 - **Images no one builds.** A Dockerfile that no Compose service and no CI step builds is built as
   `docker build -f <file> <its folder>`, with no argument. In the full run at `117b77a4`, 40 such builds in 25
   projects fail at a `COPY` whose source that folder does not hold (`priorities.md`, P1 no. 1). To try: before the
@@ -261,7 +293,8 @@ folder. Each figure below carries its run and the Daodan commit.
 
 Use the pinned NormCap and Healthchecks workflows. Keep extraction if the Ubuntu job supplies Tesseract and its
 three language packs for NormCap and all three development packages for Healthchecks, with their source steps.
-No package from a different platform or an unresolved condition may run. Check the selected packages in Kiri
+No package from a different platform or an unresolved condition may be selected by default; the job's other facts
+stay reported, and an unresolved installation is offered, not selected. A name APT refuses fails its own step only. Check the selected packages in Kiri
 before the restore and in the execution image. Count a ready app only after its ordinary verification and launch.
 For both repositories require the same package names and workflow sites in the module stack, dependency graph
 and installation commands. A shared workflow must leave unrelated modules untouched. Model-only suggestions
