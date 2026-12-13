@@ -39,7 +39,11 @@ planned [driver result or log](../module-preparation-and-start.md#5-what-the-run
 Daodan never requests the entire output folder for this group. A missing file
 can leave a partial result. A directory, another name or an extra archive
 member fails the copy before extraction. A permitted name gives no guarantee
-about the file's contents. Diagnostics and application logs still require review.
+about the file's contents. The application's own log is not among those names,
+and the app record keeps the application's output only for a failed start.
+Inside the VM the driver writes every query its browser sent as `?[query]` in
+the exploration's free text, its failures and the log. Paths, labels, bodies,
+cookies and a query the application prints in another form still require review.
 
 ## Proposal
 

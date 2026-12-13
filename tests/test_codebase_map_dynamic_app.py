@@ -424,7 +424,9 @@ def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_p
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
     from daodan.core import observed_entries
-    html = "<!doctype html><button onclick=\"document.title='done'\">Click</button>"
+    # The press sends a synthetic secret in a query; both servers log the request line, as they do by default.
+    marker = "PRIVATE-KIRI-QUERY"
+    html = f"<!doctype html><button onclick=\"fetch('/ping?token={marker}');document.title='done'\">Click</button>"
     if runner == "python":
         files = {".python-version": "3.12", "requirements.txt": "", "index.html": html,
                  "web.py": """from pathlib import Path
@@ -443,6 +445,7 @@ fs.mkdirSync('/daodan/out/session');
 fs.writeFileSync('/daodan/out/session/raw.json', '{}');
 fs.writeFileSync('/daodan/out/traffic.har', 'synthetic');
 require('http').createServer((req, res) => {
+  console.log(req.method, req.url);
   res.setHeader('content-type', 'text/html');
   res.end(`""" + html + """`);
 }).listen(0, '127.0.0.1');
@@ -460,8 +463,13 @@ require('http').createServer((req, res) => {
     saved, = observed_entries.apps(manifest, "toy")
     assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
     assert not (out / "out" / "traffic.har").exists() and not (out / "out" / "session").exists()
+    [request] = [r for page in saved["pages"] for control in page["controls"] for r in control.get("requests", ())]
+    assert (request["method"], request["path"]) == ("GET", "/ping")
+    kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
+    assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
+    assert marker not in json.dumps(seen)
     copied = {call.args[2] for call in fetched.call_args_list if call.args[3] in (out, out / "out")}
-    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "app-0.log", "driver-0.log", "explore-0.json")}
+    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "driver-0.log", "explore-0.json")}
 
 
 def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
@@ -499,8 +507,8 @@ def test_requested_outputs_cover_the_whole_execution_and_preserve_original_modul
         {"_index": 4, "explore": False},
     ]}
     assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
-        "app-1.json", "app-1.log", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
-        "app-3.json", "app-3.log", "driver-3.log", "app-4.json", "app-4.log", "driver-4.log",
+        "app-1.json", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
+        "app-3.json", "driver-3.log", "app-4.json", "driver-4.log",
     ]}
 
 

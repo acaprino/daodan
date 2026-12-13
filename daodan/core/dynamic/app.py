@@ -623,11 +623,12 @@ def _outcome(
 
 
 def _ordinary_outputs(run_plan: dict) -> list[str]:
-    """Only the driver results and diagnostics for the processes in this execution."""
+    """Only the driver results and diagnostics for the processes in this execution. The app's own log stays in
+    the VM: nothing reads it, and it can hold what the browser sent (a query, a body)."""
     names = []
     for idx, one in enumerate(run_plan["apps"]):
         number = one.get("_index", idx)
-        names.extend((f"app-{number}.json", f"app-{number}.log", f"driver-{number}.log"))
+        names.extend((f"app-{number}.json", f"driver-{number}.log"))
         if _app_explore(run_plan, one):
             names.append(f"explore-{number}.json")
         if one.get("build") and not one.get("image"):

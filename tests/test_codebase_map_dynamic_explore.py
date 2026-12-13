@@ -724,6 +724,29 @@ def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, br
     assert all(r["path"] == "/saved" for r in requests)
 
 
+def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A failed navigation, a page error and the app's request log all print the address with its query."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>home</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/detail?token=PRIVATE-Q"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = page["controls"]
+    assert press["state"] == "failed" and "net::ERR_" in press["reason"] and "?[query]" in press["reason"], press
+    assert any("?[query]" in error for error in page["errors"]), page
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /detail?[query]" in log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
 def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):
     assert login(logins, "/inplace") == {**MARKED, "refused": 1}
 

@@ -1436,3 +1436,32 @@ reached different buttons and sent two POSTs. Structured HTTP addresses in
 the exploration output kept neither query values nor credentials. The ordinary
 Kiri control passed separately in `ap-4fjZRGLXnTBcLoKdgUt3Yy`. This trial
 does not establish that arbitrary paths, labels or process logs are safe.
+
+### Errors and logs (before measurement)
+
+Run the passive Kiri test with Python and Node apps whose button fetches a
+query holding a synthetic secret absent from any environment file. Both
+servers keep their request log. Search every file Daodan keeps on the host,
+the project database and the run result for the marker. In the product driver
+on Modal, load a seed page with a query, throw a page error with its address
+and fail the press's navigation, then search the report, the app log and the
+app record. If the marker reaches a kept file in both runtimes, keep the
+app log in the VM for the passive group, drop the ready app's output from its
+record and mask each query the browser sent in the text the driver writes.
+Require the press, the recorded request path and the failure reason to survive.
+
+In `ap-Biu9FSqAXFhFcLIl73Jx5N` both [Kiri runs](../../tests/test_codebase_map_dynamic_app.py)
+left the marker in `app-0.log` and in the `tail` of `app-0.json` on the host.
+The [driver control](../../tests/test_codebase_map_dynamic_explore.py) found it in the
+failed press's reason (`ap-l8Cvt4V2PUIKRqkQYCQEG8`). After the change both Kiri
+runs and the ordinary fallback passed (`ap-dhyzn1tETciW5W8FHUVvqA`, 3 passed in
+174 s). Three files left the VM and none held the marker. The driver control
+passed in `ap-Km8xTZ4nsAGbZvwW2PPg0T`. The failed navigation reads
+`net::ERR_… at …/detail?[query]` and the app log `GET /detail?[query]`. The mask
+covers the query as the browser sent it. Paths, labels, bodies, cookies and
+a query the application prints decoded remain.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_fetches_only_named_outputs_for_a_passive_request -q --tb=short"
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py::test_query_values_stay_out_of_errors_and_the_app_log -q"
+```

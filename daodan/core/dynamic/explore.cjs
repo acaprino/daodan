@@ -329,6 +329,18 @@ const reported = (address, base) => {
   } catch { return null; }
 };
 
+// Every query this run's browser asked for. Text written out of the VM shows it as `?[query]`: Playwright's errors
+// carry the address they failed on, an app logs or throws the URL it was sent. `container.masker` cannot: it runs on
+// the host after the copy and knows the values of `.env` files only. Error text and logs have no grammar to parse.
+// shortcut: the query as the browser sent it, from `?` up to a blank, quote or bracket (a trailing character is left
+// out); a query the app prints decoded, without its `?` or cut otherwise stays as written.
+const QUERIES = new Set();
+const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
+const hide = text => String(text).replace(/\?[^\s"'`<>()[\]{}]+/g, found => {
+  for (let end = found.length; end > 1; end--) if (QUERIES.has(found.slice(0, end))) return `?[query]${found.slice(end)}`;
+  return found;
+});
+
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
 function makeRecorder(running, dir) {
@@ -451,6 +463,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       page.on('request', request => {
+        sent(request.url());
         if (!['fetch', 'xhr'].includes(request.resourceType())) return;
         const url = reported(request.url());
         if (!url) return;
@@ -462,6 +475,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
+      sent(url);
       await tab.open();
       if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
@@ -649,7 +663,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
-  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
+  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps },
+    (key, value) => typeof value === 'string' ? hide(value) : value));
 }
 
 // The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.
@@ -662,8 +677,8 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
     pilot = await PILOTS[kind](cwd, Number(limit), command);
     Object.assign(record, { state: 'ready', address: pilot.first });
     try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-    catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
-  } catch (error) { text = String(error && error.message || error); }
+    catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+  } catch (error) { text = hide(String(error && error.message || error)); }
   if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
   Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
     tail: app.tail(text) });
@@ -674,7 +689,7 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
 if (require.main === module) {
   const argv = process.argv.slice(2), seeds = JSON.parse(argv[6] || '[]');
   (argv[7] ? launched(argv.slice(0, 6), seeds, argv[7])
-    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running)))
-    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
+    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
+    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
 module.exports = { explore, controlsOf, where, originOf, scriptReader };
