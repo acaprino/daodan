@@ -714,6 +714,35 @@ test.skipIf(!hasBuild)(
   60_000
 );
 
+test('offers only catalogue hints for dynamic hosts without retaining the expression', async () => {
+  const { code, output, out } = await runCli(
+    {
+      'app.py': [
+        'a = f"https://{canary}.telegram.org/path?canary"',
+        'b = f"https://{canary}.telegram.org.evil/path"',
+        'c = f"https://{canary}@api.telegram.org/"',
+        'd = f"https://{canary}/path"',
+        'e = f"https://api.telegram.org{canary}/"',
+        'f = f"https://{canary}.telegram.org:70000/"',
+      ].join('\n'),
+      'client.ts': 'const url = `https://${TELEGRAM_HOST}/bot/${canary}`;',
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(out + JSON.stringify(output)).not.toContain('canary');
+  expect(JSON.stringify(output)).not.toContain('TELEGRAM_HOST');
+  const pair = { tech: 'telegram', host: 'api.telegram.org', line: 1 };
+  expect(output).toMatchObject({
+    mentions: [],
+    hostHints: [
+      { ...pair, path: 'app.py', basis: 'domain' },
+      { ...pair, path: 'client.ts', basis: 'variable' },
+    ],
+  });
+}, 20_000);
+
 test('keeps YAML warnings with project values out of the CLI diagnostics', async () => {
   const { code, output, out } = await runCli(
     {
