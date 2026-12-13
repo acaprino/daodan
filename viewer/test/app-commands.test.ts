@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError,
-  envOptionLabel, gradeOf, hasPreselection, isReady, KINDS, lineOf, memoryField, NONE, offerNote, pickedCount, PRESELECTED, removeBody,
+  envOptionLabel, gradeOf, isReady, KINDS, lineOf, memoryField, NONE, offerNote, pickedCount, removeBody,
   removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, withMemory, workOf,
 } from '../app/commands.ts';
 import type { AppState, Command, Plan, SlotVariables } from '../app/server.ts';
@@ -82,6 +82,18 @@ test('a kept command is confirmed or removed by its kind, its folder and its run
   assert.equal(removedWords(start), 'Comando tolto: Avvio dell’app in web.');
 });
 
+test('independent declarations in the same folder and runner are both visible and approved', () => {
+  const action = PLAN.actions.find(one => one.kind === 'observe')!;
+  const paths = ['package.json#scripts.test', 'package.json#scripts.frontend:test'];
+  const alternatives = paths.map((declared_in, i) => ({
+    kind: 'tests' as const, root: '.', runner: 'jest', source: 'project' as const, declared_in,
+    argv: null, unit: null, preselected: true, chosen: false, ...(i ? { suite: declared_in } : {}),
+  }));
+  const groups = commandList({ ...PLAN, actions: [{ ...action, alternatives }] });
+  assert.equal(pickedCount(groups), 2);
+  assert.deepEqual(runBody(groups).choices.map(one => one.declared_in), paths);
+});
+
 test('the commands found are grouped by the module that holds their folder, one slot per runner and folder, a folder with none alone', () => {
   const groups = commandList(PLAN);
   assert.deepEqual(groups.map(group => [group.key, group.title]), [['unit:pip:api', 'api'], ['root:.', 'Radice del progetto'], ['unit:npm:web', 'web']]);
@@ -91,13 +103,13 @@ test('the commands found are grouped by the module that holds their folder, one 
     [['Esecuzione dei test in api: pytest', 'tests', 'api', 'pytest']],
     [['Esecuzione dei test nella radice del progetto: pytest', 'tests', '.', 'pytest']],
     [['Avvio dell’app in web', 'starts', 'web', null]]]);
-  // Each command with its words and where it comes from, and «Nessuno» last; the one it arrives with is picked, never the proposal.
+  // Each command with its words and where it comes from,; the one it arrives with is picked, never the proposal.
   assert.deepEqual(api[0].choices.map(choice => [choice.label, choice.about]), [['pytest -q', 'CI: .github/workflows/ci.yml'],
-    ['pytest -x', 'Proposto dall’assistente'], ['pytest', 'Convenzione dello strumento'], ['Nessuno', '']]);
+    ['pytest -x', 'Proposto dall’assistente'], ['pytest', 'Convenzione dello strumento']]);
   assert.equal(api[0].choices.find(choice => choice.value === api[0].pick)?.alternative?.source, 'ci');
   // A start the project declares without words is said by its script and its file.
   assert.deepEqual(web[0].choices.map(choice => [choice.label, choice.about]), [['start', 'File del progetto: web/package.json#scripts.start · porta 3000'],
-    ['dev', 'File del progetto: web/package.json#scripts.dev'], ['Nessuno', '']]);
+    ['dev', 'File del progetto: web/package.json#scripts.dev']]);
   assert.equal(web[0].choices.find(choice => choice.value === web[0].pick)?.alternative?.mode, 'start');
   assert.deepEqual([sourceOf({ source: 'user', declared_in: null }), commandList(null), commandList(undefined)], ['Tuo', [], []]);
   // One of another author, from a project file received from someone, names its author until the person confirms it.
@@ -117,36 +129,35 @@ test('a slot shows the person\'s pick, else the command they chose, else the one
   const assistant = api.slots[0].choices[1].value;
   assert.equal(pickOf(commandList(chose('convention'), { [api.slots[0].key]: assistant }), 0), 'assistant');
   const none = commandList(PLAN, { [api.slots[0].key]: NONE });
-  assert.deepEqual([pickOf(none, 0), pickedCount(none)], [NONE, 2]);
+  assert.deepEqual([pickOf(none, 0), pickedCount(none)], ['ci', 3]);
   assert.equal(pickOf(commandList(PLAN, { [api.slots[0].key]: 'a command no longer offered' }), 0), 'ci');
   // A slot with no command preselected, as one only the assistant proposes, arrives with none.
   const proposed = { ...PLAN, actions: PLAN.actions.map(action => ({ ...action, alternatives: action.alternatives?.filter(one => one.root === 'api')
     .map(one => ({ ...one, preselected: false })) })) };
-  assert.deepEqual([commandList(proposed)[0].slots[0].pick, hasPreselection(commandList(proposed)), hasPreselection(commandList(PLAN))], [NONE, false, true]);
+  assert.equal(commandList(proposed)[0].slots[0].pick, NONE);
+  assert.deepEqual(runBody(commandList(proposed)), { enabled: true, choices: [] });
 });
 
-test('a slot stored as none shows «Nessuno» after a reload, the person\'s pick still wins, a slot left out arrives preselected', () => {
+test('a fresh Yes includes slots previously left empty', () => {
   const stored = { ...PLAN, actions: PLAN.actions.map(action => action.kind === 'observe'
     ? { ...action, none_chosen: [{ kind: 'tests' as const, root: 'api', runner: 'pytest' }] } : action) };
   const [api, root] = commandList(stored);
-  assert.deepEqual([api.slots[0].pick, pickedCount([api])], [NONE, 0]);
+  assert.deepEqual([api.slots[0].pick, pickedCount([api])], [api.slots[0].choices[0].value, 1]);
   assert.equal(root.slots[0].choices.find(choice => choice.value === root.slots[0].pick)?.alternative?.source, 'convention');
   const ci = api.slots[0].choices[0].value;
   assert.equal(commandList(stored, { [api.slots[0].key]: ci })[0].slots[0].pick, ci);
 });
 
-test('«Esegui» sends every slot with its pick, none without a source; «Usa i consigliati» asks the server\'s preselection', () => {
+test('Yes requests all eligible commands and keeps the selected alternative', () => {
   const groups = commandList(PLAN);
   const picked = commandList(PLAN, { [groups[1].slots[0].key]: NONE, [groups[2].slots[0].key]: groups[2].slots[0].choices[1].value });
-  assert.deepEqual(runBody(picked), { choices: [
+  assert.deepEqual(runBody(picked), { enabled: true, choices: [
     { kind: 'tests', root: 'api', runner: 'pytest', source: 'ci', declared_in: '.github/workflows/ci.yml', argv: ['pytest', '-q'] },
-    { kind: 'tests', root: '.', runner: 'pytest', source: null, declared_in: null, argv: null },
+    { kind: 'tests', root: '.', runner: 'pytest', source: 'convention', declared_in: null, argv: ['pytest'] },
     { kind: 'starts', root: 'web', runner: null, source: 'project', declared_in: 'web/package.json#scripts.dev', argv: null },
   ] });
-  assert.deepEqual(PRESELECTED, { preselected: true });
   assert.deepEqual([runWords(false), runWords(true)], [
-    'Comandi selezionati avviati: l’analisi riparte ed esegue solo questi, nel container.',
-    'Comandi consigliati avviati: l’analisi riparte ed esegue solo questi, nel container.']);
+    'Analisi avviata senza esecuzione dinamica.', 'Analisi dinamica avviata nel container, test inclusi.']);
 });
 
 test('the buttons wait for the analysis and for a list that follows a command', () => {
@@ -238,9 +249,9 @@ test('the memory of the project\'s containers: the field shows what is kept, and
   // Nothing typed: the kept value in view, nothing sent, so the server keeps what it has.
   assert.deepEqual(memoryField(plan(null), null), { value: '', fallback: 4, error: '' });
   assert.deepEqual(memoryField(plan(8), null), { value: '8', fallback: 4, error: '' });
-  assert.deepEqual(withMemory(PRESELECTED, memoryField(plan(8), null)), { preselected: true });
+  assert.deepEqual(withMemory({ enabled: true }, memoryField(plan(8), null)), { enabled: true });
   // A whole number of GB from 1 is sent as it is, with either button; an emptied field asks for the default again.
-  assert.deepEqual(withMemory(PRESELECTED, memoryField(plan(null), ' 16 ')), { preselected: true, memory_gb: 16 });
+  assert.deepEqual(withMemory({ enabled: true }, memoryField(plan(null), ' 16 ')), { enabled: true, memory_gb: 16 });
   assert.deepEqual(withMemory({ choices: [] }, memoryField(plan(8), '')), { choices: [], memory_gb: null });
   // Anything else is said in the field, and has nothing to send.
   for (const wrong of ['0', '-2', '1.5', '8 GB', 'otto']) {

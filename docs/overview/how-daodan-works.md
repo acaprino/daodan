@@ -124,7 +124,7 @@ The architecture index lists [where the code departs from these rules](../archit
   engine, a remote endpoint or a local harness, always reached through Mukade
   ([AI touchpoints](../architecture/services/ai-touchpoints.md)).
 - **Running the project is opt-in.** Step 7 runs tests and apps only when asked (`run_commands`); by default it lists
-  what it could run and stops ([ADR](../adr/2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)).
+  what it could run and stops ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 ---
 

@@ -88,6 +88,17 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
 
 
+def test_module_start_respects_an_alternative_and_keeps_independent_suites():
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "jest", "argv": ["npm", "test"], "declared_in": "package.json#scripts.test"},
+        {"root": ".", "runner": "jest", "argv": ["npm", "run", "frontend:test"],
+         "declared_in": "package.json#scripts.frontend:test"},
+        {"root": ".", "runner": "jest", "argv": ["jest", "--watch"], "declared_in": "project.daodan", "by": "user"}]}
+    selected = [{**one, "kind": "tests", "source": "project"} for one in record["tests"][:2]]
+    [checked] = app.plan(record, choices=selected, verify=True)["apps"]
+    assert [test["argv"] for test in checked["verify"]] == [["npm", "test"], ["npm", "run", "frontend:test"]]
+
+
 def test_only_the_selected_model_test_gates_the_module_start():
     from daodan.core import commands
     proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",

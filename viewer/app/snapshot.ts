@@ -89,7 +89,7 @@ export type Snapshot = Readonly<{
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
   projectDialog: 'open' | 'save' | null;  // the open/save project file dialog, null while closed
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed
-  commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
+  commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `skip`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)

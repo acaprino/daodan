@@ -101,9 +101,9 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
    ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
-   starts it could run. To run them in the container, pick them and start the analysis again: it reuses the fresh
-   steps and runs what you picked
-   ([ADR](../adr/2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)).
+   starts it could run. Choose **Sì, esegui tutto** to run all eligible commands in the container or
+   **No, salta** to leave observation off. Open the project history to see each revision's steps and results
+   ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
 commands in that file apply only after you confirm them.

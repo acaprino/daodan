@@ -15,6 +15,7 @@ import {
   RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
 import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
+import { recordedStep } from './plan.ts';
 import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
@@ -117,7 +118,13 @@ function ProjectHistory() {
       </Column>)}
     </Section>}
     <Section title="Revisioni" level={3} icon={<Icon name="history" />}>
-      <Listed label="Revisioni del progetto" items={historyOf(project).map(revision => line(revisionRow(revision)))} more={MORE} />
+      <Listed label="Revisioni del progetto" items={historyOf(project).map(revision => <>
+        {line(revisionRow(revision))}
+        {revision.pipeline && <Fold label={`Passaggi dell’analisi R${revision.rev}`}>
+          <Listed ordered label="Esiti dei passaggi" items={revision.pipeline.steps.map(step => line(recordedStep(step)))}
+            more={count => `Altri ${count} passaggi`} />
+        </Fold>}
+      </>)} more={MORE} />
     </Section>
   </>;
 }

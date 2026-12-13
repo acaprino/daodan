@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, recordedStep, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -12,6 +12,27 @@ const of = (plan: Plan | null, more: object = {}, server: object = {}) => ({
   server: { context, job: { state: 'ready' }, run: { pass: { state: 'running', reason: null }, progress: null, plan, ...more }, ...server },
   serverError: '', events: [], graph: null,
 }) as unknown as Snapshot;
+
+test('a skipped step has no outcome and a requested one shows every recorded run', () => {
+  const step = PLAN.steps.find(one => one.id === 'run_and_observe')!;
+  const off = { ...step, requested: false, state: 'skipped' as const };
+  assert.equal(recordedStep(off).name, 'Esecuzione · Non eseguita per scelta');
+  const on = { ...step, requested: true, state: 'done' as const, outcome: 'partial' as const };
+  assert.equal(planSteps(of({ ...PLAN, steps: [on] }))[0].said, 'Completata in parte');
+  const saved = recordedStep({ ...on, work: [
+    { root: 'api', runner: 'pytest', analyzer: 'python', state: 'ran', outcome: 'total', reused: true },
+    { root: 'web', analyzer: 'app', state: 'not_started', outcome: 'none',
+      tests: [{ path: 'unit', state: 'passed', exit: 0 }, { path: 'check', state: 'failed', exit: 1 }, { path: 'end', state: 'not_run' }] },
+    { root: 'api', runner: 'pytest', analyzer: 'commands', declared_in: 'old.yml', state: 'no_longer_offered', outcome: 'none' },
+  ] });
+  assert.equal(saved.name, 'Esecuzione · Richiesta · Esito parziale');
+  assert.match(saved.about, /api · pytest · Esito totale · Risultato riutilizzato/);
+  assert.match(saved.about, /web · app · Esito nullo/);
+  assert.match(saved.about, /unit · Superato · Codice di uscita 0/);
+  assert.match(saved.about, /check · Fallito · Codice di uscita 1/);
+  assert.match(saved.about, /end · Non eseguito/);
+  assert.match(saved.about, /old.yml · Esito nullo · Comando non più disponibile/);
+});
 
 test('the steps are those of the plan, in its order, with the words of the page of the pipeline', () => {
   const rows = planSteps(of(PLAN), Date.parse('2026-11-28T10:02:10Z'));

@@ -3,6 +3,7 @@
 // nothing: the model asks the server (`/api/app/project/*`).
 import { REPLIES } from './egress.ts';
 import { plural, PROVENANCE_LABEL } from '../src/words.ts';
+import type { PlanStep } from './server.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
@@ -12,6 +13,7 @@ export type Edit = {
 };
 export type Revision = {
   rev: number; kind: string; author: string; created_at: string; summary: string; opened: number; closed: number; edits: Edit[];
+  pipeline?: { steps: PlanStep[] };
 };
 // Where the value that disagrees with a choice comes from: the analysis that brought it, its producer, whether it is declared by the
 // project (`origin`), or that the analysis took the object away.

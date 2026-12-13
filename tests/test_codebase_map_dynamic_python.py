@@ -95,7 +95,8 @@ def test_without_a_manifest_the_tests_run_in_an_empty_environment():
     ("3.11", "python_too_old"), ("3.11.9", "python_too_old"), ("3.11-slim", "python_too_old"),
     (">=3.8,<3.12", "python_too_old"), ("~3.10", "python_too_old"), ("^2.7", "python_too_old"),
     (">=3.15", "python_unavailable"), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
-    (">=3.12,<3.14", None), ("==3.13.*", None), ("~3", None), ("3", None), ("whatever", None)])
+    (">=3.12,<3.14", None), ("==3.12.*", None), ("==3.13.*", None),
+    ("~3", None), ("3", None), ("whatever", None)])
 def test_a_python_the_recorder_cannot_run_on_is_a_gap_and_its_tests_do_not_run(stated, kind):
     """sys.monitoring is Python 3.12's: a project that states an older one is not run on a newer one."""
     chains = [{"tool": "python", "version": stated, "declared_in": "pyproject.toml"}]
@@ -169,6 +170,8 @@ def test_the_preparation_restores_the_declared_dependencies_and_the_execution_ru
     assert f"pytest=={observer.PYTEST}" in prepare and "brought pytest" in prepare
     assert " -e " not in prepare  # nothing to install: the folder has no build configuration
     assert f"run 0 . {venv} -m pytest tests" in execute
+    assert f"python3 {observer.IN}/{observer.RECORDER.name} site {observer.SITE}" in execute
+    assert "/usr/local/bin/python3" not in execute
     assert "DYN_ROOT=/work" in execute and f"PYTHONPATH={observer.SITE}" in execute
     assert f"timeout -s INT -k 30 {observer.LIMIT}" in execute  # an interrupt: the recorder writes on exit
     assert "pip install" not in execute and "uv " not in execute  # no network there: nothing is fetched

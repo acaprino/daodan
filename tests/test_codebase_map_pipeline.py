@@ -194,8 +194,7 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
     assert len(ready) == 1 and ready[0]["data"]["languages"]["go"]["state"] == "fresh"
     unobserved = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["step"] == "assemble_graph"
                   and e["data"].get("language") == "go"]
-    assert [gap["kind"] for gap in unobserved] == ["not-observed"]  # with the cause the dynamic step gave
-    assert "the dynamic step is off" in unobserved[0]["detail"]
+    assert unobserved == []  # choosing a static analysis is not a gap
     assert result["assemble_graph"]["languages"]["go"]["state"] == "fresh"
     journal, _cursor = events.read(manifest.with_name(events.JOURNAL))
     assert [e["kind"] for e in journal] == [e["kind"] for e in seen]
@@ -312,7 +311,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
 
     first = analysis()
     [(kind, data)] = [(kind, data) for kind, step, data in first if step == "run_and_observe" and kind != "step.started"]
-    assert asked == ["none"] and kind == "step.skipped" and "run_commands=none" in data["cause"] and data["remedy"]
+    assert asked == ["none"] and kind == "step.skipped" and data["requested"] is False
     second = analysis(run_commands="preselected")
     assert asked == ["none", "preselected"]
     assert [(kind, step) for kind, step, _data in second] == [
@@ -332,8 +331,13 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
     with mock.patch.object(dynamic, "run", side_effect=RuntimeError("the recorder's file is gone")):
-        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
+        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="preselected")
     assert list(result) == ["run_and_observe", "assemble_graph"] and "the recorder's file is gone" in result["run_and_observe"]["failed"]
+    from daodan.core.pipeline import plan
+    saved = plan.current(manifest, history=True)["steps"]
+    assert saved[6]["requested"] is True and saved[6]["state"] == "failed" and saved[6]["outcome"] == "none"
+    assert saved[7]["outcome"] == "partial"
+    assert any(gap.get("remedy") == pipeline.RunAndObserve.WITHOUT for gap in saved[7]["problems"])
     [said] = [e for e in seen if e["level"] == "error"]
     assert said["step"] == "run_and_observe" and "RuntimeError" in said["data"]["cause"] and said["data"]["remedy"]
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
@@ -391,9 +395,7 @@ def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):
     assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError: no Node", "stack-analyser")]
 
 
-def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_shows_them(tmp_path):
-    """Off by default (`run_commands="none"`), the dynamic step starts, runs nothing and ends `step.skipped` with the
-    cause and the remedy its result gives; the plan's step carries them, and began when it started."""
+def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remedy(tmp_path):
     from daodan.core.pipeline import plan as planning
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
@@ -403,15 +405,19 @@ def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_
     with mock.patch("daodan.core.container.find_engine", side_effect=AssertionError("an engine was asked for")):
         result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
     said = result["run_and_observe"]
-    assert said["languages"] == {} and "run_commands=none" in said["skipped"] and said["remedy"]
+    assert said["languages"] == {} and "run_commands=none" in said["skipped"]
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
     assert (started["kind"], skipped["kind"]) == ("step.started", "step.skipped")
-    assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "remedy": said["remedy"]}
+    assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "requested": False}
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
     steps, _begun = planning._steps({"reading": "done"}, None, events.read(manifest.with_name(events.JOURNAL))[0])
     [entry] = [entry for entry in steps if entry["id"] == "run_and_observe"]
-    assert (entry["state"], entry["cause"], entry["remedy"]) == ("skipped", said["skipped"], said["remedy"])
+    assert entry["state"] == "skipped" and entry["cause"] == said["skipped"] and entry["requested"] is False
+    assert "remedy" not in entry and "outcome" not in entry
     assert (entry["started_at"], entry["ended_at"]) == (started["at"], skipped["at"])
+    previous = {"languages": {"python": {"coverage": {"observed": {"edges": 3}}}}}
+    with mock.patch.object(resolve_edges, "edge_state", return_value=previous):
+        assert pipeline.runtime(manifest) == {"state": "not-run", "languages": {}, "gaps": []}
 
 
 def test_writing_a_snapshot_runs_the_scan_through_the_pipeline_and_the_pass_runs_the_rest():
@@ -434,7 +440,7 @@ def test_a_failing_stack_step_says_why_and_does_not_stop_the_steps_after_it(tmp_
     seen = []
     with mock.patch.object(stack_recognition, "ensure", side_effect=OSError("disk full")):
         result = pipeline.run(manifest, listeners=[seen.append], stop="find_modules", fast_scan=True)
-    assert result["recognize_stack"] == {"failed": "OSError: disk full"}
+    assert result["recognize_stack"] == {"failed": "OSError: disk full", "remedy": pipeline.RecognizeStack.WITHOUT}
     assert "failed" not in result["find_modules"] and result["find_modules"]["technologies_failed"] == "OSError: disk full"
     said = [e for e in seen if e["level"] == "error"]
     assert [(e["kind"], e["step"], e["data"]["remedy"]) for e in said] == [

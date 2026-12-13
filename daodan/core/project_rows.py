@@ -782,6 +782,7 @@ def to_envelope(db) -> dict:
             "git_commit": source.get("git_commit"),
             "git_committed_at": source.get("git_committed_at"),
             "snapshot_digest": source.get("tree_sha256") or (config.get("snapshot_digest") if isinstance(config, dict) else None),
+            **({"pipeline": config["pipeline"]} if isinstance(config.get("pipeline"), dict) else {}),
         },
         "entities": entities,
         "relations": relations,

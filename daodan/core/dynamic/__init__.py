@@ -285,17 +285,36 @@ def _start_priority(entry: dict) -> tuple:
     return (tier, entry.get("port") is None, "#services." not in str(entry.get("declared_in") or ""))
 
 
-def preselected(alternatives: list[dict]) -> list[dict]:
-    """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
-    start `start` before `dev`/`run` before `image`; never one that is `proposto`, the assistant's or another author's
-    (`commands.listed`). A start's slot is its folder."""
+def command_slots(alternatives: list[dict]):
+    """Keep simultaneous runs from one observer plan separate. Only the first in each source
+    competes with the other sources' defaults. Starts are alternatives, CI stages independent."""
+    from .runner import STAGE_RUNNER
+    first = {}
+    for one in alternatives:
+        root, runner = slot(one)
+        path, suite = one.get("declared_in"), None
+        if one["kind"] == "starts":
+            runner = None
+        elif runner == STAGE_RUNNER:
+            suite = json.dumps([path, one.get("argv")])
+        elif path and first.setdefault((root, runner, one["source"]), path) != path:
+            suite = path
+        yield (one["kind"], root, runner, suite), one
+
+
+def _defaults(slots) -> dict:
+    """The first eligible alternative per slot, by source and then start priority."""
     from daodan.core.commands import GRADES
     first = {}
-    for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),
-                      key=lambda one: (SOURCES.index(one["source"]), _start_priority(one))):
-        root, runner = slot(one)
-        first.setdefault((one["kind"], root, runner if one["kind"] == "tests" else None), one)
-    return list(first.values())
+    for key, one in sorted(slots, key=lambda pair: (SOURCES.index(pair[1]["source"]), _start_priority(pair[1]))):
+        if one.get("grade") != GRADES["assistant"]:
+            first.setdefault(key, one)
+    return first
+
+
+def preselected(alternatives: list[dict]) -> list[dict]:
+    """One eligible alternative per slot. Proposals always require explicit selection."""
+    return list(_defaults(command_slots(alternatives)).values())
 
 
 def _same(choice: dict, alternative: dict) -> bool:
@@ -317,23 +336,39 @@ def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:
     if choices is None:
         return preselected(alternatives)
     found = {}
-    for one in alternatives:
+    for key, one in command_slots(alternatives):
         if any(_same(choice, one) for choice in choices):
-            found.setdefault(slot(one), one)
+            found.setdefault(key, one)
     return list(found.values())
 
 
-def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
+def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
+    """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay."""
+    alternatives = [one for group in offered.values() for one in group]
+    slots = list(command_slots(alternatives))
+    chosen = _defaults(slots)
+    for choice in overrides:
+        key = next((key for key, one in slots if _same(choice, one)), None)
+        if key is None:
+            raise ValueError("the command is no longer offered, refresh the list")
+        chosen[key] = choice
+    return list(chosen.values())
+
+
+def _planned(record: dict, alternatives: list[dict], picks: list[dict], *, keep_defaults=True) -> dict:
     """`record` with, in each slot, the `tests` entry of one alternative alone: the one picked, else the preselected
     one, so the plan, and the key of its cache (`execution_cache.key`), stays the same when a slot is picked or left.
     An entry that is no alternative's stays, with the gaps it gives."""
-    kept = {slot(one): one for one in preselected(alternatives)} | {slot(one): one for one in picks}
+    slots = list(command_slots(alternatives))
+    kept = _defaults(slots) if keep_defaults else {}
+    selected = {id(one) for one in picks}
+    kept.update((key, one) for key, one in slots if id(one) in selected)
 
-    def other(test: dict) -> bool:  # the entry of an alternative that is not the one kept in its slot
-        return any(slot(test) == slot(one) and source(test) == one["source"]
-                   and test.get("declared_in") == one["declared_in"] and one != kept.get(slot(one))
-                   for one in alternatives)
-    return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
+    def identity(test):
+        return slot(test), source(test), test.get("declared_in")
+
+    omitted = {identity(one) for one in alternatives} - {identity(one) for one in kept.values()}
+    return {**record, "tests": [test for test in record.get("tests") or () if identity(test) not in omitted]}
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
@@ -838,13 +873,12 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
     return out
 
 
-def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str | None = None) -> dict | None:
-    """The saved choice entry for `(kind, root, runner)` (`commands.chosen`), or None."""
-    norm = posixpath.normpath(root or ".")
-    want_runner = runner if kind == "tests" else None
+def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str | None = None,
+                 declared_in: str | None = None) -> dict | None:
+    """Match the saved choice to a start or to the exact test in the observer plan."""
     for one in choices or ():
-        if one.get("kind") == kind and posixpath.normpath(one.get("root") or ".") == norm and (
-                (one.get("runner") if kind == "tests" else None) == want_runner):
+        if one.get("kind") == kind and slot(one)[0] == root and (
+                kind != "tests" or (one.get("runner"), one.get("declared_in")) == (runner, declared_in)):
             return one
     return None
 
@@ -1076,13 +1110,13 @@ def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _test_context(record, project, run, choices, all_user_values, tracked):
+def _test_context(record, project, run, choices, all_user_values, tracked, suite=None):
     """Resolve one suite's variables and pre-steps before grouping interchangeable container runs."""
     from daodan.core import commands
 
     root, runner = slot(run)
-    choice = _slot_choice(choices, "tests", root, runner)
-    user_values = all_user_values.get(commands.env_slot_key("tests", root, runner)) or {}
+    choice = _slot_choice(choices, "tests", root, runner, run.get("declared_in"))
+    user_values = all_user_values.get(commands.env_slot_key("tests", root, runner, suite)) or {}
     bundle = variables_of(record, project, "tests", root, runner, choice=choice,
                           user_values=user_values, tracked=tracked, declared_in=run.get("declared_in"))
     resolved = resolve_env(bundle, record, user_values)
@@ -1168,7 +1202,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     """The step on the snapshot `manifest`, said on `bus` (`pipeline.events`): `{"languages": {language: outcome}}`.
     It runs only when asked (`run_commands`, one of `RUN_COMMANDS`): with `none`, or `chosen` where the person chose
     nothing yet, it only plans the alternatives, no engine is asked and no container starts, and the result is
-    `{"languages": {}, "skipped": cause, "remedy": ...}`.
+    `{"languages": {}, "requested": False, "skipped": cause}`.
 
     Each observer whose languages have a static graph in the store plans its runs from the pre-map, each slot with
     the alternative picked there, else its preselection (`_planned`), runs the picked ones in the container (the
@@ -1191,12 +1225,16 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     manifest = Path(manifest).resolve()
     outcomes: dict = {}
     ui_controls, ui_gaps = [], []
+    # Count the observer's receipts once per run, even when it reports several languages.
+    # A test assertion can fail in a completed run (execution_cache.finished).
+    work = []
 
     def say(detail: str, gap: dict, analyzer: str | None = None, language: str | None = None) -> None:
         bus.emit("gap", detail, step=STEP, analyzer=analyzer, gap=gap, **({"language": language} if language else {}))
 
-    def left(languages, state: str, reason: str) -> None:
-        outcomes.update({language: {"state": state, "reason": reason} for language in languages})
+    def left(languages, state: str, reason: str, remedy: str | None = None) -> None:
+        outcomes.update({language: {"state": state, "reason": reason, **({"remedy": remedy} if remedy else {})}
+                         for language in languages})
 
     if run_commands not in RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
@@ -1280,7 +1318,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             planned = dict(plan(_planned(record, alternatives, picks), files, read))
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
             egress.declare(project, planned["declared"]["where"])  # the requests name the files
-            contexts = [_test_context(record, snapshot.root, run, choices, all_user_values, tracked_files)
+            suites = {(slot(one), one["declared_in"]): key[-1] for key, one in command_slots(alternatives)}
+            contexts = [_test_context(record, snapshot.root, run, choices, all_user_values, tracked_files,
+                                      suites.get((slot(run), run.get("declared_in"))))
                         for run in planned["runs"]]
             context_keys = [_env_cache_token(**context) for context, _ in contexts]
             cache_plan = {**planned, "_env": context_keys}
@@ -1291,8 +1331,16 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             cached = execution_cache.read(cache_file, expected, seen, len(planned["runs"]))
             tests = cached.get("tests", [None] * len(planned["runs"]))
             chosen = {(slot(one), one["declared_in"]) for one in picks}
-            retry = [i for i, test in enumerate(tests) if not execution_cache.finished(test)
-                     and (slot(planned["runs"][i]), planned["runs"][i].get("declared_in")) in chosen]
+            selected = [i for i, run in enumerate(planned["runs"]) if (slot(run), run.get("declared_in")) in chosen]
+            retry = [i for i in selected if not execution_cache.finished(tests[i])]
+            receipts = {}
+            for i in selected:
+                root, runner = slot(planned["runs"][i])
+                reused = execution_cache.finished(tests[i])
+                receipts[i] = {"analyzer": entry, "root": root, "runner": runner, "reused": reused,
+                               "declared_in": planned["runs"][i].get("declared_in"),
+                               "state": "ran" if reused else "not_started", "outcome": "total" if reused else "none"}
+            work.extend(receipts.values())
             if cached and not retry:
                 outcomes.update(cached["outcomes"])
                 ui_controls.extend(_control_counts([test for test in tests if test]))  # None: a run never picked
@@ -1358,6 +1406,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                 *_step_gaps(said.ci_steps)]
                         execution_cache.update_tests(tests, indices, batch["runs"], current)
                         execution_cache.retried(tests, indices, [*gaps, *current["gaps"]])
+                        for i in indices:
+                            receipt = tests[i] or {}
+                            receipts[i].update(state=receipt.get("state", "equivalent" if receipt else "not_started"),
+                                               outcome="total" if execution_cache.finished(receipt) else "none")
                         batch_gaps.extend(gaps)
                 result = _batch_result(attempt_results)
             else:
@@ -1390,7 +1442,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                            ("analyzer.unavailable", f"{entry} cannot run here")), step=STEP, analyzer=entry,
                          level="error" if result["state"] == "failed" else "warning", cause=cause,
                          remedy=result["remedy"], languages=wanted)
-                left(wanted, "failed" if result["state"] == "failed" else "unavailable", cause)
+                left(wanted, "failed" if result["state"] == "failed" else "unavailable", cause, result["remedy"])
                 if cached:
                     ui_controls.extend(_control_counts([test for test in tests if test]))
                     ui_gaps.extend(cached.get("ui_gaps", []))
@@ -1446,12 +1498,14 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
         if skipped:
-            return {"languages": {}, "skipped": f"{skipped}: no command of the project runs, the graph stays static",
-                    "remedy": "choose the commands to run in the App, or analyze with run_commands=preselected"}
+            return {"languages": {}, "requested": False, "skipped": skipped}
         every = [one for alternatives in found.values() for one in alternatives]
         for choice in choices or ():  # one the person chose that this analysis no longer offers runs nothing
             if choice["kind"] in ("tests", "starts") and choice["source"] is not None and not any(
                     _same(choice, one) for one in every):
+                work.append({"analyzer": APP if choice["kind"] == "starts" else "commands",
+                             "root": choice["root"], "runner": choice.get("runner"),
+                             "declared_in": choice.get("declared_in"), "state": "no_longer_offered", "outcome": "none"})
                 detail = (f"{choice['root']} ({choice['runner'] or 'its start'}): the command chosen to run "
                           f"({choice['source']}, {choice['declared_in'] or 'the convention'}) is no longer offered: the "
                           "project changed, or its observer did not plan here; it does not run, choose again in the App")
@@ -1467,16 +1521,22 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 say(detail, {"kind": "runner_not_observed", "path": slot(test)[0], "runner": test["runner"],
                              "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
-        staged = _stage_tests(manifest, snapshot, bus, say, record, choices, found[STAGES])
-        explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
-                        declared["gaps"] if declared else (), choices=choices)
-    return {"languages": outcomes, "app": explored, **({"stages": staged} if staged else {}),
+        staged = _stage_tests(manifest, snapshot, bus, say, record, choices, found[STAGES], work)
+        starts = picked(found[APP], choices)
+        # Module verification uses the observer selection too. Unobserved mandatory checks stay in the record.
+        suites = [one for name, group in found.items() if name not in (APP, STAGES) for one in group]
+        verification = _planned(record, suites, picked(suites, choices), keep_defaults=False)
+        explored = _app(manifest, snapshot, bus, say, verification, starts,
+                        declared["gaps"] if declared else (), choices=choices, work=work)
+    outcome = planning.outcome(work)
+    return {"requested": True, "outcome": outcome, "work": work,
+            "languages": outcomes, "app": explored, **({"stages": staged} if staged else {}),
             **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
 
 
 def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list[dict] | None,
-                 alternatives: list[dict]) -> dict | None:
+                 alternatives: list[dict], work: list[dict]) -> dict | None:
     """The stages the CI builds by name (`runner.stage_tests`), built in the container, their hosts asked about as an
     observer's: `{state, passed, failed, not_started}` and the runs in `RUNS/STAGES/STAGES.json`, each failure or stage
     that did not start a gap said; None where the pre-map states none."""
@@ -1487,6 +1547,9 @@ def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list
     if not selected:
         return None
     stages = [test for test, one in zip(runner.stage_entries(record), alternatives, strict=True) if id(one) in selected]
+    receipts = [{"analyzer": STAGES, "root": test["root"], "target": test["image"].get("target"),
+                 "state": "not_started", "outcome": "none"} for test in stages]
+    work.extend(receipts)
     out = manifest.parent / RUNS / STAGES
     bus.emit("analyzer.started", f"{STAGES}: the stages the CI builds by name", step=STEP, analyzer=STAGES)
     try:
@@ -1504,11 +1567,13 @@ def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list
     counts = {state: sum(run["state"] == state for run in seen["runs"]) for state in ("passed", "failed", "not_started")}
     bus.emit("analyzer.finished", f"{STAGES}: " + ", ".join(f"{n} {state}" for state, n in counts.items() if n),
              step=STEP, analyzer=STAGES)
+    for receipt, run in zip(receipts, seen["runs"], strict=False):
+        receipt.update(state=run["state"], outcome="total" if run["state"] == "passed" else "none")
     return {"state": "ran", **counts}
 
 
 def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),
-         choices: list[dict] | None = None) -> dict:
+         choices: list[dict] | None = None, *, work: list[dict]) -> dict:
     """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
     (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
     tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
@@ -1559,6 +1624,20 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         ready = sum(one.get("state") == "ready" for one in seen["apps"])
         bus.emit("analyzer.finished", f"{APP}: {ready} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))
+    roots = {slot(one)[0] for one in picks}
+    unexplored = {gap["path"] for gap in seen["gaps"] if gap["kind"] == "explore_failed" and gap.get("path")}
+    for one in seen["apps"]:
+        root = slot(one)[0]
+        roots.discard(root)
+        outcome = ("none" if one["state"] != "ready" else
+                   "partial" if one.get("declared_in") in unexplored else "total")
+        tests = [{key: check[key] for key in ("path", "state", "exit") if key in check}
+                 for check in one.get("tests", ())]
+        if outcome == "none" and any(check["state"] == "passed" for check in tests):
+            outcome = "partial"
+        work.append({"analyzer": APP, "root": root, "state": one["state"], "reused": bool(seen.get("reused")),
+                     "outcome": outcome, **({"tests": tests} if tests else {})})
+    work.extend({"analyzer": APP, "root": root, "state": "not_started", "outcome": "none"} for root in sorted(roots))
     return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if key in seen} | {
         "apps": len(seen["apps"]), "kept": seen["kept"]}
 

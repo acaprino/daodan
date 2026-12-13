@@ -56,9 +56,19 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
+    # A convention discovered again by the launcher must not replace the reviewed command.
+    selected = {}
+    for choice in choices or ():
+        if choice.get("kind") == "tests":
+            selected.setdefault(dynamic.slot(choice), set()).add(choice.get("declared_in"))
+
+    def omitted(test):
+        paths = selected.get(dynamic.slot(test))
+        return paths is not None and test.get("declared_in") not in paths
+
     found = {}
     for test in record.get("tests") or ():
-        if posixpath.normpath(test.get("root") or ".") != root:
+        if posixpath.normpath(test.get("root") or ".") != root or omitted(test):
             continue
         alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
         if test.get("grade") == GRADES["assistant"] and not any(
@@ -80,6 +90,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         found.setdefault(tuple(argv) if argv else (None, path), row)
     if project is not None:
         for run in _conventional_tests(record, one, Path(project)):
+            if omitted(run):
+                continue
             path = run.get("declared_in") or run["root"] or "."
             for key, entry in tuple(found.items()):
                 if (not entry["argv"] and entry["runner"] == run["runner"]
