@@ -117,7 +117,7 @@ const FIELD_LABEL: Record<string, string> = {
   present: 'Presente', disposition: 'Decisione', reason: 'Motivo',
 };
 // What names a record and is no field to read: its identity, the files and digests it was written against.
-const IDENTITY = new Set(['symbol_id', 'symbol', 'file', 'start', 'entry', 'id', 'digests', 'files']);
+const IDENTITY = new Set(['symbol_id', 'symbol', 'file', 'start', 'entry', 'id', 'digests', 'files', 'updated_at']);
 // A card's lists (`card_store.CARD_LIST_KEYS`): written by hand one per line, also when the card does not have them yet.
 const LISTS = new Set(['preconditions', 'postconditions', 'invariants', 'side_effects', 'failure_modes']);
 export const fieldName = (name: string) => FIELD_LABEL[name] ?? name;
@@ -126,19 +126,23 @@ export const recordName = (record: ProjectRecord) => {
   const { name, symbol, file, start, entry } = record.payload;
   return [name ?? symbol, file ?? start ?? entry].filter(item => typeof item === 'string' && item).join(' · ') || record.key;
 };
-// The line under a record's name: what it is for, or why it was decided, in the assistant's words.
-export const recordSummary = (record: ProjectRecord) =>
-  ['purpose', 'intent', 'reason', 'type'].map(name => record.payload[name]).find((value): value is string => typeof value === 'string');
 export const recordValue = (value: unknown): string =>
   typeof value === 'string' ? value || '(vuoto)' : typeof value === 'boolean' ? (value ? 'sì' : 'no')
   : Array.isArray(value) ? (value.every(item => typeof item === 'string') ? value.join('; ') || '(nessuno)' : plural(value.length, 'elemento', 'elementi'))
   : value === null || value === undefined ? '(assente)' : typeof value === 'object' ? plural(Object.keys(value).length, 'voce', 'voci') : String(value);
-// The fields the record has, labelled ones in their order and then the others: a record holds only those its store wrote.
-export function recordFields(record: ProjectRecord): { name: string; label: string }[] {
+// The fields the record has, labelled ones in their order and then the others: a record holds only those its store wrote. With the
+// fields a person may write (`editable`), those too, also before the record has them.
+export function recordFields(record: ProjectRecord, editable: readonly string[] = []): { name: string; label: string }[] {
   const held = Object.keys(record.payload).filter(name => !IDENTITY.has(name) && record.payload[name] !== undefined && record.payload[name] !== null);
-  const order = Object.keys(FIELD_LABEL);
-  return held.sort((a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1) || a.localeCompare(b))
-    .map(name => ({ name, label: fieldName(name) }));
+  const order = Object.keys(FIELD_LABEL), rank = (name: string) => order.indexOf(name) + 1 || order.length + 1;
+  return [...new Set([...held, ...editable])].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(name => ({ name, label: fieldName(name) }));
+}
+// Why the value of a field is not confirmed, or '' when it is: there is a value, and it is words (a text, a list of texts, yes or no).
+export function confirmable(record: ProjectRecord, name: string): string {
+  const value = record.payload[name];
+  if (value === undefined || value === null) return 'Il campo non ha ancora un valore.';
+  const words = typeof value === 'string' || typeof value === 'boolean' || (Array.isArray(value) && value.every(item => typeof item === 'string'));
+  return words ? '' : 'Si confermano un testo o un elenco di testi.';
 }
 // Whether the field is written one item per line: a list it has, or one of a card's lists.
 export const isListField = (record: ProjectRecord, name: string) => Array.isArray(record.payload[name]) || (record.kind === 'card' && LISTS.has(name));

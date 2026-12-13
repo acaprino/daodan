@@ -52,6 +52,7 @@ def _cards(manifest: Path, root: str) -> list[dict]:
     for symbol_id, file, symbol, *digests, _updated in found:
         card = payloads.get(symbol_id)
         if card is not None:
+            card.pop("updated_at", None)  # the store's bookkeeping: a rewrite of the same card is no change of it
             rows.append(_row("card", symbol_id, {"symbol_id": symbol_id, "file": file, "symbol": symbol,
                                                  "digests": dict(zip(_CARD_DIGESTS, digests)), **card},
                              [{"kind": "source", "locator": file}]))

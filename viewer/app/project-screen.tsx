@@ -7,11 +7,12 @@ import { DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from 
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { causeOf } from '../src/http.ts';
-import { Fold, Listed } from '../src/listed.tsx';
+import { Fold, List, Listed } from '../src/listed.tsx';
+import { plural } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText, RECORD_KINDS,
-  recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, recordSummary, revisionRow, sentValue, valueText,
+  analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText,
+  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
 import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
 import { RunName } from './provenance.tsx';
@@ -140,49 +141,60 @@ function RecordEditDialog({ record, name, label, onClose }: { record: ProjectRec
   </Dialog>;
 }
 
-// One field of an opened record: write it by hand where its kind allows, confirm the value it has, let it follow the assistant again
-// after a change by hand, and its history.
+// One field of an opened record: write it by hand where its kind allows, confirm the value it has, let it follow the assistant again,
+// and its history. The three buttons stay where they are, and say why when they cannot be used (R14).
 function RecordField({ record, name, label, editable, blocked }: {
   record: ProjectRecord; name: string; label: string; editable: boolean; blocked: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy);
-  const pointer = recordPointer(name), off = project === null || busy !== '', lower = label.toLowerCase();
+  const pointer = recordPointer(name), off = project === null || busy !== '', why = confirmable(record, name);
+  const manual = record.fields[pointer]?.origin === 'manual';
   return <Column gap="sm">
     <Cluster>
       {editable && <Button size="sm" variant="outline" disabled={off} onClick={() => setEditing(true)}><Icon name="rename" />Modifica</Button>}
-      <Button size="sm" variant="ghost" loading={busy === `confirm ${record.key} ${pointer}`} disabled={off || blocked}
-        onClick={() => { model.confirmRecord(record.key, pointer); }}>Conferma: {lower}</Button>
-      {record.fields[pointer]?.origin === 'manual' && <Button size="sm" variant="ghost" loading={busy === `release ${record.key} ${pointer}`}
-        disabled={off} onClick={() => { model.releaseRecord(record.key, pointer); }}>Torna al valore dell’assistente</Button>}
+      <Button size="sm" variant="ghost" loading={busy === `confirm ${record.key} ${pointer}`} disabled={off || blocked || why !== ''}
+        disabledReason={blocked ? 'Il campo ha un conflitto aperto: risolvilo prima.' : why || undefined}
+        onClick={() => { model.confirmRecord(record.key, pointer); }}>Conferma</Button>
+      {editable && <Button size="sm" variant="ghost" loading={busy === `release ${record.key} ${pointer}`} disabled={off || !manual}
+        disabledReason={manual ? undefined : 'Il campo ha già il valore dell’assistente.'}
+        onClick={() => { model.releaseRecord(record.key, pointer); }}>Torna al valore dell’assistente</Button>}
     </Cluster>
     <FieldHistory id={record.key} field={pointer} label={label} />
     {editing && <RecordEditDialog record={record} name={name} label={label} onClose={() => setEditing(false)} />}
   </Column>;
 }
 
-// A record opened: what it says and who wrote it, its conflicts, and each field behind its row.
+// A record opened: what it says and who wrote it, its conflicts, and one field at a time, chosen, with its buttons and history. A field
+// the kind lets a person write is offered also before the record has it.
 function RecordDetails({ record, editable }: { record: ProjectRecord; editable: readonly string[] }) {
   const project = useModelSlice(s => s.project);
-  const conflicts = openConflicts(project, record.key);
+  const conflicts = openConflicts(project, record.key), fields = recordFields(record, editable);
+  const [name, setName] = useState(() => fields[0]?.name ?? '');
+  const field = fields.find(item => item.name === name) ?? fields[0];
   return <Column gap="md">
     <DescriptionList aria-label={recordName(record)} items={recordFacts(record)} />
     {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
-    {recordFields(record).map(({ name, label }) =>
-      <Fold key={name} label={`${label}: chi l’ha scritto e confermato`}>
-        <RecordField record={record} name={name} label={label} editable={editable.includes(name)}
-          blocked={conflicts.some(conflict => conflict.field_path === recordPointer(name))} />
-      </Fold>)}
+    {field && <>
+      <FormField label="Campo">
+        <Select size="sm" value={field.name} options={fields.map(item => ({ value: item.name, label: item.label }))} onValueChange={setName} />
+      </FormField>
+      <RecordField key={field.name} record={record} name={field.name} label={field.label} editable={editable.includes(field.name)}
+        blocked={conflicts.some(conflict => conflict.field_path === recordPointer(field.name))} />
+    </>}
   </Column>;
 }
 
+const PAGE = 20;
 // The records of the file at the head, of the kind chosen, read when they are shown: a search over their texts, one row per record,
-// opened in place.
+// opened in place, the first ones and then more on request. The choice of the kind and the search stay in place while they are read.
 function Records() {
   const s = useModel();
   const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(PAGE);
   const project = s.project, records = s.records;
   useEffect(() => { model.loadRecords(); }, [project?.head, s.recordKind]);
+  useEffect(() => { setShown(PAGE); }, [search, s.recordKind]);
   if (!project) return muted(s.projectError || recordedText(s.server?.project));
   const kind = RECORD_KINDS.find(item => item.value === s.recordKind) ?? RECORD_KINDS[0];
   const found = records ? records.records.filter(record => recordMatches(record, search)) : [];
@@ -191,18 +203,19 @@ function Records() {
     <FormField label="Che cosa">
       <Select size="sm" value={kind.value} options={[...RECORD_KINDS]} onValueChange={value => model.pickRecordKind(value as RecordKind)} />
     </FormField>
-    {records && records.records.length > 0 && <SearchField aria-label={`Cerca in ${kind.label.toLowerCase()}`} placeholder="Cerca per nome, file o testo…"
-      value={search} onValueChange={setSearch} />}
-    {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge">{s.recordsError}</Note>}
+    <SearchField aria-label={`Cerca in ${kind.label.toLowerCase()}`} placeholder="Cerca per nome, file o testo…" value={search} onValueChange={setSearch} />
+    {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge"
+      actions={<Button size="sm" variant="outline" onClick={() => { model.loadRecords(); }}>Rileggi</Button>}>{s.recordsError}</Note>}
     {!records ? (!s.recordsError && muted('Leggo il file…'))
       : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan: entrano nel file quando l’App registra l’analisi seguente.`)
       : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
       : <>
-        {search.trim() && <Text as="p" variant="note">{`${found.length} di ${records.records.length}`}</Text>}
-        <Listed label={kind.label} more={count => `Altre ${count} voci`} items={found.map(record =>
-          <Fold key={record.key} label={recordName(record)} summary={recordSummary(record)}>
-            <RecordDetails record={record} editable={records.editable} />
-          </Fold>)} />
+        <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>
+        <List label={kind.label} items={found.slice(0, shown).map(record =>
+          <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} /></Fold>)} />
+        {found.length > shown && <Cluster>
+          <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, found.length - shown)}`}</Button>
+        </Cluster>}
       </>}
   </Column>;
 }

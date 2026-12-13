@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
   analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
-  fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
-  recordSummary, recordValue, releaseBody, revisionRow, sentValue, valueText,
+  confirmable, fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
+  recordValue, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
 import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
@@ -77,9 +77,12 @@ const node: ProjectRecord = {
 
 test('a record says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
   assert.deepEqual([recordName(card), recordName(review), recordName(node)], ['run · src/a.py', 'v2-abc', 'Pagamenti']);
-  assert.deepEqual([recordSummary(card), recordSummary(review), recordSummary(node)], ['Runs the job', 'a test helper', 'funzionalità']);
   // the identity, the files and the digests are no fields to read; the labelled fields come in their order
   assert.deepEqual(recordFields(card).map(field => field.name), ['purpose', 'side_effects', 'notes']);
+  // a field the kind lets a person write is offered before the record has it, and confirmed only once it has words
+  assert.deepEqual(recordFields(card, ['purpose', 'invariants']).map(field => field.name), ['purpose', 'invariants', 'side_effects', 'notes']);
+  assert.deepEqual([confirmable(card, 'purpose'), confirmable(card, 'invariants'), confirmable(node, 'arrows'), confirmable(node, 'present')],
+    ['', 'Il campo non ha ancora un valore.', 'Si confermano un testo o un elenco di testi.', '']);
   assert.deepEqual(recordFacts(card), [
     { name: 'Scopo', value: 'Runs the job' }, { name: 'Effetti collaterali', value: 'writes the ledger; sends a mail' }, { name: 'Note', value: 'Nightly' },
     { name: 'Scritto da', value: 'proposta dell’IA · meta_code' },
@@ -247,9 +250,14 @@ test('the project is read with the graph, and a change made by hand is sent with
   assert.equal(asked('/api/app/project/records'), 1);
   assert.deepEqual(model.snapshot().records, { head: 3, kind: 'card', editable: ['purpose', 'notes'], records: [card] });
   model.pickRecordKind('entry_review');
-  for (let i = 0; i < 3; i++) await turn();
+  assert.equal(model.snapshot().records, null);
+  await model.loadRecords();
   assert.equal(asked('/api/app/project/records'), 2);
   assert.equal(model.snapshot().records?.kind, 'entry_review');
+  // the same records asked again while they are on their way are not asked twice
+  model.pickRecordKind('card');
+  await Promise.all([model.loadRecords(), model.loadRecords()]);
+  assert.equal(asked('/api/app/project/records'), 3);
   assert.equal(await model.editRecord('card:s1', '/payload/side_effects', ['writes the ledger']), true);
   for (let i = 0; i < 5; i++) await turn();
   assert.deepEqual(calls.filter(call => call.path === '/api/app/project/edit').at(-1)?.body,

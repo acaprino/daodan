@@ -53,6 +53,8 @@ export function createModel(host: Host) {
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
+  // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
+  let recordsAsked = '';
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -191,6 +193,7 @@ export function createModel(host: Host) {
     graphAsked += 1;
     flowsAsked += 1;
     flowDetailAsked += 1;
+    recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
       flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
@@ -421,22 +424,24 @@ export function createModel(host: Host) {
     if (ok) reread();
     return ok;
   }
-  // The records of the kind chosen at the head in view, read once for a head and a kind: a refusal is said beside them, and the
-  // records of another kind are not shown as the chosen ones while it is read.
+  // The records of the kind chosen at the head in view, read once for a run, a head and a kind: an answer that comes after another
+  // run, head or kind was asked is dropped, and a refusal is said in their place, to be asked again.
   async function loadRecords(): Promise<void> {
-    const head = now.project?.head, kind = now.recordKind;
-    if (head === undefined || (now.records?.head === head && now.records.kind === kind)) return;
+    const head = now.project?.head, kind = now.recordKind, asked = `${ctx(now)?.run_id} ${head} ${kind}`;
+    if (head === undefined || recordsAsked === asked || (now.records?.head === head && now.records.kind === kind)) return;
+    recordsAsked = asked;
     try {
       const found = await get<Omit<Records, 'kind'>>(recordsQuery(kind));
-      if (now.recordKind === kind) set({ records: { ...found, kind }, recordsError: '' });
+      if (recordsAsked === asked) set({ records: { ...found, kind }, recordsError: '' });
     } catch (error) {
-      if (now.recordKind === kind) set({ recordsError: causeOf(error) });
+      if (recordsAsked === asked) set({ records: null, recordsError: causeOf(error) });
+    } finally {
+      if (recordsAsked === asked) recordsAsked = '';
     }
   }
+  // Another kind chosen: its records are read by the screen that shows them.
   function pickRecordKind(kind: RecordKind): void {
-    if (kind === now.recordKind) return;
-    set({ recordKind: kind, records: null, recordsError: '' });
-    loadRecords();
+    if (kind !== now.recordKind) set({ recordKind: kind, records: null, recordsError: '' });
   }
   // The history of one field at the head in view, read once: a refusal is said and can be asked again.
   async function loadFieldHistory(ref: string, field: string): Promise<void> {

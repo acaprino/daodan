@@ -766,6 +766,12 @@ def _field_key(pointer: str) -> str:
     return pointer
 
 
+def _source(sources: dict, pointer: str) -> dict | None:
+    """Who produced the field at `pointer` as a version's `sources` name it: the field itself, or the field it is
+    inside (`/payload/purpose` of a record has the producer of `payload`)."""
+    return sources.get(_field_key(pointer)) or sources.get((JsonPointer(pointer).parts or [""])[0])
+
+
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     """The value an analysis brings for the field of `edit` in `version` (the incoming row) and its provenance: who
     owns a manual edit, in one place (`docs/specs/project-file.md`, «Manual edits and conflicts»; [deciso, su delega, provvisorio], `T2.E.7`). The `.daodan`
@@ -774,7 +780,7 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
-    producer = (version.get("sources") or {}).get(_field_key(edit["field_path"]))
+    producer = _source(version.get("sources") or {}, edit["field_path"])
     return _lookup(fields, edit["field_path"]), producer or {
         "origin": version.get("provenance") or "analysis",
         "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
@@ -1006,9 +1012,7 @@ def _field_producer(row: dict | None, field_path: str) -> dict:
     not there had its absence from the analysis."""
     if row is None:
         return {"origin": "analysis"}
-    sources = row["sources"]
-    return dict(sources.get(_field_key(field_path)) or sources.get((JsonPointer(field_path).parts or [""])[0])
-                or {"origin": row["provenance"]})
+    return dict(_source(row["sources"], field_path) or {"origin": row["provenance"]})
 
 
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:

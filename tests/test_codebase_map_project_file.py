@@ -731,7 +731,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
                                 "map_flow:f1", "map_node:n1"]
         one = kept["card:s1"]
         assert (one["payload"]["purpose"], one["payload"]["symbol"], one["payload"]["digests"]["body_hash"]) == \
-            ("Runs the job", "run", "b") and "identity" not in one["payload"]
+            ("Runs the job", "run", "b") and "identity" not in one["payload"] and "updated_at" not in one["payload"]
         assert (one["provenance"], one["sources"]) == ("model", {"payload": {"origin": "model", "producer": "meta_code"}})
         assert kept["entry_review:v2-abc"]["payload"] == {"entry": "v2-abc", "disposition": "excluded", "reason": "a test helper"}
         assert kept["map_node:n1"]["sources"]["payload"]["producer"] == "system_map"
@@ -747,6 +747,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
         assert analyse() == 4
         (conflict,) = project_file.conflicts(db)
         assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "Runs the nightly job"}
+        assert conflict["provenance"] == {"origin": "model", "producer": "meta_code"}  # the payload's producer
         assert project_records.kept(db, kind="card")[0]["payload"]["purpose"] == "Runs the job"
         assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="alfio") == 5
         # R6: the system map is gone and a store cannot be read: their records end, with a gap that says why
