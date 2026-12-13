@@ -959,6 +959,7 @@ export function createModel(host: Host) {
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
+    recheckSecurity: () => get<import('./security.ts').SecurityReport>('/api/app/security'),
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), flowShown: () => set({ flowWanted: false }), openGroup, closeGroup, toggleGroup,

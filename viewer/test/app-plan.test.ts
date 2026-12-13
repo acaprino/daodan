@@ -181,3 +181,14 @@ test('the end of an analysis says its outcome for Windows notices, and nothing w
   const failedStep = of({ ...donePlan, steps: donePlan.steps.map((step, i) => (i === 0 ? { ...step, state: 'failed' as const } : step)) }, { pass: { state: 'fresh' } });
   assert.equal(finishedNotice(failedStep)?.title, 'Analisi incompleta.');
 });
+
+test('the final receipt distinguishes missing coverage from warnings on a registry tag', () => {
+  const security = { state: 'partial' as const, checked: 1, alerts: [], findings: 0, possible: 0, releases: 0 };
+  const result = (registry: number) => of({ ...PLAN, gaps: [], actions: [], steps: [
+    { ...PLAN.steps.at(-1)!, state: 'done' as const, security: { ...security, registry } },
+  ] }, { pass: { state: 'fresh' } });
+  assert.equal(finishedNotice(result(0))?.title, 'Analisi completata con lacune.');
+  assert.equal(finishedNotice(result(1))?.title, 'Analisi completata con avvisi sulle dipendenze.');
+  assert.equal(planSteps(result(1))[0].tone, 'warning');
+  assert.equal(gapRows(result(1))[0].detail, 'Copertura parziale');
+});

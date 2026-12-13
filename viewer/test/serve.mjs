@@ -392,6 +392,15 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  if (path === '/api/app/security') {
+    const findings = Array.from({ length: 7 }, (_, index) => ({
+      ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test-' + index, malware: true,
+      sources: {}, kev: {}, epss: {}, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }],
+    }));
+    return route.fulfill({ json: { run_id: 'demo', state: 'partial', checked: 1, findings, unresolved: [], releases: [],
+      gaps: { manifest_unreadable: 1 }, tags: [{ name: 'lib-ciao', tag: 'latest', installed_version: '20.1.7',
+        version: '20.1.8', root: 'web', findings: [] }] } });
+  }
   if (path === '/api/app/entries') return route.fulfill({ json: { entries: [
     { kind: 'rotta', name: '/orders', method: 'POST', site: 'server/orders.ts:12', handler: 'save' }, { kind: 'comando', name: 'build', method: '', site: 'package.json', handler: '' }] } });
   if (path === '/api/app/unlinked') return route.fulfill({ json: { count: 1, gaps: [{ site: 'web/api.ts:8', symbol: 'web/api.ts::load', reason: 'nessun modulo offre questa rotta' }] } });
