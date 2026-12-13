@@ -180,9 +180,26 @@ def test_live_review_stays_within_the_lent_catalogue_sites(live_llm_env, secretl
     tech["host_hints"] = [{"basis": "domain", "host": "api.telegram.org", "tech": "telegram",
                            "path": "src/telegram/client.py", "line": 7, "scan": "origin",
                            "source": stack_recognition.HOST_SOURCE}]
-    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env, seconds=300,
+    engine = llm_gateway.remote_engine("openrouter-sonnet", environment=live_llm_env, seconds=300,
                                        data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    send = engine.run
+    calls = []
+
+    def synthetic_only(task, say, cancelled):
+        rows = [json.loads(line) for line in task["prompt"].splitlines()]
+        expected = [("literal", "tests/test_notifications.py", 3), ("literal", "examples/client.py", 2),
+                    ("domain", "src/telegram/client.py", 7)]
+        assert not calls and not task.get("mcp") and not task.get("tools")
+        assert rows == [{"site": i, "tech": "telegram", "host": "api.telegram.org", "basis": basis,
+                         "path": path, "line": line} for i, (basis, path, line) in enumerate(expected, 1)]
+        calls.append(True)
+        outcome = send({**task, "retry_on_transient": False, "retry_on_timeout": False}, say, cancelled)
+        print("SYNTHETIC-ONLY", outcome["state"], "single request")
+        return outcome
+
+    engine.run = synthetic_only
     result = hosts.ensure(tmp_path / "manifest.sqlite", record=tech, engine=engine, environment=live_llm_env)
+    assert len(calls) == 1
     assert result["state"] == "ran" and not result["gaps"], result["gaps"]
     proposals = result["output"]["proposals"]
     assert {p["line"] for p in proposals if p["strength"] == "mentioned"} == {2, 3}
