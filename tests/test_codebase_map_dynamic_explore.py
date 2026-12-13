@@ -747,6 +747,112 @@ def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
         assert "PRIVATE-" not in text
 
 
+def test_bracketed_long_and_popup_queries_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A query with brackets, one longer than the text the driver keeps, and one only a popup sends."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (req.url.startsWith('/list?')) return res.end(`<!doctype html><title>list</title>
+        <button onclick="window.open('/share?filter[owner]=PRIVATE-P')">Share</button>`);
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>other</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    seeds = ["/detail?token=PRIVATE-Q&pad=" + "x" * 400, "/list?ids[]=PRIVATE-B"]
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=seeds)
+    [detail] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = detail["controls"]
+    assert press["state"] == "failed" and "?[query]" in press["reason"] and detail["errors"], press
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /list?[query]" in log and "GET /share?[query]" in log, log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
+def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_path, browser):
+    """Network, cache, service worker, a cut body and another origin, in the press's own visit."""
+    server = """const http = require('http'), fs = require('fs');
+    const seen = {};
+    const page = `<!doctype html><title>sw</title><button id=go>Load</button><script>
+      navigator.serviceWorker.register('/sw/worker.js', { scope: '/sw/' });
+      document.getElementById('go').addEventListener('click', async () => {
+        for (let i = 0; i < 2; i++) await (await fetch('/cache')).text();
+        await fetch('/cut').then(r => r.text()).catch(() => {});
+        const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+        new Image().src = 'http://' + other + ':' + location.port + '/pixel';
+        if (!navigator.serviceWorker.controller) await new Promise(done => {
+          navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); setTimeout(done, 1000); });
+        await (await fetch('/sw/generated')).text();
+        await (await fetch('/sw/echo')).text();
+        document.title = 'done';
+      });
+    </script>`;
+    const worker = `self.addEventListener('install', () => self.skipWaiting());
+      self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', event => {
+        const { pathname } = new URL(event.request.url);
+        if (pathname === '/sw/generated') event.respondWith(new Response('local'));
+        else if (pathname === '/sw/echo') event.respondWith(fetch(event.request));
+      });`;
+    http.createServer((req, res) => {
+      const path = req.url.split('?')[0];
+      seen[path] = (seen[path] || 0) + 1;
+      fs.writeFileSync('seen.json', JSON.stringify(seen));
+      if (path === '/sw/worker.js') { res.setHeader('content-type', 'text/javascript'); return res.end(worker); }
+      if (path === '/cache') { res.setHeader('cache-control', 'max-age=600'); return res.end('cached'); }
+      if (path === '/cut') { res.setHeader('content-length', '10'); res.write('abc'); return setTimeout(() => res.socket.destroy(), 50); }
+      if (path === '/sw/echo') return res.end('echo');
+      res.setHeader('content-type', 'text/html'); res.end(path === '/sw/page' ? page : 'other');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/sw/page"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/sw/page"]
+    [press] = page["controls"]
+    counts = press["exchanges"]
+    assert press["state"] == "pressed" and (counts["cache"], counts["worker"]) == (1, 2), press
+    assert counts["network"] >= 3 and counts["other_origin"] >= 1, counts
+    assert [why for why in counts["failed"] if why.startswith("net::ERR_")] and sum(counts["failed"].values()) == 1, counts
+    assert page["exchanges"]["network"] >= 1 and result["visits"] == {"opened": 3, "closed": 3}
+    seen = json.loads((tmp_path / "proj/seen.json").read_text(encoding="utf-8"))
+    assert (seen.get("/cache"), seen.get("/sw/generated")) == (1, None)  # the counts asked for nothing
+
+
+def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tmp_path, browser):
+    proxy = free_port()
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.url === '/api/save') return res.end('{}');
+      res.end(`<!doctype html><button onclick="fetch('/api/save', { method: 'POST' })">Save</button>
+        <button onclick="document.title = 'reset'">Reset</button>`);
+    }).listen(PORT, '127.0.0.1');
+    const sockets = new Set();
+    const relay = http.createServer((req, res) => {  // the run's proxy, which goes away after the first save
+      const target = new URL(req.url);
+      const upstream = http.request({ host: target.hostname === 'localhost' ? '127.0.0.1' : target.hostname, port: target.port,
+        path: target.pathname + target.search, method: req.method, headers: req.headers }, answer => {
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+        if (target.pathname === '/api/save') res.on('finish', () => { relay.close(); for (const s of sockets) s.destroy(); });
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');
+    relay.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });"""
+    launch = "chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })"
+    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={
+        "workers: 4": "workers: 1",
+        launch: launch.replace("headless: true,", f"headless: true, proxy: {{ server: 'http://127.0.0.1:{proxy}', "
+                                                  "bypass: '<-loopback>' },")})
+    found = controls(result, "/")
+    save, reset = found[("button", "Save")], found[("button", "Reset")]
+    assert save["state"] == "pressed" and [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
+    assert reset["state"] == "failed" and "ERR_PROXY_CONNECTION_FAILED" in reset["reason"], reset
+    assert any("ERR_PROXY_CONNECTION_FAILED" in why for why in reset["exchanges"]["failed"]), reset
+    assert result["visits"] == {"opened": 3, "closed": 3}
+
+
 def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):
     assert login(logins, "/inplace") == {**MARKED, "refused": 1}
 

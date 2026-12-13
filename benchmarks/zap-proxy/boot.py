@@ -1,4 +1,4 @@
-"""Synthetic PID reuse or an in-flight browser visit on a disposable Kiri guest."""
+"""Synthetic PID reuse, an in-flight browser visit or a running scanner on a disposable Kiri guest."""
 import contextlib
 import json
 import os
@@ -22,6 +22,9 @@ def create(engine, pid):
 def trial(step, result):
     disk = Path("/opt/probe/boot-control.json")
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    if os.environ.get("KIRI_SCAN") == "1":  # the scanner runs beside Kiri, in its own namespaces: no engine
+        import boot_scan
+        return (boot_scan.before if step == "before" else boot_scan.after)(boot, result)
     with container.lease() as engine:
         if os.environ.get("KIRI_VISIT") == "1":
             import boot_visit

@@ -56,13 +56,12 @@
 - For the graph, the pages ask only for views (`viewer/src/model.ts`, `viewer/app/model.ts`): they receive the open
   nodes in view and their edges, never the whole envelope.
 - The filter never opens a group. `highlight` keeps every node, dims the others and lights a closed group with the
-  number of matching nodes inside; `hide` keeps only the chosen natures and contracts edges through hidden nodes,
-  keeping the steps and their evidence (`system_levels._contract`). A nature that no node has or holds is reported
-  `absent`.
+  number of matching nodes inside. `hide` contracts edges through hidden nodes, keeping the steps and their evidence
+  per compatible profile. It keeps [dense junctions](2026-12-13-project-simple-paths-by-hidden-component.md)
+  dim to avoid multiplying edges. A nature that no node has or holds is reported `absent`.
 - A group with more children than `app_view.BLOCK` (300) opens in blocks: the first 300 by name and a node «altri N»
   that holds the rest and opens into the next block in its place (`app_view._block`). No child is lost.
-- No cap cuts in silence: a cap of computation is a gap that says what was left out (`visual.LIMIT` symbols of a file,
-  `system_levels.MAX_PATHS` steps of the contraction).
+- Every computation limit produces a gap that says what was left out, including symbols beyond `visual.LIMIT`.
 - A file that several modules hold is drawn once, under the smallest of them (`app_view._top`).
 
 **The drawing.**

@@ -18,6 +18,7 @@ You are reviewing for the {dimension} dimension.
 - Selection: .team-review/02-selection.md
 - Codebase Map: the complete run named in the context
 - Map documents: for a job with `map`, `{job.map}`; read each whole before the assigned files
+- Passive alerts: for a job with `passive`, `{job.passive}`: what ZAP reported on a response of the named handler (`tool-reported`), a lead to confirm in its code and never a finding alone; an HTTP 500 alone shows no traceback
 
 ### Epistemic status of the shared context
 

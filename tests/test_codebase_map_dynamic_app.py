@@ -1804,7 +1804,9 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
                                      '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}',
                                      "[" * 100000, '{"pages": [{"url": "/", "controls": "x"}], "totals": {}}',
                                      '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
-                                     '"state": "pressed", "requests": [{}]}]}], "totals": {}}'])
+                                     '"state": "pressed", "requests": [{}]}]}], "totals": {}}',
+                                     '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
+                                     '"state": "pressed", "handler": {"url": "/a.js", "line": 1}}]}], "totals": {}}'])
 def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output):
     from daodan.core import observed_entries, passive
     manifest = tmp_path / "manifest.sqlite"
@@ -1837,6 +1839,26 @@ def test_a_malformed_driver_record_is_no_result(tmp_path, written):
     # The project shares the output folder with the driver: what it writes there is no record of a start.
     seen = observe(tmp_path, Played({"app-0.json": written}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"}))
     assert seen["state"] == "ran" and [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"], seen
+
+
+@pytest.mark.parametrize("family,name,site", [
+    ("python", "a.py", {}), ("python", "a.py", {"callees": [{"kind": "project", "name": "f"}]}),
+    ("python", "a.py", {"line": None, "callees": []}), ("node", "a.js", {"callees": [{"kind": "package", "name": "f"}]})])
+def test_a_malformed_server_site_is_left_out_of_a_valid_exploration(tmp_path, family, name, site):
+    # One site the recorder contract (`dynamic.well_formed`) refuses neither voids the pages nor stops the join.
+    import jsonschema
+    from daodan.core import snapshot
+    project = write(tmp_path / "proj", {name: "def g():\n    f()\n\ndef f():\n    pass\n" if family == "python"
+                                        else "function g() {\n  f();\n}\nfunction f() {}\n"})
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sites = [{"file": name, "line": 1, "column": 4 if family == "python" else 2, "name": "f", "role": "call", **site}]
+    pages = [{"url": "/", "controls": [{"role": "button", "name": "Go", "state": "pressed", "server_sites": sites}]}]
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid({"pages": pages, "totals": {}})
+    joined = app._join_control_calls(manifest, pages, "pyproject.toml" if family == "python" else "package.json", family)
+    [control] = joined[0]["controls"]
+    # a package callee without its module is the reader's `unknown` package; the other sites are left out
+    assert [row["callee"].split()[:2] for row in control.get("joined", ())] == ([["npm", "unknown"]] if family == "node" else [])
 
 
 def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path):

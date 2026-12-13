@@ -51,6 +51,14 @@ and the app record keeps the application's output only for a failed start.
 Inside the VM the driver writes every query its browser sent as `?[query]` in
 the exploration's free text, its failures and the log. Paths, labels, bodies,
 cookies and a query the application prints in another form still require review.
+Each browser visit also writes its exchanges with the app's origin by network,
+cache, service worker and failure, its requests to another origin, and the
+report counts visits opened and closed. These counts are not yet compared with
+ZAP history.
+A coverage review gives each alert bound to a handler only to the discovery
+job whose files hold that handler, from the map run's current links, and names
+in its gaps an incomplete scan, alerts without a single handler and alerts
+withheld because the links are stale or the handler changed.
 
 ## Proposal
 

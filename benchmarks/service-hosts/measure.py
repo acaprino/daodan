@@ -46,7 +46,11 @@ def sample(name, project):
         return
     source = json.loads((ROOT / "examples" / name / "source.json").read_bytes())
     repo = source["repo"].removeprefix("https://github.com/")
-    url = f"https://codeload.github.com/{repo}/tar.gz/{source['commit']}"
+    fetch_sources(project, repo, source["commit"])
+
+
+def fetch_sources(project, repo, commit):
+    url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
     extensions = {Path(p).suffix for p in SOURCES} | {".jsx", ".exs", ".kts", ".cts", ".mts", ".mjs", ".cjs"}
     with urllib.request.urlopen(url, timeout=90) as stream, tarfile.open(fileobj=stream, mode="r|gz") as archive:
         for member in archive:
@@ -75,7 +79,13 @@ def measure(manifest, node):
     print(json.dumps({"version": stack_analyser.VERSION, "ms": round(elapsed * 1000), "hints": hints,
                       "node_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
                       "worker_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                      "unreadable": [g["path"] for g in record["gaps"] if g["kind"] == "host_values_unreadable"],
                       "gaps": sorted(g["kind"] for g in record["gaps"]), "sites": sites}))
+
+
+def read_once(manifest, node):
+    command = [sys.executable, "-B", __file__, str(manifest), node]
+    return json.loads(subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True).stdout)
 
 
 @pytest.mark.parametrize("name", ["literals", "atuin", "healthchecks", "caprine"])
@@ -93,9 +103,7 @@ def test_measure(tmp_path, name):
         files = [rel for rel, _ in store.iter_listed()]
 
     def profile(node):
-        command = [sys.executable, "-B", __file__, str(manifest), node]
-        readings = [json.loads(subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True).stdout)
-                    for _ in range(3)]
+        readings = [read_once(manifest, node) for _ in range(3)]
         assert files and all(r["sites"] == readings[0]["sites"] for r in readings)
         assert all(r["hints"] == readings[0]["hints"] for r in readings)
         stats = {k: max(r[k] for r in readings) for k in ("worker_kib", "node_kib")}

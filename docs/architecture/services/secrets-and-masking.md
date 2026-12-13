@@ -91,10 +91,10 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
    deletes any other output whose bytes hold a value; `mask_row` masks the `cause` and `commit_failed` fields of a
    row.
 6. **Queries the browser sent.** `masker` knows environment values only and runs on the host after the copy. Inside
-   the container `explore.cjs` keeps the queries its browser asked for and writes each, wherever it appears in a
-   string of `explore-<n>.json`, in `between_error`, in the driver's own failure and in `app-<n>.log`, as `?[query]`
-   (from the `?` up to a blank, quote or bracket). A query printed decoded, without its `?` or cut otherwise stays
-   as written. `app-<n>.json` holds the app's output only when the start failed, before any visit.
+   the container `explore.cjs` keeps the queries its browser context asked for, popups included, and writes each,
+   wherever it appears in a string of `explore-<n>.json`, in `between_error`, in the driver's own failure and in
+   `app-<n>.log`, as `?[query]`. Each query is replaced as written, longest first, before the driver shortens a
+   text. A query the application prints decoded, without its `?` or cut stays as written. `app-<n>.json` holds the app's output only when the start failed, before any visit.
 7. **Values that travel in clear.** The variables `dotenv_env` selects (`exported`) and those of `secret_env` are
    `-e` arguments of every phase behind the proxy (tool install, prepare, generate, CI steps, execute);
    `secret_env` also enters the environment of a proxied service. A service image written with `${NAME}` is filled

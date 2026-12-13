@@ -2450,6 +2450,36 @@ def natured() -> dict:
             "gaps": [], "meta": {}, "technologies": []}
 
 
+def test_hide_keeps_each_profile_separate_and_common_steps_available():
+    envelope = natured()
+    first, last = envelope["relations"][:2]
+    first.update(profile="dev", condition="dev only")
+    last.update(profile="prod", condition="prod only")
+
+    def paths(profile=None):
+        return app_view.view(envelope, natures=["logico"], mode="hide", profile=profile)["edges"]
+
+    assert paths() == paths("dev") == paths("prod") == []
+    last.pop("profile")
+    last.pop("condition")
+    envelope["relations"].append({**first, "ref": "production-edge", "profile": "prod", "condition": "prod only"})
+    assert {e["profile"] for e in paths()} == {"dev", "prod"}
+    assert len({e["id"] for e in paths()}) == 2
+    for p in ("dev", "prod"):
+        [edge] = paths(p)
+        assert edge["profile"] == p and edge["condition"] == f"{p} only"
+        assert [part.get("profile") for part in edge["steps"]] == [p, None]
+
+
+@pytest.mark.parametrize("position", [0, 1])
+def test_conflict_and_weakest_grade_are_independent_when_hiding(position):
+    envelope = natured()
+    envelope["relations"][position].update(status="observed", conflict=True)
+    envelope["relations"][1 - position]["status"] = "uncertain"
+    [edge] = app_view.view(envelope, natures=["logico"], mode="hide")["edges"]
+    assert edge["status"] == "uncertain" and edge["conflict"]
+
+
 def test_opening_closing_and_filtering_in_any_order_give_the_same_view():
     envelope = natured()
     for mode in app_view.MODES:

@@ -86,7 +86,7 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   tunnel Modal, verificato anche dal controllore esterno.
 - [ ] Ripetere i controlli nel launcher ordinario con i limiti dell'analisi e i servizi
   autorizzati dal progetto. Verificare anche che gli output di Daodan escludano i dati grezzi.
-- [x] [Tenere nella VM il log dell'app](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
+- [x] In `2d9860dd` e `f696a2d5` [tenere nella VM il log dell'app](../../benchmarks/zap-proxy/README.md#errors-and-logs-before-measurement)
   per il gruppo con richiesta passiva e togliere l'output dell'app pronta dal suo record.
   Nel driver scrivere `?[query]` al posto di ogni query inviata dal browser, negli errori,
   nel testo del rapporto e nel log. Verificato in Kiri con Python e Node e con una navigazione
@@ -134,8 +134,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] In `5384ce0b` interrompere la [VM durante una visita sintetica](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
   con Chromium in attesa del corpo della risposta e senza ZAP. Nella seconda VM Linux
   il recupero elimina le risorse abbandonate e preserva la corsa attiva anche al secondo passaggio.
-- [ ] Verificare indipendentemente file e dati temporanei con lo scanner in esecuzione.
+- [x] In `b7655ba5` verificare indipendentemente file e dati temporanei con lo [scanner in esecuzione](../../benchmarks/zap-proxy/README.md#scanner-files-across-linux-boots-before-measurement).
   Il ripristino del disco in una VM diversa non simula un guasto fisico dell'host.
+  La prima corsa ha trovato una cartella vuota della prova in `/var/tmp`: la prova non la crea più.
 - [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
   [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
   [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono
@@ -206,9 +207,11 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `9bc9e7bb`, nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
   verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
   e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
-- [ ] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
+- [x] In `caddea40`, in `dynamic/explore.cjs`, controllare ogni destinazione del browser con il parser URL e distinguere
   risposte dalla rete, cache, service worker ed errori. Contare aperture, chiusure e scambi
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
+  I [conteggi](../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)
+  coprono ciò che il contesto del browser riporta: non provano che ogni scambio sia stato visto.
 - [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
@@ -230,11 +233,11 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `935a446d` [evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
   Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
   in esecuzione resta il primo risultato con `execution_not_repeated`.
-- [x] [Leggere i file del driver con uno schema JSON](../../benchmarks/zap-proxy/README.md#malformed-driver-files-before-measurement)
+- [x] In `157f6ccf` e `f696a2d5` [leggere i file del driver con uno schema JSON](../../benchmarks/zap-proxy/README.md#malformed-driver-files-before-measurement)
   (`jsonschema`). Un record o un rapporto con tipi sbagliati, campi del motore o annidamento
   eccessivo vale come assente. Verificati la lacuna pianificata, `app_not_started` e
   l'assenza di pagine illeggibili salvate.
-- [x] [Conservare la lacuna pianificata](../../benchmarks/zap-proxy/README.md#refused-copies-and-unstarted-requests-before-measurement)
+- [x] In `94417e16` [conservare la lacuna pianificata](../../benchmarks/zap-proxy/README.md#refused-copies-and-unstarted-requests-before-measurement)
   quando Kiri rifiuta una copia successiva e quando il piano non avvia la partenza richiesta.
   Nel primo caso nessuna pagina della corsa fallita resta salvata.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
@@ -250,7 +253,7 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
   nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
   URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
 
-- [x] [Ricontrollare i puntatori delle evidenze](../../benchmarks/zap-proxy/README.md#saved-evidence-pointers-before-measurement)
+- [x] In `5ee9f141` e `7285a455` [ricontrollare i puntatori delle evidenze](../../benchmarks/zap-proxy/README.md#saved-evidence-pointers-before-measurement)
   alla riapertura con la stessa regola della scrittura (`/alerts/<indice>`). Il record intero,
   i conteggi, un puntatore malformato o con zeri iniziali non mostrano avvisi e non interrompono la vista.
 
@@ -277,11 +280,15 @@ deve risolvere il proprio avviso. Un riferimento invalido annulla la scrittura s
 - [x] `da459f32` documenta la risposta di `codebase_map_flows` e verifica con lo stesso
   [campione](../../benchmarks/zap-proxy/test_delivery.py) copertura, lacune ed evidenze
   `tool-reported` negli ingressi e nella scheda del gestore.
-- [ ] Nella [review](../architecture/services/review.md) consegnare l'avviso solo al revisore del gestore
+- [x] In `6b61d025`, nella [review](../architecture/services/review.md), consegnare l'avviso solo al revisore del gestore
   identificato. La scheda del flusso e il pacchetto del revisore sono due passaggi distinti.
+  La [prova di consegna](../../benchmarks/zap-proxy/README.md#reviewer-delivery-before-measurement) usa link
+  sintetici: un gestore cambiato o link non correnti non consegnano nulla e lasciano una lacuna.
 - [ ] Seguire un avviso sintetico dal browser al record, all'App, alla risposta MCP e al pacchetto del
   revisore. Confrontare riferimenti e valori ripuliti. Provare una pagina di controllo, un ingresso
   ambiguo e uno mai visitato. Il solo HTTP 500 non dimostra la presenza di un traceback.
+  Dal record al pacchetto del revisore lo stesso avviso è verificato su dati sintetici; il passo dal browser
+  attende Z1 e Z2.
 - [ ] Sul campione autorizzato di Z0 confrontare a parità di condizioni controlli premuti, funzioni
   osservate, tempo totale, picco di memoria della VM, spazio temporaneo e avvisi per regola.
   Registrare anche le corse fallite e motivare ogni differenza. Nessun filtro basato su un solo progetto.

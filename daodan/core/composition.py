@@ -60,7 +60,7 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from daodan.core import review_experience, review_roster
+from daodan.core import passive, review_experience, review_roster
 from daodan.core.run_store import _run_context, store_of
 
 ROSTER_SCHEMA = "daodan/review-roster/v1"
@@ -285,8 +285,10 @@ def map_scope(value, cover: dict) -> dict:
     if not documents:
         raise ValueError(f"map run {run_id} has none of {', '.join(REVIEW_DOCUMENTS)}; "
                          "refresh the map, or bind map null and state why")
+    files = changes.get("files") if isinstance(changes.get("files"), dict) else {}
     return {"run_id": run_id, "changes": Path(value).resolve().as_posix(), "changes_sha256": sha256(Path(value)),
-            "recommendation": recommendation, "documents": documents}
+            "recommendation": recommendation, "documents": documents,
+            "changed": {*(files.get("modified") or ()), *(files.get("removed") or ())}}
 
 
 def _file_text(cover: dict, path: str) -> str:
@@ -544,10 +546,15 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
             for row in group:
                 pending[row["path"]]["job_id"] = job_id
     if review_map is not None:
+        # A passive alert goes to the reviewer whose files hold its handler, beside the map; the flow card is the map's.
+        alerts, passive_gaps = passive.held(cover["manifest"], review_map.pop("changed"))
+        gaps += passive_gaps
         discovery = {job_id for job_id, _members in review_experience.discovery_jobs({"jobs": jobs})}
         for job in jobs:
             if "paths" in job and job["job_id"] in discovery:
                 job["map"] = review_map["documents"]
+                if own := [item for item in alerts if item["handler"].partition("::")[0] in job["paths"]]:
+                    job["passive"] = own
     elif cover is not None:
         gaps.append("map withheld: no job carries the Codebase Map")
     result = {**roster, "schema": SCHEMA, "roster_schema": ROSTER_SCHEMA, "common": common,

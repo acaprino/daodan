@@ -724,10 +724,11 @@ class MapCase(CoverageCase):
         (self.run / "state.json").write_text(json.dumps(
             {"run_id": "r1", "mode": "classic", "flags": {}, "target": ".", "status": status}), encoding="utf-8")
 
-    def change_set(self, recommendation, parent="r1", claims=(), reasons=()):
+    def change_set(self, recommendation, parent="r1", claims=(), reasons=(), files=None):
         self.changes.parent.mkdir(exist_ok=True)
         self.changes.write_text(json.dumps({"parent_run": parent, "recommendation": recommendation,
-                                            "reasons": list(reasons), "claims": list(claims)}), encoding="utf-8")
+                                            "reasons": list(reasons), "claims": list(claims),
+                                            **({"files": files} if files else {})}), encoding="utf-8")
 
 
 class MapBindTest(MapCase):
@@ -817,6 +818,33 @@ class MapBindTest(MapCase):
                               str(prepared_path)], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), bound["token_estimate"])
+
+    def test_only_the_job_that_reads_the_handler_carries_its_alerts(self):
+        from unittest import mock
+        from daodan.core import flows, observed_entries
+        item = {"kind": "artifact", "record_key": "zap:app", "locator": "/alerts/0", "origin": "tool-reported",
+                "alert": {"rule": "10020", "name": "Header", "risk": "Medium", "confidence": "High", "method": "GET",
+                          "url": "/", "cwe": 1021, "exact": True}}
+        links = {"entries": [{"symbol": "app/a.py::home", "schema": "/", "passive": [item]}, {"symbol": "web/c.ts::x"}],
+                 "passive": [{"root": "app", "coverage": "complete", "alert_without_entry": 1}]}
+        with mock.patch.object(flows, "read_cached_links", return_value=("key", links)):
+            prepared = self.bind([CODE, TYPESCRIPT], budget=60000)
+            carried = [job["passive"] for job in prepared["jobs"] if "passive" in job]
+            self.assertEqual(carried, [[{"handler": "app/a.py::home", **item}]])
+            self.assertTrue(all("app/a.py" in job["paths"] for job in prepared["jobs"] if "passive" in job))
+            self.assertIn("passive scan of app: 1 alerts without a single handler", prepared["gaps"])
+            self.assertNotIn("passive", json.dumps(prepared["map"]))
+            for mode in ("full-context", "verification"):
+                self.assertFalse(any("passive" in job for job in self.bind([CODE], extra={"input_mode": mode})["jobs"]))
+            self.change_set("incremental", files={"modified": ["app/a.py"], "added": [], "removed": []})
+            changed = self.bind([CODE], budget=60000)
+            self.assertFalse(any("passive" in job for job in changed["jobs"]))
+            self.assertIn("passive alerts withheld for app/a.py: changed since the map run", changed["gaps"])
+        with mock.patch.object(flows, "read_cached_links", return_value=None), \
+                mock.patch.object(observed_entries, "stored", return_value=[{"root": "app", "passive": {"coverage": "complete"}}]):
+            stale = self.bind([CODE], budget=60000)
+        self.assertFalse(any("passive" in job for job in stale["jobs"]))
+        self.assertIn("passive alerts withheld: the map run's links are not current", stale["gaps"])
 
     def test_bind_prints_the_jobs_that_carry_the_map(self):
         (self.root / "roster.json").write_text(json.dumps(self.review([CODE])), encoding="utf-8")
