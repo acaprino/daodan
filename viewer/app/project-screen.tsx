@@ -1,19 +1,23 @@
 // The project file in the App: a node's name and description changed by hand in its details, with its conflicts and its history;
-// the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette.
-import { useRef, useState } from 'react';
-import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Dialog, FileDrop, FormField, Note } from '@acaprino/sigrid/components';
+// the project's history and its records (Meta-Code cards, flow cards, the system map, the decisions on entries), each field with who
+// wrote it and who confirmed it, written by hand or confirmed, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
+import { useEffect, useRef, useState } from 'react';
+import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text, Textarea } from '@acaprino/sigrid/primitives';
+import { ChipStrip, DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { causeOf } from '../src/http.ts';
-import { Fold, Listed } from '../src/listed.tsx';
+import { Fold, List, Listed } from '../src/listed.tsx';
+import { plural } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
+  analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText,
+  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
-import type { Conflict, Field } from './project.ts';
+import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
+import { recordedStep } from './plan.ts';
 import { RunName } from './provenance.tsx';
-import { ctx } from './snapshot.ts';
+import { ctx, isOpenedFile } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
 
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
@@ -55,6 +59,17 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
   </Dialog>;
 }
 
+// The history of one field, read when its row is opened: each revision with the value, who wrote it and who confirmed it.
+// `field`: `name` or `description` of a node, or the pointer of a card's field; `label`: its name.
+function FieldHistory({ id, field, label }: { id: string; field: string; label: string }) {
+  const head = useModelSlice(s => s.project?.head);
+  const entries = useModelSlice(s => (head === undefined ? undefined : s.fieldHistories[fieldKey(head, id, field)]));
+  useEffect(() => { model.loadFieldHistory(id, field); }, [id, field, head]);
+  if (!entries) return muted('Leggo la cronologia…');
+  if (!entries.length) return muted('Il file non registra nulla su questo campo.');
+  return <Listed label={`Cronologia: ${label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
+}
+
 // In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
 export function NodeProject({ id, name, description, analysisName }: {
   id: string; name: string; description: string; analysisName?: string | null;
@@ -68,10 +83,15 @@ export function NodeProject({ id, name, description, analysisName }: {
   return <Section title="Modifiche a mano" level={3} icon={<Icon name="rename" />}>
     {originalName && <DescriptionList aria-label="Nome originale" items={[{ name: 'Nome dell’analisi', value: originalName }]} />}
     <Cluster>
-      <Button size="sm" variant="outline" disabled={!ready} onClick={() => setEditing('name')}><Icon name="rename" />Rinomina</Button>
-      <Button size="sm" variant="ghost" disabled={!ready} onClick={() => setEditing('description')}>Modifica la descrizione</Button>
+      <Button size="sm" variant="outline" disabled={project === null} onClick={() => setEditing('name')}><Icon name="rename" />Rinomina</Button>
+      <Button size="sm" variant="ghost" disabled={project === null} onClick={() => setEditing('description')}>Modifica la descrizione</Button>
       {releasable && <Button size="sm" variant="ghost" loading={s.projectBusy === 'release'} disabled={!ready}
         onClick={() => { model.releaseNode(id, 'name'); }}>Torna al nome dell’analisi</Button>}
+      <Button size="sm" variant="ghost" loading={s.projectBusy === 'confirm name'} disabled={!ready || conflicts.some(conflict => conflict.field_path === FIELDS.name.path)}
+        onClick={() => { model.confirmNode(id, 'name'); }}>Conferma il nome</Button>
+      {description && <Button size="sm" variant="ghost" loading={s.projectBusy === 'confirm description'}
+        disabled={!ready || conflicts.some(conflict => conflict.field_path === FIELDS.description.path)}
+        onClick={() => { model.confirmNode(id, 'description'); }}>Conferma la descrizione</Button>}
       {conflicts.length > 0 && <Badge variant="secondary" tone="warning">{conflicts.length === 1 ? 'Un conflitto' : `${conflicts.length} conflitti`}</Badge>}
     </Cluster>
     {!project && muted(s.projectError || recordedText(s.server?.project))}
@@ -79,6 +99,8 @@ export function NodeProject({ id, name, description, analysisName }: {
     {project && (history.length > 0
       ? <Listed label="Cronologia del nodo" items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
       : muted('Nessuna modifica a mano su questo nodo.'))}
+    {project && (Object.keys(FIELDS) as Field[]).map(field =>
+      <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} label={FIELDS[field].label} /></Fold>)}
     {editing && <EditDialog id={id} field={editing} now={editing === 'name' ? name : description} onClose={() => setEditing(null)} />}
   </Section>;
 }
@@ -96,12 +118,141 @@ function ProjectHistory() {
       </Column>)}
     </Section>}
     <Section title="Revisioni" level={3} icon={<Icon name="history" />}>
-      <Listed label="Revisioni del progetto" items={historyOf(project).map(revision => line(revisionRow(revision)))} more={MORE} />
+      <Listed label="Revisioni del progetto" items={historyOf(project).map(revision => <>
+        {line(revisionRow(revision))}
+        {revision.pipeline && <Fold label={`Passaggi dell’analisi R${revision.rev}`}>
+          <Listed ordered label="Esiti dei passaggi" items={revision.pipeline.steps.map(step => line(recordedStep(step)))}
+            more={count => `Altri ${count} passaggi`} />
+        </Fold>}
+      </>)} more={MORE} />
     </Section>
   </>;
 }
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
+
+// The window that writes a field of a record by hand: a text, a list one item per line, one value of a closed list, or one or more of
+// them; kept as the record's store would take it.
+function RecordEditDialog({ record, name, label, choices, onClose }: {
+  record: ProjectRecord; name: string; label: string; choices?: readonly string[]; onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(() => recordDraft(record, name));
+  const [picked, setPicked] = useState<readonly string[]>(() => {
+    const value = record.payload[name];
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : typeof value === 'string' ? [value] : [];
+  });
+  const busy = useModelSlice(s => s.projectBusy) === 'edit', list = isListField(record, name);
+  const value = choices ? (list ? [...picked] : picked[0] ?? '') : sentValue(record, name, draft);
+  const empty = choices ? picked.length === 0 : !list && !draft.trim();
+  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), value)) onClose(); };
+  const toggle = (item: string) => setPicked(picked.includes(item) ? picked.filter(other => other !== item) : [...picked, item]);
+  return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${label.toLowerCase()}`}
+    description="Si salva nel file di progetto con il tuo nome. Se l’assistente scrive poi un altro valore, il file lo mostra come conflitto."
+    footer={<>
+      <Button variant="ghost" onClick={onClose}>Annulla</Button>
+      <Button loading={busy} disabled={busy || empty} onClick={() => { save(); }}>Salva la modifica</Button>
+    </>}>
+    {!choices ? <FormField label={label} help={list ? 'Una voce per riga.' : record.kind === 'flow_card' && name === 'text'
+      ? 'Ogni riga cita un passo del flusso (file:riga): si controlla sull’analisi aperta.' : undefined}>
+      <Textarea autoFocus maxRows={10} value={draft} onChange={event => setDraft(event.target.value)} />
+    </FormField>
+      : list ? <Column gap="sm">
+        <Text as="p" variant="muted">Scegline uno o più.</Text>
+        <ChipStrip aria-label={label} surface="sheet" wrap items={choices.map(item => ({ value: item, label: item, pressed: picked.includes(item) }))} onToggle={toggle} />
+      </Column>
+      : <FormField label={label}>
+        <Select value={picked[0] ?? ''} options={choices.map(item => ({ value: item, label: item }))} onValueChange={item => setPicked([item])} />
+      </FormField>}
+  </Dialog>;
+}
+
+// One field of an opened record: write it by hand where its kind allows, confirm the value it has, let it follow the assistant again,
+// and its history. The three buttons stay where they are, and say why when they cannot be used (R14).
+// «Modifica» stays usable while a save runs, so the dialog can give the focus back to it when it closes.
+function RecordField({ record, name, label, editable, choices, blocked }: {
+  record: ProjectRecord; name: string; label: string; editable: boolean; choices?: readonly string[]; blocked: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy), opened = useModelSlice(isOpenedFile);
+  const pointer = recordPointer(name), off = project === null || busy !== '', why = confirmable(record, name);
+  // a flow card's text is checked on the flow's steps, which only the analysis has
+  const unwritable = opened && record.kind === 'flow_card' && name === 'text';
+  const manual = record.fields[pointer]?.origin === 'manual';
+  return <Column gap="sm">
+    <Cluster>
+      {editable && <Button size="sm" variant="outline" disabled={project === null || unwritable}
+        disabledReason={unwritable ? 'Il testo si controlla sui passi del flusso: serve l’analisi del progetto, non un file aperto.' : undefined}
+        onClick={() => setEditing(true)}><Icon name="rename" />Modifica</Button>}
+      <Button size="sm" variant="ghost" loading={busy === `confirm ${record.key} ${pointer}`} disabled={off || blocked || why !== ''}
+        disabledReason={blocked ? 'Il campo ha un conflitto aperto: risolvilo prima.' : why || undefined}
+        onClick={() => { model.confirmRecord(record.key, pointer); }}>Conferma</Button>
+      {editable && <Button size="sm" variant="ghost" loading={busy === `release ${record.key} ${pointer}`} disabled={off || !manual}
+        disabledReason={manual ? undefined : 'Il campo ha già il valore dell’assistente.'}
+        onClick={() => { model.releaseRecord(record.key, pointer); }}>Torna al valore dell’assistente</Button>}
+    </Cluster>
+    <FieldHistory id={record.key} field={pointer} label={label} />
+    {editing && <RecordEditDialog record={record} name={name} label={label} choices={choices} onClose={() => setEditing(false)} />}
+  </Column>;
+}
+
+// A record opened: what it says and who wrote it, its conflicts, and one field at a time, chosen, with its buttons and history. A field
+// the kind lets a person write is offered also before the record has it.
+function RecordDetails({ record, editable, choices }: {
+  record: ProjectRecord; editable: readonly string[]; choices: Readonly<Record<string, readonly string[]>>;
+}) {
+  const project = useModelSlice(s => s.project);
+  const conflicts = openConflicts(project, record.key), fields = recordFields(record, editable);
+  const [name, setName] = useState(() => fields[0]?.name ?? '');
+  const field = fields.find(item => item.name === name) ?? fields[0];
+  return <Column gap="md">
+    <DescriptionList aria-label={recordName(record)} items={recordFacts(record)} />
+    {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
+    {field && <>
+      <FormField label="Campo">
+        <Select size="sm" value={field.name} options={fields.map(item => ({ value: item.name, label: item.label }))} onValueChange={setName} />
+      </FormField>
+      <RecordField key={field.name} record={record} name={field.name} label={field.label} editable={editable.includes(field.name)} choices={choices[field.name]}
+        blocked={conflicts.some(conflict => conflict.field_path === recordPointer(field.name))} />
+    </>}
+  </Column>;
+}
+
+const PAGE = 20;
+// The records of the file at the head, of the kind chosen, read when they are shown: a search over their texts, one row per record,
+// opened in place, the first ones and then more on request. The choice of the kind and the search stay in place while they are read.
+function Records() {
+  const s = useModel();
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const project = s.project, records = s.records;
+  useEffect(() => { model.loadRecords(); }, [project?.head, s.recordKind]);
+  useEffect(() => { setShown(PAGE); }, [search, s.recordKind]);
+  if (!project) return muted(s.projectError || recordedText(s.server?.project));
+  const kind = RECORD_KINDS.find(item => item.value === s.recordKind) ?? RECORD_KINDS[0];
+  const found = records ? records.records.filter(record => recordMatches(record, search)) : [];
+  return <Column gap="md">
+    <Text as="p" variant="muted">Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto; modificarlo lo scrive a tuo nome.</Text>
+    <FormField label="Che cosa">
+      <Select size="sm" value={kind.value} options={[...RECORD_KINDS]} onValueChange={value => model.pickRecordKind(value as RecordKind)} />
+    </FormField>
+    <SearchField aria-label={`Cerca in ${kind.label.toLowerCase()}`} placeholder="Cerca per nome, file o testo…" value={search} onValueChange={setSearch} />
+    {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge"
+      actions={<Button size="sm" variant="outline" onClick={() => { model.loadRecords(); }}>Rileggi</Button>}>{s.recordsError}</Note>}
+    {!records ? (!s.recordsError && muted('Leggo il file…'))
+      : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan: entrano nel file quando l’App registra l’analisi seguente.`)
+      : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
+      : <>
+        <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>
+        <List label={kind.label} items={found.slice(0, shown).map(record =>
+          <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} choices={records.choices} /></Fold>)} />
+        {found.length > shown && <Cluster>
+          <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, found.length - shown)}`}</Button>
+        </Cluster>}
+      </>}
+  </Column>;
+}
+
+export const RECORDS: Detail = { id: 'records', title: 'Schede del file di progetto', icon: 'code', name: <RunName />, content: <Records /> };
 
 const REFUSED: Record<FileDropReason, string> = {
   type: 'Serve un file .daodan.', size: 'Il file supera il limite di 64 MB.', count: 'Scegli un solo file.',

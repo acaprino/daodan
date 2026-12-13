@@ -33,7 +33,7 @@ All are under `tests/references/`. None runs code of a project.
 | `real_references.py` | `python tests/references/real_references.py` | Checks the shape of every `graph.json` and `commands.json`, with no checkout |
 | `real_references.py` | `python tests/references/real_references.py CASE CHECKOUT` | Also checks every path, line and symbol the case cites, in a checkout at the commit of `source.json` |
 | `real_references.py` | `python tests/references/real_references.py registry [OUT]` | Prints, or writes to `OUT`, the register of the commands of the corpus, from every `commands.json` |
-| `project_files.py` | `python tests/references/project_files.py [--strict] [--from-cache DIR] [CASE ...]` | Writes `<case>.daodan` with Daodan's own writer (`daodan/core/project_file.py`) |
+| `project_files.py` | `python tests/references/project_files.py [--strict] [--from-cache DIR \| --from-existing] [CASE ...]` | Writes `<case>.daodan` with Daodan's own writer (`daodan/core/project_file.py`) |
 | `verify_corpus.py` | `python tests/references/verify_corpus.py (--all \| --cases C1,C2) [--layers 1,2,3,4] [--cache DIR] [--json OUT]` | The read-only verifier in four layers, below |
 | `case_pages.py` | `python tests/references/case_pages.py [--out DIR]` | Writes the index of the corpus, or one page per case |
 
@@ -46,7 +46,9 @@ All are under `tests/references/`. None runs code of a project.
 3. Generate `<case>.daodan` with `project_files.py`. It reads either a checkout, looked for as
    `<case>-<first 8 characters of the commit>-git` or `<case>-<first 8 characters>` in a folder `daodan-cases` beside
    the repository, or a cached file tree (`--from-cache DIR`, one `<case>.json` whose commit must be that of
-   `source.json`). With no case named it writes every case that has `commands.json`.
+   `source.json`). With no case named it writes every case that has `commands.json`. After a change of the format's
+   schema, which refuses the files written before it, `--from-existing` writes each file again from the files and
+   folders its own nodes name and its commit date, with no checkout and no cache.
 4. Verify with `verify_corpus.py`.
 5. Update the index with `case_pages.py`.
 

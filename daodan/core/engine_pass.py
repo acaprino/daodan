@@ -33,7 +33,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PACKAGE_ROOT = SCRIPT_DIR.parents[1]
 
 
-# What a stage's log says when it ran out of memory, in lower case.
+# What a stage's diagnostics say when it ran out of memory, in lower case.
 MEMORY_EXHAUSTED = ("memoryerror", "out of memory", "outofmemoryerror", "bad_alloc", "cannot allocate memory")
 
 # What to do for a stage that did not start, or ended, for want of memory.
@@ -555,8 +555,10 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                     outcomes[language] = {"state": entry["state"], "engine": stage.get("engine"),
                                           **({"reason": entry["reason"]} if entry.get("reason") else {})}
                 _write_report(report_path, report)
+                result = planning.outcome([{"outcome": "total" if outcomes[language]["state"] == "fresh" else "none"}
+                                           for language in wanted])
                 bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
-                         analyzer=spec.name, languages=wanted, engine=stage.get("engine"))
+                         analyzer=spec.name, languages=wanted, engine=stage.get("engine"), outcome=result)
                 continue
         _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy, memory=memory)
         _write_report(report_path, report)
@@ -586,6 +588,14 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process
         except container.Gap:
             pass  # the index stage reports its normal unavailability and remedy
+    # The detached pass appends every stage to the same log, even across analyses.
+    log = manifest.with_name(LOG_NAME)
+    try:
+        start = log.stat().st_size
+    except FileNotFoundError:
+        start = 0
+    except OSError:
+        start = None  # without a reliable boundary only the report belongs to this stage
     try:
         completed = subprocess.run(command, stdin=subprocess.DEVNULL, cwd=str(PACKAGE_ROOT),
                                    env={**os.environ, **node_environment(), **node_preparation.child_environment()})
@@ -596,10 +606,12 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     except (OSError, ValueError):
         stage = None
     stage_report.unlink(missing_ok=True)
+    exhausted = _memory_exhausted(stage, log, start)
     if not isinstance(stage, dict):  # no report, or one that is not a report
         return "failed", (f"the {spec.name} stage exited with code {completed.returncode} without a report; "
-                          f"see {LOG_NAME}"), None, {"memory_exhausted": any(
-                              word in _log_tail(manifest).lower() for word in MEMORY_EXHAUSTED)}
+                          f"see {LOG_NAME}"), None, {"memory_exhausted": exhausted}
+    if exhausted:
+        stage["memory_exhausted"] = True
     if stage.get("available"):
         return None, None, None, stage
     install = stage.get("install")
@@ -910,14 +922,26 @@ def _not_indexed(result: dict, roots) -> list[dict]:
     return gaps
 
 
-def _log_tail(manifest: Path, size: int = 65536) -> str:
+def _memory_exhausted(stage, log: Path, start: int | None) -> bool:
+    """A partial index can have a failed build or language alongside fresh results."""
+    def reported(message):
+        text = (message or "").lower()
+        return any(word in text for word in MEMORY_EXHAUSTED)
+
+    if isinstance(stage, dict) and (
+        stage.get("memory_exhausted") or reported(stage.get("reason"))
+        or any(reported(item.get("reason")) for item in (stage.get("languages") or {}).values())
+        or any(reported(gap.get("detail")) for gap in stage.get("gaps") or ())
+    ):
+        return True
+    if start is None:
+        return False
     try:
-        with manifest.with_name(LOG_NAME).open("rb") as log:
-            log.seek(0, os.SEEK_END)
-            log.seek(max(log.tell() - size, 0))
-            return log.read().decode("utf-8", errors="replace")
+        with log.open(encoding="utf-8", errors="replace") as stream:
+            stream.seek(start)
+            return any(reported(line) for line in stream)
     except OSError:
-        return ""
+        return False
 
 
 def _spawn_detached(command: list[str], log) -> subprocess.Popen:

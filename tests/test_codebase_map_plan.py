@@ -263,8 +263,15 @@ def test_a_stylesheet_and_a_page_are_read_without_a_syntax_tree_and_a_missing_gr
         "a.css": ".a { color: red; }\n", "index.html": "<style>.b { color: red; }</style>\n", "billing.go": GO}), manifest)
     with open_snapshot(manifest) as store:
         assert set(engine_pass.unparsed(store.connection)) == {"go"}
-    states = {action["id"]: action["state"] for action in _planning().current(manifest)["actions"]}
+    plan = _planning().current(manifest)
+    states = {action["id"]: action["state"] for action in plan["actions"]}
     assert [states[f"read_code:{language}"] for language in ("css", "markup", "go")] == ["done", "done", "failed"]
+    assert plan["steps"][1]["outcome"] == "partial"
+    saved = _planning().current(manifest, history=True)
+    assert saved["steps"][1]["outcome"] == "partial"
+    assert {one["id"]: one["outcome"] for one in saved["steps"][1]["actions"]} == {
+        "read_code:css": "total", "read_code:markup": "total", "read_code:go": "none"}
+    assert "outcome" not in saved["steps"][-1]
 
 
 def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_language_only(tmp_path, no_go_grammar):
@@ -279,6 +286,14 @@ def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_lan
     observed = results["run_and_observe"]["languages"]
     assert (observed["go"]["state"], observed["go"]["need"]) == ("no-static-graph", "link_calls:scip-go")
     assert observed["python"]["state"] == "not-run"
+    saved = _planning().current(tmp_path / "out" / "manifest.sqlite", recorded=seen, history=True)
+    link, observe = saved["steps"][5:7]
+    assert link["outcome"] == "partial"
+    assert {one["id"]: one["outcome"] for one in link["actions"]} == {
+        "link_calls:scip-go": "none", "link_calls:scip-python": "total"}
+    assert observe["requested"] is True and observe["outcome"] == "none"
+    blocked = next(one for one in observe["actions"] if one["id"] == "run_and_observe:dynamic-record-go")
+    assert blocked["state"] == "not_possible" and blocked["outcome"] == "none"
 
 
 def test_with_its_parser_the_same_chain_reaches_the_observer_of_each_language(tmp_path):
@@ -422,6 +437,22 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     bus = events.Bus(manifest.with_name(events.JOURNAL))
     bus.emit("step.started", "recognize_stack", step="recognize_stack")
     assert _states(planning.current(manifest))["find_modules"] == "pending"  # of the analysis before
+
+
+def test_history_and_live_plan_count_the_same_readers(tmp_path, shared, monkeypatch):
+    from daodan.core import premap
+    manifest, _ = _offered(tmp_path)
+    model = tmp_path / "model.json"
+    model.write_text(json.dumps({"sources": [
+        {"source": "npm", "rank": "model", "state": "ran"},
+        {"source": "python-tests", "rank": "reader", "state": "failed", "reason": "reader failed"}]}))
+    monkeypatch.setattr(premap, "state", lambda _: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda _: model)
+    recorded = [events.Bus().emit("step.finished", "done", step="find_modules")]
+    live = _planning().current(manifest, recorded=recorded)
+    saved = _planning().current(manifest, recorded=recorded, history=True)
+    assert live["steps"][3]["outcome"] == saved["steps"][3]["outcome"] == "partial"
+    assert [a["outcome"] for a in saved["steps"][3]["actions"]] == ["total", "none"]
 
 
 def test_a_step_carries_its_times_from_the_journal_a_running_one_only_its_start(tmp_path, shared):

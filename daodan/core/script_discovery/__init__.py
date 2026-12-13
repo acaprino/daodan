@@ -11,7 +11,7 @@ def assist(manifest):
 
 
 def proposed(manifest, record, *, ui_record=None):
-    """The starts and tests available to the planner, including proposals from the configured tools."""
+    """The starts, tests and installations available to the planner, including model proposals."""
     from daodan.core import ui_context
     from daodan.core.delegated_tasks import commands
 

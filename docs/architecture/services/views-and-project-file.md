@@ -176,7 +176,7 @@ App, through `/api/app/map`.
 
 The format and its rules are in the [project file specification](../../specs/project-file.md); the decisions are
 [one SQLite file](../../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md) and
-[one format version](../../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+[one format version](../../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 
 `project_rows` holds no connection to the file; it converts.
 
@@ -197,7 +197,7 @@ The format and its rules are in the [project file specification](../../specs/pro
 | `edit`, `release`, `resolve` | set one field by JSON Pointer (the App allows `name` and `description`, `FIELDS`), let it follow the analysis again, settle a conflict | the same |
 | `confirm`, `pair` | settle an identity proposal | [Recognising the same node](../../specs/project-file.md#recognising-the-same-node-at-re-analysis) |
 | `applied`, `history`, `conflicts`, `changes` | lay the manual edits on a run's envelope; read the revisions | |
-| `copy` | consistent copy; with `received_by`, an import | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) |
+| `copy` | consistent, whole copy; nothing in it is approved at the new place | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) |
 
 ### Card store (`card_store.py`)
 
@@ -226,7 +226,7 @@ come from `ViewCache.for_project_file`, and the source of a file cannot be read.
 |---|---|
 | Repository | `check`, `select`, `retry`, `state` |
 | Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
-| Project file | `project/history`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
+| Project file | `project/history`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
 | Running the project | `command`, `run`, `egress` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 

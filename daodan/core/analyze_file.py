@@ -28,9 +28,7 @@ scripts_dir = Path(__file__).parent
 from daodan.core.classifier import classify_from_content, compute_fan_in, shown
 from daodan.core.ast_parser import parse_content
 from daodan.core.languages.reading import is_unread
-from daodan.core.usage_finder import (
-    find_all_usages_batch, validate_symbol, SOURCE_EXTENSIONS, _resolve_project_root_and_paths,
-)
+from daodan.core.usage_finder import validate_symbol, SOURCE_EXTENSIONS, _project_root
 
 __all__ = ["analyze_single_file", "format_as_markdown", "format_as_summary"]
 
@@ -87,7 +85,7 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
         _source_path(rel, bound_root, bound_target, perimeter)
     else:
         from daodan.core.tree_scope import Perimeter
-        graph_target, _ = _resolve_project_root_and_paths(file_path, project_root)
+        graph_target = project_root or _project_root(file_path)
         if not Perimeter(graph_target).covers(file_path.resolve()):
             raise ValueError("source is outside the current perimeter")
     content = file_path.read_bytes().decode("utf-8")
@@ -105,7 +103,6 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
 
     from daodan.core.store_consumers import temporary_snapshot, consumer_reader, file_analysis, find_usages as store_usages
 
-    graph_target, _ = _resolve_project_root_and_paths(file_path, project_root)
     if snapshot_path is None:
         manifest = stack.enter_context(temporary_snapshot(
             graph_target, parse_results={file_path.resolve(): (content, structure)}))
@@ -156,7 +153,7 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
                 usages[target] = {"error": str(err)}
 
         batch_results = store_usages(
-            manifest, semantic_db, valid_targets, file_path, graph_target,
+            manifest, semantic_db, valid_targets, file_path, graph_root,
             limit=5, observations=source_observations,
         ) if valid_targets else {}
         for target in valid_targets:

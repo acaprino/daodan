@@ -478,14 +478,14 @@ def test_the_tests_run_on_the_cpus_and_memory_of_the_ci_runner(tmp_path):
         [run] = observe(tmp_path, played, free=free)["runs"]
         assert (played.given["memory"], run["cpus"], run["memory"]) == (memory, cpus, memory)
         assert played.given["memory_exact"] is True  # its own shape, memory with CPUs: the container adds nothing
-        execute = played.given["command"][-1]
-        assert observer.pinned(cpus) in execute and '${cpus:+taskset -c "$cpus"} timeout' in execute
+        assert played.given["env"]["DAODAN_CPUS"] == str(cpus)
+        assert played.given["workers"]["count"] == cpus
     played = Played()
     result = observe(tmp_path, played, free=2 * 2**30)
     assert played.given is None and result["state"] == "gap" and "2.0 GB of memory free" in result["cause"]
     if shutil.which("taskset") is None or not hasattr(os, "sched_getaffinity"):
         pytest.skip("taskset and CPU affinity are Linux's")
-    done = subprocess.run(["sh", "-c", f'{observer.pinned(container.CPUS)}; echo "$cpus"'], capture_output=True,
+    done = subprocess.run(["sh", "-c", f'{preparation.parallelism(container.CPUS, ())}; echo "$cpus"'], capture_output=True,
                           text=True)
     chosen = [int(cpu) for cpu in done.stdout.strip().split(",")]
     allowed = sorted(os.sched_getaffinity(0))
@@ -507,6 +507,7 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
+    assert execute.index("CIRCLE_NODE_TOTAL") < execute.index("\nrun 0 . test\n")
     assert f'timeout -k 30 {observer.LIMIT} npm run "$3"' in execute and "\nrun 0 . test\n" in execute
     assert "npm ci" not in execute and "npm install" not in execute
     assert played.inputs["/daodan/state/in/javascript_record.js"] == observer.RECORDER

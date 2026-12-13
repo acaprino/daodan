@@ -175,9 +175,10 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
 - **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
   reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
   container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
-- **Answers of another author.** Only rows whose author is `egress.person()` (user name and a machine-local token)
-  apply. The App shows the rows of a received `.daodan` and asks to confirm them (`/api/app/project/network`)
-  ([ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+- **Answers not approved here.** Only the rows the person approved on this computer apply (`egress.approved`, kept
+  in the person's own folder by the place of the file; the author named in a row authorizes nothing). The App shows
+  the other rows of a `.daodan`, as those of a received one, and asks to confirm them (`/api/app/project/network`)
+  ([ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 - **No project file.** A folder that is not a checkout of the App has no lists: `egress.keep` refuses `always` and
   `block` for it.
 - **No host lookup by default.** `egress.collect` resolves the name of an undecided host on the host machine only when

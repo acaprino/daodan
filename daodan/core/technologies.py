@@ -35,7 +35,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 from daodan.core.build_units import _family  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import graph_algorithms  # noqa: E402
-from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM  # noqa: E402
+from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
@@ -43,7 +43,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 5  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 7  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -242,6 +242,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                 declarations_by_path.setdefault(sign["path"], []).append((entry["id"], sign))
 
     physical = [m for m in graph["modules"] if m["provenance"] in modules.PHYSICAL]
+    scoped = package_scopes(physical, facts.get("packages") or ())
     refs = _references(graph, facts.get("units") or [])
     all_modules, units = [], []
     for unit in graph["modules"]:
@@ -270,16 +271,21 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         tools = [e["id"] for e in matched if e.get("category") == "tool"]
         libraries = {}
         for eco, pkg_name, pkg_path, pkg_line, version in raw_packages:
-            if pkg_path not in owned or _versions_only(pkg_path):
+            targets = scoped.get((eco, pkg_name, pkg_path))
+            attached = unit["id"] in targets if targets is not None else pkg_path in owned
+            if not attached or _versions_only(pkg_path):
                 continue
             key = (eco, service_registry.package_key(eco, pkg_name))
             previous = libraries.get(key)
-            if previous and (eco != "pypi" or previous.get("version") or not version):
+            scoped_package = targets[unit["id"]] if targets else {}
+            if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
+                    eco != "pypi" or previous.get("version") or not version):
                 continue
             reg_entry = (known_pkg.get((pkg_name.casefold(), pkg_path))
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
+                **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }

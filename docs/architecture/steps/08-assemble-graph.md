@@ -82,8 +82,8 @@ included.
      counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in
      `flow-links.json`.
 5. **Give the verdict.** `failed` when the module graph is not fresh; `partial` when a gap of the step remains or
-   Step 7 reported `ui_gaps`; else `ready`. A `not-observed` gap does not count while Step 7 did not run or was
-   skipped. The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
+   Step 7 reported `ui_gaps`; else `ready`. When observation was switched off, Step 8 skips its coverage checks.
+   The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
    `ui_gaps`.
 
 What a link, a connection point and a rule are, and how a flow is traced over the links, is in

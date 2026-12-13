@@ -539,7 +539,8 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
 
     result = container.run_in_container(
         project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=out, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=BUILD + len(boxes) * 2 * LIMIT, memory=MEMORY, engine=engine, inputs=inputs,
+        **preparation.resources(preparation.rust, project=project_dir, least=MEMORY),
+        timeout=BUILD + len(boxes) * 2 * LIMIT, engine=engine, inputs=inputs,
         tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys([*needs["hosts"], *declared.get("hosts", ())])))
     if result["state"] == "gap":

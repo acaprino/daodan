@@ -159,7 +159,7 @@ class _Model:
                 listings.append({"path": anchor, "nodes": [{**n, "root": top} for n in nodes], "partial": True})
             bdir = build_folder(top)
             if "all" in goals or bins:
-                builds.append({"root": top, "runner": NAME, "argv": ["make", "-C", bdir, "-j2", "all"],
+                builds.append({"root": top, "runner": NAME, "argv": ["make", "-C", bdir, "all"],
                                "declared_in": manifest})
             for program in bins:
                 starts.append({"root": top, "mode": "run", "runner": NAME, "declared_in": manifest,

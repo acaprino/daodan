@@ -599,7 +599,8 @@ try {
     await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
       .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
     await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
-    await button(found, 'Esegui i selezionati (3)').waitFor();
+    await button(found, 'Sì, esegui tutto (3)').waitFor();
+    await button(found, 'No, salta').waitFor();
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });

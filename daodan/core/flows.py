@@ -897,16 +897,12 @@ def _bound(call, tree: Tree):
         return "name", target
     if target.type != "object_pattern":
         return None
+    from daodan.core.languages.javascript import object_bindings
     pairs = []
-    for entry in target.named_children:
-        if entry.type == "object_assignment_pattern":  # `items = []`: the default is not the key
-            entry = entry.child_by_field_name("left")
-        if entry.type == "shorthand_property_identifier_pattern":
-            pairs.append((entries._text(tree.source, entry),) * 2)
-        elif entry.type == "pair_pattern" and (key := _key_name(entry.child_by_field_name("key"), tree)) is not None:
-            variable = entry.child_by_field_name("value")
-            variable = variable.child_by_field_name("left") if variable is not None and variable.type == "assignment_pattern" else variable
-            pairs.append((key, entries._text(tree.source, variable) if variable is not None and variable.type == "identifier" else None))
+    for prop, variable in object_bindings(target):
+        key = entries._text(tree.source, prop) if prop == variable else _key_name(prop, tree)
+        if key is not None:
+            pairs.append((key, entries._text(tree.source, variable) if variable is not None else None))
     return "pattern", pairs
 
 

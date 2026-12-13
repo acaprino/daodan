@@ -11,7 +11,7 @@ export type ScreenFlow = {
 };
 export type NodeSources = {
   provenance?: string; generators?: string[];
-  field_provenance?: Record<string, { origin: string; author?: string; producer?: string }>;
+  field_provenance?: Record<string, { origin: string; author?: string; producer?: string; confirmed_by?: string }>;
   module_category?: string; module_kind?: string; surfaces?: string[]; runnable?: boolean;
 };
 export type ViewNode = NodeSources & {

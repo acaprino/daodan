@@ -235,8 +235,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=BUILD + len(runs) * (LIMIT + 60), memory=MEMORY, engine=engine, inputs=inputs,
-        tools=needs["tools"],
+        **preparation.resources(preparation.go, project=project, least=MEMORY), timeout=BUILD + len(runs) * (LIMIT + 60),
+        engine=engine, inputs=inputs, tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
             [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":

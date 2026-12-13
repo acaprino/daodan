@@ -475,6 +475,9 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         _proxy, _prepare, execute = self.created()
+        for phase in (_prepare, execute):
+            self.assertIn("daodan-workers", phase)
+            self.assertIn("CMAKE_BUILD_PARALLEL_LEVEL", " ".join(phase))
         self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cmake-3.28.3-linux-x86_64", prepared)
@@ -576,6 +579,7 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
     mprep, mexec, mneeds = observer.scripts(mp, {})
     assert any(f[2] == "meson.whl" for f in mneeds["files"])
     assert "meson setup --buildtype=debug --wrap-mode nodownload" in mexec and "--wrapper=" in mexec
+    assert '-j "$DAODAN_CPUS"' in mexec
     me, mg = observer._outcome(mp["runs"][0], "0 5", "Ok:                 3\nFail:               0\nTimeout:            0\n", "ran")
     assert me["state"] == "ran" and me["tests"] == {"passed": 3, "failed": 0} and mg == []
 
@@ -585,6 +589,7 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
     assert ap["gaps"] == [] and ap["runs"][0]["build"] == "autotools"
     _, aexec, _ = observer.scripts(ap, {})
     assert "autoreconf -fi" in aexec and 'CFLAGS="-g -O0"' in aexec and "check" in aexec
+    assert '-j "$DAODAN_CPUS"' in aexec
     ae, ag = observer._outcome(ap["runs"][0], "0 4", "PASS: test_bitwise\n", "ran")
     assert ae["state"] == "ran" and ag == []
 
@@ -595,6 +600,7 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
     assert any(f[2] == "bazel" for f in bneeds["files"]) and "bcr.bazel.build" in bneeds["hosts"]
     assert "USER=daodan bazel --output_user_root=" in bprep and "--batch fetch //..." in bprep
     assert "--compilation_mode=dbg" in bexec and "--nofetch" in bexec and "--test_env=VALGRIND_LIB" in bexec and "--run_under=" in bexec
+    assert '--jobs="$DAODAN_CPUS"' in bexec
     be, bg = observer._outcome(bp["runs"][0], "0 8", "Executed 1 out of 1 test: 1 test passes.\n", "ran")
     assert be["state"] == "ran" and be["tests"] == {"passed": 1, "failed": 0} and bg == []
 

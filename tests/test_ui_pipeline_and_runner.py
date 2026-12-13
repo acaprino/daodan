@@ -409,7 +409,7 @@ def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_pat
     assert "no_ui" not in planned_stub
 
 
-def test_plan_found_excludes_no_ui_starts_from_explore_actions(tmp_path: Path) -> None:
+def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Path) -> None:
     project = tmp_path / "mono"
     write(project, {
         "api/package.json": json.dumps({"name": "api", "scripts": {"start": "node server.js"}}),
@@ -431,8 +431,10 @@ def test_plan_found_excludes_no_ui_starts_from_explore_actions(tmp_path: Path) -
 
     ui_context.ensure(manifest, model=only_web)
     found = pipeline_plan._found(manifest, {}, {}, [], lambda *_: None)
-    explore_roots = [action["target"]["root"] for action in found.get("explore", [])]
-    assert explore_roots == ["web"]
+    api, web = found["explore"]
+    assert (api["target"]["root"], api["target"]["surface"]) == ("api", None)
+    assert (web["target"]["root"], web["target"]["surface"]) == ("web", "web")
+    assert [one["root"] for action in (api, web) for one in action["alternatives"] if one["preselected"]] == ["api", "web"]
 
 
 def test_ui_record_deferred_surface_emits_deferred_gap() -> None:

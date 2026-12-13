@@ -44,7 +44,7 @@ def checkout(tmp_path) -> str:
 
 def _rows(project: str) -> tuple[list[dict], list[dict]]:
     with closing(project_file.open_project(egress.project_file_of(project))) as db:
-        return project_file.answers(db, egress.person())
+        return egress.answers_of(db)
 
 
 def test_the_canonical_hosts_pass_and_every_other_host_asks():
@@ -99,20 +99,36 @@ def test_a_folder_that_is_no_checkout_of_the_app_has_no_lists_and_keeps_no_answe
 
 
 def test_only_the_persons_own_answers_apply_and_a_confirmed_one_becomes_theirs(checkout):
-    """A file received from someone: their answers wait (`project_file.adopt`, the app's confirmation); MCP and the
-    command line read `load`, so they never apply them."""
+    """A file received from someone: its answers wait (`egress.adopt`, the app's confirmation), also one that names
+    the person as its author, because a label in a file authorizes nothing: only what the person approved on this
+    computer applies (`egress.approved`). MCP and the command line read `load`, so they never apply them. A
+    confirmation adds rows: the earlier ones stay in the log with their authors."""
     path = egress.project_file_of(checkout)
     project_file.create(path)
     with closing(project_file.open_project(path, write=True)) as db:
         for host, said in (("a.example.com", "always"), ("b.example.com", "block"), ("c.example.com", "always")):
             project_file.keep_answer(db, host, said, f"not-{egress.person()}")
-    assert egress.load(checkout) == EMPTY
+        project_file.keep_answer(db, "forged.example.com", "always", egress.person())  # the person's label, not their act
+    assert egress.load(checkout) == EMPTY and len(_rows(checkout)[1]) == 4
     assert egress.decide("b.example.com", checkout, egress.load(checkout), egress.new_session()) == "ask"
     with closing(project_file.open_project(path, write=True)) as db:
-        project_file.adopt(db, ["b.example.com", "A.example.com"], egress.person())
+        egress.adopt(db, ["b.example.com", "A.example.com"])
+        log = project_file.answer_log(db)
     assert egress.load(checkout) == {"always": ["a.example.com"], "block": ["b.example.com"]}
     own, others = _rows(checkout)
-    assert others == [] and {row["author"] for row in own} == {egress.person()}  # c asks again
+    assert others == [] and {row["author"] for row in own} == {egress.person()}  # c and the forged one ask again
+    assert [(row["host"], row["answer"], row["author"] == egress.person()) for row in log] == [
+        ("a.example.com", "always", False), ("b.example.com", "block", False), ("c.example.com", "always", False),
+        ("forged.example.com", "always", True), ("a.example.com", "always", True), ("b.example.com", "block", True),
+        ("c.example.com", "forget", True), ("forged.example.com", "forget", True)]
+    # the approvals go by the place of the file: the same file at another place starts with none
+    moved = Path(egress.project_file_of(checkout)).with_name("moved.daodan")
+    project_file.copy(egress.project_file_of(checkout), moved)
+    with closing(project_file.open_project(moved)) as db:
+        assert egress.answers_of(db)[0] == [] and len(egress.answers_of(db)[1]) == 2
+    egress.respond("a.example.com", checkout, "block")  # the person's later answer holds, and the approvals follow
+    assert egress.load(checkout) == {"always": [], "block": ["a.example.com", "b.example.com"]}
+    assert len(egress.approved(egress.project_file_of(checkout), "network")) == 2
 
 
 def test_the_latest_answer_of_the_analysis_stands():

@@ -44,7 +44,7 @@ to each producer would let every reader and the project file disagree on what a 
 
 - The project file's tests check that every species of `node_model.SPECIES` enters `nodes` and an invented one is
   refused, so the code's list and the DDL's cannot drift.
-- Adding a species changes the DDL, which refuses files written before ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)).
+- Adding a species changes the DDL, which refuses files written before ([Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)).
 - `container`, `servizio in esecuzione` and `rete` have no nodes yet. The App builds the natures `persone`, `codice` and
   `fisico` (`app_view.SUPPORTED_LEVELS`); `logico` and `dati` wait for the system map.
 
@@ -56,4 +56,4 @@ to each producer would let every reader and the project file disagree on what a 
 ## Related
 
 - [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)
-- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)

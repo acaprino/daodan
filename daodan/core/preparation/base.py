@@ -4,9 +4,13 @@ tools come with, the shape of a restore line, and the composable hooks a technol
 A technology module registered in `TECHNOLOGIES` owns how that technology is configured and verified in Kiri:
 - `used(one)` (required): whether a planned module process (`start`, `build`, `verify` test, or pilot) uses it;
 - `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
+- `install_steps(steps, interpreters)`: target selected installations at the environments this specialist restored.
 - `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
   per-module verification predicates, and offline runtime flags.
 - `command_prefix(one)`: the words before a command of a module (its start, a test), such as a display of its own.
+- `WORKERS`: native positive worker-count variables capped by `preparation.parallelism` in each project phase.
+  `WORKER_OVERRIDES` caps only variables already set, leaving affinity-aware defaults and project settings intact.
+  A tool that follows affinity needs no variable. Tool-specific flags stay with the command that uses them.
 - `VERSION_RULES` and what `module_lines(one)` sets from them: how the tool is sized in the container where a range of
   its versions counts the machine's CPUs or memory and not those the step is given (AGENTS.md «Regole per versione
   degli esperti»; the register is `docs/upstream-gaps.md`).

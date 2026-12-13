@@ -20,6 +20,9 @@ RESTORE = {
     "line": "go mod download",
 }
 ENV = None
+# The go command defaults -p and go test's -parallel to GOMAXPROCS. Older runtimes can count
+# the host. Kiri enforces memory for all processes together (dynamic.go reports tests_killed).
+WORKERS = ("GOMAXPROCS",)
 
 
 def used(one: dict) -> bool:

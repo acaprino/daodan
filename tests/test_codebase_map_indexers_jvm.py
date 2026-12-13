@@ -58,6 +58,8 @@ _state, _args = _Path(_sys.argv[1]), _sys.argv[2:]
 if _args[:2] == ["start", "-a"]:
     _box = _state / "containers" / _args[-1]
     _command = _json.loads((_box / "command.json").read_text())
+    if _command[3:4] == ["daodan-workers"]:
+        _command = _command[4:]
     if _command[:2] == ["bash", "-c"]:
         with (_state / "calls.jsonl").open("a", encoding="utf-8") as _log:
             _log.write(_json.dumps(_args) + "\n")

@@ -45,8 +45,13 @@ POETRY_NEED = {
 }
 NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
 ENV = None
+# Python 3.13+ honours PYTHON_CPU_COUNT. Earlier os.cpu_count() can report the host, so
+# bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
+WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
 PYTHON = ("pyproject.toml", "requirements.txt")
+PIP = (("pip", "install"), ("pip3", "install"), ("python", "-m", "pip", "install"),
+       ("python3", "-m", "pip", "install"))
 VENVS = f"{STATE}/venvs"
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
 UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
@@ -184,6 +189,49 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     return shlex.quote(f"{VENVS}/{env}/bin/python")
 
 
+def pip_prefix(words):
+    return next((p for p in PIP if tuple(words[:len(p)]) == p), None)
+
+
+def _installers(script):
+    """Direct pip and uv invocations. Only pip needs its program name rewritten."""
+    from daodan.core.premap import shell
+    for group in shell.direct_commands(script):
+        for node, words in group:
+            prefix = pip_prefix(words)
+            if prefix or words[:3] == ["uv", "pip", "install"] or words[:2] == ["uv", "sync"]:
+                yield node, prefix
+
+
+def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
+    """Target the interpreter chosen by the restore. Keep the arguments and shell control flow of linked CI steps."""
+    unique = set(interpreters.values())
+    fallback = next(iter(unique)) if len(unique) == 1 else None
+
+    def bind(step):
+        script = step.get("run")
+        root = step.get("root") or step.get("cwd") or "."
+        python = interpreters.get(root, fallback)
+        if not script or not python:
+            return step
+        commands = list(_installers(script))
+        if not commands:
+            return step
+        text = script.encode()
+        for node, prefix in reversed(commands):
+            if prefix:
+                # Replace through the 'install' argument only. Preserve quotes, expansions and continuations.
+                end = node.children_by_field_name("argument")[len(prefix) - 2].end_byte
+                text = text[:node.start_byte] + b"uv pip install" + text[end:]
+        # python_interpreter returns a shell word, including Poetry's environment lookup.
+        setup = (f'_daodan_py={python}\n'
+                 'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
+                 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n')
+        return {**step, "run": setup + text.decode()}
+
+    return [bind(step) for step in steps]
+
+
 def packaged(project: Path, rel_folder: str) -> bool:
     """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
     if (project / rel_folder / "setup.py").is_file():
@@ -273,12 +321,16 @@ def plan(
     if not py_apps:
         return {}
     held = python_environments(perimeter_files(project))
-    resolved: list[tuple[dict, str, str]] = []
+    resolved: list[tuple[dict, str, str | None]] = []
     required: set[tuple[str, str]] = set()
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
         env = python_environment(held, root)
         if env is None:
+            # A script without a manifest still needs a private environment for selected pip installs.
+            if any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
+                   for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run")):
+                resolved.append((one, root, None))
             continue
         resolved.append((one, env, held[env]))
         if "verify" in one:
@@ -291,14 +343,19 @@ def plan(
     paths: dict[str, str] = {}
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    empty = set()
     target_log = restore_log()
     for one, env, manager in resolved:
-        python_bin = python_interpreter(env, manager, "/work")
+        python_bin = python_interpreter(env, manager or "pip", "/work")
+        interpreters[one["root"]] = python_bin
+        paths[one["root"]] = f'"$(dirname {python_bin})"'
+        if manager is None:
+            empty.add(env)
+            checks_map[one["root"]] = f"test -x {python_bin}"
+            continue
         if "verify" in one:
             marker = failure_marker(manager, env)
             checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
-            interpreters[one["root"]] = python_bin
-        paths[one["root"]] = f'"$(dirname {python_bin})"'
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
@@ -315,6 +372,9 @@ def plan(
         entries = [(env, (manager, env) in required) for env in folders]
         restore_lines.extend(restore_manager_folders(build_restore, manager, entries, project_python=True))
     needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
+    if empty:
+        needs.append("uv")
+        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
     hosts = (
         *(RESTORES["uv"]["hosts"] if any(manager == "pip" for manager, _ in required) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),

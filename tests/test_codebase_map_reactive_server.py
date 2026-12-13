@@ -159,7 +159,7 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
                    for gap in premap.ensure(manifest)["gaps"])
         status = service.status("config")
         assert _modelled(status["plan"]) and not _modelling(status["plan"])  # current with the recorded container gaps
-        assert pipeline.runtime(manifest)["state"] == "none"
+        assert pipeline.runtime(manifest)["state"] == "not-run"  # the default pass did not request observation
         assert service.index("config")["engine"]["action"] == "started"
         assert spawn.call_count == 2
 

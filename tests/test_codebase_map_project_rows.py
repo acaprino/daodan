@@ -168,7 +168,7 @@ def test_a_received_copy_distinguishes_proposals_ui_registry_and_static_analysis
     project_file.create(path, name="demo", source={"git_commit": "a" * 40},
                         analysis={"daodan_version": "test", "config": {}},
                         rows=project_rows.assign(project_rows.from_envelope(env), {}))
-    project_file.copy(path, copy, received_by="ada")
+    project_file.copy(path, copy)
     with closing(project_file.open_project(copy)) as db:
         nodes = {item["ref"]: item for item in project_rows.to_envelope(db)["entities"]}
     assert (nodes["component:web"]["provenance"], nodes["component:web"]["status"]) == ("proposed", "inferred")
@@ -246,9 +246,9 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
     assert sorted(row["fields"]["attributes"]["control_name"] for row in presses.values()) == ["Open orders", "Orders"]
     assert {row["fields"]["grade"] for row in presses.values()} == {"observed"}
     assert len({project_rows._signature(row) for row in presses.values()}) == 2
-    # any other edge's signature is the one it had: ends, kind, profile, grade and its four attributes
+    # any other edge's signature: ends, kind, profile and its four attributes, never its grade
     calls = _by_key(rows)["calls:file:src/a.py->file:src/b.py"]
-    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None, "confirmed",
+    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None,
                                               "null", "null", "null", "null")
     path = tmp_path / "project.daodan"
     project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
@@ -261,6 +261,31 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
                              analysis={"daodan_version": "test", "config": {}}, author="daodan")
         assert {key: _id(db, key) for key in presses} == before
     assert len(set(before.values())) == 2
+
+
+def test_a_step_whose_confidence_changes_walks_the_same_edge_with_a_new_version(tmp_path):
+    hashes = {"src/a.py": A, "src/b.py": B}
+    path = tmp_path / "project.daodan"
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(envelope(), hashes), {}))
+
+    def walked(db, rev=None):  # the edges the steps walk, by their site: their key names the grade, the site does not
+        return {row["fields"]["attributes"]["site"]: (row["id"], row["fields"]["grade"])
+                for row in project_file.state(db, rev).values()
+                if row["kind"] == "edge" and row["fields"]["attributes"].get("site")
+                and row["fields"]["kind"] in ("chiama", "usa")}
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        before = walked(db)
+        again = envelope()
+        again["flows"][0]["steps"][0]["confidence"] = "inferred"
+        rev = project_file.analyse(db, rows=project_rows.from_envelope(again, hashes), hashes=hashes,
+                                   source=_source(hashes), analysis={"daodan_version": "test", "config": {}}, author="daodan")
+        after = walked(db)
+        changes = project_file.changes(db, rev - 1, rev)
+    assert {site: grade for site, (_, grade) in before.items()} == {"src/a.py:2": "confirmed", "src/b.py:2": "confirmed"}
+    assert after["src/a.py:2"] == (before["src/a.py:2"][0], "inferred") and after["src/b.py:2"] == before["src/b.py:2"]
+    assert before["src/a.py:2"][0] in changes["changed"] and not changes["added"] and not changes["removed"]
 
 
 # ---------------------------------------------------------------------------------------------------------------

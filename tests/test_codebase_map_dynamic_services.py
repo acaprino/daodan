@@ -888,6 +888,18 @@ def placed(file: str, name: str) -> str:
 PLACED = json.loads(json.dumps(CONFIG).replace('"changethis"', f'"{placed(".env", "POSTGRES_PASSWORD")}"'))
 
 
+def test_env_placeholders_and_log_masking_agree_on_booleans_and_ascii_ports():
+    public = ("True", "FALSE", "yEs", "No", "ON", "Off", "0", "00001", "65535")
+    private = ("123456", "１２３４", "true ", "on!", "-123", "1.25")
+    for value in (*public, *private, ""):
+        values = {".env": {"VAR": value}}
+        kept = value if value in public or not value else placed(".env", "VAR")
+        assert container.compose_env.placeholder(".env", values[".env"]) == f"VAR={kept}\n"
+        short, unmasked = container._short(values)
+        assert unmasked == ([".env:VAR"] if value in public else [])
+        assert (value in short or value in container._labels(values)) == (value in private)
+
+
 def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_and_its_file():
     """Compose's `config` over the placeholders: the fact keeps `${NAME}` where the value stood and, in `dotenv`,
     the file each name comes from; the plan carries both, and the run puts the value in place where it starts the
@@ -924,8 +936,11 @@ def test_compose_env_file_keys_survive_service_markers_and_saved_choices(tmp_pat
     assert filled["env"] == keys and filled["command"] == ["connect", "host=first.example", "${OTHER[1]}"]
     choice = {"kind": "starts", "root": ".", "env": {"SERVERS[0]": "dotenv:service.env", "città": None}}
     assert commands._choice(str(tmp_path), choice)["env"] == choice["env"]
+    for name in ("BAD=KEY", "", "NAME}x", "A B", "KEY\n", 12):
+        with pytest.raises(ValueError):
+            commands._choice(str(tmp_path), {**choice, "env": {name: "dotenv:service.env"}})
     with pytest.raises(ValueError):
-        commands._choice(str(tmp_path), {**choice, "env": {"BAD=KEY": "dotenv:service.env"}})
+        commands._choice(str(tmp_path), {**choice, "env": {"SERVERS[0]": "user"}})
 
 
 def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
@@ -1031,6 +1046,28 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
     with pytest.raises(RuntimeError) as pub_err:
         container.published('@@daodan-public ["my_plain_secret')
     assert "my_plain_secret" not in str(pub_err.value) and pub_err.value.__context__ is None
+
+
+def test_one_rejected_example_is_isolated_by_bisection_and_a_broken_compose_is_no_syntax_error():
+    env, calls, broken = container.compose_env, [], []
+
+    def read(binary, files):
+        calls.append(sorted(files))
+        if broken or "p5" in files or "example" in files:
+            raise env.Rejected(env.ERROR)
+        return {path: {"KEY": path} for path in files}
+
+    paths = [f"p{number}" for number in range(16)]
+    with mock.patch.object(env, "read", read), mock.patch.object(container, "dotenv_program", return_value=Path("compose")):
+        found = env.accepted(Path("compose"), dict.fromkeys(paths, b""), paths, rejected=True)
+        assert sorted(found) == sorted(set(paths) - {"p5"}) and len(calls) == 8  # two groups a level, four levels
+        with pytest.raises(env.Rejected):  # the control passes: the example itself is rejected
+            container.parse_dotenv("REJECTED=${ABSENT:?}")
+        broken.append(True)
+        assert not env.working(Path("compose"))
+        with pytest.raises(container.Gap) as gap:  # the control fails too: the environment, not the syntax
+            container.parse_dotenv("BROKEN=1")
+        assert "could not run" in gap.value.cause and gap.value.remedy
 
 
 def test_dotenv_timeout_discards_partial_output_and_exception_context():

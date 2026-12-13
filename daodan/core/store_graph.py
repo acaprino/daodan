@@ -114,6 +114,7 @@ def _preflight(store, db, selected, explicit, observations=None):
                     not isinstance(binding, dict) or not isinstance(binding.get("module"), str)
                     or not isinstance(binding.get("names", []), list)
                     or any(not isinstance(name, str) for name in binding.get("names", []))
+                    or ("wildcard" in binding and type(binding["wildcard"]) is not bool)
                     or ("from" in binding and type(binding["from"]) is not bool) for binding in bindings)):
             raise ValueError(f"invalid import metadata for {rel}; refresh the manifest")
         path = root / rel

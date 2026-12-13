@@ -208,10 +208,9 @@ REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
 TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
 STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed: a run's text too, never removed
 JSONS = (".json",)  # the outputs that are JSON, masked string by string so they stay JSON (`scrubbed`)
-UNMASKED = compose_env.UNMASKED
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
-MARKER = re.compile(r"\$\{(" + compose_env.KEY.pattern + r")\}")  # a fact's marker, resolved only by its provenance
+MARKER = re.compile(r"\$\{([\w.\[\]-]+)\}")  # Daodan's marker for a key already read by Compose
 RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
 # Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
 # the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.
@@ -246,7 +245,14 @@ def dotenv_program(platform: str | None = None) -> Path:
 
 @lru_cache(maxsize=32)
 def _published_example(text: str) -> dict[str, str]:
-    return compose_env.read(dotenv_program(_platform()), {"example": text.encode()})["example"]
+    binary = dotenv_program(_platform())
+    try:
+        return compose_env.read(binary, {"example": text.encode()})["example"]
+    except compose_env.Rejected:
+        if compose_env.working(binary):
+            raise
+    raise Gap("Docker Compose could not run on this machine",
+              "check the cached Compose executable and temporary storage, then retry")
 
 
 def parse_dotenv(text: str) -> dict[str, str]:
@@ -964,7 +970,7 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     labels: dict[str, list[str]] = {}
     for path, found in values.items():
         for name, value in found.items():
-            if len(value) >= 4 and not UNMASKED.fullmatch(value):
+            if len(value) >= 4 and not compose_env.unmasked(value):
                 labels.setdefault(value, []).append(f"{path}:{name}")
     return labels
 
@@ -976,7 +982,7 @@ def _short(values: dict[str, dict[str, str]]) -> tuple[dict[str, list[str]], lis
     unmasked = []
     for path, found in values.items():
         for name, value in found.items():
-            if value and UNMASKED.fullmatch(value):
+            if compose_env.unmasked(value):
                 unmasked.append(f"{path}:{name}")
             elif 0 < len(value) < 4:
                 short.setdefault(value, []).append(f"{path}:{name}")
@@ -1250,6 +1256,12 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
     answer). Its log is `<name>.log`, or with `log` the end of `<log>.log`, which an earlier phase began. `paused`:
     while it holds, the time does not count against `timeout` (`attached`)."""
+    # Pin the parent of the whole phase, including CI pre-steps and package lifecycle scripts.
+    # The original argv stays intact. Only the built-in project images opt in.
+    if limits.get("workers") and name in ("prepare", "execute", "steps", "generate", "node-restore", "node-generate"):
+        from daodan.core import preparation
+        pin = preparation.parallelism(**limits["workers"])
+        command = ["sh", "-c", pin + '\nexec "$@"', "daodan-workers", *command]
     box = f"daodan-{uuid.uuid4().hex[:12]}"
     args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
@@ -1672,21 +1684,28 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
         BESIDE_ENV.reset(env_token)
 
 
-def steps_script(steps: list[dict], limit: float, token: str) -> str:
+def steps_script(steps: list[dict], limit: float, token: str, workers: dict | None = None) -> str:
     """POSIX sh that runs its arguments (a preparation), then each of `steps` as GitHub's runner runs a `run:` step:
     in its folder under the copy, with `CI=true` and its variables, by its shell (`bash -e`, else `sh -e`, as GitHub
     picks one when the step names none), all of them within `limit` seconds (coreutils' or BusyBox's `timeout`,
     where the image has one); a step that fails does not stop the next. Each step's output lies between two lines of
     `token` that `stepped` reads: its code and its seconds."""
+    from daodan.core import preparation
     mark = f"@@daodan-step-{token}"
     lines = ['( "$@" ) || exit $?',
              'if command -v timeout >/dev/null 2>&1; then b() { timeout -k 10 "$@"; }; else b() { shift; "$@"; }; fi',
              'if command -v bash >/dev/null 2>&1; then SH="bash -e"; else SH="sh -e"; fi',
              f"D=$(( $(date +%s) + {int(limit)} ))"]
+    if workers:
+        limits = preparation.worker_limits(workers["variables"], workers.get("overrides", ()))
+        lines.append(f"daodan_workers() {{\n{limits}\n}}")
     for number, step in enumerate(steps):
         exports = "".join(f"export {key}={shlex.quote(str(value))}; "
                           for key, value in {"CI": "true", **(step.get("env") or {})}.items()
-                          if IDENTIFIER.fullmatch(str(key)))
+                          if IDENTIFIER.fullmatch(str(key)) and not (workers and key == preparation.CPUS_ENV))
+        if workers and step.get("env"):
+            # A step's own environment takes precedence over the job's, within the same CPU allocation.
+            exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
         lines += [f"s=$(date +%s); l=$((D - s)); echo {mark} begin {number}",
                   f'if [ "$l" -gt 0 ]; then ( cd {shlex.quote(step.get("cwd") or ".")} || exit; {exports}'
@@ -1998,12 +2017,23 @@ def shape(free: int | None) -> tuple[int, int] | None:
     return (cpus, cpus * WORKER) if cpus else None
 
 
-def granted(least: int) -> int:
-    """The memory limit of a container that starts now: what the host gives (`shape` of its free memory), and never
+def configured(project: Path | None) -> tuple[int, int] | None:
+    """The machine-local setting takes precedence over automatic sizing for every project launcher."""
+    if project is None:
+        return None
+    from daodan.core import commands
+    kept = commands.memory_gb(str(project))
+    return (CPUS, kept * 2**30) if kept else None
+
+
+def granted(least: int, project: Path | None = None) -> tuple[int, int]:
+    """The CPUs and memory of a container that starts now: what the host gives (`shape` of its free memory), and never
     under `least`, what its tool starts with. Where the host has not `least` free, the run is the gap that says the
     memory that is free (`run_once`)."""
+    if kept := configured(project):
+        return kept
     fits = shape(free_memory())
-    return max(int(least), fits[1]) if fits else int(least)
+    return (fits[0], max(int(least), fits[1])) if fits else (1, int(least))
 
 
 def _sized(options: dict, least: int) -> dict:
@@ -2011,7 +2041,7 @@ def _sized(options: dict, least: int) -> dict:
     memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
     options = dict(options)
     memory = options.get("memory", least)
-    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)
+    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)[1]
     return options
 
 
@@ -2080,13 +2110,14 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
-             cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
+             cpus: float | None = None, workers: dict | None = None, registries: tuple[str, ...] = REGISTRIES,
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
-             keep_engine: bool = False, secret_env: dict[str, str] | None = None) -> dict:
+             keep_engine: bool = False, secret_env: dict[str, str] | None = None,
+             prepare_steps: Callable[[list[dict]], list[dict]] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2134,7 +2165,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
+    if workers is not None:
+        limits["workers"] = workers
     services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
+    if steps and prepare_steps:
+        steps = prepare_steps(steps)
     beside_dotenv, beside_secret = BESIDE_ENV.get()
     dotenv_env = [*beside_dotenv, *dotenv_env]
     merged_secrets = {**beside_secret, **(secret_env or {})}
@@ -2266,6 +2301,21 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 said_steps, steps = unrun("the run has no preparation, at whose end Daodan runs the CI's steps"), []
                 tell()
             execute_flags = CAPLESS
+            installs = [item for item in steps if item.get("packages")]
+            if installs:
+                from daodan.core import preparation
+                from daodan.core.preparation import system_packages
+                if image != preparation.IMAGE:
+                    raise Gap("CI packages require the Ubuntu preparation image", "Choose a native Ubuntu run")
+                # Install before the restore (native headers), commit the root for execution (programs and data).
+                # The package list alone crosses this boundary. Shell steps retain their original phase.
+                packages = [name for item in installs for name in item["packages"]]
+                install = system_packages.script(packages)
+                prepare = ["sh", "-c", f'({install}) || {{ echo "@@daodan-apt-{token} failed" >&2; exit 71; }}\n'
+                           'exec "$@"', "sh", *prepare]
+                registries = (*registries, *preparation.ARCHIVES)
+                keep_root = True
+                steps = [{"run": ":", **item} if item.get("packages") else item for item in steps]
             if prepare:
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
@@ -2317,7 +2367,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
-                            command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if inside
+                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if inside
                             else prepare, env=proxied, limits=limits,
                             timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
@@ -2328,7 +2378,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                         not kept_image or "committed" in row):
                     for name, net, argv, seconds, given in (
                             ("generate", network, ["sh", "-c", generate], prepare_timeout, proxied),
-                            *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token), "sh",
+                            *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token, workers), "sh",
                                                              "true"], timeout, proxied),) if steps else ())):
                         row = phase(found, name, image=kept_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
@@ -2341,9 +2391,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
                     said_steps = stepped(log, steps, token, timeout)
+                    if installs and f"@@daodan-apt-{token} failed" in log:
+                        for item, status in zip(steps, said_steps):
+                            if item.get("packages"):
+                                status.update(outcome="exited", exit_code=71,
+                                              cause=f"APT could not install {' '.join(item['packages'])}: {log[-500:]}")
+                        result["cause"] = f"APT could not install {' '.join(packages)}. See prepare.log"
                 tell()
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
-                    result["cause"] = row.get("cause") or (f"preparation {row['outcome']}" + (
+                    result["cause"] = result.get("cause") or row.get("cause") or (f"preparation {row['outcome']}" + (
                         f" with code {row['exit_code']}" if row["exit_code"] is not None else "") + f"; see {row['log']}")
                     report()
                     return result

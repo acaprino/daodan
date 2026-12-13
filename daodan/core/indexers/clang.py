@@ -1016,10 +1016,12 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
                "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
     if "bazel" in kinds:  # the memory Bazel's server needs, as the pre-map's runner gives it
         memory = max(memory, int(RUNNERS["bazel"]["memory"] * 2**30))
+    budget = preparation.resources(preparation.cmake, preparation.meson, project=project_dir,
+                                   least=memory, max_cpus=cpus, env=options.pop("env"))
     (out_dir / "prepare.log").unlink(missing_ok=True)
     result = container.run_in_container(
         project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
-        memory=memory, pids=PIDS, cpus=cpus, engine=engine,
+        **budget, pids=PIDS, cpus=cpus, engine=engine,
         **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)

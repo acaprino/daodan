@@ -7,7 +7,6 @@ server of this test, and a command-line engine is a script that prints the event
 """
 from __future__ import annotations
 
-import getpass
 import hashlib
 import http.client
 import json
@@ -21,7 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 import keyring
 import keyring.backend
@@ -34,6 +33,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import app as launcher  # noqa: E402
 from daodan.core import app_view  # noqa: E402
+from daodan.core import egress  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
@@ -1817,7 +1817,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     with `chosen`; its end is followed once more, so the graph is recorded again, and rules and a map recorded before
     ask no engine. Refused while the analysis runs; a pass that does not start says so and the choice stays."""
     from daodan.core import commands
-    service = Choosing(("fresh",), ("running", "fresh"))
+    service = Choosing(("fresh",), ("running", "fresh"), ("running", "fresh"))
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
@@ -1831,10 +1831,10 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
             app.run(wrong)
     app._following = app.context  # the analysis runs: nothing is kept, nothing starts
     with pytest.raises(ValueError, match="running"):
-        app.run({"preselected": True})
+        app.run({"enabled": True})
     app._following = None
     assert commands.chosen(app._project()) is None
-    app.run({"preselected": True})
+    app.run({"enabled": True})
     kept = {key: CI[key] for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
     assert commands.chosen(app._project()) == [kept]  # the CI's before the convention: the plan shows it chosen
     assert service.ran == ["none", "chosen"]
@@ -1842,18 +1842,21 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert recorded == ["done", "done"] and engine.started == []
     app._follow()  # the end of that pass is followed once
     assert len(recorded) == 2
-    with pytest.raises(ValueError, match="did not start"):
-        app.run({"choices": []})
-    assert commands.chosen(app._project()) == []
-    assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
-    assert service.ran == ["none", "chosen", "chosen"]
+    with pytest.raises(ValueError, match="no commands"):
+        app.run({"enabled": False, "choices": [CI]})
+    with pytest.raises(ValueError, match="no longer offered"):
+        app.run({"enabled": True, "choices": [{**CI, "source": None}]})
+    with pytest.raises(ValueError, match="elenco dei comandi"):
+        app.run({"enabled": True, "choices": []})
+    assert service.ran == ["none", "chosen"]
+    assert commands.chosen(app._project()) == [kept]
     monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
     with pytest.raises(ValueError, match="memory_gb"):
-        app.run({"choices": None, "memory_gb": 0})
-    app.run({"choices": None, "memory_gb": 8})  # the memory of the project's containers is kept with the button
-    assert commands.memory_gb(app._project()) == 8
-    app.run({"choices": None, "memory_gb": None})
-    assert commands.memory_gb(app._project()) is None and service.ran == ["none", "chosen", "chosen"]
+        app.run({"enabled": False, "memory_gb": 0})
+    app.run({"enabled": False, "memory_gb": 8})
+    waited(lambda: app._followed is app.context and app._following is None)
+    assert commands.chosen(app._project()) is None and commands.memory_gb(app._project()) == 8
+    assert service.ran == ["none", "chosen", "none"] and recorded == ["done"] * 3
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
@@ -2533,6 +2536,37 @@ def recording(levels, tmp_path):
     return app
 
 
+def test_each_analysis_keeps_its_own_pipeline_in_the_project_even_on_the_same_snapshot(levels, tmp_path):
+    from daodan.core import pipeline, snapshot_store
+    from daodan.core.pipeline import events
+    app = recording(levels, tmp_path)
+    run = levels.root / "runs" / "levels"
+    manifest = snapshot_store.resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+    bus = events.Bus(manifest.with_name(events.JOURNAL))
+    step = "run_and_observe"
+    bus.emit("step.started", step, step=step, requested=False)
+    bus.emit("step.skipped", step, step=step, requested=False, cause="off")
+    app._record(app.context)
+    assert app.recorded["state"] == "done", app.recorded
+    bus.emit("step.skipped", "unchanged", step="link_calls", reason="inputs unchanged")
+    bus.emit("step.started", step, step=step, requested=True)
+    bus.emit("analyzer.unavailable", "blocked", step=step, analyzer="test-runner", level="warning",
+             cause="container unavailable", remedy="start Docker", env_values={"secret": "local-only"})
+    bus.emit("step.finished", step, step=step, requested=True, outcome="none")
+    app._record(app.context)
+    assert app.recorded["state"] == "done", app.recorded
+    with closing(project_file.open_project(Path(app.context["project"]))) as db:
+        before, after = project_file.history(db)
+        assert project_rows.to_envelope(db)["meta"]["pipeline"] == after["pipeline"]
+    first, second = before["pipeline"]["steps"], after["pipeline"]["steps"]
+    assert [s["id"] for s in first] == [s["id"] for s in second] == list(pipeline.IDS)
+    assert first[6]["requested"] is False and first[6]["state"] == "skipped" and "outcome" not in first[6]
+    assert second[5]["reused"] and second[6]["requested"] is True and second[6]["outcome"] == "none"
+    assert second[6]["problems"][0]["remedy"] == "start Docker"
+    assert "local-only" not in json.dumps(after) and "problems" not in first[6]
+    assert first[0]["outcome"] == "total" and first[1]["actions"][0]["outcome"] == "total"
+
+
 def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_in_the_graph_and_the_history(
         levels, tmp_path):
     import tomllib
@@ -2568,22 +2602,35 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert shown["name"] == "Il server" and shown["manual"] is True and "conflict" not in shown
         told = request(port, "/api/app/project/history")[1]
         assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
+        assert "pipeline" in told["revisions"][0] and "pipeline" not in told["revisions"][1]
         (made,) = told["revisions"][1]["edits"]
-        assert told["revisions"][1]["author"] == getpass.getuser()
+        person = egress.person()  # one label signs a manual edit, a command and a network answer
+        assert person and told["revisions"][1]["author"] == person
         assert (made["key"], made["field_path"], made["base_rev"], made["value"]) == \
             (group, "/name", 1, {"present": True, "value": "Il server"})
+        # the person confirms the name: the field's history tells who wrote it and who confirmed it, apart
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "kind"})[0] == 400
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"}) == (200, {"rev": 3})
+        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "name"})[0] == 400  # already theirs
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "kind"}))[0] == 400
+        told = request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "name"}))[1]
+        assert told["head"] == 3 and [(item["rev"], item.get("action"), item["value"]["value"], item["producer"]["origin"],
+                                       item.get("confirmed_by")) for item in told["history"]] == [
+            (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
+            (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
+        assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
-        assert app.recorded == {"state": "done", "rev": 3, "cause": None}
+        assert app.recorded == {"state": "done", "rev": 4, "cause": None}
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il server"
-        assert request(port, "/api/app/project/conflicts")[1] == {"head": 3, "conflicts": [], "proposals": []}
+        assert request(port, "/api/app/project/conflicts")[1] == {"head": 4, "conflicts": [], "proposals": []}
         # a copy where the person chooses is a project file Daodan recognises
         saved = tmp_path / "elsewhere" / "copia.daodan"
         assert request(port, "/api/app/project/save", {"path": str(saved)})[0] == 200
         with closing(project_file.open_project(saved, write=True)) as db:
-            assert project_file.head(db) == 3
+            assert project_file.head(db) == 4
             project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
-                              author="bob", base_rev=3)
+                              author="bob", base_rev=4)
         # A received file opens as a separate document with its own history.
         original = Path(app.context["project"])
         before = original.read_bytes()
@@ -2594,6 +2641,64 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
         assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(
+        levels, tmp_path, monkeypatch):
+    """`/api/app/project/records` lists the Meta-Code cards of the head; a card's field has its history and is
+    confirmed by its key and pointer, as a node's name is, and the revision names the card."""
+    from daodan.core import card_store, snapshot_store
+    # Other tests write cards on the same module-scoped snapshot.
+    monkeypatch.setattr(card_store, "default_cards_path", lambda manifest: tmp_path / "cards.sqlite")
+    app = recording(levels, tmp_path)
+    run_dir = levels.root / "runs" / "levels"
+    manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+    with snapshot_store.open_snapshot(manifest) as store:
+        root = store["root"]
+    card_store.write_cards(card_store.default_cards_path(manifest), root, [{
+        "symbol_id": "s1", "file": "server/app.py", "symbol": "run", "kind": "function", "body_hash": "b",
+        "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
+        "payload": {"purpose": "Runs the job", "side_effects": ["writes the ledger"]}}])
+    app._record(app.context)
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert request(port, "/api/app/project/records?kind=nope")[0] == 400
+        listed = request(port, "/api/app/project/records")[1]
+        (card,) = listed["records"]
+        assert (listed["head"], card["key"], card["payload"]["purpose"], card["fields"]) == (1, "card:s1", "Runs the job", {})
+        assert card["sources"]["payload"] == {"origin": "model", "producer": "meta_code"}
+        for field in ("/payload", "/payload/a/b", "/attributes/description"):
+            assert request(port, "/api/app/project/confirm", {"ref": "card:s1", "field": field})[0] == 400
+        assert request(port, "/api/app/project/confirm", {"ref": "card:s1", "field": "/payload/purpose", "base_rev": 1}) == \
+            (200, {"rev": 2})
+        person = egress.person()
+        told = request(port, "/api/app/project/field?" + urlencode({"ref": "card:s1", "field": "/payload/purpose"}))[1]
+        assert [(item["rev"], item.get("action"), item["producer"].get("producer"), item.get("confirmed_by"))
+                for item in told["history"]] == [(1, None, "meta_code", None), (2, "confirm", "meta_code", person)]
+        (card,) = request(port, "/api/app/project/records?kind=card")[1]["records"]
+        assert card["fields"] == {"/payload/purpose": {"origin": "model", "producer": "meta_code", "confirmed_by": person}}
+        (edit,) = request(port, "/api/app/project/history")[1]["revisions"][-1]["edits"]
+        assert (edit["key"], edit["field_path"], edit["action"]) == ("card:s1", "/payload/purpose", "confirm")
+        # the person writes a field by hand, as its store would take it; the key, a node's field or a wrong shape is refused
+        for field, value in (("/payload/symbol", "other"), ("/payload/side_effects", "not a list"), ("name", "x"),
+                             ("/payload/purpose", "x" * 2001)):
+            assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": field, "value": value})[0] == 400
+        assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": "/payload/side_effects",
+                                                       "value": ["writes the ledger", "sends a mail"]}) == (200, {"rev": 3})
+        (card,) = request(port, "/api/app/project/records")[1]["records"]
+        assert card["payload"]["side_effects"] == ["writes the ledger", "sends a mail"]
+        assert card["fields"]["/payload/side_effects"] == {"origin": "manual", "author": person}
+        assert request(port, "/api/app/project/release", {"ref": "card:s1", "field": "/payload/side_effects"}) == (200, {"rev": 4})
+        listed = request(port, "/api/app/project/records")[1]
+        assert listed["records"][0]["payload"]["side_effects"] == ["writes the ledger"]
+        assert "purpose" in listed["editable"] and "symbol" not in listed["editable"] and listed["choices"] == {}
+        assert request(port, "/api/app/project/records?kind=map_flow")[1]["choices"]["types"][0] == "funzionale"
     finally:
         app.close()
         server.shutdown()
@@ -2615,7 +2720,8 @@ def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_t
         with closing(project_file.open_project(path, write=True)) as db:
             project_file.keep_answer(db, "a.example.com", "always", f"not-{egress.person()}")
             project_file.keep_answer(db, "b.example.com", "block", f"not-{egress.person()}")
-            project_file.keep_answer(db, "c.example.com", "always", egress.person())
+            mine = project_file.fingerprint("network", project_file.keep_answer(db, "c.example.com", "always", egress.person()))
+        egress.approve(path, "network", [mine], [mine])  # the one the person approved on this computer
         status, told = request(port, "/api/app/project/network")
         assert status == 200 and [(row["host"], row["answer"], row["author"]) for row in told["answers"]] == [
             ("a.example.com", "always", f"not-{egress.person()}"), ("b.example.com", "block", f"not-{egress.person()}")]
@@ -2625,7 +2731,7 @@ def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_t
         assert request(port, "/api/app/project/network", {"hosts": ["c.example.com"]})[0] == 400  # already the person's
         assert request(port, "/api/app/project/network", {"hosts": ["a.example.com"]}) == (200, {"answers": []})
         with closing(project_file.open_project(path)) as db:
-            own, others = project_file.answers(db, egress.person())
+            own, others = egress.answers_of(db)
         assert others == [] and [(row["host"], row["answer"]) for row in own] == [
             ("a.example.com", "always"), ("c.example.com", "always")]
     finally:
@@ -2709,6 +2815,7 @@ def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.c
 
 def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_a_checkout(tmp_path):
     from daodan.core import egress
+    from daodan.core import commands
 
     sample = _sample_project_file(tmp_path / "shop.daodan", repo_uri=None)
     person = egress.person()
@@ -2718,13 +2825,14 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
         {**tests, "runner": "tox", "argv": ["tox"], "by": "assistant", "author": "Ada", "stated_at": "today"},
     ]
     with closing(project_file.open_project(sample, write=True)) as db:
-        project_file.change_commands(db, lambda _: original)
+        for row in original:
+            project_file.add_command(db, lambda _, row=row: ("set", row))
         project_file.keep_choice(db, [], person)
     app = launcher.App(tmp_path / "work")
     try:
         opened = app.project_upload(sample.read_bytes(), {"name": sample.name})["state"]
         first, second = opened["commands"]
-        assert first["author"] != person and first["grade"] == "proposto"
+        assert first == {**original[0], "grade": "proposto"}  # the person's label in a received file approves nothing
         assert second == {**original[1], "grade": "proposto"}
         confirm = {"action": "confirm", "run_id": opened["context"]["run_id"], **tests}
         with pytest.raises(ValueError, match="no single"):
@@ -2740,14 +2848,16 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
             with pytest.raises(ValueError, match="solo confermare"):
                 app.command({**confirm, "action": action})
         with pytest.raises(ValueError, match="no repository"):
-            app.run({"preselected": True})
+            app.run({"enabled": True})
         state = app.command({**confirm, "runner": "tox"})
         assert state["commands"][1]["proposed_by"] == "assistant"
         saved = tmp_path / "saved.daodan"
         app.project_save({"path": str(saved)})
         with closing(project_file.open_project(saved)) as db:
             assert [row["author"] for row in project_file.commands_kept(db)] == [person, person]
-            assert project_file.choice_kept(db) is None
+            assert [(row["action"], row["author"]) for row in project_file.command_log(db)] == [
+                ("set", person), ("set", "Ada"), ("confirm", person), ("confirm", person)]  # no author rewritten
+            assert project_file.choice_kept(db) is not None and commands.chosen(db) is None  # kept, not applied
         with closing(project_file.open_project(sample)) as db:
             assert project_file.commands_kept(db) == original and project_file.choice_kept(db) is not None
         app.project_open({"path": str(saved)})
@@ -2763,6 +2873,7 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
     sample = _sample_project_file(tmp_path / "shop.daodan")
     local_only = _sample_project_file(tmp_path / "local.daodan", repo_uri=None)
     from daodan.core import egress
+    from daodan.core import commands
     with closing(project_file.open_project(sample, write=True)) as db:
         project_file.keep_answer(db, "example.com", "always", egress.person())
         project_file.keep_choice(db, [], egress.person())
@@ -2782,8 +2893,8 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert opened["state"]["run"] is None and opened["state"]["project"] == {"state": "done", "rev": 1, "cause": None}
         assert [row["host"] for row in request(port, "/api/app/project/network")[1]["answers"]] == ["example.com"]
         with closing(project_file.open_project(opened["project"])) as db:
-            assert project_file.answers(db, egress.person())[0] == []
-            assert project_file.choice_kept(db) is None
+            assert egress.answers_of(db)[0] == []
+            assert project_file.choice_kept(db) is not None and commands.chosen(db) is None  # kept, not applied
         assert request(port, "/api/app/project/network", {"hosts": ["example.com"]}) == (200, {"answers": []})
 
         g_status, graph = request(port, "/api/app/graph")

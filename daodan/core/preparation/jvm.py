@@ -156,6 +156,11 @@ printf '#!/bin/sh\nexec java $JAVA_OPTS -classpath "%s/*" org.scip_code.scip_jav
 chmod +x "$SCIP_JAVA"
 # The JVM reads user.home from the account, not HOME: Maven's repository and Gradle's home follow HOME.
 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"
+# HotSpot sizes the heap from the cgroup and its pools from availableProcessors().
+# Gradle sizes its worker pool separately. A killed test reaches dynamic.jvm as tests_killed.
+if [ -n "${DAODAN_CPUS:-}" ]; then
+  JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -XX:ActiveProcessorCount=$DAODAN_CPUS -Dorg.gradle.workers.max=$DAODAN_CPUS"
+fi
 export GRADLE_USER_HOME="$HOME/.gradle"
 # A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
 # none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.

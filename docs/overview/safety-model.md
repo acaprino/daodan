@@ -109,7 +109,7 @@ with the analysis, and each is recorded with the author `flag` in the analysis's
 A blocked or refused host that a run still tries to reach gives a `host_denied` gap. Kept answers live in the
 project's `.daodan` file, beside the App's own checkout and never inside the analysed project. Only the answers whose
 recorded author is the person running Daodan apply
-([ADR](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 
 ## What runs only when asked
 
@@ -117,7 +117,7 @@ An analysis itself runs the project's build tools, restores and indexers, always
 
 - **Tests and apps.** The project's tests and app run only when the caller asks. The default, `run_commands="none"`,
   plans those commands and runs none of them
-  ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
+  ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
   an assistant proposed keeps the grade `proposto` (proposed) and is never preselected. It runs only after a person
   ticks or confirms it in the App
   ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).

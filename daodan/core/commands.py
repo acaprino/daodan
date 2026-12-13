@@ -1,8 +1,10 @@
 """The commands the user and the assistant state for a folder of the project: what runs its tests, starts or builds it.
 
 They live in the project's file, the `.daodan` the app keeps beside a checkout of its own (`egress.project_file_of`,
-named `FILE`), never in the analysed project, beside its network answers: one row a command
-(`project_file.commands_kept`) with who stated it, its author (`egress.person`, as for a manual edit) and its instant.
+named `FILE`), never in the analysed project, beside its network answers: a log in addition only, whose last row of a
+kind, folder and runner is the command that holds (`project_file.commands_kept`), with who stated it, its author
+(`egress.person`, as for a manual edit) and its instant. A command confirmed or removed is a new row: the earlier
+ones stay with their authors (`project_file.command_log`).
 A project with no project file (MCP and the command line, on a folder of their own) keeps them in this process alone
 (`HELD`): they hold for its run and are not saved. An entry is `{kind, root, argv, by, author, stated_at}`, with
 `port`, `surface` (one of `registry_build.SURFACES`) and, for `tests`, the `runner` where given: `kind` one of
@@ -11,7 +13,8 @@ it, `user` or `assistant`; an entry the user confirmed keeps `proposed_by`. One 
 `tests`, runner: a new one takes its place, but the assistant never takes the place of the user's.
 
 `listed` gives each its `grade`: `confermato` for the user's of the person who runs Daodan, `proposto` for the
-assistant's and for any of another author (a file received from someone), which is listed with its author and never
+assistant's and for any the person did not approve on this computer (`egress.approved`: a file received from
+someone, whatever author it names), which is listed with its author and never
 preselected (`dynamic.preselected`, `dynamic.app.chosen`), so that MCP and the command line never run it, until the
 person confirms it (`confirm`) and it is theirs.
 
@@ -23,7 +26,8 @@ MCP only proposes (`codebase_map_set_command`, always `assistant`).
 What the person chose to run lives beside them, one row with its author and instant (`choose`, `chosen`,
 `project_file.choice_kept`): a list of choices `{kind, root, runner, source, declared_in, argv}`, one a slot
 (`dynamic.slot`), `source` None for none of its alternatives. A project with no choice never pressed the button, `[]`
-pressed it with nothing ticked; the choice of another author is none, until the person presses the button.
+pressed it with nothing ticked; a choice the person did not approve on this computer is none, until the person
+presses the button.
 """
 from __future__ import annotations
 
@@ -116,9 +120,19 @@ def _key(entry: dict) -> tuple:
     return entry["kind"], entry["root"], entry.get("runner")
 
 
-def _graded(row: dict, person: str) -> dict:
-    """The entry with its `grade`: `proposto` for the assistant's, and for any of another author than `person`."""
-    return {**row, "grade": GRADES[row["by"]] if row.get("author") == person else GRADES["assistant"]}
+def _approved(db: sqlite3.Connection | None, area: str) -> frozenset[str] | None:
+    """The fingerprints of the rows of the log `area` the person approved on this computer (`egress.approved`). None
+    with no project file: the rows held in this process are the process's own."""
+    if db is None:
+        return None
+    return egress.approved(project_file.path_of(db), area)
+
+
+def _graded(row: dict, approved: frozenset[str] | None) -> dict:
+    """The entry with its `grade`: `proposto` for the assistant's, and for any the person did not approve on this
+    computer (a file received from someone)."""
+    mine = approved is None or project_file.fingerprint("commands", row) in approved
+    return {**row, "grade": GRADES[row["by"]] if mine else GRADES["assistant"]}
 
 
 @contextlib.contextmanager
@@ -138,35 +152,39 @@ def _file(project: str | sqlite3.Connection, write: bool = False):
         yield db
 
 
-def _stored(project: str | sqlite3.Connection) -> list[dict]:
-    """The project's commands as kept; none where its file cannot be read."""
+def listed(project: str | sqlite3.Connection) -> list[dict]:
+    """The project's commands that hold, each with its `grade` (see the module's docstring); none where its file
+    cannot be read."""
     try:
         with _file(project) as db:
             if db is None:
-                return [dict(row) for row in HELD.get(project, {}).get("commands", ())]
-            return project_file.commands_kept(db)
+                return [_graded(dict(row), None) for row in HELD.get(project, {}).get("commands", ())]
+            rows = project_file.commands_kept(db)
+            approved = _approved(db, "commands")
     except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
         return []
+    return [_graded(row, approved) for row in rows]
 
 
-def listed(project: str | sqlite3.Connection) -> list[dict]:
-    """The project's commands, as kept, each with its `grade` (see the module's docstring)."""
-    person = egress.person()
-    return [_graded(row, person) for row in _stored(project)]
-
-
-def _change(project: str | sqlite3.Connection, change) -> list[dict]:
-    """The project's commands after `change(rows) -> rows`, written whole, all or nothing
-    (`project_file.change_commands`, else `HELD`), each with its `grade`."""
+def _add(project: str | sqlite3.Connection, decide) -> list[dict]:
+    """The project's commands after the row `decide(rows, approved) -> (action, row)` gives is added to their log
+    (`project_file.add_command`, else `HELD`), each with its `grade`. A row the user states or confirms is approved
+    on this computer once it is written: if the approval is not kept, the command waits as a proposal."""
     with _file(project, write=True) as db:
-        if db is not None:
-            rows = project_file.change_commands(db, change)
-        else:
+        if db is None:
             with _HELD_LOCK:
                 held = HELD.setdefault(project, {})
-                rows = held["commands"] = change([dict(row) for row in held.get("commands", ())])
-    person = egress.person()
-    return [_graded(row, person) for row in rows]
+                rows = [dict(row) for row in held.get("commands", ())]
+                action, row = decide(rows, None)
+                rows = held["commands"] = [other for other in rows if _key(other) != _key(row)] + \
+                    ([] if action == "remove" else [row])
+            return [_graded(row, None) for row in rows]
+        place = project_file.path_of(db)
+        row, rows = project_file.add_command(db, lambda rows: decide(rows, egress.approved(place, "commands")))
+        egress.approve(place, "commands", [project_file.fingerprint("commands", other) for other in rows],
+                       [project_file.fingerprint("commands", row)] if row in rows and row["by"] == "user" else [])
+        approved = egress.approved(place, "commands")
+    return [_graded(row, approved) for row in rows]
 
 
 def set(project: str, given: dict, by: str) -> list[dict]:  # noqa: A001 - the module's verb, `commands.set`
@@ -174,13 +192,13 @@ def set(project: str, given: dict, by: str) -> list[dict]:  # noqa: A001 - the m
     and runner; the assistant's never replaces the user's. The project's commands after it."""
     kept = entry(project, given, by)
 
-    def change(rows: list[dict]) -> list[dict]:
+    def decide(rows: list[dict], approved) -> tuple[str, dict]:
         there = next((row for row in rows if _key(row) == _key(kept)), None)
         if there is not None and there["by"] == "user" and by == "assistant":
             raise ValueError(f"the user set the {kept['kind']} command of {kept['root']}: the assistant does not "
                              "replace it")
-        return [*(row for row in rows if _key(row) != _key(kept)), kept]
-    return _change(project, change)
+        return "set", kept
+    return _add(project, decide)
 
 
 def _match(rows: list[dict], kind: str, root: str, runner: str | None) -> dict:
@@ -191,39 +209,45 @@ def _match(rows: list[dict], kind: str, root: str, runner: str | None) -> dict:
     return found[0]
 
 
-def confirm(project: str | sqlite3.Connection, kind: str, root: str, runner: str | None = None) -> list[dict]:
-    """The person confirms a command that is `proposto`, the assistant's or another author's: it is the person's, the
-    user's (`confermato`), given now, and the assistant's keeps who proposed it."""
-    root = _root(None if isinstance(project, sqlite3.Connection) else project, root)
+def _signed(row: dict) -> dict:
+    """`row` as the person's act of now: their label and this instant. A person the system does not name signs
+    nothing."""
     person = egress.person()
+    if not person:
+        raise ValueError("the system gives no user name: a command needs its author")
+    return {**row, "author": person, "stated_at": project_file._now()}
 
-    def change(rows: list[dict]) -> list[dict]:
+
+def confirm(project: str | sqlite3.Connection, kind: str, root: str, runner: str | None = None) -> list[dict]:
+    """The person confirms a command that is `proposto`, the assistant's or one not approved on this computer: a row
+    `confirm` makes it the person's, the user's (`confermato`), given now, and the assistant's keeps who proposed it.
+    The row confirmed stays in the log with its author."""
+    root = _root(None if isinstance(project, sqlite3.Connection) else project, root)
+
+    def decide(rows: list[dict], approved) -> tuple[str, dict]:
         row = _match(rows, kind, root, runner)
         if not _words(row.get("argv")):
             raise ValueError("argv must be a nonempty list of nonempty strings")
-        if row["by"] == "user" and row.get("author") == person:
+        if _graded(row, approved)["grade"] == GRADES["user"]:
             raise ValueError(f"the {kind} command of {root} is the user's: there is nothing to confirm")
-        mine = {**row, "by": "user", "author": person, "stated_at": project_file._now(),
-                **({"proposed_by": "assistant"} if row["by"] == "assistant" else {})}
-        return [mine if other is row else other for other in rows]
-    return _change(project, change)
+        return "confirm", _signed({**row, "by": "user", **({"proposed_by": "assistant"} if row["by"] == "assistant" else {})})
+    return _add(project, decide)
 
 
 def remove(project: str, kind: str, root: str, runner: str | None = None) -> list[dict]:
-    """The command is no longer kept: the pre-map's, or the tool's convention, run again."""
+    """The command is no longer kept: the pre-map's, or the tool's convention, run again. A row `remove` says who
+    removed it and when; the command stays in the log."""
     root = _root(project, root)
 
-    def change(rows: list[dict]) -> list[dict]:
-        row = _match(rows, kind, root, runner)
-        return [other for other in rows if other is not row]
-    return _change(project, change)
+    def decide(rows: list[dict], approved) -> tuple[str, dict]:
+        return "remove", _signed(_match(rows, kind, root, runner))
+    return _add(project, decide)
 
 
 def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
     (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
     when given."""
-    from daodan.core import compose_env
     from daodan.core.dynamic import SOURCES
     if not isinstance(given, dict):
         raise ValueError("a choice is an object")
@@ -245,6 +269,7 @@ def _choice(project: str, given: dict) -> dict:
             raise ValueError(f"env_profile must be one of {', '.join(ENV_PROFILES)}, or null: {profile!r}")
         out["env_profile"] = profile
     if given.get("env") is not None:
+        from daodan.core.container import MARKER
         raw_env = given["env"]
         if not isinstance(raw_env, dict):
             raise ValueError("env must be an object mapping variable names to source ids or null")
@@ -253,7 +278,9 @@ def _choice(project: str, given: dict) -> dict:
             if src_id is not None and not (isinstance(src_id, str) and src_id):
                 raise ValueError(f"env source for {var_name} must be a nonempty string or null: {src_id!r}")
             from_file = src_id is None or src_id.startswith(("example:", "dotenv:"))
-            if not _env_name(var_name) and not (from_file and isinstance(var_name, str) and compose_env.KEY.fullmatch(var_name)):
+            if not isinstance(var_name, str) or not (
+                MARKER.fullmatch("${" + var_name + "}") if from_file else _env_name(var_name)
+            ):
                 raise ValueError(f"invalid environment variable name: {var_name!r}")
             clean_env[var_name] = src_id
         if clean_env:
@@ -266,9 +293,11 @@ def _choice(project: str, given: dict) -> dict:
     return out
 
 
-def env_slot_key(kind: str, root: str, runner: str | None = None) -> str:
+def env_slot_key(kind: str, root: str, runner: str | None = None, suite: str | None = None) -> str:
     """Stable key identifying a command slot for local user-written variable values."""
     norm = posixpath.normpath((root or ".").replace("\\", "/"))
+    if suite:
+        return json.dumps([kind, norm, runner, suite])
     return f"{kind}:{norm}:{runner or '' if kind == 'tests' else ''}"
 
 
@@ -361,7 +390,10 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
             if val is not None and not isinstance(val, str):
                 raise ValueError(f"value for {var_name} must be a string or null")
             slot_vals[var_name] = val
-        cleaned.append((env_slot_key(kind, root, runner), slot_vals))
+        suite = item.get("suite")
+        if suite is not None and (kind != "tests" or not isinstance(suite, str) or not suite):
+            raise ValueError("suite must name a test declaration")
+        cleaned.append((env_slot_key(kind, root, runner, suite), slot_vals))
     key = str(Path(project).resolve())
     with egress.locked():
         store = _read_store(ENV_VALUES_FILE)
@@ -387,14 +419,17 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
 
 def chosen(project: str) -> list[dict] | None:
     """What the person chose to run for the project (`choose`): None where they never pressed the button, or the
-    choice kept is another author's; `[]` where they pressed it with nothing ticked. A choice that is not well formed
+    choice kept is not one the person approved on this computer; `[]` where they pressed it with nothing ticked. A choice that is not well formed
     is left out."""
     try:
         with _file(project) as db:
             held = HELD.get(project, {}).get("choice") if db is None else project_file.choice_kept(db)
+            approved = _approved(db, "choice")
     except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
         return None
-    if not held or held.get("author") != egress.person() or not isinstance(held.get("choices"), list):
+    if not held or not isinstance(held.get("choices"), list):
+        return None
+    if approved is not None and project_file.fingerprint("choice", held) not in approved:
         return None
     kept = []
     for row in held["choices"]:
@@ -412,9 +447,13 @@ def choose(project: str, choices: list[dict] | None) -> list[dict] | None:
         raise ValueError("the choices are a list, or null")
     kept = None if choices is None else [_choice(project, one) for one in choices]
     person = egress.person()
+    if not person:
+        raise ValueError("the system gives no user name: a choice needs its author")
     with _file(project, write=True) as db:
         if db is not None:
-            project_file.keep_choice(db, kept, person)
+            held = project_file.keep_choice(db, kept, person)
+            mine = [] if held is None else [project_file.fingerprint("choice", held)]
+            egress.approve(project_file.path_of(db), "choice", mine, mine)
         else:
             with _HELD_LOCK:
                 HELD.setdefault(project, {})["choice"] = None if kept is None else {"choices": kept, "author": person}

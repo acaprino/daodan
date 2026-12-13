@@ -407,6 +407,18 @@ def _apply_decision(manifest, update):
         snapshot._write_json_atomic(_artifact(manifest, "flow-rules.json"), update["rules"])
 
 
+DISPOSITIONS = ("excluded", "unresolved")  # what a decision says of an entry no flow covers
+_REVIEW_REFUSED = "a disposition is excluded or unresolved and requires a short reason"
+
+
+def review_reason(reason) -> str:
+    """The reason of a decision on an entry, stripped: a short text of 1 to 400 characters, or ValueError. The App
+    checks a reason written by hand in the project file with it too (`project_records.checked`)."""
+    if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 400:
+        raise ValueError(_REVIEW_REFUSED)
+    return reason.strip()
+
+
 def _decision(manifest, rules, decision, update):
     """Validate a decision against the current cards and stage its authoritative change."""
     try:
@@ -420,10 +432,10 @@ def _decision(manifest, rules, decision, update):
         if "disposition" in decision:
             if _reviews(manifest, links, cards, cacheable).get(card_id, {}).get("status") == "accepted":
                 raise ValueError("an admitted flow already covers this entry")
-            disposition, reason = decision["disposition"], decision.get("reason")
-            if disposition not in ("excluded", "unresolved") or not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 400:
-                raise ValueError("a disposition is excluded or unresolved and requires a short reason")
-            update["review"] = {"status": disposition, "card_id": card_id, "reason": reason.strip()}
+            disposition = decision["disposition"]
+            if disposition not in DISPOSITIONS:
+                raise ValueError(_REVIEW_REFUSED)
+            update["review"] = {"status": disposition, "card_id": card_id, "reason": review_reason(decision.get("reason"))}
             return update["review"]
         chain = _chain(links, card, decision, manifest, cacheable)
         data = decision.get("data")

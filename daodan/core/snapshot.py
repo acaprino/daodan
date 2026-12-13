@@ -160,6 +160,7 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
     entry["imports"] = sorted({i.module for i in result.imports if i.module})
     entry["import_bindings"] = [
         {"module": item.module, "names": list(item.names), "from": item.is_from_import,
+         **({"wildcard": item.wildcard} if getattr(item, "wildcard", None) is not None else {}),
          **({"default_import": item.default_import} if getattr(item, "default_import", None) else {})}
         for item in result.imports if item.module
     ]

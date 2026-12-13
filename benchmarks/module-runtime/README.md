@@ -33,6 +33,23 @@ On that run the folder also measures the parameters of the containers the module
 
 ## Method
 
+### Worker counts in Kiri
+
+Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.
+Assign two CPUs on a host with more than two. The preparation, lifecycle commands, CI steps and execution must
+all see two. Check each runtime with its own API and each build with the job count it passes to its children.
+
+On 13 December 2026 the host exposed 20 CPUs. Python affinity, Node `availableParallelism`, Go `GOMAXPROCS`,
+Java `availableProcessors` and .NET `Environment.ProcessorCount` each returned 2. CMake gave Make `-j2` and
+Cargo set `NUM_JOBS=2` for the build script and kept `1` for a project with `build.jobs=1`. The CI step and
+lifecycle command both inherited the limit. A step requesting `GOMAXPROCS=20` saw 2 in Go. With
+`OMP_NUM_THREADS=20`, Make received `-j2` from `nproc`. Meson's Ninja backend peaked at 2 concurrent jobs
+across eight independent targets, down from 3 without the flag. Bazel's Build Event Protocol recorded
+`--jobs=2` in the parsed options. These checks cover worker settings and Ninja concurrency. Peak memory and
+application thread counts require separate measurements.
+
+### Catalogue
+
 Corpus: every `examples/*/source.json`, at its commit. `modal_corpus.py` gives each project a Modal VM (4 CPUs,
 16 GB), clones it, takes the plans from Daodan's pre-map and uses Kiri to verify and start the modules. A project can
 declare several modules: each uses Daodan's preselected start, with its builds, dependencies and services. The
@@ -217,8 +234,8 @@ folder. Each figure below carries its run and the Daodan commit.
   | `pyfa` | `restore_failed`, as before | 227 (349 / 238) |
 
   `fluent-m3u8` no longer stops on `libdbus-1.so.3`, `ctk-theme-builder` stays ready, and no time rises by three
-  minutes. `normcap` lacks an undeclared system program (`tesseract`), not a library: `ldd` and the table do not see
-  it, and it stays a gap with its cause until a second project shows the same. **The scan stays.**
+  minutes. `normcap` declares the `tesseract` executable in CI. The library scan missed it in this run.
+  **The scan stays.**
 - **Command citations.** Run `48853784847` at `a25c5513`, with `openrouter-sonnet` (the Janura gateway was down):
   on the sample the `does not hold` discards are 1 (from 89) and the commands kept 219 (from 113); the model
   answers in all fourteen projects (372 calls, no retry). The figures pass the rule, but the baseline was measured
@@ -239,3 +256,33 @@ folder. Each figure below carries its run and the Daodan commit.
   the machine's CPUs needs a version rule of its own or stays a row of the register.
 - In «Python desktop apps» the Qt libraries were not reached, because `fluent-m3u8` stops before them.
 - The discovery depends on the gateway: a project where it does not answer has no model result.
+
+## CI prerequisites
+
+Use the pinned NormCap and Healthchecks workflows. Keep extraction if the Ubuntu job supplies Tesseract and its
+three language packs for NormCap and all three development packages for Healthchecks, with their source steps.
+No package from a different platform or an unresolved condition may run. Check the selected packages in Kiri
+before the restore and in the execution image. Count a ready app only after its ordinary verification and launch.
+For both repositories require the same package names and workflow sites in the module stack, dependency graph
+and installation commands. A shared workflow must leave unrelated modules untouched. Model-only suggestions
+stay out of the project's declared dependencies.
+
+Run `modal run tests/modal_engine_pytest.py --smoke CI_PACKAGES --args "tests/test_ci_prerequisites.py -q"`.
+Use `--smoke NORMCAP` for the desktop suite and `--smoke NORMCAP_DBUS` to include a reviewer's proposed
+`dbus-x11` and `xdg-desktop-portal-gtk` packages. Each analysis uses one-time network approvals.
+
+- Kiri run `ap-q7kzIX5pDolPSxZD9Zn8jw` found all seven required packages with the pinned Stack Analyser active.
+  The graph and module stack assigned each set to one module. The installation commands cited the same workflow
+  steps, `cicd.yaml#jobs.test.steps.3` and `coverage.yml#jobs.test.steps.2`. Both phases
+  exposed the installed programs and libraries. Tesseract listed `eng`, `jpn`, `chi_sim` and `osd`. A separate
+  mixed-platform workflow skipped foreign packages and reported a missing matrix value. An unavailable package
+  stopped the restore with a named failure.
+- In the three-module test, only the API received the shared workflow's Graphviz dependency and installation
+  command. Run `ap-Jizmxl5J81snIPkdvmtfiQ` also checked that simulated model suggestions stayed optional
+  for both starts and tests and left the declared package list unchanged.
+- In run `ap-9dXqU61TCOlg0MNk96JNR3`, selecting the Ubuntu setup and documented start for NormCap gave
+  398 passed, 13 skipped and 3 failed. The start stayed blocked. Two tests needed a D-Bus screenshot portal.
+  The missing-binary test resolved its simulated bundle path to `/bin/tesseract` under the `/work` checkout,
+  where Ubuntu already provides the executable.
+- Run `ap-5oODVwHg8U1QldI5hsCcDH` added both proposed D-Bus packages. The portal answered without the
+  `org.freedesktop.portal.Screenshot` interface. The same three tests failed and the app stayed blocked.

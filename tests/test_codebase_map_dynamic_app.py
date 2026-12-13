@@ -88,6 +88,17 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
 
 
+def test_module_start_respects_an_alternative_and_keeps_independent_suites():
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "jest", "argv": ["npm", "test"], "declared_in": "package.json#scripts.test"},
+        {"root": ".", "runner": "jest", "argv": ["npm", "run", "frontend:test"],
+         "declared_in": "package.json#scripts.frontend:test"},
+        {"root": ".", "runner": "jest", "argv": ["jest", "--watch"], "declared_in": "project.daodan", "by": "user"}]}
+    selected = [{**one, "kind": "tests", "source": "project"} for one in record["tests"][:2]]
+    [checked] = app.plan(record, choices=selected, verify=True)["apps"]
+    assert [test["argv"] for test in checked["verify"]] == [["npm", "test"], ["npm", "run", "frontend:test"]]
+
+
 def test_only_the_selected_model_test_gates_the_module_start():
     from daodan.core import commands
     proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",
@@ -610,7 +621,8 @@ def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer
     prepare, _execute = app.scripts(planned, [], own)
     [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
     assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
-    assert prepare.index(restore["line"]) < prepare.index(f"cmake -C {restore['init']} -S . -B {built}")
+    after_restore = prepare.partition(restore["line"])[2]
+    assert after_restore.index(restore["init"]) < after_restore.index(f'cmake "$@" -S . -B {built}')
     assert '-s "&:build_type=Debug"' in restore["line"]
 
 
@@ -675,8 +687,7 @@ def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_t
             given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
     assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
     assert played.given["memory_exact"] is True  # the run sized itself, memory with CPUs: the container adds nothing
-    execute = played.given["command"][2]
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
+    assert "PYTHON_CPU_COUNT" in played.given["workers"]["variables"]
 
 
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
@@ -1250,9 +1261,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
     assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
-    # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
-    pin = execute.index('taskset -cp "$cpus" $$')
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
+    assert played.given["workers"]["count"] == int(played.given["env"][runner_module.CPUS_ENV])
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):

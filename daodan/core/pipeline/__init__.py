@@ -45,7 +45,7 @@ its input; the six others are its steps (`STEPS`):
 Steps 3–5 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
 fresh (one `summary` per step, for both). `_run` asks it before `run` and, when it answers, says `step.skipped` and does
 not run the step; `link_calls` and `run_and_observe` skip per analyzer, `assemble_graph` always runs. A step whose result
-says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` too, with that cause and its remedy.
+says `skipped` ends with `step.skipped` too. A deliberate skip carries its cause and needs no remedy.
 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
@@ -329,7 +329,8 @@ class AssembleGraph:
         for step, result in context.results.items():
             if isinstance(result, dict) and result.get("failed"):
                 detail = f"{step} failed: {result['failed']}"
-                say(detail, {"kind": "stage-failed", "step": step, "detail": detail})
+                say(detail, {"kind": "stage-failed", "step": step, "detail": detail,
+                             **({"remedy": result["remedy"]} if result.get("remedy") else {})})
         # Why no language has a reason of its own: the step that gives it did not run here, failed, or ran nothing.
         absent = ("the dynamic step did not run in this analysis" if dynamic is None else
                   f"the dynamic step failed: {dynamic['failed']}" if dynamic.get("failed") else
@@ -341,11 +342,13 @@ class AssembleGraph:
                 why = left.get("reason") or "no analyzer's stage wrote it"
                 detail = f"{language}: no graph, its analysis is {left.get('state')}: {why}"
                 say(detail, {"kind": "no-graph", "language": language, "state": left.get("state"), "detail": detail,
-                             **({"install": left["install"]} if left.get("install") else {})}, language)
+                             **({"install": left["install"], "remedy": left["install"]} if left.get("install") else {})}, language)
                 continue
             try:
-                AssembleGraph.observed(language, entry.get("coverage") or {},
-                               (outcomes.get(language) or {}).get("reason") or absent, context.bus, say)
+                if not (dynamic or {}).get("skipped"):
+                    outcome = outcomes.get(language) or {}
+                    AssembleGraph.observed(language, entry.get("coverage") or {}, outcome.get("reason") or absent,
+                                           context.bus, say, outcome.get("remedy") or (dynamic or {}).get("remedy"))
                 files = (entry.get("coverage") or {}).get("files") or {}
                 if files.get("missing"):
                     reasons = dict(collections.Counter(item["reason"] for item in files["missing"]).most_common(3))
@@ -370,7 +373,7 @@ class AssembleGraph:
         routes = AssembleGraph.routes(context, say)
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
-        optional = {"not-observed"} if dynamic is None or (dynamic or {}).get("skipped") else set()
+        optional = {"not-observed"} if dynamic is None else set()
         missing = [gap for gap in gaps if gap["kind"] not in optional]
         verdict = ("failed" if graph["state"] != "fresh" else "partial" if missing or ui_gaps else "ready")
         assembly = {"state": verdict, "gaps": gaps}
@@ -380,6 +383,7 @@ class AssembleGraph:
         message = {"failed": "the graph could not be assembled", "partial": "the graph is ready with gaps",
                    "ready": "the graph is ready"}[verdict]
         context.bus.emit(event, message, step=AssembleGraph.NAME, assembly=assembly,
+                         **({"observation_requested": dynamic["requested"]} if dynamic and "requested" in dynamic else {}),
                          **({"ui_controls": ui_controls} if ui_controls else {}),
                          **({"ui_gaps": ui_gaps} if ui_gaps else {}),
                          languages={language: {"state": entry.get("state"), "engine": entry.get("engine")}
@@ -416,7 +420,7 @@ class AssembleGraph:
         return routes
 
     @staticmethod
-    def observed(language: str, coverage: dict, reason: str | None, bus, say) -> None:
+    def observed(language: str, coverage: dict, reason: str | None, bus, say, remedy: str | None = None) -> None:
         """What a run observed for `language` (its `coverage`'s `observed`), and what stayed unobserved, each a
         gap: no edge of a run at all (with the dynamic step's `reason` when it gave one), the tests that did not run
         to their end, the files with calls no test executed, the observed edges against a proven one."""
@@ -431,7 +435,7 @@ class AssembleGraph:
             why = reason or ("a run placed no call on a reference of this language" if seen else
                              "the dynamic step has not observed this language")
             say(f"{language}: static graph only", {"kind": "not-observed", "detail":
-                f"no edge observed in a run: {why}"}, language)
+                f"no edge observed in a run: {why}", **({"remedy": remedy} if remedy else {})}, language)
             return
         bus.emit("log", f"{language}: {seen['sites']} sites observed in a run, "
                         f"{sum(seen['closed'].values())} holes closed", step=AssembleGraph.NAME, language=language,
@@ -519,12 +523,12 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     """The steps in order on the snapshot `manifest`, from `start` through `stop` (default: all), with
     `listeners` on the bus and the journal beside it; each step's result by its name. A step that fails says
     why and stops the ones after it: its result is `{"failed": cause, "remedy": ...}`. One the others can do
-    without (`WITHOUT`) says why as an error and the run goes on: its result is `{"failed": cause}`, and its
+    without (`WITHOUT`) says why as an error and the run goes on with its remedy, and its
     `step.finished` carries `failed`. An error a step the others need does not foresee is said as `step.failed`
     and reaches the caller, and so is an interruption (Ctrl-C, the interpreter's exit). A `start` or `stop` that
     names no step is refused before any event. A step whose records are fresh (`_fresh`) is not run: its
     `step.skipped` carries its `outputs`, and its result is the one its records give; a step whose result says
-    `skipped` ends with `step.skipped`, with that `cause` and its `remedy`. `run_commands` is what `run_and_observe`
+    `skipped` ends with `step.skipped`, with that `cause` and any `remedy`. `run_commands` is what `run_and_observe`
     runs (`Context`)."""
     names = [step.NAME for step in STEPS]
     for asked in (start, stop):
@@ -540,10 +544,11 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     results = context.results
     for step in chosen:
         if step is FindModules and not fast_scan:
-            from daodan.core import dynamic, egress
+            from daodan.core import container, dynamic, egress
             try:
                 dynamic.prepare_examples(egress.project_of(manifest))
-            except Exception as error:  # an unavailable display cache cannot block module discovery
+            except (container.Gap, OSError, RuntimeError, ValueError, KeyError) as error:
+                # an unavailable display cache cannot block module discovery; a programming error still surfaces
                 bus.emit("log", "environment examples unavailable", step=step.NAME, level="warning",
                          cause=str(error), remedy="check Git and Docker Compose availability and analyze again")
         if (done := _fresh(step, context)) is not None:
@@ -551,7 +556,8 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
                      reason="inputs unchanged")
             results[step.NAME] = done
             continue
-        bus.emit("step.started", step.NAME, step=step.NAME, inputs=list(step.INPUTS))
+        decision = {"requested": run_commands != "none"} if step is RunAndObserve else {}
+        bus.emit("step.started", step.NAME, step=step.NAME, inputs=list(step.INPUTS), **decision)
         failed = None
         try:
             results[step.NAME] = step.run(context)
@@ -569,18 +575,22 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
             bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,
                      remedy=step.WITHOUT)
             failed = cause
-            results[step.NAME] = {"failed": cause}
+            results[step.NAME] = {"failed": cause, "remedy": step.WITHOUT}
         except BaseException as stop:  # an interruption: the step says it ends here, then the run leaves
             cause = f"interrupted: {type(stop).__name__}"
             bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
                      remedy="run the analysis again: this step did not end")
             raise
         said = results[step.NAME]
+        if step is RunAndObserve:
+            decision.update({key: said[key] for key in ("requested", "outcome", "work") if key in said})
+            if failed and decision["requested"]:
+                decision["outcome"] = "none"
         if isinstance(said, dict) and said.get("skipped"):  # it ran nothing, and says why
             bus.emit("step.skipped", f"{step.NAME}: {said['skipped']}", step=step.NAME, outputs=list(step.OUTPUTS),
-                     cause=said["skipped"], **({"remedy": said["remedy"]} if said.get("remedy") else {}))
+                     cause=said["skipped"], **decision, **({"remedy": said["remedy"]} if said.get("remedy") else {}))
             continue
-        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS),
+        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS), **decision,
                  **({"failed": failed} if failed else {}))
     report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
     if report.get("pass") and assembled is not None and "failed" not in assembled:
@@ -619,7 +629,7 @@ RUNTIME_GAPS = ("tests-not-run", "not-observed", "files-not-executed", "observed
 
 def runtime(manifest: Path) -> dict:
     """What the last analysis's dynamic step observed, for a report's runtime coverage: `state` (`running` while
-    the analysis may still observe, `not-run` before any union, else `observed` or `none`), per observed
+    the analysis may still observe, `not-run` before any union or when disabled, else `observed` or `none`), per observed
     language its recorder (`resolver`), `sites`, `edges` and holes `closed`, the `files` with calls its tests
     `executed` and those `not_executed` (counts), how each test run ended (`tests`), and the union's `gaps` of
     what stayed unobserved, each with its `language`. `ui_controls`, when present, counts Playwright's
@@ -631,7 +641,8 @@ def runtime(manifest: Path) -> dict:
         return {"state": "running", "languages": {}, "gaps": []}
     recorded, _ = events.read(manifest.with_name(events.JOURNAL))
     ready = [n for n, event in enumerate(recorded) if event.get("kind") in {"graph.ready", "graph.failed"}]
-    if not ready:
+    if not ready or recorded[ready[-1]]["data"].get("observation_requested") is False:
+        # A previous pass on this snapshot can still have observed edges in the store.
         return {"state": "not-run", "languages": {}, "gaps": []}
     last = recorded[ready[-2] + 1 if len(ready) > 1 else 0:ready[-1]]
     gaps = [{**event["data"]["gap"], "language": event["data"].get("language") or event["data"]["gap"].get("language")}

@@ -98,7 +98,7 @@ def test_autotools_model_parses_autoconf_trace_and_expanded_make_lists(tmp_path)
     assert unit["config"]["sources"] == [f"contrib/minizip/{name}" for name in (
         "ioapi.c", "iowin32.c", "minizip.c", "mztools.c", "unzip.c", "zip.c")]
     assert rec["builds"] == [{"root": "contrib/minizip", "runner": "autotools",
-                              "argv": ["make", "-C", autotools.build_folder("contrib/minizip"), "-j2", "all"],
+                              "argv": ["make", "-C", autotools.build_folder("contrib/minizip"), "all"],
                               "declared_in": "contrib/minizip/configure.ac", "sources": [premap.label(autotools.MODEL)]}]
     built = autotools.build_folder("contrib/minizip")
     assert [s["argv"] for s in rec["starts"]] == [[f"{built}/minizip"], [f"{built}/tools/helper"]]

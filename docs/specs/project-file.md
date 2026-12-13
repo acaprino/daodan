@@ -33,7 +33,7 @@ file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-hist
 | Pragma | Value | Meaning |
 |---|---|---|
 | `application_id` | `0x44414F44` (the bytes `DAOD`, decimal `1145130820`) | a Daodan project file |
-| `user_version` | `1` | the version of the on-disk format |
+| `user_version` | `4` | the version of the on-disk format |
 
 ```bash
 sqlite3 -readonly examples/linkding/linkding.daodan "PRAGMA application_id; PRAGMA user_version;"
@@ -47,9 +47,9 @@ Requirements and rules of the reader (`project_file.open_project`):
 - The reader checks, in order, `application_id`, `user_version`, and that the schema (`sqlite_schema`: every table and
   index with its SQL text) equals the one the DDL creates in an empty database. A file that fails is refused with a
   `ProjectError` that says which of the three differs.
-- The format has the single version 1 and the schema changes in place, with no migration: a file whose schema is not
-  the current DDL's is refused. See [Keep the `.daodan` format at version 1, without migrations, until the first
-  release](../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+- The format has one version at a time, now 2. The schema changes in place, with no migration, and each change
+  raises the version: a file of another version, or whose schema is not the current DDL's, is refused. See [Change the `.daodan` format in place, without migrations, and raise its version at each
+  change](../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 - Every connection is read-only unless write is asked, has `foreign_keys` on, and has `trusted_schema` off where the
   SQLite build still runs the JSON constraints without trust.
 - A new file is created in rollback-journal mode (`journal_mode=DELETE`): one file, with no `-wal` beside it.
@@ -68,7 +68,7 @@ with closing(project_file.open_project("examples/linkding/linkding.daodan")) as 
 
 ## The tables in one page
 
-The schema has 24 tables.
+The schema has 26 tables.
 
 ```text
 source_snapshots ──< analyses ──< revisions >── project (one row: the head)
@@ -82,8 +82,9 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               │            └──< step_transitions  (following steps)
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
-               ├── technical_records              ← `identity_match` proposals
-               └──< version_evidence >── evidence
+               ├── technical_records              ← `identity_match` proposals, cards, system map
+               ├──< version_evidence >── evidence
+               └──< version_fields >── producers  ← who produced a field's value
 
 manual_edits ──< conflicts ──< conflict_evidence  ← manual edits
 network_answers, commands, command_choice         ← outside the revisions
@@ -92,7 +93,7 @@ network_answers, commands, command_choice         ← outside the revisions
 | Group | Tables |
 |---|---|
 | [Metadata](#metadata-tables) | `project`, `source_snapshots`, `analyses`, `revisions` |
-| [Identity and versions](#identity-and-versions) | `objects`, `versions` |
+| [Identity and versions](#identity-and-versions) | `objects`, `versions`, `producers`, `version_fields` |
 | [Content](#content-tables) | `nodes`, `edges`, `flows`, `variants`, `variant_endpoints`, `steps`, `step_edges`, `step_transitions`, `evidence`, `version_evidence`, `gaps`, `technical_records` |
 | [Manual edits](#manual-edits-and-conflicts) | `manual_edits`, `conflicts`, `conflict_evidence` |
 | [Outside the revisions](#outside-the-revisions) | `network_answers`, `commands`, `command_choice` |
@@ -114,6 +115,8 @@ The schema has 11 named indexes. They are part of the schema the reader compares
 | `steps_using_edge` | `step_edges(edge_id)` | |
 | `versions_by_evidence` | `version_evidence(evidence_id)` | |
 | `edits_by_field` | `manual_edits(object_id, field_path, rev)` | |
+| `network_answers_by_host` | `network_answers(host, entry_id)` | the last answer of a host |
+| `commands_by_slot` | `commands(kind, root, runner, entry_id)` | the last row of a command's slot |
 
 ## Metadata tables
 
@@ -164,8 +167,10 @@ Which Daodan, with which configuration.
 | `config_json` | TEXT, a JSON object | how the analysis was made |
 | `started_at` | TEXT | UTC instant |
 
-The App writes in `config_json` the run and the digests of its results: `run_id`, `snapshot_digest`,
-`modules_digest`, `cards_digest`.
+The App writes `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+Each analysis freezes the eight steps and their actions from the [pipeline](pipeline-contract.md#freshness-and-skipping).
+The history returns this record on the analysis revision. Manual edits refer to that analysis. The head's
+envelope exposes `meta.pipeline` when recorded. A revision without a record supplies no inferred results.
 
 ### `revisions`
 
@@ -178,7 +183,7 @@ The history, one row per change.
 | `parent_rev` | INTEGER → `revisions` | empty for revision 1, otherwise always `rev - 1`: the history is linear |
 | `analysis_id` | INTEGER → `analyses` | the analysis the revision stands on; a revision that brings no analysis takes its parent's |
 | `kind` | TEXT | `analysis`, `manual`, `resolution` or `import` |
-| `author` | TEXT | who made it (`daodan` for an analysis recorded by the App) |
+| `author` | TEXT | who made it: `daodan` for an analysis recorded by the App; for a revision made by hand in the App, the person's label (`egress.person`: the user name and a suffix of this computer), the same that signs a command and a network answer |
 | `created_at` | TEXT | UTC instant |
 | `summary` | TEXT | the reason, in one line |
 
@@ -201,7 +206,7 @@ time.
 | `versions` | `version_id` | INTEGER key |
 | | `object_id` | → `objects` |
 | | `from_rev`, `until_rev` | → `revisions`. The version holds in `[from_rev, until_rev)`; an empty `until_rev` means still valid. `from_rev < until_rev` |
-| | `provenance` | where the version comes from (below) |
+| | `producer_id` | → `producers`: where the version comes from; its `origin` is the version's `provenance` (below) |
 
 An object has at most one open version (`one_open_version`) and at most one version starting at a given revision. The
 content of a version is the row with the same `version_id` in the table of its kind: `nodes`, `edges`, `flows`,
@@ -216,7 +221,7 @@ Evidence, endpoints, the edges of a step and its transitions belong to the versi
 `version_id`): changing them opens a new version. `project_file.changes` gives the difference between two revisions
 by object id: added, removed, changed.
 
-`provenance` is free text. The values Daodan writes:
+`project_file.state` gives the origin as the row's `provenance`. It is free text. The values Daodan writes:
 
 | Value | When |
 |---|---|
@@ -226,10 +231,39 @@ by object id: added, removed, changed.
 | `proposed` | a module proposed by the model |
 | `registry` | a service or technology from the registry |
 | `ui` | an application, device or screen. Its `generators` identify the analysis, model or execution |
-| `manual` | the version carries a manual edit |
 | `resolution` | the version comes from the confirmation that two observations are the same object |
 | `identity` | an `identity_match` proposal and its gap |
 | `reference` | only in the files of the reference corpus |
+
+No version says `manual`: a manual edit keeps the origin its object had, and who chose a value is read from the
+edit ([Manual edits and conflicts](#manual-edits-and-conflicts)).
+
+### `producers`, `version_fields`
+
+A version names its producer (`versions.producer_id`): the object's origin. A field whose value has another
+producer names it in `version_fields`. Both point at `producers`, so no fact has two places.
+
+| Table | Column | Meaning |
+|---|---|---|
+| `producers` | `producer_id` | INTEGER key |
+| | `origin` | TEXT, not empty: `model`, `rule`, `registry`, `declared`… |
+| | `producer` | TEXT: the tool or the task (`runnable`, `entries`); empty when not recorded |
+| | `version` | TEXT: the version of the tool or of the task; empty when not recorded |
+| | `model` | TEXT: the model that answered; empty when not recorded |
+| `version_fields` | `version_id` | → `versions` |
+| | `field` | TEXT, not empty: the field's name as the envelope gives it (`runnable`, `entry_kind`) |
+| | `producer_id` | → `producers` |
+
+- A producer is one row however many versions and fields name it (`UNIQUE (origin, producer, version, model)`): a thousand
+  modules classified by one model share it.
+- The key of `version_fields` is (`version_id`, `field`). The rows belong to their version: a producer that changes
+  under an equal value opens a new version, so the change is in the history.
+- A row names the producer of the value the analysis gave. A choice made by hand that holds on the field is read
+  over it and never rewrites it; an edit of one field leaves the rows of the others.
+- A field with no row has the producer of its version. Nothing is deduced for it.
+
+`project_file.state` gives the rows of a version as `sources`: field → `{origin, producer, version, model}`, without
+what is not recorded.
 
 ## Content tables
 
@@ -269,13 +303,13 @@ Beside `identity` the App stores, where the envelope has them, `description`, `l
 `libraries` and the module classification `module_category`, `module_kind`, `surfaces`, `runnable` (see
 [modules](../concepts/modules.md)).
 
-The node's origin and the source of a field can differ. `attributes_json.field_provenance` records the source
-by field name. Each value actually supplied by `runnable` carries `{"origin":"model","producer":"runnable"}`,
-including `false` and empty lists. Older files without this information establish no author for the classification.
-The node's status describes the node alone.
+The node's origin and the producer of a field can differ: `version_fields` names the producer by field. Each value
+actually supplied by `runnable` has the producer `{"origin":"model","producer":"runnable"}`, including `false` and
+empty lists, with the `version` of the task and the `model` its record names (the model of the engine's setting;
+none where an endpoint profile chooses it). The node's status describes the node alone.
 
-A manual version keeps the underlying origin in `attributes_json.base_provenance`. Each active field edit takes
-its author from the revision that made the choice. Releasing the last edit restores the underlying origin.
+Each field a choice holds on takes who wrote its value from the revision of its `set`, and who confirmed it from
+the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis keeps its producer.
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -295,7 +329,9 @@ its author from the revision that made the choice. Releasing the last edit resto
 | `attributes_json` | a JSON object, default `{}` | `identity` and the details |
 
 Every edge has its own object id even between the same ends: two calls between the same nodes are two edges. The
-grade is part of what identifies an edge, so an edge whose grade changes is a new edge.
+grade is no part of what identifies an edge: an edge whose grade changes is the same edge with a new version. The
+edge a flow step walks names the grade in its key, which only tells apart two steps of one analysis that walk the same
+call with different confidence; it is matched by its signature like every edge.
 
 The App writes three sorts of edges (`project_rows.from_envelope`):
 
@@ -323,7 +359,7 @@ A flow is a path across the map, in three levels.
 |---|---|---|
 | `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
 | | `feature_id` | → `objects`, optional: the feature node it belongs to |
-| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete`, `generators` and `field_provenance` |
+| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`. The producer of `entry_kind` is a row of `version_fields` |
 | `variants` | `flow_id` | → `objects`: its flow |
 | | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
 | `variant_endpoints` | `variant_version` | → `variants(version_id)` |
@@ -380,9 +416,28 @@ A gap is something Daodan states it does not know or did not look at. Its meanin
 | `kind` | TEXT | the record's kind |
 | `payload_json` | TEXT, valid JSON | its content |
 
-The only kind Daodan writes is `identity_match`, the proposal described in
-[the next section](#recognising-the-same-node-at-re-analysis). Its payload:
-`{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.
+Daodan writes two families of kinds.
+
+`identity_match` is the proposal described in [the next section](#recognising-the-same-node-at-re-analysis). Its
+payload: `{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.
+
+The others are what a run keeps beside the map (`daodan/core/project_records.py`). See [Keep cards, the system map and the decisions on entries as versioned records of the `.daodan`](../adr/2026-12-12-keep-cards-the-system-map-and-entry-decisions-as-versioned-records-of-the-daodan.md).
+
+| `kind` | One record for | Key | Read from the run's store |
+|---|---|---|---|
+| `card` | the card of a symbol (Meta-Code): purpose, contracts, side effects, with the digests it was written against | `card:<symbol id>` | the card store (`card_store`) |
+| `flow_card` | the card of a flow from a start | `flow_card:<direction>:<start>` | `flow-cards.json` |
+| `map_node`, `map_flow`, `map_area` | a node, a flow, an area of the system map | `map_node:<id>`, `map_flow:<id>`, `map_area:<name as compared>` | `system-map.json` |
+| `entry_review` | the decision on an entry: disposition and reason | `entry_review:<id>` | `entry-reviews.sqlite` |
+
+The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
+The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:
+versions, revisions, a producer (`version_fields` names it for the field `payload`: origin `model` and the MCP tool
+that keeps the store, with no model, which Daodan is not told), evidence, edits and confirmations by hand on a
+pointer such as `/payload/purpose`, conflicts, and the history of each field. `project_records.kept` reads them back.
+
+A store that is not there gives no record; one that cannot be read gives no record and a gap with the cause. An item
+written to its store after the App recorded the analysis enters the file at the next recording.
 
 ## Recognising the same node at re-analysis
 
@@ -392,7 +447,8 @@ The persistent identity is `objects.object_id`. Each analysis reconciles its row
 
 | Case | Rule |
 |---|---|
-| Same key and kind (node or flow) | Keeps the id, also when the content changed |
+| Same key and kind (node, flow, or record with a key) | Keeps the id, also when the content changed |
+| A node, flow or record an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
 | File renamed or moved, same content | One old path gone and one new path come, with a digest equal and unique in both inventories: keeps the id. Git is not consulted. The symbols of the file (`symbol:<path>::…`) follow it |
 | Copy | The original keeps its id; the copy gets a new one |
 | One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |
@@ -405,7 +461,7 @@ ids:
 
 | Kind | Signature |
 |---|---|
-| edge | ends, `kind`, `profile`, `grade`, and the attributes `link_type`, `key`, `conflict`, `site`; for an `attiva` edge also `control_name` and `event` |
+| edge | ends, `kind`, `profile`, and the attributes `link_type`, `key`, `conflict`, `site`; for an `attiva` edge also `control_name` and `event`. The `grade` is no part of it: an edge that goes from deduced to confirmed is the same edge with a new version. Of several edges that differ by grade alone, each is matched with the one of its own grade first |
 | variant | flow and profile |
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |
@@ -460,11 +516,12 @@ project](../adr/2026-11-28-write-manual-edits-only-to-the-daodan-file.md).
 | `base_rev` | → `revisions` | the revision it started from; `base_rev < rev` |
 | `object_id` | → `objects` | the object edited |
 | `field_path` | TEXT | a JSON Pointer relative to the object |
-| `action` | `set` or `release` | fix a value, or follow the analysis again |
+| `action` | `set`, `confirm` or `release` | fix a value, confirm the value the field has, or follow the analysis again |
 | `base_json` | JSON | the value the analysis gave the field |
-| `value_json` | JSON | the value chosen |
+| `value_json` | JSON | the value chosen or confirmed |
+| `value_of` | → `manual_edits`, optional | of a `confirm` only: the `set` whose value it confirms; empty when the value is the analysis's |
 
-One edit per revision, object and field. Rules of the writer (`project_file.edit`, `release`):
+One edit per revision, object and field. Rules of the writer (`project_file.edit`, `confirm_field`, `release`):
 
 - The pointer reads the columns of the object's table, with `attributes` for `attributes_json`: `/name`,
   `/attributes/description`. These two are the fields the App lets a person change (`project_file.FIELDS`).
@@ -472,9 +529,60 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   object or list: a pointer into a list is refused, because an index names no element after a reorder.
 - Values are envelopes that tell an absent field from JSON `null`: `{"present": true, "value": …}` or
   `{"present": false}`.
-- `base_rev` must be the head. The edit closes the object's version and opens one with the value and the provenance
-  `manual`.
-- For each field the last edit holds, when it is a `set`. `release` gives the field back the base of the choice.
+- `base_rev` must be the head. The edit closes the object's version and opens one with the value, the
+  origin and the producers the old one had.
+- For each field the last edit holds, when it is a `set` or a `confirm`. `release` gives the field back the base of
+  the choice.
+- A `confirm` is a choice that holds as a `set` does: the next analysis keeps the value, and another value is a
+  conflict. It changes neither the value nor who wrote it, and it opens no version. Who wrote the value is the author
+  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the edit's
+  revision; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
+  else the value itself. The writer checks that `value_of` names an earlier `set` of the same field with the same
+  value.
+- A field whose choice has an open conflict is settled with `resolve`, not confirmed, and a person does not confirm
+  the same field twice in a row.
+- A value of the analysis is confirmed only by a `confirm`: nothing promotes a proposal by itself.
+
+Who wrote and who confirmed, by example (`module_kind` of one module):
+
+| Revision | Edit | Value | Written by | Confirmed by |
+|---|---|---|---|---|
+| 1, analysis | | `library` | the model `m1` | |
+| 2, by alfio | `confirm` | `library` | the model `m1` | alfio |
+| 3, by mario | `set` | `service` | mario | |
+| 4, by alfio | `confirm`, `value_of` the edit of 3 | `service` | mario | alfio |
+
+`project_file.field_history(db, object_id, field_path)` tells this for one field, oldest first: an entry for each
+revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
+the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
+
+In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
+has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
+confirmed its name and its description beside who wrote them.
+
+The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
+`project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it
+and, by pointer, who wrote and confirmed the fields a choice holds on; the answer names the fields of the kind a
+person writes by hand (`editable`). A record is named by its key (`card:<symbol id>`…) and a field of it by its
+pointer (`/payload/purpose`, one level under `payload`): `/api/app/project/field` gives its history,
+`/api/app/project/confirm` confirms its value, `/api/app/project/edit` writes it and `/api/app/project/release`
+lets it follow the store again, as for a node's name. A field inside the payload has the payload's producer (the MCP
+tool that keeps the store).
+
+What a person writes by hand (`project_records.EDITABLE`, checked by `project_records.checked` with the rule of the
+module that writes the store; the closed lists come from `project_records.choices`, in the answer as `choices`):
+
+| Kind | Fields | Checked by |
+|---|---|---|
+| `card` | the texts and lists of a card | `card_store.validate_card`, on the card with the value in place |
+| `flow_card` | `name`, `type`, `text` | a short name; a type of `flows.CARD_TYPES`; the text by `flows.check_card` on the flow's steps, traced on the active run (`MapService.check_flow_card`): the project file keeps no flow's steps, so a file opened without its analysis refuses the text with the cause |
+| `map_node` | `name`, `type` | `system_map._node` on the node with the value in place, `registry_name_problem`, and no other node with the same name (`system_map.key`) |
+| `map_flow` | `name`, `types`, `intent`, `outcome` | short texts, `flow_name_problem` and no other flow with the same name; types one or more of `system_map.FLOW_TYPES` |
+| `entry_review` | `disposition`, `reason` | `flow_paths.DISPOSITIONS` and `flow_paths.review_reason` |
+
+A key, files, digests, evidence and a node's position (which its members and evidence follow) are not changed by
+hand. An edit stays in the project file: the store the assistant writes is not changed, and a different value it
+writes later is a conflict.
 
 ### `conflicts`, `conflict_evidence`
 
@@ -497,12 +605,14 @@ One conflict per `detected_rev` and `edit_id`. `conflict_evidence` (`conflict_id
 of the incoming value.
 
 `project_file.resolve(conflict_id, keep)` writes a `resolution` revision with a new edit and sets `resolved_rev`.
-`keep` is `manual` (keep the choice), `incoming` (take the incoming value as the choice) or `analysis` (follow the
-analysis again). When the object was removed and the person does not keep the choice, the object and every active row
-that depends on it close in the same revision. Read at a revision before `resolved_rev`, the conflict is still open.
+`keep` is `manual` (keep the choice that holds), `incoming` (take the incoming value) or `analysis` (follow the
+analysis again). Keeping a value is a `confirm` by who resolves, never a `set`: the value kept by hand stays of who
+set it, the incoming one of the analysis that brought it. When the object was removed and the person does not keep the choice, the object and every active row
+that depends on it close in the same revision, and the choice ends (a `release`, with either word): if the analysis
+brings the object again, it comes as the analysis says it. Read at a revision before `resolved_rev`, the conflict is still open.
 
 Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
-provenance `manual` opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
+the origin it had opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
 is a new analysis: if only an edge changed, the flow keeps the chosen name; if the analysis brings a third name,
 `conflicts` links it to the edit. Revision 4 resolves it.
 
@@ -511,28 +621,45 @@ is a new analysis: if only an edge changed, the flow keeps the chosen name; if t
 Three tables hold choices that are not map. They have no versions and may have rows before the first analysis
 (`project_file.ensure` creates the file with the schema alone).
 
+Each is a log in addition only: a row is never changed or deleted, so who gave an answer, stated a command or chose
+what runs, and when, stays as it was. What holds is the last row of its key. The writer has no `UPDATE` and no
+`DELETE` on these tables.
+
+The file tells who did what. It never says whether a row applies on a computer: the person's approvals are kept on
+their computer, outside the file, by the place of the file and the fingerprint of the row
+(`project_file.fingerprint`: the SHA-256 of the row's content, author and instant). See [Keep a person's approvals on
+their computer, and never rewrite an author in the `.daodan`](../adr/2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md).
+
 ### `network_answers`
 
-The lasting answers about network hosts. See [Keep network answers in the project's `.daodan`, applied only from
-their author](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md).
+The lasting answers about network hosts. See [Keep network answers as a log in the project's `.daodan`, applied only
+where the person approved them](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md).
 
 | Column | Type | Meaning |
 |---|---|---|
-| `host` | TEXT, key, lowercase, not empty | the host |
-| `answer` | `always` or `block` | the answer |
+| `entry_id` | INTEGER, key | the order of the log |
+| `host` | TEXT, lowercase, not empty | the host |
+| `answer` | `always`, `block` or `forget` | the answer; `forget` ends the host's answer, and the host asks again |
 | `author` | TEXT, not empty | who gave it |
 | `answered_at` | TEXT | UTC instant |
 
-An answer applies only when its author is the person who opens the file; the others wait for that person's
-confirmation (`project_file.answers`, `adopt`).
+The answer that holds for a host is its last row, unless it is `forget` (`project_file.answers`; the whole log is
+`answer_log`). An answer applies only where the person approved it; the others wait for the person's confirmation,
+which gives each confirmed answer again as a row of the person and forgets the others (`egress.answers_of`,
+`egress.adopt`).
+
+Example. Bob answers `always` for `a.example.com` and passes the file on. Ada opens it: the answer waits. She
+confirms it: a second row, `always` by Ada, is added and approved on her computer. Bob's row is still the first.
 
 ### `commands`
 
-The commands a person or the assistant stated. See [Keep each stated command with its author and trust only the
-person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md).
+The commands a person or the assistant stated. See [Keep each stated command as a log, with its source and author,
+and trust only what the person approved](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md).
 
 | Column | Type | Meaning |
 |---|---|---|
+| `entry_id` | INTEGER, key | the order of the log |
+| `action` | `set`, `confirm` or `remove` | the command is stated, confirmed by a person, or no longer kept |
 | `kind` | `tests`, `starts` or `builds` | what the command does |
 | `root` | TEXT, not empty | the folder it runs in |
 | `runner` | TEXT | not empty for `tests`, empty for the other kinds |
@@ -541,26 +668,29 @@ person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-tru
 | `surface` | TEXT, optional, not empty | the surface a start opens; the writer (`commands`) admits the values of `registry_build.SURFACES` |
 | `stated_by` | `user` or `assistant` | who stated it |
 | `proposed_by` | `assistant`, optional | set when the assistant proposed it |
-| `author` | TEXT, not empty | who kept the row |
+| `author` | TEXT, not empty | who added the row |
 | `stated_at` | TEXT | UTC instant |
 
-The key is (`kind`, `root`, `runner`).
+The slot of a command is (`kind`, `root`, `runner`). The command that holds for a slot is its last row, unless it is
+a `remove` (`project_file.commands_kept`; the whole log is `command_log`). A `remove` row repeats the command it ends,
+with who removed it and when. A confirmation leaves a command where it was in the order.
 
 ### `command_choice`
 
 | Column | Type | Meaning |
 |---|---|---|
-| `one` | INTEGER, always `1` | forces the single row |
-| `choices_json` | a JSON array | what runs, chosen among the commands |
+| `entry_id` | INTEGER, key | the order of the log |
+| `choices_json` | a JSON array, optional | what runs, chosen among the commands; empty when the choice is forgotten |
 | `author` | TEXT, not empty | who chose |
 | `chosen_at` | TEXT | UTC instant |
 
+The choice that holds is the last row.
+
 ### Copies
 
-`project_file.copy` makes a consistent copy with SQLite's backup API and recognises it before it takes the target's
-place. A copy received from someone (`received_by`) carries no local approval: its network answers and commands
-become proposals to confirm, also where the author's name equals the receiver's, and it starts with no command
-choice.
+`project_file.copy` makes a consistent, whole copy with SQLite's backup API and recognises it before it takes the
+target's place. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
+and choice is approved there: they are proposals to confirm, also where a row names the receiver as its author.
 
 ## The App's file and a corpus case's file
 
@@ -573,7 +703,7 @@ analysis.
 | `analyses.daodan_version` | the package version | `reference` |
 | `analyses.config_json` | `run_id` and the run's digests | `reference: true`, `case`, `from`, `state`, `written`, `made` |
 | `revisions.author` of revision 1 | `daodan` | `reference` |
-| `versions.provenance` | `analysis`, `declared`, `manual`, … | `reference` |
+| The origin of a version (`producers.origin`) | `analysis`, `declared`, `proposed`, … | `reference` |
 | `identity.producer` | `daodan/visual@1` | `reference` |
 | `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
 | `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |
@@ -673,7 +803,7 @@ write revision, versions and head in one transaction and check the state before 
 
 | Test file | What it proves |
 |---|---|
-| [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 24 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. Network answers, commands and the choice |
+| [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 26 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. A producer is written once, a change of producer under an equal value is a new version, and a producer that does not read writes nothing. Network answers, commands and the choice |
 | [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py) | The rows of a revision from the envelope: every entity a node of an admitted species, one parent and `member` edges, a flow's edges, steps and transitions, the digest rule of `tree_sha256`. Re-analysis: a rename with the same content keeps the id and its symbols follow, a copy gets a new id, two equal candidates ask for a confirmation, distinct candidates keep the new id, an unread file stays with a gap. Reading the file back into the envelope |
 | [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
 

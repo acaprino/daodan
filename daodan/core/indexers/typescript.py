@@ -620,12 +620,14 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              frameworks="\n".join(components.install(parts)))
     out_dir = work_dir / "container"
     shutil.rmtree(out_dir, ignore_errors=True)
-    execute = EXECUTE.format(heap=memory * 4 // 5 // 2**20,
+    budget = preparation.resources(preparation.node, project=project_dir, least=memory,
+                                   env={**preparation.ENV, "TERM": "dumb"})
+    execute = EXECUTE.format(heap=preparation.node.heap_mb(budget["memory"]),
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], env={**preparation.ENV, "TERM": "dumb"}, timeout=3 * 3600,
-        prepare_timeout=3600, memory=memory, engine=engine, **shared,
+        prepare=["bash", "-c", prepare], outputs=[OUT], **budget, timeout=3 * 3600,
+        prepare_timeout=3600, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),
         inputs=lambda: {CONFIG: config, TYPES: Path(__file__).with_name("typescript_types.py"),
@@ -646,12 +648,13 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
         return runtime.refused("scip-typescript", VERSION, runtime.Unavailable(
             cause, "check the network: Daodan installs scip-typescript from the npm registry"))
     gaps += result.get("gaps") or []  # what the container run reports itself (a tracked link it did not copy)
-    gaps += chains["gaps"] + missing + preparation.restore_gaps(prepared) + preparation.generation_gaps(prepared)
+    restore_errors, generation_errors = preparation.failure_gaps(prepared)
+    gaps += chains["gaps"] + missing + restore_errors + generation_errors
     generated = [{"command": command, "path": folder, "version": version}
                  for folder, version, command in GENERATED.findall(prepared)]
-    ran = {item["path"] for item in generated} | {folder for binary, folder, _lines in
-                                                   preparation.GENERATE.findall(prepared)
-                                                   if any(command.startswith(f"{binary} ") for _f, command in generators)}
+    ran = {item["path"] for item in generated} | {
+        error["path"] for error in generation_errors
+        if any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
     gaps += _not_generated(project_dir, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "",
                            ran)

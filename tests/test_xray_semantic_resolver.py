@@ -330,12 +330,13 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertTrue(all(u.usage_type == "import" and u.reason == "import-binding-not-call" for u in result.usages))
         self.assertTrue(all(u.target_id is None for u in result.usages))
 
-    def test_lexical_import_fallback_is_not_duplicated_as_an_ast_candidate(self):
+    def test_a_text_match_cannot_establish_an_import_or_call(self):
         source = self.core()
         self.add("main.py", "from core import save\nsave()\n")
         manifest = self.manifest()
         result = usage_finder.find_all_usages_batch(["save"], source, self.root, manifest=manifest)["save"]
-        self.assertEqual([(u.usage_type, u.line_number) for u in result.usages], [("import", 1), ("call", 2)])
+        self.assertEqual([(u.usage_type, u.line_number) for u in result.usages], [("reference", 1), ("reference", 2)])
+        self.assertEqual(result.importing_modules, [])
         self.assertEqual((result.resolved_count, result.ast_candidate_count, result.lexical_candidate_count), (0, 0, 2))
 
     def test_usage_fallback_remains_lexical_and_native_literals_do_not_become_usages(self):

@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import ast
 import configparser
+import hashlib
 import json
 import posixpath
 import re
@@ -136,7 +137,8 @@ def _presets(context, top: str) -> list[str]:
 
 
 def _key(top: str) -> str:
-    return "root" if top == "." else top.replace("/", "__")
+    """Keep distinct source and profile paths separate in the shared build and cache directories."""
+    return "root" if top == "." else hashlib.sha256(top.encode()).hexdigest()
 
 
 def build_folder(top: str) -> str:
@@ -346,7 +348,7 @@ def commands(context):
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
                         "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})
         for profile, needs in (_profiles(context, top, gaps) if manager and manager[0] == "conan" else []):
-            key = f"{_key(top)}--{profile.replace('/', '__')}"
+            key = f"{_key(top)}--{_key(profile)}"
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {CONAN_PROFILE}', "prepare",
                                                   key, profile],
                         "cwd": top, "env": {}, "phase": "prepare", "needs": ["conan", *needs]})

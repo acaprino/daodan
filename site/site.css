@@ -269,6 +269,9 @@ main:focus { outline: none; }
 @media (max-width: 600px) {
   .steps a { align-content: flex-start; align-items: flex-start; flex-direction: column; gap: 4px; }
   .hero__actions { gap: 8px 16px; }
+  /* the longest step name, find_entry_points, stays on one line in a 390px column */
+  .pipeline__row li { padding: 16px 12px; }
+  .pipeline__row code { font-size: clamp(0.75rem, 3.4vw, 1rem); }
 }
 @media (min-width: 600px) and (max-width: 959px) {
   .hero__side { width: min(100%, 560px); justify-self: center; }

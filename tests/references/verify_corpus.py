@@ -121,8 +121,8 @@ def check_l1_sqlite(
             user_ver = db.execute("PRAGMA user_version").fetchone()[0]
             if app_id != APP_ID:
                 errors.append(f"{case} [L1]: application_id={app_id:#x}, expected {APP_ID:#x}")
-            if user_ver != 1:
-                errors.append(f"{case} [L1]: user_version={user_ver}, expected 1")
+            if user_ver != project_file.FORMAT_VERSION:
+                errors.append(f"{case} [L1]: user_version={user_ver}, expected {project_file.FORMAT_VERSION}")
             head = project_file.head(db)
             if head != 1:
                 errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")

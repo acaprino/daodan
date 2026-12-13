@@ -18,7 +18,7 @@ closes holes the static steps left and proves which functions a control of the i
 | **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as eight steps with one owner per fact](../../adr/2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
-| **Default** | `run_commands = "none"`: the `commands` task runs, then the step plans every alternative, asks for no container engine, starts no container and ends `step.skipped`. `chosen` with no saved choice ends the same way ([Run project commands for observation only when the person asks](../../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)) |
+| **Default** | `run_commands = "none"`: the `commands` task runs, then the step plans every alternative, asks for no container engine, starts no container and ends `step.skipped`. `chosen` with no saved choice ends the same way ([Run project commands for observation only when the person asks](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)) |
 
 The step guarantees that planning runs nothing, that a command is never guessed, and that an observed edge proves a
 call can reach a callee, never that it reaches only that one. A call no test executed keeps what the static steps
@@ -82,17 +82,19 @@ no call site
    step's.
 2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
    merged with the stated commands and the proposals of the `commands` task and of `ui.json`
-   (`script_discovery.proposed`; `proposed_by` names the tool). The alternatives of every slot
-   (a folder and a runner) are written to `dynamic-runs/offered.json`, with the app's starts and the Dockerfile
-   stages.
+   (`script_discovery.proposed`). The alternatives are written to `dynamic-runs/offered.json`, with the app's
+   starts and the Dockerfile stages. `dynamic.command_slots` separates independent suites that an observer
+   plans together in one folder with the same runner. The App uses the resulting `suite` on each additional
+   declaration to keep selections and local variable values separate.
    - The sources of a command, in order (`dynamic.SOURCES`): `user`, `assistant`, `ci`, `project`, `convention`.
-   - A proposal (grade `proposto`, proposed: the assistant's, or a command of another author) is offered and never
+   - A proposal (grade `proposto`, proposed: the assistant's, or a command the person did not approve on this computer) is offered and never
      preselected. It becomes the person's (`confermato`, confirmed) only through `commands.confirm`
-     ([Keep each stated command with its source and author, and trust only the person's own](../../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+     ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
    - A command whose runner no observer declares goes to the observers of the units of its folder, where the
      recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
-3. **Pick** (`dynamic.picked`): with `preselected`, each slot's preselection; with `chosen`, what the person chose
-   (`commands.chosen`). An observer with nothing picked starts nothing and its languages are `not-run`.
+3. **Pick** (`dynamic.picked`). The App asks once for the whole step. On Yes, `dynamic.all_commands` includes
+   one alternative per eligible suite, one start per app folder and each named CI stage.
+   The worker replays the locally approved set (`commands.chosen`). MCP and the CLI can ask for `preselected`.
 4. **Run the tests.** Every host the project declares passes `egress.preflight`, then the engine is asked once.
    The services the project's CI starts beside its tests (`premap`'s `services`) start beside every container run,
    and the steps a CI job runs before the tests (`ci_steps`) run at the end of the preparation
@@ -105,7 +107,9 @@ no call site
 6. **Stage tests** (`dynamic._stage_tests`, `runner.stage_tests`): a Dockerfile stage the CI builds by name is built
    with BuildKit, and its `RUN` instructions are the check
    ([Build the Dockerfile stage a CI names as a test](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
-7. **Start and explore the apps** (`dynamic._app`, `app.plan`, `app.observe`). Only the folders picked start. For
+7. **Start and explore the apps** (`dynamic._app`, `app.plan`, `app.observe`). The start uses the selected
+   tests for module verification. Its result keeps each required check under `work[].tests`, even when a check
+   prevented startup. Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
    (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration
    is seeded with the static page routes of Step 5. What a press ran is kept in `observed-controls.json`

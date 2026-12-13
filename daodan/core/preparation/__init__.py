@@ -163,6 +163,51 @@ ENV = {
     "CONAN_HOME": f"{STATE}/conan-home",
 }
 
+CPUS_ENV = "DAODAN_CPUS"
+
+
+def resources(*experts, project: Path | None = None, least: int = 0, env: dict | None = None,
+              shape: tuple[int, int] | None = None, max_cpus: int | None = None) -> dict:
+    """One budget per run. Each specialist supplies its own controls, including for shared CI steps."""
+    from daodan.core import container
+    cpus, memory = shape or container.granted(max(least, container.WORKER), project)
+    if max_cpus is not None:
+        cpus = min(cpus, max_cpus)
+    variables = tuple(key for expert in experts for key in getattr(expert, "WORKERS", ()))
+    overrides = tuple(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ()))
+    return {"env": {**(ENV if env is None else env), CPUS_ENV: str(cpus)}, "memory": memory, "memory_exact": True,
+            "workers": {"count": cpus, "variables": variables, **({"overrides": overrides} if overrides else {})}}
+
+
+def worker_limits(variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Keep smaller positive counts. Only cap existing overrides when the native default follows affinity.
+    GNU nproc honours OpenMP settings, including when a project uses it for make -j."""
+    lines = []
+    for key in (*variables, *overrides, "OMP_NUM_THREADS", "OMP_THREAD_LIMIT"):
+        guard = "" if key in variables else f'[ -z "${{{key}+x}}" ] || '
+        lines.append(guard + f'{{ [ "${{{key}:-0}}" -gt 0 ] 2>/dev/null && [ "${key}" -le "$DAODAN_CPUS" ] 2>/dev/null; }}'
+                     f' || export {key}="$DAODAN_CPUS"')
+    return "\n".join(lines)
+
+
+def parallelism(count: int, variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Pin this shell and its children before any restore, build or test. An expert names the native
+    worker controls for tools that count the whole machine. Preserve a smaller positive request.
+    taskset takes CPU ids, not a count: take the first allowed ids, including non-contiguous sets."""
+    lines = [
+        "cpus=$(taskset -cp $$ 2>/dev/null | sed 's/.*: //' | tr , '\\n'"
+        " | awk -F- '{for (i = $1; i <= ($2 == \"\" ? $1 : $2); i++) print i}'"
+        f" | head -n {count} | paste -sd, -)",
+        '[ -n "$cpus" ] && taskset -cp "$cpus" $$ > /dev/null || '
+        '{ echo "Daodan could not set CPU affinity with taskset" >&2; exit 70; }',
+        # nproc also honours OpenMP settings: those control one library, not the whole build.
+        'DAODAN_CPUS=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc) || exit 70',
+        'export DAODAN_CPUS',
+        worker_limits(variables, overrides),
+    ]
+    return "\n".join(lines)
+
+
 CMAKE = cmake.CMAKE
 GO = go.ARCHIVE
 RUST = rust.ARCHIVES
@@ -482,8 +527,9 @@ def declared(record: dict) -> dict:
     return {"hosts": tuple(sorted(where)), "where": {host: sorted(files) for host, files in sorted(where.items())}}
 
 
-RESTORE = re.compile(r"DAODAN-RESTORE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-RESTORE-END")
-VCS_FAILED = re.compile(r"DAODAN-VCS-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-VCS-END")
+# The log block written by base.report_failure ends with the same phase that opened it.
+# A tool's output can contain another phase's failure. Keep the inner start visible to findall.
+FAILURE = re.compile(r"(?=DAODAN-(RESTORE|VCS|GENERATE)-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-\1-END)")
 UNREACHED = re.compile(
     r"dns error|lookup address|no such host|name resolution|Name or service not known|"
     r"resolve host|UnknownHost|ENOTFOUND|"
@@ -492,29 +538,36 @@ UNREACHED = re.compile(
     r"Unable to load the service index",
     re.I,
 )
-GENERATE = re.compile(r"DAODAN-GENERATE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-GENERATE-END")
 MISSING = re.compile(r"DAODAN-MISSING (\S+)@(\S+)(?: (.+))?")
 
 
-def restore_gaps(stderr: str) -> list[dict]:
-    def said(lines: str) -> str:
-        return " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
-
-    return [
-        *(
-            {"kind": "restore_failed", "manager": manager, "path": target_folder, "detail": said(lines)}
-            for manager, target_folder, lines in RESTORE.findall(stderr or "")
-        ),
-        *(
-            {
-                "kind": "vcs_not_installed",
-                "manager": manager,
-                "path": target_folder,
-                "detail": f"installed without the VCS requirements the project declares: {said(lines)}",
-            }
-            for manager, target_folder, lines in VCS_FAILED.findall(stderr or "")
-        ),
+def failure_gaps(stderr: str) -> tuple[list[dict], list[dict]]:
+    """Return restore and generation failures separately, counting a failed install only once."""
+    found = {"RESTORE": [], "VCS": [], "GENERATE": []}
+    for phase, manager, folder, lines in FAILURE.findall(stderr or ""):
+        detail = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
+        found[phase].append((manager, folder, detail))
+    restore = [
+        *({"kind": "restore_failed", "manager": manager, "path": folder, "detail": detail}
+          for manager, folder, detail in found["RESTORE"]),
+        *({"kind": "vcs_not_installed", "manager": manager, "path": folder,
+           "detail": f"installed without the VCS requirements the project declares: {detail}"}
+          for manager, folder, detail in found["VCS"]),
     ]
+    failed = {(manager, folder) for manager, folder, _ in found["RESTORE"]}
+    generation = [
+        {"kind": "generation_failed", "manager": manager, "path": folder, "detail": detail}
+        for manager, folder, detail in found["GENERATE"] if (manager, folder) not in failed
+    ]
+    return restore, generation
+
+
+def restore_gaps(stderr: str) -> list[dict]:
+    return failure_gaps(stderr)[0]
+
+
+def generation_gaps(stderr: str) -> list[dict]:
+    return failure_gaps(stderr)[1]
 
 
 def unreached(gaps: list[dict], declared_hosts: dict) -> list[dict]:
@@ -531,20 +584,6 @@ def unreached(gaps: list[dict], declared_hosts: dict) -> list[dict]:
         if gap["kind"] in ("restore_failed", "vcs_not_installed") and UNREACHED.search(gap["detail"])
         for host, files in declared_hosts["where"].items()
         if re.search(rf"(?<![\w.-]){re.escape(host)}(?![\w-])", gap["detail"])
-    ]
-
-
-def generation_gaps(stderr: str) -> list[dict]:
-    failed = {(manager, target_folder) for manager, target_folder, _lines in RESTORE.findall(stderr or "")}
-    return [
-        {
-            "kind": "generation_failed",
-            "manager": manager,
-            "path": target_folder,
-            "detail": " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600],
-        }
-        for manager, target_folder, lines in GENERATE.findall(stderr or "")
-        if (manager, target_folder) not in failed
     ]
 
 

@@ -103,6 +103,7 @@ runs with Daodan's unprivileged flags.
   BuildKit's `SkipUnsetEnv` preserves the operator for each lookup. The helper asks compose-go
   whether that lookup applied an empty default. Both `${PREFIX:-}node:$V` and
   `${PREFIX-}node:$V` keep `node` and report only `V`.
+  Where empty defaults are the only lookups left, as in `node:${TAG:-}`, the gap names them.
   If expansion fails on a required argument, the gap keeps the unset names BuildKit reported.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).

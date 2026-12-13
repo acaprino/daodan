@@ -95,7 +95,8 @@ def test_without_a_manifest_the_tests_run_in_an_empty_environment():
     ("3.11", "python_too_old"), ("3.11.9", "python_too_old"), ("3.11-slim", "python_too_old"),
     (">=3.8,<3.12", "python_too_old"), ("~3.10", "python_too_old"), ("^2.7", "python_too_old"),
     (">=3.15", "python_unavailable"), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
-    (">=3.12,<3.14", None), ("==3.13.*", None), ("~3", None), ("3", None), ("whatever", None)])
+    (">=3.12,<3.14", None), ("==3.12.*", None), ("==3.13.*", None),
+    ("~3", None), ("3", None), ("whatever", None)])
 def test_a_python_the_recorder_cannot_run_on_is_a_gap_and_its_tests_do_not_run(stated, kind):
     """sys.monitoring is Python 3.12's: a project that states an older one is not run on a newer one."""
     chains = [{"tool": "python", "version": stated, "declared_in": "pyproject.toml"}]
@@ -112,11 +113,13 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
               {"tool": "python", "version": "3.9", "declared_in": "elsewhere/.python-version"}]
     found = plan([PYTEST], ["pyproject.toml", "tests/test_a.py"], chains)
     assert found["toolchains"] == [chains[0]] and len(found["runs"]) == 1 and found["gaps"] == []
+    stated = {**chains[0], "version": "==3.13.*"}
+    assert plan([PYTEST], ["pyproject.toml"], [stated])["toolchains"] == [{**stated, "version": "3.13"}]
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
-    states 3.14, neither the image's 3.13.18. uv picks the interpreter of a folder it restores as `uv sync` does (a
+    states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
     version file, else requires-python; downloaded when none installed has it), so its restore may download it from
     uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
     workspace's folder, does not see is not it). A folder another manager restores names no version to install
@@ -167,6 +170,8 @@ def test_the_preparation_restores_the_declared_dependencies_and_the_execution_ru
     assert f"pytest=={observer.PYTEST}" in prepare and "brought pytest" in prepare
     assert " -e " not in prepare  # nothing to install: the folder has no build configuration
     assert f"run 0 . {venv} -m pytest tests" in execute
+    assert f"python3 {observer.IN}/{observer.RECORDER.name} site {observer.SITE}" in execute
+    assert "/usr/local/bin/python3" not in execute
     assert "DYN_ROOT=/work" in execute and f"PYTHONPATH={observer.SITE}" in execute
     assert f"timeout -s INT -k 30 {observer.LIMIT}" in execute  # an interrupt: the recorder writes on exit
     assert "pip install" not in execute and "uv " not in execute  # no network there: nothing is fetched
@@ -299,10 +304,13 @@ def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_pa
 
 def test_the_tests_run_only_in_the_container_prepared_with_the_registries_and_run_with_no_network(tmp_path):
     played = Played()
-    result = observe(tmp_path, played)
+    with mock.patch.object(container, "free_memory", return_value=6 * 2**30):
+        result = observe(tmp_path, played)
     [call] = played.calls
     assert call["project"] == tmp_path / "project" and call["engine"] == "the engine"
-    assert call["image"] == observer.IMAGE and call["memory"] == observer.MEMORY
+    assert call["image"] == observer.IMAGE and call["memory"] == 5 * 2**30 and call["memory_exact"]
+    assert call["env"]["DAODAN_CPUS"] == "2"
+    assert "PYTEST_XDIST_AUTO_NUM_WORKERS" in call["workers"]["variables"]
     assert call["command"][:2] == ["sh", "-c"] and call["prepare"][:2] == ["sh", "-c"]  # the two phases
     assert call["outputs"] == [observer.OUT] and call["out_dir"] == tmp_path / "out"
     assert call["env"]["PATH"] == preparation.PATH and call["timeout"] > observer.LIMIT

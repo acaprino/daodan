@@ -42,6 +42,12 @@ RESTORE = {
     "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi",
 }
 ENV = None
+# Cargo's build jobs and libtest's threads are separate pools. Kiri limits their combined
+# memory, including rustc children. callgrind.stopped reports a killed run as tests_killed.
+# Cargo's default follows available_parallelism(). Setting CARGO_BUILD_JOBS unconditionally
+# would override a lower [build].jobs from the project's own .cargo/config.toml.
+WORKER_OVERRIDES = ("CARGO_BUILD_JOBS",)
+WORKERS = ("RUST_TEST_THREADS",)
 
 
 def crates_root(one: dict) -> str | None:

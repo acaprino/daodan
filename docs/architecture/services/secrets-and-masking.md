@@ -69,8 +69,9 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
    values for display in the user's local command cache, outside the shared project. The plan reads
    this cache by project, Compose version and file digest. A missing or stale entry produces a gap
    without downloading or launching Compose. Execution resolves the project files independently.
-   If Compose rejects the batch, the reader checks the private files together and retries published
-   examples individually. A rejected private file stops the run before project commands start. A rejected
+   If Compose rejects the batch, the reader first reads an empty control file: a refusal of that is
+   the environment's and stops the run as an unavailable reader. It then checks the private files
+   together and isolates rejected published examples by bisection. A rejected private file stops the run before project commands start. A rejected
    example gets a gap naming its path and contributes no variables. Pre-map commands see an empty file
    for that example. Ordinary runs keep its published contents. Gaps omit Compose diagnostics, which may
    contain private values.

@@ -105,8 +105,8 @@ export function sourceOf({ source, declared_in, grade, author }: Pick<Alternativ
 }
 
 // A slot is filled by one command at most: the tests of a runner in a folder, or the start of a folder (`dynamic.preselected`).
-const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner'>) =>
-  JSON.stringify([one.kind, one.root, one.kind === 'tests' ? one.runner ?? null : null]);
+const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner' | 'suite'>) =>
+  JSON.stringify([one.kind, one.root, one.kind === 'tests' ? one.runner ?? null : null, ...(one.suite ? [one.suite] : [])]);
 // A command is chosen by its kind, folder, runner, source and file (`dynamic._same`): its words are not part of it.
 const choiceKey = (one: Alternative) => JSON.stringify([one.kind, one.root, one.runner ?? null, one.source, one.declared_in ?? null]);
 export const NONE = 'none';  // no command in the slot; a command's value is a list, never this word
@@ -231,27 +231,25 @@ export type Group = { key: string; title: string; slots: Slot[] };
 // What the person picked in the slots, by slot, before it is sent.
 export type Picks = Readonly<Record<string, string>>;
 
-// Every command of the plan's `observe` and `explore` actions, by the module of the map that holds its folder (one without a module
-// stands alone, named by its folder): each slot with its commands and «Nessuno», and the one picked: the person's pick here, else
-// the one they chose, or none where they chose none (`none_chosen`), else the one it arrives with, else none.
+// Each eligible slot has one command. A proposal alone needs explicit approval.
 export function commandList(plan: Plan | null | undefined, picked: Picks = {}, envDrafts: EnvDrafts = {}): Group[] {
-  const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>(), none = new Set<string>();
+  const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>();
   const varsBySlot = new Map<string, SlotVariables>();
   for (const action of plan?.actions ?? []) {
-    for (const slot of action.none_chosen ?? []) none.add(slotKey(slot));
     for (const bundle of action.variables ?? []) varsBySlot.set(slotKey(bundle), bundle);
     for (const one of action.alternatives ?? []) {
-      const slot = slots.get(slotKey(one)) ?? { one, all: new Map() };
+      const key = slotKey(one);
+      const slot = slots.get(key) ?? { one, all: new Map() };
       if (!slot.all.has(choiceKey(one))) slot.all.set(choiceKey(one), one);
-      slots.set(slotKey(one), slot);
+      slots.set(key, slot);
     }
   }
   const groups = new Map<string, Group>();
   for (const [key, { one, all }] of slots) {
-    const choices: Choice[] = [...[...all].map(([value, alternative]) => ({ value, label: labelOf(alternative), about: aboutOf(alternative), alternative })),
-      { value: NONE, label: 'Nessuno', about: '', alternative: null }];
-    const arrives = none.has(key) ? undefined
-      : [...all].find(([, other]) => other.chosen) ?? [...all].find(([, other]) => other.preselected);
+    const choices: Choice[] = [...all].map(([value, alternative]) => ({ value, label: labelOf(alternative), about: aboutOf(alternative), alternative }));
+    const eligible = [...all].find(([, other]) => other.preselected);
+    const arrives = [...all].find(([, other]) => other.chosen) ?? eligible;
+    if (!eligible) choices.push({ value: NONE, label: 'Non approvare la proposta', about: '', alternative: null });
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
     const slot: Slot = {
       key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
@@ -270,12 +268,12 @@ export const pickedCount = (groups: readonly Group[]) => groups.flatMap(group =>
 // Up to five choices are radios, more a list that opens (Sigrid's `docs/design-laws.md`, «Recognition over recall»).
 export const FEW_PICKS = 5;
 
-// «Esegui i selezionati»: every slot with its pick, a slot with none with no source (`commands.choose`). When the person
+// Send one alternative for every eligible slot. When the person
 // changed a slot's variable profile, individual variable source or CI pre-steps, only source ids go into `choices` (`.daodan`),
 // while typed custom values go into `env_values` (kept only on this PC).
 export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
-  const envValues: { kind: 'tests' | 'starts'; root: string; runner: string | null; values: Record<string, string> }[] = [];
-  const choices = groups.flatMap(group => group.slots.map(slot => {
+  const envValues: { kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string; values: Record<string, string> }[] = [];
+  const choices = groups.flatMap(group => group.slots.filter(slot => slot.pick !== NONE).map(slot => {
     const one = slot.choices.find(choice => choice.value === slot.pick)?.alternative ?? null;
     const draft = envDrafts[slot.key];
     const hasEnvEdit = Boolean(draft && (
@@ -305,15 +303,13 @@ export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
         base.ci_steps = slot.variables.ciSteps.filter(step => step.active).map(step => step.declared_in);
       }
       if (Object.keys(custom).length) {
-        envValues.push({ kind: slot.kind, root: slot.root, runner: slot.runner, values: custom });
+        envValues.push({ kind: slot.kind, root: slot.root, runner: slot.runner, ...(one.suite ? { suite: one.suite } : {}), values: custom });
       }
     }
     return base;
   }));
-  return envValues.length ? { choices, env_values: envValues } : { choices };
+  return { enabled: true, choices, ...(envValues.length ? { env_values: envValues } : {}) };
 }
-// «Usa i consigliati»: each slot with the command it arrives with, as the server knows it.
-export const PRESELECTED = { preselected: true } as const;
 // The memory of the project's containers (`policy.memory_gb`), as its field shows it and as the button sends it. `draft` is what the
 // person typed, null while they typed nothing: then the field shows what is kept and nothing is sent. An empty field asks for the
 // default again (`send` null); a whole number of GB from 1 is sent as it is; anything else is an error and nothing starts.
@@ -330,8 +326,6 @@ export function memoryField(plan: Plan | null | undefined, draft: string | null)
 // The body of the run with the memory the person typed, when they typed one.
 export const withMemory = <Body extends object>(body: Body, field: MemoryField): Body | (Body & { memory_gb: number | null }) =>
   field.send === undefined ? body : { ...body, memory_gb: field.send };
-export const hasPreselection = (groups: readonly Group[]) =>
-  groups.some(group => group.slots.some(slot => slot.choices.some(choice => choice.alternative?.preselected)));
 
 // Why the commands cannot be started now, or nothing: the server refuses while the analysis runs, and the list changes while a command
 // just set is planned.
@@ -350,5 +344,6 @@ export function offerNote(server: AppState | null | undefined): { tone: 'info' |
   return null;
 }
 
-export const runWords = (preselected: boolean) =>
-  `${preselected ? 'Comandi consigliati avviati' : 'Comandi selezionati avviati'}: l’analisi riparte ed esegue solo questi, nel container.`;
+export const runWords = (enabled: boolean) => enabled
+  ? 'Analisi dinamica avviata nel container, test inclusi.'
+  : 'Analisi avviata senza esecuzione dinamica.';

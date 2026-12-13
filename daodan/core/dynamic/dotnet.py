@@ -447,8 +447,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     back = work / Path(OUT).name
     result = container.run_in_container(
         Path(project), ["bash", "-c", execute], image=csharp.IMAGE, out_dir=work, prepare=["bash", "-c", prepare],
-        outputs=[OUT], env=dict(csharp.ENV), timeout=LIMIT * len(runs) + 600, memory=csharp.MIN_FREE,
-        pids=csharp.PIDS, registries=(*csharp.REGISTRIES, *sdk["hosts"], *planned.get("declared", {}).get("hosts", ())),
+        outputs=[OUT], **preparation.resources(preparation.dotnet, project=project, least=csharp.MIN_FREE, env=csharp.ENV),
+        timeout=LIMIT * len(runs) + 600, pids=csharp.PIDS,
+        registries=(*csharp.REGISTRIES, *sdk["hosts"], *planned.get("declared", {}).get("hosts", ())),
         engine=engine, inputs=lambda: {**sources, f"{AGENT}/packages/{CECIL[2]}": preparation.fetched(*CECIL),
                                        **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                                           for url, digest, name in sdk["files"]}})

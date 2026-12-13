@@ -14,7 +14,7 @@ view as observed edges, through the whole pipeline?
 
 The exploration is described in [step 7](../../docs/architecture/steps/07-run-and-observe.md). The decisions it
 follows are in the ADRs: [explore programmatically first](../../docs/adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md),
-[run project commands only when the person asks](../../docs/adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md),
+[run project commands only when the person asks](../../docs/adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md),
 [approve other hosts only in the app](../../docs/adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md).
 
 ## Method

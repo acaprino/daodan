@@ -7,7 +7,7 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, PRESELECTED, removeBody, removedWords, runBody,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
   runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
@@ -18,8 +18,8 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
-import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -46,13 +46,15 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
+  // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
+  let recordsAsked = '';
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -191,9 +193,10 @@ export function createModel(host: Host) {
     graphAsked += 1;
     flowsAsked += 1;
     flowDetailAsked += 1;
+    recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -393,6 +396,63 @@ export function createModel(host: Host) {
     const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
+  }
+  // The value a field has, confirmed by the person: who wrote it stays (`project_file.confirm_field`).
+  async function confirmNode(ref: string, field: Field): Promise<boolean> {
+    const done = field === 'name' ? 'Nome confermato: chi l’ha scritto resta.' : 'Descrizione confermata: chi l’ha scritta resta.';
+    const ok = await projectWork(`confirm ${field}`, '/api/app/project/confirm', releaseBody(now.project, ref, field), done);
+    if (ok) reread();
+    return ok;
+  }
+  // A field of a record written by the person, as its store would take it: who wrote it is the person, until it follows the
+  // assistant again (`releaseRecord`).
+  async function editRecord(ref: string, pointer: string, value: string | string[]): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', recordEditBody(now.project, ref, pointer, value), 'Campo salvato nel file di progetto.');
+    if (ok) reread();
+    return ok;
+  }
+  async function releaseRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`release ${ref} ${pointer}`, '/api/app/project/release', releaseBody(now.project, ref, pointer),
+      'Il campo torna al valore dell’assistente.');
+    if (ok) reread();
+    return ok;
+  }
+  // A field of a record confirmed by the person, by the record's key and the field's pointer: who wrote it stays.
+  async function confirmRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
+    if (ok) reread();
+    return ok;
+  }
+  // The records of the kind chosen at the head in view, read once for a run, a head and a kind: an answer that comes after another
+  // run, head or kind was asked is dropped, and a refusal is said in their place, to be asked again.
+  async function loadRecords(): Promise<void> {
+    const head = now.project?.head, kind = now.recordKind, asked = `${ctx(now)?.run_id} ${head} ${kind}`;
+    if (head === undefined || recordsAsked === asked || (now.records?.head === head && now.records.kind === kind)) return;
+    recordsAsked = asked;
+    try {
+      const found = await get<Omit<Records, 'kind'>>(recordsQuery(kind));
+      if (recordsAsked === asked) set({ records: { ...found, kind }, recordsError: '' });
+    } catch (error) {
+      if (recordsAsked === asked) set({ records: null, recordsError: causeOf(error) });
+    } finally {
+      if (recordsAsked === asked) recordsAsked = '';
+    }
+  }
+  // Another kind chosen: its records are read by the screen that shows them.
+  function pickRecordKind(kind: RecordKind): void {
+    if (kind !== now.recordKind) set({ recordKind: kind, records: null, recordsError: '' });
+  }
+  // The history of one field at the head in view, read once: a refusal is said and can be asked again.
+  async function loadFieldHistory(ref: string, field: string): Promise<void> {
+    const head = now.project?.head;
+    if (head === undefined || fieldKey(head, ref, field) in now.fieldHistories) return;
+    try {
+      const found = await get<{ head: number; history: FieldEntry[] }>(fieldQuery(ref, field));
+      set({ fieldHistories: { ...now.fieldHistories, [fieldKey(found.head, ref, field)]: found.history } });
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
   }
   async function resolveConflict(conflict: number, keep: Keep): Promise<void> {
     if (await projectWork(`resolve ${conflict}`, '/api/app/project/resolve', { conflict_id: conflict, keep }, 'Conflitto risolto.')) reread();
@@ -835,14 +895,14 @@ export function createModel(host: Host) {
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
-  async function runCommands(preselected: boolean): Promise<void> {
+  async function runCommands(enabled: boolean): Promise<void> {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
-    const done = await commandWork(preselected ? 'preselected' : 'run', withMemory(body, memory), runWords(preselected), '/api/app/run');
-    if (done) set({ memoryDraft: null });  // the server keeps it now: the field shows what the plan says
-    if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
+    const body = enabled ? runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts) : { enabled: false };
+    const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
+    if (done) set({ memoryDraft: null });
+    if (done && !enabled) set({ commandPicks: {}, envDrafts: {} });
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
       const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
@@ -911,6 +971,6 @@ export function createModel(host: Host) {
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, loadRecords, pickRecordKind, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

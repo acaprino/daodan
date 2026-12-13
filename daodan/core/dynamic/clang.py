@@ -292,7 +292,6 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                f'  [ -n "$CTEST" ] || CTEST={preparation.T}/cmake/bin/ctest; export CTEST']
     for number, run in enumerate(planned["runs"]):
         key = premap_cmake._key(run["root"])
-        build = f"{BUILDS}/{key}"
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         kind = run.get("build")
         if kind == MAKE:  # Callgrind before the command, the shell Make runs traced (`SHELL_OPTIONS`)
@@ -306,7 +305,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             extra = run["argv"][2:] if run["argv"][:2] == ["meson", "test"] else run["argv"][1:]
             mbuild = f"{BUILDS}/meson-{key}"
             msteps = (f"{{ meson setup --buildtype=debug --wrap-mode nodownload {mbuild} || {{ echo {UNSTARTED} setup; exit 3; }}; }}"
-                      f" && {{ meson compile -C {mbuild} -j \"$(nproc)\" || {{ echo {UNSTARTED} compile; exit 3; }}; }}"
+                      f" && {{ {preparation.meson.COMPILE} -C {mbuild} || {{ echo {UNSTARTED} compile; exit 3; }}; }}"
                       f" && exec meson test -C {mbuild} --no-rebuild --timeout-multiplier=0"
                       f" --wrapper={shlex.quote(valgrind)} {shlex.join(extra)}")
             words = ["sh", "-c", msteps]
@@ -318,7 +317,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                       f' && mkdir -p {abuild}'
                       f' && {{ ( cd {abuild} && {shlex.quote(src)}/configure CFLAGS="-g -O0" CXXFLAGS="-g -O0" )'
                       f' || {{ echo {UNSTARTED} configure; exit 3; }}; }}'
-                      f' && {{ {MAKE} -C {abuild} -j "$(nproc)" all || {{ echo {UNSTARTED} all; exit 3; }}; }}'
+                      f' && {{ {preparation.autotools.BUILD} -C {abuild} all || {{ echo {UNSTARTED} all; exit 3; }}; }}'
                       f' && exec {shlex.join([callgrind.VALGRIND_BIN, *SHELL_OPTIONS, MAKE, "-C", abuild, "check"])}')
             words = ["sh", "-c", asteps]
         elif kind == "bazel":
@@ -326,7 +325,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             tail = run["argv"][2:] if run["argv"][:2] == ["bazel", "test"] else run["argv"][1:]
             bsteps = (f'export USER=daodan;'
                       f' execroot=$(bazel {preparation.bazel.ROOT} --batch info execution_root 2>/dev/null || echo /proc/self/cwd);'
-                      f' exec bazel {preparation.bazel.ROOT} --batch test --compilation_mode=dbg'
+                      f' exec bazel {preparation.bazel.ROOT} --batch test {preparation.bazel.JOBS} --compilation_mode=dbg'
                       f' --copt=-fdebug-prefix-map=/proc/self/cwd={shlex.quote(src)}'
                       f' --copt="-fdebug-prefix-map=$execroot={src}"'
                       f' --nofetch --strategy=TestRunner=local --test_env=VALGRIND_LIB'
@@ -336,9 +335,10 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             emulator = ";".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
             words = ["env", *EMULATED, f"CMAKE_CROSSCOMPILING_EMULATOR={emulator}", *run["argv"]]
         else:
-            steps = (f'i={premap_cmake.PREP}/{key}/init.cmake; if [ -f "$i" ]; then set -- -C "$i"; else set --; fi;'
-                     f' cmake "$@" -S . -B {build} -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON'
-                     f' && cmake --build {build} -j "$(nproc)" && cd {build}'
+            build = f"{BUILDS}/{key}"
+            configure = preparation.cmake.debug_configure(build, restored.get(run["root"]))
+            steps = (f'{configure} -DBUILD_TESTING=ON'
+                     f' && cmake --build {shlex.quote(build)} && cd {shlex.quote(build)}'
                      f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
@@ -474,8 +474,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     env = {**preparation.ENV, **({"USER": "daodan"} if any(r.get("build") == "bazel" for r in runs) else {})}
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=env, timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60), memory=MEMORY,
-        engine=engine, inputs=inputs,
+        **preparation.resources(preparation.cmake, preparation.meson, project=project, least=MEMORY, env=env),
+        timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60), engine=engine, inputs=inputs,
         registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
             [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":

@@ -71,7 +71,7 @@ No analyzer reads a task runner's file. See [C and C++](c-cpp.md) for Make targe
 
 A start, build or test whose runner is `make`, `just`, `task` or `mise` belongs to the family of that name
 (`dynamic/runner.py`, `TASK_RUNNERS`; the tuple also holds `tox`, described in [tox](../tox.md)). The person chooses
-what runs ([Run project commands for observation only when the person asks](../../../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+what runs ([Run project commands for observation only when the person asks](../../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 - **Preparation.** Just, Task and mise are unpacked onto `PATH` from the pins of `preparation.NEEDS`, the same pins
   step 4 uses. Make is the image's. Toolchains the project declares are installed by mise

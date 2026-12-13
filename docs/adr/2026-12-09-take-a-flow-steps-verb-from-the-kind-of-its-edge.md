@@ -28,7 +28,7 @@ already live in `step_transitions`.
 
 ## Alternatives considered
 
-- A new column `steps.verb`: rejected; it changes the DDL, so every existing `.daodan` is refused ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)), and the verb
+- A new column `steps.verb`: rejected; it changes the DDL, so every existing `.daodan` is refused ([Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)), and the verb
   would be written twice.
 - Control steps without edges (`decide`, `ripete`, `attende`, `termina`): rejected; they break the step identity by
   first edge (`project_rows._step_signatures`) and split the validation rule.
@@ -52,6 +52,6 @@ already live in `step_transitions`.
 
 ## Related
 
-- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 - [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)

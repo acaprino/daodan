@@ -44,6 +44,11 @@ def _word(node, source: bytes) -> str:
     return text  # an expansion, a substitution, a number, an ANSI-C string
 
 
+def _words(node, source: bytes) -> list[str]:
+    return [_word(node.child_by_field_name("name"), source),
+            *(_word(argument, source) for argument in node.children_by_field_name("argument"))]
+
+
 def written(script: str, *, strict: bool = False, single: bool = False) -> list[tuple[dict, list[str], str, bool]] | None:
     """Each simple command of `script` as `(assigned, words, line, whole)`: `line` the lines it is written on, its
     continuations joined (a `\\` and a newline are a space), as a gap names it; `whole` false where the tree has an
@@ -69,8 +74,7 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
                 value = child.child_by_field_name("value")
                 assigned[_treesitter.node_text(child.child_by_field_name("name"), source)] = (
                     "" if value is None else _word(value, source))
-        words = [_word(name, source),
-                 *(_word(argument, source) for argument in node.children_by_field_name("argument"))]
+        words = _words(node, source)
         line = "\n".join(rows[node.start_point[0]:node.end_point[0] + 1]).replace("\\\n", " ").strip()
         found.append((assigned, words, line, not node.has_error))
     return found
@@ -104,3 +108,27 @@ def package_script(text: str, path: str, gaps: list[dict]) -> list[tuple[dict, l
         gaps.append({"kind": "shell_grammar_unavailable", "path": path,
                      "detail": "Cannot read the package script. Restore the bundled Bash grammar and scan again."})
     return parsed
+
+
+def direct_commands(script: str):
+    """Top-level commands grouped by &&. Preserve byte ranges for replacing a literal prefix."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return
+    source = script.encode("utf-8")
+    root = loaded[0].parse(source).root_node
+    if root.has_error:
+        return
+    for node in root.named_children:
+        if node.type not in ("command", "list") or (node.next_sibling and node.next_sibling.type == "&"):
+            continue
+        group = []
+        for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
+            if part.type in ("list", "&&"):
+                continue
+            if part.type != "command" or any(c.type == "variable_assignment" for c in part.named_children):
+                break
+            group.append((part, _words(part, source)))
+        else:
+            if group:
+                yield group

@@ -102,8 +102,20 @@ A step raises `StepFailed(cause, remedy)` to stop the run whatever its `WITHOUT`
 - `link_calls` and `run_and_observe` skip per analyzer or observer; `assemble_graph` always runs.
 - `run_and_observe` is opt-in: with `run_commands` `none`, the default, it plans, runs nothing and ends with
   `step.skipped` and its cause
-  ([Run project commands for observation only when the person asks](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
-  The other values are `preselected` and `chosen`.
+  ([Run project commands for observation only when the person asks](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+  Yes runs every eligible command. The worker uses `preselected` for defaults or `chosen` for locally approved
+  alternatives. Each named Dockerfile test stage is independent.
+
+The plan and the analysis revision include the same sources, including file readers, in their step and action
+results. `state` records progress, `reused`
+identifies prior results and `outcome` measures success (`total`, `partial`, `none`). A step skipped by choice
+has no outcome. The dynamic step records `requested` separately and lists individual runs under `work`.
+Test completion and the assertion results are separate. An approved command missing on replay is recorded
+as `no_longer_offered` with outcome `none`. For application starts, `work[].tests` records each check's
+`path`, `state` (`passed`, `failed` or `not_run`) and `exit` when available.
+Graph assembly derives its outcome from its own verdict.
+The history keeps available times, causes and remedies. It excludes the working plan's policy, command choices
+and environment values.
 
 ### Events
 
@@ -139,9 +151,9 @@ Rules:
   is `user`, `assistant`, `ci`, `project`, `convention` (`dynamic.SOURCES`).
 - **Preselection.** The command a slot arrives with is the first of `user`, `ci`, `project`, `convention`. A
   `proposto` command is listed and never preselected.
-- **Other authors.** A command whose author is not the person running Daodan is `proposto`, whoever stated it, until
-  that person confirms it; a choice made by another author does not hold
-  ([Keep each stated command with its author and trust only the person's own](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+- **Not approved here.** A command the person did not approve on this computer is `proposto`, whoever stated it and
+  whatever author it names, until that person confirms it; a choice not approved there does not hold
+  ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
 - **Confirmation.** Only the App confirms a `proposto` command (`commands.confirm`); it then becomes the person's,
   `confermato`. MCP only proposes.
 - **One entry per slot.** A new command replaces the one of the same kind, folder and runner, but an assistant's

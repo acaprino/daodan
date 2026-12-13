@@ -7,7 +7,7 @@ import sqlite3
 import tempfile
 
 from daodan.core.snapshot_store import open_snapshot, _pack, _unpack
-from daodan.core.semantic_store import semantic_reader, install_edge_view
+from daodan.core.semantic_store import READ, semantic_reader, install_edge_view
 from daodan.core.store_graph_metrics import pagerank_metadata
 
 
@@ -85,9 +85,7 @@ def file_analysis(store, db, rel, limit=100):
                   "An empty incoming list does not establish that a declaration is unused.",
                   "Application runtime coverage: none."],
     }
-    modules = {}
-    for module, target in db.execute("SELECT module,target FROM sem_modules WHERE file=? AND target<>? ORDER BY module,target", (rel, rel)):
-        modules.setdefault(module, []).append(target)
+    modules = _module_targets(db, rel)
     # Breadth-first search (BFS) over reversed import edges, one level per pass, on a SQLite table: the closure
     # stays on disk even when it is large.
     db.execute("CREATE TEMP TABLE consumer_reach(file TEXT PRIMARY KEY,depth INTEGER,seed TEXT,via TEXT)")
@@ -128,59 +126,18 @@ def file_analysis(store, db, rel, limit=100):
     return semantic, diagnostics, modules
 
 
-def _importing_symbols(store, db, source_key, symbols, searched):
-    """Apply the existing import-binding policy to indexed module targets."""
-    from daodan.core.snapshot import _python_module_candidates
-    root, source = Path(store["root"]), Path(store["root"]) / source_key
-    target = root / store["target"]
-    default_export = (store.get_file(source_key, semantic=False) or {}).get("default_export")
-    for (rel,) in db.execute("SELECT DISTINCT file FROM sem_modules WHERE target=? ORDER BY file", (source_key,)):
-        if rel == source_key or rel not in searched:
-            continue
-        entry = store.get_file(rel, semantic=False)
-        for binding in entry.get("import_bindings", []):
-            if db.execute("SELECT 1 FROM sem_modules WHERE file=? AND module=? AND target=?",
-                          (rel, binding["module"], source_key)).fetchone() is None:
-                continue
-            names = list(binding.get("names", []))
-            default_import = binding.get("default_import")
-            if default_import in names:
-                names.remove(default_import)
-            wildcard = any(name.startswith("*") for name in names)
-            if not binding.get("from") and Path(rel).suffix.lower() != ".rs":
-                wildcard = not names or not names[0].lstrip().startswith("{")
-                if Path(rel).suffix.lower() == ".py":
-                    wildcard = True
-            elif Path(rel).suffix.lower() == ".py":
-                candidates = _python_module_candidates(binding["module"], (root / rel).parent, target)
-                wildcard |= any(source.resolve() == Path(candidate.rstrip("/") + "/" + name + ending).resolve()
-                                for candidate in candidates for name in names if name != "*"
-                                for ending in (".py", "/__init__.py"))
-            declared = {part.strip().split(" as ")[0].split(":")[0].strip()
-                        for name in names for part in name.strip("{} ").split(",")}
-            suffix = Path(rel).suffix.lower()
-            if suffix in {".java", ".rs"} and binding.get("from") and not wildcard:
-                sep = "." if suffix == ".java" else "::"
-                filtered = set()
-                for member in declared:
-                    qmod = f"{binding['module']}{sep}{member}"
-                    has_q = db.execute("SELECT 1 FROM sem_modules WHERE file=? AND module=?", (rel, qmod)).fetchone()
-                    if has_q is None or db.execute(
-                        "SELECT 1 FROM sem_modules WHERE file=? AND module=? AND target=?",
-                        (rel, qmod, source_key),
-                    ).fetchone() is not None:
-                        filtered.add(member)
-                declared = filtered
-            for symbol in symbols:
-                if wildcard or symbol in declared or ((default_import or "default" in declared) and symbol == default_export):
-                    yield symbol, rel
+def _module_targets(db, rel):
+    modules = {}
+    for module, target in db.execute("SELECT module,target FROM sem_modules WHERE file=? AND target<>? ORDER BY module,target", (rel, rel)):
+        modules.setdefault(module, []).append(target)
+    return modules
 
 
 def find_usages(store, db, symbols, source_file, project_root, *, limit=None, observations=None):
     """Count complete matches on disk, then decode only the requested sample."""
-    from daodan.core.usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, SOURCE_EXTENSIONS,
-                              DEFAULT_EXCLUDES, is_excluded, _is_same_file, _classify_usage,
-                              _source_module_for, _import_patterns)
+    from daodan.core.usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, DEFAULT_EXCLUDES,
+                                          is_excluded, _is_same_file, _importing_symbols, _text_matches,
+                                          _exported_names, _import_matches)
     root = Path(store["root"])
     source_key = next((rel for rel in store.iter_paths() if _is_same_file(str(root / rel), source_file)), None)
     # Paths/coverage are small inventory metadata; semantic records stay in SQLite.
@@ -199,11 +156,8 @@ def find_usages(store, db, symbols, source_file, project_root, *, limit=None, ob
         payload = location.__dict__.copy()
         db.execute("INSERT INTO usage_matches(symbol,file,line,column,precision,payload) VALUES(?,?,?,?,?,?)",
                    (symbol, rel, location.line_number, location.column or 0, location.precision, _pack(payload)))
-    exported_names = {symbol: {symbol} for symbol in symbols}
-    if source_key and coverage.get(source_key, {}).get("status") == "ast":
-        for exported in store.iter_records("exports", path=source_key):
-            if not exported.get("module") and exported.get("local") in exported_names:
-                exported_names[exported["local"]].add(exported["exported"])
+    exports = store.iter_records("exports", path=source_key) if coverage.get(source_key, {}).get("status") in READ else ()
+    exported_names = _exported_names(symbols, exports)
     for symbol in symbols:
         # Candidate projection mirrors the conservative legacy predicate, including
         # unknown receivers with no candidate_files. Payloads are decoded after SQL selection.
@@ -224,44 +178,31 @@ def find_usages(store, db, symbols, source_file, project_root, *, limit=None, ob
                 str(root / ref["file"]), l0, "", "call" if ref["kind"] == "call" else "reference",
                 "resolved-static" if ref["target_id"] in targets else "ast-candidate",
                 c0, l1, c1, ref["span"], ref["caller"], ref["target_id"], ref["reason"]))
-    graph_language = source_file.suffix.lower() in {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".java", ".rs"}
     for rel in sorted(searched):
-        if coverage[rel]["status"] == "ast":
+        if coverage[rel]["status"] in READ:
             for imported in store.iter_records("imports", path=rel):
                 if db.execute("SELECT 1 FROM sem_modules WHERE file=? AND module=? AND target=?",
                               (rel, imported["module"], source_key)).fetchone() is None:
                     continue
-                for symbol in symbols:
-                    relevant = (imported["mode"] == "namespace"
-                                or (imported["mode"] == "named" and imported["imported"] in exported_names[symbol])
-                                or (imported["mode"] == "default" and "default" in exported_names[symbol]))
-                    if relevant:
-                        l0, c0, l1, c1 = imported["span"]
-                        add(symbol, rel, UsageLocation(str(root / rel), l0, "", "import", "ast-candidate",
-                            c0, l1, c1, imported["span"], reason="import-binding-not-call"))
-            if graph_language:
-                continue
+                for symbol, location in _import_matches(root / rel, imported, exported_names):
+                    add(symbol, rel, location)
+            continue
         data = observations.get(rel) if observations is not None else None
         if data is None:
             data = (root / rel).read_bytes()
         import hashlib
         if hashlib.sha256(data).hexdigest() != coverage[rel].get("raw_hash"):
             raise ValueError(f"source identity changed for {rel}; refresh the snapshot")
-        text = data.decode("utf-8")
-        if coverage[rel]["status"] != "ast":
-            for number, line in enumerate(text.splitlines(), 1):
-                for symbol in symbols:
-                    if symbol in line:
-                        add(symbol, rel, UsageLocation(str(root / rel), number, line.strip(),
-                            _classify_usage(line, symbol), reason=coverage[rel].get("reason")))
-        if not graph_language and Path(rel).suffix.lower() in SOURCE_EXTENSIONS:
-            for symbol in symbols:
-                if any(pattern.search(text) for pattern in _import_patterns(symbol, _source_module_for(source_file, project_root))):
-                    db.execute("INSERT OR IGNORE INTO usage_importing VALUES(?,?)", (symbol, rel))
-    if graph_language and source_key is not None:
+        lines = data.decode("utf-8").splitlines()
+        for symbol in symbols:
+            for location in _text_matches(root / rel, lines, symbol, coverage[rel].get("reason")):
+                add(symbol, rel, location)
+    if source_key is not None:
+        importing = db.execute("SELECT DISTINCT file FROM sem_modules WHERE target=? ORDER BY file", (source_key,))
+        importers = ((rel, _module_targets(db, rel)) for (rel,) in importing if rel in searched)
         db.executemany("INSERT OR IGNORE INTO usage_importing VALUES(?,?)",
-                       _importing_symbols(store, db, source_key, symbols, searched))
-    ast_files = sum(coverage[rel]["status"] == "ast" for rel in searched)
+                       _importing_symbols(store, source_key, exported_names, importers))
+    ast_files = sum(coverage[rel]["status"] in READ for rel in searched)
     precision = "ast-and-lexical" if ast_files and len(searched) > ast_files else "ast" if ast_files else "lexical"
     results = {}
     for symbol in symbols:

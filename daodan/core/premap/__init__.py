@@ -65,6 +65,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
+    "prepares": (("root", "argv", "declared_in"),),  # literal installations for the same module
     # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`, `cargo`, `go`,
     # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
@@ -300,10 +301,12 @@ def _inside(rel: str, root: str) -> bool:
     return root == "." or rel == root or rel.startswith(root + "/")
 
 
-def _run_facts(record: dict, context: Context) -> list[dict]:
+def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dict]:
     """Each unit's `run`: whether its model or index runs project code, and why; and the gap of what Daodan
     reads without running it."""
     gaps = []
+    # Keep the specific declaration that computes its dependencies. One source and remedy per finding.
+    requirements = {gap["path"]: gap for gap in reported if gap.get("cause") == "computed requirements"}
     for unit in record["units"]:
         why = EXECUTES.get(unit["kind"])
         unit["run"] = {"executes_project_code": bool(why),
@@ -316,6 +319,9 @@ def _run_facts(record: dict, context: Context) -> list[dict]:
                                    "generates and the cfg flags it sets are unknown"})
         setup = modules._join(unit["root"], "setup.py")
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
+            if setup in requirements:
+                requirements[setup].setdefault("unit", name)
+                continue
             gaps.append({"kind": "not_executed", "unit": name, "path": setup, "source": RULE,
                          "cause": "setup.py requires execution for dynamic metadata",
                          "detail": "Static parsing leaves dependencies and packages computed at runtime unknown.",
@@ -487,10 +493,11 @@ def _inputs(digest, root, sources) -> str:
     if compose in sources:
         value.append("compose-command-files-v5")
     if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v6")
+        value.append("buildkit-stages-and-variables-v7")
     if dotnet in sources:
         value.append("dotnet-solutions-v3")
     if renovate in sources:
+        value.append("ci-prerequisites-v3")
         value.append("workflow-triggers-v4")
         value.append("yarn-origins-v1")
         value.append("package-roles-v1")
@@ -683,7 +690,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     if module_graph in sources:
         gaps.extend(module_graph.missing_units(record, context.inventory, gaps))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
-    record["gaps"] = (gaps + _run_facts(record, context) + _coverage(record, context)
+    record["gaps"] = (gaps + _run_facts(record, context, gaps) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))
     return record
 
