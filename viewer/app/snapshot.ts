@@ -3,7 +3,7 @@ import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
-import type { FieldEntry, Project } from './project.ts';
+import type { FieldEntry, Project, RecordKind, Records } from './project.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 
@@ -84,6 +84,8 @@ export type Snapshot = Readonly<{
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   fieldHistories: Readonly<Record<string, readonly FieldEntry[]>>;  // the field histories read, by `fieldKey`
+  records: Readonly<Records> | null; recordsError: string;  // the records of the file of the kind chosen, read at their `head`
+  recordKind: RecordKind;  // the kind of records chosen in «Schede»: the symbols' cards until another is chosen
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
   projectDialog: 'open' | 'save' | null;  // the open/save project file dialog, null while closed
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed

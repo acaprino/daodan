@@ -257,7 +257,10 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
-    return (first, [*spec["files"], *chains["files"], *needs["files"]],
+    files = [*spec["files"], *chains["files"], *needs["files"]]
+    if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
+        files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
+    return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
 
 

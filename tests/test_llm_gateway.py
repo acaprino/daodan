@@ -409,6 +409,23 @@ def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project
 
 
 @pytest.mark.live_llm
+def test_live_commands_builds_an_install_from_the_documented_requirement(live_llm_env, tmp_path):
+    from daodan.core.delegated_tasks import commands
+
+    readme = "This module requires the Tesseract executable and English language data for OCR on Linux.\n"
+    (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+    given = {"schema": commands.INPUT, "modules": [{"name": "scan", "root": "."}], "found": {},
+             "evidence": {"scan": {"README.md": len(readme)}}}
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env, seconds=300,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    answer = delegated_tasks.run(commands.TASK, given, engine, commands.project(tmp_path))
+    assert answer["state"] == "ran", answer.get("gaps")
+    proposals = commands.merged({}, answer).get("ci_steps", [])
+    assert any(step["optional"] and "tesseract-ocr" in step.get("packages", ())
+               and "README.md" in step["declared_in"] for step in proposals), answer["output"]
+
+
+@pytest.mark.live_llm
 def test_live_gateway_lists_configured_model(live_llm_env):
     expected_model = llm_gateway.profile_config(llm_gateway.FAST_PROFILE)["model"]
     listed = engines.list_models("remote", endpoint=llm_gateway.FAST_PROFILE, environment=live_llm_env)

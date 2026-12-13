@@ -327,7 +327,9 @@ the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysi
 | `attributes_json` | a JSON object, default `{}` | `identity` and the details |
 
 Every edge has its own object id even between the same ends: two calls between the same nodes are two edges. The
-grade is part of what identifies an edge, so an edge whose grade changes is a new edge.
+grade is no part of what identifies an edge: an edge whose grade changes is the same edge with a new version. The
+edge a flow step walks is the exception still open: its key names the grade, so a change of the step's confidence
+gives it a new id.
 
 The App writes three sorts of edges (`project_rows.from_envelope`):
 
@@ -555,6 +557,28 @@ the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
 has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
 confirmed its name and its description beside who wrote them.
+
+The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
+`project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it
+and, by pointer, who wrote and confirmed the fields a choice holds on; the answer names the fields of the kind a
+person writes by hand (`editable`). A record is named by its key (`card:<symbol id>`…) and a field of it by its
+pointer (`/payload/purpose`, one level under `payload`): `/api/app/project/field` gives its history,
+`/api/app/project/confirm` confirms its value, `/api/app/project/edit` writes it and `/api/app/project/release`
+lets it follow the store again, as for a node's name. A field inside the payload has the payload's producer (the MCP
+tool that keeps the store).
+
+What a person writes by hand (`project_records.EDITABLE`, checked by `project_records.checked`):
+
+| Kind | Fields | Checked by |
+|---|---|---|
+| `card` | the texts and lists of a card | `card_store.validate_card`, on the card with the value in place |
+| `flow_card` | `name` | the system map's short text; the text is not changed, since `flows.check_card` checks it against the flow's steps, which the file does not keep |
+| `map_node`, `map_flow` | `name`; and `intent`, `outcome` of a flow | the system map's short text |
+| `entry_review` | `reason` | `flow_paths.review_reason` |
+
+A key, files, digests, evidence and a value chosen from a closed list (a type, a disposition) are not changed by
+hand. An edit stays in the project file: the store the assistant writes is not changed, and a different value it
+writes later is a conflict.
 
 ### `conflicts`, `conflict_evidence`
 

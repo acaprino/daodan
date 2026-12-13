@@ -41,7 +41,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
 - **Lost provenance.** System-map records, flow cards and Meta-Code cards lack a general author field.
   The flow inventory keeps the source of each entry classification when supplied.
-- **Scope of the `commands` task.** `commands.ASKED` is starts and tests only; `_module` gives no module edges; the
+- **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
+  CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
   file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
 - **Preselection over MCP.** An assistant may pass `run_commands='preselected'`; "ask the person first" is only in the
   tool's description.
@@ -169,7 +170,7 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
 fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
-`VERSION = 6`). Its input, calls, output and checks are specified in
+`VERSION = 7`). Its input, calls, output and checks are specified in
 [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and

@@ -310,18 +310,19 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
     return shown
 
 
-def _env_context(manifest, project: str | None, record: dict | None = None) -> dict:
+def _env_context(manifest, project: str | None) -> dict:
     """Shared context for listing command variables across actions (`_listed`): pre-map record, Git-tracked paths and
     locally saved user variable keys (never exposing user values in the plan)."""
     import json
     from pathlib import Path
-    from daodan.core import commands, container, dynamic, premap
-    if record is None:
-        try:
-            path = premap.path(manifest)
-            record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-        except (OSError, ValueError):
-            record = {}
+    from daodan.core import commands, container, dynamic, premap, script_discovery, ui_context
+    ui = ui_context.recorded(manifest)
+    try:
+        record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+        record = commands.merged(record, project) if project else record
+        record = script_discovery.proposed(manifest, record, ui_record=ui)
+    except (OSError, ValueError):
+        record = {}
     tracked: dict = {}
     if project:
         try:
@@ -330,7 +331,7 @@ def _env_context(manifest, project: str | None, record: dict | None = None) -> d
             tracked = {}
     user_vals = commands.env_values(project) if project else {}
     examples = commands._read_store(dynamic.example_store(project)) if project else {}
-    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals,
+    return {"record": record, "ui": ui, "project": project, "tracked": tracked, "user_values": user_vals,
             "examples": examples, "gaps": []}
 
 
@@ -409,13 +410,10 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`dynamic.offered(None, record)`); `offers` is `_offers`' reading,
     made here where it is not given."""
     import json
-    from daodan.core import commands
     from daodan.core import entry_points
     from daodan.core import premap
     from daodan.core import stack_recognition
-    from daodan.core import ui_context
     from daodan.core import dynamic
-    from daodan.core import script_discovery
     from daodan.core.dynamic import APP, app
     found = {}
     try:
@@ -429,15 +427,16 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
         for kind, owner in (("model", premap), ("entries", entry_points)):
             if owner.state(manifest)["state"] != "fresh":
                 continue
-            record = json.loads(owner.path(manifest).read_text(encoding="utf-8"))
+            if kind == "model":
+                ctx = env_ctx if env_ctx is not None else _env_context(manifest, project)
+                record, ui_record = ctx["record"], ctx["ui"]
+            else:
+                record = json.loads(owner.path(manifest).read_text(encoding="utf-8"))
             step = KINDS[kind][0]
             found[kind] = [_source_action(step, kind, status, record.get("gaps", ()), asked)
                            for status in record.get("sources", ()) if status.get("state") != "not_needed"
                            and (kind == "entries" or status.get("tools") or status.get("rank") == "model")]
             if kind == "model":
-                ui_record = ui_context.recorded(manifest)
-                record = commands.merged(record, project) if project else record
-                record = script_discovery.proposed(manifest, record, ui_record=ui_record)
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
@@ -452,7 +451,6 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                                       or dynamic.offered(None, record), units, choices, ui_record=ui_record)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
-                ctx = {**env_ctx, "record": record} if env_ctx is not None else _env_context(manifest, project, record)
                 start_roots = {
                     entry["root"] for entry in starts
                     if ui_roots is None or posixpath.normpath(entry["root"] or ".") in ui_roots or entry.get("surface")

@@ -4,17 +4,17 @@ Part of [box-context](README.md), which holds the cases, the needs (`needed/`) a
 
 ## Question
 
-The dynamic step (`run_and_observe`) uses only the starts and tests of a module. Does the per-module command task,
+This measurement covers starts and tests. Does the per-module command task,
 asked on the modules a model selects, give more of the needed starts and tests than the pipeline's `commands` task,
 with fewer stray starts and no more characters, with a large model and with a small one?
 
 ## Component
 
-- The pipeline's task: `daodan/core/delegated_tasks/commands.py`. It asks for starts and tests only (`ASKED`), by the
+- Version 6 of `daodan/core/delegated_tasks/commands.py` asked for starts and tests only (`ASKED`), by the
   index of a unit's files ([model-answers.md](model-answers.md)), and its answers reach the dynamic step as proposals
   graded `proposto` (proposed), never preselected (`merged`). The pipeline asks it for every unit
   (`script_discovery.assist`)
-  ([ADR](../../docs/adr/2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)).
+  ([ADR](../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)).
 - The per-module task: `daodan/core/delegated_tasks/module_commands.py`. One call per unit on a text Daodan builds
   ([module-text.md](module-text.md)); the answer names a command node ([command-nodes.md](command-nodes.md)) and
   `check` takes folder, words and place from the node. A `build` that does not hold drops its command; a `prepare`

@@ -2092,7 +2092,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
-             keep_engine: bool = False, secret_env: dict[str, str] | None = None) -> dict:
+             keep_engine: bool = False, secret_env: dict[str, str] | None = None,
+             prepare_steps: Callable[[list[dict]], list[dict]] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2141,6 +2142,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
     services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
+    if steps and prepare_steps:
+        steps = prepare_steps(steps)
     beside_dotenv, beside_secret = BESIDE_ENV.get()
     dotenv_env = [*beside_dotenv, *dotenv_env]
     merged_secrets = {**beside_secret, **(secret_env or {})}
@@ -2272,6 +2275,21 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 said_steps, steps = unrun("the run has no preparation, at whose end Daodan runs the CI's steps"), []
                 tell()
             execute_flags = CAPLESS
+            installs = [item for item in steps if item.get("packages")]
+            if installs:
+                from daodan.core import preparation
+                from daodan.core.preparation import system_packages
+                if image != preparation.IMAGE:
+                    raise Gap("CI packages require the Ubuntu preparation image", "Choose a native Ubuntu run")
+                # Install before the restore (native headers), commit the root for execution (programs and data).
+                # The package list alone crosses this boundary. Shell steps retain their original phase.
+                packages = [name for item in installs for name in item["packages"]]
+                install = system_packages.script(packages)
+                prepare = ["sh", "-c", f'({install}) || {{ echo "@@daodan-apt-{token} failed" >&2; exit 71; }}\n'
+                           'exec "$@"', "sh", *prepare]
+                registries = (*registries, *preparation.ARCHIVES)
+                keep_root = True
+                steps = [{"run": ":", **item} if item.get("packages") else item for item in steps]
             if prepare:
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
@@ -2347,9 +2365,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
                     said_steps = stepped(log, steps, token, timeout)
+                    if installs and f"@@daodan-apt-{token} failed" in log:
+                        for item, status in zip(steps, said_steps):
+                            if item.get("packages"):
+                                status.update(outcome="exited", exit_code=71,
+                                              cause=f"APT could not install {' '.join(item['packages'])}: {log[-500:]}")
+                        result["cause"] = f"APT could not install {' '.join(packages)}. See prepare.log"
                 tell()
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
-                    result["cause"] = row.get("cause") or (f"preparation {row['outcome']}" + (
+                    result["cause"] = result.get("cause") or row.get("cause") or (f"preparation {row['outcome']}" + (
                         f" with code {row['exit_code']}" if row["exit_code"] is not None else "") + f"; see {row['log']}")
                     report()
                     return result

@@ -104,7 +104,7 @@ def analysis():
                     engine.stop()
 
 
-def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
+def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[str], dict]:
     """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
     run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
@@ -113,6 +113,8 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
         return restored["lines"], alone
     from daodan.core import container
     beside = container.BESIDE.get()
+    if any(step.get("packages") for step in (steps or (beside[2] if beside else ()))):
+        return restored["lines"], alone  # shared volumes do not carry the CI image's headers
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
         return restored["lines"], alone

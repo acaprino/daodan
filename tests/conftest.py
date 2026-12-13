@@ -96,6 +96,10 @@ def real_stack():
     recogniser is the release, and nothing stands in for what it recognizes."""
     release = os.environ.get("DAODAN_STACK_ANALYSER")
     program = shutil.which("node")
+    if not release and os.environ.get("DAODAN_CI_PACKAGES_SMOKE") == "1":
+        # The Kiri VM has neither asset preinstalled. Use Daodan's own pins and checksum checks.
+        from daodan.core import stack_analyser
+        release, program = stack_analyser._installed(Path.cwd())
     if not (release and program):
         pytest.skip("il riconoscimento vero gira dove c'è il rilascio (tests/modal_pytest.py)")
     from daodan.core import stack_analyser

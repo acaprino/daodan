@@ -2612,6 +2612,60 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         server.server_close()
 
 
+def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(levels, tmp_path):
+    """`/api/app/project/records` lists the Meta-Code cards of the head; a card's field has its history and is
+    confirmed by its key and pointer, as a node's name is, and the revision names the card."""
+    from daodan.core import card_store, snapshot_store
+    app = recording(levels, tmp_path)
+    run_dir = levels.root / "runs" / "levels"
+    manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+    with snapshot_store.open_snapshot(manifest) as store:
+        root = store["root"]
+    card_store.write_cards(card_store.default_cards_path(manifest), root, [{
+        "symbol_id": "s1", "file": "server/app.py", "symbol": "run", "kind": "function", "body_hash": "b",
+        "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
+        "payload": {"purpose": "Runs the job", "side_effects": ["writes the ledger"]}}])
+    app._record(app.context)
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert request(port, "/api/app/project/records?kind=nope")[0] == 400
+        listed = request(port, "/api/app/project/records")[1]
+        (card,) = listed["records"]
+        assert (listed["head"], card["key"], card["payload"]["purpose"], card["fields"]) == (1, "card:s1", "Runs the job", {})
+        assert card["sources"]["payload"] == {"origin": "model", "producer": "meta_code"}
+        for field in ("/payload", "/payload/a/b", "/attributes/description"):
+            assert request(port, "/api/app/project/confirm", {"ref": "card:s1", "field": field})[0] == 400
+        assert request(port, "/api/app/project/confirm", {"ref": "card:s1", "field": "/payload/purpose", "base_rev": 1}) == \
+            (200, {"rev": 2})
+        person = egress.person()
+        told = request(port, "/api/app/project/field?" + urlencode({"ref": "card:s1", "field": "/payload/purpose"}))[1]
+        assert [(item["rev"], item.get("action"), item["producer"].get("producer"), item.get("confirmed_by"))
+                for item in told["history"]] == [(1, None, "meta_code", None), (2, "confirm", "meta_code", person)]
+        (card,) = request(port, "/api/app/project/records?kind=card")[1]["records"]
+        assert card["fields"] == {"/payload/purpose": {"origin": "model", "producer": "meta_code", "confirmed_by": person}}
+        (edit,) = request(port, "/api/app/project/history")[1]["revisions"][-1]["edits"]
+        assert (edit["key"], edit["field_path"], edit["action"]) == ("card:s1", "/payload/purpose", "confirm")
+        # the person writes a field by hand, as its store would take it; the key, a node's field or a wrong shape is refused
+        for field, value in (("/payload/symbol", "other"), ("/payload/side_effects", "not a list"), ("name", "x"),
+                             ("/payload/purpose", "x" * 2001)):
+            assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": field, "value": value})[0] == 400
+        assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": "/payload/side_effects",
+                                                       "value": ["writes the ledger", "sends a mail"]}) == (200, {"rev": 3})
+        (card,) = request(port, "/api/app/project/records")[1]["records"]
+        assert card["payload"]["side_effects"] == ["writes the ledger", "sends a mail"]
+        assert card["fields"]["/payload/side_effects"] == {"origin": "manual", "author": person}
+        assert request(port, "/api/app/project/release", {"ref": "card:s1", "field": "/payload/side_effects"}) == (200, {"rev": 4})
+        listed = request(port, "/api/app/project/records")[1]
+        assert listed["records"][0]["payload"]["side_effects"] == ["writes the ledger"]
+        assert "purpose" in listed["editable"] and "symbol" not in listed["editable"]
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
 def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_them(levels, tmp_path):
     """`/api/app/project/network` lists the answers of the project file that are someone else's (`egress` applies none
     of them) and confirms some: those become the person's, the others go and ask again."""

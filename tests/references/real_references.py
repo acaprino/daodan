@@ -34,8 +34,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, service_registry, system_map  # noqa: E402
-from daodan.core.delegated_tasks.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
-                                        LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
+from daodan.core.delegated_tasks.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+                                                  LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
                                          norm_root, unit_key, validate_module_classification)
 from reference import Project, parse_place  # noqa: E402
@@ -51,7 +51,8 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
           "rendered_by", "symbol", "static", "reads", "writes"}
 # A support unit (`category == "support"`): a build unit outside the flows, never runnable (`config`, `workspace`,
 # `test`, `benchmark`, `example`, `docs`, `tooling`).
-MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
+RUNNABLE_KINDS = ("starts", "tests")  # Each needs a command or a gap. An install is only needed for some modules.
+MODULE_KINDS = ("builds", *RUNNABLE_KINDS)  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
 USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
@@ -326,7 +327,7 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
     passive = sorted(ukey for ukey, mod in by_key.items()
                      if not mod.get("runnable") and mod.get("category") != "support")
     problems += [f"{case}: module {ukey}: it runs, with no {kind} command and no gap of its own that says why"
-                 for ukey in runs for kind in ASKED if (kind, ukey) not in acted | told]
+                 for ukey in runs for kind in RUNNABLE_KINDS if (kind, ukey) not in acted | told]
     problems += [f"{case}: module {ukey}: no command builds or tests it, and no gap of its own that says why"
                  for ukey in passive if not any((kind, ukey) in acted for kind in MODULE_KINDS) and ukey not in gapped]
     names = [one.get("name") for one in commands.get("environment", [])]
