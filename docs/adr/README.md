@@ -110,6 +110,7 @@ reasons live here.
 | 2026-12-13 | [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) | Accepted |
 | 2026-12-13 | [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) | Accepted |
 | 2026-12-13 | [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md) | Accepted |
+| 2026-12-13 | [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md) | Accepted |
 
 ### Build tools
 

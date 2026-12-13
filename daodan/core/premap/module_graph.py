@@ -15,7 +15,7 @@ from importlib import metadata
 from pathlib import Path, PurePosixPath
 import tomllib
 
-from daodan.core import modules, python_manifests
+from daodan.core import ecosystems, modules, python_manifests
 from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
 from daodan.core.premap import compose
@@ -27,12 +27,10 @@ except metadata.PackageNotFoundError:
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
-PACKAGE_ECOSYSTEM = {
-    "npm": "npm", "maven": "maven", "gradle": "maven", "sbt": "maven",
-    "python": "pypi", "cargo": "crates", "go": "go",
-    "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
-    "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
-}
+PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
+    "npm", "maven", "gradle", "sbt", "python", "cargo", "go", "dotnet", "composer", "bundler", "rubygems",
+    "pub", "melos", "swiftpm", "mix", "terraform", "julia",
+)}
 
 
 def normalize_image(reference: str) -> str:

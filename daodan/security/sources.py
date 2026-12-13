@@ -6,9 +6,9 @@ import gzip
 import json
 import zipfile
 
-from packaging.utils import canonicalize_name
+from daodan.core.ecosystems import REGISTRY, key
 
-ECOSYSTEMS = {"pypi": "PyPI", "crates": "crates.io", "npm": "npm"}
+ECOSYSTEMS = {name: spec.osv for name, spec in REGISTRY.items() if spec.osv}
 FEEDS = {**{key: f"https://osv-vulnerabilities.storage.googleapis.com/{label}/all.zip"
             for key, label in ECOSYSTEMS.items()},
          "kev": "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
@@ -26,10 +26,6 @@ SOURCES = {
 
 ADVISORIES = {"GHSA", "MAL", "PYSEC", "RUSTSEC"}
 HOURLY = {"epss", "cycles"}
-
-
-def key(eco: str, name: str) -> str:
-    return canonicalize_name(name) if eco == "pypi" else name
 
 
 def _advisories(stream, eco):

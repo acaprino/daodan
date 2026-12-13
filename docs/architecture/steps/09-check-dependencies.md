@@ -34,7 +34,9 @@ rebuilding a graph or depending on HTTP routes.
 4. Read [one verified edition](../../adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md)
    and replace the report atomically. The plan stores gaps, counts, the oldest available feed check and up to
    five alerts. The report retains all matches, unresolved requests, tag targets, source states and gap sites.
-   The App can recheck the active snapshot without replacing this report.
+   The App can recheck the active snapshot without replacing this report. `components` includes the
+   evidence for unchecked ecosystems. The plan stores the [coverage counts](../services/security.md#what-the-inventory-covers)
+   while the full inventory stays in the report. An absent catalog still permits inventory of a current snapshot.
 
 `ready` means the check completed for the supported evidence. It can contain findings. `partial` means
 coverage has gaps. `unavailable` means the check could not establish a result. An absent catalog replaces

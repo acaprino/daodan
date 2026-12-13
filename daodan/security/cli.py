@@ -29,6 +29,7 @@ def _arguments(argv):
     parser = argparse.ArgumentParser(prog="daodan security")
     commands = parser.add_subparsers(dest="action", required=True)
     update = commands.add_parser("update", help="refresh from public sources without opening a listening port")
+    commands.add_parser("ecosystems", help="list known package namespaces and enabled advisory feeds")
     commands.add_parser("status", help="show the age and availability of each source")
     commands.add_parser("verify", help="check the local database and record counts offline")
     commands.add_parser("backup", help="copy the verified database to a new file").add_argument("--out", type=Path, required=True)
@@ -57,6 +58,11 @@ def _arguments(argv):
 
 
 def _execute(args):
+    if args.action == "ecosystems":
+        from daodan.core.ecosystems import REGISTRY
+        runtime.emit({name: {"category": spec.category, "aliases": spec.aliases, "advisories": spec.osv}
+                      for name, spec in sorted(REGISTRY.items())})
+        return 0
     if args.action == "scan":
         manifest = args.manifest.absolute()
         if args.watch:

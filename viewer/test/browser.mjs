@@ -818,6 +818,10 @@ try {
     await button(security, 'Ricontrolla dipendenze').click();
     await security.getByText('Ricontrollo sul catalogo locale').waitFor();
     const searchReport = security.getByRole('searchbox', { name: 'Cerca nel rapporto' });
+    await security.getByText('Componenti identificati', { exact: true }).waitFor();
+    await searchReport.fill('10.1.1#2');
+    await security.getByRole('button', { name: /fmt.*10.1.1#2/ }).click();
+    await security.getByText(/cpp\/vcpkg.json.*Transitiva/).waitFor();
     await searchReport.fill('MAL-test-6');
     await security.getByRole('button', { name: /MAL-test-6/ }).click();
     await security.getByText(/web\/package-lock.json/).waitFor();

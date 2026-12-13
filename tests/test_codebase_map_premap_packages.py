@@ -669,3 +669,9 @@ def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_
     arrows = sorted(unit["technology_evidence"]["jackson"]["path"] for unit in stack["modules"]
                     if "jackson" in unit["technology_evidence"])
     assert arrows == ["api/build.gradle.kts", "domain/build.gradle.kts"]
+
+
+def test_julia_dependency_uuid_is_not_a_release(tmp_path):
+    project = 'name = "App"\n[deps]\nExample = "7876af07-990d-54b4-ab0e-23690620f79a"\n'
+    packages = _versions(tmp_path, {"Project.toml": project}, module_graph)
+    assert packages["julia", "Example", "Project.toml"] is None

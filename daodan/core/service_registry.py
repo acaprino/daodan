@@ -171,23 +171,24 @@ def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | Non
         raw = package_facts(manifest)
     out = package_declarations(raw)
     seen = {("docker", declared_image(name), path) for eco, name, path, *_ in out if eco == "docker"}
+    for image, path, line, _ in image_sites(facts):
+        if ("docker", image, path) not in seen:
+            seen.add(("docker", image, path))
+            out.append(("docker", image, path, line, {}))
+    return out
+
+
+def image_sites(facts: dict):
+    """External image references from recorded service declarations and BuildKit stages."""
     for service in facts.get("services") or ():
-        if service.get("image"):
+        if (reference := service.get("image")) and (image := declared_image(reference)):
             path, _ = service_site(service)
-            img = declared_image(service["image"])
-            if img and ("docker", img, path) not in seen:
-                seen.add(("docker", img, path))
-                out.append(("docker", img, path, None, {}))
+            yield image, path, None, reference
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
         for stage in premap.dockerfile.external_stages(build):
-            base = stage.get("base")
-            if dockerfile and base:
-                img = declared_image(base)
-                if img and ("docker", img, dockerfile) not in seen:
-                    seen.add(("docker", img, dockerfile))
-                    out.append(("docker", img, dockerfile, stage.get("line"), {}))
-    return out
+            if dockerfile and (base := stage.get("base")) and (image := declared_image(base)):
+                yield image, dockerfile, stage.get("line"), base
 
 
 def entry_category(entry: dict) -> str:

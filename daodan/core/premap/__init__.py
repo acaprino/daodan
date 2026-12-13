@@ -543,6 +543,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v7",
              "compose-dotenv-v3"]
+    if module_graph in sources:
+        value.append("package-ecosystems-v2")
     if stack_packages in sources:
         value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
     if sbt in sources:

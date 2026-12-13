@@ -2,15 +2,17 @@
 from __future__ import annotations
 
 import json
-from collections import Counter, defaultdict
+import sqlite3
+from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from urllib.parse import quote
 
-from daodan.core import confinement, versions
+from daodan.core import confinement, ecosystems, versions
 from daodan.core.versions import parse_version
 from daodan.security import catalog, matching
-from daodan.security.coverage import coverage_gaps
-from daodan.security.inventory import inventory
+from daodan.security.coverage import coverage_gaps, summarize
+from daodan.security.inventory import components
 from daodan.security.matching import affected
 
 
@@ -82,36 +84,52 @@ def _uncertain(db, feeds, eco, name, request, site, gaps):
     return {**item, "reason": "possible_match" if item["candidates"] else "not_resolved"}
 
 
-def report(path: Path, stack: dict, facts: dict, environment=None, *, references=()) -> dict:
+def report(path: Path | None, stack: dict, facts: dict, environment=None, *, references=()) -> dict:
     missing = list(coverage_gaps(stack, facts))
     gaps = Counter(row["kind"] for row in missing)
-    packages = defaultdict(list)
-    reported = {}
-    uncertain = []
-    for eco, name, version, site in inventory(stack, facts, environment, gaps, references):
-        if eco not in catalog.ECOSYSTEMS:
-            gaps["unsupported_ecosystem"] += 1
-            missing.append({**site, "kind": "unsupported_ecosystem", "ecosystem": eco, "name": name})
-            continue
-        name = catalog.key(eco, name)
-        if site["kind"] == "declared":
-            gaps["declarations_without_resolution"] += 1
-            uncertain.append((eco, name, version, site))
-            continue
-        try:
-            coordinate = (eco, name, versions.release_key(eco, version))
-        except (ValueError, TypeError):
-            gaps["unresolved_version"] += 1
-            uncertain.append((eco, name, version, site))
-            continue
-        packages[coordinate].append(site)
-        if coordinate not in reported or site["kind"] == "installed":
-            reported[coordinate] = version
-    findings, releases, tags = [], [], []
+    inventory = components(stack, facts, environment, gaps, references)
+    rows, unresolved, findings, releases, tags = [], [], [], [], []
     checked = 0
-    with catalog.edition(path) as db:
-        feeds = catalog.status(db)
-        unresolved = [_uncertain(db, feeds, *row, gaps) for row in uncertain]
+    resolved = False
+    with catalog.edition(path) if path is not None else nullcontext() as db:
+        feeds = catalog.status(db) if db is not None else {k: {"state": "missing"} for k in catalog.FEEDS}
+        for item in inventory:
+            eco, name, value = item.ecosystem, item.name, item.value
+            row = item.describe()
+            rows.append(row)
+            if eco not in catalog.ECOSYSTEMS:
+                if not item.requested and value:
+                    resolved = True
+                row["state"] = "unsupported_ecosystem"
+                gaps["unsupported_ecosystem"] += 1
+                for site in item.evidence:
+                    missing.append({**site, "kind": "unsupported_ecosystem", "evidence_kind": site["kind"],
+                                    "ecosystem": eco, "name": name,
+                                    **{k: row[k] for k in ("version", "requirement") if k in row}})
+                continue
+            if not item.comparable:
+                row["state"] = "unresolved_version"
+                gaps["declarations_without_resolution" if item.requested else "unresolved_version"] += len(item.evidence)
+                unresolved.extend(_uncertain(db, feeds, eco, name, value, site, gaps) for site in item.evidence)
+                continue
+            resolved = True
+            if db is not None:
+                purl = f"pkg:{ecosystems.describe(eco).purl}/{quote(name)}"
+                releases.extend(_release(db, purl, eco, value, item.evidence))
+            if feeds[eco]["state"] == "missing":
+                row["state"] = "missing_feed"
+                gaps["missing_feed"] += 1
+                missing.append({"kind": "missing_feed", "ecosystem": eco, "name": name, "version": value})
+                continue
+            checked += 1
+            before = gaps["uncomparable_advisories"]
+            hits = list(match_package(db, eco, name, value, item.evidence, gaps))
+            row["state"] = "checked" if feeds[eco]["state"] == "ready" else "stale_feed"
+            if gaps["uncomparable_advisories"] > before:
+                row["state"] = "uncomparable_advisories"
+            if hits:
+                row.update(affected=True, malware=any(hit["malware"] for hit in hits))
+                findings.extend(hits)
         for tree in facts.get("node_installations", ()):
             for row in tree["installed"]:
                 if "tag" not in row:
@@ -128,7 +146,7 @@ def report(path: Path, stack: dict, facts: dict, environment=None, *, references
                 elif not same and feeds["npm"]["state"] != "missing":
                     candidate["findings"] = list(match_package(db, "npm", name, available, [site], gaps))
                 tags.append(candidate)
-        for tool in facts.get("toolchains", ()):
+        for tool in facts.get("toolchains", ()) if db is not None else ():
             kind = tool.get("tool")
             if kind not in ("node", "python"):
                 continue
@@ -140,23 +158,14 @@ def report(path: Path, stack: dict, facts: dict, environment=None, *, references
                 continue
             releases.extend(_release(db, "pkg:generic/" + kind, kind, str(selected),
                                      [{"kind": "toolchain", "declared_in": tool.get("declared_in")}]))
-        for coordinate, sites in sorted(packages.items()):
-            eco, name, _ = coordinate
-            version = reported[coordinate]
-            kind = "cargo" if eco == "crates" else eco
-            releases.extend(_release(db, f"pkg:{kind}/{quote(name)}", eco, version, sites))
-            if feeds[eco]["state"] == "missing":
-                gaps["missing_feed"] += 1
-                missing.append({"kind": "missing_feed", "ecosystem": eco, "name": name, "version": version})
-                continue
-            checked += 1
-            findings.extend(match_package(db, eco, name, version, sites, gaps))
-    if not packages:
+    if not resolved:
         gaps["no_resolved_packages"] += 1
     gaps = dict(+gaps)
     findings.sort(key=lambda f: (not f["malware"], not f["kev"], f["name"], f["version"], f["id"]))
     return {"schema": "daodan/security/v1", "checked": checked,
-            "state": "partial" if gaps or any(f["state"] != "ready" for f in feeds.values()) else "ready",
+            "components": rows, "coverage": summarize(rows),
+            **({"state": "unavailable", "reason": "run daodan security update or sync first"} if path is None else
+               {"state": "partial" if gaps or any(f["state"] != "ready" for f in feeds.values()) else "ready"}),
             "inputs_digest": stack.get("inputs_digest"), "premap_digest": facts.get("inputs_digest"),
             "feeds": feeds, "attribution": catalog.SOURCES,
             "coverage_gaps": missing, "gaps": gaps, "tags": tags, "unresolved": unresolved, "findings": findings, "releases": releases}
@@ -172,10 +181,18 @@ def _analyze(path, manifest, stack, facts):
         return _unavailable("module evidence missing")
     from daodan.core import engine_pass
     environment, references, missing = engine_pass.indexed_dependencies(manifest)
-    result = report(path, stack, facts, environment, references=references)
+    try:
+        result = report(path, stack, facts, environment, references=references)
+    except (sqlite3.Error, OSError, ValueError) as error:
+        if path is None:
+            raise
+        # A broken edition cannot supply a verdict. Rebuild only from recorded evidence.
+        result = report(None, stack, facts, environment, references=references)
+        result["reason"] = f"{type(error).__name__}: {error}"
     if missing:
         result["gaps"]["installed_evidence_unavailable"] = 1
-        result["state"] = "partial"
+        if result["state"] == "ready":
+            result["state"] = "partial"
     return result
 
 
@@ -188,7 +205,7 @@ def run(manifest: Path) -> dict:
         _write_json_atomic(target, result)
     except (OSError, ValueError) as error:
         return {"state": "unavailable", "reason": str(error)}
-    return {**{k: result[k] for k in ("state", "checked", "reason", "gaps") if k in result},
+    return {**{k: result[k] for k in ("state", "checked", "reason", "gaps", "coverage") if k in result},
             "oldest_check": min((f["checked"] for f in result.get("feeds", {}).values() if f.get("checked")), default=None),
             "registry": sum(len(tag["findings"]) for tag in result["tags"]),
             "findings": len(result["findings"]), "releases": len(result["releases"]),
@@ -202,7 +219,7 @@ def snapshot(manifest: Path):
     try:
         path = catalog.database()
         if not path.is_file():
-            return _unavailable("run daodan security update or sync first")
+            path = None
         confinement.reject_link_chain(manifest)
         if not manifest.is_file():
             return _unavailable("snapshot missing")

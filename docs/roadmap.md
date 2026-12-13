@@ -1,14 +1,19 @@
 # Roadmap di Daodan
 
-> Ciò che di questo documento resta da fare è ripartito tra [l'architettura](specs/architettura.md), [il piano attivo di refactoring](plans/refactoring.md) (T0–T3) e [il backlog differito](backlog.md): lo stato di una voce si aggiorna là.
+> **Quali dipendenze Daodan riconosce, esegue e verifica?** La [matrice di copertura e delle lacune](plans/copertura-dipendenze.md)
+> elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano. Aggiornamento del 13 dicembre 2026.
 
-Aggiornata al 19 novembre 2026. Distingue ciò che è in uso nel repository, ciò che è specificato per le prossime iterazioni e ciò che è rimandato come lacuna dichiarata. Vale ovunque la regola invalicabile di [`AGENTS.md`](../AGENTS.md): nessun codice, build, test o interfaccia del progetto analizzato gira mai sull'host, nemmeno su un browser o emulatore installato sulla macchina dell'utente.
+Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
+o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
+
+La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò che è in uso nel repository, ciò che è specificato per le prossime iterazioni e ciò che è rimandato come lacuna dichiarata. Vale ovunque la regola invalicabile di [`AGENTS.md`](../AGENTS.md): nessun codice, build, test o interfaccia del progetto analizzato gira mai sull'host, nemmeno su un browser o emulatore installato sulla macchina dell'utente.
 
 ## Stato generale dei filoni
 
 | Filone | Stato | Riferimento |
 | --- | --- | --- |
-| Mappa statica, moduli unificati (Step 1 `scan`) e stack per modulo (Step 2 `stack`) | In uso | [architettura](specs/architettura.md) |
+| Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto | [Stato, lacune e priorità](plans/copertura-dipendenze.md) |
+| Mappa statica, moduli e stack per modulo | In uso | [Pipeline in nove passi](specs/pipeline-contract.md) |
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [architettura tecnica](architecture/README.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso / prova sui benchmark | [piano T2–T3](plans/refactoring.md) |
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [piano T3](plans/refactoring.md) |

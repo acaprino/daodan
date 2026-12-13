@@ -57,6 +57,7 @@ the contract. Every step and service page has the same sections: responsibility,
 | [6 Link calls](architecture/steps/06-link-calls.md) | [Review](architecture/services/review.md) |
 | [7 Run and observe](architecture/steps/07-run-and-observe.md) | [Algorithms and tree walks](architecture/algorithms.md) |
 | [8 Assemble graph](architecture/steps/08-assemble-graph.md) | |
+| [9 Check dependencies](architecture/steps/09-check-dependencies.md) | [Dependency security](architecture/services/security.md) |
 
 ## L4 · Reference
 
@@ -82,6 +83,12 @@ the contract. Every step and service page has the same sections: responsibility,
 | [Real cases](real-cases/README.md) | The reference corpus, one row per case |
 | Module pages | [`formats`](../daodan/formats/README.md), [`secrets`](../daodan/secrets/README.md), [`ui`](../daodan/ui/README.md), [`delegated_tasks`](../daodan/core/delegated_tasks/README.md), [registry notices](../daodan/data/REGISTRY-NOTICES.md) |
 | Plugin pages | [`codebase-map`](../plugins/codebase-map/README.md), [`senior-review`](../plugins/senior-review/README.md) |
+
+## Roadmap
+
+The [general roadmap](roadmap.md) links to the [dependency coverage plan](plans/copertura-dipendenze.md).
+The plan separates discovery, preparation, indexing, observation and advisory coverage for each family,
+including tools with no dedicated integration.
 
 ## Decisions, research, measures
 

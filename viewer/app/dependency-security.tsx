@@ -34,12 +34,22 @@ function Details({ report }: { report: SecurityReport }) {
 }
 
 function Summary({ data }: { data: Receipt }) {
-  if (data.state === 'unavailable') return <Note tone="warning" title="Dipendenze non verificate">
+  const c = data.coverage;
+  const coverage = c && <DescriptionList aria-label="Copertura dell’inventario" items={[
+    { name: 'Componenti identificati', value: String(c.total) },
+    { name: 'Verificati con fonti aggiornate', value: String(c.checked) },
+    { name: 'Versione da determinare', value: String(c.uncertain) },
+    { name: 'Ecosistema non coperto', value: String(c.unsupported) },
+    { name: 'Verifica incompleta', value: String(c.incomplete) },
+    { name: 'Componenti con avvisi', value: String(c.affected) },
+    { name: 'Di cui segnalati come malevoli', value: String(c.malware) },
+  ]} />;
+  if (data.state === 'unavailable') return <Column><Note tone="warning" title="Dipendenze non verificate">
     <Text pre data-selectable="">{data.reason === 'run daodan security update or sync first'
       ? 'Catalogo locale assente. Esegui daodan security update oppure sincronizza il catalogo e ripeti il controllo.'
       : data.reason === 'stale dependency evidence, refresh the snapshot first'
         ? 'I dati delle dipendenze sono cambiati. Ripeti l’analisi per aggiornarli.' : data.reason}</Text>
-  </Note>;
+  </Note>{coverage}</Column>;
   const reasons = Object.entries(data.gaps ?? {}).map(([kind, count]) => `${words(kind)} (${count})`);
   return <Column>
     {data.state === 'partial' && <Note tone="warning" title="Copertura parziale">
@@ -48,8 +58,9 @@ function Summary({ data }: { data: Receipt }) {
     {!!data.registry && <Note tone="warning" title="Avvisi sulle versioni indicate dai tag npm">
       Il registro indica una versione diversa da quella installata. Gli avvisi sul tag sono conteggiati a parte.
     </Note>}
+    {coverage}
     <DescriptionList aria-label="Esito del controllo" items={[
-      { name: 'Versioni verificate', value: String(data.checked) },
+      ...(!c ? [{ name: 'Versioni verificate', value: String(data.checked) }] : []),
       { name: 'Segnalazioni', value: String(data.findings) },
       { name: 'Richieste con possibili corrispondenze', value: String(data.possible) },
       { name: 'Avvisi sui rilasci', value: String(data.releases) },
@@ -91,7 +102,7 @@ function Check({ saved, run, blocked }: { saved: Receipt; run: string; blocked: 
       {report && <Button variant="ghost" disabled={busy} onClick={() => { setReport(undefined); failed(false); }}>Torna al risultato salvato</Button>}
     </Cluster>}
     {error && <Note tone="warning" title="Ricontrollo non riuscito">Il risultato visualizzato è quello precedente. Verifica l’analisi attiva e riprova.</Note>}
-    {report && report.state !== 'unavailable' && !busy && <Details report={report} />}
+    {report && (report.state !== 'unavailable' || !!report.components?.length) && !busy && <Details report={report} />}
   </Column>;
 }
 

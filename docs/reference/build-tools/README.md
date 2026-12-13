@@ -6,6 +6,9 @@ for each family of tools that share their mechanisms. A card says how far its to
 Daodan runs, the version Daodan pins, the gaps it leaves and the tests that hold it. A family page states once what
 its tools share; a card keeps only the differences.
 
+The [coverage roadmap](../../plans/copertura-dipendenze.md) also lists missing integrations,
+system packages and the separate coverage of the step 9 advisory catalog.
+
 The measures on real projects are in [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).
 
 ## How to read a card

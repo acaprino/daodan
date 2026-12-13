@@ -20,3 +20,23 @@ test('tag targets, declarations and end of support are separate from selected pa
   assert.match(candidate.lines.join(' '), /b\/package.json · riga 8.*MAL-test/);
   assert.match(release.label, /Supporto terminato/);
 });
+
+test('the inventory stays searchable without a catalog and preserves a distributor revision', () => {
+  const report: SecurityReport = { run_id: 'a', state: 'unavailable', findings: [], unresolved: [], releases: [], tags: [],
+    coverage: { total: 1, checked: 0, uncertain: 0, unsupported: 1, incomplete: 0, affected: 0, malware: 0 },
+    components: [{ ecosystem: 'apt', name: 'ffmpeg', category: 'system', state: 'unsupported_ecosystem',
+      version: '7:6.1.1-3ubuntu5', evidence: [{ kind: 'installed', root: 'server' }] }] };
+  const [component] = securityRows(report);
+  assert.equal(receipt(report).coverage?.unsupported, 1);
+  assert.equal(component.group, 'Inventario · apt');
+  assert.match(component.label, /ffmpeg.*7:6.1.1-3ubuntu5.*Ecosistema non coperto/);
+  assert.match(component.lines.join(' '), /Pacchetto di sistema.*Installata.*server/);
+});
+
+test('one workspace lock keeps each member searchable in the inventory', () => {
+  const report: SecurityReport = { run_id: 'a', state: 'partial', findings: [], unresolved: [], releases: [], tags: [],
+    components: [{ ecosystem: 'crates', name: 'codec', category: 'package', state: 'checked', version: '1.0.0',
+      evidence: ['client', 'server'].map(name => ({ kind: 'resolved', path: 'Cargo.lock', declared_in: name + '/Cargo.toml' })) }] };
+  const [component] = securityRows(report);
+  assert.match(component.lines.join(' '), /Cargo.lock.*client\/Cargo.toml.*Cargo.lock.*server\/Cargo.toml/);
+});

@@ -12,6 +12,7 @@ variables in [Configuration](configuration.md).
 | `<name>` | Runs |
 |---|---|
 | `formats` | `daodan.formats.catalog.main` |
+| `security` | [`daodan.security.cli.main`](../architecture/services/security.md). Use `daodan security ecosystems` for the offline registry of names, aliases and advisory sources. |
 | `secrets` | `daodan.secrets.main` |
 | `ui` | `daodan.ui.main` |
 | `delegate`, `box` | `daodan.core.delegated_tasks.main` (`box` is an alias of `delegate`) |

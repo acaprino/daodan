@@ -688,7 +688,14 @@ def test_check_runs_once_after_assembly_without_http_links(local, tmp_path, monk
     local.unlink()
     last = pipeline.run(manifest, start="check_dependencies")
     assert list(last) == ["check_dependencies"] and last["check_dependencies"]["state"] == "unavailable"
-    assert not json.loads(manifest.with_name("security.json").read_text())["findings"]
+    offline = json.loads(manifest.with_name("security.json").read_text())
+    assert not offline["findings"] and offline["coverage"] == last["check_dependencies"]["coverage"]
+    assert offline["coverage"]["incomplete"] == 2
+    assert {row["name"] for row in offline["components"]} >= {"@scope/example", "our-lib"}
+    local.write_bytes(b"corrupt")
+    broken = scan.snapshot(manifest)
+    assert broken["state"] == "unavailable" and "DatabaseError" in broken["reason"]
+    assert broken["components"] == offline["components"] and not broken["findings"]
     assert plan.current(manifest, history=True)["steps"][-1]["outcome"] == "none"
 
 
@@ -1001,3 +1008,112 @@ def test_graph_failure_keeps_its_remedy_and_user_interruption_stops_the_check(tm
     monkeypatch.setattr(pipeline.CheckDependencies, "run", lambda context: pytest.fail("analysis was interrupted"))
     with pytest.raises(KeyboardInterrupt):
         pipeline.run(tmp_path / "manifest.sqlite", start="assemble_graph")
+
+
+def test_component_buckets_keep_sites_versions_and_distinct_advisory_counts(local):
+    component = {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0"}
+    stack = {"modules": [
+        {"id": "a", "resolved_libraries": [component, {**component, "version": "2.1.1"},
+             {"ecosystem": "maven", "name": "org.acme:codec", "version": "1.0.0.Final"},
+             {"ecosystem": "conan", "name": "fmt", "version": "10.1.1", "context": "build"}],
+         "libraries": [{"ecosystem": "pypi", "name": "other", "version": ">=1"},
+                       {"ecosystem": "rubygems", "name": "rack", "version": "~> 2.2"}]},
+        {"id": "b", "resolved_libraries": [component]}]}
+    data = scan.report(local, stack, {}, references=[
+        {"manager": "gradle", "package": "org.acme:codec", "version": "1.0.0.Final",
+         "path": "app/App.java", "source": "index", "language": "java"}])
+    assert data["coverage"] == {"total": 6, "checked": 2, "uncertain": 1, "unsupported": 3,
+                                "incomplete": 0, "affected": 1, "malware": 1}
+    rows = {(r["ecosystem"], r.get("version") or r.get("requirement")): r for r in data["components"]}
+    assert rows["conan", "10.1.1"]["evidence"][0]["context"] == "build"
+    assert rows["rubygems", "~> 2.2"]["state"] == "unsupported_ecosystem"
+    assert {e["kind"] for e in rows["maven", "1.0.0.Final"]["evidence"]} == {"resolved", "referenced"}
+    assert [s["module"] for s in rows["npm", "2.1.0"]["evidence"]] == ["a", "b"]
+    assert rows["npm", "2.1.1"]["state"] == "checked"
+    assert data["state"] == "partial" and len(data["findings"]) == 1
+
+
+@pytest.mark.security_integration
+def test_external_inventory_without_a_catalog_uses_only_recorded_facts():
+    graph = {"ecosystem": "vcpkg", "path": "native/vcpkg.json", "nodes": [
+        {"name": "client", "manifest": "native/vcpkg.json", "dependencies": [{"to": 1}]},
+        {"name": "fmt", "version": "10.1.1#2", "dependencies": [{"to": 2}]},
+        {"name": "vcpkg-cmake", "version": "2024-04-23", "dependencies": []},
+        {"name": "unreachable", "version": "1.0", "dependencies": []}]}
+    facts = {"package_graphs": [graph],
+             "packages": [{"ecosystem": "apt", "name": "ffmpeg", "declared_in": "ci.yml#L4"},
+                          {"ecosystem": "bundler", "name": "rack", "declared_in": "Gemfile", "version": "~> 3.0"},
+                          {"ecosystem": "docker", "name": "redis", "declared_in": "compose.yaml#L9"}],
+             "configured_services": [{"name": "cache", "declared_in": "compose.yaml#L8",
+                                      "image": "redis:7.2", "image_line": 9}],
+             "docker_builds": [{"dockerfile": "Dockerfile", "stages": [
+                 {"base": "debian:12", "line": 1}, {"base": "build", "base_stage": 0}, {"base": "scratch"}]}],
+             "toolchains": [{"tool": "java", "version": "21", "declared_in": ".java-version"}]}
+    stack = {"modules": [{"id": "api", "resolved_libraries": [{"ecosystem": "npm", "name": "demo", "version": "1.0.0"}]}]}
+    data = scan.report(None, stack, facts)
+    assert data["state"] == "unavailable" and not data["findings"]
+    assert data["coverage"]["total"] == 8 and data["coverage"]["incomplete"] == 1
+    rows = {r["name"]: r for r in data["components"]}
+    assert rows["demo"]["state"] == "missing_feed"
+    assert rows["ffmpeg"]["category"] == "system" and rows["ffmpeg"]["evidence"][0]["line"] == 4
+    assert "version" not in rows["ffmpeg"]
+    assert rows["fmt"]["version"] == "10.1.1#2" and rows["fmt"]["category"] == "native"
+    assert rows["vcpkg-cmake"]["evidence"][0]["direct"] is False
+    assert rows["java"]["requirement"] == "21" and rows["java"]["category"] == "tool"
+    assert rows["rack"]["ecosystem"] == "rubygems"
+    assert {r["requirement"] for r in rows.values() if r["category"] == "image"} == {"redis:7.2", "debian:12"}
+
+
+def test_unknown_coordinates_and_distribution_versions_cannot_borrow_a_matching_feed(local):
+    dist = {"ecosystem": "deb", "name": "ffmpeg", "version": "7:6.1.1-3ubuntu5"}
+    data = scan.report(local, {"modules": [{"id": "system", "resolved_libraries": [
+        dist, {**dist, "version": "7:6.1.1-3ubuntu6"},
+        {"ecosystem": "future", "name": "@scope/example", "version": "2.1.0"}],
+        "libraries": [{"ecosystem": "maven", "name": "x:y", "version": "https://u:secret@example.com/lib"},
+                      {"ecosystem": "npm", "name": "other", "version": "file:/private/data"}]}]}, {})
+    assert not data["findings"] and data["coverage"]["unsupported"] == 4
+    assert "no_resolved_packages" not in data["gaps"]
+    assert "secret" not in json.dumps(data) and "private/data" not in json.dumps(data)
+    assert {r["version"] for r in data["components"] if r["name"] == "ffmpeg"} == {
+        "7:6.1.1-3ubuntu5", "7:6.1.1-3ubuntu6"}
+
+
+def test_stale_advisories_keep_positive_matches_without_claiming_full_coverage(local):
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("UPDATE feeds SET checked=1 WHERE feed='pypi'")
+    stack = {"modules": [{"id": "m", "resolved_libraries": [
+        {"ecosystem": "pypi", "name": "Our_Lib", "version": "1.9"}]}]}
+    data = scan.report(local, stack, {})
+    assert data["checked"] == 1 and data["coverage"]["checked"] == 0
+    assert data["coverage"]["incomplete"] == data["coverage"]["affected"] == 1
+    assert data["components"][0]["state"] == "stale_feed" and data["findings"]
+
+
+@pytest.mark.parametrize("source", ["maven", "gradle", "vcpkg", "cmake", "modules.py", "dotnet", "buildkit"])
+def test_failed_readers_do_not_leave_a_false_complete_result(local, source):
+    stack = {"modules": [{"id": "m", "resolved_libraries": [{"ecosystem": "npm", "name": "demo", "version": "1.0.0"}]}]}
+    result = scan.report(local, stack, {"gaps": [{"kind": "model_partial", "source": source + "@v1"}]})
+    assert result["state"] == "partial" and result["gaps"]["model_partial"] == 1
+
+
+def test_catalog_free_ecosystem_registry(monkeypatch, capsys):
+    monkeypatch.setattr(catalog, "database", lambda: pytest.fail("reading registry opened catalog"))
+    assert cli.main(["ecosystems"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert {k: v["advisories"] for k, v in result.items() if v["advisories"]} == catalog.ECOSYSTEMS
+    assert "gradle" in result["maven"]["aliases"]
+    assert result["vcpkg"]["category"] == "native" and result["apt"]["category"] == "system"
+
+
+@pytest.mark.security_integration
+def test_projection_of_one_workspace_member_does_not_hide_the_others():
+    from daodan.core import technologies
+    graph = {"ecosystem": "crates", "path": "Cargo.lock", "nodes": [
+        {"manifest": "a/Cargo.toml", "dependencies": [{"to": 2}]},
+        {"manifest": "b/Cargo.toml", "dependencies": [{"to": 3}]},
+        {"name": "codec", "version": "1.0.0", "dependencies": []},
+        {"name": "codec", "version": "2.0.0", "dependencies": []}]}
+    stack = {"modules": [{"id": "a", "resolved_libraries": technologies._resolved_libraries(graph, 0)}]}
+    rows = scan.report(None, stack, {"package_graphs": [graph]})["components"]
+    assert [(row["version"], [site["declared_in"] for site in row["evidence"]]) for row in rows] == [
+        ("1.0.0", ["a/Cargo.toml"]), ("2.0.0", ["b/Cargo.toml"])]

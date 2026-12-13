@@ -402,7 +402,12 @@ export const respond = async route => {
       sources: {}, kev: {}, epss: {}, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }],
     }));
     return route.fulfill({ json: { run_id: 'demo', state: 'partial', checked: 1, findings, unresolved: [], releases: [],
-      gaps: { manifest_unreadable: 1 }, tags: [{ name: 'lib-ciao', tag: 'latest', installed_version: '20.1.7',
+      coverage: { total: 2, checked: 1, uncertain: 0, unsupported: 1, incomplete: 0, affected: 1, malware: 1 },
+      components: [{ ecosystem: 'vcpkg', category: 'native', name: 'fmt', version: '10.1.1#2', state: 'unsupported_ecosystem',
+        evidence: [{ kind: 'resolved', path: 'cpp/vcpkg.json', direct: false }] },
+        { ecosystem: 'npm', category: 'package', name: 'lib-ciao', version: '20.1.7', state: 'checked', affected: true,
+          malware: true, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }] }],
+      gaps: { unsupported_ecosystem: 1 }, tags: [{ name: 'lib-ciao', tag: 'latest', installed_version: '20.1.7',
         version: '20.1.8', root: 'web', findings: [] }] } });
   }
   if (path === '/api/app/entries') return route.fulfill({ json: { entries: [

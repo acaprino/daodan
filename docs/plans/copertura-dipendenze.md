@@ -1,0 +1,120 @@
+# Roadmap della copertura delle dipendenze
+
+Stato del codice al **13 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
+
+Questa pagina raccoglie le lacune note per le famiglie considerate. Un gestore assente dalla tabella resta
+da valutare. La copertura effettiva di un progetto si legge nel suo rapporto e dipende anche da piattaforma,
+file disponibili, comandi selezionati e autorizzazioni della singola analisi.
+
+## Quali lacune riguardano il mio progetto?
+
+| Domanda | Dove guardare |
+|---|---|
+| Kiri sa installare e compilare, ma mancano gli avvisi? | [Java e Kotlin, Go, .NET e C/C++](#ecosistemi-con-un-percorso-di-esecuzione). Il catalogo confronta oggi solo npm, PyPI e crates.io. |
+| Daodan legge il manifesto, ma manca il percorso dinamico? | [Ruby, PHP, Dart, Swift e altri gestori](#manifesti-parziali-o-gestori-senza-percorso-dedicato). La tabella indica anche i gestori senza lettore dedicato. |
+| Il progetto invoca FFmpeg o usa una libreria di sistema? | [Programmi esterni, sistema e immagini](#programmi-esterni-sistema-e-immagini). La versione effettiva può dipendere dalla distribuzione e dalle sue correzioni. |
+| Che cosa conviene sviluppare prima? | [Ordine di lavoro proposto](#ordine-di-lavoro-proposto), con una prova di completamento per ogni obiettivo. |
+
+## Come leggere la matrice
+
+- **Lettura e modello** indica quali dichiarazioni o risoluzioni arrivano dai passi 3 e 4. Un manifesto può essere leggibile anche senza un modello eseguibile.
+- **Preparazione e build** indica se Kiri sa predisporre l'ambiente ed eseguire i comandi pertinenti. Una build può risolvere più dipendenze di quante Daodan riesca a elencare.
+- **Indice** indica l'analisi semantica del passo 6. **Dinamico** indica di quali chiamate il passo 7 può raccogliere prove durante l'esecuzione. Un comando generico o un servizio avviato può dare un esito senza fornire queste prove.
+- **Avvisi** indica il confronto locale delle versioni al passo 9. «Sì» richiede un'identità compatibile, una versione verificabile e il catalogo. «No» lascia il componente rilevato nell'inventario con la causa. Il passo funziona anche con il dinamico spento.
+
+Un esempio concreto è `fmt 10.1.1#2`. vcpkg può dare nome, versione e revisione del port, CMake può
+costruire il progetto e Callgrind può osservare i test C++. Resta da dimostrare a quale sorgente e a quali
+correzioni corrisponda il port prima di associare un avviso.
+
+## Ecosistemi con un percorso di esecuzione
+
+| Ambito | Lettura e modello | Preparazione e build | Indice | Dinamico | Avvisi | Lacuna da chiudere |
+|---|---|---|---|---|---|---|
+| Node.js · npm | Manifesti, lock, workspaces, installato | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione |
+| pnpm · Yarn · Bun | Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play |
+| Python · pip, uv, Poetry, tox | Requisiti, grafi e ambienti secondo lo strumento | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ambienti non ripristinati e sorgenti private |
+| Rust · Cargo | Metadati e grafo Cargo | Cargo | Rust | Callgrind | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
+| Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
+| JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
+| Clojure CLI · Zig | Modello nativo | Sì | No per questi linguaggi | Avvii/build, senza registratore dedicato | No | Indice, registratore e identità delle dipendenze |
+| Go Modules | Moduli, workspace e sostituzioni | Go | Go | `go test` | No | Grafo selezionato con `replace`, versioni del runtime e avvisi Go |
+| .NET · NuGet | MSBuild e riferimenti anche centralizzati | SDK .NET | C# | `dotnet test` per C# | No | Risoluzione per framework e piattaforma, confronto NuGet, copertura F# e VB |
+| C/C++ · CMake, Conan, vcpkg | Grafo Conan o installato vcpkg tramite CMake | Ripristino nel percorso CMake | Clang | CTest e Callgrind | No | Provenienza, revisione e patch di ciascun artefatto, profili e target |
+| C/C++ · Meson, Make, Autotools, Bazel | Modelli e comandi di compilazione secondo il tool | Sì, secondo il progetto | Clang, parziale per Bazel | Percorsi supportati da Callgrind | No | Identità delle librerie collegate, vendorizzate o compilate da sorgente |
+
+TypeScript, Angular CLI, Nx, Turborepo e Lerna usano il percorso Node. Vite e Webpack possono passare
+dagli script del progetto. Just, Task, Make e mise possono eseguire comandi di un'altra famiglia.
+L'esecuzione di un comando da sola non fornisce un indice o una registrazione delle chiamate.
+
+Alcuni casi richiedono di distinguere lo strumento dai file che produce.
+
+- Per **Python** Daodan legge anche alcune dichiarazioni di Pipenv, PDM e Hatch. Restano da verificare il ripristino nativo e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un percorso dedicato per canale, build e piattaforma.
+- Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
+- **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
+
+## Manifesti parziali o gestori senza percorso dedicato
+
+Queste integrazioni non coprono l'intero percorso dal ripristino all'osservazione. Per le famiglie di
+pacchetti qui elencate mancano gli avvisi specifici. Un pacchetto npm identificato in un altro ambiente
+segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazione.
+
+| Ambito | Quanto arriva oggi | Prossima prova utile |
+|---|---|---|
+| Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
+| PHP · Composer | `composer.json`, dichiarazioni | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
+| Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati | Distinguere Pub, SDK, path e Git in un workspace |
+| Swift · SwiftPM | `Package.swift` parziale | Correlare `Package.resolved`, repository, revisione e prodotto |
+| Apple · CocoaPods, Carthage | Nessun percorso dedicato | Verificare lock e framework effettivamente inclusi per piattaforma |
+| Elixir/Erlang · Mix, Hex | `mix.exs` parziale | Risolvere `mix.lock` e un progetto umbrella. Valutare Rebar3 a parte |
+| Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
+| Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml` | Acquisire il piano effettivo con flag e componenti |
+| Julia · Pkg | `Project.toml`, nomi dichiarati | Legare UUID e release di `Manifest.toml` all'ambiente effettivo |
+| OCaml · Dune, opam | Rilevamento `dune-project`, nessun risolutore opam | Identificare lo switch e i pacchetti risolti |
+| R · CRAN, renv | Nessun percorso dedicato | Collegare `DESCRIPTION`, `renv.lock`, repository e libreria installata |
+| C++ · MSBuild Windows | `*.vcxproj`, `*.vcproj` | Provare una build nativa e il collegamento ai pacchetti per configurazione |
+| GitHub Actions | Riferimenti, alcuni strumenti e prerequisiti dei job | Risolvere tag e revisioni, distinguere azioni e immagini dai pacchetti che installano |
+| Terraform e Buf | Lettura di moduli e manifesti | Acquisire identità e versioni di provider, moduli e plugin |
+
+## Programmi esterni, sistema e immagini
+
+| Ambito | Capacità attuale | Lacuna |
+|---|---|---|
+| Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` alcune librerie mancanti e usa l'indice Ubuntu | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
+| Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
+| Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
+| RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |
+| Nix e Nixpkgs | Nessun percorso dedicato | Correlare il lock con i pacchetti e le derivazioni effettive |
+| Homebrew · macOS e Linux | Nessun gestore dedicato | Formule, cask, revisioni e piattaforma |
+| WinGet, Chocolatey, Scoop · Windows | Nessun gestore dedicato | Identità del produttore e versione effettiva su Windows |
+| Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Cicli di supporto limitati a identità note | Identificare l'eseguibile realmente usato e chi lo distribuisce, anche per FFmpeg e ImageMagick |
+| Librerie native | Alcuni grafi e librerie condivise nella preparazione desktop | Collegamento statico, copie incorporate, commit e patch per OpenSSL, zlib, Qt, OpenCV e simili |
+| Docker, Compose, BuildKit | Riferimenti a immagini e servizi, alcuni avvii e build | Collegare il digest effettivo ai componenti dell'immagine, distinguere build e runtime |
+| Helm, Kustomize, Skaffold | Profili e rendering secondo lo strumento | Separare immagini dichiarate e distribuite. Nessuna deduzione di versione da un nome di servizio |
+| SBOM · CycloneDX e SPDX | Manca un'importazione generale al passo 9 | Conciliare identificativi, hash e provenienza con la revisione del progetto |
+
+Per esempio una richiesta APT di `ffmpeg` indica un prerequisito. Il pacchetto `ffmpeg` di un registro
+di linguaggio, il binario del sistema e una copia inclusa in un'immagine possono avere origini diverse.
+Lo stesso vale per server e servizi come PostgreSQL, Redis o Nginx. La presenza di un client non
+identifica la versione del server.
+
+## Ordine di lavoro proposto
+
+| Ordine | Lavoro aperto | Criterio di completamento |
+|---|---|---|
+| 1 | Estendere gli avvisi dove esiste già una risoluzione utilizzabile. Partire da Maven, NuGet e Go. In parallelo acquisire lock di RubyGems e Composer | Per ogni ecosistema, verificare identità, confronti col gestore nativo, sorgente degli avvisi, termini di riuso e confini tra release affette e corrette |
+| 2 | Collegare Conan, vcpkg e pacchetti Ubuntu alle versioni effettive, comprese le dipendenze esterne | Dimostrare con casi reali una correzione della distribuzione a parità di versione originale e distinguere una libreria incorporata da una installata |
+| 3 | Completare i gestori fermi alla lettura. Partire da Bundler e Composer, poi Pub, Mix e SwiftPM | Provare separatamente il ripristino isolato in Kiri, la build, l'indice e una chiamata registrata da un test. Registrare ogni limite residuo |
+| 4 | Estendere immagini e SBOM agli altri sistemi e gestori | Unire solo componenti con identità dimostrabile, mostrare divergenze e componenti esclusi, verificare i casi senza catalogo |
+| 5 | Valutare le famiglie restanti su progetti rappresentativi | Per ogni famiglia indicare i casi misurati, il costo e quali passaggi restano scoperti |
+
+Le priorità sono proposte, senza date di rilascio. Per aggiornare una riga, collegare la scheda dello strumento
+e una prova ripetibile del passaggio interessato. I risultati dei casi reali sono nei
+[benchmark](../../benchmarks/tool-coverage/). I difetti degli strumenti esterni hanno un
+[registro distinto](../upstream-gaps.md).
+
+## Dove controllare
+
+- [Lettori dei manifesti](../../daodan/core/build_units.py), [modelli](../../daodan/core/premap/) e [preparazione](../../daodan/core/preparation/__init__.py).
+- [Famiglie eseguibili](../../daodan/core/dynamic/runner.py), [comandi di test](../../daodan/core/test_runners.py), [osservatori](../../daodan/core/dynamic/) e [indicizzatori](../../daodan/core/indexers/).
+- [Registro degli ecosistemi](../../daodan/core/ecosystems.py) e [controllo di sicurezza](../architecture/services/security.md). `daodan security ecosystems` mostra gli identificativi e i cataloghi abilitati.
+- Nell'App, **Analisi → Sicurezza dipendenze → Ricontrolla dipendenze** mostra le voci del progetto. Il filtro **Inventario** è diviso per ecosistema.

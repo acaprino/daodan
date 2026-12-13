@@ -1,10 +1,13 @@
 """Which producer gaps can hide a dependency. Unrelated gaps in the graph have no bearing on coverage."""
 
-PACKAGE_READERS = {"npm", "npm-files", "npm-installed", "requirements", "uv", "uv-pip", "poetry", "python-build",
-                   "cargo", "renovate", "stack-analyser"}
+from daodan.core.ecosystems import REGISTRY
+
+PACKAGE_READERS = {"modules.py", "renovate", "stack-analyser"} | {
+    reader for spec in REGISTRY.values() for reader in spec.readers
+}
 FAILURES = {"source_failed", "source_unavailable", "model_not_run", "model_failed", "model_partial",
             "model_unit_missing", "restore_failed", "toolchain_unavailable", "approval_required", "host_denied"}
-INVENTORY_GAPS = {"manifest_unreadable", "malicious_dependency_refused", "dependency_check_unavailable",
+INVENTORY_GAPS = {"manifest_unreadable", "compose_not_read", "malicious_dependency_refused", "dependency_check_unavailable",
                   "local_dependency_refused", "restore_failed", "dependency_unresolved"}
 
 
@@ -20,3 +23,14 @@ def coverage_gaps(stack, facts):
             else:
                 continue
             yield {"kind": reason, **{k: gap[k] for k in ("path", "file", "source") if gap.get(k)}}
+
+
+def summarize(components):
+    """The first four buckets partition the inventory. Advisory counts are independent of freshness."""
+    counts = dict(checked=0, uncertain=0, unsupported=0, incomplete=0, affected=0, malware=0)
+    buckets = {"checked": "checked", "unresolved_version": "uncertain", "unsupported_ecosystem": "unsupported"}
+    for row in components:
+        counts[buckets.get(row["state"], "incomplete")] += 1
+        counts["affected"] += bool(row.get("affected"))
+        counts["malware"] += bool(row.get("malware"))
+    return {"total": len(components), **counts}

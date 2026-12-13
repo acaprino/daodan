@@ -39,7 +39,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 11  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 12  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -183,6 +183,7 @@ def runtime_stack(manifest: Path) -> dict:
 def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     """The external packages reachable from a workspace member, including that member's own dev dependencies."""
     nodes = graph["nodes"]
+    manifest = nodes[member].get("manifest")
     direct = {edge["to"] for edge in nodes[member]["dependencies"]}
 
     def needs(index: int) -> list[int]:  # Cargo builds a dependency without that dependency's own development requirements
@@ -190,8 +191,9 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
 
     result = [{"ecosystem": graph["ecosystem"], "name": nodes[index]["name"], "version": nodes[index]["version"],
                "direct": index in direct, "path": graph["path"],
+               **({"declared_in": manifest} if manifest else {}),
                **({"sources": graph["sources"]} if graph.get("sources") else {}),
-               **({"marker": nodes[index]["marker"]} if nodes[index].get("marker") else {})}
+               **{field: nodes[index][field] for field in ("marker", "context", "target") if nodes[index].get(field)}}
               for index in graph_algorithms.reachable(direct, needs) - {member}
               if "manifest" not in nodes[index] and not nodes[index].get("local")]
     return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"] or "", row.get("marker", "")))

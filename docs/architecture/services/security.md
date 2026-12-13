@@ -163,6 +163,36 @@ advisories to the final report. An unreadable lock or catalog yields `dependency
 restore can proceed. Without a local catalog there is no preventive match. Keep the updater running and
 inspect `daodan security status` before relying on coverage. No new Kiri egress permission is needed.
 
+## What the inventory covers
+
+`daodan security ecosystems` prints the [registry](../../../daodan/core/ecosystems.py) as JSON without
+opening a catalog. Each namespace has a category, aliases and an `advisories` value. A null value means
+there is no enabled advisory adapter. Registration alone says nothing about installation or observation.
+See the [coverage roadmap](../../plans/copertura-dipendenze.md) for each tool's limits.
+
+The App's recheck lists **Inventario** by ecosystem. The CLI, App and MCP receive the same `components` array.
+An item identifies a selected release or a request that still needs a resolution. The identity includes the
+ecosystem, name, role and version or request. Equivalent selections share evidence, including their sites.
+A package may have several entries when versions or outstanding requests differ. A declared toolchain
+is separate from a package with the same name. Sites can include a manifest, line, build context, root
+and direct or transitive relationship. Displayable versions retain distributor epochs and port revisions.
+An arbitrary version string containing a private URL or local path is withheld.
+
+The four disjoint buckets in `coverage` sum to `total`.
+
+| Bucket | Meaning |
+|---|---|
+| `checked` | A comparable release with a current advisory feed for its ecosystem |
+| `uncertain` | An unresolved request or unreadable release in a supported ecosystem |
+| `unsupported` | No advisory adapter, including unknown namespaces and toolchain requests |
+| `incomplete` | A missing or degraded feed or an advisory the matcher could not compare |
+
+`coverage.affected` counts components with at least one match, including matches from older data.
+`coverage.malware` counts those with a malware advisory. The top-level `checked` remains the number
+of release lookups, including lookups with incomplete coverage. A failed reader can hide components
+entirely, so always read the gaps too. No catalog leaves the verdict unavailable. A current snapshot
+still supplies inventory rows. A stale snapshot requires a new analysis.
+
 ## How to read an alert
 
 Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes

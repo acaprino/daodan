@@ -1,15 +1,14 @@
 """Project selections and requests, grouped only within their own evidence sites."""
 from collections import defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
+from string import ascii_letters, digits
 
-from daodan.core import versions
+from daodan.core import ecosystems, versions
 from daodan.security import catalog
 
-MANAGERS = {"cargo": "crates", "crates.io": "crates", "pip": "pypi", "python": "pypi"}
-STDLIB = {"python": {"python-stdlib"}, "pip": {"python-stdlib"}, "pypi": {"python-stdlib"}, "gomod": {"std"}}
-
-
-CONDITIONS = ("marker", "group", "target", "alias", "catalog")
+STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
+CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
 
 
 def _declaration(row, path):
@@ -18,24 +17,68 @@ def _declaration(row, path):
 
 
 def _site(row):
-    return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from") if k in row}
+    return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from", "declared_in") if k in row}
 
 
 def compatible(row, release):
     """Do not let a conflicting selection hide an independent declaration."""
     return bool(release) and (not row.get("version") or
-                              versions.admits(row["ecosystem"], row["version"], release) is True)
+                              versions.admits(ecosystems.canonical(row["ecosystem"]), row["version"], release) is True)
+
+
+def _remaining(facts, projected, represented, observed):
+    """Preserve evidence without an owning module, even in a partially modeled workspace."""
+    from daodan.core import service_registry, stack_recognition
+    excluded = stack_recognition._left_out(facts)
+    # Graphs without a physical module (e.g. a configure that stopped after
+    # restoring packages) still have a resolver-owned, reachable closure.
+    for graph in facts.get("package_graphs", ()):
+        eco, path = graph["ecosystem"], graph["path"]
+        if service_registry._is_excluded(path, excluded):
+            continue
+        from daodan.core import technologies
+        for index, member in enumerate(graph["nodes"]):
+            manifest = member.get("manifest")
+            if not manifest or (eco, path, manifest) in projected or service_registry._is_excluded(manifest, excluded):
+                continue
+            for row in technologies._resolved_libraries(graph, index):
+                yield eco, row["name"], row.get("version"), {
+                    "kind": "resolved", "path": path,
+                    "direct": row["direct"], **_site(row)}
+
+    images = defaultdict(list)
+    for name, path, line, reference in service_registry.image_sites(facts):
+        images[name, path].append((line, reference))
+    for service in facts.get("configured_services", ()):
+        if service.get("image") and (image := service_registry.declared_image(service["image"])):
+            path, _ = service_registry.service_site(service)
+            images[image, path].append((service.get("image_line"), service["image"]))
+    for (name, path), sites in images.items():
+        if service_registry._is_excluded(path, excluded):
+            continue
+        for line, reference in dict.fromkeys(sites):
+            yield "docker", name, reference, {"kind": "declared", "path": path, "line": line}
+
+    for eco, name, path, line, row in service_registry.package_declarations(facts.get("packages")):
+        if eco == "docker" and (name, path) in images:
+            continue
+        if service_registry._is_excluded(path, excluded):
+            continue
+        if _declaration(row, path) in represented or observed(eco, name, path, row):
+            continue
+        yield eco, name, row.get("version"), {
+            "kind": "declared", "path": path, "line": line, **_site(row)}
 
 
 def inventory(stack, facts, environment, gaps, references=()):
     """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation."""
     for row in references:
         manager = (row["manager"] or "").lower()
-        eco = MANAGERS.get(manager, manager)
+        eco = ecosystems.canonical(manager)
         name = row["package"]
-        if not name or not manager or name in STDLIB.get(manager, ()):
+        if not name or not manager or name in STDLIB.get(eco, ()):
             continue
-        yield eco, name, row["version"], {"kind": "referenced", **{
+        yield eco, name, row["version"], {"kind": "referenced", "manager": manager, **{
             k: row[k] for k in ("path", "source", "language")}}
     selected = defaultdict(list)
     locks = set()
@@ -69,18 +112,21 @@ def inventory(stack, facts, environment, gaps, references=()):
             for choice in selected.get((path, name), ()))
 
     represented = set()
+    projected = set()
     for module in stack.get("modules", ()):
         resolved = module.get("resolved_libraries", ())
         seen = defaultdict(list)
         for row in resolved:
             eco, name = row["ecosystem"], row["name"]
+            if row.get("declared_in"):
+                projected.add((eco, row.get("path"), row["declared_in"]))
             # A direct npm lock selection can also be projected into a module. Keep its one original lock site.
             if eco == "npm" and (row.get("path"), row.get("location"), name, row.get("version")) in locks:
                 continue
             seen[(eco, catalog.key(eco, name), row.get("marker"), row.get("target"))].append(row.get("version"))
             yield eco, name, row.get("version"), {
                 "kind": "resolved", "module": module["id"],
-                **{k: row[k] for k in ("path", "direct", "marker", "sources") if k in row}}
+                **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
             key = row["ecosystem"], catalog.key(row["ecosystem"], row["name"]), row.get("marker"), row.get("target")
             represented.add(_declaration(row, row.get("path")))
@@ -92,16 +138,12 @@ def inventory(stack, facts, environment, gaps, references=()):
                     **{k: row[k] for k in ("path", "line") if k in row}, **_site(row)}
     # Fast scans may find a declaration before any native model assigns it to a build module.
     # These are the same external package facts and exclusion rules used by technologies.derive.
-    if facts.get("packages"):
-        from daodan.core import service_registry, stack_recognition
-        excluded = stack_recognition._left_out(facts)
-        for eco, name, path, line, row in service_registry.package_declarations(facts["packages"]):
-            if service_registry._is_excluded(path, excluded):
-                continue
-            if _declaration(row, path) in represented or observed(eco, name, path, row):
-                continue
-            yield eco, name, row.get("version"), {
-                "kind": "declared", "path": path, "line": line, **_site(row)}
+    if any(facts.get(key) for key in ("packages", "package_graphs", "services", "configured_services", "docker_builds")):
+        yield from _remaining(facts, projected, represented, observed)
+    for tool in facts.get("toolchains", ()):
+        if tool.get("tool"):
+            yield "toolchain", tool["tool"], tool.get("version"), {
+                "kind": "toolchain", **{k: tool[k] for k in ("declared_in", "root", "sources") if k in tool}}
     for declaration in facts.get("node_declarations", ()):
         for row in declaration.get("locked", ()):
             yield "npm", row["name"], row.get("version"), {
@@ -110,3 +152,66 @@ def inventory(stack, facts, environment, gaps, references=()):
     for root, packages in python.items():
         for name, version in packages.items():
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
+
+
+# This is a display allowlist, not a version parser. Preserve epochs, revisions and
+# range operators without copying arbitrary URLs, local paths or interpolations.
+_DISPLAY = frozenset(ascii_letters + digits + " ._-+~^*!<>=|,()[]#")
+
+
+def _display(value, eco):
+    if not isinstance(value, str) or not 0 < len(value) <= versions.MAX_LENGTH:
+        return None
+    if eco == "docker":
+        if set(value) <= _DISPLAY | set("/:@") and "://" not in value:
+            if "@" not in value or (value.count("@") == 1 and "@sha256:" in value):
+                return value
+        return None
+    epoch, colon, rest = value.partition(":")
+    if colon and epoch.isascii() and epoch.isdecimal():
+        return value if set(rest) <= _DISPLAY else None
+    return value if set(value) <= _DISPLAY else None
+
+
+@dataclass
+class Component:
+    ecosystem: str
+    name: str
+    value: str | None
+    requested: bool
+    comparable: bool
+    evidence: list[dict] = field(default_factory=list)
+
+    def describe(self):
+        item = {"ecosystem": self.ecosystem, "name": self.name, "evidence": self.evidence,
+                "category": ecosystems.describe(self.ecosystem).category}
+        if value := _display(self.value, self.ecosystem):
+            item["requirement" if self.requested else "version"] = value
+        return item
+
+
+def components(stack, facts, environment, gaps, references=()):
+    """One coordinate per release or unresolved request, retaining all of its evidence sites."""
+    grouped = {}
+    for manager, name, value, site in inventory(stack, facts, environment, gaps, references):
+        eco = ecosystems.canonical(manager)
+        name = ecosystems.key(eco, name)
+        requested = site["kind"] in ("declared", "toolchain")
+        identity = value
+        comparable = False
+        if not requested and eco in catalog.ECOSYSTEMS:
+            try:
+                identity = versions.release_key(eco, value)
+                comparable = True
+            except (TypeError, ValueError):
+                pass  # The scanner reports this unresolved selection explicitly.
+        if manager != eco:
+            site.setdefault("manager", manager)
+        key = eco, name, requested, identity
+        if key not in grouped:
+            grouped[key] = Component(eco, name, value, requested, comparable)
+        component = grouped[key]
+        if site["kind"] == "installed":
+            component.value = value
+        component.evidence.append(site)
+    return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or ""))

@@ -1,0 +1,1 @@
+export{n as html}from"./chunk-7RVHOA4Y-B_fGb2L3.js";

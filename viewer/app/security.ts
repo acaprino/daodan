@@ -1,6 +1,9 @@
 // Saved receipts belong to the plan. A recheck reads the current catalog and never changes that receipt.
 type Alert = { ecosystem: string; name: string; version: string; id: string; malware: boolean };
-type State = { state: 'ready' | 'partial' | 'unavailable'; reason?: string; checked?: number; gaps?: Record<string, number> };
+type Coverage = {
+  total: number; checked: number; uncertain: number; unsupported: number; incomplete: number; affected: number; malware: number;
+};
+type State = { coverage?: Coverage; state: 'ready' | 'partial' | 'unavailable'; reason?: string; checked?: number; gaps?: Record<string, number> };
 type Counts = {
   findings: number; possible: number; releases: number; registry?: number; oldest_check?: number | null; alerts: Alert[];
 };
@@ -8,7 +11,8 @@ export type Receipt = State & (Counts | ({ state: 'unavailable' } & Partial<Coun
 type Site = {
   kind: string; path?: string; file?: string; root?: string; module?: string; marker?: string; line?: number;
   declared_in?: string; location?: string; alias?: string; source?: string; sources?: string[]; name?: string; ecosystem?: string;
-  group?: string; target?: string; observed_at?: number;
+  group?: string; target?: string; observed_at?: number; direct?: boolean; context?: string; manager?: string;
+  version?: string; requirement?: string; reference?: string; version_from?: string;
 };
 type Finding = Alert & {
   sources: Record<string, { severity?: string; fixed: string[]; url: string }>;
@@ -16,6 +20,10 @@ type Finding = Alert & {
 };
 type Candidate = { id: string; malware: boolean; version?: string; introduced?: string; before?: string; last_affected?: string };
 export type SecurityReport = State & {
+  components?: {
+    ecosystem: string; name: string; category: string; state: string; version?: string; requirement?: string;
+    affected?: boolean; malware?: boolean; evidence: Site[];
+  }[];
   run_id: string; findings: Finding[]; coverage_gaps?: Site[];
   feeds?: Record<string, { state: string; checked?: number }>;
   unresolved: { name: string; ecosystem: string; requirement?: string; reason: string; evidence: Site; candidates: Candidate[] }[];
@@ -24,6 +32,8 @@ export type SecurityReport = State & {
 };
 
 const labels: Record<string, string> = {
+  checked: 'Verificato', stale_feed: 'Fonte non aggiornata', package: 'Pacchetto', system: 'Pacchetto di sistema',
+  image: 'Immagine', native: 'Libreria nativa', external: 'Componente esterno', tool: 'Strumento',
   declared: 'Dichiarata', resolved: 'Risolta', installed: 'Installata', locked: 'Lockfile', referenced: 'Riferimento indicizzato',
   registry: 'Registro', toolchain: 'Ambiente', ready: 'Aggiornata', stale: 'Scaduta', missing: 'Assente', error: 'Aggiornamento fallito',
   unsupported_ecosystem: 'Ecosistema non coperto', missing_version: 'Versione assente', unsupported_version: 'Versione non interpretabile',
@@ -32,6 +42,7 @@ const labels: Record<string, string> = {
   ignored_lock_entries: 'Voci escluse dal lockfile', incomplete_node_installation: 'Installazione Node incompleta',
   no_resolved_packages: 'Nessuna versione risolta', node_installation_unavailable: 'Installazione Node non disponibile',
   installed_evidence_unavailable: 'Indice incompleto o non aggiornato', uncomparable_advisories: 'Avvisi non confrontabili',
+  compose_not_read: 'Configurazione Compose illeggibile',
   dependency_unresolved: 'Dipendenza non risolta', manifest_unreadable: 'Manifesto illeggibile', restore_failed: 'Ripristino fallito', model_failed: 'Lettura del modello fallita',
   malicious_dependency_refused: 'Ripristino bloccato per pacchetto malevolo', dependency_check_unavailable: 'Controllo preliminare non disponibile',
   model_partial: 'Modello incompleto', model_not_run: 'Modello non eseguito', source_failed: 'Lettura fallita',
@@ -43,7 +54,10 @@ export const date = (seconds?: number | null) => seconds ? new Date(seconds * 10
 export const coordinate = (item: Alert) => `${item.ecosystem} · ${item.name}@${item.version} · ${item.id}`;
 const join = (...parts: unknown[]) => parts.filter(Boolean).join(' · ');
 const site = (s: Site) => join(words(s.kind), s.ecosystem, s.name, s.module, s.path || s.file || s.declared_in || s.root,
-  s.line && `riga ${s.line}`, s.marker, s.group, s.target, s.alias, s.location, s.source, s.sources?.join(', '), s.observed_at && date(s.observed_at));
+  s.line && `riga ${s.line}`, s.path && s.declared_in !== s.path && s.declared_in,
+  s.marker, s.group, s.target, s.alias, s.location,
+  s.direct === true ? 'Diretta' : s.direct === false ? 'Transitiva' : '', s.context, s.manager, s.reference, s.version_from,
+  s.version, s.requirement, s.source, s.sources?.join(', '), s.observed_at && date(s.observed_at));
 const sources = (f: Finding) => [
   ...Object.entries(f.sources).flatMap(([id, s]) => [join(id, s.severity, s.fixed.length && 'Correzioni pubblicate ' + s.fixed.join(', ')), s.url]),
   ...Object.entries(f.kev).map(([id, day]) => `CISA KEV · ${id} · ${day}`),
@@ -69,7 +83,10 @@ export function securityRows(report: SecurityReport) {
           c.last_affected && 'Fino a ' + c.last_affected))] })),
     ...report.releases.map(r => ({ group: 'Rilasci', label: join(r.purl, r.version, r.eol && 'Supporto terminato', r.latest),
       lines: [...r.evidence.map(site), join(r.end && 'Fine supporto ' + r.end, r.url)] })),
-    ...(report.coverage_gaps ?? []).map(g => ({ group: 'Lacune', label: join(words(g.kind), g.name || g.path || g.source), lines: [site(g)] })),
+    ...(report.components ?? []).map(c => ({ group: 'Inventario · ' + c.ecosystem,
+      label: join(c.name, c.version ?? c.requirement, words(c.state)),
+      lines: [join(c.ecosystem, words(c.category), c.malware ? 'Segnalato come malevolo' : c.affected && 'Con avvisi'), ...c.evidence.map(site)] })),
+    ...(report.coverage_gaps ?? []).filter(g => !report.components || !['unsupported_ecosystem', 'missing_feed'].includes(g.kind)).map(g => ({ group: 'Lacune', label: join(words(g.kind), g.name || g.path || g.source), lines: [site(g)] })),
     ...Object.entries(report.feeds ?? {}).map(([name, f]) => ({ group: 'Fonti', label: join(name, words(f.state)), lines: [date(f.checked)] })),
   ].map((row, id) => ({ ...row, id }));
 }
