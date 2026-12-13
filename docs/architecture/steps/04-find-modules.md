@@ -57,9 +57,11 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | `ui.json`: the packet for the standalone `daodan.ui` detector and its cached answer |
 | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) | Build-tool id of Step 3 → the pre-map source names it gates |
 
-1. **Structure.** `modules.ensure_structure` starts with static declarations from the snapshot. The readers in
-   `build_units.py` use format parsers and syntax trees. Entries in `MODEL_MANIFESTS` identify the expected tool
-   for a manifest and let the join report missing answers. The tool supplies the unit.
+1. **Structure.** `FindModules.run` shares a snapshot inventory between the pre-map and the module graph.
+   The inventory holds one reading of the static units and parsed Python documents for this pass only.
+   `build_units.py` uses format parsers and syntax trees. Entries in `MODEL_MANIFESTS` identify the expected
+   tool and let the join report missing answers. The tool supplies the unit. See the
+   [reader matrix and measurements](../../../benchmarks/box-context/dependency-sources/build-units-audit.md).
 2. **Choice of sources.** `premap._chosen` passes `stack.json`'s `tools` to
    `CatalogRouter("premap.build_tools", BUILD_TOOLS, …)`. A source that `build-tools.json` names (`cargo`, `go`,
    `gradle`, `maven`, `npm`, `npm-files`, `npm-tests`, `npm-start`, `requirements`, `uv-pip`, `poetry`, `uv`, `tox`,
@@ -96,8 +98,11 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    version of each build it configured).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
-7. **Sync.** `modules.sync_with_premap` adds the pre-map's model units, exclusions and toolchains to `modules.json`
-   (`module_derive.enrich_with_premap`) and stores `premap_digest`. Workspace membership supplies `contains`,
+7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
+   `modules.sync_with_premap` uses the same path for a supplied model. `premap_digest` binds the structure to
+   the model, workspace, packages, toolchains, exclusions and gaps. Changed or removed on-disk evidence
+   invalidates the structure. An in-memory model can still receive edges before a pre-map file exists.
+   Workspace membership supplies `contains`,
    model references supply `declares`, and a package belongs to the unit of its use site when that unit is unique.
    The second write resolves imports and calls against these same physical scopes.
    Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
@@ -107,7 +112,10 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
    pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
    follows each member's graph to give the direct and transitive packages in `resolved_libraries`. The original
-   requirements stay in `libraries`.
+   requirements stay in `libraries`, including separate groups, markers, aliases and target constraints.
+   An npm lock location supplies a resolution. It cannot prove which of two differently constrained
+   requests is satisfied or whether the package was installed. An installed tree supplies
+   `installed_libraries`. An observed reference is evidence from the index or a run.
 9. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan

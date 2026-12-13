@@ -1,5 +1,84 @@
 # Audit delle fonti delle dipendenze in Daodan
 
+## Build Units · verifica del 13 dicembre 2026
+
+**[Matrice per tecnologia, dato e consumatore](build-units-audit.md)** · [misuratore ripetibile](build_units.py) · [regressioni](../../../tests/test_build_unit_evidence.py)
+
+### Step 4 a freddo
+
+Prima della misura si fissa il criterio di accettazione. A parità di progetto il numero di chiamate a `_read_units` deve scendere senza perdere dichiarazioni, moduli o archi. Il tempo e la memoria si riportano anche quando crescono. Il test usa tre snapshot nuovi per caso, Step 3 già registrato, `fast_scan=True`, nessun modello nativo, `tracemalloc` attivo. Verifica che i conteggi siano stabili nelle tre ripetizioni. I tempi sono mediane, la memoria è la mediana dei picchi Python. Restano esclusi l'RSS di Node, i processi esterni e il costo del container di build.
+
+| Caso | Millisecondi prima → dopo | KiB prima → dopo | Siti in packages prima → dopo | Righe libraries prima → dopo |
+|---|---:|---:|---:|---:|
+| Express `43fca52` | 768 → 442 | 1.845 → 1.529 | 63 → 63 | 53 → 63 |
+| python-semver `b6e83e3` | 650 → 351 | 1.606 → 1.457 | 25 → 25 | 22 → 22 |
+| js-npm-workspaces | 353 → 191 | 1.196 → 1.184 | 4 → 4 | 4 → 4 |
+| py-uv-workspace | 371 → 210 | 1.199 → 1.188 | 5 → 5 | 4 → 5 |
+| sys-rust-workspace | 373 → 235 | 1.216 → 1.196 | 6 → 6 | 4 → 6 |
+
+In ogni caso le letture passano da **3 a 1**. I cinque progetti hanno un solo modulo visibile e zero archi nel passaggio rapido. La verifica dei membri reali richiede i modelli descritti sotto. Le righe di libreria distinte per sito e condizione non sono nomi di pacchetto nuovi.
+
+La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa il codice di `eb8711e66` e il fork .12. La [prova successiva](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP) usa il checkout condiviso con il fork .14. I dati del passo 3 sono già presenti in entrambe. In una [ripetizione intermedia con .13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) le mediane erano 562, 449, 235, 224 e 236 ms. La durata dipende anche dal worker. Il calo delle letture si ripete in tutte le corse. Non si può attribuire tutta la differenza di tempo al refactoring.
+
+### Confronto statico su dieci progetti
+
+Con i lettori dello snapshot e il fork, i conteggi sono **338 prima e 338 dopo**. Sono uguali anche per progetto nelle tre prove con [.12](https://modal.com/apps/alfio-caprino/main/ap-OSPPBtmbgjXFJQHiznzFSl), [.13](https://modal.com/apps/alfio-caprino/main/ap-CupOOxB9FX0kKgE0fNPbfQ) e [.14](https://modal.com/apps/alfio-caprino/main/ap-Lybx1VAv5qi0jgIlM3nJR3).
+
+| Casi nel campione | Siti per caso |
+|---|---|
+| Express, Solid Hacker News, python-semver, Rich | 63, 15, 25, 28 |
+| ripgrep, Spring Petclinic, lazydocker | 65, 89, 38 |
+| js-npm-workspaces, py-uv-workspace, sys-rust-workspace | 4, 5, 6 |
+
+È una misura di quantità. Le regressioni sui campi controllano separatamente versione, origine, posizione, gruppi, condizioni e ciclo di vita. Resta indeterminata la versione Java statica delle impostazioni Gradle di Spring Petclinic. Le prove con il fork aggiornato sono state fatte nel checkout condiviso. La verifica del ramo Build Units isolato usa il pin del proprio commit.
+
+### Confronto con i tool in Kiri
+
+| Prova | Risultato del tool | Limite osservato |
+|---|---|---|
+| [npm 11.19.1](https://modal.com/apps/alfio-caprino/main/ap-m0GmYppO8mcSXNQFc8ey90) | Tre unità e due membri per js-npm-workspaces, una unità per Express e Solid Hacker News | La dichiarazione statica non sostituisce la risposta di npm |
+| [Cargo 1.99.1](https://modal.com/apps/alfio-caprino/main/ap-TiWW2evd15cL6fYgIIW8G5) | Quattro unità, tre membri, cinque nodi nel grafo di sys-rust-workspace | La directory sperimentale priva di lock non ottiene una risoluzione completa con `--locked` |
+| [uv 0.11.28 e Go 1.27.3](https://modal.com/apps/alfio-caprino/main/ap-TiWW2evd15cL6fYgIIW8G5) | Due unità e due membri per py-uv-workspace, un modulo per sys-go-single | Ogni versione osservata vale per la configurazione della prova |
+| [Maven 3.10.0](https://modal.com/apps/alfio-caprino/main/ap-TiWW2evd15cL6fYgIIW8G5) | Tre unità e due membri per jvm-maven-multi-bom-profile | Profilo non attivo per cli/pom.xml. Kiri ha autorizzato una volta `oss.sonatype.org` e `repository.apache.org` su 443 per questa analisi |
+| [.NET](https://modal.com/apps/alfio-caprino/main/ap-TiWW2evd15cL6fYgIIW8G5) | Nove siti dichiarati, zero unità native in mix-dotnet-central | SDK richiesto 8.0.404 con latestFeature, disponibile 10.0.404. `model_failed` conserva la causa |
+
+### Prove e copertura
+
+La [baseline funzionale](https://github.com/acaprino/daodan/actions/runs/49124095749) passa 391 test su 391 in 94,57 s. La [controprova sui difetti](https://modal.com/apps/alfio-caprino/main/ap-FGlTy2jDsBOOqWT9nhp92o) fallisce su tutti e sei i casi iniziali, come atteso prima della modifica. Ulteriori regressioni riguardano il [pacchetto radice Dart e il gemspec](https://modal.com/apps/alfio-caprino/main/ap-ljcr8Qhkda5EfhbZAO6dTr), [l'alias npm](https://modal.com/apps/alfio-caprino/main/ap-kh0IxtLnEBZTdDJUXxYgYm) e i [cataloghi pnpm distinti](https://modal.com/apps/alfio-caprino/main/ap-0dk1HhDdPVDBsndxXdlTW9).
+
+La [regressione completa finale](https://github.com/acaprino/daodan/actions/runs/49129339571) sul codice di `81eeb0944` ha chiuso tutti i 32 gruppi su Modal. **6.074 superati, 0 falliti, 234 saltati, 1.613 sottotest superati, 9 avvisi** in 172 s di esecuzione dei gruppi. Gli avvisi includono le prove strumentate di non esecuzione sull'host e un'opzione VM deprecata. La [corsa precedente](https://github.com/acaprino/daodan/actions/runs/49128741223) aveva un test eseguito in più e uno saltato in meno. I totali non si sommano. La [pagina rigenerata](https://github.com/acaprino/daodan/actions/runs/49128589741) è verificata dal test sui dati della pipeline. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49128743872) è passato.
+
+La copertura è misurata con pytest-cov 7.0.0, quattro worker e Python 3.13 su Modal. Gli undici moduli sono `build_units`, `module_derive`, `module_inventory`, `modules`, `python_manifests`, `stack_recognition`, `technologies` e, in `premap`, `module_graph`, `npm_lock`, `python_build`, `stack_packages`. Sono istruzioni Python eseguibili. Il valore non rappresenta la copertura di tutti i rami o di tutti i tool. La dipendenza di misura resta fuori dal prodotto.
+
+| Confronto | Test passati | Istruzioni coperte su 11 moduli | Solo build_units.py |
+|---|---:|---:|---:|
+| [Prima](https://github.com/acaprino/daodan/actions/runs/49127640909) | 391 | 2.836 / 3.109 · 91,22% | 610 / 660 · 92,42% |
+| [Dopo, stessi test](https://github.com/acaprino/daodan/actions/runs/49129789090) | 391 | 2.881 / 3.160 · 91,17% | 612 / 665 · 92,03% |
+| [Dopo, con regressioni](https://github.com/acaprino/daodan/actions/runs/49129716564) | 407 | 2.889 / 3.160 · 91,42% | 617 / 665 · 92,78% |
+
+A parità di test la percentuale scende di 0,05 punti. I sedici test aggiunti portano il saldo a +0,21 punti sul perimetro misurato. È un confronto tra revisioni diverse del codice. Il denominatore include il supporto ai lock del passo 9. I test del secondo confronto sono gli stessi della baseline, più `tests/test_build_unit_evidence.py`.
+
+Per ripetere la misura nella stessa immagine Modal con pytest-cov, gli argomenti della prima selezione sono i seguenti.
+
+```text
+tests/test_codebase_map_modules.py tests/test_codebase_map_modules_core.py tests/test_codebase_map_module_edges_in_connect.py tests/test_codebase_map_premap.py tests/test_codebase_map_premap_packages.py tests/test_codebase_map_premap_python_manifests.py tests/test_codebase_map_premap_npm.py tests/test_manifest_models.py tests/test_stack_package_declarations.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_rationalized.py tests/test_codebase_map_manifest_syntax.py --cov=daodan.core.build_units --cov=daodan.core.module_derive --cov=daodan.core.modules --cov=daodan.core.module_inventory --cov=daodan.core.python_manifests --cov=daodan.core.stack_recognition --cov=daodan.core.technologies --cov=daodan.core.premap.module_graph --cov=daodan.core.premap.stack_packages --cov=daodan.core.premap.npm_lock --cov=daodan.core.premap.python_build --cov-report=term -n 4
+```
+
+### Riproduzione
+
+Eseguire da un ambiente autorizzato a lanciare Modal. Per la VM è stato usato il client Modal 1.7.0. L'analisi dei progetti e il codice dei tool restano remoti. Le opzioni di rete sono limitate alla singola analisi e le decisioni sono registrate nel risultato.
+
+```sh
+modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/build_units.py express python-semver js-npm-workspaces py-uv-workspace sys-rust-workspace'
+modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode stack /tmp/base.json express solid-hackernews python-semver rich ripgrep spring-petclinic lazydocker js-npm-workspaces py-uv-workspace sys-rust-workspace'
+uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode native /tmp/native.json sys-rust-workspace py-uv-workspace sys-go-single jvm-maven-multi-bom-profile mix-dotnet-central'
+uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode npm /tmp/npm.json js-npm-workspaces express solid-hackernews'
+```
+
+Per confrontare il codice iniziale usare lo stesso misuratore sul checkout di `eb8711e66`. Il programma di misura è stato aggiunto dopo la baseline funzionale. I casi reali sono fissati da `audit.project`. I casi sintetici sono nel corpus del modello. Le esecuzioni degli strumenti ufficiali sui casi riportati sopra sono separate dai test che riproducono risposte salvate.
+
+## Contributi precedenti
+
 Nessuno dei sette lettori dello snapshot soddisfa tutti i criteri per la rimozione integrale nella misura iniziale. Il fork di Stack Analyser è uno strumento riutilizzabile e conta **zero codice custom**.
 
 ## Contributo del fork alla lettura statica

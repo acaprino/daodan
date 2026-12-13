@@ -16,6 +16,18 @@ Collect dependency evidence in both `find_modules` and `link_calls` for every ap
 the project's own tools and keeps all the evidence they provide for its scope. A successful first pass never
 disables discovery in the second.
 
+Reuse the sited declarations from Step 3 whenever the recorded scanner ran with the expected version.
+An imprecise declaration can corroborate a precise one only when the match is unique. Preserve groups,
+targets, aliases, markers, direct constraints and conflicting versions in their own evidence. A local
+edge applies within the package ecosystem and manifest that reported it. It cannot suppress an external
+alternative in a different condition. A lock records resolution, an installed tree records presence,
+and only the index or an observation establishes actual use.
+
+Share parsed static units inside a single inventory. Persist the digest of the evidence consumed by
+the graph so that changing a workspace or retrying a failed model invalidates the old projection.
+The [source matrix](../../benchmarks/box-context/dependency-sources/build-units-audit.md) records
+the data that would be lost by removing the remaining readers.
+
 - **Module discovery (step 4).** Build the pre-map from maintained readers and the build tools' own models.
   Keep units, workspaces, toolchains, commands and services alongside dependencies. Preserve project references
   and package declarations with their original constraints and sites. Ask the tools for their models in the
