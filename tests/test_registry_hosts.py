@@ -53,7 +53,7 @@ def test_dynamic_authorities_never_become_static_sites_across_the_grammar_matrix
     files = {f"client.{ext}": js for ext in ("js", "jsx", "mjs", "cjs", "ts", "mts", "cts", "tsx")}
     files["client.vue"] = f"<script>{js}</script>"
     files.update({f"client.{ext}": 'u = f"https://{canary}.telegram.org/"' for ext in ("py", "pyw")})
-    required = set(files)
+    expected = set(files) | {"client.rb", "client.ex", "client.exs"}
     files.update({
         "client.rb": 'u = "https://#{canary}.telegram.org/"',
         "client.cs": 'class C { string u = $"https://{canary}.telegram.org/"; }',
@@ -81,7 +81,7 @@ def test_dynamic_authorities_never_become_static_sites_across_the_grammar_matrix
         ("telegram", "api.telegram.org", "domain", 1)}
     matched = {h["path"] for h in hints}
     print("HOST-DYNAMIC", sorted(matched))
-    assert required <= matched and len(hints) == len(matched)
+    assert matched == expected and len(hints) == len(matched)
 
 
 def test_host_evidence_reaches_the_stack_without_claiming_a_configured_service(real_stack, tmp_path):
