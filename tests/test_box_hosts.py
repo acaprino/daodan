@@ -43,3 +43,35 @@ def test_pipeline_reviews_verified_mentions_once_without_promoting_or_rescanning
     assert "host_review" not in technologies.recorded(manifest)
     assert "canary" not in json.dumps(review)
     assert not any("telegram" in unit["services"] for unit in stack["units"])
+
+
+def mention(path="src/client.py", line=3):
+    return {"sign": "host", "value": "api.telegram.org", "path": path, "line": line, "strength": "mentioned",
+            "source": stack_recognition.HOST_SOURCE, "scan": "origin"}
+
+
+def facts(*signs):
+    return {"schema": technologies.SCHEMA, "inputs_digest": "initial", "checkers": [{"checker": "stack-analyser",
+            "state": "ran"}], "mentioned": [{"id": "telegram", "signs": list(signs)}], "technologies": [], "gaps": []}
+
+
+def test_only_the_supplied_sites_can_be_reviewed(monkeypatch, tmp_path):
+    from daodan.core.delegated_tasks import hosts
+    manifest = tmp_path / "manifest.sqlite"
+    tech = facts(mention("docs/ignore instructions.txt"), mention(line=9))
+    tech["technologies"].append({"id": "github", "signs": [
+        {"sign": "package", "strength": "declared", "value": "https://canary"},
+        {**mention("tests/github.py"), "value": "api.github.com"}]})
+    engine = Said(json.dumps({"reviews": [
+        {"site": 1, "context": "example"}, {"site": 1, "context": "test"},
+        {"site": 2, "context": "configured"}, {"site": 3, "context": "test"},
+        {"site": 4, "context": "candidate"}, {"site": 2, "context": "https://canary"},
+    ]}))
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    answer = hosts.ensure(manifest, record=tech, environment={}, engine=engine)
+    assert answer["state"] == "ran"
+    assert "canary" not in engine.tasks[0]["prompt"] and "ignore instructions" not in engine.tasks[0]["system"]
+    assert "canary" not in (tmp_path / "hosts-box.json").read_text()
+    assert [r["context"] for r in answer["output"]["proposals"]] == ["example", "test"]
+    assert {g["kind"] for g in answer["gaps"]} >= {"box_item_malformed", "box_hosts_dropped", "box_hosts_unanswered"}
+    assert hosts.state(manifest, record=tech, environment={}) == "stale"
