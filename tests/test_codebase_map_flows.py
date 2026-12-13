@@ -207,6 +207,13 @@ class FlowFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "line 2 cites no step"):
             service.flows("flows", start=badge, direction="to",
                           card={**card, "text": card["text"].replace("checkout.ts:12", "checkout.ts:99")})
+        # a card written by hand in the App is checked the same way on the run's flow, and nothing is written
+        self.assertEqual(service.check_flow_card("flows", "to:" + badge, card), card)
+        with self.assertRaisesRegex(ValueError, "line 2 cites no step"):
+            service.check_flow_card("flows", "to:" + badge, {**card, "text": card["text"].replace("checkout.ts:12", "checkout.ts:99")})
+        with self.assertRaisesRegex(ValueError, "from:<start> or to:<start>"):
+            service.check_flow_card("flows", "through:" + badge, card)
+        self.assertFalse((project / ".daodan/map/runs/flows/snapshot/flow-cards.json").exists())
         recorded = service.flows("flows", start=badge, direction="to", card=card)
         self.assertEqual((recorded["card"]["name"], recorded["card"]["fresh"]), ("Stato del pagamento", True))
         self.assertNotIn("card", service.flows("flows", start=badge, direction="from"))

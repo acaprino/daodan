@@ -96,7 +96,10 @@ export type ProjectRecord = {
   sources: Record<string, Producer>; fields: Record<string, Producer & { confirmed_by?: string }>;
 };
 // The records of one kind at a head, with the fields of the kind a person writes by hand (`project_records.EDITABLE`).
-export type Records = { head: number; kind: RecordKind; editable: readonly string[]; records: readonly ProjectRecord[] };
+export type Records = {
+  head: number; kind: RecordKind; editable: readonly string[]; records: readonly ProjectRecord[];
+  choices: Readonly<Record<string, readonly string[]>>;  // the closed lists a field is chosen from (`project_records.choices`)
+};
 export type RecordKind = 'card' | 'flow_card' | 'map_node' | 'map_flow' | 'map_area' | 'entry_review';
 // The kinds (`project_records.KINDS`) in the order they are offered, the symbols' cards first.
 export const RECORD_KINDS: readonly { value: RecordKind; label: string }[] = [

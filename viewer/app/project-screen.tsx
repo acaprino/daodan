@@ -3,7 +3,7 @@
 // wrote it and who confirmed it, written by hand or confirmed, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from '@acaprino/sigrid/components';
+import { ChipStrip, DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { causeOf } from '../src/http.ts';
@@ -124,27 +124,45 @@ function ProjectHistory() {
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
 
-// The window that writes a field of a record by hand: a text, or a list one item per line, kept as the record's store would take it.
-function RecordEditDialog({ record, name, label, onClose }: { record: ProjectRecord; name: string; label: string; onClose: () => void }) {
+// The window that writes a field of a record by hand: a text, a list one item per line, one value of a closed list, or one or more of
+// them; kept as the record's store would take it.
+function RecordEditDialog({ record, name, label, choices, onClose }: {
+  record: ProjectRecord; name: string; label: string; choices?: readonly string[]; onClose: () => void;
+}) {
   const [draft, setDraft] = useState(() => recordDraft(record, name));
+  const [picked, setPicked] = useState<readonly string[]>(() => {
+    const value = record.payload[name];
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : typeof value === 'string' ? [value] : [];
+  });
   const busy = useModelSlice(s => s.projectBusy) === 'edit', list = isListField(record, name);
-  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), sentValue(record, name, draft))) onClose(); };
+  const value = choices ? (list ? [...picked] : picked[0] ?? '') : sentValue(record, name, draft);
+  const empty = choices ? picked.length === 0 : !list && !draft.trim();
+  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), value)) onClose(); };
+  const toggle = (item: string) => setPicked(picked.includes(item) ? picked.filter(other => other !== item) : [...picked, item]);
   return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${label.toLowerCase()}`}
     description="Si salva nel file di progetto con il tuo nome. Se l’assistente scrive poi un altro valore, il file lo mostra come conflitto."
     footer={<>
       <Button variant="ghost" onClick={onClose}>Annulla</Button>
-      <Button loading={busy} disabled={busy || (!list && !draft.trim())} onClick={() => { save(); }}>Salva la modifica</Button>
+      <Button loading={busy} disabled={busy || empty} onClick={() => { save(); }}>Salva la modifica</Button>
     </>}>
-    <FormField label={label} help={list ? 'Una voce per riga.' : undefined}>
+    {!choices ? <FormField label={label} help={list ? 'Una voce per riga.' : record.kind === 'flow_card' && name === 'text'
+      ? 'Ogni riga cita un passo del flusso (file:riga): si controlla sull’analisi aperta.' : undefined}>
       <Textarea autoFocus maxRows={10} value={draft} onChange={event => setDraft(event.target.value)} />
     </FormField>
+      : list ? <Column gap="sm">
+        <Text as="p" variant="muted">Scegline uno o più.</Text>
+        <ChipStrip aria-label={label} wrap items={choices.map(item => ({ value: item, label: item, pressed: picked.includes(item) }))} onToggle={toggle} />
+      </Column>
+      : <FormField label={label}>
+        <Select value={picked[0] ?? ''} options={choices.map(item => ({ value: item, label: item }))} onValueChange={item => setPicked([item])} />
+      </FormField>}
   </Dialog>;
 }
 
 // One field of an opened record: write it by hand where its kind allows, confirm the value it has, let it follow the assistant again,
 // and its history. The three buttons stay where they are, and say why when they cannot be used (R14).
-function RecordField({ record, name, label, editable, blocked }: {
-  record: ProjectRecord; name: string; label: string; editable: boolean; blocked: boolean;
+function RecordField({ record, name, label, editable, choices, blocked }: {
+  record: ProjectRecord; name: string; label: string; editable: boolean; choices?: readonly string[]; blocked: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy);
@@ -161,13 +179,15 @@ function RecordField({ record, name, label, editable, blocked }: {
         onClick={() => { model.releaseRecord(record.key, pointer); }}>Torna al valore dell’assistente</Button>}
     </Cluster>
     <FieldHistory id={record.key} field={pointer} label={label} />
-    {editing && <RecordEditDialog record={record} name={name} label={label} onClose={() => setEditing(false)} />}
+    {editing && <RecordEditDialog record={record} name={name} label={label} choices={choices} onClose={() => setEditing(false)} />}
   </Column>;
 }
 
 // A record opened: what it says and who wrote it, its conflicts, and one field at a time, chosen, with its buttons and history. A field
 // the kind lets a person write is offered also before the record has it.
-function RecordDetails({ record, editable }: { record: ProjectRecord; editable: readonly string[] }) {
+function RecordDetails({ record, editable, choices }: {
+  record: ProjectRecord; editable: readonly string[]; choices: Readonly<Record<string, readonly string[]>>;
+}) {
   const project = useModelSlice(s => s.project);
   const conflicts = openConflicts(project, record.key), fields = recordFields(record, editable);
   const [name, setName] = useState(() => fields[0]?.name ?? '');
@@ -179,7 +199,7 @@ function RecordDetails({ record, editable }: { record: ProjectRecord; editable: 
       <FormField label="Campo">
         <Select size="sm" value={field.name} options={fields.map(item => ({ value: item.name, label: item.label }))} onValueChange={setName} />
       </FormField>
-      <RecordField key={field.name} record={record} name={field.name} label={field.label} editable={editable.includes(field.name)}
+      <RecordField key={field.name} record={record} name={field.name} label={field.label} editable={editable.includes(field.name)} choices={choices[field.name]}
         blocked={conflicts.some(conflict => conflict.field_path === recordPointer(field.name))} />
     </>}
   </Column>;
@@ -212,7 +232,7 @@ function Records() {
       : <>
         <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>
         <List label={kind.label} items={found.slice(0, shown).map(record =>
-          <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} /></Fold>)} />
+          <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} choices={records.choices} /></Fold>)} />
         {found.length > shown && <Cluster>
           <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, found.length - shown)}`}</Button>
         </Cluster>}

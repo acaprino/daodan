@@ -1026,6 +1026,22 @@ class MapService:
             rules = flow_model.load_rules(recorded) if recorded.is_file() else []
             return self._system_map(run_id, manifest.path, rules, False, None, None, None)
 
+    def check_flow_card(self, run_id, key: str, card: dict) -> dict:
+        """A flow card written by hand (`{name, type, text}`), checked on the flow of `key` (`<direction>:<start>`, the
+        key of `flow-cards.json`) of the run as `flows` checks one an assistant writes (`flows.check_card`: each line
+        cites a step of the flow), and not written: the card, or ValueError. The project file keeps no flow's steps."""
+        from daodan.core import flows as flow_model
+        direction, _, start = key.partition(":")
+        if direction not in ("from", "to") or not start:
+            raise ValueError("a flow card's key is from:<start> or to:<start>")
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(manifest.path):
+                raise ValueError(f"the run cannot check the card now: {gate.get('reason') or gate.get('status')}")
+            recorded = manifest.path.with_name("flow-rules.json")
+            rules = flow_model.load_rules(recorded) if recorded.is_file() else []
+            return flow_model.check_card(card, flow_model.trace(flow_model.cached_links(manifest.path, rules), start, direction))
+
     @classmethod
     def _system_map(cls, run_id, manifest, rules, brief, proposal, about, levels):
         from daodan.core import system_brief
