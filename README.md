@@ -170,7 +170,7 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
   with a drive letter, such as `C:/gen`, or that has a `..` in it, is not inside the analysed folder: the CLI names
   it, exits with code 1 and analyses nothing.
 
-- `--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`) and `childs` at every level. Root `hostGaps` contains only `{path, reason}` with `invalid`, `unreadable`, `too-large` or `parser`. Use this projection for storage. Full output can include private Git URLs in legacy dependency tuples.
+- `--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`) and `childs` at every level. Root `hostGaps` contains only `{path, reason}` with `invalid`, `unreadable`, `too-large` or `parser`. Optional root `hostHints` contains only `{tech, host, path, line, basis}`. A simple identifier in a Tree-sitter interpolation can suggest a single catalogue pair through the fixed DNS suffix (`domain`) or the existing environment rules (`variable`). The identifier and the rest of the URL stay local. The host is a possible completion only. It never enters `mentions`, technologies or evidence. Use this projection for storage. Full output can include private Git URLs in legacy dependency tuples.
 - `--perimeter <FILE>` takes both lists from a JSON file, for lists too long for a command line:
   `{"skipDirs": ["name", "name"], "ignore": ["path", "path"]}`. A key left out means what the option left out means, and the
   entries follow the same rules as the options, taken as written. It cannot be used with `--skip-dirs` or `--ignore`.

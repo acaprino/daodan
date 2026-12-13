@@ -104,8 +104,13 @@ async function main(workdir) {
   await mkdir(sample);
   for (const { file, source } of Object.values(literals)) await writeFile(join(sample, file), source);
   await writeFile(join(sample, 'canary.mjs'), 'process.exit(92); const u = "https://api.telegram.org/";');
+  await writeFile(join(sample, 'dynamic.mjs'), 'const u = `https://${TELEGRAM_HOST}/?dynamic-canary`;');
   await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
   const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
+  if (!findings.hostHints?.some(h => h.path === 'dynamic.mjs' && h.line === 1 && h.basis === 'variable' &&
+      h.tech === 'telegram' && h.host === 'api.telegram.org') || findings.mentions.some(m => m.path === 'dynamic.mjs') ||
+      JSON.stringify(findings).includes('dynamic-canary') || JSON.stringify(findings).includes('TELEGRAM_HOST'))
+    throw new Error('Missing or unsafe dynamic host projection');
   if (findings.hostGaps.length || !findings.mentions.some(m => m.path === 'canary.mjs') || Object.values(literals).some(({ file }) =>
     !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
   )) throw new Error('Missing host grammar or site in the standalone package');
