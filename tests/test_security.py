@@ -737,9 +737,10 @@ def test_npm_preflight_uses_the_effective_lock_and_keeps_unverifiable_roots(loca
     blocked = preparation.node_prepare(files, files.get)
     assert not blocked["lines"] and not blocked["generate"] and not blocked["restores"]
     assert blocked["gaps"][0]["file"] == "npm-shrinkwrap.json"
-    files["npm-shrinkwrap.json"] = "{"
-    plan = preparation.node_prepare(files, files.get)
-    assert plan["restores"]["npm"] == ["."] and plan["gaps"][0]["kind"] == "dependency_check_unavailable"
+    for unreadable in ("{", "[" * 10000 + "]" * 10000):
+        files["npm-shrinkwrap.json"] = unreadable
+        plan = preparation.node_prepare(files, files.get)
+        assert plan["restores"]["npm"] == ["."] and plan["gaps"][0]["kind"] == "dependency_check_unavailable"
     monkeypatch.setattr(catalog, "database", lambda: local.with_name("absent.db"))
     assert preparation.node_prepare(files, files.get)["restores"]["npm"] == ["."]
 
@@ -895,6 +896,9 @@ def test_legacy_mirror_retries_once_when_its_signed_manifest_changes(local, tmp_
 
 
 def test_access_quota_revocation_and_token_file(local, tmp_path, monkeypatch, capsys):
+    # A test started on the hour boundary must not get a second quota halfway through the sync.
+    now = time.time()
+    monkeypatch.setattr(time, "time", lambda: now)
     grants, secret = tmp_path / "grants.json", tmp_path / "consumer.token"
     secret.write_text("test-only-token\n")
     digest = hashlib.sha256(secret.read_text().strip().encode()).hexdigest()
@@ -977,3 +981,23 @@ def test_preflight_reports_unknown_ranges_but_keeps_checking_other_packages(loca
     for name, kind in (("one", "dependency_check_unavailable"), ("two", "malicious_dependency_refused")):
         packages["node_modules/" + name] = {"version": "1.2.3", "resolved": f"https://registry.npmjs.org/{name}.tgz"}
         assert npm_preflight("package-lock.json", read)["kind"] == kind
+
+
+@pytest.mark.security_integration
+def test_graph_failure_keeps_its_remedy_and_user_interruption_stops_the_check(tmp_path, monkeypatch):
+    from daodan.core import pipeline
+
+    def fail(context):
+        raise pipeline.StepFailed("missing graph", "repeat indexing")
+
+    def interrupt(context):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", fail)
+    results = pipeline.run(tmp_path / "manifest.sqlite", start="assemble_graph")
+    assert results["assemble_graph"] == {"failed": "missing graph", "remedy": "repeat indexing"}
+    assert "check_dependencies" in results
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", interrupt)
+    monkeypatch.setattr(pipeline.CheckDependencies, "run", lambda context: pytest.fail("analysis was interrupted"))
+    with pytest.raises(KeyboardInterrupt):
+        pipeline.run(tmp_path / "manifest.sqlite", start="assemble_graph")

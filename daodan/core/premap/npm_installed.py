@@ -59,7 +59,7 @@ def read(context, commands, results):
     roots = json.loads(commands[0]["inputs"][ROOTS])
     try:
         data = json.loads(answer["stdout"]) if answer["returncode"] == 0 else None
-    except ValueError:
+    except (ValueError, RecursionError):
         data = None
     received = {r["root"]: r for r in (data if isinstance(data, list) else ())
                 if isinstance(r, dict) and isinstance(r.get("root"), str)}

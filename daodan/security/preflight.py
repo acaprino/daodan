@@ -34,7 +34,7 @@ def npm_preflight(path, read):
                                 "remedy": "Review the advisory and replace the affected version in the lockfile."}
             if gaps:
                 raise ValueError("uncomparable npm advisories")
-    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError) as error:
+    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, RecursionError) as error:
         return {"kind": "dependency_check_unavailable", "file": path,
                 "detail": f"Could not check {path} before npm restore ({type(error).__name__}).",
                 "remedy": "Check the npm lockfile and run daodan security verify."}
