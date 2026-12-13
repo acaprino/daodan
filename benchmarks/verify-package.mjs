@@ -69,15 +69,20 @@ async function main(workdir) {
   const fixtures = join(repo, 'tests', '__fixtures__');
   // Plain node from the unpacked folder with an empty NODE_PATH, which is how a user runs the package.
   // Any outbound socket or evaluation of the canary below must fail this check, even if the caller catches errors.
-  await writeFile(join(unpacked, 'offline.mjs'), "import { Socket } from 'node:net'; Socket.prototype.connect = () => process.exit(91);");
+  await writeFile(join(unpacked, 'offline.mjs'), `
+    import { Socket } from 'node:net';
+    Socket.prototype.connect = () => process.exit(91);
+    process.on('exit', () => console.log('CLI-RSS', Math.round(process.memoryUsage().rss / 1024), process.resourceUsage().maxRSS));
+  `);
   const runCli = async (args) => {
     try {
-      await run(process.execPath, ['--import', './offline.mjs', cli, ...args], {
+      const { stdout } = await run(process.execPath, ['--import', './offline.mjs', cli, ...args], {
         cwd: unpacked,
         env: { ...process.env, NODE_PATH: '' },
         maxBuffer: MAX_BUFFER,
         timeout: 5 * 60 * 1000,
       });
+      if (args.includes('mentions.json')) console.log(stdout.split('\n').find(line => line.startsWith('CLI-RSS')));
     } catch (err) {
       throw new Error(`node ${cli} ${args.join(' ')} failed with ${err.code ?? err.signal}:\n${String(err.stderr || err.stdout || err.message).trim()}`);
     }
