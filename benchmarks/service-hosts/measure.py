@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
@@ -113,6 +114,15 @@ def test_measure(tmp_path, name):
     else:
         summary["by_file"] = [[ident, p, line] for ident, _, p, line in sites][:60]
     print("HOST-MEASURE", name, readings[0]["version"], json.dumps(summary), flush=True)
+    verified = tmp_path / "verified"
+    for rel in files:
+        (verified / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(project / rel, verified / rel)
+    result = subprocess.run(["node", Path(__file__).with_name("mentions.mjs"), verified],
+                            cwd=tmp_path, timeout=300, capture_output=True, check=True)
+    api = sorted(json.loads(result.stdout.splitlines()[-1]))
+    print("HOST-API", name, len(api), "only API", [s for s in api if s not in sites][:30],
+          "only Daodan", [s for s in sites if s not in api][:30], flush=True)
 
 
 if __name__ == "__main__":
