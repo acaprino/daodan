@@ -24,7 +24,7 @@ export const detectDockerComponent: ComponentMatcher = async (files, provider) =
 
     let parsed: unknown;
     try {
-      parsed = parse(content, { merge: true });
+      parsed = parse(content, { merge: true, logLevel: 'error' });
     } catch {
       l.warn('Failed to parse Compose file', file.fp);
       continue;

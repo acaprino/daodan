@@ -46,7 +46,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
     const text = await provider.open(file.fp);
     if (!text) continue;
     try {
-      const data: unknown = parse(text);
+      const data: unknown = parse(text, { logLevel: 'error' });
       if (!isRecord(data)) continue;
       if (file === manifest) {
         if (typeof data.name === 'string') name = data.name;
