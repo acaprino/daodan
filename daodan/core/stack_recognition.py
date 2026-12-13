@@ -415,9 +415,12 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
                  stack_analyser.SHA256, "verified-inputs-v3"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
-    # Entry by entry, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak memory.
-    for part in ({k: v for k, v in registry.items() if k != "entries"}, *registry.get("entries", ())):
-        hasher.update(json.dumps(part, sort_keys=True).encode("utf-8"))
+    # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
+    # memory, and one `json.dumps` per entry doubled the time.
+    entries = registry.get("entries", [])
+    hasher.update(json.dumps({k: v for k, v in registry.items() if k != "entries"}, sort_keys=True).encode("utf-8"))
+    for start in range(0, len(entries), 64):
+        hasher.update(json.dumps(entries[start:start + 64], sort_keys=True).encode("utf-8"))
     return hasher.hexdigest(), digest
 
 
