@@ -18,8 +18,8 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { CARDS_QUERY, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, releaseBody } from './project.ts';
-import type { CardRecord, Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -46,7 +46,7 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, project: null, projectError: '', fieldHistories: {}, cards: null, cardsError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
@@ -193,7 +193,7 @@ export function createModel(host: Host) {
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, cards: null, cardsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -401,23 +401,42 @@ export function createModel(host: Host) {
     if (ok) reread();
     return ok;
   }
-  // A field of a Meta-Code card confirmed by the person, by the card's key and the field's pointer: who wrote it stays.
-  async function confirmCard(ref: string, pointer: string): Promise<boolean> {
-    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
-      'Campo della scheda confermato: chi l’ha scritto resta.');
+  // A field of a record written by the person, as its store would take it: who wrote it is the person, until it follows the
+  // assistant again (`releaseRecord`).
+  async function editRecord(ref: string, pointer: string, value: string | string[]): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', recordEditBody(now.project, ref, pointer, value), 'Campo salvato nel file di progetto.');
     if (ok) reread();
     return ok;
   }
-  // The Meta-Code cards of the file at the head in view, read once for a head: a refusal is said beside them and asked again later.
-  async function loadCards(): Promise<void> {
-    const head = now.project?.head;
-    if (head === undefined || now.cards?.head === head) return;
+  async function releaseRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`release ${ref} ${pointer}`, '/api/app/project/release', releaseBody(now.project, ref, pointer),
+      'Il campo torna al valore dell’assistente.');
+    if (ok) reread();
+    return ok;
+  }
+  // A field of a record confirmed by the person, by the record's key and the field's pointer: who wrote it stays.
+  async function confirmRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
+    if (ok) reread();
+    return ok;
+  }
+  // The records of the kind chosen at the head in view, read once for a head and a kind: a refusal is said beside them, and the
+  // records of another kind are not shown as the chosen ones while it is read.
+  async function loadRecords(): Promise<void> {
+    const head = now.project?.head, kind = now.recordKind;
+    if (head === undefined || (now.records?.head === head && now.records.kind === kind)) return;
     try {
-      const found = await get<{ head: number; records: CardRecord[] }>(CARDS_QUERY);
-      set({ cards: found, cardsError: '' });
+      const found = await get<Omit<Records, 'kind'>>(recordsQuery(kind));
+      if (now.recordKind === kind) set({ records: { ...found, kind }, recordsError: '' });
     } catch (error) {
-      set({ cardsError: causeOf(error) });
+      if (now.recordKind === kind) set({ recordsError: causeOf(error) });
     }
+  }
+  function pickRecordKind(kind: RecordKind): void {
+    if (kind === now.recordKind) return;
+    set({ recordKind: kind, records: null, recordsError: '' });
+    loadRecords();
   }
   // The history of one field at the head in view, read once: a refusal is said and can be asked again.
   async function loadFieldHistory(ref: string, field: string): Promise<void> {
@@ -947,6 +966,6 @@ export function createModel(host: Host) {
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, confirmNode, confirmCard, loadCards, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, loadRecords, pickRecordKind, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

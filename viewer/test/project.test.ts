@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  analysisNameOf, answerRow, answersKey, canReleaseName, cardFacts, cardName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
-  fieldLabel, provenanceText, recordedText, releaseBody, revisionRow, valueText,
+  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
+  fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
+  recordSummary, recordValue, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
-import type { CardRecord, Conflict, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
+import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
 
 const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
@@ -59,21 +60,48 @@ test('the history of a field says, revision by revision, the value, who wrote it
 });
 
 // A card the assistant wrote, whose purpose Alfio confirmed and whose notes Mario wrote by hand.
-const card: CardRecord = {
-  id: 'o9', key: 'card:s1', provenance: 'model', sources: { payload: { origin: 'model', producer: 'meta_code' } },
-  payload: { symbol: 'run', file: 'src/a.py', purpose: 'Runs the job', side_effects: ['writes the ledger', 'sends a mail'], notes: 'Nightly', digests: { body_hash: 'b' } },
+const card: ProjectRecord = {
+  id: 'o9', kind: 'card', key: 'card:s1', provenance: 'model', sources: { payload: { origin: 'model', producer: 'meta_code' } },
+  payload: { symbol_id: 's1', symbol: 'run', file: 'src/a.py', notes: 'Nightly', side_effects: ['writes the ledger', 'sends a mail'], purpose: 'Runs the job',
+    digests: { body_hash: 'b' } },
   fields: { '/payload/purpose': { origin: 'model', producer: 'meta_code', confirmed_by: 'alfio' }, '/payload/notes': { origin: 'manual', author: 'mario' } },
 };
+const review: ProjectRecord = {
+  id: 'o10', kind: 'entry_review', key: 'entry_review:v2-abc', provenance: 'model', sources: { payload: { origin: 'model', producer: 'trace_decision' } },
+  payload: { entry: 'v2-abc', disposition: 'excluded', reason: 'a test helper' }, fields: {},
+};
+const node: ProjectRecord = {
+  id: 'o11', kind: 'map_node', key: 'map_node:n1', provenance: 'model', sources: {}, fields: {},
+  payload: { id: 'n1', name: 'Pagamenti', type: 'funzionalità', members: [], present: true, arrows: [{ from: 'a' }] },
+};
 
-test('a card says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
-  assert.equal(cardName(card), 'run · src/a.py');
-  assert.deepEqual(cardFacts(card), [
-    { name: 'Scopo', value: 'Runs the job' }, { name: 'Effetti', value: 'writes the ledger; sends a mail' }, { name: 'Note', value: 'Nightly' },
-    { name: 'Scritta da', value: 'proposta dell’IA · meta_code' },
+test('a record says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
+  assert.deepEqual([recordName(card), recordName(review), recordName(node)], ['run · src/a.py', 'v2-abc', 'Pagamenti']);
+  assert.deepEqual([recordSummary(card), recordSummary(review), recordSummary(node)], ['Runs the job', 'a test helper', 'funzionalità']);
+  // the identity, the files and the digests are no fields to read; the labelled fields come in their order
+  assert.deepEqual(recordFields(card).map(field => field.name), ['purpose', 'side_effects', 'notes']);
+  assert.deepEqual(recordFacts(card), [
+    { name: 'Scopo', value: 'Runs the job' }, { name: 'Effetti collaterali', value: 'writes the ledger; sends a mail' }, { name: 'Note', value: 'Nightly' },
+    { name: 'Scritto da', value: 'proposta dell’IA · meta_code' },
     { name: 'Scopo: confermato da', value: 'alfio' }, { name: 'Note: scritto da', value: 'mario' },
   ]);
-  assert.equal(fieldLabel('/payload/side_effects'), 'Effetti');
+  assert.deepEqual(recordFacts(node).slice(0, 5).map(fact => fact.value), ['Pagamenti', 'funzionalità', '(nessuno)', '1 elemento', 'sì']);
+  assert.deepEqual([recordValue({ a: 1, b: 2 }), recordValue(false), recordValue('')], ['2 voci', 'no', '(vuoto)']);
+  assert.deepEqual(recordFacts(node).at(-1), { name: 'Scritto da', value: 'proposta dell’IA' });
+  assert.equal(fieldLabel('/payload/side_effects'), 'Effetti collaterali');
   assert.equal(fieldLabel('/name'), 'Nome');
+  assert.equal(recordsQuery('map_flow'), '/api/app/project/records?kind=map_flow');
+});
+
+test('a record is found by its key or any of its texts, case aside, and a list is written one item per line', () => {
+  assert.deepEqual([card, review, node].filter(record => recordMatches(record, 'LEDGER')).map(record => record.key), ['card:s1']);
+  assert.deepEqual([card, review, node].filter(record => recordMatches(record, 'v2-')).map(record => record.key), ['entry_review:v2-abc']);
+  assert.equal([card, review, node].filter(record => recordMatches(record, '  ')).length, 3);
+  assert.equal(recordDraft(card, 'side_effects'), 'writes the ledger\nsends a mail');
+  assert.deepEqual(sentValue(card, 'side_effects', ' writes the ledger \n\n sends a mail\n'), ['writes the ledger', 'sends a mail']);
+  assert.deepEqual(sentValue(card, 'invariants', 'one'), ['one']);  // a card's list, also before the card has it
+  assert.equal(sentValue(review, 'reason', '  a helper  '), 'a helper');
+  assert.deepEqual(recordEditBody(null, 'card:s1', '/payload/notes', 'x'), { ref: 'card:s1', field: '/payload/notes', value: 'x' });
 });
 
 test('the history of a node is the revisions that changed it, the newest first; the project has them all', () => {
@@ -167,7 +195,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/release': { rev: 5 },
     '/api/app/project/confirm': { rev: 6 },
     '/api/app/project/field': { head: 3, history: steps },
-    '/api/app/project/records': { head: 3, records: [card] },
+    '/api/app/project/records': { head: 3, editable: ['purpose', 'notes'], records: [card] },
   };
   const model = createModel({
     token: 't',
@@ -212,15 +240,28 @@ test('the project is read with the graph, and a change made by hand is sent with
   await model.loadFieldHistory('component:server', 'name');
   assert.equal(asked('/api/app/project/field'), 1);
   assert.deepEqual(model.snapshot().fieldHistories[fieldKey(3, 'component:server', 'name')], steps);
-  // The cards are read once for a head; a card's field is confirmed by its key and pointer, with the head.
-  await model.loadCards();
-  await model.loadCards();
+  // The records of the kind chosen are read once for a head; another kind is read when it is chosen. A field of a record is written,
+  // let go and confirmed by its key and pointer, with the head.
+  await model.loadRecords();
+  await model.loadRecords();
   assert.equal(asked('/api/app/project/records'), 1);
-  assert.deepEqual(model.snapshot().cards, { head: 3, records: [card] });
-  assert.equal(await model.confirmCard('card:s1', '/payload/purpose'), true);
+  assert.deepEqual(model.snapshot().records, { head: 3, kind: 'card', editable: ['purpose', 'notes'], records: [card] });
+  model.pickRecordKind('entry_review');
+  for (let i = 0; i < 3; i++) await turn();
+  assert.equal(asked('/api/app/project/records'), 2);
+  assert.equal(model.snapshot().records?.kind, 'entry_review');
+  assert.equal(await model.editRecord('card:s1', '/payload/side_effects', ['writes the ledger']), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.deepEqual(calls.filter(call => call.path === '/api/app/project/edit').at(-1)?.body,
+    { ref: 'card:s1', field: '/payload/side_effects', value: ['writes the ledger'], base_rev: 3 });
+  assert.ok(notices.includes('Campo salvato nel file di progetto.'));
+  assert.equal(await model.releaseRecord('card:s1', '/payload/side_effects'), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.deepEqual(calls.filter(call => call.path === '/api/app/project/release').at(-1)?.body, { ref: 'card:s1', field: '/payload/side_effects', base_rev: 3 });
+  assert.equal(await model.confirmRecord('card:s1', '/payload/purpose'), true);
   for (let i = 0; i < 5; i++) await turn();
   assert.deepEqual(calls.filter(call => call.path === '/api/app/project/confirm').at(-1)?.body, { ref: 'card:s1', field: '/payload/purpose', base_rev: 3 });
-  assert.ok(notices.includes('Campo della scheda confermato: chi l’ha scritto resta.'));
+  assert.ok(notices.includes('Campo confermato: chi l’ha scritto resta.'));
   // the answers of someone else, confirmed all: the server is told their hosts, and the file's answers are read again
   const network = asked('/api/app/project/network');
   answers['/api/app/project/network'] = { answers: [] };

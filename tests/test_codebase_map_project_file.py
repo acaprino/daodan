@@ -770,6 +770,28 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
             (1, True, "Run"), (6, False, None), (7, True, "Run again")]
 
 
+def test_a_field_of_a_record_written_by_hand_is_taken_only_as_its_store_would_take_it():
+    """`project_records.checked`: the fields a person may write (`EDITABLE`), each checked by its store's own rule."""
+    from daodan.core import project_records
+    card = {"kind": "card", "payload": {"symbol_id": "s1", "file": "a.py", "symbol": "run", "purpose": "Runs",
+                                        "digests": {"body_hash": "b"}}}
+    assert project_records.checked(card, "/payload/notes", "Nightly") == "Nightly"
+    assert project_records.checked(card, "/payload/invariants", ["one", "two"]) == ["one", "two"]
+    flow = {"kind": "map_flow", "payload": {"id": "f1", "name": "Paga", "types": ["funzionale"]}}
+    assert project_records.checked(flow, "/payload/intent", "  Pagare un ordine ") == "Pagare un ordine"
+    review = {"kind": "entry_review", "payload": {"entry": "v2", "disposition": "excluded", "reason": "helper"}}
+    assert project_records.checked(review, "/payload/reason", " a test helper ") == "a test helper"
+    for fields, pointer, value in (
+            (card, "/payload/digests", {}), (card, "/payload/purpose", 3), (card, "/payload/invariants", "one"),
+            (card, "/payload/invariants", ["x"] * 41), (flow, "/payload/types", ["dati"]), (flow, "/payload/name", ""),
+            (flow, "/payload/name", "x" * 201), (review, "/payload/disposition", "unresolved"), (review, "/payload/reason", " "),
+            ({"kind": "map_area", "payload": {"name": "Dati"}}, "/payload/name", "Altro"),
+            ({"kind": "flow_card", "payload": {"name": "Run", "text": "a.py:1 x"}}, "/payload/text", "free text"),
+            ({"kind": "component", "attributes": {}}, "/payload/name", "x"), (None, "/payload/name", "x")):
+        with pytest.raises(ValueError):
+            project_records.checked(fields, pointer, value)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Who owns a manual edit (T2.E.7, provisional): the `.daodan`; a declared file stays an input of the analysis
 

@@ -25,7 +25,7 @@ import type { Detail } from './frame.tsx';
 import { filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './group-details.tsx';
-import { CARDS, PROJECT_HISTORY } from './project-screen.tsx';
+import { PROJECT_HISTORY, RECORDS } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
 import { centralNode, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -151,7 +151,7 @@ function Filters({ ready, compactFlows, onPickFlow }: {
 // `mobile.md`, «More than that goes in one menu»), whose button takes the focus back when the details close.
 const WHOLE: readonly { detail: Detail; icon: 'history' | 'file' | 'code'; label: string }[] = [
   { detail: PROJECT_HISTORY, icon: 'history', label: 'Cronologia' }, { detail: PROVENANCE, icon: 'file', label: 'Provenienza' },
-  { detail: CARDS, icon: 'code', label: 'Schede' },
+  { detail: RECORDS, icon: 'code', label: 'Schede' },
 ];
 function GraphActions({ ready }: { ready: boolean }) {
   const { detail: active, show, close, asking } = useFrame();

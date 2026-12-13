@@ -1,18 +1,19 @@
 // The project file in the App: a node's name and description changed by hand in its details, with its conflicts and its history;
-// the project's history and its Meta-Code cards, each field with who wrote it and who confirmed it, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
+// the project's history and its records (Meta-Code cards, flow cards, the system map, the decisions on entries), each field with who
+// wrote it and who confirmed it, written by hand or confirmed, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Dialog, FileDrop, FormField, Note } from '@acaprino/sigrid/components';
+import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text, Textarea } from '@acaprino/sigrid/primitives';
+import { DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { causeOf } from '../src/http.ts';
 import { Fold, Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, cardFacts, cardFields, cardName, cardPointer, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts,
-  provenanceText, recordedText, revisionRow, valueText,
+  analysisNameOf, canReleaseName, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText, RECORD_KINDS,
+  recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, recordSummary, revisionRow, sentValue, valueText,
 } from './project.ts';
-import type { CardRecord, Conflict, Field } from './project.ts';
+import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
 import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
@@ -122,50 +123,91 @@ function ProjectHistory() {
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
 
-// A card opened: what it says and who wrote it, its conflicts, and each field with its history and the confirmation of the value it has.
-function CardDetails({ card }: { card: CardRecord }) {
+// The window that writes a field of a record by hand: a text, or a list one item per line, kept as the record's store would take it.
+function RecordEditDialog({ record, name, label, onClose }: { record: ProjectRecord; name: string; label: string; onClose: () => void }) {
+  const [draft, setDraft] = useState(() => recordDraft(record, name));
+  const busy = useModelSlice(s => s.projectBusy) === 'edit', list = isListField(record, name);
+  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), sentValue(record, name, draft))) onClose(); };
+  return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${label.toLowerCase()}`}
+    description="Si salva nel file di progetto con il tuo nome. Se l’assistente scrive poi un altro valore, il file lo mostra come conflitto."
+    footer={<>
+      <Button variant="ghost" onClick={onClose}>Annulla</Button>
+      <Button loading={busy} disabled={busy || (!list && !draft.trim())} onClick={() => { save(); }}>Salva la modifica</Button>
+    </>}>
+    <FormField label={label} help={list ? 'Una voce per riga.' : undefined}>
+      <Textarea autoFocus maxRows={10} value={draft} onChange={event => setDraft(event.target.value)} />
+    </FormField>
+  </Dialog>;
+}
+
+// One field of an opened record: write it by hand where its kind allows, confirm the value it has, let it follow the assistant again
+// after a change by hand, and its history.
+function RecordField({ record, name, label, editable, blocked }: {
+  record: ProjectRecord; name: string; label: string; editable: boolean; blocked: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
   const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy);
-  const conflicts = openConflicts(project, card.key);
-  return <Column gap="md">
-    <DescriptionList aria-label={`Scheda ${cardName(card)}`} items={cardFacts(card)} />
-    {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
-    {cardFields(card).map(({ name, label }) => {
-      const pointer = cardPointer(name);
-      return <Fold key={name} label={`Chi ha scritto e confermato: ${label.toLowerCase()}`}>
-        <Column gap="sm">
-          <Cluster>
-            <Button size="sm" variant="outline" loading={busy === `confirm ${card.key} ${pointer}`}
-              disabled={project === null || busy !== '' || conflicts.some(conflict => conflict.field_path === pointer)}
-              onClick={() => { model.confirmCard(card.key, pointer); }}>Conferma: {label.toLowerCase()}</Button>
-          </Cluster>
-          <FieldHistory id={card.key} field={pointer} label={label} />
-        </Column>
-      </Fold>;
-    })}
+  const pointer = recordPointer(name), off = project === null || busy !== '', lower = label.toLowerCase();
+  return <Column gap="sm">
+    <Cluster>
+      {editable && <Button size="sm" variant="outline" disabled={off} onClick={() => setEditing(true)}><Icon name="rename" />Modifica</Button>}
+      <Button size="sm" variant="ghost" loading={busy === `confirm ${record.key} ${pointer}`} disabled={off || blocked}
+        onClick={() => { model.confirmRecord(record.key, pointer); }}>Conferma: {lower}</Button>
+      {record.fields[pointer]?.origin === 'manual' && <Button size="sm" variant="ghost" loading={busy === `release ${record.key} ${pointer}`}
+        disabled={off} onClick={() => { model.releaseRecord(record.key, pointer); }}>Torna al valore dell’assistente</Button>}
+    </Cluster>
+    <FieldHistory id={record.key} field={pointer} label={label} />
+    {editing && <RecordEditDialog record={record} name={name} label={label} onClose={() => setEditing(false)} />}
   </Column>;
 }
 
-// The Meta-Code cards of the file at the head, read when they are shown: one row per symbol, opened in place.
-function Cards() {
-  const s = useModel();
-  const project = s.project, cards = s.cards;
-  useEffect(() => { model.loadCards(); }, [project?.head]);
-  if (!project) return muted(s.projectError || recordedText(s.server?.project));
-  if (!cards) return muted(s.cardsError || 'Leggo le schede…');
-  if (!cards.records.length) {
-    return muted('Il file non ha schede Meta-Code. Le scrive un assistente con lo strumento meta_code: entrano nel file quando l’App registra l’analisi seguente.');
-  }
-  return <>
-    <Text as="p" variant="muted">Ogni scheda dice chi l’ha scritta. Confermare un campo tiene il suo valore: chi l’ha scritto resta.</Text>
-    {s.cardsError && <Note tone="warning" announce={false} title="Le schede non si rileggono">{s.cardsError}</Note>}
-    <Listed label="Schede Meta-Code" more={count => `Altre ${count} schede`} items={cards.records.map(card =>
-      <Fold key={card.key} label={cardName(card)} summary={typeof card.payload.purpose === 'string' ? card.payload.purpose : undefined}>
-        <CardDetails card={card} />
-      </Fold>)} />
-  </>;
+// A record opened: what it says and who wrote it, its conflicts, and each field behind its row.
+function RecordDetails({ record, editable }: { record: ProjectRecord; editable: readonly string[] }) {
+  const project = useModelSlice(s => s.project);
+  const conflicts = openConflicts(project, record.key);
+  return <Column gap="md">
+    <DescriptionList aria-label={recordName(record)} items={recordFacts(record)} />
+    {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
+    {recordFields(record).map(({ name, label }) =>
+      <Fold key={name} label={`${label}: chi l’ha scritto e confermato`}>
+        <RecordField record={record} name={name} label={label} editable={editable.includes(name)}
+          blocked={conflicts.some(conflict => conflict.field_path === recordPointer(name))} />
+      </Fold>)}
+  </Column>;
 }
 
-export const CARDS: Detail = { id: 'cards', title: 'Schede Meta-Code', icon: 'code', name: <RunName />, content: <Cards /> };
+// The records of the file at the head, of the kind chosen, read when they are shown: a search over their texts, one row per record,
+// opened in place.
+function Records() {
+  const s = useModel();
+  const [search, setSearch] = useState('');
+  const project = s.project, records = s.records;
+  useEffect(() => { model.loadRecords(); }, [project?.head, s.recordKind]);
+  if (!project) return muted(s.projectError || recordedText(s.server?.project));
+  const kind = RECORD_KINDS.find(item => item.value === s.recordKind) ?? RECORD_KINDS[0];
+  const found = records ? records.records.filter(record => recordMatches(record, search)) : [];
+  return <Column gap="md">
+    <Text as="p" variant="muted">Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto; modificarlo lo scrive a tuo nome.</Text>
+    <FormField label="Che cosa">
+      <Select size="sm" value={kind.value} options={[...RECORD_KINDS]} onValueChange={value => model.pickRecordKind(value as RecordKind)} />
+    </FormField>
+    {records && records.records.length > 0 && <SearchField aria-label={`Cerca in ${kind.label.toLowerCase()}`} placeholder="Cerca per nome, file o testo…"
+      value={search} onValueChange={setSearch} />}
+    {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge">{s.recordsError}</Note>}
+    {!records ? (!s.recordsError && muted('Leggo il file…'))
+      : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan: entrano nel file quando l’App registra l’analisi seguente.`)
+      : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
+      : <>
+        {search.trim() && <Text as="p" variant="note">{`${found.length} di ${records.records.length}`}</Text>}
+        <Listed label={kind.label} more={count => `Altre ${count} voci`} items={found.map(record =>
+          <Fold key={record.key} label={recordName(record)} summary={recordSummary(record)}>
+            <RecordDetails record={record} editable={records.editable} />
+          </Fold>)} />
+      </>}
+  </Column>;
+}
+
+export const RECORDS: Detail = { id: 'records', title: 'Schede del file di progetto', icon: 'code', name: <RunName />, content: <Records /> };
 
 const REFUSED: Record<FileDropReason, string> = {
   type: 'Serve un file .daodan.', size: 'Il file supera il limite di 64 MB.', count: 'Scegli un solo file.',

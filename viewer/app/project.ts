@@ -2,7 +2,7 @@
 // and the network answers someone else gave that wait for the person, in the words the screens show. It draws nothing and asks
 // nothing: the model asks the server (`/api/app/project/*`).
 import { REPLIES } from './egress.ts';
-import { PROVENANCE_LABEL } from '../src/words.ts';
+import { plural, PROVENANCE_LABEL } from '../src/words.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
@@ -46,7 +46,7 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
 ];
 
 export const fieldLabel = (path: string) =>
-  Object.values(FIELDS).find(field => field.path === path)?.label ?? CARD_FIELDS.find(field => cardPointer(field.name) === path)?.label ?? path;
+  Object.values(FIELDS).find(field => field.path === path)?.label ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -84,39 +84,91 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
   };
 }
 // The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
-// `field`: `name` or `description` of a node, or the pointer of a card's field (`cardPointer`).
+// `field`: `name` or `description` of a node, or the pointer of a record's field (`recordPointer`).
 export const fieldKey = (head: number, ref: string, field: string) => `${head} ${field} ${ref}`;
 export const fieldQuery = (ref: string, field: string) => `/api/app/project/field?${new URLSearchParams({ ref, field })}`;
 
-// A Meta-Code card as the file keeps it (`/api/app/project/records`): its key (`card:<symbol id>`), what the assistant wrote,
-// who wrote it (`sources.payload`), and who wrote and confirmed each field a choice holds on (`fields`, by pointer).
-export type CardRecord = {
-  id: string; key: string; payload: Record<string, unknown>; provenance: string;
+// A record of the file (`/api/app/project/records`): a Meta-Code card, a flow card, a node, flow or area of the system map, or a
+// decision on an entry. Its key (`card:<symbol id>`…), what the assistant wrote, who wrote it (`sources.payload`), and who wrote and
+// confirmed each field a choice holds on (`fields`, by pointer).
+export type ProjectRecord = {
+  id: string; kind: string; key: string; payload: Record<string, unknown>; provenance: string;
   sources: Record<string, Producer>; fields: Record<string, Producer & { confirmed_by?: string }>;
 };
-export const CARDS_QUERY = '/api/app/project/records?kind=card';
-// The fields of a card (`card_store.CARD_TEXT_KEYS`, `CARD_LIST_KEYS`), in the order they are read.
-export const CARD_FIELDS: readonly { name: string; label: string }[] = [
-  { name: 'purpose', label: 'Scopo' }, { name: 'preconditions', label: 'Precondizioni' }, { name: 'postconditions', label: 'Postcondizioni' },
-  { name: 'invariants', label: 'Invarianti' }, { name: 'side_effects', label: 'Effetti' }, { name: 'failure_modes', label: 'Modi di fallire' },
-  { name: 'notes', label: 'Note' }, { name: 'confidence', label: 'Affidabilità' },
+// The records of one kind at a head, with the fields of the kind a person writes by hand (`project_records.EDITABLE`).
+export type Records = { head: number; kind: RecordKind; editable: readonly string[]; records: readonly ProjectRecord[] };
+export type RecordKind = 'card' | 'flow_card' | 'map_node' | 'map_flow' | 'map_area' | 'entry_review';
+// The kinds (`project_records.KINDS`) in the order they are offered, the symbols' cards first.
+export const RECORD_KINDS: readonly { value: RecordKind; label: string }[] = [
+  { value: 'card', label: 'Schede dei simboli' }, { value: 'flow_card', label: 'Schede dei flussi' },
+  { value: 'map_node', label: 'Mappa di sistema: nodi' }, { value: 'map_flow', label: 'Mappa di sistema: flussi' },
+  { value: 'map_area', label: 'Mappa di sistema: aree' }, { value: 'entry_review', label: 'Decisioni sugli ingressi' },
 ];
-export const cardPointer = (name: string) => `/payload/${name}`;
-export const cardName = (card: CardRecord) => [card.payload.symbol, card.payload.file].filter(Boolean).join(' · ') || card.key;
-const cardValue = (value: unknown) => (Array.isArray(value) ? value.join('; ') : typeof value === 'string' ? value : JSON.stringify(value));
-// The fields the card has, in their order: a card holds only those the assistant wrote.
-export const cardFields = (card: CardRecord) => CARD_FIELDS.filter(field => card.payload[field.name] !== undefined && card.payload[field.name] !== null);
+export const recordsQuery = (kind: RecordKind) => `/api/app/project/records?${new URLSearchParams({ kind })}`;
+export const recordPointer = (name: string) => `/payload/${name}`;
 
-// What a card says, then who wrote it and, for each field a person confirmed or wrote, who did: beside the assistant, never in its place.
-export function cardFacts(card: CardRecord): { name: string; value: string }[] {
-  const facts = cardFields(card).map(field => ({ name: field.label, value: cardValue(card.payload[field.name]) || '(vuoto)' }));
-  facts.push({ name: 'Scritta da', value: producerText(card.sources.payload ?? { origin: card.provenance }) });
-  for (const field of cardFields(card)) {
-    const chosen = card.fields[cardPointer(field.name)];
-    if (chosen?.origin === 'manual' && chosen.author) facts.push({ name: `${field.label}: scritto da`, value: chosen.author });
-    if (chosen?.confirmed_by) facts.push({ name: `${field.label}: confermato da`, value: chosen.confirmed_by });
+// The fields of the records, in the order they are read: a card's (`card_store`), then a flow card's, the system map's, an entry's.
+const FIELD_LABEL: Record<string, string> = {
+  purpose: 'Scopo', preconditions: 'Precondizioni', postconditions: 'Postcondizioni', invariants: 'Invarianti',
+  side_effects: 'Effetti collaterali', failure_modes: 'Modi di fallire', notes: 'Note', confidence: 'Affidabilità',
+  name: 'Nome', type: 'Tipo', text: 'Testo', intent: 'Intento', outcome: 'Esito', area: 'Area', types: 'Tipi', position: 'Posizione',
+  members: 'Membri', evidence: 'Prove', on: 'Su', inside: 'Dentro', where: 'Dove', registry: 'Registro', family: 'Famiglia',
+  role: 'Ruolo', mode: 'Modo', nodes: 'Nodi', entries: 'Ingressi', effects: 'Effetti', arrows: 'Frecce', paths: 'Percorsi',
+  present: 'Presente', disposition: 'Decisione', reason: 'Motivo',
+};
+// What names a record and is no field to read: its identity, the files and digests it was written against.
+const IDENTITY = new Set(['symbol_id', 'symbol', 'file', 'start', 'entry', 'id', 'digests', 'files']);
+// A card's lists (`card_store.CARD_LIST_KEYS`): written by hand one per line, also when the card does not have them yet.
+const LISTS = new Set(['preconditions', 'postconditions', 'invariants', 'side_effects', 'failure_modes']);
+export const fieldName = (name: string) => FIELD_LABEL[name] ?? name;
+
+export const recordName = (record: ProjectRecord) => {
+  const { name, symbol, file, start, entry } = record.payload;
+  return [name ?? symbol, file ?? start ?? entry].filter(item => typeof item === 'string' && item).join(' · ') || record.key;
+};
+// The line under a record's name: what it is for, or why it was decided, in the assistant's words.
+export const recordSummary = (record: ProjectRecord) =>
+  ['purpose', 'intent', 'reason', 'type'].map(name => record.payload[name]).find((value): value is string => typeof value === 'string');
+export const recordValue = (value: unknown): string =>
+  typeof value === 'string' ? value || '(vuoto)' : typeof value === 'boolean' ? (value ? 'sì' : 'no')
+  : Array.isArray(value) ? (value.every(item => typeof item === 'string') ? value.join('; ') || '(nessuno)' : plural(value.length, 'elemento', 'elementi'))
+  : value === null || value === undefined ? '(assente)' : typeof value === 'object' ? plural(Object.keys(value).length, 'voce', 'voci') : String(value);
+// The fields the record has, labelled ones in their order and then the others: a record holds only those its store wrote.
+export function recordFields(record: ProjectRecord): { name: string; label: string }[] {
+  const held = Object.keys(record.payload).filter(name => !IDENTITY.has(name) && record.payload[name] !== undefined && record.payload[name] !== null);
+  const order = Object.keys(FIELD_LABEL);
+  return held.sort((a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1) || a.localeCompare(b))
+    .map(name => ({ name, label: fieldName(name) }));
+}
+// Whether the field is written one item per line: a list it has, or one of a card's lists.
+export const isListField = (record: ProjectRecord, name: string) => Array.isArray(record.payload[name]) || (record.kind === 'card' && LISTS.has(name));
+// What the window shows to change a field, and what it sends: a list one item per line, the empty lines left out.
+export const recordDraft = (record: ProjectRecord, name: string) => {
+  const value = record.payload[name];
+  return Array.isArray(value) ? value.join('\n') : typeof value === 'string' ? value : '';
+};
+export const sentValue = (record: ProjectRecord, name: string, draft: string): string | string[] =>
+  isListField(record, name) ? draft.split('\n').map(line => line.trim()).filter(Boolean) : draft.trim();
+export const recordEditBody = (project: Project | null, ref: string, field: string, value: string | string[]) =>
+  ({ ref, field, value, ...(project && { base_rev: project.head }) });
+
+// What a record says, then who wrote it and, for each field a person wrote or confirmed, who did: beside the assistant, never in its place.
+export function recordFacts(record: ProjectRecord): { name: string; value: string }[] {
+  const facts = recordFields(record).map(({ name, label }) => ({ name: label, value: recordValue(record.payload[name]) }));
+  facts.push({ name: 'Scritto da', value: producerText(record.sources.payload ?? { origin: record.provenance }) });
+  for (const { name, label } of recordFields(record)) {
+    const chosen = record.fields[recordPointer(name)];
+    if (chosen?.origin === 'manual' && chosen.author) facts.push({ name: `${label}: scritto da`, value: chosen.author });
+    if (chosen?.confirmed_by) facts.push({ name: `${label}: confermato da`, value: chosen.confirmed_by });
   }
   return facts;
+}
+// Whether the record holds what is searched, in its key or in any text it has, case aside: a search of nothing holds them all.
+export function recordMatches(record: ProjectRecord, search: string): boolean {
+  const wanted = search.trim().toLocaleLowerCase('it');
+  if (!wanted) return true;
+  const texts = [record.key, ...Object.values(record.payload).flatMap(value => (Array.isArray(value) ? value : [value]))];
+  return texts.some(text => typeof text === 'string' && text.toLocaleLowerCase('it').includes(wanted));
 }
 
 // The revisions that changed a node or a flow of the graph (its id is the file's key), the newest first; all of them without one.

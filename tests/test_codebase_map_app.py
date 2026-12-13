@@ -2647,6 +2647,19 @@ def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_fiel
         assert card["fields"] == {"/payload/purpose": {"origin": "model", "producer": "meta_code", "confirmed_by": person}}
         (edit,) = request(port, "/api/app/project/history")[1]["revisions"][-1]["edits"]
         assert (edit["key"], edit["field_path"], edit["action"]) == ("card:s1", "/payload/purpose", "confirm")
+        # the person writes a field by hand, as its store would take it; the key, a node's field or a wrong shape is refused
+        for field, value in (("/payload/symbol", "other"), ("/payload/side_effects", "not a list"), ("name", "x"),
+                             ("/payload/purpose", "x" * 2001)):
+            assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": field, "value": value})[0] == 400
+        assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": "/payload/side_effects",
+                                                       "value": ["writes the ledger", "sends a mail"]}) == (200, {"rev": 3})
+        (card,) = request(port, "/api/app/project/records")[1]["records"]
+        assert card["payload"]["side_effects"] == ["writes the ledger", "sends a mail"]
+        assert card["fields"]["/payload/side_effects"] == {"origin": "manual", "author": person}
+        assert request(port, "/api/app/project/release", {"ref": "card:s1", "field": "/payload/side_effects"}) == (200, {"rev": 4})
+        listed = request(port, "/api/app/project/records")[1]
+        assert listed["records"][0]["payload"]["side_effects"] == ["writes the ledger"]
+        assert "purpose" in listed["editable"] and "symbol" not in listed["editable"]
     finally:
         app.close()
         server.shutdown()

@@ -1,14 +1,15 @@
 // Lists to read and copy, so not rows to press, and what opens in place: what is under a closed row is not drawn.
-import { useState } from 'react';
+import { isValidElement, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Column, ScrollArea } from '@acaprino/sigrid/primitives';
 import { Disclosure } from '@acaprino/sigrid/components';
 
 type ListProps = { label: string; items: readonly ReactNode[]; ordered?: boolean };
 
+// An item with a key keeps it, so what is open under it stays with it when the list is filtered.
 export function List({ label, items, ordered = false }: ListProps) {
   return <Column as={ordered ? 'ol' : 'ul'} gap={ordered ? 'md' : 'sm'} aria-label={label}>
-    {items.map((item, index) => <Column as="li" key={index} gap="xs">{item}</Column>)}</Column>;
+    {items.map((item, index) => <Column as="li" key={isValidElement(item) && item.key !== null ? item.key : index} gap="xs">{item}</Column>)}</Column>;
 }
 
 export function Fold({ label, summary, children }: { label: string; summary?: ReactNode; children: ReactNode }) {

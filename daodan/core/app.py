@@ -698,8 +698,9 @@ class App:
 
     def project_records(self, query: dict) -> dict:
         """The records of the head of `kind` (`project_records.KINDS`, `card` if left out), each with who wrote and
-        who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer):
-        `{"head", "records": [{id, kind, key, payload, provenance, sources, fields}]}`."""
+        who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer), and the
+        fields of the kind a person changes by hand (`project_records.EDITABLE`):
+        `{"head", "editable", "records": [{id, kind, key, payload, provenance, sources, fields}]}`."""
         from daodan.core import project_records
         kind = query.get("kind", "card")
         if kind not in project_records.KINDS:
@@ -707,7 +708,7 @@ class App:
         with self._reading() as db:
             rev = project_file.head(db)
             details = project_file.edit_details(db, rev)
-            return {"head": rev, "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
+            return {"head": rev, "editable": list(project_records.EDITABLE[kind]), "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
                                              for item in project_records.kept(db, rev, kind)]}
 
     def project_field(self, query: dict) -> dict:
@@ -733,25 +734,36 @@ class App:
                                   if row["kind"] == "record" and row["fields"]["kind"] == "identity_match"]}
 
     def project_edit(self, body: dict) -> dict:
-        """A choice made by hand: `{"ref": <node or flow id of the graph>, "field": "name" | "description", "value":
-        <text>, "base_rev": <the head it was made on, the head if left out>}`, by the person using the app."""
-        field, value = project_file.FIELDS.get(body.get("field")), body.get("value")
-        if field is None or not isinstance(value, str) or not isinstance(body.get("ref"), str):
-            raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}) and a text")
+        """A choice made by hand: `{"ref": <node or flow id of the graph, or a record's key>, "field": "name" |
+        "description" | "/payload/<field>", "value": <a text, or a list of texts for a card's list>, "base_rev": <the
+        head it was made on, the head if left out>}`, by the person using the app. A node or a flow takes a text in its
+        name or description; a record a value its store would take (`project_records.checked`)."""
+        field, value = self._field_path(body.get("field")), body.get("value")
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}, /payload/<field>) and a value")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if type(base) is not int:
                 raise ValueError("base_rev is a revision number")
-            rev = project_file.edit(db, object_id=project_file.find(db, body["ref"]), field_path=field, value=value,
-                                    author=_author(), base_rev=base)
+            object_id = project_file.find(db, body["ref"])
+            row = project_file.state(db, base, [object_id]).get(object_id)
+            if row is not None and (row["kind"] == "record") != field.startswith("/payload/"):
+                raise ValueError("a node or a flow takes a name or a description, a record a field of its payload")
+            if field.startswith("/payload/"):
+                from daodan.core import project_records
+                value = project_records.checked(row and row["fields"], field, value)
+            elif not isinstance(value, str):
+                raise ValueError("a name or a description is a text")
+            rev = project_file.edit(db, object_id=object_id, field_path=field, value=value, author=_author(), base_rev=base)
         return {"rev": rev}
 
     def project_release(self, body: dict) -> dict:
-        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph>, "field": "name" |
-        "description", "base_rev": <the head it was made on, the head if left out>}`."""
-        field = project_file.FIELDS.get(body.get("field"))
+        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph, or a record's key>,
+        "field": "name" | "description" | "/payload/<field>", "base_rev": <the head it was made on, the head if left
+        out>}`."""
+        field = self._field_path(body.get("field"))
         if field is None or not isinstance(body.get("ref"), str):
-            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)})")
+            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)}, /payload/<field>)")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if not isinstance(base, int) or isinstance(base, bool):
