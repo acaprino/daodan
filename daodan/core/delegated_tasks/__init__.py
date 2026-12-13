@@ -154,6 +154,17 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
     down: list[bool] = []  # the provider failed a call twice (`unreachable`): no further call is sent
 
     def ask(system: str, schema: dict, text: str) -> dict | None:
+        try:
+            return invoke(system, schema, text)
+        except Exception:
+            if not task.private:
+                raise
+            # A provider exception may quote its request, even for an otherwise valid schema.
+            failed.append(gap("box_engine_failed", "provider failure"))
+            down.append(True)
+            return None
+
+    def invoke(system: str, schema: dict, text: str) -> dict | None:
         from daodan.core import secret_mask
         if down:
             return None
@@ -165,7 +176,7 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         with tempfile.TemporaryDirectory(prefix="daodan-task-") as folder:
             outcome = engine.run(
                 {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder,
-                 **({"retry_on_transient": True} if task.name == "commands" else {})},
+                 **({"retry_on_transient": True} if task.name in ("commands", "hosts") else {})},
                 (lambda *_args, **_kwargs: None) if task.private else say, cancelled,
             )
         if outcome["state"] != "done":

@@ -26,8 +26,7 @@ OUTPUT = commands._object(reviews={"type": "array", "items": REVIEW})
 
 def _verified(manifest: Path) -> dict:
     record = stack_recognition.verified_record(technologies.path(manifest), technologies.SCHEMA)
-    stack = stack_recognition.fresh(manifest)
-    if not record or not stack or record["stack_digest"] != stack["inputs_digest"]:
+    if not record or technologies.state(manifest) != "fresh":
         raise ValueError("review requires current verified technologies, run find_modules first")
     return record
 
@@ -68,11 +67,12 @@ def check(data: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
     """Join by site number. All provenance comes from Daodan, only the closed context from the model."""
     proposals, seen, gaps = [], set(), []
     for item in output["reviews"]:
-        if item is None or item["site"] in seen:
+        site = item["site"] if item else None
+        if type(site) is not int or site in seen or not 1 <= site <= len(data["sites"]):
             gaps.append(delegated_tasks.gap("box_hosts_dropped", "duplicate or unknown site"))
             continue
-        seen.add(item["site"])
-        row = data["sites"][item["site"] - 1]
+        seen.add(site)
+        row = data["sites"][site - 1]
         literal = row["basis"] == "literal"
         if literal or item["context"] != "unclear":
             proposals.append({**row, "source": stack_recognition.HOST_SOURCE, "context": item["context"],
@@ -90,11 +90,15 @@ def path(manifest: Path) -> Path:
 
 
 def state(manifest: Path, *, record: dict, environment=os.environ) -> str:
+    if not record.get("inputs_digest"):
+        return "missing"
     return delegated_tasks.state(TASK, path(manifest), record["inputs_digest"], environment)
 
 
 def recorded(manifest: Path, record: dict, environment=os.environ) -> dict | None:
     """A read never calls a model or attaches a proposal to another analysis."""
+    if not record.get("inputs_digest"):
+        return None
     review = delegated_tasks.recorded(path(manifest), TASK)
     key = delegated_tasks.digest(TASK, record["inputs_digest"], delegated_tasks.raw_setting(NAME, environment))
     return review if review.get("digest") == key else None
