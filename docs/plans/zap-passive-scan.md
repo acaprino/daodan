@@ -206,9 +206,11 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `9bc9e7bb`, nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
   verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
   e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
-- [ ] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
+- [x] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
   risposte dalla rete, cache, service worker ed errori. Contare aperture, chiusure e scambi
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
+  I [conteggi](../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)
+  coprono ciò che il contesto del browser riporta: non provano che ogni scambio sia stato visto.
 - [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
