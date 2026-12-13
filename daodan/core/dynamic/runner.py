@@ -376,6 +376,8 @@ def build_scripts(
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
         )
+        if one.get("passive"):  # its visit runs after the execution, behind ZAP, in a phase of its own (`passive_run`)
+            line = f"echo 'DAODAN-PASSIVE {number}'"
         if verify:
             wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
             for technology in preparation.TECHNOLOGIES.values():
@@ -907,6 +909,7 @@ def run_processes(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=opts.get("outputs", [OUT]),
                 replay_execution=opts.get("replay_execution", True),
+                **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
                 **preparation.resources(*experts, shape=(cpus, limit),
                                         env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)

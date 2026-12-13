@@ -70,7 +70,12 @@ class Leftover(RuntimeError):
 def supported(engine: container.Engine) -> bool:
     """Only where the layout was measured: Daodan's own Kiri at `KIRI_VERSION` on Linux, whose internal network keeps
     the host off the bridge (`container.internal_network`). WSL 2 is not measured."""
-    return sys.platform == "linux" and engine.name.startswith(f"daodan-kiri@{container.KIRI_VERSION}+")
+    return platform() and engine.name.startswith(f"daodan-kiri@{container.KIRI_VERSION}+")
+
+
+def platform() -> bool:
+    """Where the layout can run before an engine answers: Linux (`supported` checks the engine itself)."""
+    return sys.platform == "linux"
 
 
 def zap_port(port: int) -> int:

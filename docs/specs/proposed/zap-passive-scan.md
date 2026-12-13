@@ -196,7 +196,9 @@ by the fixture. The undeclared combination stayed blocked and ZAP saw just the o
 twelve exchanges. The owner adopted these links on 2026-12-13 ([ADR](../../adr/2026-12-13-run-passive-zap-in-kiri.md)).
 `passive_route.admitted` identifies the authorised services from the run's own service specs and
 Kiri's rows (ready, with the ports Kiri checked), independently of page content or redirects.
-A loopback address alone grants nothing.
+A loopback address alone grants nothing. In the launcher an image app's visit runs after the execution
+(`passive_run`, through `container.run_once`'s `after_execute`), one browser phase behind ZAP's router or, if the
+route cannot be laid, the same phase on the pod's network with `passive_scan_not_started`.
 
 The [recovery series](../../../benchmarks/zap-proxy/README.md#recovery-results) used
 run-specific port approvals on two fixtures. Both detected a secondary service that

@@ -500,6 +500,53 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
         assert "passive_requested" not in plan
 
 
+@pytest.mark.parametrize("linux", [True, False])
+def test_an_image_app_goes_behind_zap_after_the_execution_and_a_process_app_keeps_its_gap(tmp_path, linux):
+    from daodan.core.dynamic import passive_run
+    image = {**start("web", "image", runner="docker"), "surface": "web", "image": {"image": "shop"}, "port": 8080}
+    process = {**start("site", "dev"), "surface": "web"}
+    picked = [{**one, "kind": "starts", "source": "project"} for one in (image, process)]
+    with mock.patch.object(app.zap, "platform", return_value=linux):
+        planned = app.plan({"starts": [image, process]}, explore=True, picked=picked,
+                           choices=[{**one, "passive_scan": True} for one in picked])
+    gaps = {g["root"]: g["detail"] for g in planned["gaps"] if g["kind"] == "passive_scan_not_started"}
+    behind = [one for one in planned["apps"] if one.get("passive")]
+    assert "image apps" in gaps["site"]
+    if not linux:
+        assert not behind and "Kiri on Linux" in gaps["web"]
+        assert "after_execute" not in app._browser_run_options(planned)
+        return
+    [one] = behind
+    assert one["root"] == "web" and "web" not in gaps
+    visits = app._browser_run_options(planned)["after_execute"]
+    number = one.get("_index", planned["apps"].index(one))
+    assert isinstance(visits, passive_run.Visits) and visits.apps[number]["port"] == 8080
+    outputs = app._ordinary_outputs(planned)
+    assert f"app-{number}.json" not in outputs and f"explore-{number}.json" not in outputs
+    _, execute = runner_module.build_scripts(planned, [])
+    assert f"echo 'DAODAN-PASSIVE {number}'" in execute and f"driver-{number}.log" not in execute
+    assert passive_run.marked(f"DAODAN-PASSIVE {number}\nDAODAN-PASSIVE x\n") == {number}
+
+
+@pytest.mark.parametrize("written,expected", [
+    (None, {"passive_gap": "passive_scan_not_started"}),
+    ('{"gap": "passive_scan_not_started", "detail": "route"}', {"passive_gap": "passive_scan_not_started"}),
+    ('{"gap": "passive_scan_not_finished"}', {"passive": {"version": "2.17.1", "coverage": "passive_scan_not_finished",
+                                                          "alerts": [], "counts": {}}}),
+    ('{"passive": {"version": "2.17.1", "coverage": "complete", "alerts": [{"url": "/?q=raw"}]}}',
+     {"passive_gap": "passive_scan_not_started"}),
+    ('{"passive": {"version": "2.17.1", "coverage": "complete", "withheld": 1, "alerts": [{"rule": "10038", '
+     '"name": "CSP", "risk": "Medium", "confidence": "High", "method": "GET", "url": "/", "cwe": 693, "raw": "x"}]}}',
+     {"passive": {"version": "2.17.1", "coverage": "complete", "counts": {"Medium": 1}, "alerts": [
+         {"rule": "10038", "name": "CSP", "risk": "Medium", "confidence": "High", "method": "GET", "url": "/",
+          "cwe": 693, "exact": False}]}}),
+])
+def test_the_record_takes_zap_s_verdict_only_through_the_second_boundary(tmp_path, written, expected):
+    if written is not None:
+        (tmp_path / "passive-0.json").write_text(written, encoding="utf-8")
+    assert app._passive_verdict(tmp_path, 0) == expected
+
+
 def test_requested_outputs_cover_the_whole_execution_and_preserve_original_module_numbers():
     planned = {"passive_requested": True, "explore": True, "apps": [
         {"_index": 1, "build": build("a"), "verify": [{"argv": ["npm", "test"]}, {}]},

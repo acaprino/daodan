@@ -2165,7 +2165,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
-             replay_execution: bool = True) -> dict:
+             replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2204,6 +2204,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     With `generate` (`preparation.rebuild`'s lines: the lifecycle scripts of the packages the preparation restored
     without them), a phase behind the proxy runs it after the preparation, as its user, its output in `prepare.log`;
     the CI's steps then run in a phase of their own after it (`T3.A.6d`).
+    With `after_execute`, once the execution exited and while the pod and its services still run, it is called with
+    the run's `{engine, network, services, rows, boxes, egress, limits, out_dir}` (the pod's services as started,
+    Kiri's rows for them and their containers, and the pod's own proxy), and what it returns joins the result: the
+    passive visit behind ZAP (`dynamic.passive_run`), which runs no code of the project.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     _check_out_dir(project, out_dir)
@@ -2235,6 +2239,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
     execution_started = False
+    started: list[dict] = []  # the pod's services as Kiri started them, in their order (`start_services`)
     run = running(found, token)  # what the engine keeps for this run, on record before it exists (`hold`)
     mark = HELD.set(run)
     service_images = []
@@ -2417,7 +2422,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout)
                     if pod:
                         joined = f"container:{pod}"
-                        served += start_services(engine_cli, pinned, joined, limits, token, copy)
+                        started = start_services(engine_cli, pinned, joined, limits, token, copy)
+                        served += started
                     else:
                         served, pinned = served + unstarted(failure), []
                 user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
@@ -2473,7 +2479,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
                     joined = f"container:{pod}"
-                    served += start_services(engine_cli, pinned, joined, limits, token, copy)
+                    started = start_services(engine_cli, pinned, joined, limits, token, copy)
+                    served += started
                 else:
                     served += unstarted(failure)
             report()
@@ -2488,6 +2495,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
             if "cause" in row:
                 result["cause"] = row["cause"]
+            if after_execute and joined and row.get("outcome") == "exited":
+                result.update(after_execute({
+                    "engine": found, "network": joined, "services": pinned, "rows": started,
+                    "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
+                    "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir}))
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap

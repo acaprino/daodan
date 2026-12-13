@@ -1727,3 +1727,28 @@ On the old driver the proxy saw nothing and the lost-proxy case pressed through
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py -q -k 'proxy_lost or behind_zap or each_visit_counts'"
 ```
+
+### Image apps behind ZAP in the launcher (before measurement)
+
+An image app is a pod service, so its visit can leave the execution's
+container. The plan marks it `passive` (on Linux), the execution only prints
+`DAODAN-PASSIVE <n>` once its tests passed, and `container.run_once` calls
+`dynamic/passive_run.py` (`after_execute`) while the pod still runs. Decision
+rule, written before the run: with the engine's phases as doubles
+([test](../../tests/test_passive_run.py)), a complete verdict needs the
+reader's HMACs equal to the browser's, a drained queue and no process killed
+for memory; the browser phase must mount no volume, carry the run's secret only
+as a copied file and never see ZAP's key, which only the reader's copy holds.
+A route that cannot be laid (setup, HTTPS origin, closed port, another engine)
+must give exactly one ordinary visit on the pod's network behind the run's
+proxy and `passive_scan_not_started`; an engine error must never become a clean
+scan. A process app keeps `passive_scan_not_started` with its own cause.
+
+On `bd2e8335` the hook was refused (`TypeError` on `after_execute`). With the
+change, 526 tests passed across the launcher, container, services, ZAP,
+reader and route suites (`ap-KAy0cZSR6E5GYZyjnC84JZ`). The whole path in Kiri is
+not yet run.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_run.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_dynamic_services.py -q"
+```

@@ -207,6 +207,17 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser.
+  Le app immagine (servizi del pod) sono collegate: il piano le segna `passive` su Linux, l'esecuzione lascia
+  solo il segno `DAODAN-PASSIVE <n>` dopo i test, e `container.run_once(after_execute=...)` chiama
+  [`dynamic/passive_run.py`](../../daodan/core/dynamic/passive_run.py) col pod ancora vivo: porta controllata da Kiri,
+  sonda TLS, `zap.route`, browser in una fase propria dietro il router (nessun volume, segreto delle HMAC in un file
+  copiato), lettore nello spazio di rete di ZAP, verdetto in `passive-<n>.json` letto da `passive.checked`.
+  Se la rotta non si stende resta una sola visita ordinaria con `passive_scan_not_started`; HMAC diverse, coda non
+  esaurita o un processo ucciso per memoria danno `passive_scan_not_finished`.
+  [Prova](../../tests/test_passive_run.py) con le fasi come doppioni (526 test verdi su Modal,
+  `ap-KAy0cZSR6E5GYZyjnC84JZ`; rosso del gancio su `bd2e8335`: `TypeError` su `after_execute`).
+  Restano aperti: la prova in Kiri del percorso intero e le app processo, che condividono il container del
+  browser e mantengono la lacuna finché il loro percorso non è misurato (decisione del proprietario: ogni app).
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.

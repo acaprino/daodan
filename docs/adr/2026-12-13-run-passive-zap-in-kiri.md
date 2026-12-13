@@ -35,7 +35,9 @@ the process app keeps its gap until it is measured in Kiri.
 
 The engine holds the layout (`daodan/core/dynamic/zap.py`): the HAProxy configurations and ZAP's key are
 files copied into each container before it starts, never text a shell reads, and each name in them is a
-checked host of letters, digits, `-`, `.` and `_`.
+checked host of letters, digits, `-`, `.` and `_`. For an image app the launcher runs the visit after the
+execution, while the pod still runs (`daodan/core/dynamic/passive_run.py`): the browser gets a phase of its own
+behind the router, with no volume, and the reader's verdict reaches the record only through `passive.checked`.
 
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback
