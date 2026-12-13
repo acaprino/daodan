@@ -215,6 +215,9 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     assert result["state"] == "partial" and result["gaps"]["installed_evidence_unavailable"] == 1
     assert manifest.with_name("flow-links.json").read_text() == "{}"
     assert not marker.exists()
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("DELETE FROM records WHERE feed='npm'")
+    assert cli.main(["scan", str(manifest)]) == 2
     broken = tmp_path / "broken.db"
     broken.write_bytes(b"damaged")
     monkeypatch.setattr(catalog, "database", lambda: broken)
@@ -789,11 +792,14 @@ def test_missing_reader_and_independent_marker_are_visible_even_with_a_healthy_m
     module = {"id": "test", "libraries": [{**base, "marker": "win32", "version": "==1.9"}],
               "resolved_libraries": [{**base, "marker": "linux", "version": "2.0"}]}
     gaps = [{"kind": "manifest_unreadable", "source": "npm-files@v4", "path": "b/package.json"},
-            {"kind": "model_failed", "source": "cargo@1", "path": "Cargo.toml"}]
+            {"kind": "model_failed", "source": "cargo@1", "path": "Cargo.toml"},
+            {"kind": "source_failed", "source": "requirements@v1", "path": "requirements.txt"},
+            {"kind": "dependency_unresolved", "source": None}]
     result = scan.report(local, {"modules": [module]}, {"gaps": gaps},
                          {"source": "index", "packages": {".": {"our-lib": "2.0"}}})
     assert result["state"] == "partial" and result["checked"] == 1
     assert result["gaps"]["model_failed"] == result["gaps"]["manifest_unreadable"] == 1
+    assert result["gaps"]["dependency_unresolved"] == result["gaps"]["source_failed"] == 1
     [missing] = result["unresolved"]
     assert missing["evidence"]["marker"] == "win32" and missing["candidates"]
 
@@ -944,3 +950,30 @@ def test_private_catalog_copy_and_fresh_restore_with_independent_keys(local, tmp
     capsys.readouterr()
     assert cli.main(["public-key"]) == 0
     assert json.loads(capsys.readouterr().out)["public_key"] != before
+
+
+@pytest.mark.security_integration
+def test_conflicting_groups_at_one_site_and_a_lock_projection_stay_distinct(local):
+    pin = {"name": "@scope/example", "version": "2.1.0", "location": "node_modules/@scope/example", "path": "package-lock.json"}
+    base = {"ecosystem": "npm", "name": pin["name"], "path": "package.json"}
+    stack = {"modules": [{"id": "web", "resolved_libraries": [{**pin, "ecosystem": "npm"}], "libraries": [
+        {**base, "version": "^2", "group": "dependencies"}, {**base, "version": "^3", "group": "peerDependencies"}]}]}
+    data = scan.report(local, stack, {"node_declarations": [{"locked": [pin]}]})
+    assert data["checked"] == 1 and len(data["findings"][0]["evidence"]) == 1
+    [missing] = data["unresolved"]
+    assert missing["requirement"] == "^3" and missing["evidence"]["group"] == "peerDependencies"
+
+
+@pytest.mark.security_integration
+def test_preflight_reports_unknown_ranges_but_keeps_checking_other_packages(local):
+    from daodan.security.preflight import npm_preflight
+    _update(local, {"npm": _zip(_record("npm", "GHSA-a", "one", events=[{"introduced": "unknown"}]),
+                                 _record("npm", "MAL-b", "two", versions=["1.2.3"]))})
+    packages = {}
+
+    def read(_):
+        return json.dumps({"packages": packages})
+
+    for name, kind in (("one", "dependency_check_unavailable"), ("two", "malicious_dependency_refused")):
+        packages["node_modules/" + name] = {"version": "1.2.3", "resolved": f"https://registry.npmjs.org/{name}.tgz"}
+        assert npm_preflight("package-lock.json", read)["kind"] == kind

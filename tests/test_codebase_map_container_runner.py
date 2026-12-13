@@ -786,3 +786,31 @@ def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path,
     with pytest.raises(container.Gap, match="no engine"):
         container_runner.runner(manifest)([command("noir")])
     assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()
+
+
+@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 in a Modal Kiri VM")
+def test_kiri_resolves_a_node_channel_before_restoring_a_moving_npm_tag(tmp_path, undecided, request):
+    from daodan.core import preparation, versions
+    project, manifest = manifest_of(tmp_path, {
+        "package.json": '{"name":"example","dependencies":{"semver":"latest"},"engines":{"node":">=20"}}',
+        ".nvmrc": "lts/*\n",
+    })
+    engine = container.find_engine()
+    request.addfinalizer(engine.stop)
+    stated = [{"tool": "node", "version": "lts/*", "declared_in": ".nvmrc"},
+              {"tool": "node", "version": ">=20", "declared_in": "package.json#engines"}]
+    root = str(project.resolve())
+    with egress.analysis(root):
+        waiting, _ = egress.preflight(root, preparation.toolchains(stated)["hosts"])
+        if waiting:
+            hosts = [row["host"] for row in waiting]
+            egress.reply(root, hosts, "once")
+            print(json.dumps({"project": root, "hosts": hosts, "answer": "once"}))
+        run = container_runner.runner(manifest, engine=engine, toolchains=stated)
+        record = premap.write(manifest, sources=(premap.npm_installed,), runner=run)
+        assert record.get("node_installations"), record["gaps"]
+        [tree] = record["node_installations"]
+        [direct] = [row for row in tree["installed"] if row["direct"]]
+        assert direct["tag"] == "latest" and direct["name"] == "semver"
+        assert versions.admits("npm", direct["tag"], direct["version"], dist_tags={"latest": direct["available"]})
+        print(json.dumps(direct))

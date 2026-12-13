@@ -19,7 +19,7 @@ def _lookup(db, feed, name):
         "SELECT payload FROM records WHERE feed=? AND name=?", (feed, name))]
 
 
-def _match(db, eco, name, version, evidence, gaps):
+def match_package(db, eco, name, version, evidence, gaps):
     matches = []
     for advisory in _lookup(db, eco, name):
         try:
@@ -126,7 +126,7 @@ def report(path: Path, stack: dict, facts: dict, environment=None, *, references
                 if same is None:
                     gaps["unresolved_tag"] += 1
                 elif not same and feeds["npm"]["state"] != "missing":
-                    candidate["findings"] = list(_match(db, "npm", name, available, [site], gaps))
+                    candidate["findings"] = list(match_package(db, "npm", name, available, [site], gaps))
                 tags.append(candidate)
         for tool in facts.get("toolchains", ()):
             kind = tool.get("tool")
@@ -150,7 +150,7 @@ def report(path: Path, stack: dict, facts: dict, environment=None, *, references
                 missing.append({"kind": "missing_feed", "ecosystem": eco, "name": name, "version": version})
                 continue
             checked += 1
-            findings.extend(_match(db, eco, name, version, sites, gaps))
+            findings.extend(match_package(db, eco, name, version, sites, gaps))
     if not packages:
         gaps["no_resolved_packages"] += 1
     gaps = dict(+gaps)

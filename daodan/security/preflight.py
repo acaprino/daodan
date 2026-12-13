@@ -21,16 +21,19 @@ def npm_preflight(path, read):
             if catalog.status(db)["npm"]["state"] == "missing":
                 raise ValueError("missing npm feed")
             seen = set()
+            gaps = Counter()
             for row in entries.get("locked", ()):
                 name, release = catalog.key("npm", row["name"]), row["version"]
                 if (name, release) in seen:
                     continue
                 seen.add((name, release))
-                for finding in scan._match(db, "npm", name, release, [], Counter()):
+                for finding in scan.match_package(db, "npm", name, release, [], gaps):
                     if finding["malware"]:
                         return {"kind": "malicious_dependency_refused", "file": path,
                                 "detail": f"Skipped npm restore for {path}. {name}@{release} matches {finding['id']}.",
                                 "remedy": "Review the advisory and replace the affected version in the lockfile."}
+            if gaps:
+                raise ValueError("uncomparable npm advisories")
     except (OSError, sqlite3.Error, ValueError, TypeError, KeyError) as error:
         return {"kind": "dependency_check_unavailable", "file": path,
                 "detail": f"Could not check {path} before npm restore ({type(error).__name__}).",
