@@ -15,6 +15,9 @@ An HTTP script cannot nominate a local file as its source map. The command store
 an explicit request to an approved start. The ordinary launcher records a gap when asked
 because it cannot establish the isolation below. The App and MCP offer no switch to turn it on.
 They can display reduced evidence from a saved analysis. A project file grants no permission.
+Each new dynamic step removes prior passive results and gaps from the working
+observations before planning, including when execution is skipped. This leaves
+the historical project revisions intact.
 
 For verified web commands, the driver checks that the started process group owns
 the selected listener before probing it. A port in a log cannot authorise a

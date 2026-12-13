@@ -44,14 +44,34 @@ def exploration_digest(digest: str, record: dict) -> str:
     return _digest([digest, graphs]) if graphs else digest
 
 
+def stored(manifest: Path) -> list[dict]:
+    """Unfiltered rows for updating the working file. Readers use apps() for snapshot matching."""
+    try:
+        held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
+        return [one for one in held if isinstance(one, dict)] if isinstance(held, list) else []
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def ordinary(row: dict) -> dict:
+    return {k: v for k, v in row.items() if k not in ("passive", "passive_gap")}
+
+
+def expire_passive(manifest: Path) -> None:
+    """Even a skipped step or an interrupted launcher starts with no current verdict."""
+    held = stored(manifest)
+    if any("passive" in row or "passive_gap" in row for row in held):
+        write(manifest, [ordinary(row) for row in held])
+
+
 def apps(manifest: Path, digest: str) -> list[dict]:
     """Only controls observed on this snapshot with the current dependency graphs."""
     from daodan.core import premap
+    held = stored(manifest)
     try:
-        held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
-        if premap.path(manifest).is_file():
+        if held and premap.path(manifest).is_file():
             digest = exploration_digest(digest, premap.load_record(manifest))
-        return [one for one in held if isinstance(one, dict) and one.get("digest") == digest]
+        return [one for one in held if one.get("digest") == digest]
     except (OSError, ValueError, KeyError, TypeError):
         return []
 

@@ -188,7 +188,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser. In `tests/test_codebase_map_container.py` verificare che `fetch` riceva solo gli output ordinari.
-- [x] Nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
+- [x] In `9bc9e7bb`, nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
   verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
   e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
 - [ ] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
@@ -209,6 +209,9 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
   riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
   nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).
+- [x] [Invalidare gli esiti precedenti](../../benchmarks/zap-proxy/README.md#stale-decisions-across-analyses-before-measurement)
+  all'ingresso del passo dinamico. Verificati il passo disabilitato, la scelta assente
+  e l'interruzione del launcher con due progetti sintetici sullo stesso snapshot.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,

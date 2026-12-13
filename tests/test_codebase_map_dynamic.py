@@ -552,6 +552,33 @@ def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
     assert not [event for event in seen if event.get("analyzer") == dynamic.APP and event["kind"] != "gap"]
 
 
+@pytest.mark.parametrize("files,command", [(APP_FILES, ["npm", "run", "dev"]),
+                                           ({"web.py": "print('toy')\n"}, ["python", "web.py"])])
+@pytest.mark.parametrize("mode", ["none", "chosen", "preselected"])
+def test_new_dynamic_step_expires_only_previous_passive_decisions(tmp_path, files, command, mode):
+    from daodan.core import observed_entries, premap
+    from daodan.core.dynamic import app
+    from daodan.core.snapshot_store import logical_digest
+
+    _, manifest = write_project(tmp_path, files)
+    with code_graph.Snapshot(manifest) as current:
+        digest = logical_digest(current.store)
+    ordinary = [{"root": root, "digest": digest, "pages": [{"url": "/home", "controls": []}]}
+                for root in (".", "other")]
+    observed_entries.write(manifest, [{**ordinary[0], "passive": {"coverage": "complete", "version": "2.17.1", "alerts": []}},
+                                      {**ordinary[1], "passive_gap": "passive_scan_not_started"}])
+    start = dict(root=".", mode="start", runner=command[0], argv=command, surface="web",
+                 declared_in=next(iter(files)), port=None, needs_build=False)
+    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+            mock.patch.object(app, "explore", side_effect=RuntimeError("interrupted")) as launch:
+        step(manifest, run_commands=mode)
+        assert launch.call_count == int(mode == "preselected")
+        assert observed_entries.apps(manifest, digest) == ordinary
+        with mock.patch.object(observed_entries, "write") as write:
+            step(manifest, run_commands="none")
+            write.assert_not_called()
+
+
 def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):
     """The app's starts are offered beside the tests, even with `none` (`OFFERED` under `APP`); with `chosen`, none
     ticked explores nothing and says no gap, and the folder ticked is the one the exploration is given."""

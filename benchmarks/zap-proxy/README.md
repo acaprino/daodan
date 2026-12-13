@@ -1284,6 +1284,22 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Stale decisions across analyses (before measurement)
+
+Use the real dynamic step with two local fixture projects and synthetic previous
+observations. Skip the step, run it without a locally approved choice, or interrupt
+the app launcher. On the same snapshot an earlier passive report or gap must not
+be presented as current. Keep ordinary observations and the saved project history.
+If the earlier decision survives in both projects, expire it before planning
+and test that a run with ordinary observations alone performs no extra write.
+
+All six [step controls](../../tests/test_codebase_map_dynamic.py) retained a stale
+decision in `ap-5lGgzpsiY45jUFCtjibKAg`. They passed after expiring the two
+fields at the start of the dynamic step. The ordinary rows survived and a
+second skipped step wrote nothing. The combined suite passed 639 tests with
+19 environment-specific skips in `ap-HRROZkcH7OZd2Vm2lC3pAr`. An earlier
+upload stopped before testing when a benchmark result changed during transfer.
+
 ### Auxiliary script reads (before measurement)
 
 Use the production Playwright reader on Modal against two private loopback HTTP

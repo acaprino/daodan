@@ -115,6 +115,11 @@ no call site
    is seeded with the static page routes of Step 5. What a press ran is kept in `observed-controls.json`
    ([Explore programmatically first](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
 
+**Lifetime of passive results.** `observed_entries.expire_passive` removes the
+previous step's `passive` and `passive_gap` from the working observations before
+planning. This also covers skipped steps and launcher exceptions. Other controls
+retain their normal snapshot and dependency checks. Saved revisions stay intact.
+
 **Reuse and retry** (`execution_cache.py`,
 [Reuse an observation run that reached its end, and retry the ones the environment failed](../../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)).
 A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every

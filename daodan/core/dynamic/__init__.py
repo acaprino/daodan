@@ -1275,6 +1275,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
 
     if run_commands not in RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
+    from daodan.core import observed_entries
+    observed_entries.expire_passive(manifest)
     from types import SimpleNamespace
     from daodan.core.pipeline import events
     from daodan.core.pipeline import plan as planning

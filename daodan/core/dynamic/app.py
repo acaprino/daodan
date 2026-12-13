@@ -783,18 +783,15 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
     """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
-    try:
-        held = json.loads(file.read_text(encoding="utf-8"))["apps"]
-    except (OSError, ValueError, KeyError, TypeError):
-        held = []
+    held = observed_entries.stored(manifest)
     roots = (
         {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
         | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     )
     # Keep ordinary observations for unselected apps, never an old scan verdict.
     apps = [
-        {k: v for k, v in one.items() if k not in ("passive", "passive_gap")} for one in held
-        if isinstance(one, dict) and one.get("digest") == digest and one.get("root") not in roots
+        observed_entries.ordinary(one) for one in held
+        if one.get("digest") == digest and one.get("root") not in roots
     ]
     unavailable = {gap["root"]: gap["kind"] for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
