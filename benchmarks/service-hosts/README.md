@@ -193,3 +193,46 @@ and do not isolate the cost of each parser.
 - [Verify on develop](https://github.com/acaprino/daodan/actions/runs/49130827566) passed on Linux
   and Windows, including 262 viewer checks, 48 taxonomy and reference tests and 132 security
   and version tests with 14 integration cases deselected.
+
+## Optional host review on 13 December 2026
+
+[Release .15](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49149076907)
+at `3a950867fedd0d9fe1fab6196a05c2aaa6bf4692` passed 3,325 tests and the isolated archive
+checks. The downloaded package was 6,817,001 bytes. Its tag, CLI, internal version, 15 WASM
+grammars and SHA-256 `eec4a33c335e321b4645840533a3131301650e234283ed1824d46fb71292227d`
+were verified against the asset and workflow before updating Daodan. The [install and
+execution canaries](https://github.com/acaprino/daodan/actions/runs/49149374265) passed all 52 tests.
+
+### Same scan, two separate outputs
+
+The [replay](https://github.com/acaprino/daodan/actions/runs/49149349517) ran three cold workers per
+runtime at `6ddfc4919`. Figures give median ms / maximum Node KiB / maximum worker KiB. No model
+ran in this measurement. The synthetic set adds two files. All real file sets and site digests
+match the baseline, and Daodan agrees with the independent API read on every literal site.
+
+| Sample | Files | Mentions | Candidates | Node 22.23.4 | Node 24.22.3 |
+|---|---:|---:|---:|---:|---:|
+| Fixture | 25 | 23 | 2 | 4702 / 471856 / 120080 | 1616 / 3398624 / 117044 |
+| Atuin | 716 | 9 | 0 | 2099 / 166376 / 264528 | 1981 / 195212 / 264528 |
+| Healthchecks | 707 | 19 | 0 | 3384 / 283288 / 264528 | 3347 / 426392 / 264528 |
+| Caprine | 28 | 0 | 0 | 547 / 165892 / 264528 | 451 / 187696 / 264528 |
+
+The fixture had 0 missing and 0 extra literal sites. Both expected dynamic candidates and no
+others survived. The three real samples contain no qualifying candidates, so there is no
+measurement of real dynamic recall or model accuracy from them. Node 24 still uses over 3 GiB
+at the mixed-grammar peak. Timings on distinct containers do not predict production latency.
+
+### Why these adapters remain
+
+- Compared with `a7238947`, the fork adds 84 lines and removes 12 across five runtime files.
+  Tree-sitter identifies an interpolation and its boundaries. A placeholder lets WHATWG validate
+  the remaining authority without expansion. Only a unique endpoint from an existing rule or
+  fixed DNS suffix can cross the CLI. There is no second parser or separate project walk.
+- Compared with `ca66dcc43`, the Daodan runtime change adds 224 lines and removes 35 across ten
+  Python files. The 111-line delegated task defines the question, selects
+  verified rows and joins the answer to citations. A model cannot supply a host, a file,
+  free-form notes or an evidence grade. The shared runner handles masking by Secretlint, schema
+  validation, transport via Mukade, cache receipts and withholding private diagnostics.
+- The pipeline, attribution, snapshot and read adapters keep proposals out of selectors, graph
+  construction and historical signs. Scan identity, setting, task version and a receipt determine reuse.
+  The two bases for one site are distinct. Failures stop the batch sequence. A read makes no model call.
