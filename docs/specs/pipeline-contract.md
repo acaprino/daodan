@@ -89,7 +89,7 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 
 ### Failure
 
-| Step | Steps after it need it (`WITHOUT` is `None`) | When it fails |
+| Step | Do later steps require its result? | When it fails |
 |---|---|---|
 | `list_files`, `read_code` | Yes | A snapshot that cannot be read stops the run at the first step that opens it, and the plan shows `list_files` `failed`. A store that holds only its inventory shows `read_code` `pending` and stops the run at `link_calls` |
 | `recognize_stack` | No | The run goes on; every source of steps 4 and 5 runs |
@@ -97,10 +97,11 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 | `find_entry_points` | No | The run goes on without routes |
 | `link_calls` | Yes | The run stops |
 | `run_and_observe` | No | The run goes on; the graph is the static one |
-| `assemble_graph` | Yes | The run stops |
+| `assemble_graph` | No | Record the assembly failure and run step 9 if selected. Propagate unexpected assembly errors after the check. |
 | `check_dependencies` | No | Record unavailable coverage and the reason. The graph verdict stands. |
 
-A step raises `StepFailed(cause, remedy)` to stop the run whatever its `WITHOUT`.
+A step raises `StepFailed(cause, remedy)` to stop dependent work. Only the independent dependency check
+can follow a failed assembly. Cancellation and an explicit stop at step 8 always end the pass there.
 
 ### Freshness and skipping
 
@@ -121,7 +122,8 @@ has no outcome. The dynamic step records `requested` separately and lists indivi
 Test completion and the assertion results are separate. An approved command missing on replay is recorded
 as `no_longer_offered` with outcome `none`. For application starts, `work[].tests` records each check's
 `path`, `state` (`passed`, `failed` or `not_run`) and `exit` when available.
-Graph assembly derives its outcome from its own verdict.
+Graph assembly derives its outcome from its own verdict. The dependency check records coverage independently.
+It keeps confirmed matches, possible matches, release notices and warnings on tag targets in separate counts.
 The history keeps available times, causes and remedies. It excludes the working plan's policy, command choices
 and environment values.
 

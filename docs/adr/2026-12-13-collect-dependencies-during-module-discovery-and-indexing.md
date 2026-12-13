@@ -46,6 +46,8 @@ the data that would be lost by removing the remaining readers.
   The Python indexer also records distributions found in each restored environment under
   `indexer.installed_packages`. The map and project revisions keep these as `installed_libraries` on the
   owning module, with the run root and producer. Installation alone creates no reference.
+  `engine_pass.indexed_dependencies` supplies step 9 with the current distributions and referenced external
+  coordinates, retaining the indexed file and producer. A partial producer leaves an explicit coverage gap.
 - Keep the evidence for each fact with its producer. A requirement, a selected version and a reference in the
   code can coexist. Use the tool's graph to establish a transitive path. A reference alone establishes
   neither directness nor execution. Retain the earlier evidence and report the cause when a source fails or
