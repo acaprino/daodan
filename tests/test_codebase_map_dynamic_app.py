@@ -1801,7 +1801,10 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
                                             ("desktop", "passive_scan_not_piloted")])
 @pytest.mark.parametrize("output", [None, '{"pages": [', '{"passive": {"coverage": "complete"}}',
-                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}'])
+                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}',
+                                     "[" * 100000, '{"pages": [{"url": "/", "controls": "x"}], "totals": {}}',
+                                     '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
+                                     '"state": "pressed", "requests": [{}]}]}], "totals": {}}'])
 def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output):
     from daodan.core import observed_entries, passive
     manifest = tmp_path / "manifest.sqlite"
@@ -1826,6 +1829,14 @@ def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface
     assert apps[0]["pages"] == [] and "passive" not in apps[0]
     assert app.record(manifest, {"apps": [entry]}, tmp_path, "same") == 0
     assert not observed_entries.apps(manifest, "same")
+
+
+@pytest.mark.parametrize("written", ["[]", "[" * 100000, result(left=[1]), result(state="port_in_use", port=None),
+                                     result(state="exited", exit=1, tail=["x"])])
+def test_a_malformed_driver_record_is_no_result(tmp_path, written):
+    # The project shares the output folder with the driver: what it writes there is no record of a start.
+    seen = observe(tmp_path, Played({"app-0.json": written}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"}))
+    assert seen["state"] == "ran" and [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"], seen
 
 
 def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):

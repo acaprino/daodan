@@ -1465,3 +1465,29 @@ a query the application prints decoded remain.
 modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_fetches_only_named_outputs_for_a_passive_request -q --tb=short"
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py::test_query_values_stay_out_of_errors_and_the_app_log -q"
 ```
+
+### Malformed driver files (before measurement)
+
+The application shares `/daodan/out` with the driver, so it can replace
+`app-<n>.json` or `explore-<n>.json`. With a fake engine on Modal, write a
+record that is a list, a record with a number in `left`, a busy-port record
+without a port and an array nested 100,000 deep. Write explorations whose
+controls are a string or whose pressed control has an empty request. If any
+case raises, saves pages a later reader cannot index or loses the planned
+passive gap, validate both files with `jsonschema` before use. Treat a
+failing file as missing. Exclude the engine's own `joined` and `handler_id`
+fields from the driver's report.
+
+In `ap-l8Cvt4V2PUIKRqkQYCQEG8` the [record cases](../../tests/test_codebase_map_dynamic_app.py)
+raised `AttributeError`, `TypeError` and `RecursionError` or reported a busy
+port `None`. The deep exploration raised `RecursionError` in both the web and
+desktop plans. The other two explorations were accepted as visits. With the
+two schemas every case passed (`ap-Km8xTZ4nsAGbZvwW2PPg0T`, 425 passed with the
+driver, flows, entries, visual and delivery suites; the two failures there belong
+to the [pointer check](#saved-evidence-pointers-before-measurement)). The
+fixtures of the existing tests still meet the schemas.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'malformed or interrupted_output'"
+```
+

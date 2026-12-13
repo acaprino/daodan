@@ -577,18 +577,48 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     )
 
 
+_TEXT, _TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
+_LINE = {"type": ["integer", "null"]}
+# What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
+# `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
+# a driver file that carries them is no exploration.
+EXPLORATION = {
+    "type": "object", "required": ["pages"],
+    "properties": {
+        "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+        "gaps": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {"kind": _TEXT}}},
+        "totals": {"type": "object"},
+    },
+    "$defs": {
+        "page": {"type": "object", "required": ["url"], "properties": {
+            "url": _TEXT, "title": _TEXT, "redirected": _TEXT, "errors": _TEXTS,
+            "controls": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
+            {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
+            "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
+            "server_node": _TEXT, "server_python": _TEXT,
+            "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
+                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+            "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
+                "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
+            "handler": {"type": "object", "properties": {
+                "name": _TEXT, "url": _TEXT, "source": {"type": ["string", "null"]}, "line": _LINE,
+                "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
+            "server_sites": {"type": "array", "items": {
+                "type": "object", "required": ["file", "line", "column", "name", "role"], "properties": {
+                    "file": _TEXT, "line": {"type": "integer"}, "column": {"type": ["integer", "null"]},
+                    "name": _TEXT, "role": _TEXT,
+                    "callees": {"type": "array", "items": {"type": "object", "required": ["kind"],
+                                                           "properties": {"kind": _TEXT}}}}}},
+            "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+    },
+}
+
+
 def _exploration(back: Path, number: int) -> dict | None:
-    """A missing or partial browser result must not erase a separate planning gap."""
-    try:
-        explored = json.loads((back / f"explore-{number}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if not isinstance(explored, dict):
-        return None
-    for rows in (explored.get("pages"), explored.get("gaps", [])):
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            return None
-    return explored
+    """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
+    return runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
 
 
 def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:

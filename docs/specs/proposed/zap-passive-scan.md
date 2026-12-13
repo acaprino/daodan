@@ -34,6 +34,11 @@ the shared execution phase as the conservative boundary. An interrupted pilot
 may leave no trusted signal of which actions it took. Preparation remains
 eligible for the ordinary retry.
 
+The engine checks the driver record and the exploration report against a JSON
+Schema before use. The application can write into the same output directory.
+A wrong type, deep nesting or a field only the engine adds counts as no result.
+The planned gap survives.
+
 For that same execution group, Kiri receives a separate copy request for each
 planned [driver result or log](../module-preparation-and-start.md#5-what-the-run-reports).
 Daodan never requests the entire output folder for this group. A missing file

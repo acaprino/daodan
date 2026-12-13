@@ -230,6 +230,10 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `935a446d` [evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
   Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
   in esecuzione resta il primo risultato con `execution_not_repeated`.
+- [x] [Leggere i file del driver con uno schema JSON](../../benchmarks/zap-proxy/README.md#malformed-driver-files-before-measurement)
+  (`jsonschema`). Un record o un rapporto con tipi sbagliati, campi del motore o annidamento
+  eccessivo vale come assente. Verificati la lacuna pianificata, `app_not_started` e
+  l'assenza di pagine illeggibili salvate.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,

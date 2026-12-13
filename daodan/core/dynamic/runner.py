@@ -412,6 +412,34 @@ def memory_gap(one: dict, step: str, path: str, limit: int, log: str, cpus: tupl
                       "commands again"}
 
 
+# The driver's record of one start (`app.cjs`), as `outcome` reads it. The project's processes share the output
+# folder, so the file is checked before use: a wrong type is no record, never an exception of the whole step.
+RECORD = {
+    "type": "object", "required": ["state"],
+    "properties": {
+        "state": {"type": "string"}, "tail": {"type": "string"}, "detail": {"type": "string"},
+        "address": {"type": ["string", "null"]}, "port": {"type": ["integer", "null"]},
+        "port_source": {"type": "string"}, "exit": {"type": ["integer", "null"]}, "signal": {"type": ["string", "null"]},
+        "seconds": {"type": "number"}, "stopped": {"type": "string"}, "window": {"type": "object"},
+        "left": {"type": "array", "items": {"type": "string"}}, "between_error": {"type": "string"},
+        "unverified_listener": {"type": "boolean"},
+    },
+    "if": {"properties": {"state": {"const": "port_in_use"}}},
+    "then": {"required": ["port"], "properties": {"port": {"type": "integer"}}},
+}
+
+
+def checked_json(path: Path, schema: dict):
+    """The JSON value of `path` when it meets `schema` (`jsonschema`, Draft 2020-12), else None. Too deep a value
+    raises `RecursionError` in the parser or the validator: none either."""
+    from jsonschema import Draft202012Validator
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+        return found if Draft202012Validator(schema).is_valid(found) else None
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")
@@ -455,9 +483,8 @@ def outcome(
             f"{command_text(one['build'])} in {one['root']} exited with code {built}: "
             f"{tail(read_text(back / f'build-{number}.log'))}",
         )
-    try:
-        found = json.loads((back / f"app-{number}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    found = checked_json(back / f"app-{number}.json", RECORD)
+    if found is None:
         return {**entry, "state": "not_started"}, gap(
             "app_not_started",
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
