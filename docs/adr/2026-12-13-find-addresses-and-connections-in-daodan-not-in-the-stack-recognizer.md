@@ -51,12 +51,16 @@ correlation. The stack recognizer returns to declarations.
 - The static reader has no rule per service, per library or per way of writing a call. It selects string nodes by
   grammar (`daodan/core/languages/_treesitter.py`) and validates an authority with the WHATWG or standard-library URL
   parser. The catalogue is applied after it, never as its filter.
-- One reconstruction serves the graph, the flows and the services. `flows.link_facts` already reads the calls the
-  analyzer resolves to a function of `daodan/data/http-clients.json`, with the argument that holds the URL, and today
-  «a URL or method that is not a literal is a gap». Rebuilding that argument from the bindings in reach closes the
-  same gap for a route inside the project and for an address outside it: the value's authority says which. The
-  static reader of addresses is this reconstruction at a call site first. A string that holds an authority and is no
-  argument of a known client is a weaker site, kept apart.
+- The reader starts from the value, never from a list of functions that make requests. No table can name every way
+  to make a call, and `daodan/data/http-clients.json` holds two clients under its three-project rule. A site is the
+  expression whose value holds an authority, rebuilt from the bindings in reach, and its owner is the function that
+  contains it. Which library sends it is not needed to say that this function names this address.
+- The same reconstruction serves the graph and the flows. `flows.link_facts` stops where this reader does: «a URL or
+  method that is not a literal is a gap». A rebuilt value closes that gap for a route inside the project and for an
+  address outside it, and the value's authority says which.
+- At run time the site comes from the runtime, one hook per language runtime and none per library: the stack of
+  project frames when a connection opens. Whether each runtime Daodan starts gives this officially is to be measured
+  before it is built.
 - A site in code and an observed connection to the same host are joined. The connection says the address is
   contacted, the site says where from, and only the site gives the graph an edge from a function to a service.
 - A failed or absent phase is a gap with its cause. It is never proof that the project contacts nothing.
@@ -87,8 +91,7 @@ correlation. The stack recognizer returns to declarations.
     a sub-step of an existing step or a new one, and whether the fast scan runs it;
   - how far a binding is followed (same file, same module, across imports, through a wrapper `http_wrappers.report`
     proves) and what the analyzer's index gives of a value. Not verified when this was written;
-  - which clients count. The table holds `fetch` and `requests` under its three-project rule, so a call through
-    `axios` or `httpx` has no site today;
+  - which runtimes give the stack at a connection through an official hook, and what it costs the run;
   - what the model may see. Today no URL and no project value reaches it. A reading in context needs the lines around
     a site, masked by Secretlint. This moves a privacy boundary and is the owner's choice;
   - whether an allowed connection is logged by the proxy for every container run or only for the app's run, and how
