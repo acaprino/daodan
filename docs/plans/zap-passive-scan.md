@@ -105,6 +105,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] Riprodurre il timeout [sotto carico controllato](../../benchmarks/zap-proxy/results/driver-pressure-vite.json)
   (`49162818`). A 60 s restano le due azioni e l'ultimo conteggio di due messaggi.
   La corsa successiva chiude a 38/38. Resta ignota la causa del [primo timeout](../../benchmarks/zap-proxy/results/resilient-vite-initial.json).
+- [x] Per i comandi web verificati, [richiedere che la porta appartenga al gruppo avviato](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
+  prima della richiesta HTTP e dopo la risposta. Con Node e Python il servizio estraneo
+  passa da due richieste ricevute a zero. La verifica riguarda l'avvio del processo.
 - [ ] Derivare dall'autorizzazione effettiva dell'esplorazione i servizi locali ammessi,
   anche con più app e servizi nella stessa rete. La prova usa due servizi scelti dal controllore.
   Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
@@ -192,7 +195,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
-- [x] Ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
+- [x] In `11d06fd0` ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
   Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
   distinguono due visite con query diverse e controllano l'intero JSON di login.
   Restano da proteggere i percorsi sensibili, il testo libero e i log dell'app.

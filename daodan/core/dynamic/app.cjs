@@ -95,9 +95,9 @@ function printedAddress(text) {
   try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
 }
 
-// procfs identifies LISTEN sockets by inode. Match them to descriptors of this process group
-// before probing a single loopback port. A sidecar or a second listener cannot select an address.
-function listenerPort(pid) {
+// procfs identifies LISTEN sockets by inode. A port in a log or a declaration
+// selects among the group's listeners. It never grants access to a neighbour.
+function listenerPort(pid, selected = null) {
   if (!pid) return null;
   const owned = new Set();
   for (const member of members(pid, entry => entry)) {
@@ -108,19 +108,23 @@ function listenerPort(pid) {
       try { owned.add(fs.readlinkSync(`${dir}/${fd}`)); } catch { /* descriptor closed */ }
     }
   }
-  const ports = new Set();
+  const ports = new Set(), other = new Set();
   for (const table of ['tcp', 'tcp6']) {
     let rows;
     try { rows = fs.readFileSync(`/proc/net/${table}`, 'utf8'); } catch { continue; }
     for (const row of rows.trim().split('\n').slice(1)) {
       const fields = row.trim().split(/\s+/);
-      if (fields[3] !== '0A' || !owned.has(`socket:[${fields[9]}]`)) continue;
+      if (fields[3] !== '0A') continue;
       const [address, port] = fields[1].split(':');
-      if (['00000000', '0100007F', '00000000000000000000000000000000',
-           '00000000000000000000000001000000'].includes(address)) ports.add(parseInt(port, 16));
+      if (!['00000000', '0100007F', '00000000000000000000000000000000',
+            '00000000000000000000000001000000'].includes(address)) continue;
+      const number = parseInt(port, 16);
+      if (selected && number !== selected) continue;
+      (owned.has(`socket:[${fields[9]}]`) ? ports : other).add(number);
     }
   }
-  return ports.size === 1 ? [...ports][0] : null;
+  const [port] = ports;
+  return ports.size === 1 && !other.has(port) ? port : null;
 }
 
 // Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
@@ -133,17 +137,24 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     if (app.ended) return { state: 'exited' };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const observed = !declared && !reportedPort && requireHttp && listenerPort(app.child?.pid);
-    const port = declared || reportedPort || observed;
+    const selected = declared || reportedPort;
+    // Image starts (--pod) have no process group here. Kiri owns their lifecycle.
+    const verifyOwner = requireHttp && app.child !== null;
+    const owned = verifyOwner && listenerPort(app.child?.pid, selected);
+    const port = selected || owned;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
-      lastProbe = { address, port, ...(observed ? { port_source: 'process' } : {}) };
-      if (await (requireHttp ? httpReady(address) : canConnect(port))) {
+      lastProbe = { address, port, ...(!selected ? { port_source: 'process' } : {}) };
+      if (verifyOwner && owned !== port) lastProbe.unverified_listener = true;
+      else if (await (requireHttp ? httpReady(address) : canConnect(port))) {
         if (app.ended) return { state: 'exited' };
-        if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
-        answered = address;
-        await sleep(HTTP_CONFIRM_MS);
-        continue;
+        if (verifyOwner && listenerPort(app.child.pid, port) !== port) lastProbe.unverified_listener = true;
+        else {
+          if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
+          answered = address;
+          await sleep(HTTP_CONFIRM_MS);
+          continue;
+        }
       }
     }
     answered = null;
@@ -223,7 +234,7 @@ async function run([out, name, cwd, port, limit, command], between) {
     try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port),
+  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
     { tail: ready.state === 'ready' ? tail(app.text) : failureDetail(app.text) });
   fs.writeFileSync(`${out}/app-${name}.log`, app.text);
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));

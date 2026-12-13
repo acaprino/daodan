@@ -1284,6 +1284,26 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Ownership of the ready address (before measurement)
+
+Run the product's verified HTTP start on Modal with a Python command and a Node
+command. Both print the address of a different local service and stay alive.
+The other service counts requests. Require zero HTTP requests, no ready result
+and no browser launch. If either driver accepts the other service, restrict
+the readiness check to the process group Daodan started. Test the positive
+cases for declared, printed and discovered ports, multiple listeners with
+an explicit choice, and a real Kiri exploration. Leave image starts owned by
+Kiri and starts without HTTP verification unchanged.
+
+The [two commands](../../tests/test_codebase_map_dynamic_app.py) each sent two
+HTTP requests to the unrelated service in `ap-7InjRBk5wrlSa3ByCPhajM`. With
+the ownership check each sent zero. A named listener of a two-listener app
+still passed. The app, runner and command suites passed on Modal in
+`ap-e9iXbweWIFsCffdvrVTm6o` (187 passed, eight environment-specific skips).
+The ordinary Kiri visit with an assigned port passed in `ap-tEJufv10DlJEKNDHeFt7mQ`.
+The check covers readiness of a process group. It provides no guarantee about
+the owner of a connection later in the visit.
+
 ### Browser output privacy (before measurement)
 
 Run the ordinary product driver on Modal with the local login fixture and a second

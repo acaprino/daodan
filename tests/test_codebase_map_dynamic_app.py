@@ -1591,6 +1591,48 @@ def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_sc
 
 
 @MODAL
+@pytest.mark.parametrize("command", ["node app.js", "python3 app.py"])
+def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command):
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    requests = []
+
+    class Other(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Other) as sidecar:
+        thread = Thread(target=sidecar.serve_forever, daemon=True)
+        thread.start()
+        try:
+            address = f"http://127.0.0.1:{sidecar.server_port}/"
+            files = {"app.js": f"console.log('{address}'); setInterval(() => {{}}, 1000)",
+                     "app.py": f"import time\nprint('{address}', flush=True)\ntime.sleep(30)"}
+            found = drive(tmp_path, files, command=command, limit=3, verify_http=True)
+            assert requests == []
+            assert found["state"] == "not_ready" and found["port"] == sidecar.server_port
+            assert found["stopped"] == "term" and not found["left"]
+            result, gaps = app._outcome(start(".", "start"), 0, None, "done", tmp_path / "out")
+            assert result["state"] == "not_started" and "address" not in result
+            assert gaps[0]["kind"] == "not_ready" and "process group" in gaps[0]["detail"]
+        finally:
+            sidecar.shutdown()
+            thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_can_name_one_of_its_own_listeners(tmp_path):
+    port = free_port()
+    server = LISTEN.format(port=port, announce=f"console.log('http://127.0.0.1:{port}/')")
+    server += "http.createServer().listen(0, '127.0.0.1');"
+    found = drive(tmp_path, {"server.js": server}, verify_http=True)
+    assert found["state"] == "ready" and found["port"] == port and closed(port)
+
+
+@MODAL
 def test_verified_web_module_uses_its_own_listener_when_no_url_is_declared(tmp_path):
     with socket.socket() as other:
         other.bind(("127.0.0.1", 0))

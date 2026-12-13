@@ -66,6 +66,10 @@ identified the missing worker update in Chromium's network log. Both isolated
 visits had zero published Kiri ports and zero Modal tunnels. A [separate visit](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
 verified recovery after VM termination with an unfinished response and no scanner.
 
+Require process ownership during HTTP readiness checks. In the [local control](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
+two commands could nominate a different service by printing its address. An app
+that passes readiness acquires no permission for other services.
+
 Reduce structured HTTP addresses before writing the browser report. Removing the
 query only from the login summary left it in the page and control records.
 Keep live capture disabled. The ordinary launcher still shares a network with the

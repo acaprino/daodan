@@ -14,6 +14,11 @@ an explicit request to an approved start. The ordinary launcher records a gap wh
 because it cannot establish the isolation below. The App and MCP offer no switch to turn it on.
 They can display reduced evidence from a saved analysis. A project file grants no permission.
 
+For verified web commands, the driver checks that the started process group owns
+the selected listener before probing it. A port in a log cannot authorise a
+neighbouring service. This check covers startup only. Image starts and service
+authorisations for the visit still require a separate isolation decision.
+
 ## Proposal
 
 **Run ZAP as a passive HTTP proxy in its own Kiri container inside the Linux analysis VM.**
