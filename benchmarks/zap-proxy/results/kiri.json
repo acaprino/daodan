@@ -1,0 +1,103 @@
+{
+ "asked": [
+  "ghcr.io"
+ ],
+ "gaps": [
+  "approval_required"
+ ],
+ "reply": "once",
+ "decision": "allow",
+ "listener_control": true,
+ "before": {
+  "listening": false,
+  "fixture": [
+   "kiri.py",
+   "modal_probe.py"
+  ],
+  "files": []
+ },
+ "during": {
+  "listening": false,
+  "fixture": [
+   "kiri.py",
+   "modal_probe.py"
+  ],
+  "files": []
+ },
+ "proxy_opens": 0,
+ "control": true,
+ "after_control": 1,
+ "run": {
+  "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+  "exit_code": 0,
+  "state": "done",
+  "services": [
+   {
+    "name": "zap",
+    "image": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+    "pinned": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+    "outcome": "ready"
+   }
+  ]
+ },
+ "after": {
+  "listening": false,
+  "fixture": [
+   "kiri.py",
+   "modal_probe.py"
+  ],
+  "files": []
+ },
+ "next_decision": "ask",
+ "fixture": {
+  "version": "2.17.1",
+  "queue_left": 0,
+  "received": [
+   "/seed",
+   "/decoy",
+   "/error"
+  ],
+  "alerts": [
+   [
+    "/decoy",
+    "10036"
+   ],
+   [
+    "/decoy",
+    "10055"
+   ],
+   [
+    "/error",
+    "10036"
+   ],
+   [
+    "/error",
+    "90022"
+   ],
+   [
+    "/seed",
+    "10010"
+   ],
+   [
+    "/seed",
+    "10020"
+   ],
+   [
+    "/seed",
+    "10021"
+   ],
+   [
+    "/seed",
+    "10036"
+   ],
+   [
+    "/seed",
+    "10038"
+   ],
+   [
+    "/seed",
+    "10054"
+   ]
+  ]
+ }
+}

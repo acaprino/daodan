@@ -1,0 +1,484 @@
+{
+ "case": "vite-react",
+ "passed": false,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 3.282,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 1.531,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.427,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "build_seconds": 14.75,
+ "build_exit": 0,
+ "node": "v26.13.0",
+ "lock": "6ffe576ef62a3ae3f2dfd065739021be54977f1b04355193a30d4bfa2b1decf2",
+ "versions": {
+  "@vitejs/plugin-react": "4.7.0",
+  "react-dom": "18.3.1",
+  "react": "18.3.1",
+  "vite": "5.4.21"
+ },
+ "pairs": [
+  {
+   "direct": {
+    "vm_kib": 892072,
+    "seconds": 7.407,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 0,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "b1f6eaec5f864c1be315c0a6b90d19577f21a83d3e2729705b23eed95a1842fd",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "isolated": {
+    "vm_kib": 1450352,
+    "tmp_kib": 202400,
+    "reader": {
+     "enabled": 62,
+     "history": "ded3fc937d1c6b954b10d66bb1a7665fa82420de851134e5e3efafa6813d375f",
+     "messages": 36,
+     "empty": true,
+     "by_rule": {
+      "10020": 1,
+      "10038": 1,
+      "10109": 1,
+      "10021": 12,
+      "10027": 8
+     },
+     "passed": true
+    },
+    "seconds": 33.168,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 2,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "ded3fc937d1c6b954b10d66bb1a7665fa82420de851134e5e3efafa6813d375f",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "checks": {
+    "controls": true,
+    "functions": true,
+    "gaps": true,
+    "script_reads": true,
+    "contexts": true,
+    "routes": true,
+    "exact_urls": false,
+    "history": true,
+    "resources": true
+   },
+   "extra": 25.761
+  },
+  {
+   "isolated": {
+    "vm_kib": 1448212,
+    "tmp_kib": 202396,
+    "reader": {
+     "enabled": 62,
+     "history": "3cfab1eff42cb5b418e2301077a62827d8892ae858b97193c269f17b18e31c0a",
+     "messages": 36,
+     "empty": true,
+     "by_rule": {
+      "10020": 1,
+      "10038": 1,
+      "10109": 1,
+      "10021": 12,
+      "10027": 8
+     },
+     "passed": true
+    },
+    "seconds": 34.649,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 2,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "3cfab1eff42cb5b418e2301077a62827d8892ae858b97193c269f17b18e31c0a",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "direct": {
+    "vm_kib": 969776,
+    "seconds": 7.39,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 3,
+     "reused": 0,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "4b3268203dab18dbbbd1b367b91407f09017baaf354208ab03cbee2a952bbd91",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "checks": {
+    "controls": true,
+    "functions": true,
+    "gaps": true,
+    "script_reads": false,
+    "contexts": true,
+    "routes": true,
+    "exact_urls": false,
+    "history": true,
+    "resources": true
+   },
+   "extra": 27.259
+  },
+  {
+   "direct": {
+    "vm_kib": 968764,
+    "seconds": 7.032,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 3,
+     "reused": 0,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "1031c5dc1411886cce0209a48e3fefaa7cb5b75aaecb5bd0d30692a87aa8d6d8",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "isolated": {
+    "vm_kib": 1445524,
+    "tmp_kib": 202400,
+    "reader": {
+     "enabled": 62,
+     "history": "5a97458f6a2f34a1579e4b1224c475d2fcf65e12aff36cd18996059466029e99",
+     "messages": 36,
+     "empty": true,
+     "by_rule": {
+      "10020": 1,
+      "10038": 1,
+      "10109": 1,
+      "10021": 12,
+      "10027": 8
+     },
+     "passed": true
+    },
+    "seconds": 31.693,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 2,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "5a97458f6a2f34a1579e4b1224c475d2fcf65e12aff36cd18996059466029e99",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "checks": {
+    "controls": true,
+    "functions": true,
+    "gaps": true,
+    "script_reads": false,
+    "contexts": true,
+    "routes": true,
+    "exact_urls": false,
+    "history": true,
+    "resources": true
+   },
+   "extra": 24.661
+  },
+  {
+   "isolated": {
+    "vm_kib": 1467916,
+    "tmp_kib": 202400,
+    "reader": {
+     "enabled": 62,
+     "history": "419b7ba5b27dc4077a90d1721d0e35f412cdd0bcbeaba9d27943c4f5d6ad954f",
+     "messages": 36,
+     "empty": true,
+     "by_rule": {
+      "10020": 1,
+      "10038": 1,
+      "10109": 1,
+      "10021": 12,
+      "10027": 8
+     },
+     "passed": true
+    },
+    "seconds": 32.765,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 2,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "419b7ba5b27dc4077a90d1721d0e35f412cdd0bcbeaba9d27943c4f5d6ad954f",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "direct": {
+    "vm_kib": 981984,
+    "seconds": 6.906,
+    "cleanup": true,
+    "exit": 0,
+    "refused": [],
+    "browser": {
+     "pages": 1,
+     "controls": 2,
+     "pressed": 2,
+     "skipped": 0,
+     "failed": 0,
+     "fingerprint": "fc1a2f2f7a8ad58548b5abbad2610bc79426b9e14e2272f0cd05d34f68447ce3",
+     "functions": 7,
+     "mapped": 7,
+     "gaps": [],
+     "visits": 3,
+     "closed": 3,
+     "peak": 2,
+     "reads": 2,
+     "reused": 0,
+     "missed": 0,
+     "foreign": 0,
+     "queries": {
+      "v": 15,
+      "t": 0,
+      "other": 0
+     },
+     "messages": 36,
+     "history": "16dfdcb3dcfa570fbc8f05ccaf1aa70618b42327416192abe710ff4dc0566a43",
+     "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+    }
+   },
+   "checks": {
+    "controls": true,
+    "functions": true,
+    "gaps": true,
+    "script_reads": true,
+    "contexts": true,
+    "routes": true,
+    "exact_urls": false,
+    "history": true,
+    "resources": true
+   },
+   "extra": 25.859
+  }
+ ],
+ "direct_repeat": {
+  "history": false,
+  "routes": true,
+  "reads": false,
+  "fingerprint": true,
+  "gaps": true
+ },
+ "without_reuse": {
+  "vm_kib": 1458288,
+  "tmp_kib": 202392,
+  "reader": {
+   "enabled": 62,
+   "history": "239bb89c67926fdb440e521241b1bc7c5aa9cb4ebf96e76ab1e00a41ef9f5ca2",
+   "messages": 36,
+   "empty": true,
+   "by_rule": {
+    "10020": 1,
+    "10038": 1,
+    "10109": 1,
+    "10021": 12,
+    "10027": 8
+   },
+   "passed": true
+  },
+  "seconds": 31.615,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "7fecd80ece18ac60bea2b84b0a1dedc452535d27536e2559d666df8e69c403d1",
+   "functions": 7,
+   "mapped": 0,
+   "gaps": [
+    "calls_unmapped"
+   ],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 3,
+   "reused": 0,
+   "missed": 3,
+   "foreign": 0,
+   "queries": {
+    "v": 15,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 36,
+   "history": "239bb89c67926fdb440e521241b1bc7c5aa9cb4ebf96e76ab1e00a41ef9f5ca2",
+   "routes": "8183f9b8b8893151c2f5e7600a2657a927fc0e1b717c0cbba2eeaf4274f377d2"
+  }
+ },
+ "cold": 27.719,
+ "warm_median": 25.859,
+ "image_removed": true,
+ "modal_tunnels": 0
+}
