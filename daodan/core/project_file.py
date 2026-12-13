@@ -766,6 +766,12 @@ def _field_key(pointer: str) -> str:
     return pointer
 
 
+def _source(sources: dict, pointer: str) -> dict | None:
+    """Who produced the field at `pointer` as a version's `sources` name it: the field itself, or the field it is
+    inside (`/payload/purpose` of a record has the producer of `payload`)."""
+    return sources.get(_field_key(pointer)) or sources.get((JsonPointer(pointer).parts or [""])[0])
+
+
 def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     """The value an analysis brings for the field of `edit` in `version` (the incoming row) and its provenance: who
     owns a manual edit, in one place (`docs/specs/project-file.md`, «Manual edits and conflicts»; [deciso, su delega, provvisorio], `T2.E.7`). The `.daodan`
@@ -774,7 +780,7 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     as every other value of the analysis does, and its change under an edit is a conflict, never a silent
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
-    producer = (version.get("sources") or {}).get(_field_key(edit["field_path"]))
+    producer = _source(version.get("sources") or {}, edit["field_path"])
     return _lookup(fields, edit["field_path"]), producer or {
         "origin": version.get("provenance") or "analysis",
         "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
@@ -970,12 +976,13 @@ FIELDS = {"name": "/name", "description": "/attributes/description"}  # what the
 
 
 def key_of(row: dict) -> str | None:
-    """The identity key of a row: the envelope's `ref` of a node or a flow."""
-    return ((row["fields"].get("attributes") or {}).get("identity") or {}).get("key")
+    """The identity key of a row: the envelope's `ref` of a node or a flow, the key of a record (`project_records`)."""
+    held = row["fields"].get("attributes") or row["fields"].get("payload")
+    return ((held if isinstance(held, dict) else {}).get("identity") or {}).get("key")
 
 
 def find(db: sqlite3.Connection, key: str) -> str:
-    """The object id of the node or flow active at the head whose identity key is `key`."""
+    """The object id of the node, flow or record active at the head whose identity key is `key`."""
     rev = head(db)
     sql = (
         "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
@@ -987,19 +994,25 @@ def find(db: sqlite3.Connection, key: str) -> str:
         " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
         " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
         " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+        " UNION ALL "
+        "SELECT v.object_id FROM versions AS v JOIN technical_records AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.payload_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.payload_json, '$.identity.key') = ?"
     )
-    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key, rev, rev, key))]
+    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key) * 3)]
     if len(found) != 1:
-        raise ProjectError(f"nessun nodo o flusso attivo con la chiave {key}")
+        raise ProjectError(f"nessun nodo, flusso o record attivo con la chiave {key}")
     return found[0]
 
 
 def _field_producer(row: dict | None, field_path: str) -> dict:
     """Who produced the field of the state row `row`: the producer the version names for it, else the object's
-    origin. A row that is not there had its absence from the analysis."""
+    origin. A field inside one the version names (`/payload/purpose` of a record) has its producer. A row that is
+    not there had its absence from the analysis."""
     if row is None:
         return {"origin": "analysis"}
-    return dict(row["sources"].get(_field_key(field_path)) or {"origin": row["provenance"]})
+    return dict(_source(row["sources"], field_path) or {"origin": row["provenance"]})
 
 
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
@@ -1131,7 +1144,8 @@ def history(db: sqlite3.Connection) -> list[dict]:
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
     keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
         "SELECT v.object_id, t.attributes_json FROM versions AS v JOIN (SELECT version_id, attributes_json FROM nodes"
-        " UNION ALL SELECT version_id, attributes_json FROM flows) AS t USING (version_id)"
+        " UNION ALL SELECT version_id, attributes_json FROM flows"
+        " UNION ALL SELECT version_id, payload_json FROM technical_records) AS t USING (version_id)"
         " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
     edits: dict[int, list] = {}
     for edit, rev, object_id, path, action, base_rev, base, value, value_of in db.execute(

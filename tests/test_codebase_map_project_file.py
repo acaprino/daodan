@@ -731,7 +731,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
                                 "map_flow:f1", "map_node:n1"]
         one = kept["card:s1"]
         assert (one["payload"]["purpose"], one["payload"]["symbol"], one["payload"]["digests"]["body_hash"]) == \
-            ("Runs the job", "run", "b") and "identity" not in one["payload"]
+            ("Runs the job", "run", "b") and "identity" not in one["payload"] and "updated_at" not in one["payload"]
         assert (one["provenance"], one["sources"]) == ("model", {"payload": {"origin": "model", "producer": "meta_code"}})
         assert kept["entry_review:v2-abc"]["payload"] == {"entry": "v2-abc", "disposition": "excluded", "reason": "a test helper"}
         assert kept["map_node:n1"]["sources"]["payload"]["producer"] == "system_map"
@@ -747,6 +747,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
         assert analyse() == 4
         (conflict,) = project_file.conflicts(db)
         assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "Runs the nightly job"}
+        assert conflict["provenance"] == {"origin": "model", "producer": "meta_code"}  # the payload's producer
         assert project_records.kept(db, kind="card")[0]["payload"]["purpose"] == "Runs the job"
         assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="alfio") == 5
         # R6: the system map is gone and a store cannot be read: their records end, with a gap that says why
@@ -768,6 +769,28 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
         assert [(item["rev"], item["active"], item["value"].get("value")) for item in
                 project_file.field_history(db, ids["flow_card:from:src/a.py::run"], "/payload/name")] == [
             (1, True, "Run"), (6, False, None), (7, True, "Run again")]
+
+
+def test_a_field_of_a_record_written_by_hand_is_taken_only_as_its_store_would_take_it():
+    """`project_records.checked`: the fields a person may write (`EDITABLE`), each checked by its store's own rule."""
+    from daodan.core import project_records
+    card = {"kind": "card", "payload": {"symbol_id": "s1", "file": "a.py", "symbol": "run", "purpose": "Runs",
+                                        "digests": {"body_hash": "b"}}}
+    assert project_records.checked(card, "/payload/notes", "Nightly") == "Nightly"
+    assert project_records.checked(card, "/payload/invariants", ["one", "two"]) == ["one", "two"]
+    flow = {"kind": "map_flow", "payload": {"id": "f1", "name": "Paga", "types": ["funzionale"]}}
+    assert project_records.checked(flow, "/payload/intent", "  Pagare un ordine ") == "Pagare un ordine"
+    review = {"kind": "entry_review", "payload": {"entry": "v2", "disposition": "excluded", "reason": "helper"}}
+    assert project_records.checked(review, "/payload/reason", " a test helper ") == "a test helper"
+    for fields, pointer, value in (
+            (card, "/payload/digests", {}), (card, "/payload/purpose", 3), (card, "/payload/invariants", "one"),
+            (card, "/payload/invariants", ["x"] * 41), (flow, "/payload/types", ["dati"]), (flow, "/payload/name", ""),
+            (flow, "/payload/name", "x" * 201), (review, "/payload/disposition", "unresolved"), (review, "/payload/reason", " "),
+            ({"kind": "map_area", "payload": {"name": "Dati"}}, "/payload/name", "Altro"),
+            ({"kind": "flow_card", "payload": {"name": "Run", "text": "a.py:1 x"}}, "/payload/text", "free text"),
+            ({"kind": "component", "attributes": {}}, "/payload/name", "x"), (None, "/payload/name", "x")):
+        with pytest.raises(ValueError):
+            project_records.checked(fields, pointer, value)
 
 
 # ---------------------------------------------------------------------------------------------------------------
