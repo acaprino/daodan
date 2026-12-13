@@ -1,0 +1,101 @@
+{
+ "all_types": [
+  0,
+  15,
+  15,
+  15
+ ],
+ "candidate": "crossplatform",
+ "digest": "sha256:128968bed4afebc7bc4d6170d34d31927f69e2b52913b164450c8567eef7100e",
+ "empty_readings": 2,
+ "history_total": 4,
+ "history_types": {
+  "http://localhost:3000/decoy": [
+   15
+  ],
+  "http://localhost:3000/error": [
+   15
+  ],
+  "http://localhost:3000/seed": [
+   15
+  ]
+ },
+ "import": {
+  "json": {
+   "Result": "OK"
+  },
+  "status": 200
+ },
+ "pairs": [
+  [
+   "http://localhost:3000/decoy",
+   "10036"
+  ],
+  [
+   "http://localhost:3000/decoy",
+   "10055"
+  ],
+  [
+   "http://localhost:3000/error",
+   "10036"
+  ],
+  [
+   "http://localhost:3000/error",
+   "90022"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10010"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10020"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10021"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10036"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10038"
+  ],
+  [
+   "http://localhost:3000/seed",
+   "10054"
+  ]
+ ],
+ "passed": true,
+ "playwright": "1.64.1",
+ "queue_left": 0,
+ "received": [
+  "/seed",
+  "/decoy",
+  "/error",
+  "/other"
+ ],
+ "recorded": [
+  "http://localhost:3000/seed",
+  "http://localhost:3000/decoy",
+  "http://localhost:3000/error"
+ ],
+ "replay": [],
+ "script": "/zap/ZAP_2.17.1/zap.sh",
+ "site_tree": [
+  "http://localhost:3000",
+  "http://localhost:3000/decoy",
+  "http://localhost:3000/error",
+  "http://localhost:3000/seed"
+ ],
+ "start_seconds": 13.2,
+ "state": "ran",
+ "version": {
+  "json": {
+   "version": "2.17.1"
+  },
+  "status": 200
+ }
+}

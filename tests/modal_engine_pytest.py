@@ -50,7 +50,9 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
         source = f"examples/{case}/source.json"
         mounted = mounted.add_local_file(REPO / source, f"{REMOTE}/{source}", copy=True)
     if command:
-        for folder in ("benchmarks/box-context", "examples"):
+        folders = (("benchmarks/zap-proxy",) if "benchmarks/zap-proxy/" in command
+                   else ("benchmarks/box-context", "examples"))
+        for folder in folders:
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
     boxes = modal.App.lookup("daodan-engine-tests-boxes", create_if_missing=True)

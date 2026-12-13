@@ -1,0 +1,312 @@
+{
+ "alert_keys": [
+  "alert",
+  "alertRef",
+  "attack",
+  "confidence",
+  "cweid",
+  "description",
+  "evidence",
+  "id",
+  "inputVector",
+  "messageId",
+  "method",
+  "name",
+  "nodeName",
+  "other",
+  "param",
+  "pluginId",
+  "reference",
+  "risk",
+  "solution",
+  "sourceMessageId",
+  "sourceid",
+  "tags",
+  "url",
+  "wascid"
+ ],
+ "alerts": {
+  "/decoy": [
+   {
+    "alert": "CSP: Failure to Define Directive with No Fallback",
+    "alertRef": "10055-13",
+    "confidence": "High",
+    "cweid": "693",
+    "evidence": "default-src 'self'; frame-ancestors 'none'; form-action 'self'",
+    "name": "CSP: Failure to Define Directive with No Fallback",
+    "param": "Content-Security-Policy",
+    "pluginId": "10055",
+    "risk": "Medium"
+   },
+   {
+    "alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "alertRef": "10036-2",
+    "confidence": "High",
+    "cweid": "497",
+    "evidence": "BaseHTTP/0.6 Python/3.12.10",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "param": "",
+    "pluginId": "10036",
+    "risk": "Low"
+   }
+  ],
+  "/error": [
+   {
+    "alert": "Application Error Disclosure",
+    "alertRef": "90022",
+    "confidence": "Medium",
+    "cweid": "550",
+    "evidence": "HTTP/1.0 500 Internal Server Error",
+    "name": "Application Error Disclosure",
+    "param": "",
+    "pluginId": "90022",
+    "risk": "Low"
+   },
+   {
+    "alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "alertRef": "10036-2",
+    "confidence": "High",
+    "cweid": "497",
+    "evidence": "BaseHTTP/0.6 Python/3.12.10",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "param": "",
+    "pluginId": "10036",
+    "risk": "Low"
+   }
+  ],
+  "/generic": [
+   {
+    "alert": "Application Error Disclosure",
+    "alertRef": "90022",
+    "confidence": "Medium",
+    "cweid": "550",
+    "evidence": "HTTP/1.0 500 Internal Server Error",
+    "name": "Application Error Disclosure",
+    "param": "",
+    "pluginId": "90022",
+    "risk": "Low"
+   },
+   {
+    "alert": "Information Disclosure - Debug Error Messages",
+    "alertRef": "10023",
+    "confidence": "Medium",
+    "cweid": "1295",
+    "evidence": "Internal Server Error",
+    "name": "Information Disclosure - Debug Error Messages",
+    "param": "",
+    "pluginId": "10023",
+    "risk": "Low"
+   },
+   {
+    "alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "alertRef": "10036-2",
+    "confidence": "High",
+    "cweid": "497",
+    "evidence": "BaseHTTP/0.6 Python/3.12.10",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "param": "",
+    "pluginId": "10036",
+    "risk": "Low"
+   }
+  ],
+  "/seed": [
+   {
+    "alert": "Missing Anti-clickjacking Header",
+    "alertRef": "10020-1",
+    "confidence": "Medium",
+    "cweid": "1021",
+    "evidence": "",
+    "name": "Missing Anti-clickjacking Header",
+    "param": "x-frame-options",
+    "pluginId": "10020",
+    "risk": "Medium"
+   },
+   {
+    "alert": "Content Security Policy (CSP) Header Not Set",
+    "alertRef": "10038-1",
+    "confidence": "High",
+    "cweid": "693",
+    "evidence": "",
+    "name": "Content Security Policy (CSP) Header Not Set",
+    "param": "",
+    "pluginId": "10038",
+    "risk": "Medium"
+   },
+   {
+    "alert": "Cookie No HttpOnly Flag",
+    "alertRef": "10010",
+    "confidence": "Medium",
+    "cweid": "1004",
+    "evidence": "Set-Cookie: session",
+    "name": "Cookie No HttpOnly Flag",
+    "param": "session",
+    "pluginId": "10010",
+    "risk": "Low"
+   },
+   {
+    "alert": "Cookie without SameSite Attribute",
+    "alertRef": "10054-1",
+    "confidence": "Medium",
+    "cweid": "1275",
+    "evidence": "Set-Cookie: session",
+    "name": "Cookie without SameSite Attribute",
+    "param": "session",
+    "pluginId": "10054",
+    "risk": "Low"
+   },
+   {
+    "alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "alertRef": "10036-2",
+    "confidence": "High",
+    "cweid": "497",
+    "evidence": "BaseHTTP/0.6 Python/3.12.10",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "param": "",
+    "pluginId": "10036",
+    "risk": "Low"
+   },
+   {
+    "alert": "X-Content-Type-Options Header Missing",
+    "alertRef": "10021",
+    "confidence": "Medium",
+    "cweid": "693",
+    "evidence": "",
+    "name": "X-Content-Type-Options Header Missing",
+    "param": "x-content-type-options",
+    "pluginId": "10021",
+    "risk": "Low"
+   }
+  ]
+ },
+ "api_without_key": {
+  "alert/view/alerts": {
+   "status": null,
+   "text": "Remote end closed connection without response"
+  },
+  "core/view/version": {
+   "status": null,
+   "text": "Remote end closed connection without response"
+  },
+  "pscan/view/recordsToScan": {
+   "status": null,
+   "text": "Remote end closed connection without response"
+  }
+ },
+ "candidate": "core",
+ "decoy_alerts_of_seeds": [],
+ "digest": "sha256:2701b3e6b2df74d6c68af6aa3a1bbe0185eb3ba56c304fd48e921c4beefa5070",
+ "log_mentions": [
+  "java.net.UnknownHostException: modal: modal: Temporary failure in name resolution",
+  "Caused by: java.net.UnknownHostException: modal: Temporary failure in name resolution",
+  "java.net.UnknownHostException: modal: modal: Temporary failure in name resolution",
+  "Caused by: java.net.UnknownHostException: modal: Temporary failure in name resolution",
+  "6153 [ZAP-daemon] INFO  org.parosproxy.paros.extension.ExtensionLoader - Initializing Auto-update Extension - Allows ZAP to check for updates",
+  "6259 [ZAP-daemon] INFO  org.zaproxy.addon.network.ConnectionOptions - Unsafe SSL/TLS renegotiation disabled.",
+  "6342 [ZAP-daemon] WARN  org.zaproxy.zap.extension.autoupdate.ExtensionAutoUpdate - No check for updates for over 3 month - add-ons may well be out of date",
+  "8507 [ZAP-daemon] INFO  org.zaproxy.zap.extension.autoupdate.ExtensionAutoUpdate - Shh! No check-for-update - silent mode enabled"
+ ],
+ "peak_kb": 700856,
+ "playwright": "1.64.1",
+ "queue_left": "0",
+ "received": [
+  "/seed",
+  "/decoy",
+  "/error",
+  "/generic"
+ ],
+ "reports": {
+  "unavailable": {
+   "json": {
+    "code": "no_implementor",
+    "message": "No Implementor"
+   },
+   "status": 400
+  }
+ },
+ "rules": {
+  "env": {
+   "errors": [],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 0,
+   "to_other_proxy": [
+    "GET http://other.test/x HTTP/1.1"
+   ]
+  },
+  "loopback": {
+   "errors": [],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 1,
+   "to_other_proxy": []
+  },
+  "pac": {
+   "errors": [
+    "http://other.test/x: Page.goto: net::ERR_NAME_NOT_RESOLVED at http://other.test/x"
+   ],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 0,
+   "to_other_proxy": []
+  },
+  "pac-http": {
+   "errors": [
+    "http://other.test/x: Page.goto: net::ERR_NAME_NOT_RESOLVED at http://other.test/x"
+   ],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 0,
+   "to_other_proxy": []
+  },
+  "pac-loopback": {
+   "errors": [
+    "http://other.test/x: Page.goto: net::ERR_NAME_NOT_RESOLVED at http://other.test/x"
+   ],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 0,
+   "to_other_proxy": []
+  },
+  "pac-loopback-http": {
+   "errors": [
+    "http://other.test/x: Page.goto: net::ERR_NAME_NOT_RESOLVED at http://other.test/x"
+   ],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 0,
+   "to_other_proxy": []
+  },
+  "plain": {
+   "errors": [],
+   "received": [
+    "/seed"
+   ],
+   "through_zap": 2,
+   "to_other_proxy": []
+  }
+ },
+ "rules_passing": [],
+ "scan_seconds": 0.0,
+ "script": "/zap/ZAP_2.17.1/zap.sh",
+ "seeds_found": {
+  "/seed": [
+   "10010",
+   "10038"
+  ]
+ },
+ "start_seconds": 13.2,
+ "state": "ran",
+ "version": {
+  "json": {
+   "version": "2.17.1"
+  },
+  "status": 200
+ },
+ "visit_errors": []
+}

@@ -1,0 +1,147 @@
+{
+ "case": "archive",
+ "passed": false,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 5.472,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 10.483,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 1.008,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 775220,
+  "reader": {
+   "served": 12,
+   "exact": true,
+   "others": 2,
+   "cache": 1,
+   "passed": true
+  },
+  "seconds": 13.503,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [
+   "443",
+   "80"
+  ],
+  "browser": {
+   "redirect": 200,
+   "responses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "concurrent": [
+    200,
+    200
+   ],
+   "alias": 200,
+   "port": 200,
+   "denied": 403,
+   "tls": true,
+   "hits": 1,
+   "workers": 0,
+   "network": 12,
+   "history": "25b2b5a8c7dd8d624cddb24d79f5c95a3f0501e20f9655a90ced81e871348c64",
+   "permitted": 200
+  },
+  "completed": true
+ },
+ "archive": {
+  "vm_kib": 922300,
+  "server": {
+   "served": 12,
+   "exact": true,
+   "others": 2,
+   "cache": 1,
+   "passed": true
+  },
+  "tmp_kib": 194552,
+  "reader": {
+   "enabled": 62,
+   "loopback_only": true,
+   "read_only": true,
+   "files": 7,
+   "versions": {
+    "http/1.0": 13
+   },
+   "zero_bytes": 1,
+   "recorded": 13,
+   "recorded_exact": false,
+   "recorded_cache": 2,
+   "imported": 7,
+   "messages": 13,
+   "empty": true,
+   "rejected": {
+    "invalid request": 13
+   },
+   "parsed": 0,
+   "failure": "ValueError",
+   "at": 185
+  },
+  "seconds": 30.947,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [
+   "443",
+   "80"
+  ],
+  "browser": {
+   "redirect": 200,
+   "responses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "concurrent": [
+    200,
+    200
+   ],
+   "alias": 200,
+   "port": 200,
+   "denied": 403,
+   "tls": true,
+   "hits": 1,
+   "workers": 0,
+   "network": 12,
+   "history": "25b2b5a8c7dd8d624cddb24d79f5c95a3f0501e20f9655a90ced81e871348c64",
+   "permitted": 200
+  },
+  "completed": true
+ },
+ "checks": {
+  "same_origin": true,
+  "cache": true,
+  "chromium": true,
+  "denied": true,
+  "approved": true,
+  "scope": false,
+  "local_parity": true,
+  "capture": false
+ },
+ "modal_tunnels": 0
+}

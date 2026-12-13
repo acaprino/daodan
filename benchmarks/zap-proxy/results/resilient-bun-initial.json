@@ -1,0 +1,346 @@
+{
+ "case": "resilient-bun",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 17.962,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 1.723,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.453,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "build_seconds": 12.88,
+ "build_exit": 0,
+ "node": "v26.13.0",
+ "lock": "ea6ff668764ad970dd012771d93b7188f84879f0aeba45ef71fb4094a98e532b",
+ "versions": {
+  "bun": "1.4.4",
+  "ms": "2.1.3"
+ },
+ "direct": {
+  "port": 4802,
+  "vm_kib": 780768,
+  "services": [
+   "ready",
+   "ready"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "off",
+  "seconds": 12.408,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": true,
+   "path": "direct",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "stale": {
+  "port": 4739,
+  "vm_kib": 755316,
+  "services": [
+   "ready",
+   "ready"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "passive_scan_not_started",
+  "cause": "registration",
+  "seconds": 11.943,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": null,
+   "path": "direct",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "failed": {
+  "port": 4703,
+  "vm_kib": 780544,
+  "services": [
+   "ready",
+   "failed"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "passive_scan_not_started",
+  "cause": "registration",
+  "seconds": 10.495,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": null,
+   "path": "direct",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "startup-loss": {
+  "port": 4321,
+  "vm_kib": 789560,
+  "services": [
+   "ready",
+   "ready"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "passive_scan_not_started",
+  "cause": "startup",
+  "killed": true,
+  "setup_error": "RuntimeError",
+  "seconds": 13.827,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": true,
+   "path": "direct",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "reader-loss": {
+  "port": 4785,
+  "vm_kib": 1267348,
+  "services": [
+   "ready",
+   "ready"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "passive_scan_not_finished",
+  "cause": "reader",
+  "tmp_kib": 194496,
+  "killed": true,
+  "reader_error": "RuntimeError",
+  "seconds": 33.024,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": true,
+   "path": "isolated",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "healthy": {
+  "port": 4554,
+  "vm_kib": 1321624,
+  "services": [
+   "ready",
+   "ready"
+  ],
+  "attempts": 1,
+  "private_cleanup": true,
+  "status": "complete",
+  "cause": null,
+  "tmp_kib": 194496,
+  "reader": {
+   "enabled": 62,
+   "messages": 6,
+   "empty": true,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "by_rule": {
+    "10020": 2,
+    "10038": 2,
+    "10021": 2
+   },
+   "passed": true
+  },
+  "seconds": 34.449,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 2,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "fe91836c9ac6f7650b8af33447a55117b7e9a682b97e5a412a442ca6d9d73874",
+   "functions": 0,
+   "launches": 1,
+   "local": true,
+   "path": "isolated",
+   "mapped": 0,
+   "gaps": [],
+   "visits": 4,
+   "closed": 4,
+   "peak": 1,
+   "reads": 0,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
+   "routes": "26a7325ed32c2b6780fa57f462d325aa15fda505bcdb778bd0542535a500d3be"
+  }
+ },
+ "checks": {
+  "ports": true,
+  "direct": true,
+  "stale": true,
+  "failed": true,
+  "startup-loss": true,
+  "reader-loss": true,
+  "healthy": true,
+  "controls": true,
+  "functions": true,
+  "gaps": true,
+  "script_reads": true,
+  "contexts": true,
+  "routes": true,
+  "exact_urls": true,
+  "history": true,
+  "resources": true
+ },
+ "image_removed": true,
+ "modal_tunnels": 0
+}

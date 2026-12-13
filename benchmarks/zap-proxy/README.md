@@ -1,23 +1,33 @@
-# ZAP as a passive proxy of the exploration: proof 0
+# ZAP and the exploration
 
 ## Status
 
-Not run. The download sizes below are measured; the probe (`modal_probe.py`) is written and has never been started.
+**The [local redirect trial](#local-redirect-results) passed for two declared destinations.**
+The [isolated proxy in Kiri](#kiri-isolation-results) kept the scanner private in the synthetic tests.
+The original routing rule still changes two local redirects. A benchmark-only client restored
+the source locations lost by the isolated driver on the two script fixtures.
+The [proposal](../../docs/specs/proposed/zap-passive-scan.md)
+requires both network isolation and equivalent exploration. The earlier [browser settings](#routing)
+failed all twenty trials without the router.
+Keep [Z0](#z0-results) and the [Z1 private transfer](#z1-results) as offline comparisons.
 
 ## Question
 
-Before any code of [ZAP as a passive proxy of the exploration](../../docs/specs/proposed/zap-passive-scan.md):
+The [Kiri comparison](#kiri-comparison-results) adds a router to the original experiment and
+compares it with offline ZAP in a separate container. The earlier experiments asked these questions.
 
 1. Can Chromium be told to send the application's requests (`localhost`) through ZAP and every other request to
    another proxy, and by which rule?
 2. Which of ZAP's four official distributions is the smallest that starts without network and gives the alerts?
 3. What are the key names of an alert in the API's JSON, and does the API ask for a key from the same container?
+4. Can ZAP analyse only the recorded application exchanges directly in a network-blocked VM after Chromium exits?
+5. Can a separate Kiri browser hand the recordings to that guest without using ordinary outputs?
 
 ## Component
 
-Nothing in `daodan/` uses ZAP. The probe measures ZAP 2.17.1 and Playwright's Chromium for the proposal's sections 2,
-3 and 4; the code they would change is `daodan/core/dynamic/explore.cjs` (`browserPilot`) and
-`daodan/core/dynamic/runner.py`.
+Nothing in `daodan/` uses ZAP. The probes measure ZAP 2.17.1 and the Chromium version used by
+`daodan/core/dynamic/explore.cjs` (`browserPilot`). The original fixture is synthetic. The extended
+cases also run the two declared in-tree test applications inside Kiri.
 
 ## Method
 
@@ -25,11 +35,17 @@ Nothing in `daodan/` uses ZAP. The probe measures ZAP 2.17.1 and Playwright's Ch
 
   | Candidate | What | Download |
   | --- | --- | --- |
-  | `core` | `ZAP_2.17.1_Core.zip`, on Java 17 | 105 MB |
-  | `crossplatform` | `ZAP_2.17.1_Crossplatform.zip`, on Java 17 | 290 MB |
+  | `core` | `ZAP_2.17.1_Core.zip`, on Java 17 | 105 MiB |
+  | `crossplatform` | `ZAP_2.17.1_Crossplatform.zip`, on Java 17 | 290 MiB |
   | `bare` | `ghcr.io/zaproxy/zaproxy:bare`, `sha256:e9421ba9…21bc` | 374 MiB |
   | `stable` | `ghcr.io/zaproxy/zaproxy:stable`, `sha256:d0fa70b1…437c`, linux/amd64 | 1,033 MiB |
 
+- **Reproduction** (13 December 2026, before running). Use Playwright 1.64.1, the version in Daodan's test
+  image, Chromium headless shell, 2 CPUs and 4 GiB on Modal. Check both ZIPs against the SHA256 digests in
+  [release v2.17.1](https://github.com/zaproxy/zaproxy/releases/tag/v2.17.1). Record the running version.
+  The first build of `bare` failed before running a probe. Its Alpine base has no `apt-get`, and Playwright's
+  Chromium requires glibc. For this case run its complete root filesystem and its own JVM under `chroot` in a
+  network-blocked Modal VM, with the same Debian browser outside that root. Keep the same five rules and limits.
 - **Application.** Three pages served by the probe on `localhost:3000`: `/seed` (no `Content-Security-Policy`, a
   session cookie without `HttpOnly`), `/decoy` (the same page with the policy, `nosniff`, `X-Frame-Options` and a cookie
   with `HttpOnly` and `SameSite`), `/error` (a `500` with a Python trace). No project code runs.
@@ -51,15 +67,468 @@ Nothing in `daodan/` uses ZAP. The probe measures ZAP 2.17.1 and Playwright's Ch
 - **Measures kept** per candidate: seconds to ready, the answer of the API without a key, per rule the application's
   messages ZAP gained and the lines the listener received, the alert keys, the alerts per page, ZAP's peak resident
   memory, the lines of ZAP's log that name an update or a connection.
-- **Rerun**, one candidate per run:
+- **Cross-checks** (13 December, before running). Count the fixture's requests to rule out navigation errors.
+  Check access without the API key for the version, queue and alert views. Compare the API with two
+  Automation Framework report jobs (`traditional-json`, `sarif-json`) on the same session, allowing 30 s
+  for the plan. Count unique (rule, URL) pairs for this origin and record the keys available. Only an exact
+  match can substitute for the API. These checks do not change the decision below.
+- **Rerun**, one candidate per run (replace `core` with each of the other three names):
 
   ```
   modal run benchmarks/zap-proxy/modal_probe.py --candidate core --out benchmarks/zap-proxy/results/core.json
   ```
 
-## Decision rule
+### Diagnostic repeat (13 December, after the four runs, before repeating)
 
-Written on 12 December 2026, before any run.
+Repeat the five rules on the smallest passing package. Add two controls for the failed PAC cases. Serve
+the same PAC over HTTP on loopback instead of using a data URL and record whether Chromium fetched it.
+Try with and without the manual bypass flag. Require both destinations again. Also compare `/error` with
+`/generic`, a 500 with no trace. Count only an alert unique to the former as evidence specific to a trace.
+Keep this run separate from the selection. It cannot change the original results.
+
+```
+modal run benchmarks/zap-proxy/modal_probe.py --candidate core --controls --out benchmarks/zap-proxy/results/controls.json
+```
+
+### Registry and container control (13 December, before this separate run)
+
+In a fresh Modal VM call Daodan's `egress.preflight` with the registry of the smaller image. Record the
+request, reply `once`, then use `container.beside` to start the pinned `bare` service with the standard
+proxy environment. Check that the decision returns to `ask` after the analysis. This is an explicit
+preflight in the benchmark. The engine's own image pull does not run through the pod's proxy.
+
+Use the same three synthetic pages in the pod. A Python client uses the ZAP proxy for those pages alone.
+Require a version response within 90 s, an empty queue within 60 s and the same two seed alerts.
+Read Linux's TCP PassiveOpens counter in the egress proxy's network namespace at the end of the fixture.
+Require zero, then one after a single local control connection. Compare the host's listening port 8090,
+ZAP home and temporary paths and the fixture directory before, during and after the service.
+Use `ss -Hlnt` for TCP only and check it first on a temporary loopback listener. The original all-protocol
+query printed a netlink warning, so the repeat with this positive control supplies the host measurements.
+This tests the image in Kiri independently of browser routing. It cannot qualify a browser rule.
+
+```
+modal run tests/modal_engine_pytest.py --command "python benchmarks/zap-proxy/kiri.py" --fetch benchmarks/zap-proxy/results/kiri.json
+```
+
+### Separate question, offline HAR import (13 December, before this run)
+
+Can ZAP analyse Playwright's recorded exchanges after Chromium exits? This leaves the routing decision
+below unchanged. Use the same offline sandboxes, first Core and Cross Platform. Capture Playwright's
+full HAR for `http://localhost:3000/**` only. Visit the three fixture pages plus a fourth page on
+`127.0.0.1` at the same port. Close the context, then the browser. Start ZAP and import the file through
+`exim/importHar` with `sendRequests=false`. Keep the server running to count any replay.
+
+Require exactly the three application URLs in the recording and in ZAP's history, no further requests
+on the server, the two seed alerts on `/seed` and neither on `/decoy`. Allow 60 s for the passive queue
+with two consecutive empty readings one second apart. Compare rule/URL pairs with proof 0.
+Only fixed synthetic data is used. The HAR stays in the disposable sandbox. Export test URLs, counts and rule IDs.
+The first measurement used `core/view/urls` as history. It includes a site root even when the browser
+never visited it. The unfiltered message counter also gave four records for three URLs. ZAP's
+[SiteMap](https://github.com/zaproxy/zaproxy/blob/v2.17.1/zap/src/main/java/org/parosproxy/paros/model/SiteMap.java)
+creates temporary requests for parent nodes. Check the actual types in the next run. Require exactly one
+import (type 15) per fixture URL and only temporary records (type 0) beyond these. Keep the unfiltered
+count and check the tree after excluding the origin node. The server must still see zero replays.
+
+```
+modal run benchmarks/zap-proxy/modal_probe.py --candidate core --har
+modal run benchmarks/zap-proxy/modal_probe.py --candidate crossplatform --har
+```
+
+### Direct execution in a VM (13 December, before this repeat)
+
+The original HAR trials used Modal's default runtime. Require `runtime="vm"` and `block_network=True`
+for reruns. Keep the same 2 CPUs, 4 GiB, fixture and time limits. Run the official Cross Platform ZIP
+directly on Java 17 in the guest. Close Chromium first. The guest has no ZAP service container.
+Require the HAR checks above, removal of the raw file by collection time and exactly the same ten
+(URL, plugin ID) pairs as [the original HAR test](results/har-crossplatform.json). Retrieve only
+the synthetic measurements and terminate the VM even on failure.
+
+```
+modal run benchmarks/zap-proxy/modal_probe.py --candidate crossplatform --har --out benchmarks/zap-proxy/results/z0-vm.json
+```
+
+### Z0 · HAR acceptance tests (13 December, before the repeat)
+
+Use the [implementation plan](../../docs/plans/zap-passive-scan.md) and the same three synthetic
+responses, one VM per ZIP, 2 CPUs and 4 GiB. Keep ZAP 2.17.1 and the two release SHA-256 values in
+[`modal_probe.py`](modal_probe.py), OpenJDK 17, Playwright 1.64.1 and Chrome Headless Shell 156.0.8078.4.
+Record the running versions. Use the fixed [Cross Platform result](results/har-crossplatform.json)
+as the reference for the ten distinct pairs. Do not write a repeat to the reference.
+
+- A positive HAR run requires every direct VM check above, including the exact set of pairs.
+  Keep the result on failure. Exit 1 for a failed import or a failed check even when the probe ran to completion.
+- Core is the negative control. Expect exit 1 and HTTP 400 with `no_implementor` after the same
+  successful capture, with empty history, no alerts, no replay and no raw file left. Check the saved
+  response separately. A startup or transport error fails this control.
+- In the verdict tests, remove one non-seed pair, introduce one unexpected pair and simulate a replay
+  separately. Each must fail. Also test a substitution that leaves the number of pairs unchanged.
+
+Run the Cross Platform command above first. Check that the Core command produced a fresh result
+before testing the two saved measurements. The expected exit 1 is specific to the Core control.
+
+```sh
+status=0
+modal run benchmarks/zap-proxy/modal_probe.py --candidate core --har --out benchmarks/zap-proxy/results/z0-core.json || status=$?
+test "$status" -eq 1
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_modal_probe.py -q"
+```
+
+### Later comparisons (Z1–Z4, proposed limits set before measurement)
+
+Only the synthetic pages above enter Z0. For the later paired comparison use the two in-tree test
+projects under `tests/fixtures/benchmarks/project-model/explore-fixtures/` at Daodan commit
+`15dc7a054b85a3e68be7c807acbe98c2d15f93ce`. Their Git tree IDs are
+`b64340ae24e7bc783cb177cc42f98c77f07c8e0e` (bun-dev) and
+`cf7bb4838c36f95381695eea36671f22e1787820` (vite-react). Keep project code inside Kiri 0.3.2.
+Use the package hashes in `container.KIRI_PACKAGES` and the browser hash in `dynamic.app.BROWSER`
+at that revision. Record the guest JVM build and image digest, driver revision and resolved dependencies
+before the first pair and keep them fixed across runs. Keep ordinary network approvals. These fixtures
+do not establish costs on projects outside this sample.
+
+For each project use matched fresh application state, the same seeds, workers and driver limits,
+2 CPUs and 4 GiB total per VM. Compare passive analysis off and on once with an empty tool cache and
+three times with verified tools already present, alternating order. Disable exploration result reuse.
+Time each whole run through cleanup and report tool preparation separately. Report peak VM memory,
+peak temporary space including the session and any HAR, counts by rule, and failed or interrupted runs.
+Retain only aggregate measurements for the comparison.
+
+Require identical sets of pressed controls and observed functions for every pair, with no new
+exploration gaps, missing exchanges, replays or residual data. Require peak VM memory within 4 GiB
+without an out-of-memory kill and at most 512 MiB of scanner and recording temporary storage per app.
+The median extra time per app across the three warm pairs must be at most 30 s. Allow up to 180 s
+extra per app for the cold pair including preparation. A failed or incomplete pair prevents a pass.
+These are proposed benchmark thresholds. Platform isolation and the separate WSL 2 proof remain
+mandatory before enabling capture on that platform.
+
+### Z1 · Private transfer on Modal (before the run)
+
+Use the Z0 Cross Platform ZIP directly in a Linux VM with 2 CPUs and 4 GiB. Keep the network
+available for Kiri bootstrap and approved registry pulls. Run the synthetic service and the actual
+Node exploration driver in **separate Kiri containers** in one private pod. Use the official
+Playwright 1.64.1 Noble image by digest. Give the driver a recording pilot and the service no
+recorder files. Require two concurrent visits in addition to the initial page, three HAR files
+and five same-origin responses. Put a synthetic marker in response headers only. Test denial of
+access from the service. Put malformed members, links and excess data through the same file checks.
+
+After the recorder exits and before normal output collection, transfer only expected regular files
+using an in-guest pipe or anonymous file. Check a 4 MiB limit on this small fixture. Require the marker
+in the recordings and no marker or HAR in ordinary outputs or the exported report. Only counts and
+fixed diagnostics may leave the guest. The scanner and client must use private loopback with no other
+network interface, a private session, a per-run key, no capabilities, and no project or engine socket.
+Require five imported exchanges and no external connections or forwarded listener. Check file, port
+and traffic observers against positive controls. Exercise cancellation during writing, transfer,
+import and queue wait. Check process and file cleanup before VM disposal, including recovery after
+an abrupt stop with a second run intact. Any missing check leaves the platform unqualified. A Linux
+namespace alone cannot authorise capture. WSL 2 needs its own Windows-side observations.
+
+### Z1 replication and setup findings
+
+The initial preflight stopped when the kernel listed interfaces in addition to loopback. The repeat
+checks which interfaces are up, requires only `lo`, checks for an empty main IPv4 routing table and
+removes the worker's ability to bring other links up. This measures usable connectivity. The initial
+requirement about the total interface count remains unproven.
+
+Run the fixed fixture and the offline checks separately from the repository root.
+
+```
+modal run benchmarks/zap-proxy/modal_handoff.py
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_handoff.py benchmarks/zap-proxy/test_modal_probe.py -q"
+```
+
+The [launcher](modal_handoff.py) uses the engine test image and verifies the ZAP ZIP and the
+`playwright-core` tarball. The [guest controller](handoff.py) pins the Playwright image by digest.
+Its bundled Chrome reported 156.0.8078.80 during setup. The benchmark stops on a version mismatch.
+Use Daodan's verified [Chrome archive](../../daodan/core/dynamic/app.py) for 156.0.8078.4 with that
+image's Node and shared libraries. The application service serves two buttons on the fixed synthetic
+origin. The [pilot](visit.cjs) supplies full, embedded HARs to the product's `explore` driver.
+The transfer hook runs at the return of `container.attached`, checks that the container has exited
+and reads a bounded tar from Kiri into an anonymous guest file. It accepts three fixed names.
+
+The [scanner supervisor](scanner.py) runs Java and the API client as UID 65532, with a 512 MiB
+private tmpfs, a 1.5 GiB cgroup memory limit, a 768 MiB Java heap limit, two CPUs and 256 tasks.
+The VM can fetch tools. The scanner namespace has only loopback up and no default route.
+The output filter accepts IPv4 packets to 127.0.0.1. A separate probe to 127.0.0.2 must increment
+the drop counter once. Check subsequent deltas at completion or just before cancellation.
+
+### Z1 partial write control (13 December, before the additional run)
+
+The initial cancellation on a file event can occur after writing finishes. For a stronger control,
+limit the Node process to 1024 bytes per file just before closing the first recording context.
+Require a 1024-byte prefix of a Playwright HAR that cannot be parsed as complete JSON. Require the
+same failed writer exit, container removal and absence of an ordinary HAR export. Keep the successful
+five-response run separate. Record the first queue depth before cancelling the queue test.
+
+### Z1 Alpine compatibility (13 December, before the run)
+
+Windows starts Kiri in a dedicated WSL 2 distribution. Its base is the signed-package Alpine
+environment described in `container.ALPINE`. The current distribution installs `passt` and Kiri.
+It has no preinstalled scanner. Test a separate copy of the pinned x64 base on Modal with the
+distribution's package manager, OpenJDK 17, the same verified ZIP, and the same three-context probe.
+Record the missing dependencies before installation, the base digest, installed packages and the
+JVM version reported by the isolated worker. Keep the original engine root unchanged.
+
+Require all the Z1 transfer, isolation and cleanup checks. The extra packages are confined to
+the disposable filesystem in the VM. Never pipe a raw archive through a Windows process. Reject a
+Windows engine command before starting capture, and check again at the point of transfer.
+Linux mounts, cgroups and the network namespace in this run still use the Modal kernel. This
+measurement cannot establish Windows host isolation, WSL forwarding or recovery after a WSL restart.
+
+```
+modal run benchmarks/zap-proxy/modal_handoff.py --alpine
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_handoff.py benchmarks/zap-proxy/test_modal_probe.py tests/test_codebase_map_container.py -q -k 'test_handoff or test_modal_probe or beside_a_running_kiri or distribution_gets_pasta or failed_pasta_install or imported_distribution or distribution_registered_in_the_old or no_engine_of_the_user or where_daodan_s_kiri or without_an_engine_the_gap'"
+```
+
+### Z1 private staging observation (13 December, before the repeat)
+
+Keep the handoff directory on a separate 12 MiB tmpfs in a private mount namespace. Start an
+observer in the original guest mount namespace, under the same UID and with the same absolute path.
+Require it to detect a synthetic control file and its contents before mounting. Check again with
+three captured HARs present, with one file after interrupted transfer, and after unmounting.
+Require the original directory to remain empty at all three checks. Count only those observations.
+This tests the guest's ordinary path view. An independent check through Windows is still required.
+
+### Kiri comparison (13 December, before the run)
+
+Test two independent placements of the pinned ZAP Bare image in Kiri 0.3.2. Use the same Modal
+VM size, the pinned Node browser from Z1, the three synthetic Z0 URLs and the original ten
+URL/rule pairs. Keep Daodan's real egress proxy and its default policy. Apply the usual one-run
+registry decisions. Only the reserved name `other.test` is used for denied HTTP and HTTPS controls.
+Never forward a port, install a certificate or enable active scanning. No real application is used.
+
+1. **Live proxy.** A separate HAProxy 3.2 Alpine service in the pod selects the upstream per
+   request. Require the exact HTTP origin in the absolute target and Host. Route every CONNECT and
+   every other request to the normal egress proxy. No HAR. Compare with a direct browser control.
+2. **Offline.** Give the browser its own Kiri volume, then remove the browser and give ZAP and its
+   trusted reader read-only access. Require a private network with only loopback, no HAR copy
+   through the CLI and no Java installation in the VM. Remove the containers and volume on exit.
+
+Check response statuses and egress refusals for ports 80 and 443, one application request per
+page, no other origin in ZAP history, an empty passive queue twice and the exact ten pairs.
+Check the API with and without a key. Measure browser and scanner time separately where possible.
+A match establishes feasibility for this synthetic case only. The original 20 results stay separate.
+
+```sh
+modal run benchmarks/zap-proxy/modal_handoff.py --kiri
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy -q"
+```
+
+### Kiri isolation (13 December, before the run)
+
+Repeat the three paths above and add an isolated live path in the same disposable Modal VM.
+Reuse the pinned images, synthetic pages, limits, HTTP routing rule and real egress policy.
+Keep the application on its normal Kiri network. Give the browser and scanner separate network
+namespaces with only loopback up. Use HAProxy's Unix sockets on three private Kiri volumes for
+router to ZAP, ZAP to the app and router to egress. Give each relay only its two endpoints.
+Neither the application nor the browser nor ZAP itself receives a socket volume.
+
+- Use the exact same fixed local TCP checks in the synthetic page service and the browser on
+  both live paths. With the shared pod both must see all three listeners. With separate networks
+  the app must see only port 3000 and the browser only 8091. Require connection refused for a
+  closed port. A timeout, missing measurement or unavailable service fails the comparison.
+- From the reader in ZAP's network require the keyed API and the app relay to work, port 8091
+  to be closed and only loopback up. Check that the key, session, relay paths, configuration
+  and engine socket are absent from the app and browser. Require the observers to see their
+  own script. Compare the three live network namespace identities in the VM and retain
+  only their distinct count. Require one for the shared control and three for isolation.
+- Require the same three responses, two egress refusals, three history entries, ten URL/rule
+  pairs and empty queue. Verify removal of the extra volumes, containers and run record,
+  no forwarded port and no tunnel. Keep the shared path as a positive control only.
+
+Run `modal run benchmarks/zap-proxy/modal_handoff.py --kiri`. A pass is limited to this fixture.
+
+### Extended checks (13 December, before the run)
+
+Use the isolated network above in a fresh Modal VM per selection. Keep the three original probes
+and their ten-pair oracle unchanged. Use only the fixed toy pages and the two in-tree UI fixtures
+specified under Later comparisons. No user-supplied target, real credentials or active scan.
+
+- **Routing.** On the synthetic server compare a same-origin redirect, redirects to an alias,
+  a different port and the reserved HTTP and HTTPS destinations. Record both normal browser
+  behaviour and the routed replies. Require no foreign origin in scanner history. Record
+  differences in browser behaviour as gaps even if the scanner stays in scope. Require two
+  concurrent contexts to rendezvous, one server request for two cache reads, a duplicate GET
+  and a POST on the same path. Compare actual method, URL, status and multiplicity with the
+  server. Admit no additional request. Check a permitted registry connection separately through
+  normal egress. Never add a host to the allow list.
+- **Interruption.** Cancel startup, interrupt the private route during a visit and stop the reader
+  during the passive drain wait. Require positive phase markers, no automatic second visit, no
+  ordinary export of the test key or marker, no retained service, volume, network or forwarded
+  port. Also stop a disposable run owner abruptly and check recovery with a live peer.
+- **Exploration.** Use the actual Node `explore` driver and its Chromium pilot on the two tiny
+  fixtures. Supply the proxy only to the browser at launch and count the driver's separate
+  script reads. Install dependencies inside Kiri once per VM, record the resolved versions and
+  lock digest, then use a fresh instance of the same prepared image per run. Compare controls,
+  functions, gaps, responses and script read failures. Reject a missing or extra exchange even
+  with an empty queue. Keep only counts, timings, fingerprints and fixed failure categories.
+- **Cost.** Use the cold pair and three alternating warm pairs per fixture and the limits above.
+  Time through teardown and report image preparation separately. Include ZAP and HAProxy pulls
+  in the cold increment. Poll guest memory and scanner temporary space during each run. Report
+  sample maxima as lower bounds, alongside failures, and distinguish them from enforced limits.
+  A missing measurement, changed observation or failed threshold prevents qualification.
+
+### Extended controls after the first pair (13 December, before repeating)
+
+The Vite toy lost all seven source locations when the driver's separate client tried to fetch
+scripts on its private loopback. Keep that configuration as a negative control. Try answering
+the driver's reads from successful same-origin scripts already received by Chromium. Keep
+these responses in memory only, scoped to this fixed test. A missing script or a changed
+mapping still fails. Preserve exact exchange comparison between the browser and scanner.
+Also record method, pathname and status fingerprints separately to diagnose query changes.
+The scanner check uses the official passive scanner list and requires enabled rules.
+The first warm pair exceeded the proposed 30 s limit while waiting for the image's periodic
+health check. Keep its command and require healthy status. For the extended series set the
+check interval to two seconds and allow 48 attempts within the existing startup deadline.
+Measure this series separately from the original Kiri comparison.
+Compare the first and second direct launches as a control for changes across fresh instances.
+Count query key types without storing any query value. Retain the original strict cross-run
+URL and script count checks even if the no-proxy control also varies.
+
+### Offline comparison after local redirects changed (before the run)
+
+In the live test, the alternate loopback name and port were excluded from ZAP but returned
+403. Recheck those same paths using an independent offline run. Keep the original browser
+network and one embedded, exact-origin HAR per synthetic context. Require seven closed files,
+one server hit for the cached URL, both real duplicate GETs and the POST. Validate the files
+inside Kiri and use the read-only, loopback-only importer with replay disabled. Compare network,
+HAR and imported multiplicity separately, even when the import reports success. Keep the
+original direct replies including the two local redirects, external refusals and permitted
+registry request. This is a separate benchmark. Never retry a visit after a failed proxy run.
+
+### Additional controls (13 December, before the run)
+
+The two direct Vite launches differed in full URLs and script reads, while their paths and
+observations matched. Try the official Vite 5 `vite optimize` once inside Kiri before committing
+the prepared fixture image. Give both arms of four new pairs that same dependency cache.
+Keep the original results, script failure control, exact URL comparison and limits. Check the
+dependency lock digest against the unoptimised series. This trial changes fixture preparation only.
+
+During the interruption test the queue was already empty at the first poll. In a separate
+test let the private fixture serve a fixed set of 24 static HTML documents of about 32 KiB.
+Require all 24 successful responses, the original redirect and final page once each, then a
+strictly positive queue reading after Chromium exits. Stop the reader at that first reading.
+Count an empty queue as inconclusive and keep the result. Check the same cleanup requirements.
+
+The first archive recorded both reads of the cached URL. The importer accepted seven files
+and the reader rejected a stored header. Repeat both routing cases with Chromium's Network
+events in each synthetic page. Require one cache hit, zero service worker responses and
+the exact twelve network exchanges seen by the server, including all redirects. Compare
+the raw import separately. Count unusable history entries by failure category. Do not repair
+headers, drop duplicates or export the records.
+
+### External source map control (13 December, before the run)
+
+The in-memory script trial covers inline maps. Use a fixed pair of buttons in the toy page,
+with one script and an external same-origin map. Compare the ordinary pilot, the reuse-only
+pilot, and the same pilot with Playwright's separate request client explicitly using the
+private proxy for the two fixed resource URLs. Reject redirects from this client. Use no other
+origins and no fallback. Require two pressed buttons, positive source attribution, the same
+functions, gaps, closed visits and browser responses. Count the client's successful reads
+separately. Compare the combined responses with both the app and ZAP, including duplicate
+GETs. Any extra request or missing source fails the corresponding arm. Keep a negative result
+even if the other arm succeeds.
+
+Playwright's separate proxy client returned two unsuccessful responses. Try Node's built-in
+HTTP agent with `proxyEnv` on the same two fixed URLs in a fresh paired trial. Count all
+responses, reject any redirect and leave the browser routing and scanner checks unchanged.
+Use the same criteria as above, including the number of auxiliary reads.
+
+### Service worker (13 December, before the run)
+
+Register a local worker on a fresh context. Require a synthetic 200 response produced entirely
+by the worker and a second 200 forwarded by it to the toy server. Compare the ordinary and
+isolated paths. Require identical browser results and exactly three exchanges on the server
+(page, worker script and forwarded GET). Check the same three in ZAP history. Compare the
+page's Network events alone with the context responses, excluding synthetic replies.
+
+### Cross-check on Vite (13 December, before the run)
+
+The Node client preserved both locations and all ten requests in the fixed external-map
+fixture. Try it on the optimised Vite fixture with the same four pairs and thresholds. Restrict
+the client to same-origin script URLs already observed in successful Chromium responses.
+Reject redirects. Compare ordinary browser responses separately, then require identical
+combined histories including all driver reads, identical source attribution and no gaps.
+Retain the original failing series and the independent no-proxy repeat.
+
+### Script reader concurrency (13 December, before the run)
+
+The direct trials showed variable read counts with stable URLs. Isolate the exported
+`scriptReader` with its ordinary Playwright client in Kiri. Use the same toy script and
+external map twice in sequence and twice concurrently, with a fresh reader for each case.
+Require both calls to return the same script and source location. Count each GET at the
+client and at the server. Compare with two callers sharing the same pending read as a
+control. Require one script GET and one map GET per case. No browser, ZAP route or change
+to the product reader in this diagnostic.
+
+### Same pending read in both arms (13 December, before the run)
+
+The Node control preserved the mapping yet had one extra script read in three out of four
+Vite pairs. The reader control also duplicated reads without a proxy. In another optimised
+Vite series, share only the pending promise for an identical GET of an observed script within
+one driver request context. Release it on success or error. Do this for both the ordinary
+Playwright client and the isolated Node client. Count callers separately from requests.
+Require the same physical reads, exact browser and combined histories, functions and costs
+under the original thresholds. This trial changes both arms and cannot qualify the unchanged
+driver or justify sharing responses between users.
+
+### Local redirects (13 December, before the run)
+
+Run `modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects` in a fresh
+Linux VM. Compare the same toy service and Chromium visits in three configurations.
+Require direct 200/200, the previous isolated 403/403 as a negative control and a new
+isolated 200/200. Test an alternative to the proposed all-egress rule only in the
+benchmark. Use the existing app relay and the fixture's two declared HTTP authorities
+on its own loopback. Verify both listeners first. The destination must be fixed by the
+fixture, never taken from a redirect. Keep CONNECT and all other traffic on ordinary
+egress. Keep the same network namespaces, ports, mounts, images and registry policy.
+
+Require the original twelve exact exchanges, one cache hit, overlapping visits,
+external HTTP and HTTPS denials and a permitted registry response. Confirm each local
+destination's authority, path, server port and response independently. On both proxy
+paths try the undeclared combination of the same loopback address and second port.
+It must be refused and absent from the app and scanner. Check local listeners from the
+app, browser and ZAP, three distinct namespaces, API authentication, private mounts,
+cleanup and zero tunnels. The original `routing` verdict and result stay separate.
+
+### Recovery and per-run service selection (13 December, before the run)
+
+Run `--exercise resilient-bun` and `--exercise resilient-vite` in separate Linux VMs.
+Use Bun and prepared Vite with the existing pending-read experiment. Give the toy
+controller a different second loopback port per run (4100–4899). Admit the two fixed
+HTTP authorities only when the controller's approval, Kiri's service declarations,
+ready results, owned containers, pod and live ports agree. A listener, page or redirect
+cannot grant permission. Check a 302 from the second service to the app alias and a
+200 at that alias separately from the main pilot. Keep both out of ZAP history.
+
+Compare direct, stale approval, failed secondary service, ZAP killed at startup,
+ZAP killed after the visit and a fresh healthy run. Before the first visit a refusal
+or startup loss must leave the ordinary pilot usable after verified cleanup. Skip the
+secondary check for a stale approval or failed service. After the visit keep the result and report
+incomplete coverage. Require one pilot and one browser per run, the same two actions,
+functions, exact exchanges including script reads and closed contexts as direct.
+Require explicit fault evidence, the expected status, cleanup of each receipt and
+zero tunnels. In the healthy run require the original paired checks including costs
+in memory and disk, two empty queue samples and exact positive history. Reject replay,
+false success, cancellation converted to fallback and fallback with uncertain cleanup.
+Keep the separate mid-visit interruption, pending queue and undeclared redirect controls.
+
+In a second series, repeat the comparison with one extra fault between Kiri reporting
+the secondary service ready and handing the route to Chromium. Stop that service by
+its run-owned container name. Confirm the stale ready result cannot enable the private
+route, the secondary request is skipped and the main pilot still runs exactly once.
+Keep the initial six-case series separately.
+
+The first six-case Vite result missed the two empty samples within 60 seconds. Keep
+that failure. Repeat both seven-case series after recording the last known queue size,
+elapsed time and count of transient read failures. Retain the 60-second deadline.
+Only the private queue status GET may be retried after a transport error or 502–504,
+at most twice in total. Require two fresh consecutive empty samples after any error.
+Test a stuck queue, a late answer, an invalid reply, access denial and a short outage
+on a simulated clock. No application request, visit, history import or scan is retried.
+
+## Original decision rule
+
+Written on 12 December 2026 for the browser settings alone. The separate HAR, VM and Kiri
+experiments use their own criteria above. The Kiri router is an additional service.
 
 - **A proxy rule passes** when ZAP gains at least one message of the application and the listener receives the request
   to the other host. The proposal goes on only if one rule passes with the chosen candidate; with none, the ADR
@@ -72,23 +541,479 @@ Written on 12 December 2026, before any run.
 
 ## Result
 
-| Measure | Value | Provenance |
+Modal, 13 December 2026, Daodan `15dc7a05` plus the probes here. Each browser trial ran ZAP 2.17.1 and
+Playwright 1.64.1 with Chrome Headless Shell 156.0.8078.4, the versions in `dynamic/app.py`.
+The ZIP sizes are from GitHub release assets (110,391,440 and 304,366,443 bytes), the image sizes from
+the 12 December registry manifests. Memory is the JVM's peak resident set up to alert collection.
+
+| Record | Ready (s) | JVM peak (MiB) | Seed rules found | Same rules on decoy | Proxy rules passing |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Core](results/core.json) | 7.2 | 705.1 | 2/2 | 0 | 0/5 |
+| [Cross Platform](results/crossplatform.json) | 11.1 | 956.8 | 2/2 | 0 | 0/5 |
+| [Bare](results/bare.json) | 29.1 | 446.3 | 2/2 | 0 | 0/5 |
+| [Stable](results/stable.json) | 12.1 | 994.7 | 2/2 | 0 | 0/5 |
+
+### Routing
+
+The fixture received `/seed` in every trial. The observations were identical across all four distributions.
+
+| Chromium setting | ZAP gained application messages | Egress listener received `other.test/x` |
 | --- | --- | --- |
-| `stable` image, linux/amd64 | 1,033 MiB compressed, 20 layers | `ghcr.io` registry manifest, 12 December 2026 |
-| `bare` image | 374 MiB compressed | `ghcr.io` registry manifest, 12 December 2026 |
-| Cross Platform Package 2.17.1 | 290 MB | zaproxy.org download page, 12 December 2026 |
-| Core Cross Platform Package 2.17.1 | 105 MB | zaproxy.org download page, 12 December 2026 |
-| Java required by the packages | 17 or higher | zaproxy.org download page |
-| Proxy rules, candidates, alert keys, API key, memory | not measured | the probe has not run |
-| Licence | not established | the download page and the FAQ do not state it |
+| Environment variables | No | Yes |
+| Playwright proxy | Yes | No |
+| Playwright proxy with `<-loopback>` | Yes | No |
+| PAC | No | No |
+| PAC with `<-loopback>` | No | No |
+
+The [Core repeat](results/controls.json) reproduced all five outcomes. In the two additional HTTP PAC
+trials the server received no request for `/proxy.pac`. Neither reached the listener. Independently,
+[Chromium documents](https://chromium.googlesource.com/chromium/src/+/main/net/docs/proxy.md#overriding-the-implicit-bypass-rules)
+that a PAC script cannot override the implicit bypass for localhost. The subtraction flag applies only
+to manual proxy settings.
+
+### Alerts and export
+
+- All four passive queues reached zero in the first second of polling. Rules `10038` and `10010` fired
+  on `/seed` only. The decoy had two unrelated alerts (`10055` and `10036`), so it is a negative control
+  only for the two specified rules.
+- The [repeat](results/controls.json) found `90022` and `10036` on both 500 responses. Only the generic
+  one also had `10023`. No alert distinguished the Python traceback. The evidence for `90022` is the HTTP
+  status line.
+- With a key configured, ZAP closed all three unauthenticated views without a response. The API supplied
+  `alertRef`, `name`, `risk`, `confidence`, `url`, `param`, `evidence` and `cweid`. Each JSON file lists all keys.
+- Core returned HTTP 400 `no_implementor` for the Automation Framework plan. On each other distribution,
+  traditional JSON and SARIF each matched all ten API (plugin ID, URL) pairs, with no extras. SARIF
+  included `webRequest` and `webResponse` fields. The benchmark retained no report bodies.
+- [ZAP](https://github.com/zaproxy/zaproxy/blob/v2.17.1/LICENSE) and the [add-ons repository containing
+  the passive rules](https://github.com/zaproxy/zap-extensions/blob/d1445473231444ce00739b897c8d1e4e52215254/LICENSE)
+  use Apache-2.0. This covers those sources only.
+
+### Kiri control
+
+[Kiri 0.3.2](results/kiri.json) started the pinned Bare image in the pod. Explicit preflight asked for
+`ghcr.io`. The answer `once` changed the decision to `allow` for the analysis and it returned to `ask`
+afterwards. The three requests produced the same ten pairs and the queue emptied. The egress proxy
+accepted zero TCP connections through collection, then one after the control. The host check detected
+its temporary listener. Port 8090 stayed closed on the host. The fixture directory and the checked ZAP
+paths were unchanged in all three snapshots.
+
+### Offline HAR import
+
+[Cross Platform](results/har-crossplatform.json) passed on the synthetic pages. Playwright recorded the
+three localhost URLs and excluded the fourth URL on 127.0.0.1. ZAP imported all three exchanges once
+(three records of type 15, one temporary parent of type 0). The server received zero further requests.
+The queue emptied and the ten (URL, plugin ID) pairs matched [the proxy run](results/crossplatform.json)
+exactly. [Core](results/har-core.json) returned HTTP 400 `no_implementor` for the same import.
+
+The [direct VM repeat](results/har-vm.json) on 13 December 2026 used Modal with `runtime="vm"` and
+`block_network=True`. The Cross Platform ZIP started in 6.1 s after Chromium closed. The three
+application exchanges produced the same ten pairs. The fourth URL stayed out of the recording, the
+server counted zero replays and the raw HAR was gone when the probe collected the results.
+The launcher terminated the VM. This provides a baseline for the [Kiri comparison](#kiri-comparison-results).
+
+### Z0 results
+
+13 December 2026 on Modal, Daodan base `15dc7a05` with the revised [probe](modal_probe.py)
+(SHA-256 `91a2068017f7a8a90a7fcff27db9d06633eccddd71097e1430cfb3d014b75cc7`).
+Both VMs used OpenJDK 17.0.21.1. Both removed the raw HAR and recorded zero replays.
+
+| Record | Modal run | CLI exit | Outcome |
+|---|---|---:|---|
+| [Cross Platform](results/z0-vm.json) | `ap-7fjsAZvJ5EeDDpBqHrfY46` | 0 | Three imports, ten pairs, none missing or extra. Startup 6.1 s, queue wait 2.012 s. |
+| [Core](results/z0-core.json) | `ap-g7QvPK0izb620jRNHhiABd` | 1 | Expected refusal after successful capture. HTTP 400 `no_implementor`, zero imports and zero alerts. |
+
+All 18 [verdict tests](test_modal_probe.py) passed on Modal (`ap-WgaSJcSDIKnQlh0q9R5cvH`).
+The missing, extra, substituted and replayed cases each produced exit 1 and preserved the failed
+measurement. These tests changed copies of the saved synthetic data without sending requests.
+
+### Z1 results
+
+The first partial write measurement in Modal run `ap-GkremI9DlbZrmEwzR3ycRT` used the working
+tree based on `15dc7a05`. The repeats below use the same synthetic responses and write limit.
+Fresh VM runs `ap-GNmkEVp7FYDi7G9dq3zGOR` and `ap-y1Ouoy5fsDxUdXBhnErmk5` both passed
+with cancellation at the first file event. The latter also checked the supervisor's PID and
+restricted its entry points to the fixture.
+Kiri 0.3.2 ran the two containers. The registry permission for `mcr.microsoft.com` returned to
+`ask` after the analysis. OpenJDK 17.0.21.1 ran ZAP Cross Platform 2.17.1 directly in the guest.
+
+| Observation | Result |
+|---|---|
+| Browser | Three contexts closed, two concurrent, two controls pressed. Both attempts to read and both attempts to write the first HAR from the application failed. |
+| Transfer | Exit → private handoff → ordinary fetch. Only `/daodan/out` reached `fetch`. No HAR or test marker in the ordinary outputs or exported summary. |
+| Scanner | Five responses recorded and five imported. The API rejected a request without the key. Zero additional packets outside 127.0.0.1, zero API listeners in the guest's default network namespace and zero Modal tunnels. |
+| Cancellation | Exit 91 with a truncated 1,024-byte HAR. Interrupted extraction after the first file. Killed the scanner group after the first import and separately after reading six pending records. Each scanner group emptied and its private mounts expired. |
+| Recovery | A writer killed with `SIGKILL` left a synthetic file. Recovery removed the abandoned directory, preserved a locked peer and left zero private run directories after the peer finished. |
+
+The [transfer tests](test_handoff.py) and [Z0 tests](test_modal_probe.py) passed on Modal,
+43 tests in run `ap-f4OubiOPbEaIW9PiAefDJd`. They cover malformed and concatenated archives,
+links, unexpected files, over-budget data, altered responses and refusal without a VM.
+
+The writer checked the length, HAR fields and JSON parse failure before exiting. Import cancellation
+interrupts the batch between files. An individual API request was never interrupted. The queue
+count is a point-in-time ZAP measurement and can include temporary records.
+The recovery test restarts cleanup in the same VM. Host filesystem inspection, a full guest restart
+and Windows-side WSL 2 controls are still open. No production platform is enabled by this result.
+
+### Alpine and Windows transport checks
+
+The [Alpine setup](alpine.py) rechecked the SHA-256 of Daodan's x64 minirootfs 3.24.4 and used
+the APK keys shipped with it. After adding Kiri and `passt`, the guest lacked Java, Python, Bash
+and `ss`. The extra packages are recorded in [the Alpine result](results/z1-alpine.json).
+The API client and JVM ran as UID 65532 in the Alpine filesystem. Each run used a fresh Modal VM
+with the same Debian supervisor, browser pod and Kiri daemon configuration. Alpine's OpenJDK
+`17.0.21.1_p2-r0` imported all five responses in run `ap-wtsoreMo8OTKEG7LNF7pS1`.
+The Debian repeat also passed in `ap-S6Mo7Y5keFqsEgh7hxKTx2`.
+
+The final [Debian](results/z1-modal.json) and [Alpine](results/z1-alpine.json) runs
+(`ap-ImveHRmJnIcW9wE7guvn0M` and `ap-HnPfZBaMWjKSwys2mqF9eb`) added a second process
+in the VM's original mount namespace. In both runs it read the control marker, then saw an empty
+directory at the same path while three HARs were present, with one file left by the interrupted
+copy and after unmounting. This observation covers the staging path inside the guest only.
+
+The only accepted command prefix in the direct guest transfer test is the guest's `kiri_linux.entry_argv`.
+The Windows command from `container.distro_argv()` would connect the tar stream to Windows.
+The benchmark refuses it before capture and again before copying. The Windows tests substitute
+the executable path and check that no copy starts. WSL 2 needs its own guest-side process and
+host observations for that transfer design. Neither Kiri path below needs the tar stream.
+
+The expanded test selection passed on Modal in run `ap-65WOjKwdzEpDYJd1cfYg8W`.
+It covered 45 benchmark tests and eight existing engine tests, with 11 subtests.
+
+### Kiri comparison results
+
+On 13 December 2026 the [three-path baseline](results/kiri-baseline.json) on Modal
+(`ap-9EIOonf8YrgqcCqAQ62CSw`, base `15dc7a05`) passed all three paths. The
+[controller](kiri_compare.py) used Kiri 0.3.2 and pinned images. Only the ZAP Bare container
+needed Java. The VM's PATH had no Java executable. Registry approvals for MCR, GHCR and Docker
+Hub were each granted once and returned to `ask`.
+
+| Path in run order | App GETs | Denied by Daodan | ZAP messages | Exact URL/rule pairs | Pod time | Separate analysis |
+|---|---:|---|---:|---:|---:|---:|
+| Chromium control | 3 | HTTP and HTTPS | — | — | 12.33 s | — |
+| HAProxy and live ZAP | 3 | HTTP and HTTPS | 3 | 10/10 | 37.78 s | — |
+| Private Kiri volume, then offline ZAP | 3 | HTTP and HTTPS | 3 | 10/10 | 3.93 s | 24.40 s |
+
+[Chromium](compare.cjs) observed 200, 200 and 500 on the three application pages. The interleaved
+requests to `other.test` received HTTP 403 and a refused HTTPS tunnel with no HTTP response.
+Daodan recorded both refusals on every path. Each app page was requested exactly once.
+The [reader](read_kiri.py) found no other origin in ZAP's site tree, checked the full reference set
+and saw the queue empty twice. A key was required for the version view. Live scanning produced
+no HAR. The offline scanner saw only loopback up and a read-only mount. Volume removal passed.
+The VM listener check detected a control socket, then found neither service port at collection
+or after cleanup. Modal reported zero tunnels.
+
+The first setup run was interrupted because the image health check watched the wrong port.
+Setting `ZAP_PORT` to the actual service port restored readiness. Reusing the page after the
+denied CONNECT also lost the last navigation status on all paths. The repeat used separate
+pages in the same context and observed navigation responses directly. All 66 benchmark tests
+passed in `ap-3BJpENsQxOI6YdpIx0txKD`, including [negative comparisons](test_kiri_compare.py).
+
+One fixed-order run with shared caches cannot establish performance. The pod time includes
+service setup and the reader. Timings exclude initial image preparation and final outer cleanup.
+The baseline live fixture shares the pod's loopback. An API key alone does not isolate a proxy
+from other pod processes. The additional test below measures this difference.
+
+### Kiri isolation results
+
+The [four-path repeat](results/kiri-comparison.json) on 13 December 2026 passed in a fresh Modal
+VM (`ap-yqn2ACp1W953o2mEOlblfF`, base `15dc7a05`). Every path served the three application GETs
+once and preserved the HTTP and HTTPS denials. Both live paths and offline ZAP each produced
+three messages, exactly ten reference pairs and an empty queue. The isolated path passed all
+mount and cleanup checks, including removal of the three volumes. Modal reported zero tunnels.
+
+The [isolated setup](isolate.py) uses one HTTP router alongside Chromium and two TCP relays,
+one alongside ZAP and one alongside the synthetic app. All three use the pinned HAProxy image
+with UID 65532 and no capabilities. The app retains the normal Kiri network. Only loopback is
+up in each of the other two namespaces. Three disposable volumes each contain one Unix socket.
+The listening relay owns the socket, and the connecting relay mounts its volume read-only.
+
+| Observer | Shared control | Isolated path |
+|---|---|---|
+| App process | App, ZAP and router | App only |
+| Node process launching Chromium | App, ZAP and router | Router only |
+| Reader beside ZAP | App and keyed API | App relay and keyed API, router refused |
+| Distinct network namespaces | 1 | 3 |
+| Pod duration | 36.19 s | 36.55 s |
+
+The direct control took 13.43 s. Offline collection took 3.95 s and import took 22.91 s.
+These are individual measurements in the fixed order direct, shared, offline, isolated.
+The times include setup and checks and share caches. They cannot establish a typical overhead.
+
+These are checks of three known loopback ports in the synthetic VM. The app and browser saw
+their own scripts and none of the checked paths or key variable. The browser check initially
+stopped before launch because Linux exposes the control file `bonding_masters` alongside device
+links. The [repeat](compare.cjs) reads flags for device directories and skips regular files.
+The [negative tests](test_kiri_compare.py) reject a missing observation, a timeout, a shared
+network, a wrong mount or failed cleanup. All 89 benchmark tests passed on Modal in
+`ap-w8C5ZMbungd64aOg770cbX`.
+
+### Extended results
+
+**Keep integration on hold.** The isolated proxy matched every in-scope network exchange in
+the routing fixture, yet changed two browser responses. These are measurements of fixed toys
+in disposable Linux VMs on Modal on 13 December 2026, base `15dc7a05`. The [four-path regression](results/kiri-repeat.json)
+passed again (`ap-1fFHVxyF3aKbKzhLYTfWt4`). Each scanner reproduced all ten reference pairs.
+
+Run each selection independently. A failed criterion writes the aggregate result and exits 1.
+The [driver](exercise.cjs), [reader](observe.py) and [controller](exercise.py) accept only
+the benchmark cases. No application address, raw HAR, headers or query values are returned.
+
+```sh
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise routing
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-vite
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise archive
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise interrupt
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise pending
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise bun-dev
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-react
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-optimized
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-node
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-shared
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise maps
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise maps-node
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise script-cache
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise worker
+```
+
+**Routing.** [Live proxy](results/exercise-routing.json), `ap-ri8VVgh0r5dTQa2JFnKQpe`.
+The server, Chromium Network events and ZAP agreed on all twelve in-scope exchanges.
+Two simultaneous contexts reached the barrier. Two GETs to the cacheable URL caused one
+network request. Both uncached duplicate GETs and the POST reached the server. Normal egress
+refused HTTP and HTTPS to `other.test` and permitted the npm metadata request. The three
+one-run image approvals reverted to `ask`. No foreign origin appeared in history.
+Redirects to `127.0.0.1:3000` and `localhost:3001` both changed from 200 to 403. Chromium
+normally reaches them on the application's loopback. The private router sends both to egress.
+
+**Service worker.** [Direct and isolated](results/exercise-worker.json),
+`ap-esJttzVLgMFN27HhJR2USi`. The two browser results agreed. The worker generated one reply
+and forwarded one GET. In each path the page's Network events counted only one network
+exchange. Context responses excluding worker-produced replies matched the three exchanges
+seen by the server, including the worker script and forwarded GET. ZAP matched all three.
+
+**Offline.** [Seven HAR files](results/exercise-archive.json), `ap-CIZr2iDqcJPgqAxfNUXdtu`.
+Both local redirects still returned 200. The server and Chromium saw twelve network exchanges
+and Chromium identified one cache hit. The archive contained thirteen entries, including two
+for the cacheable URL and one entry with zero transferred bytes. All seven imports reported
+success with replay off. ZAP held thirteen messages after the queue emptied. The requests in
+the HAR used `http/1.0`. Python's standard HTTP parser rejected all thirteen imported request
+headers. No exact per-message match can be claimed. Neither a successful import nor a zero queue
+qualified this alternative.
+
+**Interruption.** [Startup, visit and reader](results/exercise-interrupt.json),
+`ap-SSgjzzbAjn1kpbJVcUjiHa`. Startup ended before Chromium. Cutting the router after the
+redirect stopped the next navigation with just the two expected requests on the server.
+The first queue read was already zero. In the [separate queue test](results/exercise-pending.json),
+`ap-gM2Q8hfKxBWJQd2exgaxwy`, all 24 documents arrived and the reader exited with two messages
+pending. Run receipts disappeared and the VM had no forwarded listener or Modal tunnel.
+After a disposable owner was killed, the engine removed its registered container, network and
+volume while retaining the live peer's volume. This tests process loss within a running VM.
+
+**Pilot and timing.** One cold and three warm pairs per series. The cold increment includes
+the scanner and router image pulls. Common tooling and app preparation are excluded. The last
+two columns give the highest samples of guest memory in use and the scanner's `/tmp` in MiB.
+They are lower bounds. They cannot certify the full memory and temporary storage budgets.
+
+| Fixture | Pilot comparison | Cold extra | Warm extra (three runs) | Median | VM | ZAP |
+|---|---|---:|---|---:|---:|---:|
+| [Bun](results/exercise-bun-dev.json) | Pass | 35.69 s | 24.33, 24.01, 24.34 s | 24.33 s | 1269 | 190 |
+| [Vite](results/exercise-vite-react.json) | Fail | 27.72 s | 27.26, 24.66, 25.86 s | 25.86 s | 1434 | 198 |
+| [Vite after optimize](results/exercise-vite-optimized.json) | Fail | 33.11 s | 29.07, 28.97, 28.89 s | 28.97 s | 1403 | 198 |
+| [Vite with Node client](results/exercise-vite-node.json) | Fail | 31.44 s | 27.39, 25.82, 27.86 s | 27.39 s | 1401 | 198 |
+| [Vite sharing pending reads](results/exercise-vite-shared.json) | Pass | 30.85 s | 25.49, 26.53, 28.33 s | 26.53 s | 1396 | 198 |
+
+Bun (`ap-fPRDgS9B710pTYebI7XPkd`) closed four contexts per run with two presses and no
+script reads. Vite (`ap-knodUPv7vVN4WUTSP4jZFY`) closed three with two presses. In each
+pair ZAP matched the browser's full exchange fingerprint within the same visit series
+(6 and 36 responses respectively). Each live reader found 62 enabled passive rules.
+
+Vite's separate script client missed three reads and lost all seven source locations in the
+isolated negative control. Reusing the scripts collected by Chromium recovered all seven in
+every pair. Across launches the full URL fingerprints differed in four pairs and the read
+counts in two. The first two direct launches also differed on both measures. Their paths,
+statuses, actions and functions agreed. Fifteen query keys per run were named `v`.
+With `vite optimize` (`ap-XvpKoDp3C8s9VEyppRAXXp`), the dependency lock digest was unchanged
+and full URLs matched in four pairs. Script read counts still differed in two pairs and
+between direct launches. The strict comparisons remain in force.
+
+**Separate maps.** [External file](results/exercise-maps.json), `ap-zPKat8wWHJ8zbCPqcEoRo5`.
+The ordinary pilot made six browser requests and four auxiliary reads. It attributed both
+functions. Reuse alone missed the external map. Configuring Playwright's separate client
+with the proxy also left both functions unmapped. Both arms still pressed both buttons
+and matched the six browser responses. Neither reached the map on the toy server.
+
+The [Node HTTP client](results/exercise-maps-node.json), `ap-rvwSeUei4cMn9ANhcmSAAw`,
+preserved both locations through the private proxy. The browser still received six
+responses. Four auxiliary reads, including two for the map, brought the total to ten
+in both arms. The combined fingerprint matched the server and ZAP. This applies to
+the two fixed URLs on the toy origin only.
+
+On optimised Vite (`ap-L0e4oBlmQKFaHLUfVAZv45`) Node preserved all seven locations and all
+36 browser responses in four pairs. The separate client made three reads in the first
+three proxy runs and two in the fourth. All four direct runs made two. ZAP agreed exactly
+with the combined history in each run, but three comparisons between runs failed.
+
+**Concurrency without the proxy.** [Product script reader](results/exercise-script-cache.json),
+`ap-ahuw52IyeWELvMZcfYcPo5`. Two serial calls fetched one script and one map. Overlapping
+calls fetched both twice. Sharing a single pending read in the control fetched both once.
+All returned the same location and the server confirmed eight requests across these three
+cases. The product reader caches a value after awaiting the fetch. This reproduces a source
+of variability without ZAP. It does not identify which read varied on each Vite visit.
+
+**Combined control.** The [last Vite series](results/exercise-vite-shared.json),
+`ap-Gld6VxU9zIK8A0hVrqddn1`, passed four of four pairs with the same dependency lock digest.
+Both arms shared identical pending reads within a single request context. Two or three callers
+made exactly two physical GETs per run. ZAP agreed on 38 exchanges each time, 36 from Chromium
+and two from the Node client. All seven source locations and both actions agreed. This changes
+the test driver on both sides. The product driver remains unchanged.
+
+**Regression tests.** The combined Modal run with the benchmark, container, runner and egress
+suites passed 385 tests and 55 subtests with 26 skips (`ap-FMCyHtOpV83tS80nAbHjiU`).
+That includes the 152 benchmark tests run separately in `ap-awwUwrlkrYJlUsoq06cfQ8`.
+The [extended tests](test_exercise.py) require a negative verdict on lost exchanges,
+unexpected duplicates and incomplete attribution. A separate real-engine
+run passed all five applicable Linux container tests and skipped two platform-specific cases
+(`ap-B3YUNNCIaCyEbb4hF3Gv7w`). The optional preparation suite was outside this comparison.
+
+```sh
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy tests/test_codebase_map_egress.py tests/test_egress_proxy.py tests/test_codebase_map_container.py tests/test_codebase_map_container_runner.py -q -rs"
+modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q -rs"
+```
+
+### Local redirect results
+
+The [three-way comparison](results/exercise-redirects.json) passed on 13 December 2026 in
+Modal VM `ap-wpmMw1MZpCpe14vhWhvNxu` on base `15dc7a05`. The control reproduced the original
+failure. The candidate changed only the two relay configurations. HAProxy used two more
+Unix sockets on the existing private volume between the router and the app relay. Each socket
+terminates at one predeclared toy listener. No Kiri egress permission changed.
+
+| Browser destination | Direct | Original isolated | Experimental isolated |
+|---|---:|---:|---:|
+| `127.0.0.1:3000` after redirect | 200 | 403 | 200 |
+| `localhost:3001` after redirect | 200 | 403 | 200 |
+| Undeclared `127.0.0.1:3001` | Outside control | 403 | 403 |
+| Exchanges at the main origin | 12 | 12 | 12 |
+| Other requests reaching the app | 2 | 0 | 2 |
+| Messages in ZAP history | Off | 12 | 12 |
+
+Both positive destinations matched the original 302, final URL, listener port, Host,
+path and response marker. Both proxy paths kept three network namespaces. On the four
+tested ports the app saw only 3000 and 3001, the browser only 8091, and the trusted reader
+only 3000 and 8090. The API required the key. Both histories matched the twelve main-origin
+exchanges exactly. The external denials and permitted npm request were unchanged. Both runs
+removed their three volumes and Modal reported zero tunnels.
+
+The [negative tests](test_exercise.py) reject a wrong destination, an extra request, exposure
+of a listener or a failed control. All 173 benchmark tests passed in `ap-0sFWFrtKKTz7PwK3LMwFoN`.
+The combined run with both egress suites passed 280 tests including those 173
+(`ap-fHPmquofFp4iFrZDbsmgjB`). The [four original paths](results/kiri-redirect-regression.json)
+also passed again in a separate VM (`ap-3gLoEeToWFEEenJfE9tDEt`).
+The fixed pair of authorities is fixture data. The trial does not establish how to recognise
+authorised app services on other projects. A redirect alone cannot authorise a new route.
+
+## Recovery results
+
+The [controller](resilience.py) uses Kiri's service reports and a separate resource
+receipt for the optional route. It reuses Kiri cleanup and checks for a remaining
+receipt before invoking the ordinary pilot. The browser reports its own launch count
+and path. A separate context checks the approved redirect without priming the pilot's
+cache. The test controller selects the second port and the application image.
+
+The [redirect regression](results/resilience-redirects.json) passed all eleven checks
+again in `ap-0APMwt4vMCNAron8t3QG21`. It retained the 403 for the undeclared combination,
+exact history of twelve exchanges and three distinct namespaces.
+
+The [failure tests](test_resilience.py) cover mismatched service reports, timeout,
+unhealthy containers, incorrect or untrusted ports, cancellation before and after the
+pilot, retained cleanup receipts and incomplete histories. The Modal run against the
+benchmark, egress, container and runner suites (`ap-ahowBl5y9euBLnn5xWAbxo`) passed
+460 tests and 55 subtests. The 26 skips were the platform and opt-in engine or pre-map
+tests. A subsequent benchmark and egress run passed 341 tests
+(`ap-oqig5Emc9kKxwFbTUIVmKw`), including seven new mutations of the Bun result.
+The suites overlap. The real Kiri trials use separate VMs.
+
+The first six cases passed on [Bun](results/resilient-bun-initial.json)
+(`ap-lpsYJIN9JoLgLyQnIsrkyg`). The [initial Vite run](results/resilient-vite-initial.json)
+(`ap-bCxD7chDt2hmylHT90lWIM`) failed its healthy control. Preparation took 99.64 s.
+The final exploration and teardown took 147.36 s. The reader did not obtain two
+consecutive empty samples within 60 s. It did not retain the last count. The pilot
+completed both actions with all seven source locations. The controller marked coverage
+incomplete, removed the resources and exited with a failed verdict. The cause of
+the slow run is unknown.
+
+The seven-case series passed on [Bun](results/resilient-bun-seven.json)
+(`ap-RaAgvqP4G7FIFbl8Mikro0`) and [prepared Vite](results/resilient-vite-seven.json)
+(`ap-02NXrt4082XQWPyzikC80i`). Each row shows the elapsed seconds for the whole
+exploration, including teardown. Image pulls and project preparation are separate.
+
+| Condition | Route used by Chromium | Coverage | Bun (s) | Vite (s) |
+|---|---|---|---:|---:|
+| Direct control | Ordinary | Off | 12.48 | 9.30 |
+| Approval for a previous port | Ordinary | Not started | 11.89 | 8.78 |
+| Secondary service failed to start | Ordinary | Not started | 10.54 | 7.71 |
+| Secondary service stopped after readiness | Ordinary | Not started | 34.78 | 32.11 |
+| ZAP killed during setup | Ordinary | Not started | 12.36 | 9.19 |
+| ZAP killed before reading history | Isolated | Incomplete | 35.05 | 32.14 |
+| Next healthy run | Isolated | Complete for the fixture | 36.47 | 38.85 |
+
+All fourteen executions launched one browser and retained both actions, the original
+exchanges and the observed functions. Each fixture used seven different secondary ports.
+Both stopped services had been reported ready. The second check caught both losses,
+and Chromium skipped those destinations. Both healthy runs preserved the 302 and final
+200. Only the six Bun exchanges and the 36 Chromium responses plus two script reads on
+Vite reached ZAP. All seven Vite source locations matched. The highest samples were
+1,461,196 KiB for the VM and 202,424 KiB for scanner temporary storage. Both images and
+all run receipts were removed, temporary registry decisions returned to ask and no
+tunnels were exposed. These single healthy timings do not establish the warm median.
+
+This tests registration against a controller-owned list. The main origin is still fixed
+and Vite uses the experimental script reader. Rechecking before the handoff cannot
+guarantee that a service will survive a visit. The [interruption control](results/exercise-interrupt.json)
+shows a stopped visit without replay when the router dies.
+
+### Queue recovery
+
+The [reader](observe.py) now records the last known queue size, elapsed wait, number
+of transient errors and a bounded status. Only a read of ZAP's own queue can be retried.
+The [clock tests](test_resilience.py) check progress, a late answer, an interruption
+between empty samples, a queue stuck at two messages, a single final zero, invalid
+replies, refused access and exhausted retries without extending the 60-second limit.
+The [live interruption](results/resilience-pending.json) in `ap-vOsNiCcRT7qTmspmT3a0Q8`
+reported two pending messages after Chromium received all 24 documents. Cleanup passed.
+The [interruption repeat](results/resilience-interrupt.json) in `ap-c8Ye0RRbf03c4f1sQ2BpLJ`
+also passed startup cancellation, router loss during a visit and owner recovery. The
+server counted exactly two requests before the cut and none afterwards. Cancellation
+on the first zero queue reading still recorded an interruption.
+
+The repeat passed all seven cases on both fixtures. [Bun](results/exercise-resilient-bun.json)
+(`ap-aYHJWhyQ7kNFvBaF8dBo6o`) drained in 1.006 s with six messages.
+[Vite](results/exercise-resilient-vite.json) (`ap-lE3buI9OG2sZEq2lIQiRNq`) drained
+in 8.026 s with 38 messages. Both reported zero remaining and zero read errors.
+The transient read recovery is covered by simulated faults. Neither VM reproduced
+the slow queue. Vite took 32.15 s longer than its direct control in this pair.
+The three matched warm pairs needed for the timing decision remain outstanding.
+
+Across all three series on two fixtures, 40 executions launched Chromium 40 times,
+completed 80 actions with zero failures and passed all 40 cleanup checks. Five of
+six healthy controls confirmed complete history. The sixth is the initial Vite
+timeout above. Results on synthetic fixtures do not establish an availability rate.
+The final benchmark and egress suites passed all 356 tests in `ap-yTn99KPsYlUIOq3LPnIFAz`.
 
 ## Limits
 
-- The probe has never run: its image recipe (Python and Playwright added to ZAP's images, `USER root`) is untried.
-- It runs in a Modal sandbox, not under Daodan's Kiri and not behind Daodan's egress proxy. It answers what ZAP and
-  Chromium do; how a candidate starts in the product's container, and whether ZAP reaches the egress proxy there, are
-  proofs 3 and 5 of the proposal.
-- The packages run on Debian's OpenJDK 17; the product would use the Temurin JDK 17 it already fetches.
-- Playwright for Python drives the browser; the product drives it from Node. The proxy behaviour is Chromium's.
-- The sha256 of the packages is published on ZAP's release page and is not read here.
-- One application of three pages: it says nothing of the noise on real projects (proof 4).
+- The four proxy trials used a stand-in for egress. The separate Kiri control ran an image beside a
+  synthetic HTTP client. Z0 used one browser context in the guest. Z1 installs a test-only hook at
+  container exit. Neither benchmark exercises product masking or WSL 2 isolation.
+- Each candidate has one primary run. Bare also has a different runtime. These timings and peaks describe
+  the individual runs and cannot rank the candidates on performance.
+- The ZIP comparisons use guest Java. The Kiri comparison uses the JVM bundled with Bare.
+- Z0 used Playwright for Python. The Z1 private transfer used a benchmark pilot. The UI trials
+  used the Node exploration driver with instrumentation around Playwright and a separate service.
+  The ordinary product launcher still runs the browser alongside the application.
+- The extended trials did not restart a VM or inspect it from an independent host. Modal tunnel
+  checks and guest loopback checks cover only their respective interfaces. The digest pins the
+  scanner image. The extended series did not separately record its bundled JVM build.
+- No product measurement yet covers node attribution, exploration parity, total overhead, noise on
+  real projects or delivery to the App, MCP and review.
