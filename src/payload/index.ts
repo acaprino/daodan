@@ -23,6 +23,7 @@ import { detectPythonImports } from '../rules/spec/python/imports.js';
 
 import type { AnalyserOptions } from '../analyser/index.js';
 import type { TechMatch } from '../matchAllFiles.js';
+import type { BaseProvider } from '../provider/base.js';
 import type {
   Analyser,
   AnalyserJson,
@@ -106,11 +107,9 @@ export class Payload implements Analyser {
    * Analyze a folder recursively.
    * It will modify the current Payload.
    */
-  async recurse(
-    provider: AnalyserOptions['provider'],
-    filePath: string,
-    onHostGap?: AnalyserOptions['onHostGap']
-  ): Promise<void> {
+  async recurse(input: AnalyserOptions | BaseProvider, filePath: string): Promise<void> {
+    const options = 'basePath' in input ? { provider: input } : input;
+    const { provider } = options;
     const files = await provider.listDir(filePath);
 
     const modules = new Set<Payload>();
@@ -159,7 +158,7 @@ export class Payload implements Analyser {
     ctx.addTechs(matched);
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
-    for (const mention of await findHostMentions(files, { provider, onHostGap })) {
+    for (const mention of await findHostMentions(files, options)) {
       ctx.mentions.push(mention);
     }
 
@@ -176,7 +175,7 @@ export class Payload implements Analyser {
 
       const fp = path.join(filePath, file.name);
 
-      await ctx.recurse(provider, fp, onHostGap);
+      await ctx.recurse(options, fp);
     }
   }
 
