@@ -151,7 +151,7 @@ Base: `develop` a `ca66dcc4`, fork .14. Dopo: il ramo `claude/project-thread-ury
 | Picco di memoria dello Step 4 | Una stringa JSON dell'intero registro (0,7 MB) in `stack_recognition._inputs` | Hash a blocchi di 64 voci (voce per voce raddoppiava il tempo) | Il digest segue ancora una modifica in memoria. Test sul picco sotto un quarto del registro |
 | Cargo senza lockfile | `model_partial` con il solo stderr | Con `cause` e `remedy` | Daodan non risolve mai i crate senza `Cargo.lock`: `--locked` resta |
 
-Le misure prima e dopo, il confronto statico, la suite e la copertura sono nel [README](README.md#seconda-passata--fork-16). In `daodan/core` il saldo di questa passata è **+29 / −61, −32 righe**. Il fork, che non conta come codice di Daodan, cresce di +119 / −15 righe di sorgente, più i test.
+Le misure prima e dopo, il confronto statico, la suite e la copertura sono nel [README](README.md#seconda-passata--fork-16). In `daodan/core` il saldo di questa passata è **+35 / −62, −27 righe**. Il fork, che non conta come codice di Daodan, cresce di +119 / −15 righe di sorgente, più i test.
 
 ### Causa della regressione di memoria
 
