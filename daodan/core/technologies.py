@@ -74,7 +74,7 @@ def path(manifest: Path) -> Path:
     return Path(manifest).with_name(FILE)
 
 
-def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False):
+def _inputs(manifest: Path, facts: dict, stack: dict, *, readonly: bool = False):
     """Bind the projection to the graph of these facts, including an unpublished build model."""
     check = modules.graph_state if readonly else modules.ensure_structure
     report = check(manifest, record=facts if "sources" in facts else None)
@@ -91,7 +91,8 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
     graph_digest = graph.get("inputs_digest")
     with open_snapshot(manifest) as store:
         root, target = store["root"], store.get("target") or "."
-        value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
+        # The verified stack inputs already bind the complete registry, including local edits.
+        value = [inventory_digest(store), graph_digest, root, SCHEMA, MATCHER_VERSION, stack,
                  facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
                  facts.get("node_installations"),
                  facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
@@ -238,7 +239,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     (`merge`)."""
     if recognized is None:
         recognized = stack_recognition.ensure(manifest, registry)
-    digest, root, target, graph = inputs or _inputs(manifest, registry, facts, recognized)
+    digest, root, target, graph = inputs or _inputs(manifest, facts, recognized)
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
@@ -428,14 +429,14 @@ def state(manifest: Path, *, facts: dict | None = None) -> str:
     manifest = Path(manifest).resolve()
     if not path(manifest).is_file():
         return "missing"
-    registry = service_registry.load()
-    if stack_recognition.state(manifest, registry) != "fresh":
+    stack = stack_recognition.fresh(manifest)
+    if stack is None:
         return "stale"
     if facts is None:
         if premap.state(manifest)["state"] != "fresh":
             return "stale"
         facts = premap.ensure(manifest)
-    digest = _inputs(manifest, registry, facts, stack_recognition.recorded(manifest), readonly=True)[0]
+    digest = _inputs(manifest, facts, stack, readonly=True)[0]
     return "fresh" if digest and _read(manifest, digest) else "stale"
 
 
@@ -446,7 +447,7 @@ def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
     registry = service_registry.load()
     stack = stack_recognition.ensure(manifest, registry)
     facts = premap.ensure(manifest) if facts is None else facts
-    inputs = _inputs(manifest, registry, facts, stack)
+    inputs = _inputs(manifest, facts, stack)
     record = _read(manifest, inputs[0])
     if record is None:
         record = derive(manifest, registry, facts, recognized=stack, inputs=inputs)

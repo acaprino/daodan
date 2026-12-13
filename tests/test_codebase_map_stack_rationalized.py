@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -251,7 +252,9 @@ def test_local_registry_edit_invalidates_stack_and_matches_clean_rebuild(tmp_pat
     assert updated["inputs_digest"] != before["inputs_digest"]
     assert [e["name"] for e in updated["technologies"]] == ["Widget SDK"]
     assert updated["units"][0]["libraries"][0]["id"] == "widget"
-    assert technologies.state(manifest, facts=facts) == "fresh"
+    with patch.object(stack_recognition, "recorded", wraps=stack_recognition.recorded) as read:
+        assert technologies.state(manifest, facts=facts) == "fresh"
+    read.assert_called_once_with(manifest)
 
     technologies.path(manifest).unlink()
     assert technologies.ensure(manifest, facts=facts) == updated
