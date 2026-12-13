@@ -1,0 +1,72 @@
+# Run passive ZAP in Kiri inside the analysis VM
+
+- **Status:** Proposed
+- **Date:** 2026-12-13
+
+## Context
+
+Reviewers need evidence about the headers, cookies and errors that reached the browser. The exploration
+already visits the application under Daodan's network policy. A second client could repeat actions
+or observe different responses. Recorded exchanges can carry credentials and private data.
+
+## Decision
+
+Use a dedicated Kiri container for ZAP inside the Linux analysis VM. The pinned official Bare
+image contains its own Java runtime. Require explicit permission for passive analysis during an
+authorised Chromium exploration. Keep it off by default.
+
+Qualify the live proxy first. Chromium uses a private HAProxy service. It sends requests for the
+application's exact HTTP origin to ZAP and other destinations, including CONNECT, to Daodan's
+existing egress proxy. This avoids creating or transferring HAR files. Never intercept TLS, replay
+requests, crawl or scan actively. Only masked evidence may leave the VM.
+
+The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
+networks. The app keeps its normal egress policy. The browser and scanner share no loopback
+with it or with each other. In the benchmark, three HAProxy instances use private Unix sockets
+for the three allowed links. Only the trusted relays mount them. If isolation is unavailable,
+preserve ordinary exploration and report the gap. No host execution or automatic second attempt.
+
+## Alternatives considered
+
+- Browser settings alone. All twenty trials failed to separate the two destinations. A separate
+  router in Kiri passed the original three-page case.
+- Single shared pod. Routing worked, but the synthetic app could open both the router and ZAP
+  ports. Requiring a key for the API leaves these connections possible.
+- Offline ZAP in Kiri. Reading a private, read-only HAR volume after Chromium exits also worked.
+  It keeps the browser path unchanged and separates the scanner from the running app. It requires
+  temporary storage for raw data. In the extended case it recorded one cache hit as an
+  additional exchange. Keep it as a benchmark comparison only.
+- Direct guest execution. The Cross Platform ZIP passed the offline test but requires a separate JVM
+  and private file transfer in the VM. Core lacks the HAR importer.
+
+## Consequences
+
+The isolated path adds two relays to the router and runs the JVM alongside the browser. Check resource use,
+exploration parity, isolation and cleanup before enabling it. An alert is a review lead about a
+response seen locally. It cannot establish the deployed TLS policy or cover an unvisited route.
+
+The [extended trials](../../benchmarks/zap-proxy/README.md#extended-results) block adoption.
+The isolated proxy changed two local redirects to refusals. The driver's separate script client
+also lost source attribution. A benchmark client preserved attribution on the tested fixtures
+when combined with shared pending reads. A [separate trial](../../benchmarks/zap-proxy/README.md#local-redirect-results)
+preserved both redirects using two fixed private links to declared app services.
+The [recovery series](../../benchmarks/zap-proxy/README.md#recovery-results) checked
+per-run permissions and service readiness on Bun and Vite. Before the pilot, verify
+cleanup of any failed route. After it starts, keep observations and report a gap on
+loss of coverage. An [earlier Vite trial](../../benchmarks/zap-proxy/results/resilient-vite-initial.json)
+kept the exploration when queue confirmation timed out. The slow run and permissions
+from actual project approvals remain open.
+Keep ordinary exploration available with ZAP off.
+
+## Evidence
+
+- [Shared loopback control and isolated networks](../../benchmarks/zap-proxy/README.md#kiri-isolation-results)
+- [Kiri with Chromium, real egress, live ZAP and offline ZAP](../../benchmarks/zap-proxy/README.md#kiri-comparison-results)
+- [Chromium settings alone](../../benchmarks/zap-proxy/README.md#routing)
+- [Offline HAR import](../../benchmarks/zap-proxy/README.md#offline-har-import)
+
+## Related
+
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
+- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)

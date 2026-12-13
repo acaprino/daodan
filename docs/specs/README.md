@@ -22,4 +22,4 @@ Not implemented. Each page opens with the part that is already in the product.
 | Proposal | Proposes |
 |---|---|
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
-| [ZAP passive scan](proposed/zap-passive-scan.md) | Running ZAP as a passive proxy of the UI exploration and reporting its alerts as tool-reported facts |
+| [ZAP passive scan](proposed/zap-passive-scan.md) | Running a passive ZAP proxy inside Kiri for the application's HTTP origin and exporting masked evidence |

@@ -1,0 +1,211 @@
+# Piano di implementazione di ZAP come proxy passivo in Kiri
+
+**Stato al 13 dicembre 2026** · Proposta in [backlog](../backlog.md). **Z0 verificata, Z1 in verifica sui casi sintetici**.
+La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento atteso e
+l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
+Il [piano attivo di refactoring](refactoring.md) resta invariato.
+
+**Prima scelta da verificare.** Dentro la VM Linux, Kiri avvia Chromium, l'app, HAProxy e ZAP.
+HAProxy manda a ZAP solo l'origine HTTP dell'app. Il proxy di Daodan conserva le decisioni
+di rete per il resto. Java è nell'immagine di ZAP. Il percorso dal vivo non crea HAR.
+
+La [prova di isolamento su Modal](../../benchmarks/zap-proxy/README.md#kiri-isolation-results)
+ha mantenuto le dieci coppie URL/regola e i due rifiuti di rete con tre reti separate.
+Il pod condiviso resta come controllo positivo. Nelle [prove estese](../../benchmarks/zap-proxy/README.md#extended-results)
+il router iniziale cambia due redirect locali e il lettore ordinario perde i riferimenti al sorgente.
+Le [prove di recupero](../../benchmarks/zap-proxy/README.md#recovery-results) conservano le due azioni
+su Bun e Vite anche quando ZAP cade prima dell'esplorazione o della lettura dei risultati.
+La funzione resta fuori dal prodotto.
+
+| Fase | Dipende da | Cosa deve restare nel repository |
+|---|---|---|
+| Z0 · Benchmark | Nessuna dipendenza | [Verificata su Modal](../../benchmarks/zap-proxy/README.md#z0-results), 18 test superati |
+| Z1 · Rete e isolamento | Z0 | Conservare risposte e riferimenti al sorgente senza allargare gli accessi. Ripetere le misure dopo la correzione |
+| Z2 · Esplorazione e copertura | Z1 sulla piattaforma | Esito per app con copertura verificabile e nessun dato grezzo esportato |
+| Z3 · Evidenze | Z2 | File di progetto riapribile con riferimenti validi anche nella storia |
+| Z4 · Consegna | Z3 | Stessa evidenza in App, MCP e review, misure comparative e decisione di rilascio |
+
+I percorsi del motore sono relativi a `daodan/core/`. Spuntare un'attività dopo la verifica,
+indicando accanto il test o il risultato riproducibile e il commit.
+Per le prove con gli strumenti reali usare Modal secondo [AGENTS.md](../../AGENTS.md).
+Nessuna prova sulla macchina di sviluppo.
+
+## Z0 · Rendere affidabile il benchmark
+
+- [x] In [`benchmarks/zap-proxy/modal_probe.py`](../../benchmarks/zap-proxy/modal_probe.py) confrontare
+  le coppie restituite da `import_fixture` con le dieci della [prova di riferimento](../../benchmarks/zap-proxy/results/har-crossplatform.json).
+  Richiedere la corrispondenza esatta per la versione fissata.
+  Per la prova HAR positiva, `main` deve restituire errore anche con `state=ran` e `passed=false`.
+  Verificare a parte il controllo negativo Core, che deve dare `400 no_implementor`.
+- [x] Prima di misurare, fissare nel [README del benchmark](../../benchmarks/zap-proxy/README.md)
+  versioni e hash, progetti autorizzati e revisioni, risorse, ripetizioni, limiti di RAM e disco temporaneo,
+  tempo massimo aggiuntivo per app e criterio di confronto tra esplorazioni. Distinguere il primo avvio
+  dagli avvii con strumenti già disponibili. Conservare solo misure e dati sintetici.
+
+**Criterio di accettazione.** La prova passa con i dati attesi. Deve fallire in tre casi distinti,
+quando manca una delle otto coppie oltre alle due già controllate, quando ne compare una inattesa
+e quando il server riceve una richiesta ripetuta.
+I 90 s di avvio e i 60 s di attesa della coda sono limiti della prova sintetica.
+
+**Verifica del 13 dicembre.** Sulla base `15dc7a05` con le [modifiche e le prove di Z0](../../benchmarks/zap-proxy/README.md#z0-results),
+Cross Platform ha riprodotto tutte le dieci coppie senza replay. Core ha restituito il rifiuto atteso.
+I [test](../../benchmarks/zap-proxy/test_modal_probe.py) coprono anche una sostituzione a conteggio invariato.
+Le soglie di costo sono proposte per il confronto successivo. Restano da misurare sull'esplorazione completa.
+
+## Z1 · Verificare rete e isolamento dentro Kiri
+
+- [x] Confrontare nella stessa VM Modal Chromium da solo, Chromium con HAProxy e ZAP nel pod,
+  poi Chromium con HAR su un volume privato letto da ZAP offline in Kiri. Verificare l'assenza
+  di Java nel sistema della VM, l'accesso all'API con chiave per corsa, il ritorno dei permessi
+  di registro a `ask` e la rimozione del volume. Vedi [launcher](../../benchmarks/zap-proxy/modal_handoff.py)
+  e [misura](../../benchmarks/zap-proxy/results/kiri-comparison.json) sulla base `15dc7a05`.
+- [x] Con il [proxy reale di Daodan](../../benchmarks/zap-proxy/kiri_compare.py) verificare i rifiuti
+  HTTP e HTTPS su `other.test`, le risposte 200, 200 e 500 dell'app e una sola richiesta per pagina.
+  Il [lettore](../../benchmarks/zap-proxy/read_kiri.py) richiede tre messaggi effettivi, nessuna
+  origine estranea, coda vuota due volte e le dieci coppie esatte di Z0.
+- [x] [Separare le reti](../../benchmarks/zap-proxy/isolate.py) nella VM sintetica su base
+  `15dc7a05`. Confrontare lo stesso controllo TCP nel pod condiviso e con tre reti. Nel primo
+  caso app e browser vedono tutte e tre le porte. Nel secondo l'app vede solo la propria e
+  il browser solo il router. Il lettore vede l'app tramite il collegamento dedicato e accede
+  all'API con la chiave. Il browser e ZAP hanno solo il loopback attivo. I percorsi di chiave,
+  sessione, log, configurazione e socket restano assenti nell'app e nel browser.
+- [ ] Verificare con il pilot di prodotto e i limiti dell'analisi che i servizi restino separati,
+  che solo il lettore possa controllare ZAP e che gli output di Daodan non esportino dati grezzi.
+  Richiedere l'assenza di porte pubblicate anche dall'esterno della VM.
+- [x] Confrontare [proxy](../../benchmarks/zap-proxy/results/exercise-routing.json) e
+  [HAR](../../benchmarks/zap-proxy/results/exercise-archive.json) su base `15dc7a05`.
+  Le visite concorrenti, i due GET identici, il POST, i rifiuti HTTP e HTTPS e l'accesso
+  consentito al registro sono verificati. Due redirect passano da 200 a 403 con il proxy.
+  La registrazione HAR mantiene le risposte ma conta due volte la risorsa in cache.
+- [x] [Confrontare i due redirect](../../benchmarks/zap-proxy/results/exercise-redirects.json) su base
+  `15dc7a05`. Con due collegamenti privati verso i servizi dichiarati dalla prova tornano
+  entrambi i 200. La combinazione non dichiarata resta a 403. ZAP vede solo i dodici scambi
+  dell'origine principale e le tre reti restano separate.
+- [x] Su base `15dc7a05`, verificare [Bun](../../benchmarks/zap-proxy/results/resilient-bun-seven.json)
+  e [Vite](../../benchmarks/zap-proxy/results/resilient-vite-seven.json) con sette porte diverse
+  per app. Incrociare il permesso della prova con pod, servizi e stato rilevato da Kiri. Ricontrollare
+  subito prima della visita. In 14 corse, un solo avvio del browser per corsa. Servizio fermo, porta
+  precedente o ZAP perso in avvio lasciano utilizzabile il pilota ordinario. La perdita di ZAP dopo
+  la visita mantiene i risultati con copertura incompleta. Nella corsa successiva tornano 6/6 e 38/38.
+- [x] Su base `15dc7a05`, riprovare la lettura della [coda](../../benchmarks/zap-proxy/README.md#queue-recovery)
+  con il limite di 60 s invariato. In caso di errore transitorio, ripetere solo la lettura dello stato
+  interno, al massimo due volte. Il controllo interrotto registra due messaggi residui. Nelle nuove
+  corse i tempi di svuotamento sono 1,01 s su Bun e 8,03 s su Vite.
+- [x] [Ripetere su `develop`](../../benchmarks/zap-proxy/README.md#verification-on-develop)
+  con il launcher aggiornato di `01041f43`. L'immagine Modal usa le dipendenze del motore.
+  Su Bun e Vite sono passati tutti i 14 casi, compresi i controlli dopo i guasti.
+- [ ] Riprodurre il [timeout di Vite](../../benchmarks/zap-proxy/results/resilient-vite-initial.json)
+  sotto carico controllato. In una prima serie la lettura dopo la visita ha superato il limite
+  di 60 s senza due campioni vuoti. Verificare che restino disponibili l'esplorazione e l'ultimo
+  conteggio noto. Tenere il limite e verificare la causa prima di considerare stabile la scansione.
+- [ ] Derivare dall'autorizzazione effettiva dell'esplorazione i servizi locali ammessi,
+  anche con più app e servizi nella stessa rete. La prova usa due servizi scelti dal controllore.
+  Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
+  e la politica di rete. Ricavare l'origine HTTP dall'app pronta. Con app HTTPS
+  lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
+- [x] Interrompere [avvio, visita e lettura](../../benchmarks/zap-proxy/results/exercise-interrupt.json)
+  su base `15dc7a05`. Provare separatamente la [coda con due messaggi](../../benchmarks/zap-proxy/results/exercise-pending.json).
+  Dopo la terminazione forzata del processo proprietario, Kiri rimuove le risorse registrate
+  della prova e conserva il volume dell'altra corsa nella stessa VM.
+- [ ] Provare il recupero dopo riavvio della VM. Controllare anche dall'esterno porte, file
+  e dati temporanei. Per WSL 2 verificare separatamente inoltro di localhost e condivisioni.
+- [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
+  [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
+  [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono
+  24,33 s e 25,86 s. Su Vite cambiano URL e numero di letture anche tra avvii senza proxy.
+  Con [`vite optimize`](../../benchmarks/zap-proxy/results/exercise-vite-optimized.json) gli URL
+  coincidono in quattro coppie su quattro. Il numero di letture varia ancora in due coppie.
+- [x] Confrontare gli eventi della pagina e del contesto con un [service worker](../../benchmarks/zap-proxy/results/exercise-worker.json)
+  su base `15dc7a05`. La sola pagina conta uno scambio di rete. Il contesto, il server e ZAP
+  ne contano tre. La risposta prodotta dal worker resta esclusa.
+- [x] Confrontare [riuso degli script e client Playwright](../../benchmarks/zap-proxy/results/exercise-maps.json)
+  con il [client HTTP di Node](../../benchmarks/zap-proxy/results/exercise-maps-node.json) per una
+  mappa esterna su base `15dc7a05`. Solo Node mantiene i due riferimenti, le sei risposte
+  del browser e le quattro letture ausiliarie. La prova copre due URL fissi.
+  Su [Vite con Node](../../benchmarks/zap-proxy/results/exercise-vite-node.json) tornano i sette
+  riferimenti e le 36 risposte del browser. In tre coppie il lettore fa un GET in più.
+- [x] Isolare il [lettore di script senza proxy](../../benchmarks/zap-proxy/results/exercise-script-cache.json)
+  su base `15dc7a05`. Due letture simultanee dello stesso script causano quattro GET invece
+  di due, contando anche la mappa. Con una sola lettura in corso condivisa tornano a due.
+- [x] Riprovare su [Vite con letture condivise](../../benchmarks/zap-proxy/results/exercise-vite-shared.json)
+  su base `15dc7a05`. Con la modifica sperimentale da entrambi i lati passano quattro coppie
+  su quattro. ZAP vede 36 risposte del browser e due letture del client Node. Tornano tutti
+  i sette riferimenti. La mediana aggiuntiva a caldo è 26,53 s.
+- [ ] Verificare su più app la condivisione delle sole letture equivalenti già in corso
+  in `dynamic/explore.cjs`. Mantenere separati dati di app e sessioni diverse. Controllare
+  errori, timeout e annullamento prima di ripetere il confronto.
+- [ ] Verificare insieme le letture ausiliarie, la cache e i service worker. Ripetere
+  il confronto completo con i [limiti dichiarati](../../benchmarks/zap-proxy/README.md#later-comparisons-z1z4-proposed-limits-set-before-measurement).
+  Misurare i massimi effettivi di memoria e spazio temporaneo. Nessuna seconda esecuzione automatica.
+
+**Criterio di arresto.** Senza VM o con isolamento non verificato, mantenere l'esplorazione ordinaria
+e produrre `passive_scan_not_started` se richiesto. Prima della prima visita ripulire le risorse
+facoltative e verificarne la rimozione. Se resta una risorsa, fermarsi e conservare la registrazione
+per il recupero di Kiri. Un annullamento interrompe tutto. Dopo l'avvio del pilota, conservare i
+risultati disponibili e segnalare la copertura incompleta senza ripetere azioni. Nessun servizio ZAP sull'host. La
+[prova offline su Debian e Alpine](../../benchmarks/zap-proxy/README.md#z1-results) documenta anche
+interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per quel percorso.
+
+## Z2 · Autorizzare l'esplorazione e verificare ogni scambio
+
+- [ ] In `commands.py`, `dynamic/__init__.py`, App e MCP distinguere il consenso ZAP dall'autorizzazione
+  ad avviare l'app. Includerlo nell'approvazione locale del progetto. `preselected` da solo, un file
+  importato, un comando proposto o una review non danno consenso. Provare revoca, scelta assente,
+  passo saltato, soli test o servizi e pilot non supportati (`passive_scan_not_piloted` se richiesto).
+- [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
+  Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
+  il browser. In `tests/test_codebase_map_container.py` verificare che `fetch` riceva solo gli output ordinari.
+- [ ] In `dynamic/explore.cjs` controllare ogni destinazione con il parser URL e distinguere
+  risposte dalla rete, cache, service worker ed errori. Contare aperture, chiusure e scambi
+  per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
+- [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
+  Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
+  Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
+  Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
+- [ ] Prima dell'uscita dalla VM associare gli scambi a riferimenti opachi per app e visita.
+  Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
+  valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici
+  assenti dai file `.env`. Controllare anche gli output ordinari di esplorazione e i log.
+- [ ] In `dynamic/app.py` e `dynamic/execution_cache.py` distinguere il profilo richiesto, la versione
+  degli strumenti e l'esito. Una scansione mancante o parziale richiede una nuova esplorazione autorizzata.
+  Verificare le sequenze spento → acceso, errore → nuova corsa, acceso → spento e cambio versione.
+
+**Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,
+richieste duplicate, GET e POST sulla stessa rotta, origine diversa, proxy interrotto e coda scaduta.
+Per dichiarare completa la scansione devono tornare tutti i contesti e tutti gli scambi validi.
+Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vuota.
+
+## Z3 · Salvare e riaprire le evidenze
+
+- [ ] In `project_records.py` produrre un record `zap` per app con identità stabile e provenienza
+  dello strumento. Distinguere l'applicazione dalla porta temporanea. Riutilizzare `technical_records`,
+  `evidence` e `version_evidence` dello schema esistente.
+- [ ] In `project_file.py` risolvere la versione del record prima di scrivere l'evidenza nella stessa
+  transazione. Conservare `record_version` in scrittura, lettura e confronto delle revisioni.
+  In `project_rows.py` preservare le evidenze `artifact` in entrambe le direzioni accanto a `source`.
+- [ ] In `visual.py` collegare l'avviso solo quando app, metodo e rotta o pagina individuano
+  un ingresso unico. Verificare che la sanitizzazione non crei corrispondenze spurie. Conservare
+  gli altri avvisi nel record e contarli in `alert_without_entry`.
+
+**Criterio di accettazione.** Estendere `tests/test_codebase_map_project_file.py` e `tests/test_codebase_map_project_rows.py`.
+Salvare, chiudere, riaprire e ripetere l'analisi con avvisi cambiati e poi assenti. Ogni revisione
+deve risolvere il proprio avviso. Un riferimento invalido annulla la scrittura senza corrompere la revisione precedente.
+
+## Z4 · Verificare la consegna e decidere il rilascio
+
+- [ ] Mostrare nell'App i conteggi per rischio e in `viewer/src/details.tsx` le evidenze con i componenti
+  Sigrid. Distinguere chiaramente analisi incompleta e analisi completa senza avvisi. Verificare anche
+  il progetto riaperto senza sorgenti.
+- [ ] In `mcp_service.py` e `mcp_server.py` estendere lo strumento esistente che legge gli ingressi
+  per restituire evidenze e lacune. Documentare la risposta. Nella [review](../architecture/services/review.md) passare
+  l'avviso come `tool-reported` solo al revisore del gestore identificato. Nessun avvio dalla review.
+- [ ] Seguire un avviso sintetico dal browser al record, all'App, alla risposta MCP e al pacchetto del
+  revisore. Confrontare riferimenti e valori ripuliti. Provare una pagina di controllo, un ingresso
+  ambiguo e uno mai visitato. Il solo HTTP 500 non dimostra la presenza di un traceback.
+- [ ] Sul campione autorizzato di Z0 confrontare a parità di condizioni controlli premuti, funzioni
+  osservate, tempo totale, picco di memoria della VM, spazio temporaneo e avvisi per regola.
+  Registrare anche le corse fallite e motivare ogni differenza. Nessun filtro basato su un solo progetto.
+
+**Decisione.** Pubblicare nel benchmark i risultati per piattaforma e il confronto con le soglie di Z0.
+Abilitare la scelta solo dove tutte le prove richieste passano. In caso di regressione disattivare il
+proxy ZAP e lasciare intatti esplorazione e storico. Aggiornare stato della proposta, ADR e backlog in base all'esito.

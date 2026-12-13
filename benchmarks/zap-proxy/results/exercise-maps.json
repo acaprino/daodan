@@ -1,0 +1,206 @@
+{
+ "case": "maps",
+ "passed": false,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 3.131,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 1.472,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.386,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 774528,
+  "reader": {
+   "server": "ea4c85e2c5611f335cc6f040ca93a6b603bce46e168dbf4809ba8949c6d8b22a",
+   "served": 10,
+   "maps": 2,
+   "passed": true
+  },
+  "seconds": 16.894,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "0566327811ddd15815cf4f79000a7d0f982b8c7b5b8ce9d658ee3c05254b5faf",
+   "functions": 2,
+   "extra": 4,
+   "combined": "ea4c85e2c5611f335cc6f040ca93a6b603bce46e168dbf4809ba8949c6d8b22a",
+   "mapped": 2,
+   "gaps": [],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 4,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "routes": "be4fdc0617c990f09c64da3c0d7cdb6b29ec630ae4ae7c9c32558b35f76286ac"
+  },
+  "completed": true
+ },
+ "isolated": {
+  "vm_kib": 1271760,
+  "tmp_kib": 194496,
+  "reader": {
+   "server": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "served": 6,
+   "maps": 0,
+   "enabled": 62,
+   "messages": 6,
+   "empty": true,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "by_rule": {
+    "10020": 1,
+    "10038": 1,
+    "10109": 1,
+    "10036": 2,
+    "10021": 2
+   },
+   "passed": true
+  },
+  "seconds": 30.951,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "aec558a164e323ea908a98489fb6387f46567ad9b139d1d6fe8ae0daf0851347",
+   "functions": 2,
+   "extra": 0,
+   "combined": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "mapped": 0,
+   "gaps": [
+    "calls_unmapped"
+   ],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 1,
+   "missed": 1,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "routes": "be4fdc0617c990f09c64da3c0d7cdb6b29ec630ae4ae7c9c32558b35f76286ac"
+  },
+  "completed": true
+ },
+ "client": {
+  "vm_kib": 1304392,
+  "tmp_kib": 194496,
+  "reader": {
+   "server": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "served": 6,
+   "maps": 0,
+   "enabled": 62,
+   "messages": 6,
+   "empty": true,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "by_rule": {
+    "10020": 1,
+    "10038": 1,
+    "10109": 1,
+    "10036": 2,
+    "10021": 2
+   },
+   "passed": true
+  },
+  "seconds": 29.499,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "fingerprint": "aec558a164e323ea908a98489fb6387f46567ad9b139d1d6fe8ae0daf0851347",
+   "functions": 2,
+   "extra": 2,
+   "combined": "338008f5bc549cdca10ed0c14c3e4933f53ada0594d3c1a34a0047dda5871db6",
+   "mapped": 0,
+   "gaps": [
+    "calls_unmapped"
+   ],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 0,
+   "missed": 2,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 6,
+   "history": "0a1e5ead3af9a574226c5ad9d25e32016dd1439b09dc9ae02bbe079bb2799115",
+   "routes": "be4fdc0617c990f09c64da3c0d7cdb6b29ec630ae4ae7c9c32558b35f76286ac"
+  },
+  "completed": true
+ },
+ "checks": {
+  "isolated": {
+   "controls": true,
+   "functions": false,
+   "visits": true,
+   "gaps": false,
+   "browser": true,
+   "requests": false,
+   "scanner": true
+  },
+  "client": {
+   "controls": true,
+   "functions": false,
+   "visits": true,
+   "gaps": false,
+   "browser": true,
+   "requests": false,
+   "scanner": false
+  }
+ },
+ "modal_tunnels": 0
+}

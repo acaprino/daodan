@@ -1,0 +1,45 @@
+{
+ "all_types": [],
+ "candidate": "core",
+ "digest": "sha256:2701b3e6b2df74d6c68af6aa3a1bbe0185eb3ba56c304fd48e921c4beefa5070",
+ "empty_readings": 2,
+ "history_total": 0,
+ "history_types": {
+  "http://localhost:3000/decoy": [],
+  "http://localhost:3000/error": [],
+  "http://localhost:3000/seed": []
+ },
+ "import": {
+  "json": {
+   "code": "no_implementor",
+   "message": "No Implementor"
+  },
+  "status": 400
+ },
+ "pairs": [],
+ "passed": false,
+ "playwright": "1.64.1",
+ "queue_left": 0,
+ "received": [
+  "/seed",
+  "/decoy",
+  "/error",
+  "/other"
+ ],
+ "recorded": [
+  "http://localhost:3000/seed",
+  "http://localhost:3000/decoy",
+  "http://localhost:3000/error"
+ ],
+ "replay": [],
+ "script": "/zap/ZAP_2.17.1/zap.sh",
+ "site_tree": [],
+ "start_seconds": 4.1,
+ "state": "ran",
+ "version": {
+  "json": {
+   "version": "2.17.1"
+  },
+  "status": 200
+ }
+}

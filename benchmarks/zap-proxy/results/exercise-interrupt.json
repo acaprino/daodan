@@ -1,0 +1,97 @@
+{
+ "case": "interrupt",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 3.576,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 4.468,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.551,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "startup": {
+  "vm_kib": 736592,
+  "started": true,
+  "seconds": 3.149,
+  "cleanup": true,
+  "exit": null,
+  "refused": [],
+  "completed": true
+ },
+ "visit": {
+  "vm_kib": 1247696,
+  "tmp_kib": 194456,
+  "route_stopped": true,
+  "reader": {
+   "served": 2,
+   "exact": false,
+   "others": 0,
+   "cache": 0,
+   "before_cut": true,
+   "passed": true
+  },
+  "seconds": 33.665,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "stopped": true
+  },
+  "completed": true
+ },
+ "drain": {
+  "vm_kib": 1183928,
+  "tmp_kib": 194548,
+  "reader": {
+   "drain_wait": true,
+   "left": 0
+  },
+  "seconds": 24.376,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [
+   "443",
+   "80"
+  ],
+  "browser": {
+   "redirect": 200,
+   "responses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "concurrent": [
+    200,
+    200
+   ],
+   "alias": 403,
+   "port": 403,
+   "denied": 403,
+   "tls": true
+  },
+  "completed": true
+ },
+ "recovery": true,
+ "modal_tunnels": 0
+}

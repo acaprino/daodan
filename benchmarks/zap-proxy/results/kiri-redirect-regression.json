@@ -1,0 +1,188 @@
+{
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "after": "ask"
+  }
+ },
+ "direct": {
+  "reader": {
+   "passed": true
+  },
+  "served": 3,
+  "services": {
+   "pages": "ready"
+  },
+  "exit": 0,
+  "browser": {
+   "chrome": "156.0.8078.4",
+   "replies": [
+    200,
+    403,
+    200,
+    null,
+    500
+   ],
+   "closed": true
+  },
+  "refused": [
+   "443",
+   "80"
+  ],
+  "pod_seconds": 13.69,
+  "cleanup": true,
+  "passed": true
+ },
+ "proxy": {
+  "reader": {
+   "app_control": {
+    "open": [
+     3000,
+     8090,
+     8091
+    ],
+    "private": true
+   },
+   "key_required": true,
+   "messages": 3,
+   "pairs": 10,
+   "queue_left": 0,
+   "passed": true
+  },
+  "served": 3,
+  "services": {
+   "pages": "ready",
+   "zap": "ready",
+   "router": "ready"
+  },
+  "exit": 0,
+  "browser": {
+   "chrome": "156.0.8078.4",
+   "replies": [
+    200,
+    403,
+    200,
+    null,
+    500
+   ],
+   "closed": true,
+   "control": {
+    "open": [
+     3000,
+     8090,
+     8091
+    ],
+    "private": true
+   }
+  },
+  "network_namespaces": 1,
+  "refused": [
+   "443",
+   "80"
+  ],
+  "pod_seconds": 36.83,
+  "cleanup": true,
+  "passed": true
+ },
+ "offline": {
+  "reader": {
+   "key_required": true,
+   "loopback_only": true,
+   "read_only": true,
+   "messages": 3,
+   "pairs": 10,
+   "queue_left": 0,
+   "passed": true
+  },
+  "served": 3,
+  "services": {
+   "pages": "ready"
+  },
+  "exit": 0,
+  "browser": {
+   "chrome": "156.0.8078.4",
+   "replies": [
+    200,
+    403,
+    200,
+    null,
+    500
+   ],
+   "closed": true
+  },
+  "refused": [
+   "443",
+   "80"
+  ],
+  "pod_seconds": 3.5,
+  "offline_seconds": 24.95,
+  "cleanup": true,
+  "passed": true
+ },
+ "isolated": {
+  "private_mounts": true,
+  "reader": {
+   "app_control": {
+    "open": [
+     3000
+    ],
+    "private": true
+   },
+   "key_required": true,
+   "loopback_only": true,
+   "router_closed": true,
+   "messages": 3,
+   "pairs": 10,
+   "queue_left": 0,
+   "passed": true
+  },
+  "served": 3,
+  "services": {
+   "pages": "ready"
+  },
+  "exit": 0,
+  "isolated_cleanup": true,
+  "browser": {
+   "chrome": "156.0.8078.4",
+   "replies": [
+    200,
+    403,
+    200,
+    null,
+    500
+   ],
+   "closed": true,
+   "control": {
+    "open": [
+     8091
+    ],
+    "private": true,
+    "loopback_only": true
+   }
+  },
+  "network_namespaces": 3,
+  "refused": [
+   "443",
+   "80"
+  ],
+  "pod_seconds": 36.49,
+  "cleanup": true,
+  "passed": true
+ },
+ "passed": true,
+ "modal_tunnels": 0
+}
