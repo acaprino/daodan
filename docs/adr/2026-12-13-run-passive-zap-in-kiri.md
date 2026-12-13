@@ -61,9 +61,14 @@ Keep ordinary exploration available with ZAP off.
 The [driver and recovery trials](../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
 confirmed source attribution on both fixtures and retained the visit when the queue timed
 out under load. Kiri also reclaimed stale resources on a restored filesystem despite PID
-reuse. The ordinary launcher still shares a network with the app, and the original
-worker control missed one of thirteen requests. Keep live capture disabled. Saved
-observations can be read independently of permission to launch a new exploration.
+reuse. The [worker trials](../../benchmarks/zap-proxy/README.md#browser-and-restart-results)
+identified the missing worker update in Chromium's network log. Both isolated
+visits had zero published Kiri ports and zero Modal tunnels. A [separate visit](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
+verified recovery after VM termination with an unfinished response and no scanner.
+
+Keep live capture disabled. The ordinary launcher still shares a network with the
+app and the diagnostic log is restricted to synthetic inputs. Saved observations
+can be read independently of permission to launch a new exploration.
 
 ## Evidence
 

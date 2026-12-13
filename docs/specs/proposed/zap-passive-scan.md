@@ -166,7 +166,17 @@ also preserved all seven Vite locations and all 38 exchanges across four pairs.
 
 The [driver comparison](../../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
 repeated the matched pairs with shared reads in the product driver. The isolated client remains
-in the benchmark. A root-scoped worker caused one more server request than the pilot counted.
-The reduced report from the scoped control exercises persistence and display. It omits all
-parameters and evidence fragments. The [implementation plan](../../plans/zap-passive-scan.md)
-keeps live capture disabled until the outstanding isolation and coverage checks pass.
+in the benchmark. In the [worker trials](../../../benchmarks/zap-proxy/README.md#browser-and-restart-results)
+Chromium's network log identified a second worker script request missing from Playwright's
+events. The fixed fixtures accounted for 13/13 and 12/12 exchanges. The log stays in
+private memory and is deleted in the benchmark. Its default redaction is insufficient
+for project traffic. Both isolated trials exposed zero container ports and zero Modal
+tunnels during the visit. The ordinary launcher still shares the application's network.
+
+The [interrupted visit](../../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
+tested recovery across two Linux VMs with Chromium waiting for a synthetic response
+and no scanner running. A separate [output test](../../../benchmarks/zap-proxy/README.md#interrupted-output)
+verified that an interrupted pilot retains the planned gap without inheriting prior
+observations. The [implementation plan](../../plans/zap-passive-scan.md) keeps live
+capture disabled pending isolation, service authorisation and private accounting in
+the ordinary launcher.

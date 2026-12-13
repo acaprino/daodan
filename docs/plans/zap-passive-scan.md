@@ -18,8 +18,9 @@ il router iniziale cambia due redirect locali e il lettore ordinario perde i rif
 Le [prove di recupero](../../benchmarks/zap-proxy/README.md#recovery-results) conservano le due azioni
 su Bun e Vite anche quando ZAP cade prima dell'esplorazione o della lettura dei risultati.
 Nelle [nuove prove](../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
-il lettore del prodotto conserva i riferimenti. Resta uno scambio non contato con un service worker
-alla radice. Il pilota ordinario condivide ancora la rete dell'app.
+il lettore del prodotto conserva i riferimenti. La [prova del service worker](../../benchmarks/zap-proxy/README.md#browser-and-restart-results)
+riconcilia tutti gli scambi su pagine sintetiche. Il pilota ordinario condivide ancora la rete
+dell'app e il registro diagnostico di Chromium resta limitato al benchmark.
 
 | Fase | Dipende da | Cosa deve restare nel repository |
 |---|---|---|
@@ -73,9 +74,12 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   il browser solo il router. Il lettore vede l'app tramite il collegamento dedicato e accede
   all'API con la chiave. Il browser e ZAP hanno solo il loopback attivo. I percorsi di chiave,
   sessione, log, configurazione e socket restano assenti nell'app e nel browser.
-- [ ] Verificare con il pilot di prodotto e i limiti dell'analisi che i servizi restino separati,
-  che solo il lettore possa controllare ZAP e che gli output di Daodan non esportino dati grezzi.
-  Richiedere l'assenza di porte pubblicate anche dall'esterno della VM.
+- [x] In `5384ce0b` provare il [pilota del prodotto nel benchmark](../../benchmarks/zap-proxy/README.md#browser-and-restart-results)
+  con 2 CPU e 4 GiB. Durante entrambe le visite isolate, tre reti separate, accesso
+  all'API con chiave dal lettore, nessuna porta pubblicata dagli otto container e nessun
+  tunnel Modal, verificato anche dal controllore esterno.
+- [ ] Ripetere i controlli nel launcher ordinario con i limiti dell'analisi e i servizi
+  autorizzati dal progetto. Verificare anche che gli output di Daodan escludano i dati grezzi.
 - [x] Confrontare [proxy](../../benchmarks/zap-proxy/results/exercise-routing.json) e
   [HAR](../../benchmarks/zap-proxy/results/exercise-archive.json) su base `15dc7a05`.
   Le visite concorrenti, i due GET identici, il POST, i rifiuti HTTP e HTTPS e l'accesso
@@ -113,8 +117,11 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] [Ripristinare il disco in una seconda VM Linux](../../benchmarks/zap-proxy/README.md#kiri-receipts-across-linux-boots)
   (`49162818`). A parità di PID, l'identità di avvio distingue i due proprietari.
   Kiri libera i due volumi vecchi e conserva quello corrente.
-- [ ] Provare un riavvio improvviso durante una visita e controllare dall'esterno porte, file
-  e dati temporanei. La verifica riguarda la VM Linux. Una piattaforma diversa richiede prove proprie.
+- [x] In `5384ce0b` interrompere la [VM durante una visita sintetica](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
+  con Chromium in attesa del corpo della risposta e senza ZAP. Nella seconda VM Linux
+  il recupero elimina le risorse abbandonate e preserva la corsa attiva anche al secondo passaggio.
+- [ ] Verificare indipendentemente file e dati temporanei con lo scanner in esecuzione.
+  Il ripristino del disco in una VM diversa non simula un guasto fisico dell'host.
 - [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
   [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
   [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono
@@ -144,9 +151,12 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] Verificare insieme letture ausiliarie, cache e service worker limitato a `/sw/`
   (`49162818`). Le [due prove](../../benchmarks/zap-proxy/README.md#mixed-browser-control) contano
   12/12 scambi, una risposta dalla cache e due dal worker.
-- [ ] Risolvere il [caso alla radice](../../benchmarks/zap-proxy/results/mixed-initial.json).
-  Chromium e il lettore contano 12 richieste, il server 13. Manca un GET di `/worker.js`. Ripetere
-  il confronto completo con i [limiti dichiarati](../../benchmarks/zap-proxy/README.md#later-comparisons-z1z4-proposed-limits-set-before-measurement).
+- [x] In `5384ce0b` spiegare il [caso alla radice](../../benchmarks/zap-proxy/results/mixed-initial.json).
+  Chromium esegue un secondo GET di `/worker.js` assente dagli eventi Playwright.
+  Il [confronto dei conteggi](../../benchmarks/zap-proxy/test_exercise.py) conferma 13/13
+  scambi alla radice e 12/12 con ambito `/sw/`, incluse due letture ausiliarie in ciascun caso.
+- [ ] Contare gli scambi del prodotto senza registrare traffico sensibile. Il NetLog di Chromium
+  serve solo per le pagine sintetiche. Ripetere il confronto completo con i [limiti dichiarati](../../benchmarks/zap-proxy/README.md#later-comparisons-z1z4-proposed-limits-set-before-measurement).
   Misurare i massimi effettivi di memoria e spazio temporaneo. Nessuna seconda esecuzione automatica.
 
 **Criterio di arresto.** Senza VM o con isolamento non verificato, mantenere l'esplorazione ordinaria
@@ -164,6 +174,13 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   file importato, proposta, comando cambiato, preselezione, passo saltato, soli test e pilota escluso.
   La [prova Kiri](../../benchmarks/zap-proxy/README.md#ordinary-launcher-control-before-measurement)
   mantiene l'azione e registra `passive_scan_not_started` senza isolamento verificato.
+- [x] In `e77bda01` conservare la causa prevista anche se il pilota si interrompe.
+  I dieci casi di [`test_interrupted_output_keeps_only_the_planned_passive_gap`](../../tests/test_codebase_map_dynamic_app.py)
+  coprono web e desktop. Nessuna visita conteggiata, nessun risultato precedente
+  riutilizzato e rimozione della lacuna alla revoca della scelta.
+  La verifica su Modal con i benchmark di `5384ce0b` (`ap-aaNjFMEOkMalM0c8Tqx8kH`)
+  passa 644 test e 55 sottotest. La suite standard salta sette casi che richiedono
+  una VM Kiri e uno specifico di Windows.
 - [ ] Offrire la scelta nell'App e in MCP solo dopo la verifica della piattaforma. Nessuna review può autorizzare l'avvio.
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
