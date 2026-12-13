@@ -90,6 +90,9 @@ passed 3,324 tests, the socket trap, execution canary, isolated missing grammar 
 The downloaded archive is 6,815,990 bytes at commit `fb86dc0ceb043ea111275423e53f425e2b3a4712`.
 Its SHA-256 `3b1bca0ab9bc5bae56c2ecd73194114329e7226d269356264a1d865380d146f6`
 matched the workflow and release asset. Verified the package version and 15 WASM grammars before pinning it.
+The [subsequent develop build](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49130310887)
+at `a7238947` passed the same 3,324 tests. Comparing the archives found all 3,863 release files byte-for-byte
+identical and two additional repository instruction files on develop. The release tag and pin remain unchanged.
 
 ### Coverage
 
