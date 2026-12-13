@@ -724,6 +724,7 @@ test('projects only sited host mentions, including child components and safe gap
     },
     ['--evidence-only']
   );
+
   expect(code).toBe(0);
   expect(out + JSON.stringify(output)).not.toContain('canary');
   expect(output?.childs.flatMap((item) => item.mentions ?? [])).toStrictEqual(

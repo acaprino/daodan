@@ -271,7 +271,11 @@ program
         skipDirs: perimeter.skipDirs,
       });
       const hostGaps: HostGap[] = [];
-      const res = await analyser({ provider, declarations, onHostGap: (gap) => hostGaps.push(gap) });
+      const res = await analyser({
+        provider,
+        declarations,
+        onHostGap: (gap) => hostGaps.push(gap),
+      });
       spinner.succeed('Analysed');
 
       const output = options.flat ? flatten(res, { merge: true }) : res;
@@ -280,7 +284,9 @@ program
         const json = output.toJson(provider.basePath, true);
         await writeAtomically(
           outputFile,
-          options.evidenceOnly ? JSON.stringify({ ...findings(json), hostGaps }) : JSON.stringify(json, undefined, 2)
+          options.evidenceOnly
+            ? JSON.stringify({ ...findings(json), hostGaps })
+            : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {
         fail(`Output "${outputFile}":`, (err as Error).message);

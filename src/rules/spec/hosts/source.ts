@@ -3,12 +3,33 @@ import { createRequire } from 'node:module';
 import type { Node, Parser } from 'web-tree-sitter';
 
 // Only these static names may select a bundled grammar. Never resolve a module from the project.
-export const grammars = new Map(Object.entries({
-  py: 'python', pyw: 'python', js: 'javascript', jsx: 'javascript', mjs: 'javascript', cjs: 'javascript',
-  ts: 'typescript', mts: 'typescript', cts: 'typescript', tsx: 'tsx', cs: 'csharp', ex: 'elixir',
-  exs: 'elixir', go: 'go', java: 'java', kt: 'kotlin', kts: 'kotlin', php: 'php', rs: 'rust',
-  rb: 'ruby', dart: 'dart', swift: 'swift', vue: 'vue',
-}));
+export const grammars = new Map(
+  Object.entries({
+    py: 'python',
+    pyw: 'python',
+    js: 'javascript',
+    jsx: 'javascript',
+    mjs: 'javascript',
+    cjs: 'javascript',
+    ts: 'typescript',
+    mts: 'typescript',
+    cts: 'typescript',
+    tsx: 'tsx',
+    cs: 'csharp',
+    ex: 'elixir',
+    exs: 'elixir',
+    go: 'go',
+    java: 'java',
+    kt: 'kotlin',
+    kts: 'kotlin',
+    php: 'php',
+    rs: 'rust',
+    rb: 'ruby',
+    dart: 'dart',
+    swift: 'swift',
+    vue: 'vue',
+  })
+);
 
 const resolve = createRequire(import.meta.url).resolve;
 const parsers = new Map<string, Promise<Parser>>();
@@ -24,35 +45,61 @@ async function load(grammar: string): Promise<Parser> {
 }
 
 const literals = [
-  'string', 'template_string', 'string_literal', 'raw_string_literal', 'interpreted_string_literal',
-  'interpolated_string_expression', 'encapsed_string', 'line_string_literal', 'multi_line_string_literal',
+  'string',
+  'template_string',
+  'string_literal',
+  'raw_string_literal',
+  'interpreted_string_literal',
+  'interpolated_string_expression',
+  'encapsed_string',
+  'line_string_literal',
+  'multi_line_string_literal',
 ];
 const fragments = new Set([
-  'string_content', 'quoted_content', 'string_fragment', 'string_literal_content',
-  'interpreted_string_literal_content', 'raw_string_literal_content', 'line_str_text', 'multi_line_str_text',
+  'string_content',
+  'quoted_content',
+  'string_fragment',
+  'string_literal_content',
+  'interpreted_string_literal_content',
+  'raw_string_literal_content',
+  'line_str_text',
+  'multi_line_str_text',
 ]);
 
-type Emit = (value: string, line: number, partial?: boolean) => void;
+export type Emit = (value: string, site: { line: number; partial?: boolean }) => void;
+interface Source {
+  grammar: string;
+  emit: Emit;
+  offset?: number;
+}
 
-function literal(node: Node, grammar: string, offset: number, emit: Emit): void {
+function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
   if (node.hasError) return;
-  const parts = node.namedChildren.filter((child): child is Node =>
-    child !== null && !['string_start', 'string_end', 'interpolation_start'].includes(child.type)
+  const parts = node.namedChildren.filter(
+    (child) => !['string_start', 'string_end', 'interpolation_start'].includes(child.type)
   );
-  const first = parts[0];
+  const first = parts.at(0);
   if (first && fragments.has(first.type)) {
-    emit(first.text, offset + first.startPosition.row + 1, parts.length > 1);
+    emit(first.text, { line: offset + first.startPosition.row + 1, partial: parts.length > 1 });
     return;
   }
   // Dart's grammar exposes delimiters and substitutions but no content nodes.
   if (grammar === 'dart' && node.firstChild && node.lastChild) {
     const start = node.firstChild.endIndex;
     const end = (first ?? node.lastChild).startIndex;
-    if (start < end) emit(node.text.slice(start - node.startIndex, end - node.startIndex), offset + node.startPosition.row + 1, Boolean(first));
+    if (start < end)
+      emit(
+        node.text.slice(start - node.startIndex, end - node.startIndex),
+        { line: offset + node.startPosition.row + 1, partial: Boolean(first) }
+      );
   }
 }
 
-export async function sourceValues(text: string, grammar: string, emit: Emit, offset = 0): Promise<void> {
+export async function sourceValues(
+  text: string,
+  source: Source
+): Promise<void> {
+  const { grammar, emit } = source;
   let ready = parsers.get(grammar);
   if (!ready) {
     ready = load(grammar);
@@ -64,18 +111,19 @@ export async function sourceValues(text: string, grammar: string, emit: Emit, of
   try {
     if (grammar === 'vue') {
       for (const node of tree.rootNode.descendantsOfType(['attribute_value', 'raw_text'])) {
-        if (node.type === 'attribute_value') emit(node.text, node.startPosition.row + 1);
+        if (node.type === 'attribute_value') emit(node.text, { line: node.startPosition.row + 1 });
         else if (node.parent?.type === 'script_element') {
           const attrs = node.parent.firstNamedChild?.descendantsOfType('attribute') ?? [];
           const lang = attrs.find((a) => a.firstNamedChild?.text === 'lang');
           const extension = lang?.descendantsOfType('attribute_value')[0]?.text ?? 'js';
           const script = grammars.get(extension);
           if (script && ['javascript', 'typescript', 'tsx'].includes(script))
-            await sourceValues(node.text, script, emit, node.startPosition.row);
+            await sourceValues(node.text, { grammar: script, emit, offset: node.startPosition.row });
         }
       }
     } else {
-      for (const node of tree.rootNode.descendantsOfType(literals)) literal(node, grammar, offset, emit);
+      for (const node of tree.rootNode.descendantsOfType(literals))
+        literal(node, source);
     }
   } finally {
     tree.delete();

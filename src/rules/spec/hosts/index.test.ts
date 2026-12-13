@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, test, vi } from 'vitest';
 
 import { findHostMentions } from './index.js';
 import { analyser } from '../../../analyser/index.js';
@@ -60,7 +60,7 @@ describe('service endpoint mentions', () => {
       '.env.example': '#URL=https://api.telegram.org\nURL=https://proxy.test/api.telegram.org',
     });
 
-    expect(await findHostMentions(await provider.listDir('/'), provider)).toStrictEqual([]);
+    expect(await findHostMentions(await provider.listDir('/'), { provider })).toStrictEqual([]);
   });
 
   it('should not read excluded paths or oversized files', async () => {
@@ -69,7 +69,7 @@ describe('service endpoint mentions', () => {
     const open = vi.spyOn(provider, 'open');
     const files = await provider.listDir('/');
 
-    expect(await findHostMentions(files, provider)).toStrictEqual([]);
+    expect(await findHostMentions(files, { provider })).toStrictEqual([]);
     // The excluded path is never opened; the large file is refused by the provider, with the limit it was given.
     expect(open.mock.calls).toStrictEqual([['/large.ts', 2_000_000]]);
   });
@@ -83,7 +83,7 @@ describe('service endpoint mentions', () => {
       'client.dart': 'const base = "https://api.telegram.org";\n',
       'broken.json': 'url: https://api.telegram.org',
     });
-    const pinned = await findHostMentions(await provider.listDir('/'), provider);
+    const pinned = await findHostMentions(await provider.listDir('/'), { provider });
 
     expect(pinned.map(({ path: file, line }) => [file, line])).toStrictEqual([
       ['client.dart', 1],
@@ -109,18 +109,28 @@ describe('service endpoint mentions', () => {
 });
 
 const cases = JSON.parse(readFileSync('benchmarks/host-literals.json', 'utf8')) as Record<
-  string, { file: string; source: string }
+  string,
+  { file: string; source: string }
 >;
 
-it.each(Object.values(cases))('should read only syntax-backed sites in $file', async ({ file, source }) => {
-  const provider = fixture({ [file]: source });
-  const result = await findHostMentions(await provider.listDir('/'), provider);
-  expect(result).toStrictEqual((file.endsWith('.vue') ? [2, 3] : [2]).map((line) => ({
-    tech: 'telegram', path: file, host, line,
-  })));
-});
+test.each(Object.values(cases))(
+  'should read only syntax-backed sites in $file',
+  async ({ file, source }) => {
+    const provider = fixture({ [file]: source });
+    const result = await findHostMentions(await provider.listDir('/'), { provider });
 
-it('should keep each literal site without expanding an authority or trusting a different domain', async () => {
+    expect(result).toStrictEqual(
+      (file.endsWith('.vue') ? [2, 3] : [2]).map((line) => ({
+        tech: 'telegram',
+        path: file,
+        host,
+        line,
+      }))
+    );
+  }
+);
+
+test('should keep each literal site without expanding an authority or trusting a different domain', async () => {
   const provider = fixture({
     'app.ts': [
       'const a = `https://api.telegram.org${suffix}/`;',
@@ -130,14 +140,18 @@ it('should keep each literal site without expanding an authority or trusting a d
       'const e = ["https://api.telegram.org", "https://api.telegram.org:123/v"];',
       'const f = "https://user:canary@API.TELEGRAM.ORG.:443/token?canary";',
     ].join('\n'),
-    'app.json': '{"https://api.telegram.org": "text", "u":"https:\\/\\/api.telegram.org"}',
+    'app.json': String.raw`{"https://api.telegram.org": "text", "u":"https:\/\/api.telegram.org"}`,
     'partial.yml': 'url: https://api.telegram.org\n---\nx: ["https://api.telegram.org/canary"',
     'package-lock.json': '{"url":"https://api.telegram.org"}',
   });
   const gaps: unknown[] = [];
-  const result = await findHostMentions(await provider.listDir('/'), provider, (gap) => gaps.push(gap));
+  const result = await findHostMentions(await provider.listDir('/'), { provider, onHostGap: (gap) => gaps.push(gap) });
+
   expect(result.map((m) => [m.path, m.line])).toStrictEqual([
-    ['app.json', 1], ['app.ts', 5], ['app.ts', 6], ['partial.yml', 1],
+    ['app.json', 1],
+    ['app.ts', 5],
+    ['app.ts', 6],
+    ['partial.yml', 1],
   ]);
   expect(gaps).toStrictEqual([{ path: 'partial.yml', reason: 'invalid' }]);
   expect(JSON.stringify(result)).not.toContain('canary');
