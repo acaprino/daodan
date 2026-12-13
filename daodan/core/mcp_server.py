@@ -305,7 +305,7 @@ def create_server(
 
     @expose(annotations=read_only)
     async def codebase_map_stack(ctx: Context, run_id: str, module: str | None = None) -> dict:
-        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog."""
+        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog. Global host_review proposals are unconfirmed and never establish configuration or use."""
         return await _invoke(ctx, service.stack, run_id, module=module)
 
     @expose(annotations=read_only)

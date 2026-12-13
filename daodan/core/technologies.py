@@ -93,7 +93,7 @@ def _inputs(manifest: Path, facts: dict, stack: dict, *, readonly: bool = False)
         root, target = store["root"], store.get("target") or "."
         # The verified stack inputs already bind the complete registry, including local edits.
         value = [inventory_digest(store), graph_digest, root, SCHEMA, MATCHER_VERSION, stack,
-                 facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
+                 facts.get("inputs_digest"), facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
                  facts.get("node_installations"),
                  facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
@@ -160,8 +160,11 @@ def python_installed(module, environment):
 
 
 def runtime_stack(manifest: Path) -> dict:
-    """Overlay the current indexer's Python evidence without writing it into its own input."""
+    """Overlay the optional host proposals and installed Python evidence only when reading."""
+    from daodan.core.delegated_tasks import hosts
     record = ensure(manifest)
+    if review := hosts.recorded(manifest, record):
+        record = {**record, "host_review": review}
     if not manifest.with_name("engine-edges.sqlite").is_file():
         return record
     from daodan.core import engine_pass
@@ -379,7 +382,10 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)
+    hints = [{**hint, "scan": facts.get("inputs_digest")} for hint in recognized.get("host_hints", ())
+             if not service_registry._is_excluded(hint["path"], left_out)]
     return {"schema": SCHEMA, "manifest": manifest.as_posix(), "root": root, "target": target,
+            **({"host_hints": hints} if hints else {}),
             "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
             "technologies": entries, "mentioned": mentioned, "units": units,
             "configured_services": configured, "modules": all_modules,
@@ -425,21 +431,26 @@ def externals(graph: dict, record: dict) -> list[dict]:
     return list(out.values())
 
 
-def state(manifest: Path, *, facts: dict | None = None) -> str:
-    """fresh, stale or missing; a read, which writes no pre-map and runs no tool: a stack step's record that is not fresh
-    makes the record stale, and so, without `facts`, does a pre-map that is not fresh (a pass may be writing it)."""
+def fresh(manifest: Path, *, facts: dict | None = None) -> dict | None:
+    """Return the record checked against the current graph, stack and pre-map, without reopening it."""
     manifest = Path(manifest).resolve()
     if not path(manifest).is_file():
-        return "missing"
+        return None
     stack = stack_recognition.fresh(manifest)
     if stack is None:
-        return "stale"
+        return None
     if facts is None:
         if premap.state(manifest)["state"] != "fresh":
-            return "stale"
+            return None
         facts = premap.ensure(manifest)
     digest = _inputs(manifest, facts, stack, readonly=True)[0]
-    return "fresh" if digest and _read(manifest, digest) else "stale"
+    return _read(manifest, digest) if digest else None
+
+
+def state(manifest: Path, *, facts: dict | None = None) -> str:
+    if fresh(manifest, facts=facts):
+        return "fresh"
+    return "stale" if path(manifest).is_file() else "missing"
 
 
 def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
