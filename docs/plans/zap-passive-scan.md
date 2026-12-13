@@ -209,7 +209,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
   riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
   nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).
-- [x] [Invalidare gli esiti precedenti](../../benchmarks/zap-proxy/README.md#stale-decisions-across-analyses-before-measurement)
+- [x] In `6f4146a1` [invalidare gli esiti precedenti](../../benchmarks/zap-proxy/README.md#stale-decisions-across-analyses-before-measurement)
   all'ingresso del passo dinamico. Verificati il passo disabilitato, la scelta assente
   e l'interruzione del launcher con due progetti sintetici sullo stesso snapshot.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
@@ -220,6 +220,10 @@ Per dichiarare completa la scansione devono tornare tutti i contesti e tutti gli
 Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vuota.
 
 ## Z3 · Salvare e riaprire le evidenze
+
+- [x] [Ricontrollare le evidenze alla riapertura](../../benchmarks/zap-proxy/README.md#reading-a-received-project-before-measurement)
+  nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
+  URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
 
 - [x] `da459f32` salva un [record di sola lettura per app](../../tests/test_codebase_map_project_rows.py)
   con versione e provenienza dello strumento. La chiave dipende dalla radice dell'app.

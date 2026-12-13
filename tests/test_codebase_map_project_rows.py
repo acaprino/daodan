@@ -334,6 +334,47 @@ def _id(db, key, rev=None):
     return found
 
 
+@pytest.mark.parametrize("root,filename", [("ui", "a.py"), ("client/web", "page.ts")])
+@pytest.mark.parametrize("change", ["extra", "url", "identity"])
+def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, root, filename, change):
+    import json
+    from daodan.core import project_records
+    path = tmp_path / "received.daodan"
+    graph, _ = _tree({filename: A})
+    alert = dict(rule="10020", risk="Low", method="GET", url="/", name="Fixture", confidence="Medium", cwe=1021)
+    graph["passive"] = [dict(version="2.17.1", root=root, coverage="complete", alerts=[alert])]
+    node = next(n for n in graph["entities"] if n["type"] == "file")
+    node["evidence"] = [dict(kind="artifact", record_key="zap:" + root, locator="/alerts/0")]
+    hashes = {"src/" + filename: A}
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(graph, hashes), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        version, data = db.execute("SELECT version_id, payload_json FROM technical_records WHERE kind='zap'").fetchone()
+        payload = json.loads(data)
+        if change == "extra":
+            payload.update(counts={"High": 90}, headers="PRIVATE-FIELD")
+            payload["alerts"][0]["body"] = "PRIVATE-FIELD"
+        elif change == "url":
+            payload["alerts"][0]["url"] = "/?token=PRIVATE-FIELD"
+        else:
+            payload["root"] = "PRIVATE-FIELD"
+        db.execute("UPDATE technical_records SET payload_json=? WHERE version_id=?", (json.dumps(payload), version))
+        db.commit()
+    with closing(project_file.open_project(path)) as db:
+        opened, records = project_rows.to_envelope(db), project_records.kept(db, kind="zap")
+        assert "PRIVATE-FIELD" not in json.dumps([opened, records])
+        assert project_file.head(db) == 1
+        restored = next(n for n in opened["entities"] if n["type"] == "file")
+        if change == "extra":
+            report, = opened["passive"]
+            assert report == records[0]["payload"] and report["counts"] == {"Low": 1}
+            assert restored["evidence"][0]["record_version"] == version
+        else:
+            assert not opened.get("passive") and not records
+            assert not any(e.get("kind") == "artifact" for e in restored["evidence"])
+            assert any(g["reason"] == "passive_scan_not_finished" for g in opened["gaps"])
+
+
 def test_versioned_tool_evidence_survives_reopen_change_and_removal(tmp_path):
     from daodan.core import project_records
     hashes = {"src/a.py": A}

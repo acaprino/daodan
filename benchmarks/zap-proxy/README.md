@@ -1284,6 +1284,23 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Reading a received project (before measurement)
+
+Use two SQLite projects from synthetic maps on Modal. Add fields outside the
+reduced schema to a saved record and an alert, change the counts, insert a
+query value into the address or change the record's application identity.
+Inspect both the offline visual envelope and the technical record list.
+If either surface leaks the marker on both projects, apply the same reduction
+on read as on write. Recompute the counts, omit invalid results and report a
+gap without repeating their data. Preserve unrelated nodes and revision history.
+
+In `ap-Lf142uS1T2wO93rbmXoTPO` the [six controls](../../tests/test_codebase_map_project_rows.py)
+all exposed the synthetic marker. With read-time reduction they passed alongside
+the project, visual and delivery tests in `ap-xvBZ0w5MBUQbY9qLecrpL3` (118 passed).
+Extra fields disappeared and one low-risk alert replaced the claimed count of
+90 high-risk alerts. An invalid URL or mismatched identity left a gap and no
+artifact in the reconstructed view. The database stayed at revision one.
+
 ### Stale decisions across analyses (before measurement)
 
 Use the real dynamic step with two local fixture projects and synthetic previous

@@ -438,6 +438,8 @@ def _evidence_back(items, records) -> list[dict]:
     for item in items:
         if item["kind"] == "artifact":
             version = item["record_version"]
+            if version in records and records[version] is None:
+                continue  # the associated tool record failed validation
             out.append({"kind": "artifact", "locator": item["locator"], "record_version": version,
                         **({"record_key": records[version]} if version in records else {})})
         elif item.get("locator"):
@@ -492,7 +494,7 @@ def _sources(row: dict) -> dict:
 def to_envelope(db) -> dict:
     """The `daodan/visual@1` envelope reconstructed from the head revision of a `.daodan` project file, so the app
     and explorer can view, search and edit a saved project file without a live checkout or analysis run."""
-    from daodan.core import project_file
+    from daodan.core import project_file, project_records
     head_rev = project_file.head(db)
     project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
     source = project_file.source_of(db)
@@ -503,8 +505,16 @@ def to_envelope(db) -> dict:
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
     records = {row["version_id"]: _key(row) for row in rows.values() if row["kind"] == "record" and _key(row)}
-    passive = [{k: v for k, v in row["fields"]["payload"].items() if k != "identity"}
-               for row in rows.values() if row["kind"] == "record" and row["fields"]["kind"] == "zap"]
+    passive, gaps = [], []
+    for row in rows.values():
+        if row["kind"] != "record" or row["fields"]["kind"] != "zap":
+            continue
+        report = project_records.saved_zap(row["fields"]["payload"])
+        if report is None:
+            records[row["version_id"]] = None
+            gaps.append({"refs": [], "reason": "passive_scan_not_finished"})
+        else:
+            passive.append(report)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
     edits = project_file.edit_details(db, head_rev)
 
@@ -667,7 +677,6 @@ def to_envelope(db) -> dict:
     variants_by_flow: dict[str, list[dict]] = {}
     steps_by_variant: dict[str, list[dict]] = {}
     flow_gaps: dict[str, list[dict]] = {}
-    gaps: list[dict] = []
     flow_ids = {oid for oid, row in rows.items() if row["kind"] == "flow"}
     for row in rows.values():
         if row["kind"] == "variant":

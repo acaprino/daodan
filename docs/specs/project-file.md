@@ -429,10 +429,21 @@ The others are what a run keeps beside the map (`daodan/core/project_records.py`
 | `flow_card` | the card of a flow from a start | `flow_card:<direction>:<start>` | `flow-cards.json` |
 | `map_node`, `map_flow`, `map_area` | a node, a flow, an area of the system map | `map_node:<id>`, `map_flow:<id>`, `map_area:<name as compared>` | `system-map.json` |
 | `entry_review` | the decision on an entry: disposition and reason | `entry_review:<id>` | `entry-reviews.sqlite` |
+| `zap` | the reduced passive report of an application | `zap:<root>` | the visual envelope's optional `passive` list |
+
+`zap` is read-only. Its payload producer is the tool ZAP, with its version.
+The payload has `root`, `version`, `coverage`, `alerts`, `counts`,
+`alert_without_entry` and the record identity. Each alert retains `rule`, `name`,
+`risk`, `confidence`, `cwe`, `method`, `url` and `exact`. Evidence of kind
+`artifact` cites the record version and an `/alerts/<index>` JSON pointer.
+Both the technical list and the offline envelope reapply the same field
+selection on read, check the identity against the root and recompute risk counts.
+Invalid reports are omitted. The envelope omits their citations and records
+`passive_scan_not_finished`. Reading leaves the stored revisions untouched.
 
 The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
 The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:
-versions, revisions, a producer (`version_fields` names it for the field `payload`: origin `model` and the MCP tool
+versions, revisions, a producer (for model records `version_fields` names it for the field `payload`: origin `model` and the MCP tool
 that keeps the store, with no model, which Daodan is not told), evidence, edits and confirmations by hand on a
 pointer such as `/payload/purpose`, conflicts, and the history of each field. `project_records.kept` reads them back.
 

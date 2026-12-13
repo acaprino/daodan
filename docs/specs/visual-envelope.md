@@ -36,6 +36,7 @@ an English gloss.
 | `memberships` | list | Which node lies in which group, per view |
 | `gaps` | list | What the map does not hold, with the reason |
 | `flows` | list | One flow per entry point |
+| `passive` | optional list | Reduced [ZAP records](project-file.md#technical_records) by application, without their storage identity. Absent when there are no valid reports |
 | `profiles` | list | The declared deployment profiles. The key is absent when the project declares none |
 | `technologies` | list | Every technology the stack step recognized |
 

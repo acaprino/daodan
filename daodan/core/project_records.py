@@ -42,7 +42,10 @@ EDITABLE = {"card": (*card_store.CARD_TEXT_KEYS, *card_store.CARD_LIST_KEYS), "f
 def zap(report: dict) -> dict:
     """One immutable tool result per app. The transient HTTP port is never an identity."""
     from daodan.core import passive
-    key = "zap:" + report["root"]
+    root = report["root"]
+    if not isinstance(root, str) or not root or not root.isprintable():
+        raise ValueError("invalid application root")
+    key = "zap:" + root
     payload = passive.checked(report)
     missing = report.get("alert_without_entry", 0)
     if type(missing) is not int or not 0 <= missing <= len(payload["alerts"]):
@@ -51,6 +54,17 @@ def zap(report: dict) -> dict:
     return {"key": key, "kind": "record", "provenance": "tool",
             "sources": {"payload": {"origin": "tool", "producer": "ZAP", "version": report["version"]}},
             "fields": {"kind": "zap", "payload": {**payload, "identity": {"producer": PRODUCER, "key": key}}}}
+
+
+def saved_zap(payload: dict) -> dict | None:
+    """Rebuild the reduced fields on read. A received SQLite file can bypass the writer."""
+    try:
+        clean = zap(payload)["fields"]["payload"]
+        if clean.pop("identity") == payload.get("identity"):
+            return clean
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
 
 
 def _row(kind: str, ident: str, payload: dict, evidence=()) -> dict:
@@ -143,8 +157,14 @@ def kept(db, rev: int | None = None, kind: str | None = None) -> list[dict]:
         fields = row["fields"]
         if row["kind"] != "record" or fields["kind"] not in KINDS or kind not in (None, fields["kind"]):
             continue
-        payload = dict(fields["payload"])
-        key = (payload.pop("identity", None) or {}).get("key")
+        if fields["kind"] == "zap":
+            payload = saved_zap(fields["payload"])
+            if payload is None:
+                continue
+            key = fields["payload"]["identity"]["key"]
+        else:
+            payload = dict(fields["payload"])
+            key = (payload.pop("identity", None) or {}).get("key")
         found.append({"id": row["id"], "kind": fields["kind"], "key": key, "payload": payload,
                       "provenance": row["provenance"], "sources": row["sources"]})
     return sorted(found, key=lambda item: str(item["key"]))
