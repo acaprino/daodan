@@ -132,6 +132,10 @@ def test_verified_review_invalidates_on_changes_and_ignores_kept_older_mentions(
     from daodan.core.delegated_tasks import hosts
     manifest = tmp_path / "manifest.sqlite"
     tech = facts(mention())
+    with pytest.raises(ValueError, match="verified technologies"):
+        hosts.given(manifest)
+    assert hosts.state(manifest, record={}) == "missing"
+    assert hosts.recorded(manifest, {}) is None
     assert hosts.ensure(manifest, record=tech, environment={})["state"] == "stub"
     env = {"DAODAN_TASK_HOSTS": '{"engine":"remote","endpoint":"a"}'}
     assert hosts.state(manifest, record=tech, environment=env) == "stale"

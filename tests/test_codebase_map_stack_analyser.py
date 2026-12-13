@@ -208,6 +208,8 @@ def test_item_budget_includes_every_nested_component_before_normalization(monkey
               {"childs": [{"mentions": [{}, {}], "declarations": [{}]}]}]}
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 10)
     stack_analyser._check_size(answer)
+    with pytest.raises(container.Gap, match="exceeds 10 items"):
+        stack_analyser._check_size({**answer, "hostHints": [{}]})
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 9)
     with pytest.raises(container.Gap, match="exceeds 9 items"):
         stack_analyser._check_size(answer)

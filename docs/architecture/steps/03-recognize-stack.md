@@ -72,6 +72,11 @@ the service and host pairs exported by the fork.
    Each mention has exactly `tech`, `host`, `path`, `line`. Keep the site once per service and exact catalogue
    hostname on an inventoried file, with a positive line. Only the fork parses URLs. See the [measurements and
    parser limits](../../../benchmarks/service-hosts/README.md).
+   Optional root `hostHints` adds a `basis` of `domain` or `variable` to those four fields for a
+   possible dynamic endpoint. The same catalogue, file, line and exclusion checks apply. Distinct
+   bases survive deduplication. Only `host_hints` carries these rows to the
+   [Step 4 review](04-find-modules.md). They never enter `found`, signs or tool selection.
+   The static step neither calls the model nor resolves an interpolated value.
 7. **Record.** `found` joins the signs with the registry entry (`name`, `kind`, `category`, `type`, `site`, `mark`).
    `tools` is the ids of `category` `tool` that the scanner itself found.
 

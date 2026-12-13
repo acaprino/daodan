@@ -403,7 +403,8 @@ def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch, err
     assert answer["ran"] == [] and answer["found"] == []
 
 
-def test_dynamic_candidates_only_reach_the_private_review_input(manifest, monkeypatch):
+def test_dynamic_candidates_only_reach_the_private_review_input(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, FILES)
     hint = {**FORK["mentions"][0], "basis": "domain"}
     bad = [None, {**hint, "basis": "https://canary"}, {**hint, "line": False},
            {**hint, "path": "outside.py"}, {**hint, "tech": "redis"},
@@ -418,7 +419,8 @@ def test_dynamic_candidates_only_reach_the_private_review_input(manifest, monkey
     assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
 
 
-def test_partial_results_keep_only_catalogued_mentions_on_verified_files(manifest, monkeypatch):
+def test_partial_results_keep_only_catalogued_mentions_on_verified_files(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, FILES)
     site = FORK["mentions"][0]
     bad = [None, [], {**site, "host": "https://api.stripe.com/?canary"}, {**site, "tech": "redis"},
            {**site, "path": "../leak"}, {**site, "line": True}, {**site, "line": 0},
