@@ -104,6 +104,10 @@ For each module, in this order; each later step runs only while the module's sta
 - When reading scripts and separate source maps for attribution, the driver checks
   the exact origin of each resource. A redirect response, an address with credentials
   or a different origin supplies no attribution. Inline maps remain available.
+- For an explicitly requested web exploration with the passive option, a late network
+  approval can retry a failed preparation. Once the shared execution phase starts, the
+  engine retains its first result and reports `execution_not_repeated` if a retry would
+  have occurred. This includes the ordinary visit used when isolation is unavailable.
 
 ### 5. What the run reports
 

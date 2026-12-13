@@ -1284,6 +1284,25 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Late network decision (before measurement)
+
+Use the fake Kiri CLI on Modal to simulate a request abandoned before the
+person grants access once. Build the production exploration plan for a Node
+and a Python start. Replace only the execution payload with a fixed output
+and count execute phases. If the engine repeats both visits, prevent the
+automatic retry once the execution phase of an explicitly requested passive
+visit has begun. Preserve the first output and a reason. Keep the existing
+preparation retry, ordinary tool retry and denial controls. Recheck the
+ordinary web fallback in a Kiri VM.
+
+In `ap-befx54K1xkJke8ANyRAb6x` the [engine test](../../tests/test_codebase_map_container.py)
+counted two executions for both Node and Python. After the change both
+kept the first result and reported `execution_not_repeated` with one execution
+each. The related suite passed on Modal (`ap-6Q0UlQkCO7Bo720qK9wbnG`,
+276 passed, 9 skipped, 57 subtests passed). The ordinary fallback in Kiri
+passed separately in `ap-hcbfgqx6DDKnPjsPhMde8M` (146 s). Only the fake
+engine simulates the delayed approval.
+
 ### Reading a received project (before measurement)
 
 Use two SQLite projects from synthetic maps on Modal. Add fields outside the

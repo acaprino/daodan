@@ -432,6 +432,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
     ordinary = planned([selected])
     requested = planned([yes])
     assert ordinary["apps"] == requested["apps"] and len(requested["apps"]) == 1
+    assert requested["replay_execution"] is False
     gap, = [g for g in requested["gaps"] if g["kind"].startswith("passive_scan")]
     assert gap["kind"] == "passive_scan_not_started" and gap["root"] == "web"
     assert not execution_cache.reusable([gap])
@@ -443,6 +444,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
                  planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
                  planned([{**yes, "kind": "tests"}])):
         assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
+        assert "replay_execution" not in plan
 
 
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():

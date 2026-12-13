@@ -212,6 +212,9 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [x] In `6f4146a1` [invalidare gli esiti precedenti](../../benchmarks/zap-proxy/README.md#stale-decisions-across-analyses-before-measurement)
   all'ingresso del passo dinamico. Verificati il passo disabilitato, la scelta assente
   e l'interruzione del launcher con due progetti sintetici sullo stesso snapshot.
+- [x] [Evitare il secondo avvio dopo un consenso tardivo](../../benchmarks/zap-proxy/README.md#late-network-decision-before-measurement).
+  Per il gruppo con richiesta passiva la preparazione si può ripetere. Dopo l'ingresso
+  in esecuzione resta il primo risultato con `execution_not_repeated`.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,
@@ -221,7 +224,7 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
 
 ## Z3 · Salvare e riaprire le evidenze
 
-- [x] [Ricontrollare le evidenze alla riapertura](../../benchmarks/zap-proxy/README.md#reading-a-received-project-before-measurement)
+- [x] In `53039946` [ricontrollare le evidenze alla riapertura](../../benchmarks/zap-proxy/README.md#reading-a-received-project-before-measurement)
   nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
   URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
 

@@ -879,6 +879,7 @@ def run_processes(
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
+                replay_execution=run_plan.get("replay_execution", True),
                 **preparation.resources(*experts, shape=(cpus, limit),
                                         env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)

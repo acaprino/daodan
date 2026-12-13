@@ -134,8 +134,10 @@ Symbols are in `container.py` unless another module is named.
     secret values are masked (`mask_row`, `scrubbed`).
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
-    App, `Asked.settle` waits for answers the tool did not wait for; if one was allowed, `run_in_container` runs once
-    more.
+    App, `Asked.settle` waits for answers the tool did not wait for. A late approval
+    normally permits one more run. With `replay_execution=False` only a run that
+    ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
+    output and reports `execution_not_repeated`.
 
 `run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
 verified by SHA-256 before it runs

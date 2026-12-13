@@ -2138,7 +2138,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
-             prepare_steps: Callable[[list[dict]], list[dict]] | None = None) -> dict:
+             prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
+             replay_execution: bool = True) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2207,6 +2208,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     walled: list[str] = []  # the run's network, once `firewall` made it with its proxy
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
+    execution_started = False
     run = running(found, token)  # what the engine keeps for this run, on record before it exists (`hold`)
     mark = HELD.set(run)
     service_images = []
@@ -2449,6 +2451,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 else:
                     served += unstarted(failure)
             report()
+            # Beyond this boundary the command may have performed actions, even
+            # when no output came back. A late approval can still retry preparation.
+            execution_started = True
             row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
                         limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
                         volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
@@ -2484,6 +2489,13 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
             denied_late, result["again"] = asking[0].settle()
+            if result["again"] and execution_started and not replay_execution:
+                result["again"] = False
+                result.setdefault("gaps", []).append({
+                    "kind": "execution_not_repeated",
+                    "detail": "Network access was approved after a request stopped waiting. "
+                              "Execution had already begun, so the first result was kept.",
+                })
             said_refused = result.get("refused") or []
             if late := [row for row in denied_late if row not in said_refused]:
                 result["refused"] = [*said_refused, *late]

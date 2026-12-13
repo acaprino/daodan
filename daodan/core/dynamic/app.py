@@ -362,6 +362,7 @@ def plan(
     apps: list[dict] = []
     gaps: list[dict] = []
     no_ui_roots: list[str] = []
+    single_execution = False
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
         is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
@@ -370,7 +371,8 @@ def plan(
             if explore and not verify:
                 continue
         on = None if is_no_ui else surface(entry, held)
-        if explore and not is_no_ui and picked is not None and passive_requested(entry, choices):
+        requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
+        if requested:
             # The ordinary Kiri pod shares the app's network. Only the isolated
             # benchmark has a verified VM boundary and a private reader today.
             unsupported = on != WEB or bool(entry.get("pilot"))
@@ -425,6 +427,8 @@ def plan(
                     for technology in unit.get("technologies") or ()
                 })
             apps.append(planned_entry)
+            if requested and on == WEB and not entry.get("pilot"):
+                single_execution = True
             toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
 
     if not record.get("starts"):
@@ -462,6 +466,7 @@ def plan(
         "explore": explore,
         "seeds": list(seeds),
         "beside": beside,
+        **({"replay_execution": False} if single_execution else {}),
         **({"no_ui": no_ui_roots} if no_ui_roots else {}),
     }
 

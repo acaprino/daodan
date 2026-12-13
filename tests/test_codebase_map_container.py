@@ -1351,6 +1351,48 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(egress.pending(str(self.project)), [])
         self.assertEqual(len(self.ran()), 1)  # answered while it waited: no second run
 
+    def test_late_approval_does_not_repeat_a_requested_browser_visit(self):
+        from daodan.core.dynamic import app
+        run = container.run_in_container
+
+        def fixed_output(project, command, **options):
+            # Use the runner's retry policy, but no real toolchain or browser on the fake engine.
+            return run(project, ["emit", "/out/first.txt", "kept"], engine=self.engine, image="fake/runtime:1",
+                       out_dir=options["out_dir"], outputs=["/out/first.txt"],
+                       **{k: options[k] for k in ("replay_execution",) if k in options})
+
+        for runner, argv in (("npm", ["npm", "run", "dev"]), ("python", ["python", "web.py"])):
+            with self.subTest(runner=runner):
+                entry = dict(root=".", runner=runner, argv=argv, mode="start", declared_in=argv[-1],
+                             surface="web", needs_build=False, port=None)
+                chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+                planned = app.plan({"starts": [entry]}, explore=True, picked=[chosen], choices=[chosen])
+                (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                        '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+                out = self.out / runner
+                before = len(self.ran())
+                with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1), \
+                        mock.patch.object(container, "run_in_container", fixed_output), \
+                        mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                    person = self.answering("once")
+                    seen = app.observe(self.project, planned, out)
+                    person.join(30)
+                egress.end(str(self.project))
+                self.assertEqual(len(self.ran()) - before, 1, seen)
+                self.assertEqual((out / "first.txt").read_text(), "kept")
+                self.assertTrue(any(g["kind"] == "execution_not_repeated" for g in seen["gaps"]), seen)
+
+    def test_late_approval_can_still_repeat_preparation_before_a_single_execution(self):
+        (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1):
+            person = self.answering("once")
+            result = self.run_operation(["exit", "0"], prepare=["exit", "1"], replay_execution=False)
+            person.join(30)
+        self.assertEqual(len(self.ran()), 2, result)
+        self.assertTrue(all(call[-2:] == ["exit", "1"] for call in self.ran()), self.ran())
+        self.assertFalse(any(g["kind"] == "execution_not_repeated" for g in result.get("gaps", ())))
+
     def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
         """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the
         answer; after "once" it runs once more, with the host open from the start (`run_in_container`), its outputs

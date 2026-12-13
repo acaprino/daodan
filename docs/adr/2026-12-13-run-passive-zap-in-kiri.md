@@ -66,6 +66,11 @@ identified the missing worker update in Chromium's network log. Both isolated
 visits had zero published Kiri ports and zero Modal tunnels. A [separate visit](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
 verified recovery after VM termination with an unfinished response and no scanner.
 
+When a visit has the passive option, stop automatic network retries at the
+start of execution. A late approval would replay every action in the shared
+command. The engine can independently establish when it entered execution,
+even if the browser did not write a report.
+
 Require process ownership during HTTP readiness checks. In the [local control](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
 two commands could nominate a different service by printing its address. An app
 that passes readiness acquires no permission for other services.

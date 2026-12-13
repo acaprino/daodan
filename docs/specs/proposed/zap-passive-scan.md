@@ -28,6 +28,12 @@ the selected listener before probing it. A port in a log cannot authorise a
 neighbouring service. This check covers startup only. Image starts and service
 authorisations for the visit still require a separate isolation decision.
 
+The engine prevents automatic re-execution after a late network approval for
+an explicitly requested web visit with the passive option. It uses entry into
+the shared execution phase as the conservative boundary. An interrupted pilot
+may leave no trusted signal of which actions it took. Preparation remains
+eligible for the ordinary retry.
+
 ## Proposal
 
 **Run ZAP as a passive HTTP proxy in its own Kiri container inside the Linux analysis VM.**
