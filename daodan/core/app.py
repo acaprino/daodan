@@ -765,8 +765,9 @@ class App:
         from daodan.core import project_records
         fields = row and row["fields"]
         kind = fields.get("kind") if isinstance(fields, dict) else None
-        siblings = [item["payload"] for item in project_records.kept(db, base, kind)
-                    if item["id"] != object_id] if kind in project_records.KINDS else []
+        # only a node's name, and a flow's, is compared with the others of its kind: the rest pays no read of the whole file
+        siblings = [item["payload"] for item in project_records.kept(db, base, kind) if item["id"] != object_id] \
+            if kind == "map_node" or (kind == "map_flow" and field == "/payload/name") else []
         with self._lock:
             service, context = self.service, self.context
         check = None
