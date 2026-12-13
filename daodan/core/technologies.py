@@ -43,7 +43,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 7  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 8  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -100,6 +100,7 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
 def _references(graph: dict, units: list[dict]) -> dict[str, str]:
     """Build module id -> how the pre-map refers to its unit: the unit's name, or its root when no file names it or
     another unit has the same name. A module is the unit of its folder and ecosystem, or the folder's only unit."""
+    units = [u for u in units if u["kind"] != "compose-service"]  # a service has no directory of its own
     count, by_root = Counter(u.get("name") for u in units), {}
     for unit in units:
         by_root.setdefault(unit["root"], []).append(unit)
@@ -260,9 +261,17 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
             all_modules.append(item)
             continue
         owned = _module_files(unit, physical)
+        compose = unit["kind"] == "compose-service"
+        if compose:
+            owned.update(site["path"] for site in unit["evidence"] if site.get("path"))
+        local = [s for s in configured if s["path"] in owned and (not compose or s["name"] == unit["name"])]
+        images = {service_registry.package_key("docker", s["image"]) for s in local if s.get("image")} if compose else set()
         evidence = {}
         for rel in sorted(owned & declarations_by_path.keys()):
             for ident, sign in declarations_by_path[rel]:
+                if (compose and sign["sign"] == "package"
+                        and service_registry.package_key("docker", sign["value"]) not in images):
+                    continue  # the same file also declares every sibling's image
                 if ident not in evidence:
                     evidence[ident] = {"path": rel, **({"line": sign["line"]} if sign.get("line") else {})}
         matched = [e for e in entries if e["id"] in evidence]
@@ -295,7 +304,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
             "nature": unit.get("nature", "concrete"), "provenance": unit["provenance"],
             "paths": unit["paths"], "languages": unit.get("languages", {}),
             "toolchains": unit.get("toolchains", []),
-            "configured_services": [service for service in configured if service["path"] in owned],
+            "configured_services": local,
             "frameworks": frameworks, "libraries": libs, "services": services, "tools": tools,
             "technologies": [e["id"] for e in matched], "technology_evidence": evidence,
         }

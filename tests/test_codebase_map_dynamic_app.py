@@ -1949,6 +1949,27 @@ def test_image_starts_rank_after_native_starts_and_prefer_compose_with_port():
         assert dynamic.preselected(dynamic.offered(None, rec))[0]["declared_in"] == native["declared_in"]
 
 
+@pytest.mark.parametrize("port", [8000, None])
+def test_an_app_that_is_also_a_dependency_runs_just_once_even_without_a_port(tmp_path, port):
+    api = image_start("api", "api", port=port)
+    api["image"]["healthcheck"] = {"test": ["CMD", "ping"]}
+    dependency = {"name": "api", "image": "", "declared_in": "docker-compose.yml.services.api",
+                  "build": api["image"], "healthcheck": api["image"]["healthcheck"]}
+    web = image_start("web", "web", port=8080, siblings=[dependency])
+    web["image"]["after"] = {"api": "service_healthy"}
+    planned = {"apps": [web, api]}
+    beside = dynamic.services({"services": [dependency]})
+    images = []
+    with mock.patch.object(container, "build_image", side_effect=[
+            {"state": "built", "image": "local-web"}, {"state": "built", "image": "local-api"}]) as build:
+        _, _, services, _, _, _ = runner_module._build_images(tmp_path, planned, tmp_path / "out", beside, None, images)
+    assert len(services) == len(images) == build.call_count == 2
+    web, api = sorted(services, key=lambda svc: svc["image"], reverse=True)
+    assert web["after"] == {"api": "service_healthy"}
+    assert api["aliases"] == ["api"] and "--health-cmd" in api["args"]
+    assert api["image"] == "local-api" and api["local_image"]
+
+
 def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):
     """`T3.B.25`: `app.plan` gives an image start `family == 'image'` without project restores; `app.observe` builds
     it via `container.build_image`, places Compose siblings + local image in the pod, runs `--pod` exploration, and

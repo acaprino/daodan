@@ -35,9 +35,9 @@ project and the dynamic reviews share. Its guarantees:
 The services a run's tests reach (`beside`: the dynamic step's, for every observer) run beside
 the execution in the shape of a Kubernetes pod: a pod container on the run's internal network holds one network
 namespace, each service and the execution join it (`--network container:<pod>`), so the tests reach a
-service at localhost, or at the name the pod's hosts give it, and outside only through the proxy. Each
-image is pulled by the engine before the preparation and runs by the digest its registry
-gave; the execution starts once every service is ready (`start_services`). The steps a CI job
+service at localhost, or at the name the pod's hosts give it, and outside only through the proxy. Before
+preparation the engine pins registry images by digest and BuildKit builds local ones. The execution
+starts once every service has an outcome (`start_services`). The steps a CI job
 runs before its tests run at the end of the preparation, beside the services in the same pod.
 
 The engine is reached only through a Docker-compatible command line (`create`, `cp`,
@@ -60,6 +60,7 @@ from __future__ import annotations
 import contextlib
 import contextvars
 from functools import lru_cache
+import graphlib
 import hashlib
 import io
 import json
@@ -1879,28 +1880,30 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
     `exposed`, `reached`); failed, with the cause, when it stops, turns unhealthy or is still waited for after
     `SERVICE_WAIT` seconds. As Compose's `up` starts them, each starts after those its `after` names have met the
     condition it gives (`CONDITIONS`): started, ready, or, for one another waits for to complete, exited with code
-    0; one whose dependency failed does not start. A service's `files` are put in it from the project's `copy`
+    0. A failed required dependency blocks startup. A service's `files` are put in it from the project's `copy`
     (`bound`) before it starts. The containers are `daodan-svc-<token>-<n>`, `n` the service's place in `services`;
     a record row each, in that order. `run(*args, timeout=..., stdin=...)` is the engine's command line. `created`:
     the containers are there from an earlier start (the benchmark driver's, beside the CI's steps), and start
     again as they were, a service another waited for to complete counted ready without running again."""
     index = {service["name"]: number for number, service in enumerate(services)}
-    once = {name for service in services for name, condition in (service.get("after") or {}).items()
-            if condition == "service_completed_successfully"}
-    order: list[int] = []
-
-    def visit(number: int, seen: set) -> None:  # depth-first post-order: those it depends on first, as Compose orders them
-        if number in seen:
-            return
-        seen.add(number)
-        for name in services[number].get("after") or ():
-            if name in index:
-                visit(index[name], seen)
-        order.append(number)
-
-    visited: set = set()
-    for number in range(len(services)):
-        visit(number, visited)
+    for number, service in enumerate(services):
+        if service.get("local_image"):  # an explored app runs as daodan-app-<n> under its Compose name
+            for alias in service.get("aliases") or ():
+                index.setdefault(alias, number)
+    once = {index[name] for service in services for name, condition in (service.get("after") or {}).items()
+            if name in index and condition == "service_completed_successfully"}
+    sorter = graphlib.TopologicalSorter({
+        number: [index[name] for name in service.get("after") or () if name in index]
+        for number, service in enumerate(services)})
+    with contextlib.suppress(graphlib.CycleError):
+        sorter.prepare()  # independent services can still run
+    order = []
+    while sorter.is_active():
+        ready = sorter.get_ready()
+        order.extend(ready)
+        sorter.done(*ready)
+    blocked = set(range(len(services))) - set(order)
+    order.extend(sorted(blocked))
     items: dict[int, dict] = {}
     for number in order:
         service, box = services[number], f"daodan-svc-{token}-{number}"
@@ -1908,21 +1911,28 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
                # an image a tracked .env names: its digest alone on record (`filled`)
                "pinned": service["pinned"].rpartition("@")[2] if service.get("pull") else service["pinned"]}
         items[number] = item = {"row": row, "box": box, "wait": service.get("wait"),
-                                "once": service["name"] in once,
+                                "once": number in once,
                                 "ports": [str(p) for p in service["ports"]] if service.get("ports") else None,
                                 "limit": service.get("wait_seconds", SERVICE_WAIT), "clock": time.monotonic()}
+        if number in blocked:
+            row.update(outcome="failed", cause="blocked by a Compose dependency cycle", duration_seconds=0)
+            continue
         for name, condition in (service.get("after") or {}).items():
             other = items.get(index.get(name, -1))
-            if other is None:  # not among them: `up --no-deps`, or one of a cycle
-                continue
+            optional = name in service.get("optional_after", ())
+            if other is None:
+                if optional:
+                    continue
+                row.update(outcome="failed", cause=f"dependency {name} is unavailable", duration_seconds=0)
+                break
             if condition != "service_started":
                 _settle(run, other, network)
-            if other["row"].get("outcome") == "failed":
+            if not optional and other["row"].get("outcome") == "failed":
                 row.update(outcome="failed", cause=f"it waits for {name} {CONDITIONS.get(condition, 'to start')}, "
                                                    "which failed", duration_seconds=0)
                 break
         row["started_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if created and item["once"]:
+        if created and item["once"] and "outcome" not in row:
             row.update(outcome="ready", duration_seconds=0)  # it completed in the earlier start
         if "outcome" in row:
             continue
@@ -2188,6 +2198,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
     run = running(found, token)  # what the engine keeps for this run, on record before it exists (`hold`)
     mark = HELD.set(run)
+    service_images = []
     kept_image: str | None = None  # `keep_root`'s image, on record with the volumes
     hide: Callable[[str], str] | None = None  # the masks of the tracked .env files' values (`masker`)
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
@@ -2228,13 +2239,24 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):  # what the masks leave, said once
                 result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
-            for service in (filled(item, values) for item in services):  # the values only here, never on record
-                if service.get("local_image"):  # pulled with the engine's network, before anything of the project
-                    pinned.append({**service, "pinned": service["image"]})  # runs (the .env reader is Daodan's)
-                    continue
+            for number, item in enumerate(services):
+                service = filled(item, values)  # the values only here, never on record
                 try:
-                    pinned.append({**service, "pinned": pin(engine_cli, service.get("pull") or service["image"],
-                                                            prepare_timeout)})
+                    if service.get("local_image"):
+                        tag = service["image"]
+                    elif build := service.get("build"):
+                        built = build_image(project, build, engine=found, keep_engine=True, memory=memory,
+                                            memory_exact=True, out_dir=out_dir, log_name=f"service-build-{number}.log")
+                        result["gaps"] = [*(result.get("gaps") or ()), *(built.get("gaps") or ())]
+                        said.asked.extend(built.get("asked") or ())
+                        if built["state"] != "built":
+                            cause = built.get("cause") or "image build failed"
+                            raise RuntimeError(f"{build['dockerfile']}: {cause}")
+                        tag = built["image"]
+                        service_images.append((tag, built.get("registry_entry")))
+                    else:
+                        tag = pin(engine_cli, service.get("pull") or service["image"], prepare_timeout)
+                    pinned.append({**service, "pinned": tag})
                 except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                     served.append({"phase": "service", "name": service["name"], "image": service["image"],
                                    "outcome": "failed", "cause": str(error)})
@@ -2444,6 +2466,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             pass
         HELD.reset(mark)
         clean_run(found, run)
+        for tag, entry in service_images:
+            with contextlib.suppress(OSError, RuntimeError, subprocess.TimeoutExpired):
+                remove_image(found, tag, entry)
         if not keep_engine:
             found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
@@ -2651,6 +2676,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     record = out_dir / RECORD_NAME
     df_posix = posixpath.normpath(str(spec.get("dockerfile") or "Dockerfile").replace("\\", "/"))
     ctx_posix = posixpath.normpath(str(spec.get("context") or ".").replace("\\", "/"))
+    build_row = {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix,
+                 **{key: spec[key] for key in ("compose_file", "compose_service") if spec.get(key)}}
     for label, rel in (("dockerfile", df_posix), ("context", ctx_posix)):
         if posixpath.isabs(rel) or rel == ".." or rel.startswith("../"):
             return {"state": "failed", "dockerfile": df_posix, "line": None,
@@ -2662,7 +2689,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                       "close programs or lower the memory limit")
         found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
-        append_record(record, {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix, "outcome": "gap",
+        append_record(record, {**build_row, "outcome": "gap",
                                "cause": gap.cause, "remedy": gap.remedy, "duration_seconds": 0,
                                "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
         return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "gaps": list(gap.gaps)}
@@ -2859,8 +2886,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             if not timed_out and build_code == 0 and load_code == 0:
                 ports = [int(p) for p in exposed(engine_cli, tag) if p.isdigit()]
                 loaded_ok = True
-                append_record(record, {"phase": "image_build", "engine": found.name, "dockerfile": df_posix,
-                                       "context": ctx_posix, "image": tag, "outcome": "built",
+                append_record(record, {**build_row, "engine": found.name, "image": tag, "outcome": "built",
                                        "exposed_ports": ports, "duration_seconds": duration, "started_at": started_at,
                                        "copy": digest, "log": str(log_path)})
                 result.update(state="built", image=tag, exposed_ports=ports, registry_entry=str(reg_entry))
@@ -2872,8 +2898,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                     cause = tail or load_err_text[-400:] or f"buildctl exited with code {build_code} (load {load_code})"
                 if hide:
                     cause = hide(cause)
-                append_record(record, {"phase": "image_build", "engine": found.name, "dockerfile": df_posix,
-                                       "context": ctx_posix, "outcome": "timeout" if timed_out else "failed",
+                append_record(record, {**build_row, "engine": found.name, "outcome": "timeout" if timed_out else "failed",
                                        "line": line, "cause": cause, "duration_seconds": duration,
                                        "started_at": started_at, "copy": digest, "log": str(log_path)})
                 result.update(state="failed", line=line, cause=cause)

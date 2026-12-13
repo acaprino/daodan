@@ -532,9 +532,10 @@ def image_service(
 ) -> dict:
     """Create a `container.beside` service spec for a BuildKit-built project image: it starts after its siblings
     with the conditions Compose's `depends_on` gives (`after`), else once each is healthy."""
+    from daodan.core.dynamic import _healthcheck
+
     spec = one["image"]
-    declared = {name: how for name, how in (spec.get("after") or {}).items() if name in sibling_names}
-    after = declared if spec.get("after") else {name: "service_healthy" for name in sibling_names}
+    after = spec.get("after") or {name: "service_healthy" for name in sibling_names}
     ep = spec.get("entrypoint")
     ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
     cmd = spec.get("command")
@@ -546,17 +547,19 @@ def image_service(
     ]
     return {
         "name": f"daodan-app-{number}",
+        **({"aliases": [spec["compose_service"]]} if spec.get("compose_service") else {}),
         "image": tag,
         "local_image": True,
         "proxied": True,
         "host": "localhost",
         "env": {**(spec.get("env") or {}), **beside_env},
-        "args": ["--entrypoint", ep_list[0]] if ep_list else [],
+        "args": [*_healthcheck(spec.get("healthcheck")), *(("--entrypoint", ep_list[0]) if ep_list else ())],
         "command": [*ep_list[1:], *cmd_list],
         "wait": "ports",
         "ports": [str(port)],
         "wait_seconds": READY,
         **({"after": after} if after else {}),
+        **({"optional_after": spec["optional_after"]} if spec.get("optional_after") else {}),
         **({"files": files} if files else {}),
         **({"dotenv": dict(spec["dotenv"])} if spec.get("dotenv") else {}),
     }
@@ -584,12 +587,14 @@ def _build_images(
     out_dir: Path,
     beside_cfg: dict,
     eng,
-) -> tuple[list[tuple[str, str | None]], dict[int, tuple[dict, list[dict]]], list[dict], list[dict], dict[str, str], list[dict], dict | None]:
+    built_images: list[tuple[str, str | None]],
+) -> tuple[dict[int, tuple[dict, list[dict]]], list[dict], list[dict], dict[str, str], list[dict], dict | None]:
     from daodan.core.dynamic import services as plan_services
-    built_images: list[tuple[str, str | None]] = []
+    # A Compose service selected for exploration may also be another app's dependency or a CI service.
+    selected = {}
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
     build_gaps: list[dict] = []
-    extra_services: list[dict] = []
+    extra_services: list[dict] = list(beside_cfg.get("services") or ())
     extra_paths: dict[str, str] = {}
     runnable: list[dict] = []
 
@@ -612,7 +617,9 @@ def _build_images(
         )
         build_gaps += list(built.get("gaps") or ())
         if built["state"] == "gap":
-            return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, built
+            return pre_outcomes, build_gaps, extra_services, extra_paths, runnable, built
+        if img_spec.get("compose_service"):
+            selected[img_spec["compose_file"], img_spec["compose_service"]] = (built.get("image"), None)
         entry_base = {key: one[key] for key in ("root", "mode", "declared_in")}
         if built["state"] != "built":
             if built.get("asked"):
@@ -648,10 +655,23 @@ def _build_images(
             extra_services = merge_services(extra_services, sib["services"])
             sibling_names = [s["name"] for s in sib["services"]]
         app_svc = image_service(number, one, tag, int(port), beside_cfg.get("env") or {}, sibling_names)
-        extra_services = merge_services(extra_services, [app_svc])
+        if img_spec.get("compose_service"):
+            selected[img_spec["compose_file"], img_spec["compose_service"]] = (tag, app_svc["name"])
+        extra_services.append(app_svc)
         runnable.append({**one, "_index": number, "port": int(port), "_service": app_svc["name"]})
 
-    return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, None
+    services = []
+    for service in extra_services:
+        build = service.get("build") or {}
+        key = (build.get("compose_file"), build.get("compose_service"))
+        if key in selected:
+            tag, primary = selected[key]
+            if primary or not tag:
+                continue  # already present under its Compose alias, or the build failed
+            # A worker with no port can still satisfy depends_on.
+            service = {**service, "image": tag, "local_image": True}
+        services.append(service)
+    return pre_outcomes, build_gaps, services, extra_paths, runnable, None
 
 
 STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
@@ -731,7 +751,7 @@ def run_processes(
     built_images: list[tuple[str, str | None]] = []
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
     build_gaps: list[dict] = []
-    extra_services: list[dict] = []
+    all_services: list[dict] = list(beside_cfg.get("services") or ())
     extra_paths: dict[str, str] = {}
     runnable_apps: list[dict] = []
     eng = engine
@@ -751,8 +771,8 @@ def run_processes(
                         pass
 
             stack.callback(_cleanup_built)
-            built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable_apps, gap_res = _build_images(
-                project, planned, out_dir, beside_cfg, eng
+            pre_outcomes, build_gaps, all_services, extra_paths, runnable_apps, gap_res = _build_images(
+                project, planned, out_dir, beside_cfg, eng, built_images
             )
             if gap_res is not None:
                 return {
@@ -845,7 +865,6 @@ def run_processes(
             }
             return base
 
-        all_services = merge_services(beside_cfg.get("services") or [], extra_services)
         all_paths = {**(beside_cfg.get("paths") or {}), **extra_paths}
         progress = module_runtime.Progress(runnable_apps, report) if report else None
         cpus, limit = shape(project)

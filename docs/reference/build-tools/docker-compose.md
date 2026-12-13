@@ -28,19 +28,24 @@ When a CI step invokes a script without a shell suffix, the Bash grammar reads t
 A single invocation can name the shell directly or through `env` and `env -S`. Compound or nested
 commands on that line leave the interpreter unknown.
 
+Each service in a resolved primary Compose model is a module. A `depends_on` declaration gives one
+dependency within that stack. Both ends show the same declaration, outgoing on the consumer and incoming
+on its dependency. Reading the model runs no service.
+
 How step 7 starts them (`container.start_pod`, `container.start_services`):
 
 - A pod container (`daodan-pod-<token>`) holds the network namespace on the run's internal network, with a host
   entry at 127.0.0.1 for each service name and alias.
 - Each service is a container `daodan-svc-<token>-<n>` that joins the pod. Services start in dependency order
   with the conditions of `depends_on` (`service_started`, `service_healthy`, `service_completed_successfully`); a
-  service whose dependency failed does not start.
+  failed dependency blocks startup unless Compose marks it optional (`required: false`).
 - A service is ready once running, once healthy where it has a health check, or once its ports accept a
   connection (`wait: "ports"`); it fails after `SERVICE_WAIT` (600 seconds).
 - Bind mounts inside the project are copied into the service from the copy of the project.
-- A service with `build:` that is a start (`mode: "image"`) is built by [BuildKit](buildkit.md) and started as
-  `daodan-app-<n>` after its siblings
-  (`runner.image_service`), waited for on its port for `READY` (90 seconds).
+- [BuildKit](buildkit.md) builds local images for CI services and the selected app's direct and transitive
+  dependencies. A dependency can run without a published port. An app selected for exploration starts as
+  `daodan-app-<n>` under its Compose alias and waits for its port for `READY` (90 seconds). When another
+  service needs that app it uses the same container.
 - A value a tracked environment file gives is put in place only in the run (`container.filled`); the record keeps
   the name ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
@@ -105,9 +110,9 @@ the copy.
   `docker compose up` in a GitHub Actions step lets the Compose model inspect the services.
 - **`command_origin_missing`.** A service Compose resolves has no declaration in the selected files.
 - **`service_unavailable`, `service_incomplete`.** A service that cannot start as declared, or starts without
-  part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies). Among the
-  services a CI step's `up` starts beside the tests, one with `build:` or with an image the CI computes is
-  `service_unavailable`.
+  part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies).
+  A failed local build, a required dependency that could not start or an unresolved image name each leave
+  a `service_unavailable` gap with the cause.
 - **Values of environment files.** The [isolated reader](../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
   uses Compose's `env_file` resolution. In the step 4 copy each value is a placeholder, except a boolean word, a
   number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and

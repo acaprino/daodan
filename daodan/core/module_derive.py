@@ -59,7 +59,7 @@ PREMAP_KIND_ECOSYSTEM: dict[str, str] = {
     "make-target": "make", "autotools-project": "autotools", "composer-package": "composer", "gem": "rubygems",
     "bundler-project": "bundler", "pub-package": "pub", "swift-package": "swiftpm", "mix-project": "mix",
     "cabal-package": "cabal", "dune-project": "dune", "zig-package": "zig", "julia-package": "julia",
-    "terraform-module": "terraform", "buf-module": "buf",
+    "terraform-module": "terraform", "buf-module": "buf", "compose-service": "docker-compose",
 }
 
 
@@ -796,7 +796,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         if path or ws.get("tool") == "bazel":
             units.append({"root": ws["root"], "kind": ws["tool"] + "-workspace", "manifest": path,
                           "workspace_family": _workspace_family(ws)})
-    if any((u.get("root") or ".") == "." and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
+    if any((u.get("root") or ".") == "." and u["kind"] != "compose-service"
+           and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
            and set(s.split("@", 1)[0] for s in u.get("sources") or ()) != {"requirements"} for u in units):
         taken_ids -= {m["id"] for m in modules if m["provenance"] == "virtual"}
     solutions = {}
@@ -809,7 +810,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         manifest_rel = unit.get("manifest")
         workspace = "workspace_family" in unit
         solution = unit["kind"] == "dotnet-workspace"
-        if solution:
+        service = unit["kind"] == "compose-service"
+        if solution or service:
             matched = None
         elif matched and matched["kind"] == "workspace-member":
             matched["kind"] = unit["kind"]
@@ -858,15 +860,18 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         taken_ids.add(ident)
         created = {
             "id": ident, "name": raw_name, "named": bool(uname), "nature": "virtual" if workspace else "concrete",
-            "aliases": sorted({a for a in (uname, PurePosixPath(root).name) if a and a != raw_name}),
+            "aliases": [] if service else sorted({a for a in (uname, PurePosixPath(root).name) if a and a != raw_name}),
             "provenance": "build", "kind": unit["kind"], "location": "internal", "ecosystems": [eco],
             "description": unit.get("description"), "responsibility": "",
-            "members": [{"id": root, "kind": "directory", "path": root, "resolved": True}],
+            "members": [] if service else [{"id": root, "kind": "directory", "path": root, "resolved": True}],
             "excluded": [], "manifests": [manifest_rel] if manifest_rel in inventory.headers else [],
-            "registered_by": [], "evidence": [{"path": ev_file, "line": None}] if ev_file else [],
+            "registered_by": [], "evidence": [unit.get("origin") or {"path": ev_file, "line": None}] if ev_file else [],
             "dependencies": [], "external": [], "conflicts": [], "gaps": [], "status": "confirmed",
         }
         modules.append(created)
+        if service:  # sharing a Compose file does not give each service ownership of its whole directory
+            resolved_units.append((unit, ident))
+            continue
         if solution:
             solutions[manifest_rel] = created
         elif unit["kind"] == "cmake-target":
@@ -902,6 +907,9 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     roots: dict[tuple[str, str], set[str]] = {}
     resolved_units = [(u, renamed.get(i, i)) for u, i in resolved_units]
     for unit, ident in resolved_units:
+        if unit["kind"] == "compose-service":
+            targets.setdefault((unit["manifest"], unit["name"]), set()).add(ident)
+            continue
         family = _family(by_id[ident]["ecosystems"][0])
         roots.setdefault((family, unit.get("root") or "."), set()).add(ident)
         references = (unit.get("name"), unit.get("root") or ".")
@@ -940,7 +948,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                     edges.add("contains", parent["id"], child_id, "confirmed", site)
     for unit, src_id in resolved_units:
         src = by_id[src_id]
-        family = _family(src["ecosystems"][0])
+        family = unit["manifest"] if unit["kind"] == "compose-service" else _family(src["ecosystems"][0])
         for ref in unit.get("depends_on") or ():
             candidates = targets.get((family, ref), set()) - {src_id}
             if len(candidates) != 1:
@@ -957,7 +965,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                 path = unit.get("manifest")
                 site = ({"path": path, "line": None} if path in inventory.headers
                         else next(iter(src["evidence"]), None))
-                edges.add("declares", src_id, dst, "confirmed", site)
+                edges.add("declares", src_id, dst, "confirmed", unit.get("origin") or site)
     packages = premap_record.get("packages") or ()
     scoped = package_scopes(modules, packages)
     for package in packages:

@@ -305,6 +305,32 @@ def test_go_edit_supplies_requirements_independent_of_manifest_whitespace(tmp_pa
     assert app["external"] == ["example/core"]
 
 
+def test_compose_modules_show_both_sides_of_each_declared_dependency_within_their_stack(tmp_path):
+    text = "services:\n  web:\n    depends_on: [api]\n  api:\n    depends_on: [db]\n  db:\n    image: postgres:16\n"
+    _, manifest, _ = build(tmp_path, {"compose.yaml": text, "second/compose.yaml": text, "main.py": "pass"})
+    model = {"services": {"web": {"build": {"context": "."}, "depends_on": {"api": {}}},
+                          "api": {"build": {"context": "."}, "depends_on": {"db": {}}},
+                          "db": {"image": "postgres:16"}}}
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "web\napi\ndb\n" if "--services" in cmd["argv"] else json.dumps(model),
+                 "stderr": "", "root": "/work"} for cmd in commands]
+
+    record = premap.write(manifest, sources=(premap.compose,), runner=runner)
+    graph = modules.sync_with_premap(manifest, record)
+    services = {m["id"]: m for m in graph["modules"] if m["kind"] == "compose-service"}
+    assert len(services) == 6 and all(not m["files"] for m in services.values())
+    assert relations(graph, "declares") == [["api", "db"], ["api", "db"], ["web", "api"], ["web", "api"]]
+    apis = modules.query(graph, "api", state="fresh")["candidates"]
+    assert len(apis) == 2
+    for api in apis:
+        assert {(r["direction"], services[r["module"]]["name"]) for r in api["relations"]} == {
+            ("incoming", "web"), ("outgoing", "db")}
+        for relation in api["relations"]:
+            assert services[relation["module"]]["manifests"] == api["manifests"]
+            assert relation["evidence"][0]["path"] == api["manifests"][0] and relation["evidence"][0]["line"]
+
+
 def test_maven_dependency_uses_declared_project_group(tmp_path):
     _, manifest, _ = build(tmp_path, {
         "pom.xml": "<project><groupId>org.example</groupId><artifactId>app</artifactId>"

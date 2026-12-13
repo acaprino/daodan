@@ -38,7 +38,7 @@ ABSTRACT = ("attore", "entità", "funzionalità", "gruppo")
 EDGE_FAMILIES = ("Struttura", "Dipendenza", "Comunicazione", "Flusso")
 EDGE_FAMILY = {
     **dict.fromkeys(("contains", "defines", "member", "on", "workspace-member", "realizzato da"), "Struttura"),
-    **dict.fromkeys(("imports", "dependency", "dev-dependency", "build-dependency", "project-reference", "assets",
+    **dict.fromkeys(("imports", "declares", "dependency", "dev-dependency", "build-dependency", "project-reference", "assets",
                      "codegen", "embeds", "config", "docs", "tests", "stessa informazione"), "Dipendenza"),
     **dict.fromkeys(("http", "rpc", "ipc", "message", "database", "shared-storage", "launches", "uses", "route"),
                     "Comunicazione"),

@@ -77,6 +77,30 @@ x-example: {image: bitnami/kafka}
     assert "private_for_test" not in json.dumps(public)
 
 
+def test_compose_modules_share_a_manifest_without_sharing_all_its_images(real_stack, tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    model = {"services": {"db": {"image": "postgres:16"}, "cache": {"image": "redis:7"},
+                          "api": {"build": {"context": "/work"}, "depends_on": {"db": {}}}}}
+    (project / "compose.yaml").write_text(json.dumps(model))
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "api\ndb\ncache\n" if "--services" in cmd["argv"] else json.dumps(model),
+                 "stderr": "", "root": "/work"} for cmd in commands]
+
+    facts = premap.write(manifest, sources=(premap.module_graph, compose), runner=runner)
+    record = technologies.ensure(manifest, facts=facts)
+    units = {m["name"]: m for m in record["units"] if m["kind"] == "compose-service"}
+    assert set(units) == {"api", "db", "cache"}
+    for name, unit in units.items():
+        assert [s["name"] for s in unit["configured_services"]] == [name]
+    assert units["db"]["services"] == ["postgresql"]
+    assert units["cache"]["services"] == ["redis"]
+    assert not units["api"]["services"]
+
+
 def test_two_compose_invocations_share_the_declaring_script_but_keep_their_sites():
     path = "api/scripts/check.sh"
     step = ["docker", "compose", "up", "-d", "mailpit"]

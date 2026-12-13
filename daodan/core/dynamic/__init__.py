@@ -584,6 +584,23 @@ def _healthcheck(check) -> list[str]:
               if check.get(key) is not None for item in (flag, str(check[key])))]
 
 
+def compose_build(image: dict, record: dict) -> dict:
+    """A Compose service's image with BuildKit's reading of its build (`docker_builds`, `declared_in`
+    `<file>#services.<name>.build`), which resolves a Dockerfile or context a tracked .env file names: Compose's model
+    gives how it runs, BuildKit's how it builds."""
+    if not (image.get("compose_service") and image.get("compose_file")):
+        return image
+    declared = f"{image['compose_file']}#services.{image['compose_service']}.build"
+    built = next((b for b in record.get("docker_builds") or () if b.get("declared_in") == declared), None)
+    if built is None:
+        return image
+    dotenv = {**(image.get("dotenv") or {}), **(built.get("dotenv") or {})}
+    # A CI invocation may override paths, build args or targets. Keep its explicit choices.
+    paths = {key: built[key] for key in ("dockerfile", "context") if built.get(key) and
+             (not image.get(key) or "${" in image[key])}
+    return {**image, **paths, **({"dotenv": dotenv} if dotenv else {})}
+
+
 def services(record: dict) -> dict:
     """What the project's CI starts beside its tests, from the pre-map's `services` (GitHub Actions' service
     containers, GitLab's services, those Compose starts for a step), as `container.beside` takes it: `services`,
@@ -592,15 +609,17 @@ def services(record: dict) -> dict:
     where the fact has them and `files`, `[source in the project, target]` of its bind mounts inside it; `env`, the
     variables the jobs that declare them give their steps, for the tests, without those the fact says the CI
     computes (`computed`); `gaps`, what cannot run as declared, each naming the service, its image and its
-    declaration (`path`): `service_unavailable` for one that does not start (an image the CI computes or Compose
-    builds, a second definition of a name, which the first's start keeps out), `service_incomplete` for one that
+    declaration (`path`): `service_unavailable` for one that does not start (an image the CI computes,
+    an unresolved build, a second definition of a name), `service_incomplete` for one that
     starts without part of what its job declares (a port mapped to another, volumes, bind mounts outside the
     project, options other than its health check, Compose keys no option applies, variables the CI computes or two
     jobs set apart)."""
     from daodan.core import container
 
     planned, env, gaps, jobs, first, apart = [], {}, [], set(), {}, set()
-    for entry in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
+    facts = record.get("services") or []
+    dependencies = {name for fact in facts for name in fact.get("after") or ()}
+    for entry in sorted(facts, key=lambda item: item["declared_in"]):
         name, image, path = entry["name"], entry["image"], entry["declared_in"]
         notes, job, computed = [], path.split(".services.", 1)[0], set(entry.get("computed") or ())
         for key, value in (entry.get("job_env") or {}).items() if job not in jobs else ():
@@ -618,14 +637,16 @@ def services(record: dict) -> dict:
             gaps.append({"kind": kind, "name": name, "image": image, "path": path,
                          "detail": f"{name} ({image}), {path}: {'; '.join(said)}"})
 
-        if entry.get("build"):
-            gap("service_unavailable", [f"Compose builds its image from {entry['build']}: Daodan starts no image the "
-                                        "project builds", *notes])
+        build = entry.get("build")
+        if build and not isinstance(build, dict):
+            gap("service_unavailable", [f"Compose builds its image from {build} but the build model is missing", *notes])
             continue
+        if build:
+            image = image or f"build:{build['context']}"
         # an expression, or a GitLab variable the CI defines; a tracked .env file's `${NAME}` the run fills (`filled`)
         held = container.MARKER.sub(lambda found: "" if found.group(1) in (entry.get("dotenv") or {}) else
                                     found.group(), image)
-        if EXPRESSION.search(image) or "$" in held:
+        if not build and (EXPRESSION.search(image) or "$" in held):
             gap("service_unavailable", ["the CI computes its image, which Daodan does not evaluate: it does not "
                                         "start", *notes])
             continue
@@ -658,12 +679,16 @@ def services(record: dict) -> dict:
         command = entry.get("command")
         command = [str(word) for word in command] if isinstance(command, list) else \
             shlex.split(str(command)) if command else []
+        # A local build changes the image source. All siblings get only their declared environment.
         spec = {"name": name, "image": image, "host": entry.get("host") or "localhost",
-                **({"aliases": list(entry["aliases"])} if entry.get("aliases") else {}),
+                **({"build": compose_build(build, record)} if build else {}),
+                **({"aliases": list(entry.get("aliases") or [name])}
+                   if entry.get("aliases") or build or name in dependencies else {}),
                 "env": {key: value for key, value in given.items() if value is not None},
                 "args": [*args, *(("--entrypoint", entry_point[0]) if entry_point else ())],
                 "command": [*entry_point[1:], *command], **({"wait": entry["wait"]} if entry.get("wait") else {}),
                 **({"after": dict(entry["after"])} if entry.get("after") else {}), **({"files": files} if files else {}),
+                **({"optional_after": entry["optional_after"]} if entry.get("optional_after") else {}),
                 **({"dotenv": dict(entry["dotenv"])} if entry.get("dotenv") else {})}
         if name in first and first[name][0] != spec:
             gap("service_unavailable", [f"the service of {first[name][1]} has its name and starts: this one does "
@@ -1243,7 +1268,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     from daodan.core.pipeline import plan as planning
     from daodan.core.run_store import _write_json_atomic
     asked: dict = {}
-    declared, paths = None, {}  # the services of the project's CI (`services`), and where each is declared
+    declared, paths = None, None  # the services of the project's CI (`services`), and where each is declared
     found: dict = {}  # each observer's alternatives (`offered`), written for the plan and the App (`OFFERED`)
     record = None  # the pre-map with the project's commands, read when the first observer plans
     with code_graph.Snapshot(manifest) as snapshot:
@@ -1323,7 +1348,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                       suites.get((slot(run), run.get("declared_in"))))
                         for run in planned["runs"]]
             context_keys = [_env_cache_token(**context) for context, _ in contexts]
-            cache_plan = {**planned, "_env": context_keys, "_memory_gb": commands.memory_gb(str(project))}
+            if declared is None:
+                declared = services(record)
+            cache_plan = {**planned, "_env": context_keys, "_memory_gb": commands.memory_gb(str(project)),
+                          "_services": declared["services"]}
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
             # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done
@@ -1361,8 +1389,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 left(wanted, "not-run", "; ".join(gap["detail"] for gap in planned["gaps"]))
                 bus.emit("analyzer.finished", f"{entry}: nothing to run", step=STEP, analyzer=entry, languages=wanted)
                 continue
-            if declared is None:  # the project's services, the same for every observer: planned and said once
-                declared = services(record)
+            if paths is None:  # the project's services, the same for every observer: planned and said once
                 for gap in declared["gaps"]:
                     say(gap["detail"], gap)
                 paths = _service_paths(record)

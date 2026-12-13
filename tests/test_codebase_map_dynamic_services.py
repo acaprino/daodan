@@ -961,6 +961,44 @@ def test_an_image_compose_resolves_is_a_package_at_the_line_that_declares_it():
         {"ecosystem": "docker", "name": "axllent/mailpit", "declared_in": "compose.ci.yaml#L3"}]
 
 
+def test_compose_uses_the_same_build_for_ci_and_transitive_app_dependencies():
+    model = {"services": {
+        "web": {"build": {"context": "/work/web"}, "depends_on": {"api": {"condition": "service_healthy"}}},
+        "api": {"build": {"context": "/work/api", "dockerfile": "prod.df", "args": {"PORT": "8000"},
+                          "target": "serve"}, "image": "example/api:old", "depends_on": {"db": {}},
+                "healthcheck": {"test": ["CMD", "ping"]}},
+        "db": {"image": "postgres:16"}, "other": {"build": {"context": "/work/other"}}}}
+    step = {**UP, "argv": ["docker", "compose", "-f", "ops/compose.yml", "up", "web"]}
+    context = SimpleNamespace(stated={"compose": [step]})
+    ci, = compose.commands(context)
+    command = {**ci, "cwd": "ops", "argv": ["docker-compose", "-f", "compose.yml", "config", "--format", "json"]}
+    def resolved(body):
+        return {"returncode": 0, "stdout": json.dumps(body), "stderr": "", "root": "/work"}
+    selected = {"services": {k: v for k, v in model["services"].items() if k != "other"}}
+    facts = compose.read(context, [ci, command], [resolved(selected), resolved(model)])["facts"]
+    assert len(facts["units"]) == 4
+    facts["docker_builds"] = [{"declared_in": "ops/compose.yml#services.api.build", "context": ".",
+                               "dockerfile": "default.df", "args": {"PORT": "9000"}, "target": "other"}]
+    images = {start["image"]["compose_service"]: start["image"] for start in facts["starts"]}
+    web = images["web"]
+    assert "services" not in images["other"]
+    assert [s["name"] for s in web["services"]] == ["api", "db"]
+    api, db = dynamic.services({"services": web["services"]})["services"]
+    planned = {s["name"]: s for s in dynamic.services(facts)["services"]}
+    assert planned["api"]["build"] == api["build"] == {
+        "compose_service": "api", "compose_file": "ops/compose.yml", "dockerfile": "api/prod.df",
+        "context": "api", "args": {"PORT": "8000"}, "target": "serve"}
+    assert api["aliases"] == ["api"] and "--health-cmd" in api["args"]
+    assert web["after"] == {"api": "service_healthy"} and api["after"] == {"db": "service_started"}
+    assert db["image"] == "postgres:16" and "build" not in db and planned["db"]["aliases"] == ["db"]
+    api_fact = next(s for s in facts["services"] if s["name"] == "api")
+    api_fact["build"]["dockerfile"] = "${DOCKERFILE}"
+    assert dynamic.services(facts)["services"][0]["build"]["dockerfile"] == "default.df"
+    context.stated["compose"] = [{**step, "argv": [*step["argv"][:-1], "--no-deps", "web"]}]
+    [alone] = compose.read(context, [ci], [resolved(selected)])["facts"]["services"]
+    assert alone["name"] == "web" and "after" not in alone
+
+
 def test_a_service_compose_builds_starts_after_what_it_depends_on_with_no_wiring_of_daodan():
     """Compose's model of a service it builds (`build:`, `depends_on`), with the images, the Dockerfile and the values
     a tracked .env names (otel-demo's cart): the start keeps each condition `up` waits for, the plan builds the
@@ -1114,6 +1152,67 @@ def test_dotenv_examples_keep_valid_files_and_explain_a_missing_required_value(t
     [gap] = bundle["gaps"]
     assert gap["path"] == ".env.example" and gap["cause"] and gap["remedy"]
     assert "private-detail" not in json.dumps(bundle)
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_COMPOSE_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_compose_dependency_built_by_buildkit_answers_in_the_pod(tmp_path, monkeypatch):
+    from daodan.core import egress
+    from test_real_native_task_tools import _approving
+
+    files = {
+        "compose.yaml": """services:
+  web:
+    build: ./web
+    depends_on:
+      api:
+        condition: service_healthy
+  api:
+    build:
+      context: ./api
+      target: serving
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "http.server", "8123", "--directory", "/site"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/"]
+      interval: 1s
+      retries: 15
+  migrate:
+    build: ./migrate
+    command: ["python", "-c", "assert open('/data').read() == 'schema'"]
+""",
+        "web/Dockerfile": "FROM scratch\n",
+        "api/Dockerfile": f"FROM {container.PROXY_IMAGE} AS serving\nCOPY index.html /site/index.html\n",
+        "api/index.html": "built-by-daodan",
+        "migrate/Dockerfile": f"FROM {container.PROXY_IMAGE}\nCOPY data /data\n",
+        "migrate/data": "schema",
+    }
+    project = git_project(tmp_path / "project", files, list(files))
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(compose, premap.dockerfile), runner=container_runner.runner(manifest))
+    web = next(start for start in record["starts"] if start["image"]["compose_service"] == "web")
+    [planned] = app.plan({**record, "starts": [web]})["apps"]
+    siblings = dynamic.services({"services": planned["image"]["services"]})["services"]
+    assert [s["name"] for s in siblings] == ["api", "migrate"]
+    with _approving(egress.name(project), monkeypatch) as hosts, container.beside(siblings, {}) as said:
+        try:
+            result = container.run_in_container(
+                project, ["python", "-c", "import http.client; c = http.client.HTTPConnection('api', 8123, timeout=5); "
+                           "c.request('GET', '/'); assert c.getresponse().read() == b'built-by-daodan'"],
+                out_dir=tmp_path / "out", image=container.PROXY_IMAGE, timeout=60, memory=2 * 2**30)
+        finally:
+            print("network_decisions", sorted((host, "once") for host in hosts), flush=True)
+    print("services", said.services, flush=True)
+    if result.get("exit_code"):
+        print((tmp_path / "out" / "execute.log").read_text()[-500:])
+    assert [(s["name"], s["outcome"]) for s in said.services] == [("api", "ready"), ("migrate", "ready")]
+    rows = [json.loads(row) for row in (tmp_path / "out" / container.RECORD_NAME).read_text().splitlines()]
+    builds = [r for r in rows if r["phase"] == "image_build" and r["outcome"] == "built"]
+    assert sorted((r["compose_file"], r["compose_service"], r["dockerfile"]) for r in builds) == [
+        ("compose.yaml", "api", "api/Dockerfile"), ("compose.yaml", "migrate", "migrate/Dockerfile")]
+    assert result["state"] == "done" and result["exit_code"] == 0, result
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1", reason="requires Daodan's engine")
@@ -1446,14 +1545,14 @@ def test_what_cannot_run_as_declared_is_a_gap_naming_the_service_and_its_image()
     assert "one" in shared and "two" in shared
 
 
-def test_a_compose_service_starts_with_its_health_check_and_one_compose_builds_does_not():
+def test_a_compose_service_keeps_health_checks_and_an_unresolved_legacy_build_is_a_gap():
     built = {"name": "backend", "image": "", "declared_in": STEP + ".services.backend", "host": "localhost",
              "build": "backend"}
     odd = {**COMPOSE_MAILPIT, "name": "zz", "declared_in": STEP + ".services.zz", "ignored": ["privileged", "user"],
            "after": {"db": "service_healthy"}, "binds": ["/var/run/docker.sock:/var/run/docker.sock", "../x:/x"]}
     planned = dynamic.services({"services": [COMPOSE_DB, COMPOSE_MAILPIT, built, odd]})
     assert planned["services"][0] == {
-        "name": "db", "image": "postgres:18", "host": "localhost",
+        "name": "db", "image": "postgres:18", "host": "localhost", "aliases": ["db"],
         "env": {"POSTGRES_DB": "app", "POSTGRES_PASSWORD": "changethis"},
         "args": ["--health-cmd", "pg_isready -U postgres -d app", "--health-interval", "10s", "--health-timeout", "10s",
                  "--health-retries", "5", "--health-start-period", "30s"], "command": [],
@@ -1550,7 +1649,7 @@ if _args[:2] == ["start", "-a"]:
 if _args[:1] == ["create"] and _mine:
     _log()
     (_state / "containers" / _box).mkdir(parents=True)
-    (_state / "containers" / _box / "image").write_text(next(_a for _a in _args if "@sha256:" in _a))
+    (_state / "containers" / _box / "image").write_text(next(_a for _a in _args if "@sha256:" in _a or _a.startswith("daodan-app-")))
     print(_box)
     _sys.exit(0)
 if _args[:1] == ["start"] and _mine:
@@ -1620,6 +1719,50 @@ class PodTest(unittest.TestCase):
     def rows(self) -> list[dict]:
         lines = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
         return [row for row in map(json.loads, lines) if row["phase"] == "service"]
+
+    def test_built_service_runs_without_a_port_or_registry_pull_and_is_removed(self):
+        spec = {"dockerfile": "api/Dockerfile", "context": "api"}
+        tag = "daodan-app-0123456789ab"
+        self.states(tag, "running ")
+        with mock.patch.object(container, "build_image", return_value={
+                "state": "built", "image": tag, "registry_entry": "receipt"}) as build, \
+                mock.patch.object(container, "remove_image") as remove:
+            planned = dynamic.services({"services": [{"name": "api", "image": "example/api:old", "build": spec,
+                                                       "declared_in": "compose.yaml.services.api", "env": {"API": "1"}}]})
+            result = self.run_operation(planned["services"], secret_env={"ONLY_FOR_TESTS": "test-only"})
+        assert result["services"][0]["outcome"] == "ready"
+        assert build.call_args.args == (self.project, spec) and build.call_args.kwargs["keep_engine"]
+        [created] = self.created("daodan-svc-")
+        assert created[-1] == tag and "API=1" in created and "ONLY_FOR_TESTS=test-only" not in created
+        assert not any("example/api:old" in str(call) for call in self.calls())
+        remove.assert_called_once_with(self.engine, tag, "receipt")
+
+    def test_a_dependency_can_also_be_an_app_under_its_compose_alias(self):
+        web, api = "daodan-app-000000000001", "daodan-app-000000000002"
+        result = self.run_operation([
+            {"name": "web", "local_image": True, "image": web, "after": {"api": "service_healthy"}},
+            {"name": "daodan-app-1", "local_image": True, "image": api, "aliases": ["api"]}])
+        assert all(s["outcome"] == "ready" for s in result["services"])
+        assert [c[-1] for c in self.created("daodan-svc-")] == [api, web]
+
+    def test_failed_build_blocks_dependants_and_preserves_independent_services(self):
+        tag = "daodan-app-0123456789ab"
+        self.states(tag, "running ")
+        optional = compose._service("compose.yaml", "reports", {
+            "image": tag, "depends_on": {"db": {"condition": "service_healthy", "required": False}}}, "", None)
+        [reports] = dynamic.services({"services": [optional]})["services"]
+        with mock.patch.object(container, "build_image", return_value={
+                "state": "failed", "cause": "bad target", "gaps": []}):
+            result = self.run_operation([
+                {"name": "db", "image": "db", "build": {"dockerfile": "db/Dockerfile"}},
+                {**reports, "local_image": True},
+                *[{"name": name, "image": tag, "local_image": True, **({"after": {dep: "service_started"}} if dep else {})}
+                  for name, dep in (("web", "api"), ("api", "db"), ("other", None), ("a", "b"), ("b", "a"))]])
+        rows = {row["name"]: row for row in result["services"]}
+        assert "bad target" in rows["db"]["cause"] and "db" in rows["api"]["cause"]
+        assert "api" in rows["web"]["cause"] and "cycle" in rows["a"]["cause"]
+        assert rows["other"]["outcome"] == rows["reports"]["outcome"] == "ready"
+        assert len(self.created("daodan-svc-")) == 2
 
     def test_each_service_runs_in_the_pod_s_network_by_its_pinned_image_and_the_tests_join_it(self):
         """The shape of a Kubernetes pod: one network namespace whose only way out is the run's proxy, the service
