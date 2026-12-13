@@ -1839,6 +1839,43 @@ def test_a_malformed_driver_record_is_no_result(tmp_path, written):
     assert seen["state"] == "ran" and [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"], seen
 
 
+def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path):
+    from daodan.core import observed_entries, passive
+    record = {"starts": [start(".", "dev")]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    choices = [{**selected[0], "passive_scan": True}]
+    calls = []
+
+    def refused(project, planned, out_dir, engine=None):
+        explorer(calls)(project, planned, out_dir, engine)  # the file arrived before a later copy was refused
+        return {"state": "failed", "apps": [], "gaps": [{"kind": "container_failed", "detail": "copy refused"}]}
+
+    with mock.patch.object(app, "observe", refused):
+        seen = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                           picked=selected, choices=choices)
+    assert seen["kept"] == 0 and len(calls) == 1
+    rows = observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot")
+    assert [(row["pages"], row["passive_gap"]) for row in rows] == [([], "passive_scan_not_started")]
+    gaps = []
+    assert passive.bind(rows, [], gaps) == [] and gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+
+
+def test_a_requested_start_that_is_not_started_keeps_its_passive_gap(tmp_path):
+    from daodan.core import observed_entries, passive
+    entry = {**start("client", "dev"), "surface": "mobile"}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    planned = app.plan({"starts": [entry]}, explore=True, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert not planned["apps"] and any(g["kind"] == "passive_scan_not_piloted" for g in planned["gaps"])
+    manifest = tmp_path / "manifest.sqlite"
+    assert app.record(manifest, planned, tmp_path, "same") == 0
+    gaps = []
+    assert passive.bind(observed_entries.apps(manifest, "same"), [], gaps) == []
+    assert gaps == [{"site": "client", "reason": "passive_scan_not_piloted"}]
+    assert app.record(manifest, {"apps": [], "gaps": []}, tmp_path, "same") == 0
+    assert not observed_entries.apps(manifest, "same")
+
+
 def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
     from daodan.core import observed_entries
     (tmp_path / observed_entries.FILE).write_text('{"apps": [{"root": "web", "digest": "old", "pages": []}]}',

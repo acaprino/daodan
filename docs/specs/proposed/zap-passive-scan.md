@@ -37,7 +37,9 @@ eligible for the ordinary retry.
 The engine checks the driver record and the exploration report against a JSON
 Schema before use. The application can write into the same output directory.
 A wrong type, deep nesting or a field only the engine adds counts as no result.
-The planned gap survives.
+The planned gap survives. It also survives a run whose later copy Kiri refused,
+which keeps none of that run's pages, and a requested start the plan could not
+launch, such as a deferred surface.
 
 For that same execution group, Kiri receives a separate copy request for each
 planned [driver result or log](../module-preparation-and-start.md#5-what-the-run-reports).

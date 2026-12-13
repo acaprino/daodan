@@ -234,6 +234,9 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   (`jsonschema`). Un record o un rapporto con tipi sbagliati, campi del motore o annidamento
   eccessivo vale come assente. Verificati la lacuna pianificata, `app_not_started` e
   l'assenza di pagine illeggibili salvate.
+- [x] [Conservare la lacuna pianificata](../../benchmarks/zap-proxy/README.md#refused-copies-and-unstarted-requests-before-measurement)
+  quando Kiri rifiuta una copia successiva e quando il piano non avvia la partenza richiesta.
+  Nel primo caso nessuna pagina della corsa fallita resta salvata.
 - [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,

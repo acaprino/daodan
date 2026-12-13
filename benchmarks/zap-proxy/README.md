@@ -1491,3 +1491,21 @@ fixtures of the existing tests still meet the schemas.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'malformed or interrupted_output'"
 ```
 
+### Refused copies and unstarted requests (before measurement)
+
+With the engine double on Modal, let the passive run deliver `explore-0.json`
+and then fail because Kiri refused a later named copy. Separately, request
+the passive option for a start whose surface the plan defers. If the failed
+run still saves its pages, or the deferred start loses its planned gap, read
+no exploration from a failed run and save the gap of an unplanned start with
+no pages. Keep ordinary observations of other roots unchanged.
+
+Both [controls](../../tests/test_codebase_map_dynamic_app.py) failed in
+`ap-l8Cvt4V2PUIKRqkQYCQEG8`: one page was kept from the failed run and the
+deferred start produced no gap. Both passed after the change in
+`ap-Km8xTZ4nsAGbZvwW2PPg0T`. A later ordinary run removes the empty row.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'refused_named_copy or not_started_keeps'"
+```
+
