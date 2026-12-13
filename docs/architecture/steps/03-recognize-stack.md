@@ -19,9 +19,15 @@ which build-tool sources and framework readers to run
 | **Writes** | `stack.json` (`daodan/stack/v3`) beside the snapshot: `found` (technologies with their signs), `tools` (the recognized build tools; `null` when the scanner did not run), `ran` (the sources that ran), `checkers`, `gaps`, `inputs_digest`, `inventory_digest` |
 | **Executes project code** | Never (`EXECUTES = "no"`): the scanner reads files, on Daodan's pinned Node, outside the project |
 | **Failure policy** | Non-fatal (`WITHOUT`): the analysis goes on without technologies. A scanner failure is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here |
-| **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A record with a scanner `checker_failed` gap is stale, so the step runs the scanner again, unless this process remembers a failed install (`stack_analyser._failed`); so is one whose missing grammar has become available. A fresh record is skipped |
+| **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A fresh record needs a matching receipt. Missing contracts, malformed evidence, transient file and parser gaps and checker failures trigger a retry on the next analysis. A failed install waits for a new process |
 
 With `tools: null` every source of Steps 4 and 5 runs.
+
+The working cache reuses `stack.json` and derived `technologies.json` only when their SHA-256 matches
+a receipt outside the snapshot, keyed by file location and the release hash. A missing or mismatched
+receipt requires recomputation. If the cache directory is unavailable, the receipt lasts for this
+process. This protects reuse across scans from edits in the snapshot. It assumes a trusted user cache.
+Reading a historical snapshot as recorded does not turn it into a valid working cache.
 
 ### Contract departures
 
@@ -56,7 +62,8 @@ the service and host pairs exported by the fork.
    inventory hash, within `MAX_STACK_COPY_BYTES` (512 MiB). A file with no hash, with changed bytes, unreadable or
    over the budget stops the scanner run.
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
-   the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s).
+   the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
+   The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.
 5. **Signs.** `_signs` keeps each evidence item once and places it on an inventoried file. An `extension` item is
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
