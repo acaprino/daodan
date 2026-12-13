@@ -54,7 +54,7 @@ from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
 # unittest needs none: it loads each module apart, and a failed import is a test in error.
 KEEP_GOING = "--continue-on-collection-errors"
-PYTHON, PYTHON3 = (3, 13, 18), "/usr/local/bin/python3"  # IMAGE's: its version, and where it is
+PYTHON, PYTHON3 = (3, 12, 3), "/usr/bin/python3"  # CPython in the pinned Ubuntu Noble image
 MONITORING = (3, 12)  # sys.monitoring, which the recorder is built on
 VERIFIED = ((3, 12), (3, 13))  # the releases the recorder's placing of a `with` block's exit is verified on
 NEWER = ((3, 12, 0), (3, 12, 99), (3, 13, 0), (3, 14, 0), (3, 15, 0), (3, 20, 0), (4, 0, 0))
@@ -143,7 +143,9 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
     install = None
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
-        bare = BARE.match(version.strip())
+        # A single PEP 440 equality such as ==3.13.* names a toolchain just like the version file's 3.13.
+        clause = CLAUSE.fullmatch(version.strip())
+        bare = BARE.match(clause.group(2) if clause and clause.group(1) == "==" else version.strip())
         admitted = admits(version, PYTHON)
         if bare:
             numbers = tuple(int(number) for number in bare.group(1).split("."))
@@ -505,6 +507,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     prepare, execute, needs = scripts(planned)
     runs = planned["runs"]
+    interpreters = {run["root"]: _interpreter(i, run) for i, run in enumerate(runs) if run["runner"] != "tox"}
 
     def inputs() -> dict:
         return {f"{IN}/{RECORDER.name}": RECORDER,
@@ -514,7 +517,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
         env={**preparation.ENV, "LANG": "C.UTF-8"}, timeout=len(runs) * (LIMIT + 120), memory=MEMORY,
         registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
-        tools=needs["tools"])
+        tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}

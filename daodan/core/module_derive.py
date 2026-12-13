@@ -752,6 +752,26 @@ def _workspace_family(workspace: dict) -> str:
     return _family("python" if workspace["tool"] == "uv" else workspace["tool"])
 
 
+def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, dict]]:
+    """A shared declaration can serve several modules. Match its explicit roots, never guess between colocated units."""
+    roots, scopes = {}, {}
+    for module in modules:
+        if module["provenance"] in PHYSICAL:
+            for root in module["paths"]:
+                roots.setdefault(root, set()).add(module["id"])
+    for package in packages:
+        if "root" not in package:
+            continue
+        site = package["declared_in"]
+        owners = scopes.setdefault((package["ecosystem"], package["name"], site.partition("#")[0]), {})
+        ids = roots.get(package["root"], ())
+        if len(ids) == 1:
+            ident = next(iter(ids))
+            if ident not in owners or owners[ident].get("optional"):
+                owners[ident] = package
+    return scopes
+
+
 def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     """Align a derived module graph with pre-map model units, excluded paths and inherited toolchains."""
     inventory = _Inventory(store)
@@ -938,11 +958,20 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                 site = ({"path": path, "line": None} if path in inventory.headers
                         else next(iter(src["evidence"]), None))
                 edges.add("declares", src_id, dst, "confirmed", site)
-    for package in premap_record.get("packages") or ():
+    packages = premap_record.get("packages") or ()
+    scoped = package_scopes(modules, packages)
+    for package in packages:
+        if not package.get("name") or package.get("optional"):
+            continue
         for site in package.get("used_in") or [package.get("declared_in") or ""]:
             path = site.partition("#")[0]
-            if len(owners.get(path, ())) == 1 and package.get("name"):
-                module = by_id[next(iter(owners[path]))]
+            targets = scoped.get((package.get("ecosystem"), package["name"], path))
+            if targets is None:
+                targets = owners[path] if len(owners.get(path, ())) == 1 else ()
+            else:
+                targets = [ident for ident, sign in targets.items() if not sign.get("optional")]
+            for ident in targets:
+                module = by_id[ident]
                 module["external"] = sorted({*module["external"], package["name"]})
                 module["dependencies"] = sorted({*module["dependencies"], package["name"]})
     for gap in premap_record.get("gaps") or ():

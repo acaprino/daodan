@@ -1,0 +1,520 @@
+"""Installations attached to a module. Real project code runs only in Kiri on a Modal VM."""
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from daodan.core import container, container_runner, dynamic, egress, preparation, premap, snapshot
+from daodan.core.delegated_tasks import commands
+from daodan.core.dynamic import app, runner
+from daodan.core.premap import renovate
+from daodan.core.preparation import system_packages
+
+WORKFLOW = ".github/workflows/tests.yml"
+TEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
+
+
+def workflow(steps, *, tests=(TEST,)):
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "steps": steps}}}
+    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
+                                      "stderr": ""}, lambda _: None, list(tests))
+    return {"tests": list(tests), "gaps": gaps, **facts}
+
+
+def test_mixed_install_before_a_test_reaches_the_start_and_observer_once():
+    record = workflow([{"daodanUbuntu": True, "run": "sudo apt-get update -qq\n"
+                        "sudo apt-get install -y libcurl4-openssl-dev libpython3-dev libssl-dev\nuv sync"},
+                       {"daodanUbuntu": True, "run": "pytest"}])
+    [step] = dynamic.ci_steps(record, [TEST])["steps"]
+    assert step["packages"] == ["libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"]
+    assert step["run"] == ":\n:\nuv sync"
+    assert runner.beside(record, [{"root": "."}])["steps"] == [step]
+    assert runner.beside(record, [{"root": "."}], choices=[{"kind": "starts", "root": ".", "ci_steps": []}])["steps"] == []
+    assert dynamic.ci_steps(record, [{"declared_in": "other"}])["steps"] == []
+    assert "apt-get" not in step["run"]
+    assert [entry["argv"] for entry in commands.declared(record)["prepares"]] == [
+        ["apt-get", "install", *step["packages"]], ["uv", "sync"]]
+
+
+def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_choice():
+    record = workflow([{"daodanUbuntu": True, "if": "startsWith(matrix.os, 'ubuntu')",
+                        "run": "sudo apt-get install \\\n tesseract-ocr \\\n tesseract-ocr-eng\necho never"},
+                       {"daodanUbuntu": False, "run": "apt install foreign"},
+                       {"daodanUbuntu": None, "run": "apt install unknown"},
+                       {"run": "uv run poe cicd-check"}])
+    [fact] = record["ci_steps"]
+    assert [gap["path"] for gap in record["gaps"]] == [WORKFLOW + "#jobs.check.steps.2"]
+    assert fact["packages"] == ["tesseract-ocr", "tesseract-ocr-eng"] and "run" not in fact
+    assert dynamic.ci_steps(record, [TEST])["steps"] == []
+    choice = {"kind": "starts", "root": ".", "ci_steps": [fact["declared_in"]]}
+    bundle = dynamic.variables_of(record, None, "starts", ".", choice=choice)
+    assert not bundle["ci_steps"][0]["preselected"] and bundle["ci_steps"][0]["chosen"]
+    assert dynamic.variables_of(record, None, "starts", "other", choice=choice)["ci_steps"] == []
+    [selected] = runner.beside(record, [{"root": "."}], choices=[choice])["steps"]
+    assert selected["packages"] == fact["packages"] and "run" not in selected
+    test = {**choice, **TEST, "kind": "tests", "source": "project"}
+    app_entry = {"root": ".", "verify": [{"path": TEST["declared_in"]}]}
+    assert runner.beside(record, [app_entry], choices=[test])["steps"] == [selected]
+    assert runner.beside(record, [app_entry], choices=[test, {**choice, "ci_steps": []}])["steps"] == []
+
+
+def test_pip_install_in_a_proposal_uses_the_prepared_python_environment():
+    from daodan.core.preparation.python import VENVS, install_steps
+    step = system_packages.proposal({"root": "web", "argv": ["python", "-m", "pip", "install", "demo[web]"],
+                                     "rests_on": ["web/README.md:4"]})
+    assert step["run"] == "uv pip install 'demo[web]'" and step["optional"]
+    assert "env" not in step  # the selected test, not the proposal, determines the interpreter
+    [bound] = install_steps([step], {"web": f"{VENVS}/./bin/python"})
+    assert f"{VENVS}/./bin/python" in bound["run"] and "VIRTUAL_ENV" in bound["run"]
+    mixed = {"cwd": "web", "run": 'echo ready && python -m pip install "$DEP"\necho done'}
+    [bound] = install_steps([mixed], {"web": f"{VENVS}/./bin/python"})
+    assert bound["run"].endswith('echo ready && uv pip install "$DEP"\necho done')
+
+
+def test_installations_still_reach_the_model_when_starts_fill_the_header():
+    record = workflow([{"daodanUbuntu": True, "run": "apt install libssl-dev"}])
+    record["starts"] = [{"root": ".", "argv": ["npm", "run", str(i)]} for i in range(commands.HEAD_ITEMS)]
+    text = commands.header({"modules": [{"name": "web", "root": "."}], "found": commands.declared(record)}, "web")
+    assert "libssl-dev" in text and text.count("FOUND ") == commands.HEAD_ITEMS
+
+
+def test_node_cannot_reuse_a_restore_that_predates_the_selected_headers():
+    from daodan.core import node_preparation
+    restored = {"lines": ["npm ci"], "generate": ["npm rebuild"], "hosts": []}
+    steps = [{"packages": ["libssl-dev"]}]
+    expected = (["npm ci"], {"generate": "npm rebuild"})
+    with node_preparation.analysis():
+        assert node_preparation.options(restored, steps=steps) == expected
+        with container.beside([], {}, steps):
+            assert node_preparation.options(restored) == expected
+
+
+def test_installing_a_runner_does_not_claim_its_suite_or_strip_other_commands():
+    record = workflow([{"daodanUbuntu": True, "run": "apt update && apt install -y libssl-dev && pip install pytest"},
+                       {"daodanUbuntu": True, "run": "pytest -q"}])
+    [step] = dynamic.ci_steps(record, [TEST])["steps"]
+    assert step["run"] == ": && : && pip install pytest" and step["packages"] == ["libssl-dev"]
+    assert commands.declared(record)["prepares"][-1]["argv"] == ["pip", "install", "pytest"]
+    assert record["ci_steps"][-1]["declared_in"].endswith("steps.1")
+
+
+def test_separate_apt_update_is_not_replayed_after_installation():
+    record = workflow([{"daodanUbuntu": True, "run": line}
+                       for line in ("sudo apt-get update\necho ready", "apt install ffmpeg", "pytest")])
+    update, install = dynamic.ci_steps(record, [TEST])["steps"]
+    assert update["run"] == ":\necho ready" and install["packages"] == ["ffmpeg"]
+
+
+def test_unresolved_jobs_do_not_replay_language_installs_even_when_the_suite_is_known():
+    github = workflow([{"daodanUbuntu": None, "run": "pip install pytest"},
+                       {"daodanUbuntu": None, "run": "pytest"}])
+    doc = {"unit": {"only": ["tags"], "before_script": ["pip install pytest"], "script": ["pytest"]}}
+    gitlab = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    for steps in (github["ci_steps"], gitlab):
+        setup = dynamic.ci_steps({"ci_steps": steps}, [TEST])
+        assert setup["steps"] == [] and setup["gaps"][0]["kind"] == "ci_step_not_run"
+
+
+def test_gitlab_before_script_keeps_the_rest_and_the_test_binding():
+    doc = {"default": {"before_script": ["apt-get update", "apt install -y ffmpeg", "export KEEP=yes"]},
+           "unit": {"script": ["pytest"]}}
+    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    [step] = dynamic.ci_steps({"ci_steps": facts}, [TEST])["steps"]
+    assert step["packages"] == ["ffmpeg"] and step["run"].endswith("export KEEP=yes")
+    doc["unit"]["rules"] = [{"if": "$CI_PIPELINE_SOURCE"}]
+    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    assert "cause" in facts[0] and "packages" not in facts[0]
+
+
+def test_gitlab_without_a_known_test_offers_only_the_installation_and_preserves_its_source():
+    doc = {"unit": {"before_script": ["sudo apt-get update && sudo apt install -y ffmpeg libssl-dev"],
+                    "script": ["./checks"]}}
+    record, gaps = renovate._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
+                                        "stderr": ""}, lambda _: None)
+    assert not gaps
+    [fact] = record["ci_steps"]
+    assert fact["optional"] and "run" not in fact
+    assert commands.declared(record)["prepares"] == [
+        {"root": ".", "optional": True, "declared_in": ".gitlab-ci.yml#unit.before_script.0",
+         "argv": ["apt-get", "install", "ffmpeg", "libssl-dev"]}]
+
+
+def test_shared_workflow_reports_packages_only_on_the_module_that_runs_the_suite(tmp_path, real_stack):
+    from daodan.core import modules, technologies
+    from test_codebase_map_stack_recognition import snapshot_of
+
+    manifest = snapshot_of(tmp_path, {"api/pyproject.toml": '[project]\nname = "api"\n',
+                                      "ui/package.json": '{"name":"ui"}', "package.json": '{"name":"root"}',
+                                      WORKFLOW: "jobs: {}\n"})
+    suite = {**TEST, "root": "api", "declared_in": "api/pyproject.toml"}
+    record = workflow([{"daodanUbuntu": True, "run": "apt install graphviz"},
+                       {"daodanUbuntu": True, "working-directory": "api", "run": "pytest"}], tests=[suite])
+    site = WORKFLOW + "#jobs.check.steps.0"
+    facts = premap.join([{"source": premap.label(renovate), "rank": renovate.RANK,
+                          "facts": {k: v for k, v in record.items() if k != "gaps"}}])
+    facts.update(inputs_digest="scan", sources=[], gaps=[], units=[
+        {"kind": "npm-package", "root": ".", "name": "root", "manifest": "package.json"},
+        {"kind": "npm-package", "root": "ui", "name": "ui", "manifest": "ui/package.json"},
+        {"kind": "python-project", "root": "api", "name": "api", "manifest": "api/pyproject.toml"}])
+    [command] = facts["prepares"]
+    assert command["argv"] == ["apt-get", "install", "graphviz"] and command["root"] == "api"
+    assert command == commands.declared(facts)["prepares"][0]
+    assert command["declared_in"] == site and command["cwd"] == "."
+    graph = modules.sync_with_premap(manifest, facts)
+    stack = technologies.ensure(manifest, facts=facts)
+    assert any(c["checker"] == "stack-analyser" and c["state"] == "ran" for c in stack["checkers"])
+    given = commands.given(manifest, graph=graph, premap_record=facts)
+    assert WORKFLOW in given["evidence"]["api"] and WORKFLOW not in given["evidence"]["ui"]
+    assert "graphviz" in commands.header(given, "api") and "graphviz" not in commands.header(given, "ui")
+    libraries = {m["paths"][0]: m["libraries"] for m in stack["units"]}
+    assert libraries["ui"] == libraries["."] == []
+    assert libraries["api"] == [{"ecosystem": "apt", "name": "graphviz", "path": WORKFLOW,
+                                 "line": None, "declared_in": site}]
+    assert [m["paths"] for m in graph["modules"] if "graphviz" in m["external"]] == [["api"]]
+    assert technologies.state(manifest, facts=facts) == "fresh"
+    assert technologies.state(manifest, facts={**facts, "packages": []}) == "stale"
+
+
+def test_mixed_setup_behind_an_unknown_wrapper_never_offers_arbitrary_script_text():
+    record = workflow([{"daodanUbuntu": True, "working-directory": "ui",
+                        "run": "apt install ffmpeg\nnpm ci\necho hidden\nnpm install $SECRET\n./check"}], tests=())
+    assert [s.get("run") for s in record["ci_steps"]] == [None, "npm ci"]
+    assert all(s["cwd"] == "ui" and s["optional"] for s in record["ci_steps"])
+    assert dynamic.variables_of(record, None, "starts", ".")["ci_steps"] == []
+
+
+@pytest.mark.parametrize("line", [
+    "sudo apt install -oAPT::Update::Pre-Invoke=evil libfoo", "apt install ./local.deb",
+    "apt-get install libfoo-", "apt install $PKG", "apt install $(echo foo)",
+    "if true; then apt install libfoo; fi", "echo 'apt install libfoo'", "false || apt install libfoo",
+    "apt-get install --allow-unauthenticated libfoo", "apt-get install bad*", "false && apt install libfoo",
+    "apt install libfoo &", "apt install libfoo | cat", "apt install libfoo > file",
+])
+def test_dynamic_or_unsafe_installs_never_become_system_packages(line):
+    assert system_packages.extract(line) == ([], line)
+    with pytest.raises(ValueError):
+        system_packages.script([line])
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
+    root = tmp_path / "source"
+    workflow_file = root / WORKFLOW
+    workflow_file.parent.mkdir(parents=True)
+    workflow_file.write_text("""jobs:
+  other:
+    runs-on: macos-latest
+    steps:
+      - run: apt install foreign
+        daodanUbuntu: true
+  smoke:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - if: runner.os == 'Windows'
+        run: apt install foreign
+      - if: ${{ !matrix.unknown }}
+        run: apt install unknown
+      - if: startsWith(matrix.os, 'ubuntu') && runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt install -y daodan-nonexistent-package
+""")
+    (root / "main.py").write_text("raise RuntimeError('must never run')\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with egress.analysis(str(root), allow_all_hosts=True):
+        try:
+            facts = premap.write(manifest, sources=(renovate,), runner=container_runner.runner(manifest))
+            [step] = facts["ci_steps"]
+            assert step["packages"] == ["daodan-nonexistent-package"] and step["optional"]
+            assert any(g.get("path") == WORKFLOW + "#jobs.smoke.steps.1" for g in facts["gaps"])
+            with container.beside([], {}, [step]) as said:
+                result = container.run_in_container(root, ["true"], image=preparation.IMAGE, out_dir=tmp_path / "failed",
+                                                    prepare=["sh", "-c", "echo should-not-run"], env=preparation.ENV)
+            assert "daodan-nonexistent-package" in result["cause"]
+            assert "should-not-run" not in (tmp_path / "failed/prepare.log").read_text()
+            assert dynamic._step_gaps(said.ci_steps)[0]["kind"] == "ci_step_failed"
+        finally:
+            print("network_decisions", egress.answered(str(root)), flush=True)
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.parametrize("case,required", [
+    ("normcap", {"tesseract-ocr", "tesseract-ocr-eng", "tesseract-ocr-jpn", "tesseract-ocr-chi-sim"}),
+    ("healthchecks", {"libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"}),
+])
+def test_real_ubuntu_job_in_kiri(tmp_path, case, required, real_stack):
+    from daodan.core import modules, technologies
+    from real_build_tools import checkout_source
+    source = json.loads((Path(__file__).parents[1] / "examples" / case / "source.json").read_text())
+    project, manifest = tmp_path / "source", tmp_path / "out" / "manifest.sqlite"
+    checkout_source(project, source)
+    snapshot.read_project(project, manifest)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        try:
+            record = premap.write(manifest, sources=(premap.module_graph, premap.requirements, premap.python_tests,
+                                                      renovate), runner=container_runner.runner(manifest))
+            steps = [step for step in record.get("ci_steps", []) if required <= set(step.get("packages", []))]
+            assert steps, record["gaps"][:6]
+            picked = steps[0]
+            assert required <= {p["name"] for p in record["packages"] if p["ecosystem"] == "apt"}
+            assert ["apt-get", "install", *picked["packages"]] in [i["argv"] for i in commands.declared(record)["prepares"]]
+            print(case, picked["declared_in"], picked["packages"], flush=True)
+            graph = modules.sync_with_premap(manifest, record)
+            stack = technologies.ensure(manifest, facts=record)
+            site = system_packages.citation(picked)
+            owners = [unit["id"] for unit in stack["units"]
+                      if required <= {lib["name"] for lib in unit["libraries"] if lib.get("declared_in") == site}]
+            print("package owners", owners, "stack checkers", stack["checkers"], flush=True)
+            assert any(c["checker"] == "stack-analyser" and c["state"] == "ran" for c in stack["checkers"])
+            assert len(owners) == 1, [(m["name"], m["paths"]) for m in stack["units"]]
+            external = set(next(m["external"] for m in graph["modules"] if m["id"] == owners[0]))
+            if picked.get("optional"):
+                assert required.isdisjoint(external)
+                assert required <= {lib["name"] for unit in stack["units"] if unit["id"] == owners[0]
+                                    for lib in unit["libraries"] if lib.get("optional")}
+            else:
+                assert required <= external
+            choice = {"kind": "starts", "root": ".", "ci_steps": [picked["declared_in"]]}
+            cfg = runner.beside(record, [{"root": "."}], project=project, choices=[choice])
+            probe = "dpkg-query -W " + " ".join(sorted(required))
+            if case == "normcap":
+                probe += " && tesseract --version && tesseract --list-langs"
+            with container.beside([], {}, cfg["steps"]):
+                result = container.run_in_container(project, ["sh", "-ec", probe], image=preparation.IMAGE,
+                    out_dir=tmp_path / "check", prepare=["sh", "-ec", probe], env=preparation.ENV)
+            for phase in ("prepare", "execute"):
+                log = tmp_path / "check" / f"{phase}.log"
+                if log.exists():
+                    print(phase, log.read_text(errors="replace")[-1100:], flush=True)
+            assert result.get("exit_code") == 0, result
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)
+
+
+@pytest.mark.skipif(not (os.environ.get("DAODAN_NORMCAP_SMOKE") or os.environ.get("DAODAN_NORMCAP_DBUS_SMOKE")),
+                    reason="full desktop verification in Kiri")
+def test_normcap_desktop(tmp_path):
+    """Measure the real suite and report readiness separately. Preserve the verification gate on any test failure."""
+    from real_build_tools import checkout_source
+    source = json.loads((Path(__file__).parents[1] / "examples/normcap/source.json").read_text())
+    project, manifest = tmp_path / "source", tmp_path / "out" / "manifest.sqlite"
+    checkout_source(project, source)
+    snapshot.read_project(project, manifest)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        try:
+            native = premap.write(manifest, runner=container_runner.runner(manifest))
+            start = {"kind": "starts", "root": ".", "argv": ["uv", "run", "python", "-m", "normcap"],
+                     "surface": "desktop", "declared_in": "README.md:176"}
+            proposals = [start]
+            if os.environ.get("DAODAN_NORMCAP_DBUS_SMOKE"):
+                # Replay a reviewer's proposed dependencies against the actual source, with the usual checks.
+                extra = {"kind": "prepares", "source": "proposal", "status": "added", "root": ".", "port": None,
+                         "argv": ["apt-get", "install", "dbus-x11", "xdg-desktop-portal-gtk"],
+                         "why": "The screenshot tests call the desktop portal over D-Bus.",
+                         "rests_on": ["tests/tests_screenshot/test_handlers/test_dbus_portal.py:14"], "declared_in": None}
+                checked, gaps = commands.check({"found": commands.declared(native)}, {"commands": [extra]},
+                                                commands.project(project))
+                assert not gaps
+                proposals.extend(checked["commands"])
+            record = commands.merged(native, {"state": "ran", "output": {"commands": proposals}})
+            picked = next(one for one in dynamic.offered(None, record) if one.get("argv") == start["argv"] and
+                          one.get("surface") == "desktop")
+            step = next(s for s in record["ci_steps"] if "tesseract-ocr" in s.get("packages", ()))
+            choice = {**picked, "ci_steps": [step["declared_in"], *(s["declared_in"] for s in record["ci_steps"]
+                                                                   if s.get("proposed_by") == commands.PROPOSED_BY)]}
+            plan = app.plan(record, picked=[picked], project=project, choices=[choice], verify=True)
+            print("verification", [one.get("verify") for one in plan["apps"]], plan["gaps"][:2], flush=True)
+            assert sorted(s["declared_in"] for s in plan["beside"]["steps"]) == sorted(choice["ci_steps"])
+            with egress.asking("app"):
+                result = app.observe(project, plan, tmp_path / "runs")
+            print("desktop", str(result)[:1600], flush=True)
+            [log] = list((tmp_path / "runs").rglob("verify-0-0.log"))
+            report = log.read_text(errors="replace")
+            print(report[-2200:], flush=True)
+            assert "No Tesseract binary found!" not in report and "passed" in report
+            [observed] = result["apps"]
+            if any(test["state"] == "failed" for test in observed["tests"]):
+                assert observed["state"] == "not_started" and any(g["kind"] == "module_test_failed" for g in result["gaps"])
+            else:
+                assert observed["state"] == "ready"
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.parametrize("case", ["baseline", "root", "child", "no_manifest", "linked_pip"])
+def test_observed_python_imports_the_selected_installation(tmp_path, case):
+    from daodan.core.dynamic import python
+
+    project, out = tmp_path / "source", tmp_path / "observer"
+    folder = "web" if case == "child" else "."
+    suite = {**TEST, "root": folder, "declared_in": (Path(folder) / "pytest.ini").as_posix()}
+    files = {suite["declared_in"]: "[pytest]\n", (Path(folder) / "test_app.py").as_posix():
+             "def test_import():\n    import colorama\n    assert colorama.__version__ == '0.4.6'\n"
+             if case != "baseline" else "def test_empty(): pass\n"}
+    if case != "no_manifest":
+        files["requirements.txt"] = "pytest\n"
+    for name, value in files.items():
+        path = project / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+    record = {"tests": [suite]}
+    if case == "linked_pip":
+        record = workflow([{"daodanUbuntu": True, "run": line}
+                           for line in ("pip install colorama==0.4.6", "pytest")], tests=[suite])
+    elif case != "baseline":
+        proposal = {"kind": "prepares", "argv": ["uv", "pip", "install", "colorama==0.4.6"], "root": folder,
+                    "rests_on": [(Path(folder) / "test_app.py").as_posix() + ":2"], "why": "test_app imports colorama"}
+        record = commands.merged(record, {"state": "ran", "output": {"commands": [proposal]}})
+    choices = [{**suite, "kind": "tests", "source": "project",
+                "ci_steps": [s["declared_in"] for s in record.get("ci_steps", []) if not s.get("test")]}]
+    plan = python.plan(record, sorted(files), lambda rel: files.get(rel, ""))
+    cfg, _ = dynamic._test_context(record, None, plan["runs"][0], choices, {}, {})
+    with egress.analysis(str(project), allow_all_hosts=True):
+        try:
+            with container.beside([], {}, cfg["steps"]) as said:
+                result = python.observe(project, plan, out)
+            print(case, said.ci_steps, result["runs"], flush=True)
+            assert all(s.get("exit_code") == 0 for s in said.ci_steps)
+            assert result["runs"] and result["runs"][0]["exit_code"] == 0, result["gaps"]
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)
+
+
+@pytest.mark.parametrize("line", ['apt-get install -y "$SYSTEM_LIB"', 'pip install "$PY_DEP"', 'apt install graphviz'])
+def test_guarded_jobs_cannot_claim_a_suite_or_leak_setup_and_variables(line):
+    unknown = {"daodanUbuntu": None, "env": {"FROM_RELEASE": "yes"},
+               "steps": [{"daodanUbuntu": None, "run": s} for s in (line, "pytest")]}
+    known = {"daodanUbuntu": True, "steps": [{"daodanUbuntu": True, "run": s}
+                                             for s in ("apt install jq", "pytest")]}
+    github = renovate._ci_steps(WORKFLOW, {"jobs": {"release": unknown, "qa": known}}, [TEST], lambda _: None, set())
+    pipeline = {"release": {"rules": [{"if": "$CI_COMMIT_TAG"}], "variables": {"FROM_RELEASE": "yes"},
+                            "before_script": [line], "script": ["pytest"]},
+                "qa": {"script": ["apt install jq", "pytest"]}}
+    gitlab = renovate._gitlab_steps(".gitlab-ci.yml", pipeline, [TEST], lambda _: None, set())
+    for steps in (github, gitlab):
+        cfg = dynamic.ci_steps({"ci_steps": steps}, [TEST])
+        assert not cfg["env"] and cfg["gaps"][0]["kind"] == "ci_step_not_run"
+        [selected] = cfg["steps"]
+        assert selected["packages"] == ["jq"] and "qa" in selected["declared_in"]
+
+
+def test_directory_and_source_survive_installation_discovery():
+    record = workflow([{"daodanUbuntu": True, "run": "npm ci", "working-directory": cwd}
+                       for cwd in ("ui", "admin")] + [{"daodanUbuntu": True, "run": "pytest"}])
+    assert [(item["root"], item["cwd"], item["argv"]) for item in commands.declared(record)["prepares"]] == [
+        (".", "ui", ["npm", "ci"]), (".", "admin", ["npm", "ci"])]
+    doc = {"qa": {"before_script": ["echo starting"], "script": ["apt update", "apt install graphviz",
+                                                                    "pip install colorama", "pytest"]}}
+    facts, _ = renovate._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
+                                    "stderr": ""}, lambda _: None, [TEST])
+    assert facts["packages"][0]["declared_in"] == ".gitlab-ci.yml#qa.script.1"
+    assert [s["declared_in"] for s in facts["prepares"]] == [".gitlab-ci.yml#qa.script.1", ".gitlab-ci.yml#qa.script.2"]
+    assert len(dynamic.ci_steps(facts, [TEST])["steps"]) == 1
+
+
+@pytest.mark.parametrize("script", ["apt install graphviz\npytest", "apt install graphviz && pytest"])
+def test_installation_inside_the_test_step_stops_at_the_test(script):
+    record = workflow([{"daodanUbuntu": True, "run": script + "\napt install pandoc", "env": {"MODE": "test"}}])
+    cfg = dynamic.ci_steps(record, [TEST])
+    assert cfg["env"] == {"MODE": "test"}
+    assert [step["packages"] for step in cfg["steps"]] == [["graphviz"]]
+    assert [p["name"] for p in record["packages"]] == ["graphviz"]
+    assert not workflow([{"daodanUbuntu": True, "run": "pytest\napt install pandoc"}]).get("prepares")
+
+
+def test_selecting_an_extra_install_keeps_a_step_shared_with_another_suite():
+    web = {"runner": "jest", "root": "web", "declared_in": "web/package.json"}
+    record = workflow([{"daodanUbuntu": True, "run": s} for s in ("apt install graphviz", "pytest", "jest")],
+                      tests=(TEST, web))
+    extra = {"kind": "prepares", "root": "web", "argv": ["apt-get", "install", "jq"],
+             "rests_on": ["web/README.md:4"], "why": "The tests use jq"}
+    record = commands.merged(record, {"state": "ran", "output": {"commands": [extra]}})
+    bundle = dynamic.variables_of(record, None, "tests", "web", "jest", declared_in=web["declared_in"])
+    before, _ = dynamic._test_context(record, None, web, None, {}, {})
+    assert dynamic.resolve_env(bundle, record)["steps"] == before["steps"]
+    active = [s["declared_in"] for s in bundle["ci_steps"] if s["chosen"] or s.get("by") == "assistant"]
+    choice = {**web, "kind": "tests", "source": "project", "ci_steps": active}
+    after, _ = dynamic._test_context(record, None, web, [choice], {}, {})
+    assert sorted(s["packages"] for s in after["steps"]) == [["graphviz"], ["jq"]]
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+def test_real_actions_conditions_and_stack_scope(tmp_path, real_stack):
+    from daodan.core import modules, technologies
+    project, manifest = tmp_path / "source", tmp_path / "out" / "manifest.sqlite"
+    workflow_file = project / WORKFLOW
+    workflow_file.parent.mkdir(parents=True)
+    (project / "pyproject.toml").write_text('[project]\nname="sample"\nversion="1.0"\n[tool.pytest.ini_options]\n')
+    (project / "main.py").write_text("raise RuntimeError('must never run')\n")
+    workflow_file.write_text("""name: CI
+on: push
+jobs:
+  publish:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    env:
+      SYSTEM_LIB: graphviz
+    steps:
+      - run: apt-get install -y "$SYSTEM_LIB"
+      - run: pytest
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: apt-get install -y jq
+      - run: pytest
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - run: apt-get install -y pandoc
+      - run: make docs
+""")
+    snapshot.read_project(project, manifest)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        try:
+            record = premap.write(manifest, sources=(premap.module_graph, premap.requirements, premap.python_tests,
+                                                      renovate), runner=container_runner.runner(manifest))
+            selected = dynamic.ci_steps(record, record["tests"])
+            assert [s["packages"] for s in selected["steps"]] == [["jq"]]
+            assert not selected["env"] and any("publish" in gap["path"] for gap in selected["gaps"])
+            graph = modules.sync_with_premap(manifest, record)
+            [module] = graph["modules"]
+            assert "jq" in module["external"] and "pandoc" not in module["dependencies"]
+            [unit] = technologies.ensure(manifest, facts=record)["units"]
+            assert {lib["name"]: bool(lib.get("optional")) for lib in unit["libraries"]
+                    if lib["ecosystem"] == "apt"} == {"jq": False, "pandoc": True}
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+def test_python_web_start_without_a_manifest_uses_the_selected_install(tmp_path):
+    project = tmp_path / "source"
+    project.mkdir()
+    (project / "web.py").write_text("import colorama\nfrom http.server import HTTPServer, SimpleHTTPRequestHandler\n"
+                                    "HTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler).serve_forever()\n")
+    start = {"root": ".", "mode": "start", "runner": "python3", "argv": ["python3", "web.py"],
+             "declared_in": "web.py", "needs_build": False, "port": None, "surface": "web"}
+    proposal = {"kind": "prepares", "source": "proposal", "status": "added", "root": ".", "port": None,
+                "argv": ["pip", "install", "colorama==0.4.6"], "why": "web.py imports colorama",
+                "rests_on": ["web.py:1"], "declared_in": None}
+    checked, gaps = commands.check({}, {"commands": [proposal]}, commands.project(project))
+    assert not gaps
+    record = commands.merged({"starts": [start]}, {"state": "ran", "output": checked})
+    assert not app.plan(record, project=project)["beside"]["steps"]
+    choice = {**start, "kind": "starts", "source": dynamic.source(start),
+              "ci_steps": [record["ci_steps"][0]["declared_in"]]}
+    # The app verifies a user-selected start over HTTP, including a port assigned by the kernel.
+    plan = app.plan(record, project=project, choices=[choice], verify=True)
+    assert len(plan["beside"]["steps"]) == 1
+    with egress.analysis(str(project), allow_all_hosts=True):
+        try:
+            with egress.asking("app"):
+                result = app.observe(project, plan, tmp_path / "runs")
+            print("web", str(result)[:1000], flush=True)
+            assert result["apps"][0]["state"] == "ready" and result["apps"][0]["port_source"] == "process", result
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)

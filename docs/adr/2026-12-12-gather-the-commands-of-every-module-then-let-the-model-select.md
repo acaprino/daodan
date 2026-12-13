@@ -20,7 +20,7 @@ organizes it.
   (`RunAndObserve.discover_commands`, `script_discovery.assist`, `commands.ensure`), and no selection stands before
   it: its input holds every module a file can belong to (`commands._physical`), and `commands.asked` asks the model
   for each unit that holds a file of its index (`commands._evidence`), and for the whole system (`""`) on the files no
-  module holds. Its starts and tests reach the plan as `proposto`, never preselected (`script_discovery.proposed`,
+  module holds. Its starts, tests and installations reach the plan as `proposto`, never preselected (`script_discovery.proposed`,
   `commands.merged`).
 - **The model judges the modules**, in the `runnable` task (`daodan/core/delegated_tasks/runnable.py`), a second
   delegated task with its own record (`runnable.FILE`, beside `commands.FILE`). Code gathers a
@@ -84,7 +84,7 @@ organizes it.
 ## Related
 
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
-- [Ask the commands task only for the starts and tests the dynamic step runs](2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)
+- [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
 - [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md)
 - [Make each build unit a module, keep loose files in one virtual module, and classify modules on four orthogonal axes with a deterministic key](2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md)

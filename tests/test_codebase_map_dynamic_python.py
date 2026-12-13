@@ -112,11 +112,13 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
               {"tool": "python", "version": "3.9", "declared_in": "elsewhere/.python-version"}]
     found = plan([PYTEST], ["pyproject.toml", "tests/test_a.py"], chains)
     assert found["toolchains"] == [chains[0]] and len(found["runs"]) == 1 and found["gaps"] == []
+    stated = {**chains[0], "version": "==3.13.*"}
+    assert plan([PYTEST], ["pyproject.toml"], [stated])["toolchains"] == [{**stated, "version": "3.13"}]
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
-    states 3.14, neither the image's 3.13.18. uv picks the interpreter of a folder it restores as `uv sync` does (a
+    states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
     version file, else requires-python; downloaded when none installed has it), so its restore may download it from
     uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
     workspace's folder, does not see is not it). A folder another manager restores names no version to install

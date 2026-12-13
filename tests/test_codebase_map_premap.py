@@ -440,11 +440,14 @@ def test_a_build_that_runs_project_code_says_so_with_its_reason(tmp_path):
 
 
 def test_setup_py_read_and_not_run_is_a_gap(tmp_path):
+    from daodan.core.delegated_tasks import commands
     _, _, record = build(tmp_path, "setup_py")
     [legacy] = [u for u in record["units"] if u["kind"] == "python-project"]
     assert legacy["run"]["executes_project_code"] is False
     [gap] = gaps(record, "not_executed")
     assert gap["unit"] == "legacy" and gap["path"] == "setup.py"
+    [missing] = commands.declared(record)["prepares"]
+    assert missing["partial"] and missing["path"] == "setup.py" and "install_requires" in missing["cause"]
 
 
 def test_install_scripts_not_run_are_a_gap_and_the_lock_names_the_registry(tmp_path):
