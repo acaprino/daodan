@@ -1,3 +1,4 @@
+import './ant.js';
 import './astroCompiler.js';
 import './autotools.js';
 import './babel.js';

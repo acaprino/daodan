@@ -75,6 +75,7 @@ export type AllowedKeys =
   | 'angular'
   | 'angularjs'
   | 'ansible'
+  | 'ant'
   | 'antd'
   | 'antdicons'
   | 'anthropic'
