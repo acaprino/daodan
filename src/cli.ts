@@ -17,12 +17,36 @@ import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
 import { registeredRules } from './register.js';
 
-import type { Declaration } from './types/index.js';
+import type { AnalyserJson, Declaration, HostGap } from './types/index.js';
 
 import './autoload.js';
 
 // Typed explicitly: TypeScript only narrows after a `never` call such as program.error() on an annotated name.
 const program: Command = new Command();
+
+// Evidence fields hold identifiers and constraints. A malformed manifest can put a URL even in a package name.
+function hasNoURL(item: object): boolean {
+  return !Object.values(item).some(
+    (value: unknown) => typeof value === 'string' && value.includes('://')
+  );
+}
+
+// JSON syntax errors include excerpts from the input.
+function inputError(err: unknown): string {
+  if (err instanceof SyntaxError) return 'Invalid JSON';
+  if (err instanceof Error && !err.message.includes('://')) return err.message;
+  return 'Invalid input';
+}
+
+/** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
+function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
+  return {
+    evidence: evidence.filter((item) => hasNoURL(item)),
+    declarations: declarations?.filter((item) => hasNoURL(item)),
+    mentions,
+    childs: childs.map((child) => findings(child)),
+  };
+}
 
 /** Splits a comma-separated option value. Entries are trimmed and empty ones dropped, so `""` is an empty list. */
 function parseList(value: string): string[] {
@@ -105,6 +129,7 @@ function fail(...message: string[]): never {
 const analysisOptions = {
   output: '--output',
   flat: '--flat',
+  evidenceOnly: '--evidence-only',
   declarations: '--declarations',
   skipDirs: '--skip-dirs',
   ignore: '--ignore',
@@ -121,6 +146,7 @@ program
   )
   .option('-o, --output <FILENAME>', 'output json to a file', 'output.json')
   .option('--flat', 'flatten the output', false)
+  .option('--evidence-only', 'write evidence, declarations, host mentions and gaps only', false)
   .option(
     '--declarations <FILE>',
     'JSON file with an array of declarations that other tools already read'
@@ -145,6 +171,7 @@ program
         catalogue?: string;
         output?: string;
         flat: boolean;
+        evidenceOnly: boolean;
         declarations?: string;
         skipDirs?: string;
         ignore?: string;
@@ -227,12 +254,12 @@ program
           const text = raw.replace(/^\uFEFF/, '');
           perimeter = parsePerimeter(JSON.parse(text));
         } catch (err) {
-          fail(label + (err as Error).message);
+          fail(label + inputError(err));
         }
       }
       const problem = perimeterProblem(perimeter, names);
       if (problem !== undefined) {
-        fail(label + problem);
+        fail(label + inputError(new Error(problem)));
       }
 
       if (!options.output) fail('--output needs a file name');
@@ -251,7 +278,7 @@ program
           const text = raw.replace(/^\uFEFF/, '');
           declarations = parseDeclarations(JSON.parse(text));
         } catch (err) {
-          fail(`Declarations "${declarationsFile}":`, (err as Error).message);
+          fail(`Declarations "${declarationsFile}":`, inputError(err));
         }
       }
 
@@ -262,15 +289,23 @@ program
         ignorePaths: perimeter.ignore,
         skipDirs: perimeter.skipDirs,
       });
-      const res = await analyser({ provider, declarations });
+      const hostGaps: HostGap[] = [];
+      const res = await analyser({
+        provider,
+        declarations,
+        onHostGap: (gap) => hostGaps.push(gap),
+      }).catch(() => fail('Analysis failed while reading project data'));
       spinner.succeed('Analysed');
 
       const output = options.flat ? flatten(res, { merge: true }) : res;
       try {
         // The base the provider writes its paths with, which is what has to come off them.
+        const json = output.toJson(provider.basePath, true);
         await writeAtomically(
           outputFile,
-          JSON.stringify(output.toJson(provider.basePath), undefined, 2)
+          options.evidenceOnly
+            ? JSON.stringify({ ...findings(json), hostGaps })
+            : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {
         fail(`Output "${outputFile}":`, (err as Error).message);

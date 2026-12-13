@@ -226,7 +226,7 @@ const cases: [SupportedDeps, string, string[]][] = [
   ['python', 'pyside6-essentials', ['pyside']],
   ['python', 'PySide2', ['pyside']],
   ['python', 'Kivy', ['kivy']],
-  ['python', 'kivymd', []],
+  ['python', 'kivymd', ['kivymd']],
   ['python', 'flet', ['flet']],
   ['python', 'flet_desktop', ['flet']],
   ['pub', 'flet', ['flet']],

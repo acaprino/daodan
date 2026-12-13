@@ -4,5 +4,6 @@ register({
   tech: 'gradio',
   name: 'Gradio',
   type: 'ui',
+  pythonImports: ['gradio'],
   dependencies: [{ type: 'python', name: 'gradio' }],
 });

@@ -83,6 +83,11 @@ Provide as much dependencies as possible when creating the rule.
 - `files`: a list of literal names, or one regular expression. End a name with `/` to match a directory,
   e.g. `.circleci/`. With `matchFullPath`, the name is compared with the path relative to the analysed root.
   A regular expression only ever matches regular files.
+- `pythonImports` lists case-sensitive module names and matches their submodules too. For a third-party
+  library, use its import name here (`wx` for wxPython) and its distribution name in `dependencies`.
+  For a standard-library toolkit such as Tkinter, `pythonImports: ['tkinter']` is sufficient.
+  For a shared namespace, use the narrowest name that identifies the toolkit. GTK uses `gi.repository.Gtk`,
+  so `from gi.repository import Gtk` identifies GTK and `from gi.repository import GLib` does not.
 - `dotenv`: variable names, compared exactly. End a name with `_` to match every variable in that
   namespace, e.g. `ANTHROPIC_` matches `ANTHROPIC_API_KEY`.
 - `hosts`: exact HTTP(S) hostnames. A match is reported under `mentions` and does not add the technology.

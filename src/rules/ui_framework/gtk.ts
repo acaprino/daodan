@@ -5,6 +5,7 @@ register({
   tech: 'gtk',
   name: 'GTK',
   type: 'ui_framework',
+  pythonImports: ['gi.repository.Gtk'],
   dependencies: [
     { type: 'golang', name: 'github.com/diamondburned/gotk4/pkg' },
     { type: 'golang', name: 'github.com/gotk3/gotk3' },

@@ -20,6 +20,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "apachetika",
   "apideck",
   "apify",
+  "appjar",
   "appsignal",
   "appwrite",
   "arcgis",
@@ -98,6 +99,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "datadome",
   "dataiku",
   "dbt",
+  "dearpygui",
   "deepgram",
   "deepl",
   "deepseek",
@@ -111,6 +113,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "duckdb",
   "elasticsearch",
   "elevenlabs",
+  "enaml",
   "fastapi",
   "fastly",
   "fastmcp",
@@ -120,6 +123,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "flask",
   "flet",
   "foundationdb",
+  "freesimplegui",
   "freshdesk",
   "frontegg",
   "fusionauth",
@@ -153,6 +157,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "geminiai",
   "github",
   "gitlab",
+  "gooey",
   "google",
   "google-ads",
   "google.analytics",
@@ -163,6 +168,9 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "gradio",
   "groq",
   "grpc",
+  "guidata",
+  "guiqwt",
+  "guizero",
   "gunicorn",
   "hashicorp_vault",
   "hatchling",
@@ -189,6 +197,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "keyring",
   "kinde",
   "kivy",
+  "kivymd",
   "kubernetes",
   "lago",
   "langchain",
@@ -203,6 +212,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "locust",
   "logsnag",
   "logtoio",
+  "magicgui",
   "mailgun",
   "mailtrap",
   "mapbox",
@@ -273,14 +283,20 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "pulumi",
   "pusher",
   "pydantic",
+  "pyface",
+  "pygubu",
   "pyqt",
+  "pyqtgraph",
   "pyside",
+  "pysimplegui",
   "pytest",
   "pytorch",
   "pywebview",
   "pyyaml",
   "qase",
   "qdrant",
+  "qfluentwidgets",
+  "qtpy",
   "questdb",
   "rabbitmq",
   "railway",
@@ -289,6 +305,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "readme",
   "redis",
   "reflex",
+  "remi",
   "replicate",
   "replit",
   "replit.database",
@@ -330,6 +347,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "stripe",
   "stytch",
   "supabase",
+  "superqt",
   "supertokens",
   "surrealdb",
   "swiftype",
@@ -340,12 +358,18 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "terraform",
   "testcontainers",
   "textual",
+  "tkcalendar",
+  "tkinterdnd2",
+  "tksheet",
   "todoist",
   "toga",
   "tornado",
+  "traitsui",
   "tree-sitter",
   "tree-sitter-language-pack",
   "trino",
+  "ttkbootstrap",
+  "ttkthemes",
   "twilio",
   "twisted",
   "twitter",
@@ -380,6 +404,16 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
 [
   [
     "python",
+    "FreeSimpleGUI",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "Gooey",
+    "1.0.0",
+  ],
+  [
+    "python",
     "Kivy",
     "1.0.0",
   ],
@@ -405,6 +439,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "PyQt-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PyQt5",
     "1.0.0",
   ],
@@ -415,12 +454,27 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "PyQt6-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PySide2",
     "1.0.0",
   ],
   [
     "python",
+    "PySide2-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PySide6",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "PySide6-Fluent-Widgets",
     "1.0.0",
   ],
   [
@@ -435,7 +489,17 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "PySimpleGUI",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PyYAML",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "QtPy",
     "1.0.0",
   ],
   [
@@ -521,6 +585,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "apify",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "appJar",
     "1.0.0",
   ],
   [
@@ -915,6 +984,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "dearpygui",
+    "1.0.0",
+  ],
+  [
+    "python",
     "deepgram-sdk",
     "1.0.0",
   ],
@@ -1001,6 +1075,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "elevenlabs",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "enaml",
     "1.0.0",
   ],
   [
@@ -1265,6 +1344,21 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "guidata",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "guiqwt",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "guizero",
+    "1.0.0",
+  ],
+  [
+    "python",
     "gunicorn",
     "1.0.0",
   ],
@@ -1366,6 +1460,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "kinde-python-sdk",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "kivymd",
     "1.0.0",
   ],
   [
@@ -1506,6 +1605,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "logto",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "magicgui",
     "1.0.0",
   ],
   [
@@ -1915,12 +2019,27 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "pyface",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pygubu",
+    "1.0.0",
+  ],
+  [
+    "python",
     "pymilvus",
     "1.0.0",
   ],
   [
     "python",
     "pymongo",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pyqtgraph",
     "1.0.0",
   ],
   [
@@ -2016,6 +2135,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "reflex",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "remi",
     "1.0.0",
   ],
   [
@@ -2205,6 +2329,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "superqt",
+    "1.0.0",
+  ],
+  [
+    "python",
     "supertokens_python",
     "1.0.0",
   ],
@@ -2260,6 +2389,21 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "tkcalendar",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "tkinterdnd2",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "tksheet",
+    "1.0.0",
+  ],
+  [
+    "python",
     "todoist-api-python",
     "1.0.0",
   ],
@@ -2280,6 +2424,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "traitsui",
+    "1.0.0",
+  ],
+  [
+    "python",
     "tree-sitter",
     "1.0.0",
   ],
@@ -2291,6 +2440,16 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "trino",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "ttkbootstrap",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "ttkthemes",
     "1.0.0",
   ],
   [
@@ -2446,6 +2605,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "apachetika",
   "apideck",
   "apify",
+  "appjar",
   "appsignal",
   "appwrite",
   "arcgis",
@@ -2524,6 +2684,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "datadome",
   "dataiku",
   "dbt",
+  "dearpygui",
   "deepgram",
   "deepl",
   "deepseek",
@@ -2537,6 +2698,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "duckdb",
   "elasticsearch",
   "elevenlabs",
+  "enaml",
   "fastapi",
   "fastly",
   "fastmcp",
@@ -2546,6 +2708,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "flask",
   "flet",
   "foundationdb",
+  "freesimplegui",
   "freshdesk",
   "frontegg",
   "fusionauth",
@@ -2579,6 +2742,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "geminiai",
   "github",
   "gitlab",
+  "gooey",
   "google",
   "google-ads",
   "google.analytics",
@@ -2589,6 +2753,9 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "gradio",
   "groq",
   "grpc",
+  "guidata",
+  "guiqwt",
+  "guizero",
   "gunicorn",
   "hashicorp_vault",
   "hatchling",
@@ -2615,6 +2782,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "keyring",
   "kinde",
   "kivy",
+  "kivymd",
   "kubernetes",
   "lago",
   "langchain",
@@ -2629,6 +2797,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "locust",
   "logsnag",
   "logtoio",
+  "magicgui",
   "mailgun",
   "mailtrap",
   "mapbox",
@@ -2699,8 +2868,12 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "pulumi",
   "pusher",
   "pydantic",
+  "pyface",
+  "pygubu",
   "pyqt",
+  "pyqtgraph",
   "pyside",
+  "pysimplegui",
   "pytest",
   "python",
   "pytorch",
@@ -2708,6 +2881,8 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "pyyaml",
   "qase",
   "qdrant",
+  "qfluentwidgets",
+  "qtpy",
   "questdb",
   "rabbitmq",
   "railway",
@@ -2716,6 +2891,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "readme",
   "redis",
   "reflex",
+  "remi",
   "replicate",
   "replit",
   "replit.database",
@@ -2757,6 +2933,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "stripe",
   "stytch",
   "supabase",
+  "superqt",
   "supertokens",
   "surrealdb",
   "swiftype",
@@ -2767,12 +2944,18 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "terraform",
   "testcontainers",
   "textual",
+  "tkcalendar",
+  "tkinterdnd2",
+  "tksheet",
   "todoist",
   "toga",
   "tornado",
+  "traitsui",
   "tree-sitter",
   "tree-sitter-language-pack",
   "trino",
+  "ttkbootstrap",
+  "ttkthemes",
   "twilio",
   "twisted",
   "twitter",
@@ -2807,6 +2990,16 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
 [
   [
     "python",
+    "FreeSimpleGUI",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "Gooey",
+    "1.0.0",
+  ],
+  [
+    "python",
     "Kivy",
     "1.0.0",
   ],
@@ -2832,6 +3025,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "PyQt-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PyQt5",
     "1.0.0",
   ],
@@ -2842,12 +3040,27 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "PyQt6-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PySide2",
     "1.0.0",
   ],
   [
     "python",
+    "PySide2-Fluent-Widgets",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PySide6",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "PySide6-Fluent-Widgets",
     "1.0.0",
   ],
   [
@@ -2862,7 +3075,17 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "PySimpleGUI",
+    "1.0.0",
+  ],
+  [
+    "python",
     "PyYAML",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "QtPy",
     "1.0.0",
   ],
   [
@@ -2948,6 +3171,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "apify",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "appJar",
     "1.0.0",
   ],
   [
@@ -3342,6 +3570,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "dearpygui",
+    "1.0.0",
+  ],
+  [
+    "python",
     "deepgram-sdk",
     "1.0.0",
   ],
@@ -3428,6 +3661,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "elevenlabs",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "enaml",
     "1.0.0",
   ],
   [
@@ -3692,6 +3930,21 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "guidata",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "guiqwt",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "guizero",
+    "1.0.0",
+  ],
+  [
+    "python",
     "gunicorn",
     "1.0.0",
   ],
@@ -3793,6 +4046,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "kinde-python-sdk",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "kivymd",
     "1.0.0",
   ],
   [
@@ -3933,6 +4191,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "logto",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "magicgui",
     "1.0.0",
   ],
   [
@@ -4342,12 +4605,27 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "pyface",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pygubu",
+    "1.0.0",
+  ],
+  [
+    "python",
     "pymilvus",
     "1.0.0",
   ],
   [
     "python",
     "pymongo",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pyqtgraph",
     "1.0.0",
   ],
   [
@@ -4443,6 +4721,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "reflex",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "remi",
     "1.0.0",
   ],
   [
@@ -4627,6 +4910,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "superqt",
+    "1.0.0",
+  ],
+  [
+    "python",
     "supertokens_python",
     "1.0.0",
   ],
@@ -4682,6 +4970,21 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "tkcalendar",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "tkinterdnd2",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "tksheet",
+    "1.0.0",
+  ],
+  [
+    "python",
     "todoist-api-python",
     "1.0.0",
   ],
@@ -4702,6 +5005,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "traitsui",
+    "1.0.0",
+  ],
+  [
+    "python",
     "tree-sitter",
     "1.0.0",
   ],
@@ -4713,6 +5021,16 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "trino",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "ttkbootstrap",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "ttkthemes",
     "1.0.0",
   ],
   [

@@ -247,6 +247,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     if (!isRecord(project)) continue;
     const groups = [...itemGroups(project)];
     const requirements = packageVersions(groups, 'PackageReference');
+    const declared = new Map(requirements);
     if (manifests.length === 1) {
       for (const [id, version] of installed) requirements.set(id, version);
       const byId = new Map([...pinned].map(([id, version]) => [id.toLowerCase(), version]));
@@ -266,6 +267,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
       folderPath: file.fp,
       ecosystem: 'nuget',
       requirements,
+      declared,
       file: file.fp,
     });
     payload.addTech('nuget', {
@@ -308,6 +310,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     folderPath: source.fp,
     ecosystem: 'nuget',
     requirements: new Map([...installed, ...pinned]),
+    declared: new Map(),
     file: source.fp,
   });
 };

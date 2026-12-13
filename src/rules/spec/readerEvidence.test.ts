@@ -402,3 +402,41 @@ test.each([
     source: 'stack-analyser',
   });
 });
+
+test('attributes Python GUI imports to source files without a packaging manifest', async () => {
+  const result = await scan({
+    'main.py': 'import os, tkinter.ttk as ttk\nfrom PyQt6.QtWidgets import QApplication\n',
+    'client/window.pyw': 'from gi.repository import (\n  GLib,\n  Gtk as gui,\n)\nimport wx.lib\n',
+    'widgets.py': 'import dearpygui.dearpygui as dpg\nfrom qfluentwidgets import FluentWindow\n',
+  });
+  const evidence = result.toJson('').evidence.filter((e) => e.kind === 'source');
+
+  expect(evidence.map(({ tech, path: file, line }) => [tech, file, line])).toStrictEqual([
+    ['dearpygui', '/widgets.py', 1],
+    ['gtk', '/client/window.pyw', 3],
+    ['pyqt', '/main.py', 2],
+    ['qfluentwidgets', '/widgets.py', 2],
+    ['tkinter', '/main.py', 1],
+    ['wxpython', '/client/window.pyw', 5],
+  ]);
+  expect(result.dependencies).toStrictEqual([]);
+});
+
+test('ignores import lookalikes, strings, aliases, local modules and non-Gtk introspection bindings', async () => {
+  const result = await scan({
+    'panel.py': '',
+    'main.py': [
+      '# import dearpygui',
+      '"""\nimport wx\n"""',
+      'from .tkinter import Button',
+      'import panel',
+      'import os as PyQt6',
+      'from gi.repository import GLib as Gtk',
+      'from tkintertools import widgets',
+      'import pysimplegui',
+      'x = "from PySide6 import QtGui"',
+    ].join('\n'),
+  });
+
+  expect(result.toJson('').evidence.filter((e) => e.kind === 'source')).toStrictEqual([]);
+});

@@ -150,6 +150,7 @@ export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
     if (source === null) continue;
     const gemspec = !gemfiles.has(file.name);
     const packages = declaredGems(source, gemspec);
+    const declared = new Map(packages);
     const lock = gemspec
       ? undefined
       : available.find((entry) => entry.name === locks.get(file.name));
@@ -164,6 +165,7 @@ export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
       folderPath: file.fp,
       ecosystem: 'ruby',
       requirements: packages,
+      declared,
       file: file.fp,
     });
     const found = [{ kind: 'file' as const, value: file.name, path: file.fp }];
@@ -185,6 +187,7 @@ export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
         folderPath: file.fp,
         ecosystem: 'ruby',
         requirements: packages,
+        declared: new Map(),
         file: file.fp,
       });
       const found = [{ kind: 'file' as const, value: file.name, path: file.fp }];

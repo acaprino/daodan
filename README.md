@@ -21,6 +21,35 @@ The library dives into any folders, read package.json, docker-compose.yml, go.mo
 It is directly used by [getstack.dev](https://getstack.dev) to create an exhaustive map of all technologies used in the open-source world.
 It can be helpful for other to get all dependencies or SaaS used in a given git repository.
 
+## Python UI toolkits, frameworks and component libraries
+
+The Daodan fork recognises 42 Python UI technologies from imports in `.py` and `.pyw` files
+as of release `1.27.6-daodan.10`. They include Tkinter from the Python standard
+library, third-party toolkits and frameworks such as PyQt, wxPython and Kivy, and libraries of
+individual widgets such as tkcalendar. The catalogue also covers web and terminal UIs, including
+Streamlit and Textual.
+
+These two lines in `viewer.py` are enough to detect both Tkinter and tkcalendar.
+
+```python
+from tkinter import ttk as widgets
+from tkcalendar import DateEntry
+```
+
+The analyser parses the import statements without running the script or requiring a
+`pyproject.toml`. Each match appears in `evidence` with its module, file and line, as in this
+entry for Tkinter.
+
+```json
+{ "tech": "tkinter", "kind": "source", "value": "tkinter", "path": "/viewer.py", "line": 1, "source": "stack-analyser" }
+```
+
+The second line identifies the widget library `tkcalendar`. The output records where each library
+is used. Daodan passes desktop toolkit evidence to its configured `commands` delegate together
+with entry points, project files and documentation. For example, the delegate can identify
+`python launcher.py` as the start command when `launcher.py` opens the UI defined in `viewer.py`.
+[Daodan command discovery](https://github.com/acaprino/daodan/blob/develop/daodan/core/delegated_tasks/README.md#il-compito-commands)
+
 ## CLI
 
 The CLI and the library need Node.js 20 or later.
@@ -36,7 +65,7 @@ npm install -g https://github.com/acaprino/stack-analyzer-daodan/releases/downlo
 The `.tgz` holds every dependency, so it installs without reaching the npm registry. Once installed:
 
 ```bash
-npx stack-analyzer-daodan <PATH> [--output=<filename>] [--flat] [--declarations=<file>] [--skip-dirs=<names>] [--ignore=<paths>] [--perimeter=<file>]
+npx stack-analyzer-daodan <PATH> [--output=<filename>] [--flat] [--evidence-only] [--declarations=<file>] [--skip-dirs=<names>] [--ignore=<paths>] [--perimeter=<file>]
 npx stack-analyzer-daodan --catalogue=<file>
 ```
 
@@ -71,6 +100,25 @@ declarations without invoking project builds. In the JSON, `techs` contains dete
 `mentions` array records known service endpoints with the source file and line.
 A mention's `path` is relative to the analysed root with no leading slash (`src/a.ts`), while an evidence `path`
 starts with one (`/src/a.ts`), as in the upstream format.
+
+Only an exact catalogue hostname from a literal HTTP(S) URL is a mention. A mention never adds a technology
+or proves installation, configuration or use. A fixed authority followed by an interpolated path is sufficient.
+There is no code evaluation, network lookup, substitution or subdomain inference. The URL parser discards
+credentials, ports, paths, query strings and fragments. The line is one-based, at the literal or scalar.
+Repeated occurrences of the same host for one technology at that site collapse.
+
+The scanner loads bundled Web Tree-sitter grammars on demand (see `benchmarks/host-literals.json`).
+It reads JSON values after JSON validation, YAML scalars and single-line assignments in dotenv templates.
+Files larger than 2 MB, unreadable files, invalid candidate documents and unavailable grammars produce
+a gap via the optional `onHostGap` callback. An explicit `skipDirs` delegates the perimeter to the caller
+(including test files), still excluding dependency locks, registry catalogues and live dotenv files.
+
+### Manifest declarations in the JSON output
+
+Each component can include `declarations` for external packages, actions and images, including names with no
+catalogue match. Each has a type, name, project-relative path and source. Readers can also report the line,
+declared version constraint and Python environment marker. Flattening keeps the original manifest paths.
+Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools
 
@@ -122,6 +170,7 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
   with a drive letter, such as `C:/gen`, or that has a `..` in it, is not inside the analysed folder: the CLI names
   it, exits with code 1 and analyses nothing.
 
+- `--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`) and `childs` at every level. Root `hostGaps` contains only `{path, reason}` with `invalid`, `unreadable`, `too-large` or `parser`. Use this projection for storage. Full output can include private Git URLs in legacy dependency tuples.
 - `--perimeter <FILE>` takes both lists from a JSON file, for lists too long for a command line:
   `{"skipDirs": ["name", "name"], "ignore": ["path", "path"]}`. A key left out means what the option left out means, and the
   entries follow the same rules as the options, taken as written. It cannot be used with `--skip-dirs` or `--ignore`.
@@ -151,7 +200,7 @@ node dist/cli.js /my/project --perimeter perimeter.json
 ### The catalogue of rules
 
 `--catalogue <FILE>` writes the rules the analyser knows, without analysing anything: no project is given and no file
-of any project is read. It stands alone, so with a project path or with `--output`, `--flat`, `--declarations`,
+of any project is read. It stands alone, so with a project path or with `--output`, `--flat`, `--evidence-only`, `--declarations`,
 `--perimeter`, `--skip-dirs` or `--ignore` the CLI exits with code 1 and writes nothing.
 
 ```sh
@@ -175,6 +224,13 @@ for is left out of its entry.
 ```
 
 - `hosts`, `dotenv` and `extensions` are lists of strings.
+- `pythonImports` lists the case-sensitive module names a rule recognises in Python source.
+  This command lists each supported technology alongside its import names.
+
+  ```sh
+  jq -r '.[] | select(.pythonImports) | [.tech, (.pythonImports | join(", "))] | @tsv' catalogue.json
+  ```
+
 - `dependencies` holds `{ "type", "name" }` for a package name, and `{ "type", "pattern" }` for a regular expression,
   with `"flags"` added when it has any. `pattern` is the source of the expression, so `new RegExp(pattern, flags)`
   gives it back. The example that goes with a pattern is not written.

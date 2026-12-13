@@ -92,14 +92,15 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
     } else if (file.type === 'file' && ['Pipfile', 'setup.cfg', 'setup.py'].includes(file.name)) {
       const content = await provider.open(file.fp);
       if (!content) continue;
+      const pl = new Payload({ name: 'virtual', folderPath: path.dirname(file.fp) });
+      const site = { pl, file: file.fp };
       const read =
         file.name === 'Pipfile'
-          ? pipfile(content)
+          ? pipfile(content, site)
           : file.name === 'setup.cfg'
-            ? setupCfg(content)
-            : setupPy(content);
+            ? setupCfg(content, site)
+            : setupPy(content, site);
       if (read.length === 0) continue;
-      const pl = new Payload({ name: 'virtual', folderPath: path.dirname(file.fp) });
       pl.dependencies = read;
       pl.addDependencyTechs(
         read.map(([, name]) => name),
@@ -123,15 +124,31 @@ function before(line: string, marker: RegExp): string {
   return cut === -1 ? line : line.slice(0, cut).trimEnd();
 }
 
-function requirements(lines: unknown[]): Dependency[] {
+function requirements(
+  lines: unknown[],
+  site?: { pl: Payload; file: string; local?: Set<string>; numbered?: boolean }
+): Dependency[] {
   const dependencies: Dependency[] = [];
-  for (const raw of lines) {
+  for (const [index, raw] of lines.entries()) {
     if (typeof raw !== 'string') continue;
     const line = before(raw.trim(), /\s#/);
     const match = requirement.exec(line);
     if (!match) continue;
-    const specifier = line.slice(match[0].length).split(';', 1)[0].trim();
+    const tail = line.slice(match[0].length);
+    const cut = tail.indexOf(';');
+    const specifier = (cut === -1 ? tail : tail.slice(0, cut)).trim();
     if (localReference(specifier)) continue;
+    if (site && !site.local?.has(normalized(match[1]))) {
+      const marker = cut === -1 || specifier.startsWith('@') ? '' : tail.slice(cut + 1).trim();
+      site.pl.declare({
+        type: 'python',
+        name: match[1],
+        path: site.file,
+        version: specifier,
+        ...(site.numbered && { line: index + 1 }),
+        ...(marker && { marker }),
+      });
+    }
     const version = /^\(?\s*[~!=<>]+\s*([^,\s)]+)/.exec(specifier)?.[1] || 'latest';
     dependencies.push(['python', match[1], version]);
   }
@@ -139,7 +156,7 @@ function requirements(lines: unknown[]): Dependency[] {
 }
 
 /** Pipenv's `[packages]` and `[dev-packages]`: a version string, or a table; a local `path` or `file` is not external. */
-function pipfile(content: string): Dependency[] {
+function pipfile(content: string, { pl, file }: { pl: Payload; file: string }): Dependency[] {
   let json: Record<string, unknown>;
   try {
     json = parseToml(content);
@@ -150,9 +167,17 @@ function pipfile(content: string): Dependency[] {
   for (const table of [json.packages, json['dev-packages']]) {
     if (!isRecord(table)) continue;
     for (const [name, entry] of Object.entries(table)) {
-      if (typeof entry === 'string')
+      if (typeof entry === 'string') {
+        pl.declare({ type: 'python', name, path: file, version: entry });
         dependencies.push(['python', name, entry === '*' ? 'latest' : entry]);
-      else if (isRecord(entry) && !('path' in entry) && !('file' in entry)) {
+      } else if (isRecord(entry) && !('path' in entry) && !('file' in entry)) {
+        pl.declare({
+          type: 'python',
+          name,
+          path: file,
+          version: typeof entry.version === 'string' ? entry.version : undefined,
+          ...(typeof entry.markers === 'string' && { marker: entry.markers }),
+        });
         dependencies.push([
           'python',
           name,
@@ -169,7 +194,7 @@ function pipfile(content: string): Dependency[] {
  * reads them: `key = value` or `key: value`, the value going on over the indented lines that follow, `#` and `;` lines
  * are comments. No INI reader is a dependency of this package, and the two keys need nothing more.
  */
-function setupCfg(content: string): Dependency[] {
+function setupCfg(content: string, site: { pl: Payload; file: string }): Dependency[] {
   const lines: string[] = [];
   let section = '';
   let wanted = false;
@@ -195,7 +220,7 @@ function setupCfg(content: string): Dependency[] {
     const value = wanted && entry ? entry[2].trim() : '';
     if (value) lines.push(value);
   }
-  return requirements(lines);
+  return requirements(lines, site);
 }
 
 /** A list of string literals and commas from `start` (`[` or `(`); undefined when anything else is in it. */
@@ -214,7 +239,7 @@ function stringList(items: Token[], start: number): string[] | undefined {
  * The literal `install_requires=[...]` and `extras_require={"name": [...]}` keyword arguments of `setup.py`: the file is
  * Python and is never run; a computed value is not read.
  */
-function setupPy(content: string): Dependency[] {
+function setupPy(content: string, site: { pl: Payload; file: string }): Dependency[] {
   const items = tokens(content, 'python');
   const lines: string[] = [];
   for (let i = 0; i + 3 < items.length; i++) {
@@ -237,7 +262,7 @@ function setupPy(content: string): Dependency[] {
       }
     }
   }
-  return requirements(lines);
+  return requirements(lines, site);
 }
 
 export function parseRequirementsTxt(
@@ -248,7 +273,11 @@ export function parseRequirementsTxt(
     .replaceAll(/\\\r?\n/g, ' ')
     .split(/\r?\n/)
     .map((line) => before(line, /\s--hash[=\s]/));
-  pl.dependencies = requirements(lines);
+  pl.dependencies = requirements(lines, {
+    pl,
+    file,
+    numbered: !content.includes('\\\n') && !content.includes('\\\r\n'),
+  });
   pl.addDependencyTechs(
     pl.dependencies.map(([, name]) => name),
     { type: 'python', file: file }
@@ -267,8 +296,8 @@ export function parsePyproject({
   let json: Record<string, unknown>;
   try {
     json = parseToml(content);
-  } catch (err) {
-    l.warn('Failed to parse pyproject.toml', file.fp, err);
+  } catch {
+    l.warn('Failed to parse pyproject.toml', file.fp);
     return false;
   }
 
@@ -289,9 +318,11 @@ export function parsePyproject({
   }
   if (isRecord(tool.uv)) groups.push(tool.uv['dev-dependencies']);
   const local = uvLocalSources(json.tool);
-  const dependencies = requirements(groups.filter((group) => Array.isArray(group)).flat()).filter(
-    ([, name]) => !local.has(normalized(name))
-  );
+  const dependencies = requirements(groups.filter((group) => Array.isArray(group)).flat(), {
+    pl,
+    file: file.fp,
+    local,
+  }).filter(([, name]) => !local.has(normalized(name)));
   const poetry = isRecord(json.tool) ? json.tool.poetry : undefined;
   if (isRecord(poetry)) {
     const tables: unknown[] = [poetry.dependencies, poetry['dev-dependencies']];
@@ -304,8 +335,17 @@ export function parsePyproject({
       for (const [name, constraint] of Object.entries(table)) {
         if (name.toLowerCase() === 'python') continue;
         for (const entry of Array.isArray(constraint) ? constraint : [constraint]) {
-          if (typeof entry === 'string') dependencies.push(['python', name, entry]);
-          else if (isRecord(entry) && !('path' in entry)) {
+          if (typeof entry === 'string') {
+            dependencies.push(['python', name, entry]);
+            pl.declare({ type: 'python', name, path: file.fp, version: entry });
+          } else if (isRecord(entry) && !('path' in entry)) {
+            pl.declare({
+              type: 'python',
+              name,
+              path: file.fp,
+              version: typeof entry.version === 'string' ? entry.version : undefined,
+              ...(typeof entry.markers === 'string' && { marker: entry.markers }),
+            });
             dependencies.push([
               'python',
               name,

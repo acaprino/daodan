@@ -20,6 +20,11 @@ export interface HostMention {
   line: number;
 }
 
+export interface HostGap {
+  path: string;
+  reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';
+}
+
 export type EvidenceKind =
   | 'action'
   | 'env'
@@ -50,6 +55,7 @@ export interface Declaration {
   type: SupportedDeps;
   name: string;
   version?: string;
+  marker?: string;
   /** Relative to the analysed root, with `/`. */
   path: string;
   line?: number;
@@ -132,6 +138,7 @@ export interface Analyser {
 export type AnalyserJson = Modify<
   Analyser,
   {
+    declarations?: Declaration[];
     childs: AnalyserJson[];
     path: string[];
     techs: AllowedKeys[];

@@ -61,6 +61,12 @@ export const detectDockerComponent: ComponentMatcher = async (files, provider) =
         continue;
       }
       const matched = [...matchDependencies([imageName], 'docker').entries()];
+      pl.declare({
+        type: 'docker',
+        name: imageName,
+        path: file.fp,
+        version: imageVersion === 'latest' ? undefined : imageVersion,
+      });
 
       // No rule may know the image.
       const tech = matched.at(0);

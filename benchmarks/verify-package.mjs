@@ -3,7 +3,7 @@
 //   node benchmarks/verify-package.mjs
 //
 // Runs `npm pack` here, unpacks the .tgz into a temporary folder outside the repository, and runs from there,
-// with NODE_PATH empty, `node package/dist/cli.mjs` three times: `--catalogue <file>`, then an analysis of
+// with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the host fixtures with and without a grammar, and
 // <repo>/tests/__fixtures__ with `--perimeter <file>` holding `{"skipDirs": [], "ignore": []}`, then the same
 // analysis with `--output out.json`.
 // Exits with 1 when a command fails, when the catalogue is not a non-empty JSON array of entries that all have
@@ -15,7 +15,7 @@
 // removes the .tgz as well.
 import { exec, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,9 +68,11 @@ async function main(workdir) {
   const cli = join('package', 'dist', 'cli.mjs');
   const fixtures = join(repo, 'tests', '__fixtures__');
   // Plain node from the unpacked folder with an empty NODE_PATH, which is how a user runs the package.
+  // Any outbound socket or evaluation of the canary below must fail this check, even if the caller catches errors.
+  await writeFile(join(unpacked, 'offline.mjs'), "import { Socket } from 'node:net'; Socket.prototype.connect = () => process.exit(91);");
   const runCli = async (args) => {
     try {
-      await run(process.execPath, [cli, ...args], {
+      await run(process.execPath, ['--import', './offline.mjs', cli, ...args], {
         cwd: unpacked,
         env: { ...process.env, NODE_PATH: '' },
         maxBuffer: MAX_BUFFER,
@@ -90,6 +92,27 @@ async function main(workdir) {
   if (incomplete !== -1) {
     throw new Error(`--catalogue entry ${incomplete} (${JSON.stringify(catalogue[incomplete])}) has no tech, name or type`);
   }
+
+  // The packed CLI must resolve all WASM grammars offline, away from the build's node_modules.
+  const literals = await readJson(join(repo, 'benchmarks/host-literals.json'), 'host literals');
+  const sample = join(unpacked, 'literals');
+  await mkdir(sample);
+  for (const { file, source } of Object.values(literals)) await writeFile(join(sample, file), source);
+  await writeFile(join(sample, 'canary.mjs'), 'process.exit(92); const u = "https://api.telegram.org/";');
+  await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
+  const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
+  if (findings.hostGaps.length || !findings.mentions.some(m => m.path === 'canary.mjs') || Object.values(literals).some(({ file }) =>
+    !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
+  )) throw new Error('Missing host grammar or site in the standalone package');
+
+  // Missing runtime assets must surface as safe gaps, with other evidence intact.
+  const wasm = join(unpacked, 'package/node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm');
+  await rename(wasm, wasm + '.held');
+  await runCli([sample, '--evidence-only', '--output', 'missing.json']);
+  await rename(wasm + '.held', wasm);
+  const partial = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
+  if (!partial.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
+      !partial.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
 
   // A perimeter that skips nothing and ignores nothing: the file is read and accepted, and the analysis still ends.
   await writeFile(join(unpacked, 'perimeter.json'), JSON.stringify({ skipDirs: [], ignore: [] }));

@@ -22,8 +22,8 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
     let json: unknown;
     try {
       json = JSON.parse(content);
-    } catch (err) {
-      l.warn('Failed to parse package.json', file.fp, err);
+    } catch {
+      l.warn('Failed to parse package.json', file.fp);
       continue;
     }
 
@@ -43,6 +43,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
     const name = typeof json.name === 'string' && json.name ? json.name : 'virtual';
     if (name === 'virtual' && deps.size === 0) continue;
     const declared: Analyser['dependencies'] = [];
+    const pl = new Payload({ name, folderPath: file.fp, dependencies: declared });
     const external = new Set<string>();
     for (const [key, version] of deps) {
       declared.push(['npm', key, version]);
@@ -55,13 +56,9 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
       } else {
         external.add(key);
       }
+      pl.declare({ type: 'npm', name: key, path: file.fp, version: spec });
     }
 
-    const pl = new Payload({
-      name,
-      folderPath: file.fp,
-      dependencies: declared,
-    });
     pl.addDependencyTechs([...external], { type: 'npm', file: file.fp });
 
     if (typeof json.license === 'string' && json.license !== '') {

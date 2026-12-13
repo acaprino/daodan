@@ -11,7 +11,7 @@ export interface Token {
 // interpolation, and takes `'` strings as literals.
 type Language = 'elixir' | 'python' | 'ruby' | 'scala' | 'swift';
 
-const MAX_SOURCE_BYTES = 2_000_000;
+export const MAX_SOURCE_BYTES = 2_000_000;
 
 /** The text of a source file of at most 2 MB. The provider checks the size as it opens the file, in one go. */
 export async function sourceText(provider: BaseProvider, file: string): Promise<null | string> {

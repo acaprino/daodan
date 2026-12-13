@@ -4,11 +4,12 @@ import { dependencies } from '../loader.js';
 import { Payload } from '../payload/index.js';
 
 import type { BaseProvider } from '../provider/base.js';
-import type { Declaration } from '../types/index.js';
+import type { Declaration, HostGap } from '../types/index.js';
 import type { SupportedDeps } from '../types/rule.js';
 
 export interface AnalyserOptions {
   provider: BaseProvider;
+  onHostGap?: (gap: HostGap) => void;
   /** Packages, images and actions another tool already read from the project. They go through the same rules. */
   declarations?: Declaration[];
 }
@@ -87,7 +88,7 @@ export async function analyser(opts: AnalyserOptions): Promise<Payload> {
   const declarations = opts.declarations === undefined ? [] : parseDeclarations(opts.declarations);
   const pl = new Payload({ name: 'main', folderPath: '/' });
 
-  await pl.recurse(provider, provider.basePath);
+  await pl.recurse(opts, provider.basePath);
 
   // They go on the root component: nothing says which module of the project another tool meant.
   for (const { type, name, path: file, line, source } of declarations) {

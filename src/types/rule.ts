@@ -41,6 +41,8 @@ export type Rule = {
   /** Variable names. A trailing underscore declares a namespace. */
   dotenv?: string[];
   dependencies?: RuleDependency[];
+  /** Absolute Python import names, case-sensitive. A prefix matches its submodules. */
+  pythonImports?: string[];
   detect?: ComponentMatcher | ComponentMatcher[];
   extensions?: string[];
   // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents

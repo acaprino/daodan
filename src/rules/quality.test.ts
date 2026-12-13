@@ -316,7 +316,7 @@ describe('rule completeness', () => {
     it(`${rule.tech} has working examples or an explicit indirect status`, () => {
       const direct =
         Boolean(rule.detect ?? rule.files) ||
-        [rule.extensions, rule.dotenv, rule.hosts, rule.dependencies].some(
+        [rule.extensions, rule.dotenv, rule.hosts, rule.dependencies, rule.pythonImports].some(
           (list) => (list?.length ?? 0) > 0
         );
 

@@ -55,18 +55,30 @@ export function packageComponent(
     folderPath,
     ecosystem,
     requirements,
+    declared = requirements,
     file,
     local = new Set(),
   }: {
     folderPath: string;
     ecosystem: SupportedDeps;
     requirements: Map<string, string>;
+    /** The constraints written in the manifest, before a lock or version table supplies pins. */
+    declared?: ReadonlyMap<string, string>;
     file: string;
     local?: ReadonlySet<string>;
   }
 ): Payload {
   const payload = new Payload({ name, folderPath });
   payload.dependencies = [...requirements].map(([pkg, version]) => [ecosystem, pkg, version]);
+  for (const [pkg, version] of declared) {
+    if (!local.has(pkg) && requirements.has(pkg))
+      payload.declare({
+        type: ecosystem,
+        name: pkg,
+        path: file,
+        version: version === 'latest' ? undefined : version,
+      });
+  }
   payload.addDependencyTechs(
     [...requirements.keys()].filter((pkg) => !local.has(pkg)),
     { type: ecosystem, file }

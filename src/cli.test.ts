@@ -196,7 +196,7 @@ test('reads declarations from a file and keep their source', async () => {
 
 test.each([
   ['a file that is not an array', '{"type":"npm"}', /must be an array/],
-  ['a file that is not JSON', 'type: npm', /Declarations/],
+  ['a file that is not JSON', 'https://canary@api.telegram.org', /Invalid JSON/],
   [
     'an invalid entry',
     JSON.stringify([
@@ -219,6 +219,7 @@ test.each([
     );
 
     expect(code).toBe(1);
+    expect(out).not.toContain('canary');
     expect(out).toMatch(message);
     expect(output).toBeNull();
   },
@@ -570,6 +571,7 @@ test('exits with 1 and writes nothing when --catalogue is given with a project o
         '--output',
         'out.json',
         '--flat',
+        '--evidence-only',
         '--declarations',
         'd.json',
         '--perimeter',
@@ -598,6 +600,7 @@ test('exits with 1 and writes nothing when --catalogue is given with a project o
     'the project',
     '--output',
     '--flat',
+    '--evidence-only',
     '--declarations',
     '--perimeter',
     '--skip-dirs',
@@ -710,3 +713,150 @@ test.skipIf(!hasBuild)(
   },
   60_000
 );
+
+test('projects only sited host mentions, including child components and safe gaps', async () => {
+  const { code, output, out } = await runCli(
+    {
+      'web/package.json': '{"name":"web"}',
+      'web/client.ts':
+        'const u = "https://user:canary@api.telegram.org.:443/a";\n' +
+        'const v = "https://api.telegram.org/?canary";',
+      'bad.json': '{"url": "https://api.telegram.org/canary",}',
+      'other/package.json': '{"dependencies":{"https://user:canary@api.telegram.org":"1"}}',
+      'invalid/package.json': '{"url": https://api.telegram.org/canary}',
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(out + JSON.stringify(output)).not.toContain('canary');
+  expect(output?.childs.flatMap((item) => item.mentions ?? [])).toStrictEqual(
+    [1, 2].map((line) => ({
+      tech: 'telegram',
+      host: 'api.telegram.org',
+      path: 'web/client.ts',
+      line,
+    }))
+  );
+  expect(output).toMatchObject({
+    hostGaps: expect.arrayContaining([{ path: 'bad.json', reason: 'invalid' }]),
+  });
+}, 20_000);
+
+test('omits legacy URLs at every level of evidence-only output', async () => {
+  const url = 'https://user:example-only@example.org/repo.git';
+  const { output, code } = await runCli(
+    {
+      'web/package.json': JSON.stringify({
+        name: 'web',
+        dependencies: { react: '18', remote: `git+${url}` },
+      }),
+      'api/Cargo.toml': `[package]\nname = "api"\nversion = "1.0.0"\n[dependencies]\nother = { git = "${url}" }\n`,
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(JSON.stringify(output)).not.toContain('example-only');
+  expect(JSON.stringify(output)).not.toContain('"dependencies":');
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toStrictEqual(
+    expect.arrayContaining([
+      { type: 'npm', name: 'remote', path: 'web/package.json', source: 'stack-analyser' },
+      { type: 'rust', name: 'other', path: 'api/Cargo.toml', source: 'stack-analyser' },
+    ])
+  );
+  expect(JSON.stringify(output)).toContain('"tech":"react"');
+}, 20_000);
+
+test('keeps declarations at their own files even without a rule or after flattening', async () => {
+  const { output, code } = await runCli(
+    {
+      'web/package.json': JSON.stringify({
+        name: 'web',
+        dependencies: {
+          'unknown-pkg': '^2',
+          local: 'workspace:*',
+          remote: 'git+https://example.org/a.git',
+        },
+      }),
+      'api/package.json': JSON.stringify({ name: 'api', dependencies: { 'unknown-pkg': '^3' } }),
+      'api/requirements.txt':
+        '# options\nexample==1 ; sys_platform == "win32"\nexample>=2,<4 ; sys_platform != "win32"\n',
+      'app/go.mod':
+        'module app\nrequire example.org/pkg v1.2.3\nrequire local v1.0.0\nreplace local => ../api\n',
+    },
+    ['--flat']
+  );
+
+  expect(code).toBe(0);
+
+  const items = output?.declarations;
+
+  expect(items).toHaveLength(6);
+  expect(items).toStrictEqual(
+    expect.arrayContaining([
+      {
+        type: 'npm',
+        name: 'unknown-pkg',
+        version: '^2',
+        path: 'web/package.json',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'npm',
+        name: 'unknown-pkg',
+        version: '^3',
+        path: 'api/package.json',
+        source: 'stack-analyser',
+      },
+      { type: 'npm', name: 'remote', path: 'web/package.json', source: 'stack-analyser' },
+      {
+        type: 'python',
+        name: 'example',
+        version: '==1',
+        marker: 'sys_platform == "win32"',
+        line: 2,
+        path: 'api/requirements.txt',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'python',
+        name: 'example',
+        version: '>=2,<4',
+        marker: 'sys_platform != "win32"',
+        line: 3,
+        path: 'api/requirements.txt',
+        source: 'stack-analyser',
+      },
+      {
+        type: 'golang',
+        name: 'example.org/pkg',
+        version: 'v1.2.3',
+        path: 'app/go.mod',
+        source: 'stack-analyser',
+      },
+    ])
+  );
+}, 20_000);
+
+test('a lock pin never replaces a manifest constraint or becomes a declaration', async () => {
+  const { output } = await runCli(
+    {
+      'mobile/pubspec.yaml': 'name: mobile\ndependencies:\n  deps: ^2.0.0\n',
+      'mobile/pubspec.lock':
+        'packages:\n  deps:\n    dependency: direct main\n    version: 2.2.1\n',
+      'other/pubspec.lock':
+        'packages:\n  extra:\n    dependency: direct main\n    version: 1.0.0\n',
+    },
+    []
+  );
+
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toContainEqual({
+    type: 'pub',
+    name: 'deps',
+    version: '^2.0.0',
+    path: 'mobile/pubspec.yaml',
+    source: 'stack-analyser',
+  });
+  expect(output?.declarations ?? []).toHaveLength(0);
+}, 20_000);

@@ -26,8 +26,8 @@ export const detectDenoLockfile: ComponentMatcher = async (files, provider) => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(content);
-    } catch (err) {
-      l.warn('Failed to parse deno.lock', file.fp, err);
+    } catch {
+      l.warn('Failed to parse deno.lock', file.fp);
       continue;
     }
 

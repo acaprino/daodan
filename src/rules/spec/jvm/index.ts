@@ -43,6 +43,8 @@ function component(
 ): Payload {
   const dependencies = [...new Map(deps.map((d) => [JSON.stringify(d), d])).values()];
   const pl = new Payload({ name, folderPath: file, dependencies });
+  for (const [, key, version] of dependencies)
+    pl.declare({ type: 'maven', name: key, path: file, version });
   pl.addTech(tool, {
     reason: [`build manifest: ${path.basename(file)}`],
     evidence: [{ kind: 'file', value: path.basename(file), path: file }],
@@ -213,6 +215,8 @@ export const detectSbt: ComponentMatcher = async (files, provider) => {
       );
     } else if (deps.length > 0) {
       const pl = new Payload({ name: 'virtual', folderPath: file.fp, dependencies: deps });
+      for (const [, key, version] of deps)
+        pl.declare({ type: 'maven', name: key, path: file.fp, version });
       pl.addDependencyTechs(
         deps.map(([, key]) => key),
         { type: 'maven', file: file.fp }

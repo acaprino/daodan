@@ -17,6 +17,7 @@ export interface CatalogueEntry {
   type: string;
   hosts?: string[];
   dependencies?: CatalogueDependency[];
+  pythonImports?: string[];
   /** The file names, a pattern for them, or `{ computed: true }` when the rule gives them in a way a file cannot hold. */
   files?: { computed: true } | CataloguePattern | string[];
   dotenv?: string[];
@@ -48,7 +49,7 @@ function listOf(list: readonly string[] | undefined): string[] | undefined {
 
 /**
  * The rules as plain data, sorted by `tech` in code unit order (not by locale), so that the same rules always give the same bytes.
- * Only `tech`, `name`, `type`, `hosts`, `dependencies`, `files`, `dotenv` and `extensions` are kept. The rules are not changed.
+ * The rules are not changed.
  */
 export function catalogue(rules: readonly Rule[]): CatalogueEntry[] {
   return [...rules]
@@ -59,6 +60,8 @@ export function catalogue(rules: readonly Rule[]): CatalogueEntry[] {
       if (hosts) entry.hosts = hosts;
       if (rule.dependencies && rule.dependencies.length > 0)
         entry.dependencies = rule.dependencies.map((dep) => dependencyOf(dep));
+      const imports = listOf(rule.pythonImports);
+      if (imports) entry.pythonImports = imports;
       const files = filesOf(rule.files);
       if (files) entry.files = files;
       const dotenv = listOf(rule.dotenv);

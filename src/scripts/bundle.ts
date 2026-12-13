@@ -14,5 +14,5 @@ await build({
     js: "import { createRequire as __createRequire } from 'node:module';\nconst require = __createRequire(import.meta.url);",
   },
   // It loads a WebAssembly file by a path relative to its own module, so it has to stay a package in node_modules.
-  external: ['@cdktf/hcl2json'],
+  external: ['@cdktf/hcl2json', 'web-tree-sitter'],
 });

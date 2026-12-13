@@ -5,6 +5,7 @@ register({
   tech: 'pyside',
   name: 'PySide',
   type: 'ui_framework',
+  pythonImports: ['PySide2', 'PySide6'],
   dependencies: [
     { type: 'python', name: 'PySide2' },
     { type: 'python', name: 'PySide6' },

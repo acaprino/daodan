@@ -20,6 +20,7 @@ export const rulesTechs: TechMatcher[] = [];
 export const rulesExtensions: ExtensionMatcher[] = [];
 export const rulesDotEnv: DotEnvMatcher[] = [];
 export const endpointHosts = new Map<string, Set<AllowedKeys>>();
+export const pythonImports = new Map<string, AllowedKeys>();
 export const rulesComponents: ComponentMatcher[] = [];
 const loadedRules = new WeakSet<Rule>();
 
@@ -59,6 +60,7 @@ export function loadAllRules(): void {
 
 export function loadOne(rule: Rule): void {
   if (loadedRules.has(rule)) return;
+  for (const name of rule.pythonImports ?? []) pythonImports.set(name, rule.tech);
   const invalid = rule.dependencies?.find((dep) => dep.name === '');
   if (invalid)
     throw new Error(`empty dependency name for ${rule.name} (${rule.type} > ${rule.tech})`);

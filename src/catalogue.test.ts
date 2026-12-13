@@ -6,7 +6,17 @@ import './autoload.js';
 
 import type { Rule } from './types/rule.js';
 
-const keyOrder = ['tech', 'name', 'type', 'hosts', 'dependencies', 'files', 'dotenv', 'extensions'];
+const keyOrder = [
+  'tech',
+  'name',
+  'type',
+  'hosts',
+  'dependencies',
+  'pythonImports',
+  'files',
+  'dotenv',
+  'extensions',
+];
 
 /** A rule the registry does not hold, frozen all the way down, so that writing to it anywhere throws. */
 function frozen(rule: object): Rule {

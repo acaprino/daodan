@@ -31,8 +31,8 @@ export const detectTerraformResource: ComponentMatcher = async (files, provider)
     const { parse } = await loadHcl();
     try {
       json = (await parse(file.fp, content)) as TerraformResource;
-    } catch (err) {
-      l.warn('Failed to parse HCL', file.fp, err);
+    } catch {
+      l.warn('Failed to parse HCL', file.fp);
       continue;
     }
 
