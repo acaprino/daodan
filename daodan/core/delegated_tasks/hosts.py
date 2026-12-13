@@ -25,8 +25,8 @@ OUTPUT = commands._object(reviews={"type": "array", "items": REVIEW})
 
 
 def _verified(manifest: Path) -> dict:
-    record = stack_recognition.verified_record(technologies.path(manifest), technologies.SCHEMA)
-    if not record or technologies.state(manifest) != "fresh":
+    record = technologies.fresh(manifest)
+    if not record:
         raise ValueError("review requires current verified technologies, run find_modules first")
     return record
 
@@ -53,12 +53,13 @@ def asked(data: dict, ask, project=None) -> dict | None:
     for text in commands._packed(lines, commands.PIECE):
         end = first + text.count("\n")
         result = ask(SYSTEM, OUTPUT, text)
-        if result is not None:
-            answered = True
-            for item in result["reviews"]:
-                site = item["site"]
-                # Each call can answer only its own rows. Never carry an invented reference into a diagnostic.
-                reviews.append(item if type(site) is int and first <= site < end else None)
+        if result is None:
+            break
+        answered = True
+        for item in result["reviews"]:
+            site = item["site"]
+            # Each call can answer only its own rows. Never carry an invented reference into a diagnostic.
+            reviews.append(item if type(site) is int and first <= site < end else None)
         first = end
     return {"reviews": reviews} if answered or not lines else None
 

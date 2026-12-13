@@ -163,6 +163,9 @@ def test_each_batch_can_review_only_its_sites_and_may_abstain(tmp_path, monkeypa
     assert len(engine.tasks) == 2
     assert [row["basis"] for row in record["output"]["proposals"]] == ["literal"]
     assert {gap["kind"] for gap in record["gaps"]} == {"box_hosts_dropped"}
+    failed = Said("", state="failed")
+    record = hosts.ensure(tmp_path / "manifest.sqlite", record=tech, environment={}, engine=failed)
+    assert record["state"] == "failed" and len(failed.tasks) == 1
 
 
 @pytest.mark.live_llm

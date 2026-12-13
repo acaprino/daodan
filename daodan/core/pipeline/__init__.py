@@ -160,11 +160,10 @@ class FindModules:
             return None
         record = premap.load_record(manifest)
         synced = modules.load_graph(Path(graph["graph"]))
-        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record) \
-                or technologies.state(manifest, facts=record) != "fresh":
+        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
-        tech = technologies.recorded(manifest)
-        if hosts.state(manifest, record=tech) != "fresh":
+        tech = technologies.fresh(manifest, facts=record)
+        if not tech or hosts.state(manifest, record=tech) != "fresh":
             return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None

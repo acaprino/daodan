@@ -408,10 +408,11 @@ def test_dynamic_candidates_only_reach_the_private_review_input(manifest, monkey
     bad = [None, {**hint, "basis": "https://canary"}, {**hint, "line": False},
            {**hint, "path": "outside.py"}, {**hint, "tech": "redis"},
            {**hint, "host": "https://api.stripe.com/?canary"}, {**hint, "url": "canary"}]
-    payload = {**FORK, "mentions": [], "hostHints": [hint, hint, *bad]}
+    other = {**hint, "basis": "variable"}
+    payload = {**FORK, "mentions": [], "hostHints": [hint, hint, other, *bad]}
     monkeypatch.setattr(stack_analyser, "run", lambda *_a, **_kw: payload)
     record = stack_recognition.ensure(manifest, REGISTRY)
-    assert record["host_hints"] == [{**hint, "source": stack_recognition.HOST_SOURCE}]
+    assert record["host_hints"] == [{**h, "source": stack_recognition.HOST_SOURCE} for h in (hint, other)]
     assert not any(e["id"] == "stripe" for e in record["found"])
     assert {"kind": "evidence_malformed", "count": len(bad)} in record["gaps"]
     assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")

@@ -211,9 +211,9 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
         basis = site.pop("basis", None)
         if basis not in ("domain", "variable") or not (key := _mention(site, known, files)):
             malformed += 1
-        elif hints is not None and key not in seen and not service_registry._is_excluded(site["path"], excluded):
+        elif hints is not None and (key, basis) not in seen and not service_registry._is_excluded(site["path"], excluded):
             hints.append({**site, "basis": basis, "source": HOST_SOURCE})
-            seen.add(key)
+            seen.add((key, basis))
     for issue in rows(payload, "hostGaps"):
         if (isinstance(issue, dict) and isinstance(path := issue.get("path"), str) and path in files
                 and issue.get("reason") in HOST_REASONS):

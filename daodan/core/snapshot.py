@@ -1490,12 +1490,20 @@ def _working_state(published: Path, working: Path, pstate: dict) -> tuple[dict, 
                      engine=pstate.get("engine", True))
         for stale in (working / "snapshot").glob("manifest.*"):
             stale.unlink()
-        # A failed refresh can keep the published scanner's sites with their original scan.
-        for carried in ("proposals.json", "technologies.json"):
-            if (published / "snapshot" / carried).is_file():
-                shutil.copy2(published / "snapshot" / carried, working / "snapshot" / carried)
-            else:
-                (working / "snapshot" / carried).unlink(missing_ok=True)
+        proposals = published / "snapshot" / "proposals.json"
+        if proposals.is_file():
+            shutil.copy2(proposals, working / "snapshot" / proposals.name)
+        else:
+            (working / "snapshot" / proposals.name).unlink(missing_ok=True)
+        # Receipts bind a file to its path. Only verified history may survive a failed refresh.
+        from daodan.core import stack_recognition, technologies
+        previous = stack_recognition.verified_record(published / "snapshot" / technologies.FILE, technologies.SCHEMA)
+        target = working / "snapshot" / technologies.FILE
+        if previous:
+            previous["manifest"] = target.with_name(Path(previous["manifest"]).name).as_posix()
+            stack_recognition.publish_record(target, previous)
+        else:
+            target.unlink(missing_ok=True)
         _write_json_atomic(working / "state.json", state)
     return state, born
 
