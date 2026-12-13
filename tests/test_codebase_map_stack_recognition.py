@@ -357,6 +357,20 @@ def test_a_fork_that_fails_leaves_a_gap_without_rescanning(manifest, monkeypatch
     assert answer["found"] == [] and answer["ran"] == []
 
 
+def test_failure_cleaning_the_verified_copy_publishes_no_signs(manifest, started, tmp_path, monkeypatch):
+    @contextlib.contextmanager
+    def failing_cleanup(**kwargs):
+        yield tmp_path
+        raise PermissionError("canary")
+
+    monkeypatch.setattr(stack_recognition.tempfile, "TemporaryDirectory", failing_cleanup)
+    record = stack_recognition.run(manifest, REGISTRY)
+    assert len(started) == 1
+    assert record["ran"] == [] and record["found"] == [] and "packages" not in record
+    assert record["checkers"] == [{"checker": "stack-analyser", "state": "failed", "reason": "PermissionError"}]
+    assert "canary" not in str(record)
+
+
 @pytest.mark.parametrize("error", [RuntimeError, ValueError, OSError])
 def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch, error):
     def broken(project, **kwargs):

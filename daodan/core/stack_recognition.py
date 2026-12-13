@@ -345,7 +345,7 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
             answer = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
             if not isinstance(answer, dict):
                 raise container.Gap("expected a stack object", "verify the stack-analyser installation")
-            payload = answer
+        payload = answer
         checkers.append({"checker": "stack-analyser", "state": "ran"})
         ran.append("stack-analyser")
         if "mentions" not in payload or "hostGaps" not in payload:
