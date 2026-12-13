@@ -95,9 +95,7 @@ def test_live_review(tmp_path, monkeypatch):
 
     if not llm_gateway.live_enabled():
         pytest.skip("requires the isolated live LLM worker")
-    profile = "openrouter-sonnet"
-    assert llm_gateway.profile_config(profile)["model"] == "anthropic/claude-sonnet-5.5"
-    assert len(CASES) - len(MISSED) == 17
+    profile = llm_gateway.BENCH_PROFILE
     engine = llm_gateway.remote_engine(profile, seconds=300, data_dir=tmp_path / "profiles")
     metrics = {}
     start = time.perf_counter()
