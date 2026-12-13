@@ -17,9 +17,9 @@ contract» in the [architecture index](../architecture/README.md#where-the-code-
 
 ## Proposed
 
-Not implemented. Each page opens with the part that is already in the product.
+Each proposal distinguishes current behaviour from work still under evaluation.
 
 | Proposal | Proposes |
 |---|---|
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
-| [ZAP passive scan](proposed/zap-passive-scan.md) | Running a passive ZAP proxy inside Kiri for the application's HTTP origin and exporting masked evidence |
+| [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today |

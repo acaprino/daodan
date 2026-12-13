@@ -120,11 +120,19 @@ previous step's `passive` and `passive_gap` from the working observations before
 planning. This also covers skipped steps and launcher exceptions. Other controls
 retain their normal snapshot and dependency checks. Saved revisions stay intact.
 
+**Explicit passive request.** The [ordinary launcher](../../specs/proposed/zap-passive-scan.md#current-behaviour)
+keeps the web visit and records the isolation gap. It starts no scanner. The
+execution group requests [individual results and logs](../services/container-and-egress.md)
+from Kiri and keeps its first execution if network approval arrives late.
+Preparation can still retry. An exploration with explicit choices bypasses
+the exploration result cache for both reading and writing.
+
 **Reuse and retry** (`execution_cache.py`,
 [Reuse an observation run that reached its end, and retry the ones the environment failed](../../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)).
 A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every
-other outcome, and a run with a gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
-`ci_step_not_run`, `approval_required`), runs again at the next analysis where its slot is picked. So does a run
+other outcome, and a run with an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
+`ci_step_not_run`, `approval_required`, `passive_scan_not_started`, `passive_scan_not_finished`),
+runs again at the next analysis where its slot is picked. So does a run
 whose observed rows a rebuild of the static graph replaced.
 
 **Memory** (`runner.shape`,

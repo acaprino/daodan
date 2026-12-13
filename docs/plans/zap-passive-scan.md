@@ -7,6 +7,12 @@ La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento 
 l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
+**Cosa si può usare oggi.** La visita ordinaria in Kiri resta disponibile.
+Aprendo un progetto `.daodan` con evidenze salvate si possono leggere gli avvisi nella mappa.
+L'App e MCP non offrono un comando per avviare ZAP. La lacuna `passive_scan_not_started`
+indica che la visita non ha prodotto una scansione. Il numero di avvisi di quella visita
+resta sconosciuto.
+
 **Prima scelta da verificare.** Dentro la VM Linux, Kiri avvia Chromium, l'app, HAProxy e ZAP.
 HAProxy manda a ZAP solo l'origine HTTP dell'app. Il proxy di Daodan conserva le decisioni
 di rete per il resto. Java è nell'immagine di ZAP. Il percorso dal vivo non crea HAR.
@@ -188,7 +194,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser.
-- [x] [Limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
+- [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.
   Il controllo dei nomi lascia aperta la verifica del contenuto dei file ammessi.

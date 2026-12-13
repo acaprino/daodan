@@ -47,7 +47,7 @@ Requirements and rules of the reader (`project_file.open_project`):
 - The reader checks, in order, `application_id`, `user_version`, and that the schema (`sqlite_schema`: every table and
   index with its SQL text) equals the one the DDL creates in an empty database. A file that fails is refused with a
   `ProjectError` that says which of the three differs.
-- The format has one version at a time, now 2. The schema changes in place, with no migration, and each change
+- The reader accepts only the `user_version` in the table above. The schema changes in place, with no migration, and each change
   raises the version: a file of another version, or whose schema is not the current DDL's, is refused. See [Change the `.daodan` format in place, without migrations, and raise its version at each
   change](../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 - Every connection is read-only unless write is asked, has `foreign_keys` on, and has `trusted_schema` off where the
@@ -82,7 +82,7 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               │            └──< step_transitions  (following steps)
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
-               ├── technical_records              ← `identity_match` proposals, cards, system map
+               ├── technical_records              ← `identity_match` proposals, cards, system map, entry reviews, saved ZAP evidence
                ├──< version_evidence >── evidence
                └──< version_fields >── producers  ← who produced a field's value
 

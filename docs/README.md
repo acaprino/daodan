@@ -68,7 +68,8 @@ the contract. Every step and service page has the same sections: responsibility,
 | [Project file](specs/project-file.md) | The SQLite format of `.daodan` |
 | [Visual envelope](specs/visual-envelope.md) | The fields of `daodan/visual@1` |
 | [Module preparation and start](specs/module-preparation-and-start.md) | Preparing and starting a module in the container |
-| [Access and credentials](specs/proposed/access-and-credentials.md), [ZAP passive scan](specs/proposed/zap-passive-scan.md) | Proposals, not implemented |
+| [Access and credentials](specs/proposed/access-and-credentials.md) | Proposal for access beyond login detection |
+| [ZAP passive scan](specs/proposed/zap-passive-scan.md) | Daodan can display saved evidence. Live capture is confined to isolated synthetic tests. See the [implementation plan](plans/zap-passive-scan.md) |
 | [Command line](reference/cli.md) | Every subcommand of `daodan`, with options, defaults and exit codes |
 | [MCP tools](reference/mcp-tools.md) | The `codebase_map_*` tools, with parameters, defaults and answers |
 | [Configuration](reference/configuration.md) | Environment variables, the settings store, the keyring |

@@ -271,11 +271,13 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `ui_execution_deferred:<surface>` | `app.py` | a module on a surface the step does not run |
 | `window_not_explored` | `app.py` | a desktop window opened and nothing reads its interface |
 | `frontiers_not_observed` | `app.py` | the app was explored beside non-HTTP services that are not instrumented |
+| `passive_scan_not_piloted` | `app.py` | the selected start lacks a supported web pilot |
+| `passive_scan_not_started` | `app.py` | the launcher cannot verify isolation and a private reader for this request. A successful visit gives no scan result |
 | `build_failed` | `runner.py` | the build before the start exited with an error |
 | `app_not_started` | `runner.py` | the start wrote nothing, opened no window, exited, or its required tests held it |
 | `display_failed` | `runner.py` | the display for a desktop app failed |
 | `app_port_in_use` | `runner.py` | the port already answers |
-| `not_ready` | `runner.py` | the readiness check failed |
+| `not_ready` | `runner.py` | readiness failed, including when the verified web start could not establish ownership of its listener |
 | `port_not_declared` | `runner.py` | no local address could be established |
 | `app_not_stopped` | `runner.py` | processes outlived the stop |
 | `image_build_failed`, `image_port_missing` | `runner.py` | the image did not build, or declares no port. Remedy for the port: set one in the App or expose one |
@@ -290,6 +292,11 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
 | `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass |
 | `call_tree_not_recorded` | `explore.cjs` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded |
+
+The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
+`passive_scan_not_finished` covers incomplete coverage or a rejected report.
+`alert_without_entry` counts alerts without a unique matching entry. Opening a
+saved map never starts a scan.
 
 ## `assemble_graph`
 
@@ -318,6 +325,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marke
 | --- | --- | --- | --- | --- |
 | `gateway_open` | container | `daodan/core/container.py` | the engine cannot isolate the host from the run's network | update Daodan: its engine must be Kiri 0.3.0 or later |
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
+| `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting and the execution had already begun. The first result was kept | |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
 | `host_denied` | egress | `daodan/core/egress.py` | a host the person refused, or asked at a port the proxy does not open | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
