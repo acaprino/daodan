@@ -86,8 +86,8 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
     let json: RustCargo;
     try {
       json = parseToml(content) as unknown as RustCargo;
-    } catch (err) {
-      l.warn('Failed to parse Cargo.toml', file.fp, err);
+    } catch {
+      l.warn('Failed to parse Cargo.toml', file.fp);
       continue;
     }
 

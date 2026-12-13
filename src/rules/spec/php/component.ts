@@ -120,8 +120,8 @@ export const detectPhpComponent: ComponentMatcher = async (files, provider) => {
   let json: unknown;
   try {
     json = JSON.parse(content);
-  } catch (err) {
-    l.warn('Failed to parse composer.json', file.fp, err);
+  } catch {
+    l.warn('Failed to parse composer.json', file.fp);
     return false;
   }
   if (!isRecord(json)) return false;

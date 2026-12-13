@@ -721,6 +721,8 @@ test('projects only sited host mentions, including child components and safe gap
         'const u = "https://user:canary@api.telegram.org.:443/a";\n' +
         'const v = "https://api.telegram.org/?canary";',
       'bad.json': '{"url": "https://api.telegram.org/canary",}',
+      'other/package.json': '{"dependencies":{"https://user:canary@api.telegram.org":"1"}}',
+      'invalid/package.json': '{"url": https://api.telegram.org/canary}',
     },
     ['--evidence-only']
   );
@@ -735,7 +737,7 @@ test('projects only sited host mentions, including child components and safe gap
       line,
     }))
   );
-  expect(output).toMatchObject({ hostGaps: [{ path: 'bad.json', reason: 'invalid' }] });
+  expect(output).toMatchObject({ hostGaps: expect.arrayContaining([{ path: 'bad.json', reason: 'invalid' }]) });
 }, 20_000);
 
 test('omits legacy URLs at every level of evidence-only output', async () => {

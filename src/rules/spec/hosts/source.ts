@@ -88,17 +88,14 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
     const start = node.firstChild.endIndex;
     const end = (first ?? node.lastChild).startIndex;
     if (start < end)
-      emit(
-        node.text.slice(start - node.startIndex, end - node.startIndex),
-        { line: offset + node.startPosition.row + 1, partial: Boolean(first) }
-      );
+      emit(node.text.slice(start - node.startIndex, end - node.startIndex), {
+        line: offset + node.startPosition.row + 1,
+        partial: Boolean(first),
+      });
   }
 }
 
-export async function sourceValues(
-  text: string,
-  source: Source
-): Promise<void> {
+export async function sourceValues(text: string, source: Source): Promise<void> {
   const { grammar, emit } = source;
   let ready = parsers.get(grammar);
   if (!ready) {
@@ -118,12 +115,15 @@ export async function sourceValues(
           const extension = lang?.descendantsOfType('attribute_value')[0]?.text ?? 'js';
           const script = grammars.get(extension);
           if (script && ['javascript', 'typescript', 'tsx'].includes(script))
-            await sourceValues(node.text, { grammar: script, emit, offset: node.startPosition.row });
+            await sourceValues(node.text, {
+              grammar: script,
+              emit,
+              offset: node.startPosition.row,
+            });
         }
       }
     } else {
-      for (const node of tree.rootNode.descendantsOfType(literals))
-        literal(node, source);
+      for (const node of tree.rootNode.descendantsOfType(literals)) literal(node, source);
     }
   } finally {
     tree.delete();

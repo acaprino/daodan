@@ -67,8 +67,8 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
           if (!manifest || requirements.has(key)) requirements.set(key, spec.version);
         }
       }
-    } catch (err) {
-      l.warn('Failed to parse Dart package file', file.fp, err);
+    } catch {
+      l.warn('Failed to parse Dart package file', file.fp);
     }
   }
   if (name === 'virtual' && requirements.size === 0) return false;

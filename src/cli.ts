@@ -24,9 +24,19 @@ import './autoload.js';
 // Typed explicitly: TypeScript only narrows after a `never` call such as program.error() on an annotated name.
 const program: Command = new Command();
 
+// Evidence fields hold identifiers and constraints. A malformed manifest can put a URL even in a package name.
+function hasNoURL(item: object): boolean {
+  return !Object.values(item).some((value: unknown) => typeof value === 'string' && value.includes('://'));
+}
+
 /** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
 function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
-  return { evidence, declarations, mentions, childs: childs.map((child) => findings(child)) };
+  return {
+    evidence: evidence.filter(hasNoURL),
+    declarations: declarations?.filter(hasNoURL),
+    mentions,
+    childs: childs.map((child) => findings(child)),
+  };
 }
 
 /** Splits a comma-separated option value. Entries are trimmed and empty ones dropped, so `""` is an empty list. */
@@ -275,7 +285,7 @@ program
         provider,
         declarations,
         onHostGap: (gap) => hostGaps.push(gap),
-      });
+      }).catch(() => fail('Analysis failed while reading project data'));
       spinner.succeed('Analysed');
 
       const output = options.flat ? flatten(res, { merge: true }) : res;

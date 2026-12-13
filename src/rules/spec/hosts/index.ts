@@ -81,7 +81,8 @@ function hostname(value: string, partial: boolean): string | undefined {
   if (partial && !['/', '?', '#'].some((c) => value.includes(c, start))) return;
   try {
     const url = new URL(value);
-    if (url.username.includes('$') || url.password.includes('$')) return;
+    // Reject substitutions in config userinfo. A literal password may itself contain a dollar.
+    if ([url.username, url.password].some((part) => part.includes('%7B') || part.includes('%7D'))) return;
     return url.hostname.endsWith('.') ? url.hostname.slice(0, -1) : url.hostname;
   } catch {
     return;
@@ -98,7 +99,7 @@ export async function findHostMentions(
   for (const file of files) {
     const name = file.name.toLowerCase();
     const env = envTemplate.test(file.name);
-    const grammar = grammars.get(path.extname(name).slice(1));
+    const grammar = env ? undefined : grammars.get(path.extname(name).slice(1));
     if (file.type !== 'file' || locks.has(name) || (!env && !grammar && !configFile.test(name)))
       continue;
     const relative = path.relative(provider.basePath, file.fp).split(path.sep).join('/');
@@ -115,13 +116,20 @@ export async function findHostMentions(
   for (let start = 0; start < candidates.length; start += 8) {
     const batch = candidates.slice(start, start + 8);
     const contents = await Promise.all(
-      batch.map(({ file }) => provider.open(file.fp, MAX_SOURCE_BYTES).catch(() => null))
+      batch.map(async ({ file }) => {
+        try {
+          return await provider.open(file.fp, MAX_SOURCE_BYTES);
+        } catch {
+          return null;
+        }
+      })
     );
     for (const [index, { file, relative, grammar, env, name }] of batch.entries()) {
       const content = contents[index];
       if (content === null) {
-        const stat = await provider.stat(file.fp).catch(() => null);
-        onGap?.({
+        if (!onGap) continue;
+        const stat = await Promise.resolve().then(() => provider.stat(file.fp)).catch(() => null);
+        onGap({
           path: relative,
           reason: stat && stat.size > MAX_SOURCE_BYTES ? 'too-large' : 'unreadable',
         });

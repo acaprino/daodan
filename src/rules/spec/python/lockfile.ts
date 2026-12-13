@@ -296,8 +296,8 @@ export function parsePyproject({
   let json: Record<string, unknown>;
   try {
     json = parseToml(content);
-  } catch (err) {
-    l.warn('Failed to parse pyproject.toml', file.fp, err);
+  } catch {
+    l.warn('Failed to parse pyproject.toml', file.fp);
     return false;
   }
 

@@ -91,6 +91,25 @@ async function main(workdir) {
     throw new Error(`--catalogue entry ${incomplete} (${JSON.stringify(catalogue[incomplete])}) has no tech, name or type`);
   }
 
+  // The packed CLI must resolve all WASM grammars offline, away from the build's node_modules.
+  const literals = await readJson(join(repo, 'benchmarks/host-literals.json'), 'host literals');
+  const sample = join(unpacked, 'literals');
+  await mkdir(sample);
+  for (const { file, source } of Object.values(literals)) await writeFile(join(sample, file), source);
+  await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
+  const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
+  if (findings.hostGaps.length || Object.values(literals).some(({ file }) =>
+    !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
+  )) throw new Error('Missing host grammar or site in the standalone package');
+
+  // Missing runtime assets must surface as safe gaps, with other evidence intact.
+  const wasm = join(unpacked, 'package/node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm');
+  await rm(wasm);
+  await runCli([sample, '--evidence-only', '--output', 'missing.json']);
+  const missing = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
+  if (!missing.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
+      !missing.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
+
   // A perimeter that skips nothing and ignores nothing: the file is read and accepted, and the analysis still ends.
   await writeFile(join(unpacked, 'perimeter.json'), JSON.stringify({ skipDirs: [], ignore: [] }));
   await runCli([fixtures, '--perimeter', 'perimeter.json', '--output', 'perimeter-out.json']);
