@@ -236,3 +236,35 @@ at the mixed-grammar peak. Timings on distinct containers do not predict product
 - The pipeline, attribution, snapshot and read adapters keep proposals out of selectors, graph
   construction and historical signs. Scan identity, setting, task version and a receipt determine reuse.
   The two bases for one site are distinct. Failures stop the batch sequence. A read makes no model call.
+
+### Dynamic coverage and model boundary
+
+[The dynamic replay](https://github.com/acaprino/daodan/actions/runs/49149939082)
+exercised the same 23 source extensions and four configuration forms with an unknown label.
+The seven grammars returning a candidate were Python (`.py`, `.pyw`), JavaScript (`.js`,
+`.jsx`, `.mjs`, `.cjs`), TypeScript (`.ts`, `.mts`, `.cts`), TSX, Vue script, Ruby and
+Elixir (`.ex`, `.exs`). The 14 extensions yielded exactly 14 candidates and zero mentions.
+C#, Dart, Go, Java, Kotlin including scripts, PHP, Rust and Swift did not expose a supported
+identifier in these examples. JSON, YAML/YML and dotenv templates provide scalars, without
+a trustworthy expression AST. These cases stay unresolved. No formatting call, environment
+lookup, inferred URL, variable value or partial URL goes to the model.
+
+The model task uses the normalized rows only. Its offline checks cover one call across two pipeline
+passes, no call when the scanner fails, rejection of invented references and unsafe output,
+secret masking unavailable, private provider errors, digest and receipt changes, old signs and abstention.
+[The gateway controls](https://github.com/acaprino/daodan/actions/runs/49148738967)
+failed on both configured profiles. The separate [HTTP control](https://github.com/acaprino/daodan/actions/runs/49148966188)
+timed out connecting to Janura after 120.04 s. The [EU replay](https://github.com/acaprino/daodan/actions/runs/49149435485)
+also failed before any model result. These failures establish neither a model judgement nor a measured
+quality score.
+
+The [complete suite](https://github.com/acaprino/daodan/actions/runs/49149832419) with the
+[rebuilt page](https://github.com/acaprino/daodan/actions/runs/49149370820) at `fc0c9b949`
+passed 6,164 tests and 1,620 subtests, with 240 skipped and 9 warnings across 32 groups (177 s).
+The earlier suite ran before the page commit and failed only its generated-data comparison.
+[Serial coverage](https://github.com/acaprino/daodan/actions/runs/49150094073) passed 110 tests
+and skipped one opt-in live test. It exercised 71 of 71 statements in the delegated host task.
+The first serial run exposed two tests sharing a writable scanner snapshot. Each now uses its own.
+The [final focused replay](https://github.com/acaprino/daodan/actions/runs/49150163878) at
+`1dd159687` passed 119 tests with one live test skipped, including the exact dynamic extension
+set and the input budget for `hostHints`. These selections overlap with the full suite.
