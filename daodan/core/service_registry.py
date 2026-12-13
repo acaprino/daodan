@@ -159,7 +159,14 @@ def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | Non
     for item in raw or ():
         for place in [item.get("declared_in"), *(item.get("used_in") or ())]:
             path, line = _split_declared_in(place)
-            out.append((item["ecosystem"], item["name"], path, line, item))
+            sites = (item.get("use_sites") or {}).get(path)
+            if sites:
+                for site in sites:
+                    use_path, use_line = _split_declared_in(site["declared_in"])
+                    out.append((item["ecosystem"], item["name"], use_path, use_line,
+                                {**item, **site, "version_from": item["declared_in"]}))
+            else:
+                out.append((item["ecosystem"], item["name"], path, line, item))
     seen = {("docker", declared_image(name), path) for eco, name, path, *_ in out if eco == "docker"}
     for service in facts.get("services") or ():
         if service.get("image"):

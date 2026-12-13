@@ -1139,14 +1139,15 @@ def read(context, commands, results):
                     table, use = _central(manager, dep)
                     if use and pkg_name:  # a use of a shared table's entry: that entry's `used_in` (`_uses`)
                         uses.append((eco, table, pkg_name, path))
-                    elif pkg_name and (eco, pkg_name.casefold(), path) not in seen_pkgs:
-                        seen_pkgs.add((eco, pkg_name.casefold(), path))
-                        packages.append({"ecosystem": eco, "name": pkg_name, "declared_in": path,
-                                         **({"version": current} if written else {}), **({"role": role} if role else {})})
-                    if table and not use and pkg_name:
-                        central.setdefault((eco, table, pkg_name.casefold(), path), next(
-                            p for p in packages if (p["ecosystem"], p["name"].casefold(), p["declared_in"]) == (
-                                eco, pkg_name.casefold(), path)))
+                    elif pkg_name and (eco, table, pkg_name.casefold(), path) not in seen_pkgs:
+                        seen_pkgs.add((eco, table, pkg_name.casefold(), path))
+                        entry = {"ecosystem": eco, "name": pkg_name, "declared_in": path,
+                                 **({"version": current} if written else {}), **({"role": role} if role else {})}
+                        packages.append(entry)
+                        if table:
+                            if manager == "npm":
+                                entry["catalog"] = table
+                            central.setdefault((eco, table, PurePosixPath(path).parent), {})[pkg_name.casefold()] = entry
 
                 tool = _tool(name) if manager in VERSION_MANAGERS or dep.get("depType") in TOOL_DEPTYPES else (
                     DOCKER_RUNTIMES.get(declared_image(name), DEV_CONTAINERS.get(name)) if manager in IMAGE_MANAGERS
@@ -1249,13 +1250,11 @@ def _uses(central: dict, uses: list, seen: set) -> list[dict]:
     kept = []
     for eco, table, name, path in uses:
         folder = PurePosixPath(path).parent
-        files = {held for e, t, _, held in central if e == eco and t == table}
-        nearest = max((held for held in files if PurePosixPath(held).parent in (folder, *folder.parents)),
-                      key=lambda held: len(PurePosixPath(held).parts), default=None)
-        entry = central.get((eco, table, name.casefold(), nearest))
+        entries = next((central[eco, table, d] for d in (folder, *folder.parents) if (eco, table, d) in central), {})
+        entry = entries.get(name.casefold())
         if entry is not None:
             entry["used_in"] = sorted({*entry.get("used_in", ()), path})
-        elif (eco, name.casefold(), path) not in seen:
-            seen.add((eco, name.casefold(), path))
+        elif (eco, None, name.casefold(), path) not in seen:
+            seen.add((eco, None, name.casefold(), path))
             kept.append({"ecosystem": eco, "name": name, "declared_in": path})
     return kept

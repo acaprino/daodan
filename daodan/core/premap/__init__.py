@@ -191,44 +191,54 @@ def _places(places: list[str]) -> list[str]:
 
 
 def _used(packages: list[dict]) -> list[dict]:
-    """A package whose version a central file writes (`used_in`: the files of the units that name it, as the source
-    that resolves the version states them) is one entry: the entries of other sources at that central file join it,
-    and an entry at a file of its `used_in` is that unit's use of it, its line the use's line."""
-    def key(entry: dict, place) -> tuple:
+    """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
+    def key(entry, place):
         return entry["ecosystem"], str(entry["name"]).casefold(), _file(place)
 
-    def fold(target: dict, entry: dict, places: list[str]) -> None:
+    def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
         target["sources"] += [s for s in entry["sources"] if s not in target["sources"]]
-        if entry.get("role") and "role" not in target:  # Gradle's model: a platform() of a catalog's entry
+        if entry.get("role") and "role" not in target:
             target["role"] = entry["role"]
+        if entry.get("conflicts"):
+            target.setdefault("conflicts", []).extend(entry["conflicts"])
 
-    central: dict[tuple, dict] = {}
+    def central_key(entry):
+        return key(entry, entry.get("declared_in")), entry.get("catalog"), entry.get("group")
+
+    central = {}
     for entry in packages:
         if entry.get("used_in"):
-            central.setdefault(key(entry, entry["declared_in"]), entry)
+            central.setdefault(central_key(entry), entry)
     if not central:
         return packages
-    kept = []
+    kept, uses = [], {}
     for entry in packages:
-        target = central.get(key(entry, entry.get("declared_in")))
-        if target is None or target is entry or (entry.get("group") and entry["group"] != target.get("group")):
+        target = central.get(central_key(entry))
+        if target is None or target is entry or (
+                entry.get("version") and target.get("version") and entry["version"] != target["version"]):
             kept.append(entry)
             continue
         target["declared_in"] = _places([target["declared_in"], entry["declared_in"]])[0]
-        if "version" not in target and entry.get("version"):
-            target["version"] = entry["version"]
-        if entry.get("conflicts"):
-            target.setdefault("conflicts", []).extend(entry["conflicts"])
+        if entry.get("version"):
+            target.setdefault("version", entry["version"])
         fold(target, entry, entry.get("used_in") or [])
-    uses = {key(entry, place): entry for entry in kept for place in entry.get("used_in") or ()}
+    for entry in kept:
+        for place in entry.get("used_in") or ():
+            site = key(entry, place)
+            uses[site] = entry if site not in uses else None
     out = []
     for entry in kept:
-        target = None if entry.get("used_in") else uses.get(key(entry, entry.get("declared_in")))
-        if target is None or (entry.get("group") and not entry.get("inherited") and entry.get("version")):
+        place = entry.get("declared_in")
+        target = uses.get(key(entry, place))
+        if target is None or entry.get("used_in") or (
+                entry.get("version") and (entry.get("group") or entry["version"] != target.get("version"))):
             out.append(entry)
-        else:
-            fold(target, entry, [entry["declared_in"]])
+            continue
+        fold(target, entry, [place])
+        if entry.get("group"):
+            details = {k: entry[k] for k in ("group", "target", "alias", "marker") if k in entry}
+            target.setdefault("use_sites", {}).setdefault(_file(place), []).append({"declared_in": place, **details})
     return out
 
 
@@ -531,7 +541,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v2", "model-gaps-v7",
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v7",
              "compose-dotenv-v2"]
     if stack_packages in sources:
         value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])

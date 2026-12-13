@@ -333,7 +333,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 continue
             version = declaration.get("version")
             key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration),
-                   pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"), version)
+                   pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"),
+                   declaration.get("catalog"), version)
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
             if previous and not (previous.get("optional") and not scoped_package.get("optional")):
@@ -342,7 +343,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
-                **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role", "conflicts") if declaration.get(k)},
+                **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role",
+                                              "catalog", "version_from", "conflicts") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
