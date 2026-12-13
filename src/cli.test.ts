@@ -733,7 +733,9 @@ test('offers only catalogue hints for dynamic hosts without retaining the expres
   expect(code).toBe(0);
   expect(out + JSON.stringify(output)).not.toContain('canary');
   expect(JSON.stringify(output)).not.toContain('TELEGRAM_HOST');
+
   const pair = { tech: 'telegram', host: 'api.telegram.org', line: 1 };
+
   expect(output).toMatchObject({
     mentions: [],
     hostHints: [
