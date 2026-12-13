@@ -43,9 +43,11 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
                        {"daodanUbuntu": False, "run": "apt install foreign"},
                        {"daodanUbuntu": None, "run": "apt install unknown"},
                        {"run": "uv run poe cicd-check"}])
-    [fact] = record["ci_steps"]
+    fact, unknown = record["ci_steps"]
     assert [gap["path"] for gap in record["gaps"]] == [WORKFLOW + "#jobs.check.steps.2"]
     assert fact["packages"] == ["tesseract-ocr", "tesseract-ocr-eng"] and "run" not in fact
+    # An unresolved condition is not an absence (C01.3): its literal installation is offered, never selected.
+    assert unknown["packages"] == ["unknown"] and unknown["optional"]
     assert dynamic.ci_steps(record, [TEST])["steps"] == []
     choice = {"kind": "starts", "root": ".", "ci_steps": [fact["declared_in"]]}
     bundle = dynamic.variables_of(record, None, "starts", ".", choice=choice)
@@ -243,9 +245,12 @@ def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
             with container.beside([], {}, [step]) as said:
                 result = container.run_in_container(root, ["true"], image=preparation.IMAGE, out_dir=tmp_path / "failed",
                                                     prepare=["sh", "-c", "echo should-not-run"], env=preparation.ENV)
-            assert "daodan-nonexistent-package" in result["cause"]
-            assert "should-not-run" not in (tmp_path / "failed/prepare.log").read_text()
-            assert dynamic._step_gaps(said.ci_steps)[0]["kind"] == "ci_step_failed"
+            # A name APT refuses fails its step only (C02.1): the preparation and the execution go on.
+            assert "daodan-nonexistent-package" not in (result.get("cause") or "")
+            assert "should-not-run" in (tmp_path / "failed/prepare.log").read_text()
+            [gap] = dynamic._step_gaps(said.ci_steps)
+            assert gap["kind"] == "ci_step_failed" and gap["exit_code"] == 100
+            assert "daodan-nonexistent-package" in gap["detail"]
         finally:
             print("network_decisions", egress.answered(str(root)), flush=True)
 

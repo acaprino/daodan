@@ -99,7 +99,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                         and (not run.get("declared_in") or path == entry["path"])):
                     path = entry["path"]
                     del found[key]
-            found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"]})
+            found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
+                                                  **({"runner": run["runner"]} if run.get("runner") else {})})
     return list(found.values())
 
 
@@ -126,7 +127,9 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
 
     allowed = {**record, "tests": [test for test in record.get("tests") or ()
                                    if test.get("grade") != GRADES["assistant"]]}
-    runs = [run for run in observer.plan(allowed, files, read)["runs"]
+    # The gate records nothing: the Python observer's refusals for its recorder do not apply (C09.1).
+    planned = observer.plan(allowed, files, read, **({"recorder": False} if observer is python else {}))
+    runs = [run for run in planned["runs"]
             if run.get("argv") and posixpath.normpath(run["root"] or ".") in roots
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
@@ -192,13 +195,15 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
+        # pytest's 5, no test collected, is not a failure: the start goes on, unverified (`results`).
+        failed = '[ "$t" != 0 ] && [ "$t" != 5 ]' if runs_pytest(test) else '[ "$t" != 0 ]'
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
             f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
-            'if [ "$t" != 0 ]; then c=$t; fi',
+            f'if {failed}; then c=$t; fi',
         ]
     return lines
 
@@ -242,19 +247,49 @@ def failed_environments(log: str) -> set[int]:
     return {number for line in log.splitlines() if (number := environment_failed(line)) is not None}
 
 
-def results(log: str, number: int, verified: list[dict]) -> list[dict]:
-    """One result for each required suite, including those a stopped container never reached."""
+def runs_pytest(test: dict) -> bool:
+    """Whether a required suite runs pytest, whose codes and summary Daodan reads (`python._outcome`)."""
+    return test.get("runner") == "pytest"
+
+
+def results(log: str, number: int, verified: list[dict], read=None) -> list[dict]:
+    """One result for each required suite, including those a stopped container never reached: `passed` (code 0),
+    `failed`, `not_run`, or `no_tests` for a pytest suite that collected none (code 5) or ran none (code 0, its
+    summary only skipped or deselected; `read(index)` the suite's log). Any other runner's `passed` means code 0."""
+    from daodan.core.dynamic import python
     codes = {}
     for line in log.splitlines():
         mark = module_mark(line)
         if mark and mark[0] == number and mark[1] == "test" and mark[2] is not None and mark[3] is not None:
             codes[mark[2]] = mark[3]
-    return [
-        {"path": test["path"], "state": ("passed" if codes.get(index) == 0 else
-                                        "failed" if index in codes else "not_run"),
-         **({"exit": codes[index]} if index in codes else {})}
-        for index, test in enumerate(verified)
-    ]
+
+    def state(index: int, test: dict) -> str:
+        code = codes.get(index)
+        if code is None:
+            return "not_run"
+        if runs_pytest(test) and (code == 5 or code == 0 and read is not None and python.ran_none(read(index) or "")):
+            return "no_tests"
+        return "passed" if code == 0 else "failed"
+
+    return [{"path": test["path"], "state": state(index, test), **({"exit": codes[index]} if index in codes else {})}
+            for index, test in enumerate(verified)]
+
+
+def voices(planned: list[dict]) -> list[dict]:
+    """The report of a module, one row per voice in the order the execute script runs them (`environment`, `build`,
+    `test:<index>`, `start`), each `{voice, state, exit_code?, gap?}` as it ended: `passed`, `failed`, `no_tests` or
+    `not_run`. A voice after the first failed one it waits for (the script's `c`) is `not_run` with `after`, that
+    voice: everything waits for the environment and the build, the start for the tests too; a test never waits for
+    another test, and a `no_tests` stops nothing. The same rows for every plan, the base one included."""
+    blocked, rows = None, []
+    for row in planned:
+        kind = row["voice"].partition(":")[0]
+        if blocked and (blocked.partition(":")[0] != "test" or kind == "start"):
+            row = {"voice": row["voice"], "state": "not_run", "after": blocked}
+        rows.append({key: value for key, value in row.items() if value is not None})
+        if row["state"] == "failed" and blocked is None:
+            blocked = row["voice"]
+    return rows
 
 
 def versions(log: str, number: int) -> dict:

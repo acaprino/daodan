@@ -319,12 +319,14 @@ def preselected(alternatives: list[dict]) -> list[dict]:
 
 def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
-    is its folder, with no runner. A proposal or a Dockerfile stage is named by its words too so a replacement at
-    the same location needs a new choice."""
+    is its folder, with no runner. A proposal, a Dockerfile stage or a CI suite is named by its words too so a
+    replacement at the same location needs a new choice."""
     from daodan.core.commands import GRADES
     from .runner import STAGE_RUNNER
 
-    fixed_command = alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
+    # A CI suite is named by its place in the file, which another suite can take when the file changes (C06.1).
+    fixed_command = (alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
+                     or alternative.get("source") == "ci")
     keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
             *(("argv",) if fixed_command else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
@@ -819,14 +821,10 @@ def _step_order(item: dict) -> tuple:
 
 
 def _job_prefix(declared_in: str) -> str:
+    from daodan.core.preparation import system_packages
     if ".services." in declared_in:
         return declared_in.split(".services.", 1)[0]
-    if ".steps." in declared_in:
-        return declared_in.split(".steps.", 1)[0]
-    for marker in (".script.", ".before_script."):
-        if marker in declared_in:
-            return declared_in.split(marker, 1)[0]
-    return declared_in
+    return system_packages.job_of(declared_in)
 
 
 def example_store(project: Path | str) -> str:
@@ -1024,8 +1022,13 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                 "chosen": (path in explicit_steps) if explicit_steps is not None else pre_ok,
             })
 
+    # A saved step the analysis no longer offers runs nothing: said, not dropped (C06.1).
+    gaps = [{"kind": "chosen_step_gone", "path": path, "root": norm,
+             "detail": f"{path}: the CI step chosen for {norm} is no longer offered (the workflow changed): it does not "
+                       "run; choose the steps again in the App"}
+            for path in explicit_steps or () if path not in {step["declared_in"] for step in pre_steps}]
+
     # 3. Tracked example `.env` files in exact folder
-    gaps = []
     examples = _example_files(project, norm, tracked, gaps, cached_examples)
     for rel, parsed in examples:
         for key, val in parsed.items():
@@ -1166,10 +1169,17 @@ def _test_context(record, project, run, choices, all_user_values, tracked, suite
 def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
     """The gaps of the CI's steps an observer's container runs ran (`container.Said.ci_steps`; or the exploration's,
     `ran` the app), once per cause: `ci_step_failed` for one that did not end with code 0, `ci_step_not_run` for one
-    that started in none of them."""
+    that started in none of them, `ci_step_incomplete` for one that wrote a GitHub command file, whose effect Daodan
+    does not carry (`container.steps_script`)."""
     found: dict = {}
     started = {row["declared_in"] for row in stepped if row.get("outcome") != "not_run"}
     for row in stepped:
+        if row.get("wrote"):
+            name = f" ({row['name']})" if row.get("name") else ""
+            found.setdefault(("ci_step_incomplete", row["declared_in"], None), {
+                "kind": "ci_step_incomplete", "path": row["declared_in"],
+                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only GitHub's "
+                          f"runner reads: what it sets reaches no later step; {ran} ran without it"})
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 or (
                 row.get("outcome") == "not_run" and row["declared_in"] in started):
             continue

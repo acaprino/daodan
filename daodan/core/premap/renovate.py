@@ -294,9 +294,21 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     return gaps
 
 
+UNRESOLVED = "the Ubuntu job or step condition is unresolved"
+UNRESOLVED_JOB = "the Ubuntu job condition is unresolved, so Daodan runs none of the job's steps"
+UNRESOLVED_STEP = "the Ubuntu condition of the test step is unresolved, so Daodan runs none of the job's steps"
+GITLAB_UNRESOLVED = "the GitLab job condition is unresolved"
+
+
 def _applies(item: dict) -> bool:
     """Only the Actions evaluator resolves conditions. Old, unannotated reports can state unconditional steps."""
     return item.get("daodanUbuntu", "if" not in item) is True
+
+
+def _foreign(item) -> bool:
+    """Only a job or step the evaluator proves foreign (Windows or macOS) is left out. An unresolved one is still the
+    project's: its services, tests, Compose and builds stay reported, and only the dynamic step decides what runs."""
+    return not isinstance(item, dict) or item.get("daodanUbuntu") is False
 
 
 def _services(rel: str, doc) -> list[dict]:
@@ -305,7 +317,7 @@ def _services(rel: str, doc) -> list[dict]:
     top = doc.get("env") if isinstance(doc, dict) and isinstance(doc.get("env"), dict) else {}
     found = []
     for job_id, job in (jobs or {}).items() if isinstance(jobs, dict) else ():
-        declared = job.get("services") if isinstance(job, dict) and _applies(job) else None
+        declared = job.get("services") if not _foreign(job) else None
         job_env = {**top, **(job["env"] if isinstance(job, dict) and isinstance(job.get("env"), dict) else {})}
         for name, service in declared.items() if isinstance(declared, dict) else ():
             service = {"image": service} if isinstance(service, str) else service
@@ -339,12 +351,12 @@ def _steps(rel: str, doc, read) -> tuple[list[dict], list[dict]]:
         return [], []
     found, gaps, top, where = [], [], _env(doc), _directory(doc)
     for job_id, job in doc["jobs"].items():
-        if not isinstance(job, dict) or not _applies(job) or not isinstance(job.get("steps"), list):
+        if _foreign(job) or not isinstance(job.get("steps"), list):
             continue
         job_env, folder = {**top, **_env(job)}, _directory(job) or where
         for index, step in enumerate(job["steps"]):
             script = step.get("run") if isinstance(step, dict) else None
-            if not isinstance(script, str) or not _applies(step):
+            if not isinstance(script, str) or _foreign(step):
                 continue
             path = f"{rel}#jobs.{job_id}.steps.{index}"
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
@@ -479,13 +491,13 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) -> lis
         return []
     found, where = [], _directory(doc)
     for job_id, job in doc["jobs"].items():
-        if not isinstance(job, dict) or not _applies(job) or not isinstance(job.get("steps"), list):
+        if _foreign(job) or not isinstance(job.get("steps"), list):
             continue
         folder = _directory(job) or where
         for index, step in enumerate(job["steps"]):
             script = step.get("run") if isinstance(step, dict) else None
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or ".")) if script else ""
-            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")) or not _applies(step):
+            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")) or _foreign(step):
                 continue
             entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, cwd, [*tests, *found], read, runners)
             found += [entry] if entry else []
@@ -502,11 +514,11 @@ def _ci_builds(rel: str, doc) -> list[dict]:
         return []
     found, where = [], _directory(doc)
     for job_id, job in doc["jobs"].items():
-        if not isinstance(job, dict) or not _applies(job) or not isinstance(job.get("steps"), list):
+        if _foreign(job) or not isinstance(job.get("steps"), list):
             continue
         folder = _directory(job) or where
         for index, step in enumerate(job["steps"]):
-            if not isinstance(step, dict) or not _applies(step):
+            if _foreign(step):
                 continue
             path, uses, script = f"{rel}#jobs.{job_id}.steps.{index}", step.get("uses"), step.get("run")
             given = step.get("with") if isinstance(step.get("with"), dict) else {}
@@ -552,7 +564,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
     env = {key: _text(value) for key, value in env.items()}
     # A scalar with a possible expression is unsafe to replay. Do not extract or display its contents.
     expression = any("${{" in text for text in (script, cwd, *env.values()))
-    cause = ("the Ubuntu job or step condition is unresolved" if step.get("daodanUbuntu", True) is None else
+    cause = (UNRESOLVED if step.get("daodanUbuntu", True) is None else
              f"it runs only if `{step['if']}`, which Daodan does not evaluate" if not _applies(step) else
              "it reads a CI expression that Daodan cannot evaluate. Supply literal step inputs." if expression else
              f"it runs in {shell}, a shell Daodan does not run" if shell not in (None, "bash", "sh") else
@@ -577,12 +589,14 @@ def _ubuntu(step: dict, cwd: str, default_shell: str | None):
 
 
 def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str | None):
-    """Offer literal installations when the suite is unknown. Never offer the surrounding shell text."""
+    """Offer literal installations, never selected, when the suite is unknown or the job's condition unresolved
+    (`cause`, then said once beside them). Never offer the surrounding shell text."""
     packages, run = install
+    said = False
     for words in system_packages.declared({"packages": packages, "run": run}):
-        if cause:
+        if cause and not said:
+            said = True
             yield {"declared_in": place, "cause": cause}
-            return
         if step := system_packages.option(cwd, words, place):
             yield step
 
@@ -632,18 +646,26 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
         # A wrapper may hide the test command. Offer the installation by folder, without selecting it.
         unlinked = not any(tested) and not any(inside)
+        offered = set()  # the steps whose literal installations an unresolved condition left as offers
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
             if unlinked and "daodanUbuntu" in steps[index]:
-                reason = None if eligible else "the Ubuntu job or step condition is unresolved"
+                reason = None if eligible else UNRESOLVED
                 facts.extend(_unlinked(here, cwds[index], installs[index], reason))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if not eligible:
-                    facts.append({"declared_in": here, "tests": entry["declared_in"],
-                                  "cause": "the Ubuntu job or step condition is unresolved"})
+                    # Unresolved is not absent: the job's literal installations up to its test step are offered,
+                    # not selected, and the gap names where the job begins, or the test step its own condition.
+                    first = here if _applies(job) else f"{rel}#jobs.{job_id}.steps.0"
+                    facts.append({"declared_in": first, "tests": entry["declared_in"],
+                                  "cause": UNRESOLVED_STEP if _applies(job) else UNRESOLVED_JOB})
+                    for number in sorted(set(range(index + 1)) - offered):
+                        offered.add(number)
+                        facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
+                                               installs[number], None))
                     continue
                 if entry["declared_in"] in claimed:
                     continue
@@ -664,7 +686,9 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                         fact["run"] = remainder
                     if fact and packages and not why and (steps[number].get("daodanUbuntu") is not True
                                                          or steps[index].get("daodanUbuntu") is not True):
-                        fact = {"declared_in": fact["declared_in"], "cause": "the Ubuntu job or step condition is unresolved"}
+                        # Its literal installations stay an offer beside the cause, never selected.
+                        facts.extend(_unlinked(fact["declared_in"], cwds[number], installs[number], None))
+                        fact = {"declared_in": fact["declared_in"], "cause": UNRESOLVED}
                     elif fact and packages and not why:
                         place = fact["declared_in"]
                         if "cause" not in fact:
@@ -847,8 +871,6 @@ def _gitlab_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) ->
         return []
     found = []
     for _job_id, job, lines in _gitlab_jobs(rel, doc):
-        if _gitlab_guarded(job):
-            continue
         for here, line in lines:
             entry = _declared(here, line, ".", [*tests, *found], read, runners) if isinstance(line, str) else None
             found += [entry] if entry else []
@@ -891,14 +913,19 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
         guarded = _gitlab_guarded(job)
         tested = [_tests_of(line, ".", tests, read) for _, line in lines]
         unlinked = not any(tested)
+        offered = set()
         for number, (here, line) in enumerate(lines):
             if unlinked:
-                reason = "the GitLab job condition is unresolved" if guarded else None
+                reason = GITLAB_UNRESOLVED if guarded else None
                 facts.extend(_unlinked(here, ".", system_packages.extract(line), reason))
             for entry, sets in tested[number]:
                 if guarded:
-                    facts.append({"declared_in": here, "tests": entry["declared_in"], "name": str(job_id),
-                                  "cause": "the GitLab job condition is unresolved"})
+                    # As on GitHub: the gap on the job's first line, its literal installations offered, not selected.
+                    facts.append({"declared_in": lines[0][0], "tests": entry["declared_in"], "name": str(job_id),
+                                  "cause": GITLAB_UNRESOLVED})
+                    for before in sorted(set(range(number + 1)) - offered):
+                        offered.add(before)
+                        facts.extend(_unlinked(lines[before][0], ".", system_packages.extract(lines[before][1]), None))
                     continue
                 if entry["declared_in"] in claimed:
                     continue
@@ -945,7 +972,7 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
                  for lines in scripts for line in _flat(lines) if compose.mentions(line)]
         declared = job["services"] if "services" in job else (
             default.get("services", doc.get("services")) if _inherits(job, "default", "services") else None)
-        if "script" not in job or _gitlab_guarded(job) or not isinstance(declared, list):
+        if "script" not in job or not isinstance(declared, list):
             continue
         variables, computed, given = _variables(top, job)
         for index, service in enumerate(declared):

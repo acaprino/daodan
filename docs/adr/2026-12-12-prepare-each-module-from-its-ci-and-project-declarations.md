@@ -27,7 +27,9 @@ Listing every CI command mixes release jobs with development. Installing a fixed
 ## Consequences
 
 `premap.renovate` reads GitHub Actions and GitLab CI. `dynamic.variables_of` offers prerequisites by module.
-Unresolved conditions stay visible and cannot select setup steps. Confirmations match the module, command and
+Unresolved conditions stay visible and cannot select setup steps. A CI fact whose condition does not resolve stays
+in the pre-map, its literal installations offered but not selected; only the dynamic step decides what runs. A name
+APT refuses fails its own step, not the preparation. Confirmations match the module, command and
 source. The technology specialist targets the restored environment. Measure starts and tests per module.
 
 ## Evidence

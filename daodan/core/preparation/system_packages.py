@@ -128,14 +128,31 @@ def invocation(argv):
     return ["apt-get", "install", *packages] if packages else installer(argv)
 
 
+def job_of(site: str) -> str:
+    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
+    lives. Any other site is its own."""
+    for marker in (".steps.", ".before_script.", ".script."):
+        if marker in site:
+            return site.split(marker, 1)[0]
+    return site
+
+
+def content_identity(site: str, value) -> tuple[str, str]:
+    """The identity of what a CI site holds, not of where it stands (C06.1): its file and job (`job_of`) and a digest
+    of `value`, its words. A step that moves keeps it; one whose words change does not. The one rule for offers,
+    evidence and plans."""
+    return job_of(site), hashlib.sha256(json.dumps(value).encode()).hexdigest()[:20]
+
+
 def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict | None:
-    """Bind the person's selection to the cited command. A changed proposal requires a new selection."""
+    """Bind the person's selection to the cited command, by its content (`content_identity`): a changed proposal
+    requires a new selection, a moved one keeps it. `site` keeps the exact place it was read at."""
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
-    key = hashlib.sha256(json.dumps([root, words, place, assistant]).encode()).hexdigest()[:20]
+    job, key = content_identity(place, [root, words, assistant])
     title = "Proposta" if assistant else "CI"
-    step = {"declared_in": f"{place}#install-{key}", "cwd": root,
+    step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
             "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
     if words[:2] == ["apt-get", "install"]:
         return {**step, "packages": words[2:]}
@@ -143,7 +160,9 @@ def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict |
 
 
 def citation(step: dict) -> str:
-    return step["declared_in"].rsplit("#install-", 1)[0] if step.get("optional") else step["declared_in"]
+    if not step.get("optional"):
+        return step["declared_in"]
+    return step.get("site") or step["declared_in"].rsplit("#install-", 1)[0]
 
 
 def installations(steps, tests) -> tuple[list[dict], list[dict]]:

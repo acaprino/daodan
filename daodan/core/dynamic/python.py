@@ -157,9 +157,10 @@ def _request(stated: list[dict], env: str) -> dict | None:
     return item if item and admits(str(item["version"]), PYTHON) is False else None
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
-    text: see the module's docstring. A run is `{root, runner, declared_in, argv, env, manager, install}`:
+    text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
+    nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
     entry's, and `python_request` is said where uv picks the Python (`_request`)."""
@@ -209,7 +210,7 @@ def plan(record: dict, files: list[str], read) -> dict:
                   and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
         picked = held.get(env) == "uv"
         gap, install = _python(stated, picked)
-        if gap:
+        if gap and recorder:
             gaps.append(gap)
             continue
         if install and install not in toolchains:
@@ -398,6 +399,20 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
+def summary_counts(log: str) -> dict[str, int]:
+    """What pytest's last summary line counts (`1 failed, 2 passed`), by outcome; empty without one."""
+    summary = SUMMARY.findall(log)
+    return {{"errors": "error"}.get(name, name): int(count)
+            for count, name in re.findall(r"(\d+) (\w+)", summary[-1] if summary else "")}
+
+
+def ran_none(log: str) -> bool:
+    """Whether pytest's summary counts outcomes and none of them is a test that ran (`RAN`): all skipped or
+    deselected. Without a summary line nothing is said."""
+    counts = summary_counts(log)
+    return bool(counts) and not any(counts.get(name) for name in RAN)
+
+
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One run's entry and its gaps, from the marks its script printed and its tests' log. The runner's exit code
     says how the tests ended (pytest's: 1 some failed or a module could not be collected, 5 none found, any other
@@ -437,15 +452,17 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
-        summary = SUMMARY.findall(log)
-        counts = {{"errors": "error"}.get(name, name): int(count)
-                  for count, name in re.findall(r"(\d+) (\w+)", summary[-1] if summary else "")}
+        counts = summary_counts(log)
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
             gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
                                             f"its calls: {tail}"))
+        if entry["exit_code"] == 0 and not uncollected and ran_none(log):
+            # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
+            entry["state"] = "no_tests"
+            gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))
         if uncollected:
-            if counts and not any(counts.get(name) for name in RAN):
+            if ran_none(log):
                 entry["state"] = "not_started"
             said = "; ".join(f"{item['file']} ({item['error']})" for item in uncollected[:5])
             gaps.append({**gap("tests_not_collected",

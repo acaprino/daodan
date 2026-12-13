@@ -220,9 +220,10 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `observer-malformed` | a test batch returned an invalid result | |
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
+| `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow changed): it does not run | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
-| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently | |
+| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
 | `ci_step_failed` | a CI pre-step did not end with code 0 | |
 | `service_unavailable`, `service_incomplete` | a service the tests need did not start, or started in part | |
@@ -234,7 +235,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 
 | Kind | Emitted by (`daodan/core/dynamic/`) | Cause |
 | --- | --- | --- |
-| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py` | nothing to run, or the run found no test |
+| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | nothing to run, or the run found no test, or ran none (pytest: code 5, or code 0 with only skipped or deselected tests) |
 | `no_test_command` | `javascript.py`, `python.py` | the project declares no way to run its tests |
 | `tests_not_started` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the build or the command failed before any test |
 | `tests_failed` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the tests ran and failed |

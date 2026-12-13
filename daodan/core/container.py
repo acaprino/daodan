@@ -1720,15 +1720,22 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
         BESIDE_ENV.reset(env_token)
 
 
+GITHUB_FILES = ("ENV", "PATH", "OUTPUT")  # the command files a GitHub step writes for the steps after it
+
+
 def steps_script(steps: list[dict], limit: float, token: str, workers: dict | None = None) -> str:
     """POSIX sh that runs its arguments (a preparation), then each of `steps` as GitHub's runner runs a `run:` step:
     in its folder under the copy, with `CI=true` and its variables, by its shell (`bash -e`, else `sh -e`, as GitHub
     picks one when the step names none), all of them within `limit` seconds (coreutils' or BusyBox's `timeout`,
     where the image has one); a step that fails does not stop the next. Each step's output lies between two lines of
-    `token` that `stepped` reads: its code and its seconds."""
+    `token` that `stepped` reads: its code and its seconds. GitHub's command files (`GITHUB_ENV`, `GITHUB_PATH`,
+    `GITHUB_OUTPUT`) are empty files of the step's own, so writing one does not fail it; one it leaves written is a
+    line `stepped` reads too. What it sets is not carried to the next steps or the tests: GitHub's runner
+    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it."""
     from daodan.core import preparation
     mark = f"@@daodan-step-{token}"
-    lines = ['( "$@" ) || exit $?',
+    files = f"/tmp/daodan-github-{token}"
+    lines = ['( "$@" ) || exit $?', f"mkdir -p {files}",
              'if command -v timeout >/dev/null 2>&1; then b() { timeout -k 10 "$@"; }; else b() { shift; "$@"; }; fi',
              'if command -v bash >/dev/null 2>&1; then SH="bash -e"; else SH="sh -e"; fi',
              f"D=$(( $(date +%s) + {int(limit)} ))"]
@@ -1743,25 +1750,31 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
             # A step's own environment takes precedence over the job's, within the same CPU allocation.
             exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
+        exports += "".join(f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES)
+        written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES)
         lines += [f"s=$(date +%s); l=$((D - s)); echo {mark} begin {number}",
                   f'if [ "$l" -gt 0 ]; then ( cd {shlex.quote(step.get("cwd") or ".")} || exit; {exports}'
                   f'b "$l" {shell} -c {shlex.quote(step["run"])} ) </dev/null; c=$?; e=$(( $(date +%s) - s )); '
                   'if [ "$c" -eq 124 ] || { [ "$c" -gt 128 ] && [ "$e" -ge "$l" ]; }; then c=timeout; fi; '
                   'else c=timeout; e=0; fi',
-                  f"echo {mark} end {number} $c $e"]
-    return "\n".join(lines) + "\nexit 0\n"
+                  f"echo {mark} end {number} $c $e",
+                  f'w=; for f in {written}; do if [ -s "$f" ]; then w="$w GITHUB_${{f##*.}}"; fi; done; '
+                  f'if [ -n "$w" ]; then echo {mark} wrote {number}$w; fi']
+    return "\n".join(lines) + f"\nrm -rf {files}\nexit 0\n"
 
 
 def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict]:
     """The record rows of `steps` from a preparation's output `text` (`steps_script`): each `{phase, declared_in,
     name, outcome, exit_code, duration_seconds}`, `outcome` `exited`, `timeout` (it did not end in the `limit`
     seconds the steps have, or found none left) or `not_run` (the preparation ended before it), with `cause`
-    where it is not a code 0 (its output's last lines)."""
-    mark, ended, output, current = f"@@daodan-step-{token} ", {}, {}, None
+    where it is not a code 0 (its output's last lines) and `wrote`, the GitHub command files it left written."""
+    mark, ended, output, current, wrote = f"@@daodan-step-{token} ", {}, {}, None, {}
     for line in text.splitlines():
         if line.startswith(mark):
             words = line[len(mark):].split()
-            if words[:1] == ["begin"] and len(words) == 2 and words[1].isdigit():
+            if words[:1] == ["wrote"] and len(words) > 2 and words[1].isdigit():
+                wrote[int(words[1])] = [word for word in words[2:] if word.removeprefix("GITHUB_") in GITHUB_FILES]
+            elif words[:1] == ["begin"] and len(words) == 2 and words[1].isdigit():
                 current = int(words[1])
                 output[current] = []
             elif words[:1] == ["end"] and len(words) == 4 and words[1].isdigit() and words[3].isdigit():
@@ -1785,6 +1798,8 @@ def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict
             row.update(outcome="exited", exit_code=int(code), duration_seconds=seconds)
             if row["exit_code"] != 0:
                 row["cause"] = f"it exited with code {code}" + (f": {tail}" if tail else "")
+        if wrote.get(number):
+            row["wrote"] = wrote[number]
         rows.append(row)
     return rows
 
@@ -2370,7 +2385,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 # The package list alone crosses this boundary. Shell steps retain their original phase.
                 packages = [name for item in installs for name in item["packages"]]
                 install = system_packages.script(packages)
-                prepare = ["sh", "-c", f'({install}) || {{ echo "@@daodan-apt-{token} failed" >&2; exit 71; }}\n'
+                # A name APT refuses fails its own steps only (`ci_step_failed`): the preparation goes on.
+                prepare = ["sh", "-c", f'({install}) || echo "@@daodan-apt-{token} failed $?" >&2\n'
                            'exec "$@"', "sh", *prepare]
                 registries = (*registries, *preparation.ARCHIVES)
                 keep_root = True
@@ -2450,15 +2466,16 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
                     said_steps = stepped(log, steps, token, timeout)
-                    if installs and f"@@daodan-apt-{token} failed" in log:
+                    failed = f"@@daodan-apt-{token} failed "
+                    code = next((line[len(failed):].strip() for line in log.splitlines() if line.startswith(failed)), None)
+                    if installs and code is not None:
                         for item, status in zip(steps, said_steps):
                             if item.get("packages"):
-                                status.update(outcome="exited", exit_code=71,
+                                status.update(outcome="exited", exit_code=int(code) if code.isdigit() else None,
                                               cause=f"APT could not install {' '.join(item['packages'])}: {log[-500:]}")
-                        result["cause"] = f"APT could not install {' '.join(packages)}. See prepare.log"
                 tell()
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
-                    result["cause"] = result.get("cause") or row.get("cause") or (f"preparation {row['outcome']}" + (
+                    result["cause"] = row.get("cause") or (f"preparation {row['outcome']}" + (
                         f" with code {row['exit_code']}" if row["exit_code"] is not None else "") + f"; see {row['log']}")
                     report()
                     return result

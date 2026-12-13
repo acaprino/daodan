@@ -148,6 +148,9 @@ PATH = ":".join([
     f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
     f"{STATE}/jdk/bin",
     "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin", f"{T}/bun/bin",
+    # Where `go install`, `cargo install`, `pip install --user` and `dotnet tool install -g` put a program in the
+    # state volume, which a CI step may install for the tests: after the system's, as the project writes them.
+    f"{STATE}/go/bin", f"{STATE}/cargo/bin", f"{HOME}/.local/bin", f"{HOME}/.dotnet/tools",
 ])
 ENV = {
     "PATH": PATH,
