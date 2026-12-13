@@ -95,6 +95,28 @@ def test_a_kept_host_retains_provenance_only_for_the_same_scanner_inputs(scan, m
     assert scan(3, answer(checkers=[]))["mentioned"] == []
 
 
+@pytest.mark.parametrize("tamper", [False, True])
+def test_new_working_run_can_only_inherit_verified_history(tmp_path, scan, tamper):
+    from daodan.core import snapshot
+    site = sign("web/package.json", "api.telegram.org", stack_recognition.HOST_SOURCE,
+                kind="host", strength="mentioned")
+    previous = scan(1, answer([entry("telegram", site)], ran=["stack-analyser"]))
+    published, working = tmp_path / "published", tmp_path / "working"
+    for run in (published, working):
+        (run / "snapshot").mkdir(parents=True)
+    source = published / "snapshot" / technologies.FILE
+    stack_recognition.publish_record(source, previous)
+    if tamper:
+        source.write_text(json.dumps({**previous, "extra": "canary"}))
+    snapshot._working_state(published, working, {})
+    record = stack_recognition.verified_record(working / "snapshot" / technologies.FILE, technologies.SCHEMA)
+    if tamper:
+        assert not record
+    else:
+        assert record["mentioned"][0]["signs"] == [{**site, "scan": "scan-1"}]
+        assert Path(record["manifest"]).parent == working / "snapshot"
+
+
 def test_a_modified_attribution_cannot_inject_or_retain_a_host_on_failure(scan, manifest):
     site = sign("web/package.json", "api.telegram.org", stack_recognition.HOST_SOURCE,
                 kind="host", strength="mentioned")
@@ -139,6 +161,7 @@ def test_a_new_release_makes_the_record_stale(scan, manifest, monkeypatch):
     scan(1, answer([entry("fastapi", sign("api/requirements.txt", "fastapi"))], ran=["stack-analyser"]))
     facts = {"packages": [], "excluded": [{"path": "skipped-1/", "why": "test"}], "inputs_digest": "scan-1"}
     assert technologies.state(manifest, facts=facts) == "fresh"
+    assert technologies.state(manifest, facts={**facts, "inputs_digest": "a different scan"}) == "stale"
     monkeypatch.setattr(stack_analyser, "VERSION", "9.9.9-daodan.1")
     assert technologies.state(manifest, facts=facts) == "stale"
     monkeypatch.undo()

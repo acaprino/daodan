@@ -92,7 +92,7 @@ def _inventory_only(manifest: Path) -> bool:
 
 
 class FindModules:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
+    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "hosts", "ui"), None
     EXECUTES = "container"  # the model commands (`container_runner`)
 
     @staticmethod
@@ -101,6 +101,7 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
+        from daodan.core.delegated_tasks import hosts
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         from daodan.core.snapshot_store import open_snapshot
@@ -126,6 +127,15 @@ class FindModules:
             found = f"{type(error).__name__}: {error}"
             bus.emit("log", f"the technologies of the modules: {error}", step=FindModules.NAME, level="error", cause=found,
                      remedy=RecognizeStack.WITHOUT)
+        if isinstance(found, dict):
+            try:
+                review = hosts.ensure(manifest, record=found)
+                if review["state"] != "stub":
+                    for gap in review["gaps"]:
+                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+            except Exception as error:  # A provider exception can include its entire input.
+                gap = {"kind": "box_hosts_failed", "detail": f"host review unavailable ({type(error).__name__})"}
+                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
@@ -143,16 +153,18 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
+        from daodan.core.delegated_tasks import hosts
         manifest = context.manifest
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = premap.load_record(manifest)
         synced = modules.load_graph(Path(graph["graph"]))
-        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record) \
-                or technologies.state(manifest, facts=record) != "fresh":
+        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
-        tech = technologies.recorded(manifest)
+        tech = technologies.fresh(manifest, facts=record)
+        if not tech or hosts.state(manifest, record=tech) != "fresh":
+            return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
         if context.runner is not None:

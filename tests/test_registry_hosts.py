@@ -48,6 +48,42 @@ def test_the_fork_covers_all_original_literal_grammars_and_configuration_formats
     assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
 
 
+def test_dynamic_authorities_never_become_static_sites_across_the_grammar_matrix(real_stack, tmp_path):
+    js = 'const u = `https://${canary}.telegram.org/`;'
+    files = {f"client.{ext}": js for ext in ("js", "jsx", "mjs", "cjs", "ts", "mts", "cts", "tsx")}
+    files["client.vue"] = f"<script>{js}</script>"
+    files.update({f"client.{ext}": 'u = f"https://{canary}.telegram.org/"' for ext in ("py", "pyw")})
+    expected = set(files) | {"client.rb", "client.ex", "client.exs"}
+    files.update({
+        "client.rb": 'u = "https://#{canary}.telegram.org/"',
+        "client.cs": 'class C { string u = $"https://{canary}.telegram.org/"; }',
+        "client.ex": 'u = "https://#{canary}.telegram.org/"',
+        "client.go": 'package c\nvar u = fmt.Sprintf("https://%s.telegram.org/", canary)',
+        "client.java": 'class C { String u = "https://%s.telegram.org/".formatted(canary); }',
+        "client.kt": 'val u = "https://${canary}.telegram.org/"',
+        "client.php": '<?php $u = "https://{$canary}.telegram.org/";',
+        "client.rs": 'fn f() { let u = format!("https://{canary}.telegram.org/"); }',
+        "client.dart": 'final u = "https://${canary}.telegram.org/";',
+        "client.swift": r'let u = "https://\(canary).telegram.org/"',
+        "client.json": '{"url": "https://${canary}.telegram.org/"}',
+        "client.yaml": 'url: https://${canary}.telegram.org/',
+        "client.yml": 'url: https://${canary}.telegram.org/',
+        ".env.example": 'URL=https://${canary}.telegram.org/',
+    })
+    files["client.exs"] = files["client.ex"]
+    files["client.kts"] = files["client.kt"]
+    for name, source in files.items():
+        (tmp_path / name).write_text(source, encoding="utf-8")
+    answer = stack_analyser.run(tmp_path)
+    assert not answer["mentions"] and not answer["hostGaps"] and "canary" not in json.dumps(answer)
+    hints = answer["hostHints"]
+    assert {(h["tech"], h["host"], h["basis"], h["line"]) for h in hints} == {
+        ("telegram", "api.telegram.org", "domain", 1)}
+    matched = {h["path"] for h in hints}
+    print("HOST-DYNAMIC", sorted(matched))
+    assert matched == expected and len(hints) == len(matched)
+
+
 def test_host_evidence_reaches_the_stack_without_claiming_a_configured_service(real_stack, tmp_path):
     project = tmp_path / "project"
     project.mkdir()

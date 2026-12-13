@@ -805,6 +805,7 @@ class MapService:
             if module is None:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],
+                        **({"host_review": record["host_review"]} if "host_review" in record else {}),
                         "configured_services": record["configured_services"]}
             key = module_graph.slug(module)
             found = next(
