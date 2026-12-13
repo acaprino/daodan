@@ -5,12 +5,13 @@ from pathlib import Path
 import pytest
 
 CASES = json.loads(Path(__file__).with_name("cases.json").read_bytes())
+PIN = "1.27.6-daodan.15"
 MISSED = set()
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["repo"] for c in CASES])
 def test_site(tmp_path, case):
-    from daodan.core import snapshot
+    from daodan.core import file_inventory, service_registry, stack_recognition
     from daodan.core.indexers import runtime
     from daodan.core.snapshot_store import open_snapshot
     from measure import fetch_sources, read_once
@@ -18,12 +19,15 @@ def test_site(tmp_path, case):
     project = tmp_path / "input"
     project.mkdir()
     fetch_sources(project, case["repo"], case["commit"])
-    manifest = tmp_path / "snapshot" / "manifest.sqlite"
-    snapshot.read_project(project, manifest)
+    # Stack recognition reads the first snapshot write. No semantic reading of unrelated files is needed.
+    manifest = tmp_path / "inventory.sqlite"
+    header = file_inventory.write(project, manifest)
     with open_snapshot(manifest) as store:
         files = {path for path, _ in store.iter_listed()}
     assert case["path"] in files
+    assert not service_registry._is_excluded(case["path"], stack_recognition._left_out(header))
     record = read_once(manifest, runtime.node(project) / "node")
+    assert record["version"] == PIN
     assert not {"host_contract_missing", "evidence_malformed", "checker_failed"}.intersection(record["gaps"])
     assert case["path"] not in record["unreadable"]
     site = [case[key] for key in ("tech", "host", "path", "line")]
