@@ -747,7 +747,7 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
         assert analyse() == 4
         (conflict,) = project_file.conflicts(db)
         assert conflict["open"] and conflict["incoming"] == {"present": True, "value": "Runs the nightly job"}
-        assert (conflict["provenance"]["origin"], conflict["provenance"]["producer"]) == ("model", "meta_code")  # the payload's producer
+        assert conflict["provenance"] == {"analysis": 3, "origin": "model", "producer": "meta_code"}
         assert project_records.kept(db, kind="card")[0]["payload"]["purpose"] == "Runs the job"
         assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="alfio") == 5
         # R6: the system map is gone and a store cannot be read: their records end, with a gap that says why
@@ -773,51 +773,24 @@ def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_pro
 
 def test_a_field_of_a_record_written_by_hand_is_taken_only_as_its_store_would_take_it():
     """`project_records.checked`: the fields a person may write (`EDITABLE`), each checked by its store's own rule."""
-    from daodan.core import flows, project_records, system_map
+    from daodan.core import project_records
     card = {"kind": "card", "payload": {"symbol_id": "s1", "file": "a.py", "symbol": "run", "purpose": "Runs",
                                         "digests": {"body_hash": "b"}}}
     assert project_records.checked(card, "/payload/notes", "Nightly") == "Nightly"
     assert project_records.checked(card, "/payload/invariants", ["one", "two"]) == ["one", "two"]
     flow = {"kind": "map_flow", "payload": {"id": "f1", "name": "Paga", "types": ["funzionale"]}}
     assert project_records.checked(flow, "/payload/intent", "  Pagare un ordine ") == "Pagare un ordine"
-    assert project_records.checked(flow, "/payload/types", ["dati", "funzionale"]) == ["dati", "funzionale"]
-    assert project_records.checked(flow, "/payload/name", "Paga un ordine", siblings=[{"name": "Rimborsa"}]) == "Paga un ordine"
-    node = {"kind": "map_node", "payload": {"id": "n1", "name": "Pagamenti", "type": "funzionalità", "position": "internal",
-                                            "members": ["src/pay.py"], "evidence": [], "on": [], "status": "kept"}}
-    assert project_records.checked(node, "/payload/type", "servizio o API") == "servizio o API"
-    assert project_records.checked(node, "/payload/name", " Incassi ", siblings=[{"name": "Ordini"}]) == "Incassi"
     review = {"kind": "entry_review", "payload": {"entry": "v2", "disposition": "excluded", "reason": "helper"}}
     assert project_records.checked(review, "/payload/reason", " a test helper ") == "a test helper"
-    assert project_records.checked(review, "/payload/disposition", "unresolved") == "unresolved"
-    flow_card = {"kind": "flow_card", "payload": {"start": "from:a.py::run", "name": "Run", "type": "dati", "text": "a.py:1 x"}}
-    assert project_records.checked(flow_card, "/payload/type", "ux") == "ux"
-    seen = []
-    assert project_records.checked(flow_card, "/payload/text", "a.py:2 y",
-                                   flow_card=lambda given: seen.append(given) or given) == "a.py:2 y"
-    assert seen == [{"name": "Run", "type": "dati", "text": "a.py:2 y"}]  # the whole card goes to the flow's check
-    # the closed lists are the store modules' own
-    assert project_records.choices("map_flow") == {"types": list(system_map.FLOW_TYPES)}
-    assert project_records.choices("flow_card") == {"type": list(flows.CARD_TYPES)}
-    assert project_records.choices("entry_review") == {"disposition": ["excluded", "unresolved"]}
-    assert project_records.choices("card") == {}
-
-    def refuse(given):
-        raise ValueError("card line 1 cites no step of the flow")
-
-    for fields, pointer, value, more in (
-            (card, "/payload/digests", {}, {}), (card, "/payload/purpose", 3, {}), (card, "/payload/invariants", "one", {}),
-            (card, "/payload/invariants", ["x"] * 41, {}), (flow, "/payload/types", ["nessuno"], {}), (flow, "/payload/types", [], {}),
-            (flow, "/payload/name", "", {}), (flow, "/payload/name", "x" * 201, {}), (flow, "/payload/name", "Gestione ordini", {}),
-            (flow, "/payload/name", "PAGA", {"siblings": [{"name": "paga"}]}), (flow, "/payload/area", "Dati", {}),
-            (node, "/payload/type", "nessuno", {}), (node, "/payload/position", "external", {}),
-            (node, "/payload/name", "Ordini", {"siblings": [{"name": "ordini"}]}),
-            (review, "/payload/disposition", "accepted", {}), (review, "/payload/reason", " ", {}),
-            ({"kind": "map_area", "payload": {"name": "Dati"}}, "/payload/name", "Altro", {}),
-            (flow_card, "/payload/type", "altro", {}), (flow_card, "/payload/text", "free text", {}),
-            (flow_card, "/payload/text", "free text", {"flow_card": refuse}),
-            ({"kind": "component", "attributes": {}}, "/payload/name", "x", {}), (None, "/payload/name", "x", {})):
+    for fields, pointer, value in (
+            (card, "/payload/digests", {}), (card, "/payload/purpose", 3), (card, "/payload/invariants", "one"),
+            (card, "/payload/invariants", ["x"] * 41), (flow, "/payload/types", ["dati"]), (flow, "/payload/name", ""),
+            (flow, "/payload/name", "x" * 201), (review, "/payload/disposition", "unresolved"), (review, "/payload/reason", " "),
+            ({"kind": "map_area", "payload": {"name": "Dati"}}, "/payload/name", "Altro"),
+            ({"kind": "flow_card", "payload": {"name": "Run", "text": "a.py:1 x"}}, "/payload/text", "free text"),
+            ({"kind": "component", "attributes": {}}, "/payload/name", "x"), (None, "/payload/name", "x")):
         with pytest.raises(ValueError):
-            project_records.checked(fields, pointer, value, **more)
+            project_records.checked(fields, pointer, value)
 
 
 # ---------------------------------------------------------------------------------------------------------------

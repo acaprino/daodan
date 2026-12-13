@@ -7,7 +7,7 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, PRESELECTED, removeBody, removedWords, runBody,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
   runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
@@ -895,14 +895,14 @@ export function createModel(host: Host) {
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
-  async function runCommands(preselected: boolean): Promise<void> {
+  async function runCommands(enabled: boolean): Promise<void> {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
-    const done = await commandWork(preselected ? 'preselected' : 'run', withMemory(body, memory), runWords(preselected), '/api/app/run');
-    if (done) set({ memoryDraft: null });  // the server keeps it now: the field shows what the plan says
-    if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
+    const body = enabled ? runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts) : { enabled: false };
+    const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
+    if (done) set({ memoryDraft: null });
+    if (done && !enabled) set({ commandPicks: {}, envDrafts: {} });
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
       const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {

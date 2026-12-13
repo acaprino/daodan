@@ -76,7 +76,7 @@ reasons live here.
 | 2026-12-12 | [Keep each stated command as a log, with its source and author, and trust only what the person approved](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md) | Accepted |
 | 2026-12-12 | [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) | Accepted |
 | 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
-| 2026-12-12 | [Run project commands for observation only when the person asks](2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
+| 2026-12-13 | [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
 
 ### Pipeline and tools
 

@@ -360,6 +360,13 @@ def write(path, root, inside, relative, callees, calls, implicit, counts, *, pla
                              for v in cls.__dict__.values()
                              if getattr(getattr(v, "__func__", v), "__code__", None) is not None), None)
             rel = inside(file)
+            if rel is not None and not first and sys.version_info < (3, 13):
+                # Python 3.12 has no type.__firstlineno__. inspect locates the qualified class in its module.
+                import inspect
+                try:
+                    first = inspect.findsource(cls)[1] + 1
+                except (OSError, TypeError, SyntaxError):
+                    pass  # a dynamically created class may have no source definition
             if rel is not None and first:
                 line, column = places.definition(rel, cls.__name__, first)
                 return {"kind": "project", "file": rel, "name": cls.__qualname__, "line": line - 1,

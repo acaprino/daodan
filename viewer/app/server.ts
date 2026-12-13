@@ -55,14 +55,20 @@ export type Command = {
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
 // `plan.ACTION_STATES`, `plan.ACTIONS`); `viewer/test/plan.json` is checked against them.
 export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
-export type PlanStep = {
+type Result = { outcome?: 'total' | 'partial' | 'none'; reused?: boolean };
+export type PlanStep = Result & {
   id: string; state: StepState; executes: 'no' | 'container'; stops: boolean; cause?: string | null; remedy?: string | null;
   started_at?: string; ended_at?: string;
+  requested?: boolean;
+  work?: (Result & { analyzer: string; root: string; runner?: string | null; target?: string; state: string;
+    declared_in?: string | null; tests?: { path: string; state: 'passed' | 'failed' | 'not_run'; exit?: number }[] })[];
+  actions?: Pick<PlanAction, 'id' | 'kind' | 'state' | 'outcome' | 'reused' | 'cause' | 'remedy'>[];
+  problems?: { kind?: string; cause?: string; remedy?: string; analyzer?: string; language?: string }[];
 };
 export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble';
-export type PlanAction = {
+export type PlanAction = Result & {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
-  target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
+  target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string; surface?: string | null };
   state: StepState | 'not_possible' | 'awaiting_approval';
   needs?: string[];  // upstream node ids this action waits on (`plan.plan`)
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
@@ -87,7 +93,7 @@ export type CiStepOption = {
   declared_in: string; name?: string; cwd: string; folder: string; other_folder: boolean; preselected: boolean; chosen: boolean;
 };
 export type SlotVariables = {
-  kind: 'tests' | 'starts'; root: string; runner: string | null;
+  kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string;
   profiles: EnvProfile[]; default_profile: EnvProfile | null; profile: EnvProfile | null;
   items: EnvVariable[]; ci_steps: CiStepOption[];
 };
@@ -95,7 +101,7 @@ export type SlotVariables = {
 // where the project declares it without words (a script of `package.json`); `unit` is the module of the map that holds its folder, null
 // where none does; `preselected` is the one it arrives with (never the assistant's proposal), `chosen` the one the person chose.
 export type Alternative = {
-  kind: 'tests' | 'starts'; root: string; runner?: string | null; source: CommandSource; declared_in: string | null;
+  kind: 'tests' | 'starts'; root: string; runner?: string | null; suite?: string; source: CommandSource; declared_in: string | null;
   argv: string[] | null; unit: { id: string; name: string } | null; preselected: boolean; chosen: boolean;
   by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; author?: string; surface?: string; port?: number | null;
   mode?: string | null;

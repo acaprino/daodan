@@ -167,8 +167,10 @@ Which Daodan, with which configuration.
 | `config_json` | TEXT, a JSON object | how the analysis was made |
 | `started_at` | TEXT | UTC instant |
 
-The App writes in `config_json` the run and the digests of its results: `run_id`, `snapshot_digest`,
-`modules_digest`, `cards_digest`.
+The App writes `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+Each analysis freezes the eight steps and their actions from the [pipeline](pipeline-contract.md#freshness-and-skipping).
+The history returns this record on the analysis revision. Manual edits refer to that analysis. The head's
+envelope exposes `meta.pipeline` when recorded. A revision without a record supplies no inferred results.
 
 ### `revisions`
 

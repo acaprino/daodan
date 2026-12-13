@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import collections
 import posixpath
+from pathlib import Path
 
 FILE_LEVEL = "file-level"  # the adapter of the files with no language: their entry holds no reading
 # The steps that run the nodes, by their ids: the reading (`snapshot.write_reading`), `engine_pass.STEP`, `dynamic.STEP`.
@@ -200,7 +201,7 @@ DOWNLOADS = {"kind": "download_size_unknown",
              "detail": "how much a run downloads is not known before it runs: no source gives its size"}
 
 
-def current(manifest, *, recorded=None) -> dict:
+def current(manifest, *, recorded=None, history: bool = False) -> dict:
     """The one plan of the snapshot `manifest`, computed at each call from its owners (no file of its own):
 
     - `steps`: the eight ids in order, each `{id, state, executes, stops}`, `state` one of `STATES` (with `cause` and
@@ -222,8 +223,9 @@ def current(manifest, *, recorded=None) -> dict:
       observer's, those the last run of the step wrote (`dynamic.offered_of`), read and never planned here (the plan
       is asked every 1.5 s, and under MCP's read-only status); an app's, the starts that run wrote, else those of the
       fresh pre-map (`_found`).
-    - `gaps`: the plan's, and the size of the downloads, which no source gives."""
-    from pathlib import Path
+    - `gaps`: the plan's, and the size of the downloads, which no source gives.
+
+    With `history`, return only the steps and their results for the project file."""
     from daodan.core import dynamic
     from daodan.core.pipeline import events
     manifest = Path(manifest).resolve()
@@ -247,10 +249,10 @@ def current(manifest, *, recorded=None) -> dict:
     planned = plan(rows) if header is not None else {"nodes": [], "gaps": []}
     by_step = {step["id"]: step for step in steps}
     project = _project(manifest) if header is not None else None
-    asked = _asked(project)
+    asked = _asked(project) if not history else lambda *args, **kwargs: None
     offers = _offers(manifest, project) if header is not None else ({}, [], None)
     offered, units, choices = offers
-    env_ctx = _env_context(manifest, project) if header is not None else None
+    env_ctx = _env_context(manifest, project) if header is not None and not history else None
     actions = [_node_action(node, by_step, begun, recorded, unparsed, asked,
                             _listed(_alternatives(offered.get(node["adapter"]) or [], units, choices), choices, env_ctx)
                             if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
@@ -260,7 +262,7 @@ def current(manifest, *, recorded=None) -> dict:
         actions.append(_action(f"{RUN_AND_OBSERVE}:{dynamic.STAGES}", RUN_AND_OBSERVE, "observe",
                                {"languages": ["Dockerfile"]}, True, True,
                                {**state, "tools": ["BuildKit"], **_listed(_alternatives(stages, units, choices), choices)}))
-    found = _found(manifest, by_step, begun, recorded, asked, project, offers, env_ctx) if header is not None else {}
+    found = _found(manifest, by_step, begun, recorded, asked, project, offers, env_ctx, history=history) if header is not None else {}
     for kind in STEPWIDE:
         if found.get(kind) is not None:  # the actions the step's fresh record shows
             actions.extend(found[kind])
@@ -272,8 +274,19 @@ def current(manifest, *, recorded=None) -> dict:
             state = asked((), held=True) or state
         actions.append(_action(step["id"], step["id"], kind, {}, KINDS[kind][1] and container, container, state))
     actions.extend(found.get("explore") or ())
+    _results(by_step, actions, begun, recorded)
+    if history:
+        # A revision keeps results only. The targets, command alternatives and variables belong to the live plan.
+        for action in actions:
+            if action["id"] != action["step"]:
+                own = by_step[action["step"]].setdefault("actions", [])
+                own.append({key: action[key] for key in ("id", "kind", "state", "outcome", "reused", "cause", "remedy")
+                            if key in action})
+        return {"steps": steps}
+    gaps = [gap for gap in planned["gaps"]
+            if gap["kind"] != "no-observer" or by_step[RUN_AND_OBSERVE].get("requested") is not False]
     return {"steps": steps, "policy": _policy(project), "actions": actions,
-            "gaps": [*planned["gaps"], *(env_ctx or {}).get("gaps", ()), DOWNLOADS]}
+            "gaps": [*gaps, *(env_ctx or {}).get("gaps", ()), DOWNLOADS]}
 
 
 def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict] | None]:
@@ -299,22 +312,26 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
     on = app.surfaces(units, ui_record=ui_record) if any(one.get("kind") == "starts" for one in offered) else {}
+    ui_roots = app.ui_roots(ui_record)
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
     shown = []
-    for one in offered:
+    for (_, _, _, suite), one in dynamic.command_slots(offered):
         unit = held.get(dynamic.slot(one)[0])
-        shown.append({**one, "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
-                      **({"surface": app.surface(one, on)} if one.get("kind") == "starts" else {}),
+        start = {}
+        if one["kind"] == "starts":
+            service = ui_roots is not None and one["root"] not in ui_roots and not one.get("surface")
+            start = {"surface": None if service else app.surface(one, on)}
+        shown.append({**one, **start, **({"suite": suite} if suite else {}),
+                      "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
                       "preselected": id(one) in first, "chosen": id(one) in picks})
     return shown
 
 
-def _env_context(manifest, project: str | None) -> dict:
+def _env_context(manifest, project: str | None, *, history: bool = False) -> dict:
     """Shared context for listing command variables across actions (`_listed`): pre-map record, Git-tracked paths and
     locally saved user variable keys (never exposing user values in the plan)."""
     import json
-    from pathlib import Path
     from daodan.core import commands, container, dynamic, premap, script_discovery, ui_context
     ui = ui_context.recorded(manifest)
     try:
@@ -323,6 +340,8 @@ def _env_context(manifest, project: str | None) -> dict:
         record = script_discovery.proposed(manifest, record, ui_record=ui)
     except (OSError, ValueError):
         record = {}
+    if history:
+        return {"record": record, "ui": ui}
     tracked: dict = {}
     if project:
         try:
@@ -352,13 +371,12 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
     if env_ctx is not None and held:
         by_slot: dict[tuple, list[dict]] = {}
         for one in shown:
-            by_slot.setdefault(key(one), []).append(one)
-        for kind, root, runner in sorted(held, key=lambda slot: (slot[0], slot[1], slot[2] or "")):
-            slot_alts = by_slot.get((kind, root, runner)) or ()
+            by_slot.setdefault((*key(one), one.get("suite")), []).append(one)
+        for (kind, root, runner, suite), slot_alts in by_slot.items():
             active_alt = next((a for a in slot_alts if a.get("chosen")), None) or next(
                 (a for a in slot_alts if a.get("preselected")), None)
-            c = dynamic._slot_choice(choices, kind, root, runner)
-            uvals = env_ctx["user_values"].get(commands.env_slot_key(kind, root, runner)) or {}
+            c = next((c for c in choices or () if active_alt and dynamic._same(c, active_alt)), None)
+            uvals = env_ctx["user_values"].get(commands.env_slot_key(kind, root, runner, suite)) or {}
             bundle = dynamic.variables_of(env_ctx["record"], env_ctx["project"], kind, root, runner, choice=c,
                                           user_values=uvals, tracked=env_ctx["tracked"], cached_examples=env_ctx["examples"],
                                           declared_in=active_alt.get("declared_in") if active_alt else None)
@@ -366,7 +384,7 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
                 if gap not in env_ctx["gaps"]:
                     env_ctx["gaps"].append(gap)
             if bundle["items"] or bundle["ci_steps"]:
-                variables.append(bundle)
+                variables.append({**bundle, **({"suite": suite} if suite else {})})
     return {"alternatives": shown,
             "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner
                             in sorted(none, key=lambda slot: (slot[0], slot[1], slot[2] or ""))],
@@ -396,7 +414,7 @@ def _asked(project: str | None):
 
 
 def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, project: str | None = None,
-           offers: tuple | None = None, env_ctx: dict | None = None) -> dict:
+           offers: tuple | None = None, env_ctx: dict | None = None, *, history: bool = False) -> dict:
     """The actions `recognize_stack`, `find_modules` and `find_entry_points` find, by kind, from their records when the
     records' owners say they are fresh (a kind without one is None): the stack's tool, the pre-map's and the entry points'
     sources that are not `not_needed` (of the pre-map, those with commands; a source with no command reads files), and the apps the pre-map declares
@@ -428,35 +446,32 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
             if owner.state(manifest)["state"] != "fresh":
                 continue
             if kind == "model":
-                ctx = env_ctx if env_ctx is not None else _env_context(manifest, project)
+                ctx = env_ctx if env_ctx is not None else _env_context(manifest, project, history=history)
                 record, ui_record = ctx["record"], ctx["ui"]
             else:
                 record = json.loads(owner.path(manifest).read_text(encoding="utf-8"))
             step = KINDS[kind][0]
             found[kind] = [_source_action(step, kind, status, record.get("gaps", ()), asked)
-                           for status in record.get("sources", ()) if status.get("state") != "not_needed"
-                           and (kind == "entries" or status.get("tools") or status.get("rank") == "model")]
+                           for status in record.get("sources", ()) if status.get("state") != "not_needed"]
             if kind == "model":
-                starts = record.get("starts", ())
-                chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
                 offered, units, choices = offers or _offers(manifest, project)
-                held = app.surfaces(units, ui_record=ui_record)
-                ui_roots = app.ui_roots(ui_record)
-                for gap in app.plan(record, units=units, ui_record=ui_record)["gaps"]:  # a folder that starts on an active surface runs
-                    if gap["kind"].startswith(f"{app.DEFERRED}:") and (
-                            gap["root"] not in chosen or app.surface(chosen[gap["root"]], held) not in app.ACTIVE):
-                        waiting.setdefault(gap["root"], []).append(gap)
                 shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
                                       or dynamic.offered(None, record), units, choices, ui_record=ui_record)
+                chosen = {one["root"]: one for flag in ("preselected", "chosen") for one in shown if one[flag]}
+                app_plan = app.plan(record, units=units, ui_record=ui_record, picked=list(chosen.values()))
+                for gap in app_plan["gaps"]:  # a folder that starts on an active surface runs
+                    if gap["kind"].startswith(f"{app.DEFERRED}:") and chosen.get(gap["root"], {}).get("surface") not in app.ACTIVE:
+                        waiting.setdefault(gap["root"], []).append(gap)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
-                start_roots = {
-                    entry["root"] for entry in starts
-                    if ui_roots is None or posixpath.normpath(entry["root"] or ".") in ui_roots or entry.get("surface")
-                }
+                if history:
+                    ctx = None
+                # Non-UI services start too. Only browser exploration is omitted.
+                start_roots = {one["root"] for one in shown}
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
-                                            {"root": root, **_started(chosen.get(root), held)}, True, True,
+                                            {"root": root, **{key: chosen[root][key] for key in ("argv", "surface", "declared_in")
+                                                              if root in chosen}}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
                                                          if key in ("by", "grade")}, **_deferred(waiting.get(root)),
                                              **_listed([one for one in shown
@@ -474,15 +489,6 @@ def _deferred(gaps: list[dict] | None) -> dict:
         return {}
     return {"state": "not_possible", "gap": gaps[0]["kind"], "cause": "; ".join(gap["detail"] for gap in gaps),
             "remedy": gaps[0]["remedy"]}
-
-
-def _started(entry: dict | None, held: dict) -> dict:
-    """What an `explore` action's target says of the start the exploration runs in its folder (`dynamic.app.chosen`):
-    its words, its surface (`dynamic.app.surface`, its module's surfaces `held`) and where it is declared."""
-    from daodan.core.dynamic import app
-    if entry is None:
-        return {}
-    return {"argv": entry.get("argv"), "surface": app.surface(entry, held), "declared_in": entry["declared_in"]}
 
 
 def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:
@@ -513,9 +519,13 @@ def _events(step: str, analyzer: str, begun: dict, recorded: list[dict]) -> dict
     """The state the last `analyzer.*` event of `analyzer` gives since `step` began; `pending` without one."""
     state = {"state": "pending"}
     for event in recorded[begun[step]:] if step in begun else ():
-        if event.get("step") == step and event.get("analyzer") == analyzer \
-                and str(event.get("kind")).startswith("analyzer."):
+        if event.get("step") != step or event.get("analyzer") != analyzer:
+            continue
+        if str(event.get("kind")).startswith("analyzer."):
             state = _analyzer_state(event)
+        elif event["kind"] == "gap" and (gap := event.get("data", {}).get("gap", {})).get("kind") == "no-static-graph":
+            # An observer blocked on all its languages never emits analyzer.started.
+            state = {"state": "not_possible", "cause": gap["detail"], "remedy": "check the link_calls step"}
     return state
 
 
@@ -549,6 +559,10 @@ def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) ->
             floor, data = number, event.get("data") or {}
             entry = {"state": {"step.started": "running", "step.skipped": "skipped", "step.failed": "failed",
                                "step.finished": "failed" if data.get("failed") else "done"}[event["kind"]]}
+            if step is pipeline.RunAndObserve:
+                entry.update({key: data[key] for key in ("requested", "outcome", "work") if key in data})
+            if data.get("reason") == "inputs unchanged":
+                entry["reused"] = True
             if entry["state"] == "failed":
                 entry.update({"cause": data.get("cause") or data.get("failed") or event.get("message"),
                               "remedy": data.get("remedy") or step.WITHOUT})
@@ -561,6 +575,64 @@ def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) ->
             begun.pop(step.NAME, None)
         steps.append({"id": step.NAME, **entry, "executes": step.EXECUTES, "stops": step.WITHOUT is None})
     return steps, begun
+
+
+def outcome(parts: list[dict]) -> str:
+    """A completed operation with no successful part has no success, including an empty dynamic run."""
+    results = {part.get("outcome") for part in parts}
+    if not results.intersection({"total", "partial"}):
+        return "none"
+    return "total" if results == {"total"} else "partial"
+
+
+def _results(by_id: dict, actions: list[dict], begun: dict, recorded: list[dict]) -> None:
+    """Use the same receipts for the live plan and history. A skipped step has no new outcome.
+    The assembly's verdict and individual dynamic runs are more precise than an analyzer's end event."""
+    from daodan.core import dynamic
+    groups, runs = collections.defaultdict(list), collections.defaultdict(list)
+    for run in by_id[RUN_AND_OBSERVE].get("work", ()):
+        runs[run["analyzer"], run["root"] if run["analyzer"] == dynamic.APP else None].append(run)
+    for number, event in enumerate(recorded):
+        name, analyzer = event.get("step"), event.get("analyzer")
+        if name not in begun or number < begun[name] or name not in by_id:
+            continue
+        step, data = by_id[name], event.get("data") or {}
+        if event["kind"] in ("graph.ready", "graph.failed") and data.get("assembly"):
+            step["outcome"] = {"ready": "total", "partial": "partial", "failed": "none"}[data["assembly"]["state"]]
+        if event["kind"] == "gap" and (gap := data.get("gap")):
+            problem = {key: gap[key] for key in ("kind", "language", "cause", "remedy") if gap.get(key)}
+        elif event.get("level") in ("error", "warning"):
+            problem = {key: data[key] for key in ("cause", "remedy") if data.get(key)}
+        else:
+            continue
+        step.setdefault("problems", []).append({**problem, **({"analyzer": analyzer} if analyzer else {})})
+    for action in actions:
+        name = action["step"]
+        step = by_id[name]
+        groups[name].append(action)
+        if step.get("requested") is False and step["state"] == "skipped":
+            action.update(state="skipped", cause=step.get("cause"))
+            action.pop("remedy", None)
+            continue
+        if step.get("reused") or action["state"] == "skipped":
+            action["reused"] = True
+        if action["state"] in ("failed", "not_possible"):
+            action["outcome"] = "none"
+        elif action["state"] in ("done", "skipped"):
+            action.setdefault("outcome", step.get("outcome", "total") if action["id"] == name else "total")
+        if name == RUN_AND_OBSERVE and "work" in step:
+            key = ((dynamic.APP, posixpath.normpath(action["target"]["root"] or ".")) if action["kind"] == "explore"
+                   else (action["id"].removeprefix(f"{name}:"), None))
+            mine = runs.get(key, [])
+            if mine or action["state"] == "done":
+                action["outcome"] = outcome(mine)
+    for name, step in by_id.items():
+        if step["state"] == "failed":
+            step["outcome"] = "none"
+        elif step.get("reused") and any("outcome" in item and item["id"] != name for item in groups[name]):
+            step["outcome"] = outcome(groups[name])
+        elif step["state"] == "done" and "outcome" not in step:
+            step["outcome"] = outcome(groups[name]) if groups[name] else "total"
 
 
 def _action(identifier: str, step: str, kind: str, target: dict, project_code: bool, container: bool,
@@ -595,7 +667,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
 
 def _analyzer_state(event: dict) -> dict:
     data = event.get("data") or {}
-    said = {key: data[key] for key in ("cause", "remedy", "memory") if data.get(key)}
+    said = {key: data[key] for key in ("cause", "remedy", "memory", "outcome") if data.get(key)}
     if event["kind"] == "analyzer.started":
         return {"state": "running"}
     if event["kind"] == "analyzer.unavailable":

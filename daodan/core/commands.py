@@ -293,9 +293,11 @@ def _choice(project: str, given: dict) -> dict:
     return out
 
 
-def env_slot_key(kind: str, root: str, runner: str | None = None) -> str:
+def env_slot_key(kind: str, root: str, runner: str | None = None, suite: str | None = None) -> str:
     """Stable key identifying a command slot for local user-written variable values."""
     norm = posixpath.normpath((root or ".").replace("\\", "/"))
+    if suite:
+        return json.dumps([kind, norm, runner, suite])
     return f"{kind}:{norm}:{runner or '' if kind == 'tests' else ''}"
 
 
@@ -388,7 +390,10 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
             if val is not None and not isinstance(val, str):
                 raise ValueError(f"value for {var_name} must be a string or null")
             slot_vals[var_name] = val
-        cleaned.append((env_slot_key(kind, root, runner), slot_vals))
+        suite = item.get("suite")
+        if suite is not None and (kind != "tests" or not isinstance(suite, str) or not suite):
+            raise ValueError("suite must name a test declaration")
+        cleaned.append((env_slot_key(kind, root, runner, suite), slot_vals))
     key = str(Path(project).resolve())
     with egress.locked():
         store = _read_store(ENV_VALUES_FILE)

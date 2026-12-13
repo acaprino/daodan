@@ -1817,7 +1817,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     with `chosen`; its end is followed once more, so the graph is recorded again, and rules and a map recorded before
     ask no engine. Refused while the analysis runs; a pass that does not start says so and the choice stays."""
     from daodan.core import commands
-    service = Choosing(("fresh",), ("running", "fresh"))
+    service = Choosing(("fresh",), ("running", "fresh"), ("running", "fresh"))
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
@@ -1831,10 +1831,10 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
             app.run(wrong)
     app._following = app.context  # the analysis runs: nothing is kept, nothing starts
     with pytest.raises(ValueError, match="running"):
-        app.run({"preselected": True})
+        app.run({"enabled": True})
     app._following = None
     assert commands.chosen(app._project()) is None
-    app.run({"preselected": True})
+    app.run({"enabled": True})
     kept = {key: CI[key] for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
     assert commands.chosen(app._project()) == [kept]  # the CI's before the convention: the plan shows it chosen
     assert service.ran == ["none", "chosen"]
@@ -1842,18 +1842,21 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert recorded == ["done", "done"] and engine.started == []
     app._follow()  # the end of that pass is followed once
     assert len(recorded) == 2
-    with pytest.raises(ValueError, match="did not start"):
-        app.run({"choices": []})
-    assert commands.chosen(app._project()) == []
-    assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
-    assert service.ran == ["none", "chosen", "chosen"]
+    with pytest.raises(ValueError, match="no commands"):
+        app.run({"enabled": False, "choices": [CI]})
+    with pytest.raises(ValueError, match="no longer offered"):
+        app.run({"enabled": True, "choices": [{**CI, "source": None}]})
+    with pytest.raises(ValueError, match="elenco dei comandi"):
+        app.run({"enabled": True, "choices": []})
+    assert service.ran == ["none", "chosen"]
+    assert commands.chosen(app._project()) == [kept]
     monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
     with pytest.raises(ValueError, match="memory_gb"):
-        app.run({"choices": None, "memory_gb": 0})
-    app.run({"choices": None, "memory_gb": 8})  # the memory of the project's containers is kept with the button
-    assert commands.memory_gb(app._project()) == 8
-    app.run({"choices": None, "memory_gb": None})
-    assert commands.memory_gb(app._project()) is None and service.ran == ["none", "chosen", "chosen"]
+        app.run({"enabled": False, "memory_gb": 0})
+    app.run({"enabled": False, "memory_gb": 8})
+    waited(lambda: app._followed is app.context and app._following is None)
+    assert commands.chosen(app._project()) is None and commands.memory_gb(app._project()) == 8
+    assert service.ran == ["none", "chosen", "none"] and recorded == ["done"] * 3
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
@@ -2533,6 +2536,37 @@ def recording(levels, tmp_path):
     return app
 
 
+def test_each_analysis_keeps_its_own_pipeline_in_the_project_even_on_the_same_snapshot(levels, tmp_path):
+    from daodan.core import pipeline, snapshot_store
+    from daodan.core.pipeline import events
+    app = recording(levels, tmp_path)
+    run = levels.root / "runs" / "levels"
+    manifest = snapshot_store.resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+    bus = events.Bus(manifest.with_name(events.JOURNAL))
+    step = "run_and_observe"
+    bus.emit("step.started", step, step=step, requested=False)
+    bus.emit("step.skipped", step, step=step, requested=False, cause="off")
+    app._record(app.context)
+    assert app.recorded["state"] == "done", app.recorded
+    bus.emit("step.skipped", "unchanged", step="link_calls", reason="inputs unchanged")
+    bus.emit("step.started", step, step=step, requested=True)
+    bus.emit("analyzer.unavailable", "blocked", step=step, analyzer="test-runner", level="warning",
+             cause="container unavailable", remedy="start Docker", env_values={"secret": "local-only"})
+    bus.emit("step.finished", step, step=step, requested=True, outcome="none")
+    app._record(app.context)
+    assert app.recorded["state"] == "done", app.recorded
+    with closing(project_file.open_project(Path(app.context["project"]))) as db:
+        before, after = project_file.history(db)
+        assert project_rows.to_envelope(db)["meta"]["pipeline"] == after["pipeline"]
+    first, second = before["pipeline"]["steps"], after["pipeline"]["steps"]
+    assert [s["id"] for s in first] == [s["id"] for s in second] == list(pipeline.IDS)
+    assert first[6]["requested"] is False and first[6]["state"] == "skipped" and "outcome" not in first[6]
+    assert second[5]["reused"] and second[6]["requested"] is True and second[6]["outcome"] == "none"
+    assert second[6]["problems"][0]["remedy"] == "start Docker"
+    assert "local-only" not in json.dumps(after) and "problems" not in first[6]
+    assert first[0]["outcome"] == "total" and first[1]["actions"][0]["outcome"] == "total"
+
+
 def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_in_the_graph_and_the_history(
         levels, tmp_path):
     import tomllib
@@ -2568,6 +2602,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert shown["name"] == "Il server" and shown["manual"] is True and "conflict" not in shown
         told = request(port, "/api/app/project/history")[1]
         assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
+        assert "pipeline" in told["revisions"][0] and "pipeline" not in told["revisions"][1]
         (made,) = told["revisions"][1]["edits"]
         person = egress.person()  # one label signs a manual edit, a command and a network answer
         assert person and told["revisions"][1]["author"] == person
@@ -2612,10 +2647,13 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         server.server_close()
 
 
-def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(levels, tmp_path):
+def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_field_of_one_is_confirmed(
+        levels, tmp_path, monkeypatch):
     """`/api/app/project/records` lists the Meta-Code cards of the head; a card's field has its history and is
     confirmed by its key and pointer, as a node's name is, and the revision names the card."""
     from daodan.core import card_store, snapshot_store
+    # Other tests write cards on the same module-scoped snapshot.
+    monkeypatch.setattr(card_store, "default_cards_path", lambda manifest: tmp_path / "cards.sqlite")
     app = recording(levels, tmp_path)
     run_dir = levels.root / "runs" / "levels"
     manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
@@ -2810,7 +2848,7 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
             with pytest.raises(ValueError, match="solo confermare"):
                 app.command({**confirm, "action": action})
         with pytest.raises(ValueError, match="no repository"):
-            app.run({"preselected": True})
+            app.run({"enabled": True})
         state = app.command({**confirm, "runner": "tox"})
         assert state["commands"][1]["proposed_by"] == "assistant"
         saved = tmp_path / "saved.daodan"

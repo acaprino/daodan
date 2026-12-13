@@ -555,8 +555,10 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                     outcomes[language] = {"state": entry["state"], "engine": stage.get("engine"),
                                           **({"reason": entry["reason"]} if entry.get("reason") else {})}
                 _write_report(report_path, report)
+                result = planning.outcome([{"outcome": "total" if outcomes[language]["state"] == "fresh" else "none"}
+                                           for language in wanted])
                 bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
-                         analyzer=spec.name, languages=wanted, engine=stage.get("engine"))
+                         analyzer=spec.name, languages=wanted, engine=stage.get("engine"), outcome=result)
                 continue
         _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy, memory=memory)
         _write_report(report_path, report)

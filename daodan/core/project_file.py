@@ -1155,9 +1155,13 @@ def history(db: sqlite3.Connection) -> list[dict]:
                                           "field_path": path, "action": action, "base_rev": base_rev,
                                           "base": json.loads(base), "value": json.loads(value), "value_of": value_of})
     return [{"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary,
-             "opened": opened.get(rev, 0), "closed": closed.get(rev, 0), "edits": edits.get(rev, [])}
-            for rev, kind, author, created, summary in db.execute(
-                "SELECT rev, kind, author, created_at, summary FROM revisions ORDER BY rev")]
+             "opened": opened.get(rev, 0), "closed": closed.get(rev, 0), "edits": edits.get(rev, []),
+             **({"pipeline": json.loads(pipeline)} if pipeline else {})}
+            for rev, kind, author, created, summary, pipeline in db.execute(
+                "SELECT rev, kind, author, created_at, summary,"
+                " CASE WHEN kind = 'analysis' AND json_type(config_json, '$.pipeline.steps') = 'array'"
+                " THEN json_extract(config_json, '$.pipeline') END"
+                " FROM revisions JOIN analyses USING (analysis_id) ORDER BY rev")]
 
 
 def source_of(db: sqlite3.Connection) -> dict:

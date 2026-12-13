@@ -384,45 +384,32 @@ class App:
             self.offered = result
 
     def run(self, body: dict) -> dict:
-        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv,
-        env_profile?, env?, ci_steps?}], "env_values"?: [{kind, root, runner?, values: {name: value | null}}]}`
-        keeps the person's choice (`commands.choose`, `source` null for none in that slot; only variable source ids
-        enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
-        `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
-        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
-        With `"memory_gb"`, a whole number of GB or null, each container that builds, tests and starts the project
-        gets that memory from this run on (`commands.set_memory_gb`: kept on this machine, null the runner's own).
-        Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
-        (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
-        and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
+        """One decision for all observation. Overrides select alternatives and variable sources.
+        The local approval still names concrete commands. Typed values stay on this computer."""
+        from daodan.core import dynamic
         service, run_id = self._active()
-        project, preselect = self._project(), body.get("preselected")
-        if preselect not in (None, True) or (preselect is True) == ("choices" in body):
-            raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
-        if preselect is True and "env_values" in body:
-            raise ValueError('env_values cannot be sent with {"preselected": true}')
+        project, enabled = self._project(), body.get("enabled")
+        if not isinstance(enabled, bool) or "preselected" in body:
+            raise ValueError("the body needs a boolean enabled")
         self._idle("run the commands when it ends")
+        if enabled:
+            overrides = body.get("choices", [])
+            if not isinstance(overrides, list):
+                raise ValueError("the choices are a list")
+            reviewed = [commands._choice(project, one) for one in overrides]
+            choices = dynamic.all_commands(service.offer(run_id, check=True)["offered"], reviewed)
+            if "choices" in body and (len(choices) != len(reviewed) or any(one not in reviewed for one in choices)):
+                raise ValueError("L’elenco dei comandi è cambiato. Controlla i comandi e riprova.")
+        else:
+            if "choices" in body or "env_values" in body:
+                raise ValueError("a disabled run takes no commands or variables")
+            choices = None
         if "memory_gb" in body:
             commands.set_memory_gb(project, body["memory_gb"])
-        choices = body.get("choices")
-        env_values = body.get("env_values")
-        if preselect:
-            from daodan.core import dynamic
-            offered = service.offer(run_id, check=True)["offered"]
-            choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
-            if not choices:
-                raise ValueError("the last analysis offered no command to run")
-        if env_values is not None:
-            if choices is not None:
-                if not isinstance(choices, list):
-                    raise ValueError("the choices are a list, or null")
-                for one in choices:
-                    commands._choice(project, one)
-            commands.set_env_values(project, env_values)
+        if body.get("env_values") is not None:
+            commands.set_env_values(project, body["env_values"])
         commands.choose(project, choices)
-        if choices is None:
-            return self.state({})
-        self._start(service.index(run_id, run_commands="chosen")["engine"], "; the choice is kept for the next run")
+        self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
 
     def state(self, query: dict) -> dict:
@@ -644,9 +631,11 @@ class App:
                         "config": {"run_id": run, **{key: envelope["meta"].get(key)
                                                      for key in ("snapshot_digest", "modules_digest", "cards_digest")}}}
             from daodan.core import project_records
+            from daodan.core.pipeline import plan
             from daodan.core.snapshot_store import open_snapshot
             with open_snapshot(manifest) as store:
                 root = store["root"]
+            analysis["config"]["pipeline"] = plan.current(manifest, history=True)
             # the map, and what the run keeps beside it: cards, the system map and the decisions on the entries
             rows = project_rows.from_envelope(envelope, hashes) + project_records.rows(manifest, root)
             path = Path(context["project"])
