@@ -70,6 +70,12 @@ Require process ownership during HTTP readiness checks. In the [local control](.
 two commands could nominate a different service by printing its address. An app
 that passes readiness acquires no permission for other services.
 
+Constrain the driver's own script and source map reads to the app origin.
+Playwright's request client automatically followed a redirect to a second
+service in the [controlled test](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement).
+Disable automatic redirects for those reads. A same-origin redirect can now
+cost a source location. The application's own navigation stays unchanged.
+
 Reduce structured HTTP addresses before writing the browser report. Removing the
 query only from the login summary left it in the page and control records.
 Keep live capture disabled. The ordinary launcher still shares a network with the

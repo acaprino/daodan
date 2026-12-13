@@ -155,6 +155,11 @@ ones in `ACTIVE` and records a gap for the others.
   fragments from the HTTP addresses written for pages, links, requests, destinations,
   popups and script examples. Paths, labels, diagnostics and the application's own output
   can contain sensitive text. This reduction alone does not establish a safe export for traffic.
+- **Auxiliary reads.** The debugger and coverage collector match a script by parsed
+  protocol, host and effective port. The reader accepts a separate source map only
+  on that origin. It disables automatic redirects in its own Playwright client.
+  An unavailable map leaves the script unmapped. This restriction does not change
+  the redirects followed by the application's browser.
 - **Login walls:** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
   `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration gives no
   credential

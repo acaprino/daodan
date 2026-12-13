@@ -1284,6 +1284,35 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
 
+### Auxiliary script reads (before measurement)
+
+Use the production Playwright reader on Modal against two private loopback HTTP
+servers. One app references a map on the other server, a second uses a local map
+URL that redirects there. The second server must receive no requests. Also check
+a file reference from an HTTP script, mismatched origins including a port with
+the same prefix, credentials, and a valid map on the source origin. Count script
+and map reads under concurrency. If both apps reach the other server, limit
+auxiliary requests to the authorised origin and keep the script when its map
+cannot be read. Browser navigations and the application's own requests stay unchanged.
+Repeat `mixed-root` and `mixed-scope` on Kiri with this driver. Require unchanged
+server and browser digests, controls and attribution, zero external tunnels,
+and 13 and 12 exchanges respectively. Keep the prior measurements in Git.
+
+The [Playwright controls](../../tests/test_codebase_map_dynamic_explore.py) in
+`ap-dQzqck2J504XA9hAyq895y` saw one request to the other service in each
+network case. A separate HTTP script also supplied a file URL that the reader
+opened. The local map worked. With exact origin checks and automatic redirects
+disabled, the local map still works. Neither second service receives a request
+and the file map is unavailable to the HTTP reader. A same-origin redirect
+also stops at its first response, so attribution can be incomplete.
+
+The [root](results/exercise-mixed-root.json) (`ap-jCANCY7P3zb6l5stMqqHU1`) and
+[scoped](results/exercise-mixed-scope.json) (`ap-qqc1S10785Nthb5wnMvuXx`)
+Kiri runs retained the earlier browser and server digests, controls and source
+locations, with 13/13 and 12/12 exchanges. The external tunnel check and cleanup
+passed in both runs. Only timings and resource measurements changed.
+All 326 browser and benchmark tests passed in `ap-3DtZuyc0CF0pi2hkkCOkEq`.
+
 ### Ownership of the ready address (before measurement)
 
 Run the product's verified HTTP start on Modal with a Python command and a Node

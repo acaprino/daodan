@@ -9,7 +9,9 @@ The browser uses the full address in memory. Structured HTTP addresses in the dr
 exclude user information, queries and fragments. The login wall reads
 `WWW-Authenticate` on a 401. Daodan does not record an HTTP Archive (HAR) or run ZAP.
 
-The script reader shares pending reads within one exploration. The command store can bind
+The script reader shares pending reads within one exploration. It restricts its
+own requests to the app's origin and refuses redirects and embedded credentials.
+An HTTP script cannot nominate a local file as its source map. The command store can bind
 an explicit request to an approved start. The ordinary launcher records a gap when asked
 because it cannot establish the isolation below. The App and MCP offer no switch to turn it on.
 They can display reduced evidence from a saved analysis. A project file grants no permission.

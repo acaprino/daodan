@@ -10,17 +10,17 @@
  "registry": {
   "mcr.microsoft.com": {
    "reply": "once",
-   "seconds": 10.771,
+   "seconds": 8.666,
    "after": "ask"
   },
   "ghcr.io": {
    "reply": "once",
-   "seconds": 2.357,
+   "seconds": 9.695,
    "after": "ask"
   },
   "docker.io": {
    "reply": "once",
-   "seconds": 0.486,
+   "seconds": 1.082,
    "after": "ask"
   },
   "registry.npmjs.org": {
@@ -29,14 +29,14 @@
   }
  },
  "direct": {
-  "vm_kib": 815504,
+  "vm_kib": 789132,
   "reader": {
    "server": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
    "served": 13,
    "maps": 1,
    "passed": true
   },
-  "seconds": 15.404,
+  "seconds": 18.543,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -80,8 +80,8 @@
   "completed": true
  },
  "node": {
-  "vm_kib": 1270956,
-  "tmp_kib": 194564,
+  "vm_kib": 1290144,
+  "tmp_kib": 194560,
   "bindings": true,
   "inspected": 8,
   "external_check": true,
@@ -106,7 +106,7 @@
    "queue_left": 0,
    "queue_errors": 0,
    "queue_state": "drained",
-   "queue_seconds": 1.004,
+   "queue_seconds": 1.005,
    "messages": 13,
    "empty": true,
    "history": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
@@ -355,7 +355,7 @@
    },
    "passed": true
   },
-  "seconds": 34.189,
+  "seconds": 34.362,
   "cleanup": true,
   "exit": 0,
   "refused": [],

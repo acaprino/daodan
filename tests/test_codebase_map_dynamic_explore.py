@@ -119,6 +119,74 @@ def names(control: dict) -> set[str]:
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
 
 
+@pytest.mark.parametrize("case", ["external", "redirect", "local", "file"])
+def test_auxiliary_reads_stay_on_the_app_origin(tmp_path, browser, case):
+    """Two private listeners. A script's source map cannot grant the second one a visit."""
+    program = r"""
+    const http = require('node:http'), fs = require('node:fs'), { pathToFileURL } = require('node:url');
+    const { request } = require(process.env.DAODAN_PLAYWRIGHT);
+    const { scriptReader } = require(process.argv[1]);
+    const mode = process.argv[2], file = process.argv[3];
+    const serve = handler => new Promise(ok => {
+      const server = http.createServer(handler).listen(0, '127.0.0.1', () => ok(server));
+    });
+    const origin = server => 'http://127.0.0.1:' + server.address().port;
+    (async () => {
+      const hits = [], side = [];
+      const other = await serve((req, res) => { side.push(req.url); res.end(fs.readFileSync(file)); });
+      const target = origin(other) + '/other.map';
+      const source = await serve((req, res) => {
+        hits.push(req.url);
+        const refs = { external: target, redirect: '/jump', local: '/index.map', file: pathToFileURL(file).href };
+        if (req.url === '/app.js') return res.end('function f() {}\n//# sourceMappingURL=' + refs[mode]);
+        if (req.url === '/jump') return res.writeHead(302, { Location: target }).end();
+        res.end(fs.readFileSync(file));
+      });
+      const api = await request.newContext();
+      try {
+        const read = scriptReader(api, origin(source));
+        const url = origin(source) + '/app.js';
+        const [a, b] = await Promise.all([read(url), read(url)]);
+        console.log(JSON.stringify({ hits, side, same: a === b, source: !!a.text, mapped: !!a.map }));
+      } finally { await api.dispose(); source.close(); other.close(); }
+    })().catch(error => { console.error(error); process.exit(1); });
+    """
+    file = tmp_path / "toy.map"
+    file.write_text(json.dumps({"version": 3, "sources": ["a.js"], "names": [], "mappings": "AAAA"}))
+    result = subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs"), case, str(file)],
+                            env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True,
+                            capture_output=True, text=True, timeout=30)
+    expected = {"local": ["/index.map"], "redirect": ["/jump"]}.get(case, [])
+    assert json.loads(result.stdout) == {"hits": ["/app.js", *expected], "side": [], "same": True,
+                                         "source": True, "mapped": case == "local"}
+
+
+def test_script_origin_includes_the_whole_host_and_effective_port(browser):
+    program = """
+    const assert = require('node:assert/strict');
+    const { scriptReader } = require(process.argv[1]);
+    const calls = [];
+    const api = { get: async (url, opts) => {
+      calls.push([url, opts]);
+      return { ok: () => true, text: async () => 'ok' };
+    }};
+    (async () => {
+      const read = scriptReader(api, 'http://localhost:300');
+      for (const address of ['http://localhost:3000/app.js', 'http://localhost:300@other.test/',
+        'http://user:pass@localhost:300/', 'http://127.0.0.1:300/', 'https://localhost:300/',
+        'blob:http://localhost:300/id', 'not an address']) assert.equal((await read(address)).text, '');
+      const own = 'http://localhost:300/ok.js';
+      assert.equal((await read(own)).text, 'ok');
+      const standard = scriptReader(api, 'http://localhost');
+      const explicit = 'http://localhost:80/file.js';
+      assert.equal((await standard(explicit)).text, 'ok');
+      assert.deepEqual(calls, [[own, {maxRedirects: 0}], [explicit, {maxRedirects: 0}]]);
+    })().catch(e => { console.error(e); process.exit(1); });
+    """
+    subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs")],
+                   env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True, timeout=30)
+
+
 def test_pilot_closes_on_context_setup_output_and_disposal_errors(tmp_path, browser):
     program = """
     const assert = require('node:assert/strict');
@@ -190,7 +258,7 @@ def test_a_page_of_a_file_is_its_own_origin_and_its_script_is_the_project_s_own_
                      "console.log(JSON.stringify([o, e.where('file:///work/index.html?a=1#x', o), e.where('https://example.com/', o),"
                      " e.originOf('http://localhost:3000/a'), e.where('/b?c=1', 'http://localhost:3000'),"
                      " e.originOf('app://bundle/index.html')]));\n"
-                     "e.scriptReader(null)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
+                     "e.scriptReader(null, o)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
                      % (json.dumps(str(SCRIPTS / "dynamic/explore.cjs")), json.dumps((tmp_path / "a.js").as_uri())),
                      encoding="utf-8")
     done = subprocess.run(["node", str(probe)], capture_output=True, text=True, timeout=60,

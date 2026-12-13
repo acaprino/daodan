@@ -101,6 +101,9 @@ For each module, in this order; each later step runs only while the module's sta
 - Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
   in `explore-<n>.json` retain the origin and path only. Two visits can therefore have the
   same displayed address. Observed entries also omit queries from older HTTP records.
+- When reading scripts and separate source maps for attribution, the driver checks
+  the exact origin of each resource. A redirect response, an address with credentials
+  or a different origin supplies no attribution. Inline maps remain available.
 
 ### 5. What the run reports
 

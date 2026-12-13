@@ -105,7 +105,7 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] Riprodurre il timeout [sotto carico controllato](../../benchmarks/zap-proxy/results/driver-pressure-vite.json)
   (`49162818`). A 60 s restano le due azioni e l'ultimo conteggio di due messaggi.
   La corsa successiva chiude a 38/38. Resta ignota la causa del [primo timeout](../../benchmarks/zap-proxy/results/resilient-vite-initial.json).
-- [x] Per i comandi web verificati, [richiedere che la porta appartenga al gruppo avviato](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
+- [x] In `4d8c3f4c`, per i comandi web verificati, [richiedere che la porta appartenga al gruppo avviato](../../benchmarks/zap-proxy/README.md#ownership-of-the-ready-address-before-measurement)
   prima della richiesta HTTP e dopo la risposta. Con Node e Python il servizio estraneo
   passa da due richieste ricevute a zero. La verifica riguarda l'avvio del processo.
 - [ ] Derivare dall'autorizzazione effettiva dell'esplorazione i servizi locali ammessi,
@@ -188,7 +188,10 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser. In `tests/test_codebase_map_container.py` verificare che `fetch` riceva solo gli output ordinari.
-- [ ] In `dynamic/explore.cjs` controllare ogni destinazione con il parser URL e distinguere
+- [x] Nel [lettore degli script](../../benchmarks/zap-proxy/README.md#auxiliary-script-reads-before-measurement)
+  verificare protocollo, host e porta effettiva. Bloccare i redirect automatici del lettore
+  e le mappe fuori origine. Una mappa assente può lasciare la funzione senza posizione.
+- [ ] In `dynamic/explore.cjs` controllare ogni destinazione del browser con il parser URL e distinguere
   risposte dalla rete, cache, service worker ed errori. Contare aperture, chiusure e scambi
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
 - [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.

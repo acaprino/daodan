@@ -152,16 +152,31 @@ const offsetToLine = (text, offset) => { // V8 gives an offset into the script; 
   return [line, offset - (before.lastIndexOf('\n') + 1)];
 };
 
-// The scripts' texts and their source maps, once per script (an inline map, or the file the comment names).
-function scriptReader(api) {
+// A port prefix, inherited blob origin or embedded credentials grant no read.
+function ownScript(address, origin) {
+  try {
+    const url = new URL(address);
+    return !url.username && !url.password && url.protocol + '//' + url.host === origin;
+  } catch { return false; }
+}
+
+// Each auxiliary read is a new request. Playwright follows redirects by
+// default, without an origin check between hops. Leave such scripts unmapped.
+function scriptReader(api, origin) {
   const cache = new Map();
+  const get = async from => {
+    if (!ownScript(from, origin)) throw new Error('outside the application');
+    if (origin === 'file://') return fs.readFileSync(fileURLToPath(from), 'utf8');
+    const response = await api.get(from, { maxRedirects: 0 });
+    if (!response.ok()) throw new Error('source unavailable');
+    return response.text();
+  };
   return url => {
     // Own the pending read before another tab can request the script or its map.
     // Keep the original result (including an unmapped script) only for this reader.
     if (!cache.has(url)) cache.set(url, (async () => {
       let text = '', map = null;
-      const file = url.startsWith('file:'); // the script is the file itself: read where it lies, as its map is
-      const get = async from => from.startsWith('file:') ? fs.readFileSync(fileURLToPath(from), 'utf8') : (await api.get(from)).text();
+      const file = origin === 'file://' && ownScript(url, origin);
       try {
         text = await get(url);
         const comment = /\/\/# sourceMappingURL=(\S+)\s*$/m.exec(text);
@@ -184,7 +199,7 @@ async function ran(cdp, read, origin, unmapped) {
   const { result } = await cdp.send('Profiler.takePreciseCoverage');
   const found = new Map();
   for (const script of result) {
-    if (!script.url || !script.url.startsWith(origin) || LIBRARY.test(script.url)) continue;
+    if (!script.url || !ownScript(script.url, origin) || LIBRARY.test(script.url)) continue;
     const { text, map, file } = await read(script.url);
     for (const fn of script.functions) {
       const range = fn.ranges[0];
@@ -412,7 +427,7 @@ async function explore(ready, out, name, seeds, pilot, running) {
 
 async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
   const hit = new Set(), cut = [];
-  const read = scriptReader(api), unmapped = new Set();
+  const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
@@ -429,7 +444,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
       cdp.on('Debugger.paused', event => { // the first pause of a press names the handler; every pause resumes at once
         const top = event.callFrames[0], url = top && scripts.get(top.location.scriptId);
-        if (!state.frame && url && url.startsWith(origin)) state.frame = { frame: top, url };
+        if (!state.frame && url && ownScript(url, origin)) state.frame = { frame: top, url };
         cdp.send('Debugger.resume').catch(() => {});
       });
       await cdp.send('Profiler.enable');

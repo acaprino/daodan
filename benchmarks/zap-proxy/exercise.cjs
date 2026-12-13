@@ -61,7 +61,7 @@ async function scriptCache() {
         else if (target === url + '.map') ++maps;
         else throw new Error('unexpected script');
         return api.get(target, { maxRedirects: 0 });
-      } });
+      } }, origin);
       const first = read(url);
       if (timing === 'serial') await first;
       const [a, b] = await Promise.all([first, timing === 'shared' ? first : read(url)]);
@@ -74,8 +74,8 @@ async function scriptCache() {
       const read = scriptReader({ get: async () => {
         ++failed;
         throw Object.assign(new Error('fixture'), { name });
-      } });
-      const next = scriptReader({ get: async () => ({ text: async () => 'separate' }) });
+      } }, origin);
+      const next = scriptReader({ get: async () => ({ ok: () => true, text: async () => 'separate' }) }, origin);
       const [a, b, c] = await Promise.all([read(url), read(url), next(url)]);
       if (failed !== 1 || a !== b || a.text || a.map || c.text !== 'separate') throw new Error('reader isolation');
     }
@@ -191,7 +191,7 @@ async function pilot() {
           const text = await scripts.get(args[0]);
           if (typeof text !== 'string') throw new Error('script unavailable');
           ++reused;
-          return { text: async () => text };
+          return { ok: () => true, text: async () => text };
         }
         if (maps && ![origin + '/actions.js', origin + '/actions.js.map'].includes(args[0])) {
           throw new Error('unexpected script');
@@ -204,7 +204,7 @@ async function pilot() {
           extra.push(['GET', args[0], response.statusCode]);
           const text = await require('node:stream/consumers').text(response);
           if (response.statusCode !== 200) throw new Error('script status');
-          return { text: async () => text };
+          return { ok: () => true, text: async () => text };
         }
         const response = auxiliary ? await get(args[0], { maxRedirects: 0 }) : await get(...args);
         if (auxiliary) extra.push(['GET', response.url(), response.status()]);
