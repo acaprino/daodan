@@ -263,6 +263,31 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
     assert len(set(before.values())) == 2
 
 
+def test_a_step_whose_confidence_changes_walks_the_same_edge_with_a_new_version(tmp_path):
+    hashes = {"src/a.py": A, "src/b.py": B}
+    path = tmp_path / "project.daodan"
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(envelope(), hashes), {}))
+
+    def walked(db, rev=None):  # the edges the steps walk, by their site: their key names the grade, the site does not
+        return {row["fields"]["attributes"]["site"]: (row["id"], row["fields"]["grade"])
+                for row in project_file.state(db, rev).values()
+                if row["kind"] == "edge" and row["fields"]["attributes"].get("site")
+                and row["fields"]["kind"] in ("chiama", "usa")}
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        before = walked(db)
+        again = envelope()
+        again["flows"][0]["steps"][0]["confidence"] = "inferred"
+        rev = project_file.analyse(db, rows=project_rows.from_envelope(again, hashes), hashes=hashes,
+                                   source=_source(hashes), analysis={"daodan_version": "test", "config": {}}, author="daodan")
+        after = walked(db)
+        changes = project_file.changes(db, rev - 1, rev)
+    assert {site: grade for site, (_, grade) in before.items()} == {"src/a.py:2": "confirmed", "src/b.py:2": "confirmed"}
+    assert after["src/a.py:2"] == (before["src/a.py:2"][0], "inferred") and after["src/b.py:2"] == before["src/b.py:2"]
+    assert before["src/a.py:2"][0] in changes["changed"] and not changes["added"] and not changes["removed"]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The same node at the next analysis
 
