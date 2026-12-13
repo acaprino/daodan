@@ -2,7 +2,8 @@
 
 ## Status
 
-**The [local redirect trial](#local-redirect-results) passed for two declared destinations.**
+**[Live capture stays disabled](#driver-coverage-and-recovery-results).** The
+[local redirect trial](#local-redirect-results) passed for two declared destinations.
 The [isolated proxy in Kiri](#kiri-isolation-results) kept the scanner private in the synthetic tests.
 The original routing rule still changes two local redirects. A benchmark-only client restored
 the source locations lost by the isolated driver on the two script fixtures.
@@ -25,7 +26,7 @@ compares it with offline ZAP in a separate container. The earlier experiments as
 
 ## Component
 
-Nothing in `daodan/` uses ZAP. The probes measure ZAP 2.17.1 and the Chromium version used by
+Daodan reads saved metadata but does not launch ZAP. The probes measure ZAP 2.17.1 and the Chromium version used by
 `daodan/core/dynamic/explore.cjs` (`browserPilot`). The original fixture is synthetic. The extended
 cases also run the two declared in-tree test applications inside Kiri.
 
@@ -1166,3 +1167,22 @@ Kiri. An abrupt restart during traffic and independent host inspection remain un
 application's network. The fixtures cannot establish isolation, service permissions or
 full worker accounting for that launcher. A missing guarantee must keep the original
 exploration available and must never produce a complete verdict.
+
+### Ordinary launcher control (before measurement)
+
+In the standard Modal engine test VM run a fixed local HTML page served by Python in
+Kiri through the product's actual web exploration. Supply a start choice with the
+optional request. Require one ready app, one observed button press, one saved exploration,
+an explicit missing-isolation gap, no passive verdict and no reusable result. Use normal
+preparation and permissions. This exercises the fallback independently of the isolated
+benchmark. A web pilot failure or an empty result fails this control.
+
+**Result on 13 December.** In Modal run `ap-lFY9rrbGOsnQdoQaU3mZO6`, the
+[ordinary launcher test](../../tests/test_codebase_map_dynamic_app.py) passed in
+51.64 s with Kiri 0.3.2. Chromium pressed the button once. The saved observation
+contained `passive_scan_not_started`, no scanner result and no cache entry.
+Run it separately from the tests that use a simulated engine.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation -q"
+```

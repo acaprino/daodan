@@ -1,6 +1,8 @@
 # Piano di implementazione di ZAP come proxy passivo in Kiri
 
-**Stato al 13 dicembre 2026** · Proposta in [backlog](../backlog.md). **Z0 verificata, Z1 in verifica sui casi sintetici**.
+**Stato al 13 dicembre 2026** · Proposta in [backlog](../backlog.md). **Proxy disabilitato nel prodotto**.
+Z0 verificata. Z1 e Z2 hanno controlli sintetici e una protezione nel motore.
+Z3 è verificata con dati sintetici. Z4 è parziale.
 La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento atteso e
 l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
@@ -15,7 +17,9 @@ Il pod condiviso resta come controllo positivo. Nelle [prove estese](../../bench
 il router iniziale cambia due redirect locali e il lettore ordinario perde i riferimenti al sorgente.
 Le [prove di recupero](../../benchmarks/zap-proxy/README.md#recovery-results) conservano le due azioni
 su Bun e Vite anche quando ZAP cade prima dell'esplorazione o della lettura dei risultati.
-La funzione resta fuori dal prodotto.
+Nelle [nuove prove](../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
+il lettore del prodotto conserva i riferimenti. Resta uno scambio non contato con un service worker
+alla radice. Il pilota ordinario condivide ancora la rete dell'app.
 
 | Fase | Dipende da | Cosa deve restare nel repository |
 |---|---|---|
@@ -94,10 +98,9 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] [Ripetere su `develop`](../../benchmarks/zap-proxy/README.md#verification-on-develop)
   con il launcher aggiornato di `01041f43`. L'immagine Modal usa le dipendenze del motore.
   Su Bun e Vite sono passati tutti i 14 casi, compresi i controlli dopo i guasti.
-- [ ] Riprodurre il [timeout di Vite](../../benchmarks/zap-proxy/results/resilient-vite-initial.json)
-  sotto carico controllato. In una prima serie la lettura dopo la visita ha superato il limite
-  di 60 s senza due campioni vuoti. Verificare che restino disponibili l'esplorazione e l'ultimo
-  conteggio noto. Tenere il limite e verificare la causa prima di considerare stabile la scansione.
+- [x] Riprodurre il timeout [sotto carico controllato](../../benchmarks/zap-proxy/results/driver-pressure-vite.json)
+  (`49162818`). A 60 s restano le due azioni e l'ultimo conteggio di due messaggi.
+  La corsa successiva chiude a 38/38. Resta ignota la causa del [primo timeout](../../benchmarks/zap-proxy/results/resilient-vite-initial.json).
 - [ ] Derivare dall'autorizzazione effettiva dell'esplorazione i servizi locali ammessi,
   anche con più app e servizi nella stessa rete. La prova usa due servizi scelti dal controllore.
   Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
@@ -107,8 +110,11 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   su base `15dc7a05`. Provare separatamente la [coda con due messaggi](../../benchmarks/zap-proxy/results/exercise-pending.json).
   Dopo la terminazione forzata del processo proprietario, Kiri rimuove le risorse registrate
   della prova e conserva il volume dell'altra corsa nella stessa VM.
-- [ ] Provare il recupero dopo riavvio della VM. Controllare anche dall'esterno porte, file
-  e dati temporanei. Per WSL 2 verificare separatamente inoltro di localhost e condivisioni.
+- [x] [Ripristinare il disco in una seconda VM Linux](../../benchmarks/zap-proxy/README.md#kiri-receipts-across-linux-boots)
+  (`49162818`). A parità di PID, l'identità di avvio distingue i due proprietari.
+  Kiri libera i due volumi vecchi e conserva quello corrente.
+- [ ] Provare un riavvio improvviso durante una visita e controllare dall'esterno porte, file
+  e dati temporanei. La verifica riguarda la VM Linux. Una piattaforma diversa richiede prove proprie.
 - [x] Misurare sul pilota Chromium di `15dc7a05` una coppia a freddo e tre a caldo sia per
   [Bun](../../benchmarks/zap-proxy/results/exercise-bun-dev.json) sia per
   [Vite](../../benchmarks/zap-proxy/results/exercise-vite-react.json). Le mediane aggiuntive sono
@@ -131,10 +137,15 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   su base `15dc7a05`. Con la modifica sperimentale da entrambi i lati passano quattro coppie
   su quattro. ZAP vede 36 risposte del browser e due letture del client Node. Tornano tutti
   i sette riferimenti. La mediana aggiuntiva a caldo è 26,53 s.
-- [ ] Verificare su più app la condivisione delle sole letture equivalenti già in corso
-  in `dynamic/explore.cjs`. Mantenere separati dati di app e sessioni diverse. Controllare
-  errori, timeout e annullamento prima di ripetere il confronto.
-- [ ] Verificare insieme le letture ausiliarie, la cache e i service worker. Ripetere
+- [x] In `49162818` il lettore di `dynamic/explore.cjs` condivide le letture in corso per URL
+  nella singola esplorazione. [Test](../../tests/test_codebase_map_dynamic_explore.py) su errore,
+  timeout, annullamento e lettori distinti. [Quattro coppie su quattro](../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
+  sia su Bun sia su Vite preparato. Le mediane a caldo sono 24,514 s e 24,648 s.
+- [x] Verificare insieme letture ausiliarie, cache e service worker limitato a `/sw/`
+  (`49162818`). Le [due prove](../../benchmarks/zap-proxy/README.md#mixed-browser-control) contano
+  12/12 scambi, una risposta dalla cache e due dal worker.
+- [ ] Risolvere il [caso alla radice](../../benchmarks/zap-proxy/results/mixed-initial.json).
+  Chromium e il lettore contano 12 richieste, il server 13. Manca un GET di `/worker.js`. Ripetere
   il confronto completo con i [limiti dichiarati](../../benchmarks/zap-proxy/README.md#later-comparisons-z1z4-proposed-limits-set-before-measurement).
   Misurare i massimi effettivi di memoria e spazio temporaneo. Nessuna seconda esecuzione automatica.
 
@@ -148,10 +159,12 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
 
 ## Z2 · Autorizzare l'esplorazione e verificare ogni scambio
 
-- [ ] In `commands.py`, `dynamic/__init__.py`, App e MCP distinguere il consenso ZAP dall'autorizzazione
-  ad avviare l'app. Includerlo nell'approvazione locale del progetto. `preselected` da solo, un file
-  importato, un comando proposto o una review non danno consenso. Provare revoca, scelta assente,
-  passo saltato, soli test o servizi e pilot non supportati (`passive_scan_not_piloted` se richiesto).
+- [x] In `da459f32` la scelta esplicita entra nell'[approvazione locale](../../tests/test_codebase_map_commands.py)
+  del comando di avvio. [Prove del piano](../../tests/test_codebase_map_dynamic_app.py) su revoca,
+  file importato, proposta, comando cambiato, preselezione, passo saltato, soli test e pilota escluso.
+  La [prova Kiri](../../benchmarks/zap-proxy/README.md#ordinary-launcher-control-before-measurement)
+  mantiene l'azione e registra `passive_scan_not_started` senza isolamento verificato.
+- [ ] Offrire la scelta nell'App e in MCP solo dopo la verifica della piattaforma. Nessuna review può autorizzare l'avvio.
 - [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser. In `tests/test_codebase_map_container.py` verificare che `fetch` riceva solo gli output ordinari.
@@ -166,9 +179,10 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
   valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici
   assenti dai file `.env`. Controllare anche gli output ordinari di esplorazione e i log.
-- [ ] In `dynamic/app.py` e `dynamic/execution_cache.py` distinguere il profilo richiesto, la versione
-  degli strumenti e l'esito. Una scansione mancante o parziale richiede una nuova esplorazione autorizzata.
-  Verificare le sequenze spento → acceso, errore → nuova corsa, acceso → spento e cambio versione.
+- [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
+  riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
+  nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).
+- [ ] Verificare il cambio di versione e le sequenze con profilo attivo quando sarà disponibile il percorso isolato.
 
 **Criterio di accettazione.** A funzione spenta, zero preparazione, instradamento o lacune ZAP. Provare due app,
 richieste duplicate, GET e POST sulla stessa rotta, origine diversa, proxy interrotto e coda scaduta.
@@ -177,15 +191,15 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
 
 ## Z3 · Salvare e riaprire le evidenze
 
-- [ ] In `project_records.py` produrre un record `zap` per app con identità stabile e provenienza
-  dello strumento. Distinguere l'applicazione dalla porta temporanea. Riutilizzare `technical_records`,
-  `evidence` e `version_evidence` dello schema esistente.
-- [ ] In `project_file.py` risolvere la versione del record prima di scrivere l'evidenza nella stessa
-  transazione. Conservare `record_version` in scrittura, lettura e confronto delle revisioni.
-  In `project_rows.py` preservare le evidenze `artifact` in entrambe le direzioni accanto a `source`.
-- [ ] In `visual.py` collegare l'avviso solo quando app, metodo e rotta o pagina individuano
-  un ingresso unico. Verificare che la sanitizzazione non crei corrispondenze spurie. Conservare
-  gli altri avvisi nel record e contarli in `alert_without_entry`.
+- [x] `da459f32` salva un [record di sola lettura per app](../../tests/test_codebase_map_project_rows.py)
+  con versione e provenienza dello strumento. La chiave dipende dalla radice dell'app.
+- [x] `da459f32` risolve `record_version` e il puntatore JSON nella stessa transazione.
+  [Prove di rollback](../../tests/test_codebase_map_project_file.py) sui riferimenti mancanti o superati.
+  [Quattro revisioni](../../tests/test_codebase_map_project_rows.py) conservano la storia delle evidenze
+  `artifact` accanto a `source`, anche dopo la rimozione dell'ultimo avviso.
+- [x] In `da459f32` il [controllo sintetico](../../benchmarks/zap-proxy/test_delivery.py) collega
+  cinque avvisi con app, metodo e percorso esatto a un unico gestore. Gli altri 18 restano
+  nel record e in `alert_without_entry`. Esclusi percorsi mascherati, ambigui e mai visitati.
 
 **Criterio di accettazione.** Estendere `tests/test_codebase_map_project_file.py` e `tests/test_codebase_map_project_rows.py`.
 Salvare, chiudere, riaprire e ripetere l'analisi con avvisi cambiati e poi assenti. Ogni revisione
@@ -193,12 +207,15 @@ deve risolvere il proprio avviso. Un riferimento invalido annulla la scrittura s
 
 ## Z4 · Verificare la consegna e decidere il rilascio
 
-- [ ] Mostrare nell'App i conteggi per rischio e in `viewer/src/details.tsx` le evidenze con i componenti
-  Sigrid. Distinguere chiaramente analisi incompleta e analisi completa senza avvisi. Verificare anche
-  il progetto riaperto senza sorgenti.
-- [ ] In `mcp_service.py` e `mcp_server.py` estendere lo strumento esistente che legge gli ingressi
-  per restituire evidenze e lacune. Documentare la risposta. Nella [review](../architecture/services/review.md) passare
-  l'avviso come `tool-reported` solo al revisore del gestore identificato. Nessun avvio dalla review.
+- [x] `7abbdb66` mostra conteggi per rischio ed evidenze nei dettagli dell'App e della mappa.
+  [Prove di presentazione](../../viewer/test/app-group.test.ts) per analisi incompleta o completa senza avvisi
+  e [prova Chromium](../../viewer/test/browser.mjs) sulle due pagine compilate con dati sintetici.
+  `da459f32` verifica la [riapertura senza sorgenti](../../benchmarks/zap-proxy/test_delivery.py) nel servizio App.
+- [x] `da459f32` documenta la risposta di `codebase_map_flows` e verifica con lo stesso
+  [campione](../../benchmarks/zap-proxy/test_delivery.py) copertura, lacune ed evidenze
+  `tool-reported` negli ingressi e nella scheda del gestore.
+- [ ] Nella [review](../architecture/services/review.md) consegnare l'avviso solo al revisore del gestore
+  identificato. La scheda del flusso e il pacchetto del revisore sono due passaggi distinti.
 - [ ] Seguire un avviso sintetico dal browser al record, all'App, alla risposta MCP e al pacchetto del
   revisore. Confrontare riferimenti e valori ripuliti. Provare una pagina di controllo, un ingresso
   ambiguo e uno mai visitato. Il solo HTTP 500 non dimostra la presenza di un traceback.

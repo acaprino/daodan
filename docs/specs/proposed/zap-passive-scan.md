@@ -7,6 +7,11 @@ browser in Daodan's container. `daodan/core/dynamic/explore.cjs` opens a fresh C
 (`browserPilot`). It records the method and URL of each fetch or XHR. The login wall reads
 `WWW-Authenticate` on a 401. Daodan does not record an HTTP Archive (HAR) or run ZAP.
 
+The script reader shares pending reads within one exploration. The command store can bind
+an explicit request to an approved start. The ordinary launcher records a gap when asked
+because it cannot establish the isolation below. The App and MCP offer no switch to turn it on.
+They can display reduced evidence from a saved analysis. A project file grants no permission.
+
 ## Proposal
 
 **Run ZAP as a passive HTTP proxy in its own Kiri container inside the Linux analysis VM.**
@@ -157,6 +162,11 @@ The isolated driver lost seven source locations on the Vite fixture. Reusing the
 recovered all seven in the benchmark. An external map required a separate client. On two
 fixed resource URLs the [Node client](../../../benchmarks/zap-proxy/results/exercise-maps-node.json)
 preserved both locations and all ten exchanges. [Sharing pending reads on both sides](../../../benchmarks/zap-proxy/results/exercise-vite-shared.json)
-also preserved all seven Vite locations and all 38 exchanges across four pairs. These changes
-are confined to the benchmark. The [implementation plan](../../plans/zap-passive-scan.md)
-keeps integration blocked until exploration parity, recovery and resource limits are verified.
+also preserved all seven Vite locations and all 38 exchanges across four pairs.
+
+The [driver comparison](../../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
+repeated the matched pairs with shared reads in the product driver. The isolated client remains
+in the benchmark. A root-scoped worker caused one more server request than the pilot counted.
+The reduced report from the scoped control exercises persistence and display. It omits all
+parameters and evidence fragments. The [implementation plan](../../plans/zap-passive-scan.md)
+keeps live capture disabled until the outstanding isolation and coverage checks pass.

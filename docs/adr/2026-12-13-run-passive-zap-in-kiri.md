@@ -58,6 +58,13 @@ kept the exploration when queue confirmation timed out. The slow run and permiss
 from actual project approvals remain open.
 Keep ordinary exploration available with ZAP off.
 
+The [driver and recovery trials](../../benchmarks/zap-proxy/README.md#driver-coverage-and-recovery-results)
+confirmed source attribution on both fixtures and retained the visit when the queue timed
+out under load. Kiri also reclaimed stale resources on a restored filesystem despite PID
+reuse. The ordinary launcher still shares a network with the app, and the original
+worker control missed one of thirteen requests. Keep live capture disabled. Saved
+observations can be read independently of permission to launch a new exploration.
+
 ## Evidence
 
 - [Shared loopback control and isolated networks](../../benchmarks/zap-proxy/README.md#kiri-isolation-results)
