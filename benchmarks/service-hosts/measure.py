@@ -78,6 +78,7 @@ def measure(manifest, node):
 @pytest.mark.parametrize("name", ["literals", "atuin", "healthchecks", "caprine"])
 def test_measure(tmp_path, name):
     from daodan.core import snapshot
+    from daodan.core.indexers import runtime
     from daodan.core.snapshot_store import open_snapshot
 
     project = tmp_path / "input"
@@ -87,22 +88,25 @@ def test_measure(tmp_path, name):
     snapshot.read_project(project, manifest)
     with open_snapshot(manifest) as store:
         files = [rel for rel, _ in store.iter_listed()]
-    readings = []
-    for _ in range(3):
-        command = [sys.executable, "-B", __file__, str(manifest), shutil.which("node")]
-        result = subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True)
-        readings.append(json.loads(result.stdout))
-    sites = readings[0]["sites"]
-    assert files and all(r["sites"] == sites for r in readings)
-    summary = {k: max(r[k] for r in readings) for k in ("worker_kib", "node_kib")}
-    summary.update(ms=statistics.median(r["ms"] for r in readings), files=len(files), sites=len(sites),
-                   digest=hashlib.sha256(json.dumps(sites).encode()).hexdigest(), gaps=readings[0]["gaps"][:12])
+
+    def profile(node):
+        command = [sys.executable, "-B", __file__, str(manifest), node]
+        readings = [json.loads(subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True).stdout)
+                    for _ in range(3)]
+        assert files and all(r["sites"] == readings[0]["sites"] for r in readings)
+        stats = {k: max(r[k] for r in readings) for k in ("worker_kib", "node_kib")}
+        return readings[0], dict(stats, ms=statistics.median(r["ms"] for r in readings))
+
+    record, summary = profile(shutil.which("node"))
+    sites = record["sites"]
+    summary.update(files=len(files), sites=len(sites),
+                   digest=hashlib.sha256(json.dumps(sites).encode()).hexdigest(), gaps=record["gaps"][:12])
     if name == "literals":
         actual = {(p, line) for ident, host, p, line in sites if ident == "telegram" and host == "api.telegram.org"}
         summary.update(missing=sorted(EXPECTED - actual), extra=sorted(actual - EXPECTED), excluded=sorted(SOURCES.keys() - set(files)))
     else:
         summary["by_file"] = [[ident, p, line] for ident, _, p, line in sites][:60]
-    print("HOST-MEASURE", name, readings[0]["version"], json.dumps(summary), flush=True)
+    print("HOST-MEASURE", name, record["version"], json.dumps(summary), flush=True)
     verified = tmp_path / "verified"
     for rel in files:
         (verified / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -115,15 +119,11 @@ def test_measure(tmp_path, name):
     print("HOST-API", name, len(api), "only API", [s for s in api if s not in sites][:30],
           "only Daodan", [s for s in sites if s not in api][:30], flush=True)
     assert api == sites
+    # The Modal test image and the product pin different Node releases.
+    other, pinned = profile(runtime.node(project) / "node")
+    assert other["sites"] == sites
+    print("HOST-PIN", name, runtime.NODE_VERSION, json.dumps(pinned), flush=True)
     if name == "literals":
-        from daodan.core.indexers import runtime
-
-        # The Modal test image and the product pin different Node releases.
-        pinned = runtime.node(project) / "node"
-        result = subprocess.run([*command[:-1], pinned], cwd=ROOT, timeout=360, capture_output=True, check=True)
-        other = json.loads(result.stdout)
-        assert other["sites"] == sites
-        print("HOST-PIN", runtime.NODE_VERSION, "node_kib", other["node_kib"], "ms", other["ms"], flush=True)
         assert actual == EXPECTED
         assert len(actual) == len(sites)
     else:
