@@ -79,6 +79,7 @@ def measure(manifest, node):
     print(json.dumps({"version": stack_analyser.VERSION, "ms": round(elapsed * 1000), "hints": hints,
                       "node_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
                       "worker_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                      "unreadable": [g["path"] for g in record["gaps"] if g["kind"] == "host_values_unreadable"],
                       "gaps": sorted(g["kind"] for g in record["gaps"]), "sites": sites}))
 
 

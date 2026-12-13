@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 CASES = json.loads(Path(__file__).with_name("cases.json").read_bytes())
+MISSED = set()
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["repo"] for c in CASES])
@@ -23,10 +24,11 @@ def test_site(tmp_path, case):
         files = {path for path, _ in store.iter_listed()}
     assert case["path"] in files
     record = read_once(manifest, runtime.node(project) / "node")
+    assert not {"host_contract_missing", "evidence_malformed", "checker_failed"}.intersection(record["gaps"])
+    assert case["path"] not in record["unreadable"]
     site = [case[key] for key in ("tech", "host", "path", "line")]
-    literal = site in record["sites"]
-    hint = [case["basis"], *site] in record["hints"]
+    actual = [["literal", *s] for s in record["sites"] if s[-2:] == site[-2:]]
+    actual += [h for h in record["hints"] if h[-2:] == site[-2:]]
     print("HOST-CASE", case["repo"], len(files), record["ms"], record["node_kib"], len(record["sites"]),
-          len(record["hints"]), "literal" if literal else case["basis"] if hint else "missing", flush=True)
-    assert literal == (case["basis"] == "literal")
-    assert hint == (case["basis"] != "literal")
+          len(record["hints"]), actual[0][0] if actual else "missing", flush=True)
+    assert actual == ([] if CASES.index(case) + 1 in MISSED else [[case["basis"], *site]])
