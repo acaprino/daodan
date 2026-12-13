@@ -17,12 +17,17 @@ import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
 import { registeredRules } from './register.js';
 
-import type { Declaration } from './types/index.js';
+import type { AnalyserJson, Declaration } from './types/index.js';
 
 import './autoload.js';
 
 // Typed explicitly: TypeScript only narrows after a `never` call such as program.error() on an annotated name.
 const program: Command = new Command();
+
+/** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
+function findings({ evidence, declarations, childs }: AnalyserJson): object {
+  return { evidence, declarations, childs: childs.map((child) => findings(child)) };
+}
 
 /** Splits a comma-separated option value. Entries are trimmed and empty ones dropped, so `""` is an empty list. */
 function parseList(value: string): string[] {
@@ -105,6 +110,7 @@ function fail(...message: string[]): never {
 const analysisOptions = {
   output: '--output',
   flat: '--flat',
+  evidenceOnly: '--evidence-only',
   declarations: '--declarations',
   skipDirs: '--skip-dirs',
   ignore: '--ignore',
@@ -121,6 +127,7 @@ program
   )
   .option('-o, --output <FILENAME>', 'output json to a file', 'output.json')
   .option('--flat', 'flatten the output', false)
+  .option('--evidence-only', 'write only evidence and sited declarations for each component', false)
   .option(
     '--declarations <FILE>',
     'JSON file with an array of declarations that other tools already read'
@@ -145,6 +152,7 @@ program
         catalogue?: string;
         output?: string;
         flat: boolean;
+        evidenceOnly: boolean;
         declarations?: string;
         skipDirs?: string;
         ignore?: string;
@@ -268,9 +276,10 @@ program
       const output = options.flat ? flatten(res, { merge: true }) : res;
       try {
         // The base the provider writes its paths with, which is what has to come off them.
+        const json = output.toJson(provider.basePath, true);
         await writeAtomically(
           outputFile,
-          JSON.stringify(output.toJson(provider.basePath, true), undefined, 2)
+          options.evidenceOnly ? JSON.stringify(findings(json)) : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {
         fail(`Output "${outputFile}":`, (err as Error).message);

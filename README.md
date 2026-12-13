@@ -65,7 +65,7 @@ npm install -g https://github.com/acaprino/stack-analyzer-daodan/releases/downlo
 The `.tgz` holds every dependency, so it installs without reaching the npm registry. Once installed:
 
 ```bash
-npx stack-analyzer-daodan <PATH> [--output=<filename>] [--flat] [--declarations=<file>] [--skip-dirs=<names>] [--ignore=<paths>] [--perimeter=<file>]
+npx stack-analyzer-daodan <PATH> [--output=<filename>] [--flat] [--evidence-only] [--declarations=<file>] [--skip-dirs=<names>] [--ignore=<paths>] [--perimeter=<file>]
 npx stack-analyzer-daodan --catalogue=<file>
 ```
 
@@ -158,6 +158,7 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
   with a drive letter, such as `C:/gen`, or that has a `..` in it, is not inside the analysed folder: the CLI names
   it, exits with code 1 and analyses nothing.
 
+- `--evidence-only` writes only `evidence`, optional `declarations` and `childs` for each component. This keeps legacy dependency tuples with private Git URLs out of the output.
 - `--perimeter <FILE>` takes both lists from a JSON file, for lists too long for a command line:
   `{"skipDirs": ["name", "name"], "ignore": ["path", "path"]}`. A key left out means what the option left out means, and the
   entries follow the same rules as the options, taken as written. It cannot be used with `--skip-dirs` or `--ignore`.
@@ -187,7 +188,7 @@ node dist/cli.js /my/project --perimeter perimeter.json
 ### The catalogue of rules
 
 `--catalogue <FILE>` writes the rules the analyser knows, without analysing anything: no project is given and no file
-of any project is read. It stands alone, so with a project path or with `--output`, `--flat`, `--declarations`,
+of any project is read. It stands alone, so with a project path or with `--output`, `--flat`, `--evidence-only`, `--declarations`,
 `--perimeter`, `--skip-dirs` or `--ignore` the CLI exits with code 1 and writes nothing.
 
 ```sh

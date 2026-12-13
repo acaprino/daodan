@@ -570,6 +570,7 @@ test('exits with 1 and writes nothing when --catalogue is given with a project o
         '--output',
         'out.json',
         '--flat',
+        '--evidence-only',
         '--declarations',
         'd.json',
         '--perimeter',
@@ -598,6 +599,7 @@ test('exits with 1 and writes nothing when --catalogue is given with a project o
     'the project',
     '--output',
     '--flat',
+    '--evidence-only',
     '--declarations',
     '--perimeter',
     '--skip-dirs',
@@ -710,6 +712,31 @@ test.skipIf(!hasBuild)(
   },
   60_000
 );
+
+test('omits legacy URLs at every level of evidence-only output', async () => {
+  const url = 'https://user:example-only@example.org/repo.git';
+  const { output, code } = await runCli(
+    {
+      'web/package.json': JSON.stringify({
+        name: 'web',
+        dependencies: { react: '18', remote: `git+${url}` },
+      }),
+      'api/Cargo.toml': `[package]\nname = "api"\nversion = "1.0.0"\n[dependencies]\nother = { git = "${url}" }\n`,
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(JSON.stringify(output)).not.toContain('example-only');
+  expect(JSON.stringify(output)).not.toContain('"dependencies":');
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toStrictEqual(
+    expect.arrayContaining([
+      { type: 'npm', name: 'remote', path: 'web/package.json', source: 'stack-analyser' },
+      { type: 'rust', name: 'other', path: 'api/Cargo.toml', source: 'stack-analyser' },
+    ])
+  );
+  expect(JSON.stringify(output)).toContain('"tech":"react"');
+}, 20_000);
 
 test('keeps declarations at their own files even without a rule or after flattening', async () => {
   const { output, code } = await runCli(
