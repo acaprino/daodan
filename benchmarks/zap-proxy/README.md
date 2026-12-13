@@ -1683,3 +1683,26 @@ modal run tests/modal_pytest.py --args "tests/test_codebase_map_zap.py benchmark
 modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
 modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
 ```
+
+### The private reader in the engine (before measurement)
+
+The reader of `observe.py` and `read_kiri.py` moves into the engine
+(`daodan/core/dynamic/zap_reader.py`), standard library only, for any app rather
+than the fixtures. On canned ZAP answers ([tests](../../tests/test_passive_reader.py))
+two identical GETs and a POST on one route must count as a multiset; a row of
+another origin must discard the session with no report and no digest; two
+transport errors on the queue read must still drain and a third must give
+`unavailable`; a full queue must stop at 60 s as not finished; a history over its
+cap must give no report; an open API or no enabled rule must stop the reading. An
+alert must keep its path only when the host exported that path and the alert
+matches a history row, with the installed rule's name, and the rest must count as
+`withheld`. A marker in a query, a cookie and both bodies must appear nowhere in
+the output, which must pass `passive.checked`. If any of these differs, the
+launcher keeps the gap. The same reading in Kiri waits for the launcher (C5, C6).
+
+Before the change the tests could not import the module; after it the 11 cases
+passed (`ap-kgIOpDM54mcOYNsyaiEp9S`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_reader.py -q"
+```

@@ -223,6 +223,9 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
+  Il lettore privato sta nel motore (`daodan/core/dynamic/zap_reader.py`, [prova](../../tests/test_passive_reader.py)):
+  pagine di cronologia, HMAC per corsa del multinsieme `[metodo, URL, stato]`, avvisi solo su percorsi già
+  esportati e con il nome della regola installata, gli altri contati come `withheld`. Manca la prova in Kiri.
 - [x] In `11d06fd0` ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
   Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
   distinguono due visite con query diverse e controllano l'intero JSON di login.
