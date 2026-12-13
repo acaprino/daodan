@@ -10,15 +10,17 @@ Prima della misura si fissa il criterio di accettazione. A parità di progetto i
 
 | Caso | Millisecondi prima → dopo | KiB prima → dopo | Siti in packages prima → dopo | Righe libraries prima → dopo |
 |---|---:|---:|---:|---:|
-| Express `43fca52` | 768 → 442 | 1.845 → 1.529 | 63 → 63 | 53 → 63 |
-| python-semver `b6e83e3` | 650 → 351 | 1.606 → 1.457 | 25 → 25 | 22 → 22 |
-| js-npm-workspaces | 353 → 191 | 1.196 → 1.184 | 4 → 4 | 4 → 4 |
-| py-uv-workspace | 371 → 210 | 1.199 → 1.188 | 5 → 5 | 4 → 5 |
-| sys-rust-workspace | 373 → 235 | 1.216 → 1.196 | 6 → 6 | 4 → 6 |
+| Express `43fca52` | 768 → 430 | 1.845 → 1.413 | 63 → 63 | 53 → 63 |
+| python-semver `b6e83e3` | 650 → 312 | 1.606 → 1.982 | 25 → 25 | 22 → 22 |
+| js-npm-workspaces | 353 → 120 | 1.196 → 1.158 | 4 → 4 | 4 → 4 |
+| py-uv-workspace | 371 → 130 | 1.199 → 1.162 | 5 → 5 | 4 → 5 |
+| sys-rust-workspace | 373 → 134 | 1.216 → 1.163 | 6 → 6 | 4 → 6 |
 
 In ogni caso le letture passano da **3 a 1**. I cinque progetti hanno un solo modulo visibile e zero archi nel passaggio rapido. La verifica dei membri reali richiede i modelli descritti sotto. Le righe di libreria distinte per sito e condizione non sono nomi di pacchetto nuovi.
 
-La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa il codice di `eb8711e66` e il fork .12. La [prova successiva](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP) usa il checkout condiviso con il fork .14. I dati del passo 3 sono già presenti in entrambe. In una [ripetizione intermedia con .13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) le mediane erano 562, 449, 235, 224 e 236 ms. La durata dipende anche dal worker. Il calo delle letture si ripete in tutte le corse. Non si può attribuire tutta la differenza di tempo al refactoring.
+La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa `eb8711e66` e il fork .12. La [prova integrata](https://modal.com/apps/alfio-caprino/main/ap-PSYACBkSLxBdMrYs6tjULW) usa `867059ace` e il fork .14. La mediana dei cinque tempi scende da 373 a 134 ms, quella dei picchi da 1.216 a 1.163 KiB. La durata dipende anche dal worker e dalle modifiche parallele. Il calo delle letture si ripete nelle prove intermedie con [.13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) e [.14](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP).
+
+**Eccezione di memoria** · Su python-semver la mediana dei picchi resta 376 KiB sopra la baseline. Era 2.055 KiB nella [prima misura](https://modal.com/apps/alfio-caprino/main/ap-yWxMarkST3whxcK5IjMUjI) e nella [ripetizione](https://modal.com/apps/alfio-caprino/main/ap-S1lkoPnuqASOP3xUUW2XwG) prima di eliminare la seconda serializzazione del registro. Il [profilo intermedio](https://modal.com/apps/alfio-caprino/main/ap-7UyxQfvBIScGBbEbWQdFYw) mostra picchi diversi nei tre snapshot. La verifica del registro nel passo 3 resta necessaria per rilevare modifiche in memoria. I campioni non isolano la causa di tutta la differenza.
 
 ### Confronto statico su dieci progetti
 
@@ -34,6 +36,8 @@ Con i lettori dello snapshot e il fork, i conteggi sono **338 prima e 338 dopo**
 
 ### Confronto con i tool in Kiri
 
+La [ripetizione statica estesa](https://modal.com/apps/alfio-caprino/main/ap-XxmFEs8U4cJO8oDqGUZspT) su `867059ace` conferma i 338 siti comuni. Altri 16 casi aggiungono 65 siti. Zero siti statici in sys-cmake-targets, sys-meson, sys-go-buildtags e sys-bazel non esclude unità native. Il catalogo composito Gradle lascia aperta anche la versione Java.
+
 | Prova | Risultato del tool | Limite osservato |
 |---|---|---|
 | [npm 11.19.1](https://modal.com/apps/alfio-caprino/main/ap-m0GmYppO8mcSXNQFc8ey90) | Tre unità e due membri per js-npm-workspaces, una unità per Express e Solid Hacker News | La dichiarazione statica non sostituisce la risposta di npm |
@@ -44,19 +48,33 @@ Con i lettori dello snapshot e il fork, i conteggi sono **338 prima e 338 dopo**
 
 ### Prove e copertura
 
+Su `b440f397d` hanno superato la prova **17 casi di build reali** in Kiri. I test fissano commit e risultati attesi. Il log `BUILD_TOOL_RESULT` registra le fasi separatamente.
+
+| Gruppo | Esito | Evidenza e limiti |
+|---|---:|---|
+| [JVM e .NET](https://modal.com/apps/alfio-caprino/main/ap-4youWBFt9UkbovguQY0tMM) | 5/5 | Maven, Gradle, sbt e Ant hanno identificato i progetti e lanciato test o build. MSBuild ha trovato e avviato HelloMsBuild di dotnet/samples con SDK 10.0.404. Questo progetto non richiede SDK 8. Consensi per singola analisi per dl.google.com e scala.jfrog.io |
+| [Build native](https://modal.com/apps/alfio-caprino/main/ap-OAlcAjzOp2jlu66njaXErB) | 6/6 | Go, Cargo, CMake, Meson, Bazel, Autotools. In byteorder Cargo ha rifiutato la risoluzione bloccata senza lockfile. Il modello senza dipendenze ha restituito il crate e i test sono passati. Il grafo completo resta indisponibile |
+| [Workspace e pacchetti](https://modal.com/apps/alfio-caprino/main/ap-ZetXyGj2Ihin7kXJUO6aSO) | 6/6 | Tre membri e due archi per Lerna, due casi Turborepo, 77 pacchetti e 112 archi del lock di Poetry, tre requirements di Flask risolti con uv, script pnpm e TypeScript su Zustand |
+
+Il [test reale del fork e dei programmi host](https://github.com/acaprino/daodan/actions/runs/49131953347) ha chiuso con 52 superati e 4 avvisi. In Kiri la [prima esecuzione](https://github.com/acaprino/daodan/actions/runs/49129961065) ha rilevato che il test di Solid Hacker News ometteva la fonte npm. La [ripetizione](https://github.com/acaprino/daodan/actions/runs/49131300253) ha superato i 55 test mirati e le 6 prove Kiri. Spring Petclinic risponde. Il test di Solid verifica la radice e il fallimento di avvio atteso, con pnpm 8 e `RollupError`.
+
+Il [contatore di decodifiche](https://modal.com/apps/alfio-caprino/main/ap-LcJCE570Tq1aopQQBraa3Y) ha riprodotto anche la lettura di un file esterno al progetto. Il [controllo esteso ai workflow](https://modal.com/apps/alfio-caprino/main/ap-QM6dSCnYhlMhstqs18ax1I) ha evidenziato altre tre decodifiche di un manifest valido. Dopo la correzione sono passati [170 test mirati](https://modal.com/apps/alfio-caprino/main/ap-LoB4DkQUPV23TGmfpUKlUB), con 14 saltati. La [verifica dell'impronta](https://modal.com/apps/alfio-caprino/main/ap-L3aieq8DKUg3V5esHT0L98) ha riprodotto la seconda apertura di stack.json.
+
 La [baseline funzionale](https://github.com/acaprino/daodan/actions/runs/49124095749) passa 391 test su 391 in 94,57 s. La [controprova sui difetti](https://modal.com/apps/alfio-caprino/main/ap-FGlTy2jDsBOOqWT9nhp92o) fallisce su tutti e sei i casi iniziali, come atteso prima della modifica. Ulteriori regressioni riguardano il [pacchetto radice Dart e il gemspec](https://modal.com/apps/alfio-caprino/main/ap-ljcr8Qhkda5EfhbZAO6dTr), [l'alias npm](https://modal.com/apps/alfio-caprino/main/ap-kh0IxtLnEBZTdDJUXxYgYm) e i [cataloghi pnpm distinti](https://modal.com/apps/alfio-caprino/main/ap-0dk1HhDdPVDBsndxXdlTW9).
 
-La [regressione completa finale](https://github.com/acaprino/daodan/actions/runs/49129339571) sul codice di `81eeb0944` ha chiuso tutti i 32 gruppi su Modal. **6.074 superati, 0 falliti, 234 saltati, 1.613 sottotest superati, 9 avvisi** in 172 s di esecuzione dei gruppi. Gli avvisi includono le prove strumentate di non esecuzione sull'host e un'opzione VM deprecata. La [corsa precedente](https://github.com/acaprino/daodan/actions/runs/49128741223) aveva un test eseguito in più e uno saltato in meno. I totali non si sommano. La [pagina rigenerata](https://github.com/acaprino/daodan/actions/runs/49128589741) è verificata dal test sui dati della pipeline. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49128743872) è passato.
+La [regressione su 81eeb0944](https://github.com/acaprino/daodan/actions/runs/49129339571) ha chiuso i 32 gruppi su Modal con 6.074 superati e 234 saltati. La [prova successiva su b440f397d](https://github.com/acaprino/daodan/actions/runs/49131846531) ha rilevato due archivi simulati privi del campo `files`. Corretto il contesto, la [regressione su 0141db46c](https://github.com/acaprino/daodan/actions/runs/49132335737) ha dato **6.093 superati, 0 falliti, 235 saltati, 1.613 sottotest superati, 9 avvisi** in 169 s di esecuzione dei gruppi. I totali delle diverse selezioni e revisioni non si sommano. La [pagina rigenerata](https://github.com/acaprino/daodan/actions/runs/49128589741) è verificata dal test sui dati della pipeline. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49132336002) è passato.
 
 La copertura è misurata con pytest-cov 7.0.0, quattro worker e Python 3.13 su Modal. Gli undici moduli sono `build_units`, `module_derive`, `module_inventory`, `modules`, `python_manifests`, `stack_recognition`, `technologies` e, in `premap`, `module_graph`, `npm_lock`, `python_build`, `stack_packages`. Sono istruzioni Python eseguibili. Il valore non rappresenta la copertura di tutti i rami o di tutti i tool. La dipendenza di misura resta fuori dal prodotto.
 
 | Confronto | Test passati | Istruzioni coperte su 11 moduli | Solo build_units.py |
 |---|---:|---:|---:|
 | [Prima](https://github.com/acaprino/daodan/actions/runs/49127640909) | 391 | 2.836 / 3.109 · 91,22% | 610 / 660 · 92,42% |
-| [Dopo, stessi test](https://github.com/acaprino/daodan/actions/runs/49129789090) | 391 | 2.881 / 3.160 · 91,17% | 612 / 665 · 92,03% |
-| [Dopo, con regressioni](https://github.com/acaprino/daodan/actions/runs/49129716564) | 407 | 2.889 / 3.160 · 91,42% | 617 / 665 · 92,78% |
+| [81eeb0944, stessi file di test](https://github.com/acaprino/daodan/actions/runs/49129789090) | 391 | 2.881 / 3.160 · 91,17% | 612 / 665 · 92,03% |
+| [81eeb0944, con regressioni](https://github.com/acaprino/daodan/actions/runs/49129716564) | 407 | 2.889 / 3.160 · 91,42% | 617 / 665 · 92,78% |
+| [867059ace, stessi file di test](https://modal.com/apps/alfio-caprino/main/ap-REI05hUl5dHAdtNx5s120a) | 400 | 2.905 / 3.185 · 91,21% | 612 / 665 · 92,03% |
+| [867059ace, con regressioni](https://modal.com/apps/alfio-caprino/main/ap-REI05hUl5dHAdtNx5s120a) | 418 | 2.913 / 3.185 · 91,46% | 617 / 665 · 92,78% |
 
-A parità di test la percentuale scende di 0,05 punti. I sedici test aggiunti portano il saldo a +0,21 punti sul perimetro misurato. È un confronto tra revisioni diverse del codice. Il denominatore include il supporto ai lock del passo 9. I test del secondo confronto sono gli stessi della baseline, più `tests/test_build_unit_evidence.py`.
+Gli stessi dodici file raccolgono nove test in più dopo l'integrazione degli host. Le 18 regressioni di `tests/test_build_unit_evidence.py` portano il saldo a +0,24 punti sul perimetro misurato. Nel denominatore rientrano anche le modifiche concorrenti agli host e al passo 9. Nella misura finale erano presenti le variabili del launcher per Babel, Secretlint e Stack Analyzer. Una prova con 22 test saltati per variabili mancanti è esclusa.
 
 Per ripetere la misura nella stessa immagine Modal con pytest-cov, gli argomenti della prima selezione sono i seguenti.
 
@@ -70,7 +88,10 @@ Eseguire da un ambiente autorizzato a lanciare Modal. Per la VM è stato usato i
 
 ```sh
 modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/build_units.py express python-semver js-npm-workspaces py-uv-workspace sys-rust-workspace'
-modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode stack /tmp/base.json express solid-hackernews python-semver rich ripgrep spring-petclinic lazydocker js-npm-workspaces py-uv-workspace sys-rust-workspace'
+modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode stack /tmp/base.json express solid-hackernews python-semver rich ripgrep spring-petclinic lazydocker js-npm-workspaces py-uv-workspace sys-rust-workspace js-lerna js-pnpm-workspace js-yarn-berry jvm-gradle-kts-catalog-composite jvm-maven-multi-bom-profile mix-dotnet-central mix-swift-spm sys-cmake-targets sys-meson sys-go-buildtags sys-cpp-vcpkg-conan jvm-sbt-two-subprojects mix-infra-gha sys-bazel py-requirements-includes markers'
+uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_jvm_build_tools.py::test_real_jvm_build_tool -q --tb=short'
+uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_compiled_build_tools.py::test_compiled_build_tools_on_upstream_projects -q --tb=short'
+uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_extra_build_tools.py::test_real_lerna_model_graph_and_observed_tests tests/test_real_package_build_tools.py::test_real_poetry_show_gives_the_package_graph_of_the_lock tests/test_real_package_build_tools.py::test_real_uv_resolves_each_requirements_file_pip_is_given tests/test_real_package_build_tools.py::test_real_pnpm_scripts_and_typescript_configuration tests/test_real_monorepo_build_tools.py::test_real_turborepo_query_resolves_tasks_and_package_paths -q --tb=short'
 uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode native /tmp/native.json sys-rust-workspace py-uv-workspace sys-go-single jvm-maven-multi-bom-profile mix-dotnet-central'
 uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode npm /tmp/npm.json js-npm-workspaces express solid-hackernews'
 ```
