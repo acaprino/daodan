@@ -17,7 +17,7 @@ import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
 import { registeredRules } from './register.js';
 
-import type { AnalyserJson, Declaration, HostGap } from './types/index.js';
+import type { AnalyserJson, Declaration, HostGap, HostHint } from './types/index.js';
 
 import './autoload.js';
 
@@ -290,10 +290,12 @@ program
         skipDirs: perimeter.skipDirs,
       });
       const hostGaps: HostGap[] = [];
+      const hostHints: HostHint[] = [];
       const res = await analyser({
         provider,
         declarations,
         onHostGap: (gap) => hostGaps.push(gap),
+        onHostHint: options.evidenceOnly ? (hint) => hostHints.push(hint) : undefined,
       }).catch(() => fail('Analysis failed while reading project data'));
       spinner.succeed('Analysed');
 
@@ -304,7 +306,11 @@ program
         await writeAtomically(
           outputFile,
           options.evidenceOnly
-            ? JSON.stringify({ ...findings(json), hostGaps })
+            ? JSON.stringify({
+                ...findings(json),
+                hostGaps,
+                ...(hostHints.length > 0 && { hostHints }),
+              })
             : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {

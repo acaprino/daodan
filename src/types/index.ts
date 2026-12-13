@@ -20,6 +20,11 @@ export interface HostMention {
   line: number;
 }
 
+/** A possible catalogue endpoint, never a literal mention. */
+export interface HostHint extends HostMention {
+  basis: 'domain' | 'variable';
+}
+
 export interface HostGap {
   path: string;
   reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';

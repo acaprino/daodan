@@ -66,7 +66,13 @@ const fragments = new Set([
   'multi_line_str_text',
 ]);
 
-export type Emit = (value: string, site: { line: number; partial?: boolean }) => void;
+export interface Slot {
+  name: string;
+  tail: string;
+  partial: boolean;
+}
+
+export type Emit = (value: string, site: { line: number; partial?: boolean; slot?: Slot }) => void;
 interface Source {
   grammar: string;
   emit: Emit;
@@ -80,7 +86,26 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
   );
   const first = parts.at(0);
   if (first && fragments.has(first.type)) {
-    emit(first.text, { line: offset + first.startPosition.row + 1, partial: parts.length > 1 });
+    const line = offset + first.startPosition.row + 1;
+    const hole = parts.at(1);
+    const tail = parts.at(2);
+    if (
+      hole &&
+      ['interpolation', 'template_substitution'].includes(hole.type) &&
+      hole.namedChildCount === 1 &&
+      hole.firstNamedChild?.type === 'identifier' &&
+      (!tail || fragments.has(tail.type))
+    ) {
+      emit(first.text, {
+        line,
+        partial: true,
+        slot: {
+          name: hole.firstNamedChild.text,
+          tail: tail?.text ?? '',
+          partial: parts.length > 3,
+        },
+      });
+    } else emit(first.text, { line, partial: parts.length > 1 });
     return;
   }
   // Dart's grammar exposes delimiters and substitutions but no content nodes.
