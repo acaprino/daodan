@@ -268,3 +268,13 @@ The first serial run exposed two tests sharing a writable scanner snapshot. Each
 The [final focused replay](https://github.com/acaprino/daodan/actions/runs/49150163878) at
 `1dd159687` passed 119 tests with one live test skipped, including the exact dynamic extension
 set and the input budget for `hostHints`. These selections overlap with the full suite.
+
+### One authorized synthetic live check
+
+[One Sonnet request through OpenRouter](https://github.com/acaprino/daodan/actions/runs/49150432711)
+passed in 6.69 s on Modal. The temporary test at `bc6045f7c` checked the three exact synthetic
+rows after masking, prohibited tools and disabled retries. It sent no project data. The literals
+in a test and an example retained `mentioned` and received the respective contexts. The domain
+hint received `unclear` and generated no proposal. All three citations were answered without
+gaps. This checks abstention and the real transport. A positive dynamic proposal is covered
+by the controlled engine tests. The standard opt-in live test continues to use Janura.
