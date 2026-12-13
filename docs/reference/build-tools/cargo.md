@@ -101,8 +101,10 @@ cargo run --bin <name>                   # the start
 
 ## Code
 
-- `premap.module_graph._cargo_requirements` preserves version spelling from dependency tables. Crates, workspace
-  members and local path edges wait for Cargo. A missing model leaves a gap for the manifest.
+- The dependency tables as written (version spelling, table as `group`, `target`, `alias`, `inherited` and line) come
+  from the stack step: the stack-analyser fork declares them (`premap.stack_packages`). Daodan reads no Cargo.toml for
+  packages. Crates, workspace members and local path edges wait for Cargo. A missing model leaves a gap for the
+  manifest; a crate without a usable `Cargo.lock` keeps the `--no-deps` model with the cause and remedy.
 - [`daodan/core/premap/cargo.py`](../../../daodan/core/premap/cargo.py): the model source.
 - [`daodan/core/preparation/rust.py`](../../../daodan/core/preparation/rust.py): the pins with their SHA-256, the
   restore line, the toolchain lookup; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py)

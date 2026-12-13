@@ -23,9 +23,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.14"
+VERSION = "1.27.6-daodan.16"
 URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
-SHA256 = "3b1bca0ab9bc5bae56c2ecd73194114329e7226d269356264a1d865380d146f6"  # of the `.tgz` above
+SHA256 = "6d74eb0d4444059cb683a18599e29d8f67db6483c1519335149f9f1819254f32"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",

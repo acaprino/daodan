@@ -171,8 +171,6 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("pypi", "click", "py/pyproject.toml"): "^8.1",
         ("pypi", "pydantic", "py/pyproject.toml"): "^2.0",
         ("pypi", "attrs", "cfg/setup.cfg"): ">=23",
-        ("crates", "serde", "rs/Cargo.toml"): "1.0",
-        ("crates", "tokio", "rs/Cargo.toml"): "1",
         ("composer", "symfony/console", "php/composer.json"): "^7.0",
         ("pub", "dio", "dart/pubspec.yaml"): "^5.0.0",
         ("pub", "http", "dart/pubspec.yaml"): "^1.2.0",
@@ -185,12 +183,14 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
     }
+    # Cargo's tables are the stack scanner's declarations (`test_build_unit_evidence`), no reader's.
+    assert not any(key[0] == "crates" for key in got)
     for unstated in [("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
                      ("npm", "oak", "deno/deno.json")]:
         assert unstated not in got, unstated  # Deno specifiers name packages JSON does not read
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
                    ("pypi", "rich", "py/pyproject.toml"),
-                   ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
+                   ("pypi", "wheel", "py/pyproject.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),
                    ("maven", "org.springframework:spring-web", "jvm/pom.xml")]:
         assert absent in got and got[absent] is None, absent
@@ -675,3 +675,4 @@ def test_julia_dependency_uuid_is_not_a_release(tmp_path):
     project = 'name = "App"\n[deps]\nExample = "7876af07-990d-54b4-ab0e-23690620f79a"\n'
     packages = _versions(tmp_path, {"Project.toml": project}, module_graph)
     assert packages["julia", "Example", "Project.toml"] is None
+

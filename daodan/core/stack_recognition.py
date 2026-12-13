@@ -148,6 +148,9 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
+TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as the fork writes them
+
+
 def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
     """Only explicit declarations of the verified copy. The component's legacy triples have no site."""
     if not isinstance(item, dict) or item.get("source") != "stack-analyser":
@@ -158,10 +161,11 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
             or kind not in stack_analyser.ECOSYSTEMS or path not in files or "#" in path
             or service_registry._is_excluded(path, excluded)
             or (line is not None and (type(line) is not int or line < 1))
-            or any(k in item and not _identifier(item[k]) for k in ("version", "marker"))):
+            or any(k in item and not _identifier(item[k]) for k in TEXT_FIELDS)
+            or item.get("inherited", True) is not True):
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
-    fields = {key: item[key] for key in ("version", "marker") if item.get(key)}
+    fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
     if ecosystem == "pypi":
         name = service_registry.package_key(ecosystem, name)
         try:

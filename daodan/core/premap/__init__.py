@@ -347,14 +347,6 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
         for entry in entries:
             entry.pop("_from")
     if out.get("packages"):
-        # Cargo reports the actual crate behind a workspace alias, including for --no-deps.
-        aliases = {u["manifest"]: u["config"]["dependency_names"] for u in out.get("units", ())
-                   if u.get("kind") == "cargo-crate" and (u.get("config") or {}).get("dependency_names")}
-        for package in out["packages"]:
-            if package.get("inherited") and package["ecosystem"] == "crates":
-                actual = aliases.get(_file(package["declared_in"]), {}).get(package["name"])
-                if actual:
-                    package["alias"], package["name"] = package["name"], actual
         out["packages"] = _used(out["packages"])
     covers = _covered(parts)
     kept, superseded = [], []
