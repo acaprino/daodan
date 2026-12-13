@@ -2,13 +2,13 @@
 // of the steps are the plan's. What was done in it is behind «Attività» (`step-tools.tsx`).
 import type { ComponentType, ReactNode } from 'react';
 import { Badge, Column, Progress, Text } from '@acaprino/sigrid/primitives';
-import { Note } from '@acaprino/sigrid/components';
+import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import type { Advice } from './advice.ts';
 import { CallsResult } from './calls-screen.tsx';
 import { CommandsResult } from './command-list.tsx';
 import { EntriesResult } from './entries-screen.tsx';
 import { modulePhase } from './notices.ts';
-import { currentAction, planSteps } from './plan.ts';
+import { currentAction, planOf, planSteps } from './plan.ts';
 import type { StepRow } from './plan.ts';
 import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
 import { Step } from './step.tsx';
@@ -21,8 +21,35 @@ type StepPage = { Page: ComponentType; fill: boolean; bare?: boolean; Tools?: Co
 const PAGE: Record<string, StepPage | undefined> = {
   list_files: { Page: FilesResult, fill: true }, read_code: { Page: ReadingResult, fill: true }, recognize_stack: { Page: TechnologiesResult, fill: true },
   find_modules: { Page: ModulesResult, fill: true }, find_entry_points: { Page: EntriesResult, fill: true }, link_calls: { Page: CallsResult, fill: false },
+  check_dependencies: { Page: DependencySecurity, fill: false },
   run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true, bare: true, Tools: GraphTools },
 };
+
+// Show the receipt of this run, including for a saved revision. Reading the screen never refreshes the catalog.
+function DependencySecurity() {
+  const security = planOf(useModel())?.steps.find(step => step.id === 'check_dependencies')?.security;
+  if (!security) return <Text>Il rapporto sarà disponibile al termine del controllo.</Text>;
+  if (security.state === 'unavailable') return <Note tone="warning" title="Dipendenze non verificate">
+    <Text pre data-selectable="">{security.reason === 'run daodan security update or sync first'
+      ? 'Catalogo locale assente. Esegui daodan security update oppure sincronizza il catalogo e ripeti il controllo.'
+      : security.reason}</Text>
+  </Note>;
+  return <Column>
+    {security.state === 'partial' && <Note tone="warning" title="Copertura parziale">Alcune versioni o fonti non sono state verificate.</Note>}
+    <DescriptionList aria-label="Esito del controllo" items={[
+      { name: 'Versioni verificate', value: String(security.checked) },
+      { name: 'Segnalazioni', value: String(security.findings) },
+      { name: 'Richieste con possibili corrispondenze', value: String(security.possible) },
+      { name: 'Avvisi sui rilasci', value: String(security.releases) },
+    ]} />
+    {security.alerts.map(item => <Note key={JSON.stringify(item)} tone={item.malware ? 'error' : 'warning'}
+      title={item.malware ? 'Pacchetto segnalato come malevolo' : 'Versione interessata da un avviso'}>
+      <Text data-selectable="">{item.ecosystem} · {item.name}@{item.version} · {item.id}</Text>
+    </Note>)}
+    <Text variant="note">{security.findings > security.alerts.length ? 'Sono visibili le prime cinque segnalazioni. ' : ''}
+      Il rapporto completo è in security.json accanto allo snapshot.</Text>
+  </Column>;
+}
 
 // How the step goes, on a page that has room for it: the action under way, and why it failed or could not do something. A page that
 // fills has them in its drawer alone, but for a failure.

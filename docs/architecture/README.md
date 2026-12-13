@@ -1,7 +1,7 @@
 # Architecture
 
 This is the index of the architecture level: how each step of an analysis and each shared service works, naming the
-modules. An analysis runs eight steps in a fixed order, each owning one question, with shared services beside them
+modules. An analysis runs nine steps in a fixed order, each owning one question, with shared services beside them
 (the container, the secrets boundary, the plan, the model engines). The normative order, inputs and outputs are in
 the [pipeline contract](../specs/pipeline-contract.md); the meaning of the records is in
 [Data model](../concepts/data-model.md). For each language, build tool and framework,
@@ -18,24 +18,25 @@ caller (command line, MCP server, App)
 │    1 list_files          file_inventory.write      the inventory
 │    2 read_code           snapshot.write_reading    the snapshot, manifest.sqlite
 │
-└─ pipeline.run, the six steps of pipeline.STEPS in order, on that snapshot
+└─ pipeline.run, the seven steps of pipeline.STEPS in order, on that snapshot
      3 recognize_stack     host                      stack.json
      4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json
      5 find_entry_points   container                 entry-points.json
      6 link_calls          container                 engine-edges.sqlite
      7 run_and_observe     container, only if asked  commands-box.json, observed edges
      8 assemble_graph      host                      module edges, static links, gaps, graph.ready
+     9 check_dependencies  host                      security.json
 ```
 
 `list_files` and `read_code` are not classes of `pipeline.STEPS`: `snapshot.read_project` runs them first, and the
-snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the eight ids in order.
+snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the nine ids in order.
 
-A caller may run a slice of the six steps. Writing a snapshot runs steps 3 to 5 right after the reading
-(`pipeline.run(stop="find_entry_points")`). The detached [engine pass](../concepts/glossary.md)
+A caller may select a range of steps. Snapshot discovery runs steps 3 to 5 and then 9
+(`pipeline.run(discovery_only=True)`). The detached [engine pass](../concepts/glossary.md)
 (`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3 to 5 are skipped while their records are fresh, and `link_calls`
 runs one analyzer per technology of the plan (`engine_pass.pass_plan`).
 
-What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-eight-steps).
+What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-nine-steps).
 Which sources and analyzers run inside a step is decided by the routers and the plan:
 [Pipeline orchestration](services/pipeline-orchestration.md).
 
@@ -51,6 +52,7 @@ Which sources and analyzers run inside a step is decided by the routers and the 
 | 6 | `link_calls` | [06 · Call resolution](steps/06-link-calls.md) | Where each call lands | In the container |
 | 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container, only when the caller asks |
 | 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | The union, and what is missing | No |
+| 9 | `check_dependencies` | [09 · Dependency security](steps/09-check-dependencies.md) | The dependency report and its coverage | No |
 
 The last column is the step's `EXECUTES` (`no` or `container`). No step runs anything of the project on the host.
 

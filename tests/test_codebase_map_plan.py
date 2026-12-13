@@ -342,7 +342,7 @@ def _states(planned: dict, of: str = "steps") -> dict:
     return {entry["id"]: entry["state"] for entry in planned[of]}
 
 
-def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_download_gap(tmp_path, shared):
+def test_the_plan_of_no_snapshot_has_the_nine_steps_to_do_the_policy_and_the_download_gap(tmp_path, shared):
     from daodan.core import container
     planning = _planning()
     planned = planning.current(tmp_path / "out" / "manifest.sqlite")
@@ -351,10 +351,11 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
     assert {step["id"]: (step["executes"], step["stops"]) for step in planned["steps"]} == {
         "list_files": ("no", True), "read_code": ("no", True), "recognize_stack": ("no", False),
         "find_modules": ("container", True), "find_entry_points": ("container", False), "link_calls": ("container", True),
-        "run_and_observe": ("container", False), "assemble_graph": ("no", True)}
+        "run_and_observe": ("container", False), "assemble_graph": ("no", True), "check_dependencies": ("no", False)}
     assert [(action["id"], action["kind"], action["state"]) for action in planned["actions"]] == [
         ("recognize_stack", "recognize", "pending"), ("find_modules", "model", "pending"),
-        ("find_entry_points", "entries", "pending"), ("assemble_graph", "assemble", "pending")]
+        ("find_entry_points", "entries", "pending"), ("assemble_graph", "assemble", "pending"),
+        ("check_dependencies", "security", "pending")]
     assert planned["gaps"] == [planning.DOWNLOADS]
     network = planned["policy"]["network"]
     assert network == {"canonical": list(container.REGISTRIES), "approved": [], "blocked": [], "other": "ask",
@@ -418,7 +419,7 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
         planned = planning.current(manifest)
     assert _states(planned) == {"list_files": "done", "read_code": "done", "recognize_stack": "done",
                                 "find_modules": "done", "find_entry_points": "done", "link_calls": "pending",
-                                "run_and_observe": "pending", "assemble_graph": "pending"}
+                                "run_and_observe": "pending", "assemble_graph": "pending", "check_dependencies": "pending"}
     actions = {action["id"]: action for action in planned["actions"]}
     assert {action["kind"] for action in planned["actions"]} <= set(planning.ACTIONS)
     assert all(set(action) >= {"id", "step", "kind", "target", "project_code", "container", "state"}
@@ -609,7 +610,7 @@ def test_the_command_line_prints_the_plan_the_app_and_mcp_show(tmp_path, shared,
 
 
 def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_keys(tmp_path, shared):
-    """`viewer/test/plan.json`, the plan the app's tests read, stays in the server's form: the eight ids in order, the
+    """`viewer/test/plan.json`, the plan the app's tests read, stays in the server's form: the nine ids in order, the
     states, kinds and keys of `plan.STATES`, `ACTION_STATES`, `ACTIONS` and `_action`, and the policy's keys."""
     import json
     planning = _planning()

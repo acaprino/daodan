@@ -20,7 +20,8 @@ snapshot/manifest.sqlite ── file inventory, then every file as read (symbols
    ├─ 5 find_entry_points ► entry-points.json
    ├─ 6 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
    ├─ 7 run_and_observe ──► commands-box.json, observed edges in engine-edges.sqlite, observed-controls.json
-   └─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
+   ├─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
+   └─ 9 check_dependencies ► security.json (separate from the graph)
                                    │
                                    ▼
                     the graph (no file of its own: the records above, read together)
@@ -81,6 +82,7 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 | `entry-points.json` | JSON `daodan/entry-points/v1` | Step 5 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
 | `engine-edges.sqlite` | SQLite, schema 5 | Step 6 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
 | `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 6; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `security.json` | JSON `daodan/security/v1` | Step 9 replaces it atomically | The person reviewing the [dependency check](../architecture/steps/09-check-dependencies.md) | Exact matches, unresolved requests, registry tags, release notices, catalog status and coverage gaps |
 | `commands-box.json` | JSON box | Step 7, before it runs anything (the delegated task `commands`) | Step 7, the plan | The start and test commands the task checked or proposed; a stub when no engine is set |
 | `runnable-box.json` | JSON box | The delegated task `runnable` (`daodan delegate runnable`) | The envelope | Per module, its category, kind, surfaces and whether it runs |
 | `observed-controls.json` | JSON | Step 7, when it explores an app in a browser (`observed_entries.write`) | The links, the envelope | Per explored app, the pages opened and the controls pressed |
@@ -120,7 +122,7 @@ A store keeps one **published run**: the latest run whose delivery passed its ch
 
 The **working run** is the run named `working`. It follows the published run as the source changes: a refresh
 compares the files with the snapshot, reads again only what changed (everything, when more than 40% of the files
-changed), rebuilds the index, runs steps 3 to 5 and starts the engine pass. It writes how it went in
+changed), rebuilds the index, runs steps 3 to 5 and 9 and starts the engine pass. It writes how it went in
 `runs/working/refresh.json`.
 
 Queries on these two runs are gated. A query answers from the published or the working run only when the files on
@@ -142,7 +144,7 @@ owner compares that digest with the current inputs before the record is used:
   technologies, the observed controls).
 
 When the pipeline runs, steps 3 to 5 ask their records whether they are fresh; a fresh step is not run and the
-journal says `step.skipped`. Steps 6 and 7 skip one analyzer at a time. Step 8 always runs. The live views keep a
+journal says `step.skipped`. Steps 6 and 7 skip one analyzer at a time. Steps 8 and 9 always run when selected. The live views keep a
 stamp of the files an envelope was built from and build it again only when one of them changes.
 
 Reuse also works inside the snapshot: a new snapshot may be written from a previous one, and a file whose bytes are

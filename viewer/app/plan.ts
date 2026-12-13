@@ -55,6 +55,11 @@ const PARTLY = 'Completata in parte';
 const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito nullo' };
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
   if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: 'Non eseguita', why: 'Analisi dinamica disattivata.', tone: undefined };
+  if (step.state === 'done' && step.security) {
+    const { state, findings } = step.security;
+    if (state === 'unavailable') return { status: 'done', said: 'Verifica non disponibile', why: '', tone: 'warning' };
+    if (findings) return { status: 'done', said: plural(findings, 'segnalazione', 'segnalazioni'), why: '', tone: 'danger' };
+  }
   if (step.state === 'done' && step.outcome) {
     if (step.outcome === 'none') return { status: 'error', said: OUTCOME.none, why: step.cause ?? '', tone: 'danger' };
     if (step.outcome === 'partial') return { status: 'done', said: PARTLY, why: '', tone: 'warning' };
@@ -104,6 +109,7 @@ const KIND: Record<PlanAction['kind'], (action: PlanAction) => string> = {
   observe: action => `Esecuzione dei test: ${languages(action)}`,
   explore: action => action.target.surface === null ? `Avvio del servizio in ${action.target.root}` : `Esplorazione dell’app in ${action.target.root ?? ''}`,
   assemble: () => 'Unione dei grafi',
+  security: () => 'Controllo delle dipendenze',
 };
 const ACTION_STATE: Record<PlanAction['state'], [string, BadgeTone | undefined]> = {
   pending: ['In attesa', undefined], running: ['In corso', 'info'], done: ['Fatta', 'success'], failed: ['Non riuscita', 'danger'],

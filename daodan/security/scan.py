@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote
@@ -14,10 +15,13 @@ from daodan.security.matching import affected
 
 def inventory(stack, facts, environment, gaps):
     """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation."""
-    failures = {"model_failed", "source_failed", "source_unavailable"}
+    failures = {"model_failed", "source_failed", "source_unavailable", "model_not_run"}
     if any(g.get("source", "").startswith("npm-installed@") and g["kind"] in failures
            for g in facts.get("gaps", ())):
         gaps["node_installation_unavailable"] += 1
+    for gap in facts.get("gaps", ()):
+        if gap["kind"] in ("malicious_dependency_refused", "dependency_check_unavailable"):
+            gaps[gap["kind"]] += 1
     selected = {(Path(row["path"]).with_name("package.json").as_posix(), row["location"].removeprefix("node_modules/"))
                 for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
     for tree in facts.get("node_installations", ()):
@@ -64,7 +68,7 @@ def inventory(stack, facts, environment, gaps):
         for row in facts["packages"]:
             eco, name = row["ecosystem"], row["name"]
             path, line = service_registry._split_declared_in(row.get("declared_in"))
-            if eco not in catalog.ECOSYSTEMS or service_registry._is_excluded(path, excluded):
+            if service_registry._is_excluded(path, excluded):
                 continue
             if (eco, catalog.key(eco, name), path) in represented or observed(eco, name, path):
                 continue
@@ -77,6 +81,38 @@ def inventory(stack, facts, environment, gaps):
     for root, packages in python.items():
         for name, version in packages.items():
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
+
+
+def npm_preflight(path, read):
+    """Stop only a public, locked npm release with a matching MAL advisory. No network or report writes."""
+    from daodan.core.premap import npm_lock
+    try:
+        database = catalog.database()
+        if not database.is_file():
+            return None
+        lock = json.loads(read(path))
+        if not isinstance(lock, dict) or not isinstance(lock.get("packages"), dict):
+            raise ValueError("the npm lock has no packages table")
+        entries = npm_lock.locked(lock["packages"], path, public_only=True)
+        with catalog.connect(database) as db:
+            if catalog.status(db)["npm"]["state"] == "missing":
+                raise ValueError("missing npm feed")
+            seen = set()
+            for row in entries.get("locked", ()):
+                name, release = catalog.key("npm", row["name"]), row["version"]
+                if (name, release) in seen:
+                    continue
+                seen.add((name, release))
+                for finding in _match(db, "npm", name, release, [], Counter()):
+                    if finding["malware"]:
+                        return {"kind": "malicious_dependency_refused", "file": path,
+                                "detail": f"Skipped npm restore for {path}. {name}@{release} matches {finding['id']}.",
+                                "remedy": "Review the advisory and replace the affected version in the lockfile."}
+    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError) as error:
+        return {"kind": "dependency_check_unavailable", "file": path,
+                "detail": f"Could not check {path} before npm restore ({type(error).__name__}).",
+                "remedy": "Check the npm lockfile and run daodan security verify."}
+    return None
 
 
 def _lookup(db, feed, name):
@@ -229,13 +265,11 @@ def _unavailable(reason):
             "tags": [], "unresolved": [], "findings": [], "releases": []}
 
 
-def _analyze(path, manifest, stack, facts, environment=None):
+def _analyze(path, manifest, stack, facts):
     if not isinstance(stack, dict) or "modules" not in stack:
         return _unavailable("module evidence missing")
-    missing = False
-    if environment is None and manifest.with_name("engine-edges.sqlite").is_file():
-        from daodan.core import flows
-        environment, missing = flows.cached_python_environment(manifest)
+    from daodan.core import engine_pass
+    environment, missing = engine_pass.indexed_python_environment(manifest)
     result = report(path, stack, facts, environment)
     if missing:
         result["gaps"]["installed_evidence_unavailable"] = 1
@@ -243,39 +277,20 @@ def _analyze(path, manifest, stack, facts, environment=None):
     return result
 
 
-def run(manifest, stack, facts, environment=None):
-    """Scan even on a module cache hit. Fail independently of graph construction."""
+def run(manifest: Path) -> dict:
+    """Publish a single snapshot check. Replace old findings even when coverage is unavailable."""
     from daodan.core.run_store import _write_json_atomic
-    target = Path(manifest).with_name("security.json")
-    try:
-        path = catalog.database()
-        if not path.is_file():
-            if not target.exists():
-                return None
-            result = _unavailable("catalog missing")
-        else:
-            result = _analyze(path, Path(manifest), stack, facts, environment)
-    except Exception as error:
-        result = _unavailable(f"{type(error).__name__}: {error}")
+    target = manifest.with_name("security.json")
+    result = snapshot(manifest)
     try:
         _write_json_atomic(target, result)
     except (OSError, ValueError) as error:
         return {"state": "unavailable", "reason": str(error)}
     return {**{k: result[k] for k in ("state", "checked", "reason") if k in result},
             "findings": len(result["findings"]), "releases": len(result["releases"]),
+            "alerts": [{key: finding[key] for key in ("ecosystem", "name", "version", "id", "malware")}
+                       for finding in result["findings"][:5]],
             "possible": sum(bool(item["candidates"]) for item in result["unresolved"]), "path": str(target)}
-
-
-def indexed(manifest, environment):
-    """Refresh the sidecar with the Python indexer's evidence after graph assembly."""
-    from daodan.core import premap, technologies
-    manifest = Path(manifest)
-    try:
-        if manifest.with_name("engine-edges.sqlite").is_file() and catalog.database().is_file():
-            return run(manifest, technologies.recorded(manifest), premap.load_record(manifest), environment or {})
-    except (OSError, ValueError) as error:
-        return {"state": "unavailable", "reason": str(error)}
-    return None
 
 
 def snapshot(manifest: Path):
@@ -289,6 +304,7 @@ def snapshot(manifest: Path):
             return _unavailable("snapshot missing")
         from daodan.core import premap, technologies
         confinement.reject_link_chain(technologies.path(manifest))
+        confinement.reject_link_chain(premap.path(manifest))
         facts = premap.load_record(manifest)
         if not premap.binding_matches(manifest, facts["binding"]) or technologies.state(manifest, facts=facts) != "fresh":
             return _unavailable("stale dependency evidence, refresh the snapshot first")

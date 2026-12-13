@@ -102,7 +102,7 @@ DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
 NODE_LOCAL = ("file:", "link:", "portal:")
 NODE_PATHS = ("./", "../", "/", "~/")
-LOCAL_FILES = ("package.json", "package-lock.json", "pnpm-lock.yaml")
+LOCAL_FILES = ("package.json", *NPM_LOCKS, "pnpm-lock.yaml")
 
 RESTORES = {
     "npm": {
@@ -508,7 +508,7 @@ def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
                 if isinstance(spec, str) and (spec.startswith((*NODE_LOCAL, *NODE_PATHS)) or spec in (".", "..")):
                     path = spec.split(":", 1)[1] if spec.startswith(NODE_LOCAL) else spec
                     found.append((f"{field}.{key}: {spec}", base_folder, path.removeprefix("//")))
-    elif name == "package-lock.json":
+    elif name in NPM_LOCKS:
         for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
             resolved = entry.get("resolved") if isinstance(entry, dict) else None
             if isinstance(resolved, str) and (entry.get("link") or resolved.startswith("file:")):
@@ -762,6 +762,16 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     found = [row for row in found if row[1]]
     local = local_dependencies(files, read)
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
+    # Apply before both the install and the later lifecycle commands, including scoped restores.
+    from daodan.core.premap import npm_lock
+    from daodan.security import scan
+    for root, rel in sorted(npm_lock.effective_locks(files).items()):
+        if roots.get(root) != "npm" or root in blocked:
+            continue
+        if gap := scan.npm_preflight(rel, read):
+            local.append({**gap, "path": root})
+            if gap["kind"] == "malicious_dependency_refused":
+                blocked.add(root)
     found = [
         (manager, kept, unlocked)
         for manager, folders, unlocked in found

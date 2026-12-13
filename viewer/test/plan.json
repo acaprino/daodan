@@ -7,7 +7,8 @@
     {"id": "find_entry_points", "state": "skipped", "executes": "container", "stops": false, "started_at": "2026-11-28T10:01:10.000000Z", "ended_at": "2026-11-28T10:01:10.000000Z"},
     {"id": "link_calls", "state": "running", "executes": "container", "stops": true, "started_at": "2026-11-28T10:01:10.000000Z"},
     {"id": "run_and_observe", "state": "pending", "executes": "container", "stops": false},
-    {"id": "assemble_graph", "state": "pending", "executes": "no", "stops": true}
+    {"id": "assemble_graph", "state": "pending", "executes": "no", "stops": true},
+    {"id": "check_dependencies", "state": "pending", "executes": "no", "stops": false}
   ],
   "policy": {
     "network": {"canonical": ["registry.npmjs.org", "pypi.org", "repo.maven.apache.org"], "approved": ["git.example.com"], "blocked": ["tracker.example.com"], "other": "ask", "answered_in": "app"},
@@ -30,6 +31,7 @@
     {"id": "find_entry_points:noir", "step": "find_entry_points", "kind": "entries", "target": {"source": "noir"}, "project_code": false, "container": true, "tools": ["noir"], "state": "skipped"},
     {"id": "find_entry_points:next", "step": "find_entry_points", "kind": "entries", "target": {"source": "next"}, "project_code": false, "container": false, "state": "skipped"},
     {"id": "assemble_graph", "step": "assemble_graph", "kind": "assemble", "target": {}, "project_code": false, "container": false, "state": "pending"},
+    {"id": "check_dependencies", "step": "check_dependencies", "kind": "security", "target": {}, "project_code": false, "container": false, "state": "pending"},
     {"id": "run_and_observe:app:web", "step": "run_and_observe", "kind": "explore", "target": {"root": "web"}, "project_code": true, "container": true, "state": "pending", "alternatives": [
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.start", "argv": null, "mode": "start", "surface": "web", "port": 3000, "unit": {"id": "npm:web", "name": "web"}, "preselected": true, "chosen": false},
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.dev", "argv": null, "mode": "dev", "surface": "web", "port": null, "unit": {"id": "npm:web", "name": "web"}, "preselected": false, "chosen": false}

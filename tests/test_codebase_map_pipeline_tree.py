@@ -39,9 +39,9 @@ def test_the_numbered_steps_of_the_plan_carry_the_pipeline_s_ids_in_order_and_on
     plan = [step for step in steps["plan"] if "id" in step]
     today = [step for step in steps["today"] if step["key"].startswith("s") and step["key"][1:].isdigit()]
     assert [step["id"] for step in plan] == list(pipeline.IDS)
-    assert [step["key"] for step in plan] == [f"p{number}" for number in range(1, 9)]
+    assert [step["key"] for step in plan] == [f"p{number}" for number in range(1, len(pipeline.IDS) + 1)]
     assert [step["code"] for step in today] == list(pipeline.IDS)
-    assert [step["key"] for step in today] == [f"s{number}" for number in range(1, 9)]
+    assert [step["key"] for step in today] == [f"s{number}" for number in range(1, len(pipeline.IDS) + 1)]
     ids = pipeline.IDS
     swapped = (*ids[:3], ids[4], ids[3], *ids[5:])
     assert any(line.startswith("plan: the numbered steps carry") for line in pipeline_tree.check(ids=swapped))

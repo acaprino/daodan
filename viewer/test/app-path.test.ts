@@ -19,17 +19,17 @@ const ready = (plan: Plan | null = DONE, pass = 'fresh') => ({ context, job: { s
 test('the path is «Repository» and then the steps of the plan, in its order, and why a step cannot be opened', () => {
   const rows = pathRows(of(ready(PLAN, 'running')));
   assert.deepEqual(rows.map(row => row.id), ['repository', ...PLAN.steps.map(step => step.id)]);
-  assert.deepEqual(rows.map(row => row.state), ['done', 'done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo']);
+  assert.deepEqual(rows.map(row => row.state), ['done', 'done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo', 'todo']);
   assert.deepEqual([rows[0].label, rows[0].detail, rows[3].label, rows[3].meta], ['Repository', 'demo/shop · main', 'Tecnologie', '4 s']);
-  // A plan of seven is a path of eight: the app keeps no list of its own.
-  const seven = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
-  assert.equal(pathRows(of(ready(seven))).length, 8);
+  // A plan of eight is a path of nine: the app keeps no list of its own.
+  const eight = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
+  assert.equal(pathRows(of(ready(eight))).length, 9);
   // Without a context, Repository alone; while it is prepared, it runs; when the preparation fails, it says so.
   assert.deepEqual(pathRows(of({ job: { state: 'idle' } })).map(row => [row.id, row.state]), [['repository', 'todo']]);
   assert.equal(pathRows(of({ job: { state: 'preparing' } }))[0].state, 'running');
   assert.equal(pathRows(of({ job: { state: 'failed' } }))[0].state, 'error');
   assert.deepEqual([firstStep(of(ready())), firstStep(of({ context, run: null }))], ['list_files', null]);
-  assert.deepEqual([onPath(of(ready()), 'repository'), onPath(of(ready()), 'link_calls'), onPath(of(ready(seven)), 'run_and_observe')], [true, true, false]);
+  assert.deepEqual([onPath(of(ready()), 'repository'), onPath(of(ready()), 'link_calls'), onPath(of(ready(eight)), 'run_and_observe')], [true, true, false]);
 });
 
 test('the list says how a step is, never why: the step on the screen says it', () => {
@@ -70,8 +70,9 @@ test('the foot has the way back, one action, and why it waits or what comes afte
   // The steps go on in the plan's order, and the last opens the graph once the analysis is over.
   assert.deepEqual(foot('list_files', done), ['repository', 'Continua', 'read_code', '', 'Poi: Lettura del codice']);
   assert.deepEqual(foot('link_calls', done), ['find_entry_points', 'Continua', 'run_and_observe', '', 'Poi: Esecuzione']);
-  assert.deepEqual(foot('assemble_graph', done), ['run_and_observe', 'Apri il grafo', 'graph', '', 'Ultimo passo']);
-  assert.deepEqual(foot('assemble_graph', ready(PLAN, 'running')), ['run_and_observe', 'Apri il grafo', 'graph', 'off', 'Analisi in corso.']);
+  assert.deepEqual(foot('assemble_graph', done), ['run_and_observe', 'Continua', 'check_dependencies', '', 'Poi: Sicurezza dipendenze']);
+  assert.deepEqual(foot('check_dependencies', done), ['assemble_graph', 'Apri il grafo', 'graph', '', 'Ultimo passo']);
+  assert.deepEqual(foot('check_dependencies', ready(PLAN, 'running')), ['assemble_graph', 'Apri il grafo', 'graph', 'off', 'Analisi in corso.']);
   // An opened `.daodan` file leads directly to the graph from Repository until another GitHub URL is typed.
   const opened = { context: { ...context, branch: '', run_id: 'file-1', opened_file: 'shop.daodan' }, job: { state: 'ready' }, run: null };
   assert.deepEqual(foot('repository', opened), [null, 'Apri il grafo', 'graph', '', 'File .daodan aperto']);

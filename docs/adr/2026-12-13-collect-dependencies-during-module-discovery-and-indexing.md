@@ -22,7 +22,8 @@ disables discovery in the second.
   container even when declarations are available. Keep the resolved graphs they return, including direct and
   transitive relationships, versions and conditions where supplied. In `daodan/core/premap/`, `packages` and
   `package_graphs` are separate facets. `technologies.derive` associates declarations and reachable resolutions
-  with modules as `libraries` and `resolved_libraries`.
+  with modules as `libraries` and `resolved_libraries`. The npm reader also reports installations in Kiri
+  and records a registry tag separately from the observed release.
 - **Indexing (step 6).** Start from the pre-map. Each analyzer prepares its environment and lets the native
   tools resolve the inputs of the actual build or index, including dependencies introduced by configuration,
   plugins or generated code. Collect the build tool's resolution where it exposes one, including packages
@@ -84,8 +85,11 @@ disables discovery in the second.
 
 ## Related
 
+[Step 9](../architecture/steps/09-check-dependencies.md) checks those records after collection. A disabled
+observer leaves the recorded installations available to that check.
+
 - [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
 - [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)
-- [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)

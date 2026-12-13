@@ -265,6 +265,29 @@ def _status_inventory(manifest: Path, store_path: Path) -> tuple:
     return value
 
 
+def indexed_python_environment(manifest: Path) -> tuple[dict | None, bool]:
+    """Current installed distributions and whether the index has a gap. Never build links or run an analyzer."""
+    from daodan.core import confinement
+    path = default_edge_store(manifest)
+    if not path.is_file():
+        return None, False
+    confinement.reject_link_chain(path)
+    try:
+        _, served, _, binding, stale = _status_inventory(manifest, path)
+        if stale or not binding:
+            return None, True
+        entry = (binding.get("languages") or {}).get("python")
+        if not entry:
+            return None, "python" in served
+        if not from_source("python", entry) or not configured_languages(manifest, {"python": entry}):
+            return None, True
+        packages = entry["indexer"].get("installed_packages")
+        environment = {"source": entry["engine"], "packages": packages} if packages else None
+        return environment, entry.get("state") != "fresh"
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, True
+
+
 def edge_state(manifest: Path) -> dict:
     """Report the derived edge store and its pass without touching either.
 

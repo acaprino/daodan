@@ -75,12 +75,13 @@ def assert_pending_model(manifest, name, record):
 
 @pytest.mark.parametrize("name", CASES)
 def test_a_quick_caller_then_the_whole_pipeline_gives_the_model_of_the_whole_pipeline_alone(tmp_path, name):
-    """(a) The quick caller (`fast_scan`, stopped after the entry points, as the hook and the run's creation call it) leaves
+    """(a) The quick caller (`fast_scan`, discovery and the dependency check, as the hook and the run's creation call it) leaves
     the model commands to do; the whole pipeline after it runs them, and the model is the one the whole pipeline gives alone."""
     runner = replay(name)
     with mock.patch.object(pipeline, "_runner", return_value=runner):
         _, quick = manifest_of(tmp_path / "quick", PROJECTS[name])
-        pipeline.run(quick, stop="find_entry_points", fast_scan=True)
+        quick_result = pipeline.run(quick, discovery_only=True, fast_scan=True)
+        assert list(quick_result)[-1] == "check_dependencies" and "link_calls" not in quick_result
         deferred = json.loads(premap.path(quick).read_text(encoding="utf-8"))
         assert [source for source in deferred["sources"] if source.get("state") == "not_run"]  # the commands wait
         assert_pending_model(quick, name, deferred)

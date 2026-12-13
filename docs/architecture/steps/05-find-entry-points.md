@@ -1,7 +1,7 @@
 # Step 05 · `find_entry_points` — Entry points
 
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-9--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -29,7 +29,7 @@ bound row carries either its `symbol` or a `gap` saying why no single function w
 
 ### Contract departures
 
-[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps) makes this step the owner of «where a user
+[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps) makes this step the owner of «where a user
 or a request enters» and gives every fact one owner. The step's inputs, output, `EXECUTES`, `WITHOUT` and skipping
 match the contract; part of the entries is established outside the step:
 

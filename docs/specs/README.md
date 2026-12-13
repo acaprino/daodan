@@ -10,7 +10,7 @@ contract» in the [architecture index](../architecture/README.md#where-the-code-
 
 | Specification | States |
 |---|---|
-| [Pipeline contract](pipeline-contract.md) | The eight steps and the facts each one owns, how commands are known, the plan, how the App follows the plan, the registries |
+| [Pipeline contract](pipeline-contract.md) | The nine steps and the facts each one owns, how commands are known, the plan, how the App follows the plan, the registries |
 | [Project file](project-file.md) | The SQLite format of a `.daodan` file: tables, identity and versions, integrity at save, manual edits and conflicts |
 | [Visual envelope](visual-envelope.md) | The fields of `daodan/visual@1`, the map as the App and the explorer receive it |
 | [Module preparation and start](module-preparation-and-start.md) | How one module is prepared, built, tested and started in the container, and what the run reports |

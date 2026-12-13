@@ -190,8 +190,10 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     }}))
     manifest = tmp_path / "map/manifest.sqlite"
     snapshot.read_project(project, manifest)
-    first = pipeline.run(manifest, stop="find_modules", fast_scan=True)["find_modules"]
-    assert first["security"]["findings"] == 1
+    first = pipeline.run(manifest, discovery_only=True, fast_scan=True)
+    assert list(first) == ["recognize_stack", "find_modules", "find_entry_points", "check_dependencies"]
+    assert "security" not in first["find_modules"]
+    assert first["check_dependencies"]["findings"] == 1
     path = manifest.with_name("security.json")
     data = json.loads(path.read_text())
     [finding] = data["findings"]
@@ -202,8 +204,8 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     assert data["gaps"]["ignored_lock_entries"] == 1
     assert cli.main(["scan", str(manifest)]) == 1
     _update(local, {"npm": _zip(_record("npm", "MAL-b", "other", versions=["1.0.0"]))})
-    again = pipeline.run(manifest, stop="find_modules", fast_scan=True)["find_modules"]
-    assert again["action"] == "none" and again["security"]["findings"] == 0
+    again = pipeline.run(manifest, discovery_only=True, fast_scan=True)
+    assert again["find_modules"]["action"] == "none" and again["check_dependencies"]["findings"] == 0
     assert not json.loads(path.read_text())["findings"]
     from daodan.core import flows
     monkeypatch.setattr(flows, "cached_links", lambda *args: pytest.fail("must not build missing links"))
@@ -224,8 +226,8 @@ def test_catalog_failure_does_not_break_module_discovery(local, monkeypatch, tmp
     def broken(*args, **kwargs):
         raise ValueError("damaged catalog")
 
-    monkeypatch.setattr(scan, "report", broken)
-    result = scan.run(tmp_path / "manifest.sqlite", {"modules": []}, {})
+    monkeypatch.setattr(catalog, "database", broken)
+    result = scan.run(tmp_path / "manifest.sqlite")
     assert result["state"] == "unavailable" and "damaged catalog" in result["reason"]
 
 
@@ -245,7 +247,7 @@ def test_explicit_cold_start_and_toolchain_release(tmp_path, local, monkeypatch)
     result = scan.report(empty, one, {})
     assert result["state"] == "partial" and result["gaps"]["missing_feed"] == 1
     monkeypatch.setattr(catalog, "database", lambda: tmp_path / "absent")
-    assert scan.run(tmp_path / "manifest.sqlite", {}, {}) is None
+    assert scan.run(tmp_path / "manifest.sqlite")["state"] == "unavailable"
     assert cli.main(["scan", str(tmp_path / "manifest.sqlite")]) == 2
 
 
@@ -594,7 +596,7 @@ def test_declaration_only_scan_reaches_the_user_with_the_specific_release(local,
     (project / "package.json").write_text(json.dumps({"name": "demo", "dependencies": {"lib-ciao": "^20.1.0"}}))
     manifest = tmp_path / "out/manifest.sqlite"
     snapshot.read_project(project, manifest)
-    summary = pipeline.run(manifest, stop="find_modules", fast_scan=True)["find_modules"]["security"]
+    summary = pipeline.run(manifest, discovery_only=True, fast_scan=True)["check_dependencies"]
     result = scan.snapshot(manifest)
     assert summary["findings"] == 0 and summary["possible"] >= 1, (result.get("gaps"), result.get("unresolved"))
     assert result["state"] == "partial" and not result["findings"]
@@ -640,3 +642,123 @@ def test_equivalent_releases_are_checked_once_and_keep_the_observed_spelling(loc
     finding, = data["findings"]
     assert finding["version"] == "1.9.0"
     assert [site["kind"] for site in finding["evidence"]] == ["resolved", "installed"]
+
+
+@pytest.mark.parametrize("dynamic", ["disabled", "failed", "ran"])
+@pytest.mark.security_integration
+def test_check_runs_once_after_assembly_without_http_links(local, tmp_path, monkeypatch, dynamic):
+    from daodan.core import engine_pass, flows, pipeline, snapshot
+    from daodan.core.pipeline import plan
+    project, manifest = tmp_path / "app", tmp_path / "map/manifest.sqlite"
+    project.mkdir()
+    (project / "package.json").write_text('{"name":"app","dependencies":{"@scope/example":"latest"}}')
+    (project / "package-lock.json").write_text(json.dumps({"lockfileVersion": 3, "packages": {
+        "node_modules/@scope/example": {"version": "2.1.0"}}}))
+    snapshot.read_project(project, manifest)
+
+    def observe(ctx):
+        if dynamic == "failed":
+            raise RuntimeError("no recorder")
+        return {"skipped": "off"} if dynamic == "disabled" else {"languages": {}}
+
+    def unavailable(*args):
+        raise ValueError("routes unavailable")
+
+    monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"languages": {}})
+    monkeypatch.setattr(pipeline.RunAndObserve, "run", observe)
+    monkeypatch.setattr(flows, "cached_links", unavailable)
+    monkeypatch.setattr(engine_pass, "indexed_python_environment",
+                        lambda m: ({"source": "index", "packages": {".": {"our-lib": "1.9"}}}, False))
+    seen = []
+    result = pipeline.run(manifest, listeners=[seen.append], fast_scan=True,
+                          run_commands="none" if dynamic == "disabled" else "preselected")
+    assert "routes" not in result["assemble_graph"]
+    assert list(result)[-2:] == ["assemble_graph", "check_dependencies"]
+    assert [e["step"] for e in seen if "security" in e["data"]] == ["check_dependencies"]
+    assert result["check_dependencies"]["checked"] == 2
+    report = json.loads(manifest.with_name("security.json").read_text())
+    assert {f["name"] for f in report["findings"]} == {"@scope/example", "our-lib"}
+    step = plan.current(manifest, history=True)["steps"][-1]
+    assert step["security"]["findings"] == len(report["findings"])
+    assert "path" not in step["security"] and step["outcome"] == "partial"
+    local.unlink()
+    last = pipeline.run(manifest, start="check_dependencies")
+    assert list(last) == ["check_dependencies"] and last["check_dependencies"]["state"] == "unavailable"
+    assert not json.loads(manifest.with_name("security.json").read_text())["findings"]
+    assert plan.current(manifest, history=True)["steps"][-1]["outcome"] == "none"
+
+
+@pytest.mark.security_integration
+def test_python_installations_come_from_the_bound_index_without_route_cache(monkeypatch, tmp_path):
+    from daodan.core import engine_pass
+    manifest = tmp_path / "manifest.sqlite"
+    manifest.with_name("engine-edges.sqlite").touch()
+    entry = {"state": "fresh", "engine": "scip-python", "indexer": {"installed_packages": {".": {"our-lib": "1.9"}}}}
+    binding = {"languages": {"python": entry}}
+    monkeypatch.setattr(engine_pass, "_status_inventory", lambda *args: ("sqlite", ["python"], {}, binding, None))
+    monkeypatch.setattr(engine_pass, "from_source", lambda *args: True)
+    assert engine_pass.indexed_python_environment(manifest) == (
+        {"source": "scip-python", "packages": {".": {"our-lib": "1.9"}}}, False)
+    monkeypatch.setattr(engine_pass, "from_source", lambda *args: False)
+    assert engine_pass.indexed_python_environment(manifest) == (None, True)
+
+
+@pytest.mark.parametrize("lock", ["package-lock.json", "npm-shrinkwrap.json"])
+@pytest.mark.security_integration
+def test_npm_preflight_excludes_only_affected_public_roots_before_install_and_rebuild(local, lock):
+    from daodan.core import preparation
+    files = {}
+    for folder, version, host in [("affected", "2.1.0", "registry.npmjs.org"), ("other", "2.1.1", "registry.npmjs.org"),
+                                  ("private", "2.1.0", "example.org"), ("unknown", "2.1.0", None)]:
+        files[f"{folder}/package.json"] = '{"dependencies":{"alias":"latest"}}'
+        packages = {"node_modules/alias": {"name": "@scope/example", "version": version,
+                                           **({"resolved": f"https://{host}/example.tgz"} if host else {})}}
+        files[f"{folder}/{lock}"] = json.dumps({"lockfileVersion": 3, "packages": packages})
+    restore = preparation.node_prepare(files, files.get)
+    assert set(restore["restores"]["npm"]) == {"other", "private", "unknown"}
+    assert all("affected" not in command for command in [*restore["lines"], *restore["generate"]])
+    [gap] = restore["gaps"]
+    assert gap["kind"] == "malicious_dependency_refused" and gap["path"] == "affected"
+    assert "MAL-a" in gap["detail"] and "@scope/example@2.1.0" in gap["detail"]
+
+
+@pytest.mark.security_integration
+def test_npm_preflight_uses_the_effective_lock_and_keeps_unverifiable_roots(local, monkeypatch):
+    from daodan.core import preparation
+    from daodan.core.premap import npm_lock
+    release = {"version": "2.1.0", "resolved": "https://registry.npmjs.org/example.tgz"}
+    files = {"package.json": "{}", "package-lock.json": '{"packages":{}}',
+             "npm-shrinkwrap.json": json.dumps({"packages": {"node_modules/@scope/example": release}})}
+    assert npm_lock.effective_locks(["./npm-shrinkwrap.json", "./package-lock.json"]) == {".": "./npm-shrinkwrap.json"}
+    blocked = preparation.node_prepare(files, files.get)
+    assert not blocked["lines"] and not blocked["generate"] and not blocked["restores"]
+    assert blocked["gaps"][0]["file"] == "npm-shrinkwrap.json"
+    files["npm-shrinkwrap.json"] = "{"
+    plan = preparation.node_prepare(files, files.get)
+    assert plan["restores"]["npm"] == ["."] and plan["gaps"][0]["kind"] == "dependency_check_unavailable"
+    monkeypatch.setattr(catalog, "database", lambda: local.with_name("absent.db"))
+    assert preparation.node_prepare(files, files.get)["restores"]["npm"] == ["."]
+
+
+@pytest.mark.security_integration
+def test_a_failed_security_write_leaves_the_graph_usable(tmp_path, monkeypatch):
+    from daodan.core import pipeline, run_store
+    manifest = tmp_path / "manifest.sqlite"
+
+    def fail(*args):
+        raise OSError("no space left")
+    monkeypatch.setattr(run_store, "_write_json_atomic", fail)
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", lambda context: {"assembly": {"state": "ready"}})
+    result = pipeline.run(manifest, start="assemble_graph")
+    assert result["assemble_graph"]["assembly"]["state"] == "ready"
+    assert result["check_dependencies"] == {"state": "unavailable", "reason": "no space left"}
+
+
+@pytest.mark.security_integration
+def test_unassigned_declarations_outside_supported_feeds_limit_coverage(local):
+    stack = {"modules": [{"id": "web", "resolved_libraries": [
+        {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0"}]}]}
+    data = scan.report(local, stack, {"packages": [
+        {"ecosystem": "maven", "name": "org.example:library", "version": "1.0.0", "declared_in": "pom.xml"}]})
+    assert data["checked"] == 1 and data["findings"][0]["id"] == "MAL-a"
+    assert data["state"] == "partial" and data["gaps"]["unsupported_ecosystem"] == 1

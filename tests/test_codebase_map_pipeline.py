@@ -321,7 +321,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
                                                          for step in pipeline.STEPS[:3]]
 
 
-def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(tmp_path):
+def test_a_failure_of_the_dynamic_step_is_said_and_the_security_check_still_ends_the_run(tmp_path):
     """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
     and the pipeline goes on to the union."""
     from daodan.core import dynamic
@@ -332,7 +332,8 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
     seen = []
     with mock.patch.object(dynamic, "run", side_effect=RuntimeError("the recorder's file is gone")):
         result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="preselected")
-    assert list(result) == ["run_and_observe", "assemble_graph"] and "the recorder's file is gone" in result["run_and_observe"]["failed"]
+    assert list(result) == ["run_and_observe", "assemble_graph", "check_dependencies"]
+    assert "the recorder's file is gone" in result["run_and_observe"]["failed"]
     from daodan.core.pipeline import plan
     saved = plan.current(manifest, history=True)["steps"]
     assert saved[6]["requested"] is True and saved[6]["state"] == "failed" and saved[6]["outcome"] == "none"
@@ -340,7 +341,7 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
     assert any(gap.get("remedy") == pipeline.RunAndObserve.WITHOUT for gap in saved[7]["problems"])
     [said] = [e for e in seen if e["level"] == "error"]
     assert said["step"] == "run_and_observe" and "RuntimeError" in said["data"]["cause"] and said["data"]["remedy"]
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
 
 
 def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fresh(tmp_path):
@@ -409,7 +410,7 @@ def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remed
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
     assert (started["kind"], skipped["kind"]) == ("step.started", "step.skipped")
     assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "requested": False}
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     steps, _begun = planning._steps({"reading": "done"}, None, events.read(manifest.with_name(events.JOURNAL))[0])
     [entry] = [entry for entry in steps if entry["id"] == "run_and_observe"]
     assert entry["state"] == "skipped" and entry["cause"] == said["skipped"] and entry["requested"] is False
@@ -502,7 +503,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     assert assembly["state"] == "partial"
     [gap] = [gap for gap in assembly["gaps"] if gap["kind"] == "routes-unavailable"]
     assert "ValueError" in gap["detail"] and gap["remedy"]
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     assert any(e["kind"] == "graph.ready" for e in seen)
 
 
@@ -599,7 +600,7 @@ def test_the_pass_records_how_long_each_stage_took(tmp_path):
 def test_a_start_or_stop_that_names_no_step_is_refused_before_any_event(tmp_path):
     seen = []
     with pytest.raises(ValueError, match="no step 'analyse': the steps are recognize_stack, find_modules, "
-                                         "find_entry_points, link_calls, run_and_observe, assemble_graph"):
+                                         "find_entry_points, link_calls, run_and_observe, assemble_graph, check_dependencies"):
         pipeline.run(tmp_path / "manifest.sqlite", listeners=[seen.append], start="analyse")
     assert seen == [] and not (tmp_path / events.JOURNAL).exists()
 
@@ -643,8 +644,8 @@ def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leav
 
 def test_the_pipeline_declares_its_steps_in_one_place():
     assert [step.NAME for step in pipeline.STEPS] == ["recognize_stack", "find_modules", "find_entry_points", "link_calls",
-                                                      "run_and_observe", "assemble_graph"]
-    # the eight ids: the first two run before the pipeline (`snapshot.read_project`)
+                                                      "run_and_observe", "assemble_graph", "check_dependencies"]
+    # the nine ids: the first two run before the pipeline (`snapshot.read_project`)
     assert pipeline.IDS == ("list_files", "read_code", *(step.NAME for step in pipeline.STEPS))
     assert pipeline.RecognizeStack.INPUTS == ("inventory",)  # the stack takes no fact of the pre-map
 
@@ -653,7 +654,7 @@ def test_the_pipeline_declares_its_steps_in_one_place():
     # what the pipeline does without a step that fails; None: the steps after it need it, and it stops them
     assert {step.NAME: bool(step.WITHOUT) for step in pipeline.STEPS} == {
         "find_modules": False, "recognize_stack": True, "find_entry_points": True, "link_calls": False,
-        "run_and_observe": True, "assemble_graph": False}
+        "run_and_observe": True, "assemble_graph": False, "check_dependencies": True}
     # the entry points are a step of their own, after the pre-map they read: `link_calls` does not read them
     assert "entry_points" not in pipeline.FindModules.OUTPUTS + pipeline.LinkCalls.INPUTS
     assert (pipeline.FindEntryPoints.INPUTS, pipeline.FindEntryPoints.OUTPUTS) == (
@@ -663,7 +664,7 @@ def test_the_pipeline_declares_its_steps_in_one_place():
 
 
 def test_link_calls_stops_on_a_store_that_holds_only_its_inventory(tmp_path):
-    """The reading is `snapshot.read_project`'s alone (`docs/specs/pipeline-contract.md`, «The eight steps»): a store
+    """The reading is `snapshot.read_project`'s alone (`docs/specs/pipeline-contract.md`, «The nine steps»): a store
     with the inventory and no reading («Order and dependencies») stops `link_calls`, the first step that needs it, with its remedy; no
     one reads it, and no analyzer starts."""
     from daodan.core import file_inventory
