@@ -149,7 +149,7 @@ def tree(decl: dict) -> dict:
 
     # 4 moduli (find_modules)
     row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
-    row("s4", "p4", "lettori dei manifest", "build_units.py", "lettore", "host", "Circa 35 lettori scritti a mano, uno per tipo di manifest", "Le unità di build da package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml e altri. È ciò che fa i moduli senza container.", fam=["npm", "python", "jvm", "go", "cargo", "dotnet", "native"], status="doppione con lo stack: da decidere", declared="modules.py")
+    row("s4", "p4", "lettori dei manifest", "build_units.py, module_derive.py, premap/module_graph.py", "lettore", "host", "Parser dei formati, Tree-sitter, packaging e poetry-core", "Una lettura dei manifest conserva vincoli, gruppi e posizioni. Le unità npm, Cargo, Go, Maven e .NET richiedono il modello nel container. Se manca, resta la causa.", all=True, declared="modules.py")
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti e gli script di avvio che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),
          ("python-tests", "python_tests.py", "lettore", "host", "pyproject.toml, tox.ini, setup.cfg, Makefile", "Come si lanciano i test.", ["python"]),
