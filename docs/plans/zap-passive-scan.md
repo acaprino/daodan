@@ -219,8 +219,15 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   In Kiri su Modal un'app immagine sintetica arriva a copertura `complete` con avvisi ridotti e nessun valore
   della query nei file conservati (`ap-FvSUgGrwlSqDQeCgCOKDBJ`, [quattro corse](../../benchmarks/zap-proxy/README.md#image-app-behind-zap-in-real-kiri-before-measurement)):
   la prima ha trovato che la scelta passiva non valeva per un avvio da immagine, corretto.
-  Restano aperti i picchi di memoria e le app processo, che condividono il container del
-  browser e mantengono la lacuna finché il loro percorso non è misurato (decisione del proprietario: ogni app).
+  Le app processo sono collegate (decisione del proprietario: ogni app): dopo l'esecuzione lo stesso script le
+  riavvia con `DAODAN_SERVE=<n>` in una fase del progetto che entra nel pod, con il pin CPU dell'esecuzione; il
+  driver risponde ai segni di ogni pressione su un canale TCP del router separato dalle pagine (`127.0.0.1:8092`),
+  così la registrazione lato server resta. In Kiri su Modal Python senza servizi, Python e Node arrivano a copertura
+  `complete` ([tre corse](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-in-real-kiri-before-measurement),
+  `ap-4EcdMFu9t2Y4f7c0HkSvmB`, `ap-XJxBfx3ix3rKRLEvjKUzDl`). La revisione avversaria ha trovato dieci difetti, corretti
+  prima della seconda corsa (attese limitate con kill del container, nessuna fase di stop, app senza registratore,
+  pin CPU, causa della seconda build). Limite residuo: la riga `DAODAN-READY` si può falsificare dal progetto, che
+  gira con lo stesso utente; Daodan ne limita gli effetti. Restano aperti i picchi di memoria.
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.

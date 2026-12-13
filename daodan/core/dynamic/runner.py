@@ -33,6 +33,7 @@ WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
+SERVE = 1500  # seconds a served process app waits for its visit behind ZAP, which ends it sooner (`passive_run`)
 CPUS_ENV = preparation.CPUS_ENV
 BUILD = 900
 TOOLCHAINS = preparation.NODE_TOOLCHAINS
@@ -322,11 +323,18 @@ def build_scripts(
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
         module_runtime.CPUS_LINE,
     ]
+    # A passive process app is served once more after the execution, by this same script in a phase of its own with
+    # `DAODAN_SERVE=<n>` (`passive_run`): there it runs its module's lines, its build and its start alone.
+    served_any = any(one.get("passive") and not one.get("image") for one in planned["apps"])
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
         cwd = folder(one["root"])
         scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
         node_env = node_runtime.prefix(scope) if _node_app(one) else ""
+        serving = bool(one.get("passive") and not one.get("image"))
+        if served_any:
+            execute.append('if [ -z "${DAODAN_SERVE:-}" ]' + (f' || [ "$DAODAN_SERVE" = {number} ]' if serving else "")
+                           + "; then")
         execute.append("(")  # module-specific overrides expire with the module, including Next's CI setting
         for technology in preparation.TECHNOLOGIES.values():
             execute.extend(preparation.base.module_lines(technology, one))
@@ -378,20 +386,30 @@ def build_scripts(
         )
         if one.get("passive"):  # its visit runs after the execution, behind ZAP, in a phase of its own (`passive_run`)
             line = f"echo 'DAODAN-PASSIVE {number}'"
+        started = jvm_started(one["jvm"], line, number=number if verify else None) if "jvm" in one else line
+        if serving:  # the start alone, by `app.cjs`, which prints `DAODAN-READY <port> <marks>` and waits for the visit
+            served = (f"{node_env}{path_prefix}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
+                      f" timeout -k 30 {SERVE + ready + 60} {screen}{T}/node/bin/node"
+                      f" {IN}/{DRIVER.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}"
+                      f" 2> {OUT}/driver-{number}.log")
+            if "jvm" in one:
+                served = jvm_started(one["jvm"], served)
+            started = f'if [ -n "${{DAODAN_SERVE:-}}" ]; then {served}; else {started}; fi'
         if verify:
             wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
             for technology in preparation.TECHNOLOGIES.values():
                 execute.extend(preparation.base.version_lines(technology, one, number, own))
-            execute += ['if [ "$c" = 0 ]; then',
+            execute += ['if [ "$c" = 0 ]' + (' && [ -z "${DAODAN_SERVE:-}" ]' if serving else "") + "; then",
                         *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
                         "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
         execute += [
             'if [ "$c" = 0 ]; then',
-            f"  {jvm_started(one['jvm'], line, number=number if verify else None) if 'jvm' in one else line}",
+            f"  {started}",
             f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"',
             f"  {module_runtime.memory_line(number, 'start')}",
             "fi",
             ")",
+            *(["fi"] if served_any else []),
         ]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
 
@@ -910,6 +928,7 @@ def run_processes(
                 outputs=opts.get("outputs", [OUT]),
                 replay_execution=opts.get("replay_execution", True),
                 **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
+                **({"in_pod": True} if opts.get("in_pod") else {}),
                 **preparation.resources(*experts, shape=(cpus, limit),
                                         env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)

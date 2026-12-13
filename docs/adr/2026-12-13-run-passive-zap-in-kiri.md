@@ -39,6 +39,27 @@ checked host of letters, digits, `-`, `.` and `_`. For an image app the launcher
 execution, while the pod still runs (`daodan/core/dynamic/passive_run.py`): the browser gets a phase of its own
 behind the router, with no volume, and the reader's verdict reaches the record only through `passive.checked`.
 
+**Process apps (2026-12-13, carrying out the owner's "every app").** A process app is started once more after the
+execution, by the execution's own script with `DAODAN_SERVE=<n>`, in a project phase that joins the pod
+(`container.run_once`'s `project`, the execution's image, copy, volumes, user and environment; `in_pod` makes a pod
+for a run without services). Its driver (`app.cjs` serve mode) checks the port belongs to the app's group, prints
+`DAODAN-READY <port> <marks>` and answers, for each press, the server sites its recorder wrote. Two things differ from
+an image app: the origin's port is the driver's ownership-checked port, re-checked by Daodan's probe and
+`zap.available`, instead of a port Kiri checked (Daodan refuses a ready line that names a port Kiri checked for a
+service); and the router has one more path into the pod, a raw TCP listener on `127.0.0.1:8092` that reaches the mark
+port through `/to-gate/marks`, apart from the browser's HTTP frontend, so no page reaches it. The mark channel carries
+only press marks and capped interval sites, which the app's own recorder already controlled. The design was chosen
+among three independent proposals (scores 34, 33 and 30 of 50 on isolation, recording, reuse, testability and
+failing closed). The served phase is pinned to the run's CPUs as the execution is, and brings back the app's record,
+its driver's log and its build's log; its build line replaces the execution's in `execute.log`, so a second build that
+fails says why. It ends on the browser's STOP; otherwise Daodan kills its container (named by Daodan) after a grace of
+60 seconds, at once when the app never got ready, and an interruption waits at most 10 seconds. An app whose family has
+no recorder (Go, JVM, PHP, Bun) is asked for no mark (`DAODAN_RECORDER=0`), so it keeps its parallel presses and gets
+no false `call_tree_not_recorded`. Residual limit: the ready line shares the phase's output with the project's own
+commands, which run as the same user, so a project can forge it. No secret can be kept from code of the same user in
+the same container; Daodan bounds what a forged line chooses instead: the declared port must match, a port Kiri
+checked for a service is refused, the origin is probed again, and the kill ends any wait.
+
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback
 with it or with each other. In the benchmark, three HAProxy instances use private Unix sockets

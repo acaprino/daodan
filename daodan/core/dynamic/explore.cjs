@@ -406,99 +406,59 @@ const QUERIES = new Set();
 const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
 const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
 
-// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
-// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
-function makeRecorder(running, dir) {
-  if (!dir || !running || !running.child || !running.child.pid) return null;
-  const pid = running.child.pid;
+// The served app's recorder (`app.cjs` serve mode) asked over Daodan's own mark channel, never through ZAP: one TCP
+// connection a mark, the request's id echoed back in one JSON line of at most MARK_CAP bytes, else a missed mark.
+const MARK_CAP = 2 ** 20;
+function remoteRecorder(address) {
+  const at = address.lastIndexOf(':'), host = address.slice(0, at), port = Number(address.slice(at + 1));
   let seq = 0, missed = 0, answered = 0;
-  const liveReady = () => {
-    const group = new Set(app.members(pid, entry => entry));
-    try {
-      return fs.readdirSync(dir)
-        .filter(file => file.startsWith('ready-'))
-        .map(file => file.slice('ready-'.length).split('-')[0])
-        .filter(one => group.has(one));
-    } catch (error) { return []; }
-  };
-  const readInterval = id => {
-    const prefix = `interval-${id}-`, files = [];
-    try {
-      for (const name of fs.readdirSync(dir)) {
-        if (name.startsWith(prefix) && name.endsWith('.json')) files.push(name);
-      }
-    } catch (error) { /* dir gone */ }
-    return files.sort();
-  };
-  const mergeSites = files => {
-    const merged = new Map();
-    let nodeVersion = null, pythonVersion = null;
-    for (const file of files) {
-      let data;
-      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (error) { continue; }
-      if (data.node) nodeVersion = data.node;
-      if (data.python) pythonVersion = data.python;
-      for (const site of data.sites || []) {
-        const role = site.role || 'call';
-        const key = `${site.file}|${site.line}|${site.column}|${site.name}|${role}`;
-        let entry = merged.get(key);
-        if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
-        for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
-      }
-    }
-    return {
-      sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
-      ...(nodeVersion ? { node: nodeVersion } : {}),
-      ...(pythonVersion ? { python: pythonVersion } : {}),
-    };
-  };
+  const ask = line => new Promise(resolve => {
+    const socket = net.connect({ host, port });
+    let text = '', settled = false;
+    const done = value => { if (!settled) { settled = true; socket.destroy(); resolve(value); } };
+    socket.setTimeout(3000, () => done(null));
+    socket.on('error', () => done(null));
+    socket.on('end', () => done(null));
+    socket.on('connect', () => socket.write(`${line}\n`));
+    socket.on('data', chunk => {
+      text += chunk;
+      const end = text.indexOf('\n');
+      if (end < 0) return text.length > MARK_CAP ? done(null) : undefined;
+      try { done(JSON.parse(text.slice(0, end))); } catch (error) { done(null); }
+    });
+  });
   return {
     stats: () => ({ missed, answered }),
     async mark() {
-      const id = String(seq++);
-      try {
-        fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, 'seq.tmp'), id);
-        fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
-      } catch (error) { missed += 1; return { ok: false, sites: [] }; }
-      const expected = [...new Set(liveReady())];
-      if (expected.length) {
-        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
-        let sent = 0;
-        for (const target of expected) {
-          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
-        }
-        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
-      } else {
-        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      const id = String(seq++), got = await ask(id);
+      if (!got || typeof got !== 'object' || got.id !== id || got.ok !== true || !Array.isArray(got.sites)) {
+        missed += 1;
+        return { ok: false, sites: [] };
       }
-      const until = Date.now() + (expected.length ? 2000 : 500);
-      let files = [];
-      for (;;) {
-        files = readInterval(id);
-        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
-        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
-        if (Date.now() >= until) break;
-        await sleep(25);
-      }
-      if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
       answered += 1;
-      return { ok: true, interval: id, ...mergeSites(files) };
+      const { id: _id, ...said } = got;
+      return said;
     },
+    stop: () => ask('STOP'),
   };
 }
 
 async function explore(ready, out, name, seeds, pilot, running) {
   const started = Date.now(), origin = originOf(ready.address);
-  const recorder = makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
-  if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
-  pilot = pilot || await browserPilot();
+  // A served app's channel ends it with STOP whatever happens; it answers marks only where its family has a recorder.
+  const remote = process.env.DAODAN_MARKS ? remoteRecorder(process.env.DAODAN_MARKS) : null;
+  const recorder = remote ? (process.env.DAODAN_RECORDER === '0' ? null : remote)
+    : app.makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
   let api;
   try {
+    if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
+    pilot = pilot || await browserPilot();
     api = await apiRequest.newContext();
     await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
   } finally {
-    try { await api?.dispose(); } finally { await pilot.close(); }
+    try { await api?.dispose(); } finally {
+      try { await pilot?.close(); } finally { if (remote) await remote.stop(); } // the visit is over: the app may end
+    }
   }
 }
 

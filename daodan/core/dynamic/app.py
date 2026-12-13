@@ -373,17 +373,16 @@ def plan(
                 continue
         on = None if is_no_ui else surface(entry, held)
         requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
-        # An image app is a pod service: its visit runs after the execution in a browser phase of its own behind
-        # ZAP (`passive_run`), on Daodan's Kiri on Linux (`zap.supported`). A process app shares the execution's
-        # container with the browser: it keeps the gap until its own path is measured (owner's decision 2026-12-13).
-        isolated = requested and on == WEB and not entry.get("pilot") and bool(entry.get("image")) and zap_supported
+        # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
+        # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
+        # in the pod by the execution's own script (owner's decision 2026-12-13: every app).
+        isolated = requested and on == WEB and not entry.get("pilot") and zap_supported
         if requested and not isolated:
             unsupported = on != WEB or bool(entry.get("pilot"))
             gaps.append({"kind": "passive_scan_not_piloted" if unsupported else "passive_scan_not_started",
                          "root": norm_root, "path": entry["declared_in"],
                          "detail": ("ZAP requires a web browser pilot" if unsupported else
-                                    "ZAP's isolated path needs Daodan's Kiri on Linux" if entry.get("image") else
-                                    "the app runs in the browser's container: ZAP's isolated path covers image apps")})
+                                    "ZAP's isolated path needs Daodan's Kiri on Linux")})
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
@@ -693,9 +692,13 @@ def _browser_run_options(run_plan: dict) -> dict:
            if run_plan.get("passive_requested") else {}),
         **({"after_execute": passive_run.Visits({
             one.get("_index", idx): {"port": one.get("port"), "seeds": sorted({*(run_plan.get("seeds") or ()),
-                                                                              *one.get("seeds", ())})}
+                                                                              *one.get("seeds", ())}),
+                                     **({"serve": True, "build": bool(one.get("build")),
+                                         "recorded": _recorded(one) is not None} if not one.get("image") else {})}
             for idx, one in enumerate(run_plan["apps"]) if one.get("passive")}, READY)}
            if any(one.get("passive") for one in run_plan["apps"]) else {}),
+        # a process app's second start joins the pod, which a run without services would not have
+        **({"in_pod": True} if any(one.get("passive") and not one.get("image") for one in run_plan["apps"]) else {}),
     }
 
 

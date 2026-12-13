@@ -198,7 +198,9 @@ twelve exchanges. The owner adopted these links on 2026-12-13 ([ADR](../../adr/2
 Kiri's rows (ready, with the ports Kiri checked), independently of page content or redirects.
 A loopback address alone grants nothing. In the launcher an image app's visit runs after the execution
 (`passive_run`, through `container.run_once`'s `after_execute`), one browser phase behind ZAP's router or, if the
-route cannot be laid, the same phase on the pod's network with `passive_scan_not_started`.
+route cannot be laid, the same phase on the pod's network with `passive_scan_not_started`. A process app is served
+once more in the pod by the execution's own script (`DAODAN_SERVE`) and answers each press's server sites over
+Daodan's mark channel (router `127.0.0.1:8092`, raw TCP, out of every page's reach), so its server recording stays.
 
 The [recovery series](../../../benchmarks/zap-proxy/README.md#recovery-results) used
 run-specific port approvals on two fixtures. Both detected a secondary service that

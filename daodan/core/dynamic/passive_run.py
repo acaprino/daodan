@@ -14,6 +14,12 @@ It runs as `container.run_once`'s `after_execute`, while the pod and its service
 Any failure before the browser starts leaves a verified teardown and the same browser phase on the pod's network
 behind the run's ordinary proxy, with `passive_scan_not_started`: one visit, never two.
 
+A process app (`served`) is started once more after the execution by the execution's own script (`DAODAN_SERVE`),
+in a project phase that joins the pod (`container.run_once`'s `project`); its driver prints the app's port and a mark
+port, and answers there, for each press, the server sites its recorder wrote. The browser reaches that port only
+through a TCP listener of ZAP's router apart from its HTTP frontend (`zap.MARKS_PORT`), so no page reaches it; the
+browser shares no container, volume or network namespace with the app.
+
 Each app's verdict is `passive-<n>.json` in the driver's folder, which `app.record` reads through `passive.checked`.
 
 CPU and memory: the browser phase gets the run's own limits (`container.shape` through `limits`), as the ordinary
@@ -22,6 +28,8 @@ products). A browser killed for memory leaves its driver's record without `ready
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import io
 import json
 import posixpath
@@ -30,11 +38,13 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
 from daodan.core import container, preparation
-from daodan.core.dynamic import passive_route, zap, zap_reader
+from daodan.core.dynamic import module_runtime, passive_route, runner, zap, zap_reader
 from daodan.core.preparation.base import OUT
 
 # Playwright's own image for its version: Node and the system libraries Chromium needs (the benchmark's, `handoff.py`).
@@ -46,6 +56,8 @@ DRIVERS = [Path(__file__).with_name(name) for name in ("explore.cjs", "app.cjs",
 INSIDE = "/tmp/passive"  # the driver's folder in the browser phase, brought back whole
 NOT_STARTED, NOT_FINISHED = zap.NOT_STARTED, zap.NOT_FINISHED
 PULL = 600
+SERVED = 1800  # seconds a served process app's phase may last: its start and the visit (`runner.SERVE`)
+
 
 
 def marked(log: str) -> set[int]:
@@ -127,7 +139,10 @@ def _line(row: dict) -> dict:
 
 
 class Visits:
-    """`after_execute` for the plan's passive apps: `apps` maps each app's number to its `{port, seeds, paths}`."""
+    """`after_execute` for the plan's passive apps: `apps` maps each app's number to its `{port, seeds}`, with
+    `serve` (and `build`) for a process app, which `served` starts once more."""
+
+    grace = 60  # seconds a served app has to end after its visit said STOP
 
     def __init__(self, apps: dict[int, dict], seconds: int):
         self.apps, self.seconds = apps, seconds
@@ -166,27 +181,50 @@ class Visits:
         folder = Path(run["out_dir"]) / posixpath.basename(INSIDE)
         back = Path(run["out_dir"]) / Path(OUT).name
         back.mkdir(parents=True, exist_ok=True)
-        for name in (f"explore-{number}.json", f"app-{number}.json", f"app-{number}.log"):
+        # a served app's own record comes from its served phase: the browser's says only that it was external
+        names = [f"explore-{number}.json"] + ([] if app.get("serve") else [f"app-{number}.json", f"app-{number}.log"])
+        for name in names:
             if (folder / name).is_file():
                 shutil.move(str(folder / name), str(back / name))
         shutil.rmtree(folder, ignore_errors=True)
         return row
 
     def ordinary(self, run: dict, number: int, app: dict, work: Path, cause: str) -> dict:
-        """The one visit on the pod's network behind the run's own proxy, and the gap with its cause."""
+        """The one visit on the pod's network behind the run's own proxy, and the gap with its cause; a served app's
+        marks go straight to its mark port in the pod."""
         hosts = sorted({name for service in run["services"] for name in (service.get("host"),
                         *(service.get("aliases") or ())) if name})
         env = container.proxy_environment(run["egress"], ("localhost", "127.0.0.1", *hosts))
+        if app.get("marks"):
+            env.update(DAODAN_MARKS=f"127.0.0.1:{app['marks']}", DAODAN_RECORDER="1" if app.get("recorded") else "0")
         self.browser(run, number, app, work, run["network"], env, None)
         return {"gap": NOT_STARTED, "detail": cause[:300]}
 
+    def pinned(self, run: dict) -> str | None:
+        """The passive path's images pulled, or the cause."""
+        try:
+            for image in (zap.SCANNER, zap.ROUTER, BROWSER_IMAGE):
+                container.pin(lambda *a, **kw: container.cli(run["engine"], *a, **kw), image, PULL)
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            return f"an image of the passive path: {error}"
+        return None
+
     def visit(self, run: dict, number: int, app: dict, work: Path) -> dict:
-        engine, cli = run["engine"], (lambda *a, **kw: container.cli(run["engine"], *a, **kw))
-        if not zap.supported(engine):
+        if app.get("serve"):
+            return self.served(run, number, app, work)
+        if not zap.supported(run["engine"]):
             return self.ordinary(run, number, app, work, "ZAP's isolated path needs Daodan's Kiri on Linux")
         found = passive_route.admitted(f"daodan-app-{number}", run["services"], run["rows"])
         if found["port"] is None or found["port"] != app["port"]:
             return self.ordinary(run, number, app, work, "; ".join(found["limits"]) or "the app has no checked port")
+        cause = self.pinned(run)
+        if cause:
+            return self.ordinary(run, number, app, work, cause)
+        return self.behind(run, number, app, work, found)
+
+    def behind(self, run: dict, number: int, app: dict, work: Path, found: dict) -> dict:
+        """The probe, ZAP's route, the browser behind it and the reader, for the app at `found["port"]`."""
+        engine = run["engine"]
         probe = noted(run, container.phase(engine, f"probe-{number}", image=container.PROXY_IMAGE,
                                 command=["python3", "-I", "/work/zap_reader.py"], network=run["network"], env={},
                                 limits={"memory": 64 * 2**20, "pids": 16, "cpus": 1}, timeout=30, out_dir=run["out_dir"],
@@ -196,19 +234,16 @@ class Visits:
         if origin != "http":
             return self.ordinary(run, number, app, work, "the app's origin is HTTPS: no certificate is installed"
                                  if origin == "https" else "the app's port did not answer the probe")
-        try:
-            for image in (zap.SCANNER, zap.ROUTER, BROWSER_IMAGE):
-                container.pin(cli, image, PULL)
-        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-            return self.ordinary(run, number, app, work, f"an image of the passive path: {error}")
         secret = secrets.token_hex(32)
         with zap.route(engine, network=run["network"], boxes=run["boxes"], port=found["port"],
                        origin=found["authorities"], links=found["links"], egress=run["egress"],
-                       out_dir=run["out_dir"]) as route:
+                       out_dir=run["out_dir"], marks=app.get("marks")) as route:
             if "cause" in route:
                 return self.ordinary(run, number, app, work, route["cause"])
             env = {"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{zap.ROUTER_PORT}", "DAODAN_ZAP_SECRET_FILE": "/work/secret",
-                   "DAODAN_READY_ADDRESS": f"http://localhost:{found['port']}/"}
+                   "DAODAN_READY_ADDRESS": f"http://localhost:{found['port']}/",
+                   **({"DAODAN_MARKS": f"127.0.0.1:{zap.MARKS_PORT}", "DAODAN_RECORDER": "1" if app.get("recorded")
+                       else "0"} if app.get("marks") else {})}
             row = self.browser(run, number, app, work, route["router"], env, secret)
             if row.get("exit_code") != 0:
                 return {"gap": NOT_FINISHED, "detail": "the browser behind ZAP did not finish"}
@@ -223,6 +258,100 @@ class Visits:
             (work / f"reader-{number}.tar").unlink(missing_ok=True)
             read = _line(reader)
         return self.verdict(run, number, read, killed)
+
+    def served(self, run: dict, number: int, app: dict, work: Path) -> dict:
+        """A process app: started once more by the execution's own script in a project phase that joins the pod
+        (`run["project"]`, `DAODAN_SERVE`), visited behind ZAP while its driver answers the marks of each press over
+        Daodan's channel, then stopped by the browser's STOP, or killed. Its `DAODAN-READY <port> <marks>` line is
+        checked before anything trusts it."""
+        cause = None if zap.supported(run["engine"]) else "ZAP's isolated path needs Daodan's Kiri on Linux"
+        cause = cause or self.pinned(run)  # before the app starts, so it does not wait on a pull
+        folder = Path(run["out_dir"]) / f"served-{number}"
+        folder.mkdir(parents=True, exist_ok=True)
+        # the app's own log stays in the VM (`app._ordinary_outputs`); the build's log says why a second build failed
+        names = [f"app-{number}.json", f"driver-{number}.log", f"build-{number}.log"]
+        box = f"daodan-served-{secrets.token_hex(6)}"
+        thread = threading.Thread(target=contextvars.copy_context().run, daemon=True, args=(
+            run["project"], f"served-{number}", {"DAODAN_SERVE": str(number)}, folder, {OUT: names},
+            SERVED + (runner.BUILD if app.get("build") else 0), box))
+        thread.start()
+        said, interrupted = None, False
+        try:
+            said = self.ready(folder / f"served-{number}.log", thread, run.get("paused"),
+                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0))
+            if said is None:
+                return {"gap": NOT_STARTED, "detail": "the app did not start again for its visit behind ZAP"}
+            port, marks = said
+            declared = app.get("port")
+            app = {**app, "port": port, "marks": marks}
+            checked = {str(text) for row in run["rows"] for text in row.get("ports") or ()}
+            if declared not in (None, port) or str(port) in checked or str(marks) in checked:
+                return self.ordinary(run, number, app, work, cause or "the served app's ports are not its own")
+            if cause:
+                return self.ordinary(run, number, app, work, cause)
+            name = f"daodan-app-{number}"
+            found = passive_route.admitted(name, [*run["services"], {"name": name}],
+                                           [*run["rows"], {"name": name, "outcome": "ready", "ports": [str(port)]}])
+            return self.behind(run, number, app, work, found)
+        except BaseException as error:
+            interrupted = not isinstance(error, Exception)
+            raise
+        finally:
+            self.ended(run, number, thread, box, folder, names, said, interrupted)
+
+    def ended(self, run: dict, number: int, thread: threading.Thread, box: str, folder: Path, names: list[str],
+              said, interrupted: bool) -> None:
+        """The served phase over before anything else runs in the pod: `grace` for the end the browser's STOP asked,
+        then the container killed, and `grace` for its outputs; an app that never got ready gets no wait first, and
+        an interruption only a short one. A phase still running after that is left to the run's teardown."""
+        if said and not interrupted:
+            thread.join(self.grace)
+        if thread.is_alive():
+            with contextlib.suppress(OSError, RuntimeError, subprocess.SubprocessError):
+                container.cli(run["engine"], "kill", box, timeout=10)
+            thread.join(10 if interrupted else self.grace)
+        if thread.is_alive():
+            return
+        self.collected(run, number, folder, names)
+
+    def ready(self, log: Path, thread: threading.Thread, paused, seconds: float) -> tuple[int, int] | None:
+        """The first `DAODAN-READY <port> <marks>` the served phase printed: two distinct TCP ports, or None once the
+        phase ended or `seconds` passed without one; time a person's answer holds the run (`paused`) does not count.
+        The line shares the phase's output with the project's own commands: the checks after it bound what a forged
+        one can choose (`served`)."""
+        left = seconds
+        while left > 0:
+            try:
+                text = log.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                text = ""
+            for parts in (line.split() for line in text.splitlines()):
+                if len(parts) == 3 and parts[0] == "DAODAN-READY":
+                    port, marks = (passive_route._port(part) for part in parts[1:])
+                    return (port, marks) if port and marks and port != marks else None
+            if not thread.is_alive():
+                return None
+            time.sleep(0.5)
+            left -= 0 if paused and paused() else 0.5
+        return None
+
+    def collected(self, run: dict, number: int, folder: Path, names: list[str]) -> None:
+        """The served phase's record of the app beside the execution's outputs, and its build and memory lines in
+        the execution's log, where they replace the execution's own for this app (`runner.marks`,
+        `module_runtime.memory_kills`)."""
+        back = Path(run["out_dir"]) / Path(OUT).name
+        back.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            if (folder / Path(OUT).name / name).is_file():
+                shutil.move(str(folder / Path(OUT).name / name), str(back / name))
+        log = folder / f"served-{number}.log"
+        if log.is_file():
+            built = f"DAODAN-APP {number} build "
+            lines = [line for line in log.read_text(encoding="utf-8", errors="replace").splitlines()
+                     if line.startswith((module_runtime.MEMORY_MARK + " ", built))]
+            with (Path(run["out_dir"]) / "execute.log").open("a", encoding="utf-8") as handle:
+                handle.writelines(line + "\n" for line in lines)
+        shutil.rmtree(folder, ignore_errors=True)
 
     def paths(self, run: dict, number: int) -> list[str]:
         """The paths the ordinary output of this visit already holds: an alert keeps no other."""

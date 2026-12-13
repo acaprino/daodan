@@ -43,6 +43,7 @@ ROUTER = "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b4
 SCANNER = "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc"
 SOCKETS = ("/to-app", "/to-zap", "/to-gate")
 ROUTER_PORT = 8091
+MARKS_PORT = 8092  # the browser's end of Daodan's mark channel to a served process app (`passive_run`), raw TCP
 LIMITS = {"memory": 1536 * 2**20, "pids": 256, "cpus": 2}
 HEALTH = ("--health-interval", "2s", "--health-retries", "48")  # the image's own check, on `ZAP_PORT`
 CONFIG = "/daodan/haproxy.cfg"
@@ -106,9 +107,11 @@ def gate(proxy: str) -> str:
     return _authority(f"{parts.hostname}:{parts.port}")
 
 
-def configs(port: int, origin: list[str], links: list[list], egress: str) -> dict[str, str]:
+def configs(port: int, origin: list[str], links: list[list], egress: str, marks: int | None = None) -> dict[str, str]:
     """The edge's, the relay's and the router's configurations for the app at `port`, reached under the `origin`
-    authorities, the private `links` (`[authority, port]`) and the run's `egress` proxy (`gate`)."""
+    authorities, the private `links` (`[authority, port]`) and the run's `egress` proxy (`gate`). With `marks`, the
+    served app's mark port in the pod: a TCP listener of the router at `MARKS_PORT` reaches it, apart from the
+    browser's HTTP frontend, so a page, whose every request goes through that frontend, never reaches it."""
     port = int(_authority(f"localhost:{port}").rpartition(":")[2])
     origin = [_authority(item) for item in origin]
     links = [(_authority(authority), int(_authority(f"localhost:{to}").rpartition(":")[2])) for authority, to in links]
@@ -118,6 +121,10 @@ def configs(port: int, origin: list[str], links: list[list], egress: str) -> dic
         raise ValueError("a link names the origin")
     egress = _authority(egress)
     pages = sorted({to for _, to in links})
+    if marks is not None:
+        marks = int(_authority(f"localhost:{marks}").rpartition(":")[2])
+        if marks == port or marks in pages:
+            raise ValueError("the mark port is the app's or a link's")
     edge = HEADER + f"""listen application
     bind /to-app/socket mode 600
     server pages 127.0.0.1:{port}
@@ -127,7 +134,10 @@ listen egress
 """ + "".join(f"""listen pages{to}
     bind /to-gate/pages{to} mode 600
     server pages 127.0.0.1:{to}
-""" for to in pages)
+""" for to in pages) + (f"""listen marks
+    bind /to-gate/marks mode 600
+    server marks 127.0.0.1:{marks}
+""" if marks is not None else "")
     relay = HEADER + f"""listen application
     bind 127.0.0.1:{port}
     server pages /to-app/socket
@@ -148,7 +158,11 @@ backend normal
 """ + "".join(f"""backend pages{to}
     http-request set-uri %[pathq]
     server pages /to-gate/pages{to}
-""" for to in pages)
+""" for to in pages) + (f"""listen marks
+    mode tcp
+    bind 127.0.0.1:{MARKS_PORT}
+    server marks /to-gate/marks
+""" if marks is not None else "")
     return {"edge": edge, "relay": relay, "router": router}
 
 
@@ -311,7 +325,8 @@ def _teardown(engine, child) -> None:
 
 
 @contextlib.contextmanager
-def route(engine, *, network, boxes, port, origin, links, egress, out_dir, limits=LIMITS, key=None, scanner=None):
+def route(engine, *, network, boxes, port, origin, links, egress, out_dir, limits=LIMITS, key=None, scanner=None,
+          marks=None):
     """ZAP's route for the app at `port` (`passive_route.admitted`: `origin`, `links`), on a receipt of its own, so a
     teardown removes only what it made. Yields `{"router", "scanner", "key"}` with the services checked again just
     before the visit, or `{"cause"}` once a failed setup is torn down and verified, when the caller makes the
@@ -326,7 +341,7 @@ def route(engine, *, network, boxes, port, origin, links, egress, out_dir, limit
     found: dict = {}
     try:
         try:
-            rendered = configs(port, origin, links, gate(egress))
+            rendered = configs(port, origin, links, gate(egress), marks)
         except ValueError as error:
             found = {"cause": f"route: {error}"}
         else:

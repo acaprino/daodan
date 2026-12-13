@@ -1775,3 +1775,49 @@ analysis alone and recorded (`registry-1.docker.io`, `auth.docker.io`,
 
 The alert on `/index.html` keeps the path alone (`exact: false` where the
 exported request was masked). Memory peaks are not measured yet.
+
+### Process apps behind ZAP in real Kiri (before measurement)
+
+A process app runs in the execution's own container, which the browser must
+not share. After the execution, Daodan starts it once more with the
+execution's own script (`DAODAN_SERVE=<n>`) in a project phase that joins the
+pod (`container.run_once`'s `project`, pinned to the run's CPUs as the
+execution is). Its driver (`app.cjs` serve mode) prints
+`DAODAN-READY <port> <marks>` and answers each press's server sites on its
+mark port. The browser reaches that port only through ZAP's router, on a raw
+TCP listener (`127.0.0.1:8092` → `/to-gate/marks`) apart from its HTTP
+frontend. Decision rule, written before the run: in Kiri on Modal, a Python
+app with no service (`python -m http.server`, a pod of its own through
+`in_pod`) and a Python and a Node app with one button that fetches `/ping` must
+each reach coverage `complete` with reduced alerts and one press; the served
+phase may bring back only `app-<n>.json`, `driver-<n>.log` and `build-<n>.log`,
+the execution nothing of the app, and the marker query value no kept file.
+
+| Run | Result | Cause | Change |
+|---|---|---|---|
+| `ap-7xVjWo2LAqZx8nGUu9TqAS` | all four apps `complete`; 2 failures | the test expected no copy from the browser's phase, which brings back `/tmp/passive` | the test names the browser's folder |
+| `ap-4EcdMFu9t2Y4f7c0HkSvmB` | all four apps `complete` after the review fixes; 2 failures | the served phase now also asks for `build-<n>.log` | the test expects it |
+| `ap-XJxBfx3ix3rKRLEvjKUzDl` | Python and Node `complete`, outputs as named, marker in no kept file | | test passed |
+
+An adversarial review of the first version found ten defects, all fixed
+before the second run, each with a unit test on doubles
+([test](../../tests/test_passive_run.py)): waits that could reach the app's own
+25-minute timer (now the container, named by Daodan, is killed after a
+60-second grace, at once when the app never got ready, and an interruption
+waits at most 10 seconds); a stop phase that left its log beside the run (gone:
+the kill replaces it); an app with no recorder (Go, JVM, PHP, Bun) that got a
+false `call_tree_not_recorded` and a single worker (`DAODAN_RECORDER=0` now:
+STOP only); a served phase not pinned to the run's CPUs; an HTTP check added
+outside `verify`; a second build whose failure lost its cause; the Java
+version no longer printed under `verify`. One limit stays: the ready line
+shares the phase's output with the project's commands, which run as the same
+user, so a project can forge it. Daodan bounds what a forged line chooses (the
+declared port, no port Kiri checked for a service, the origin probed again)
+and the kill ends any wait. With the fixes, 619 unit tests passed across the
+launcher, explorer, container, services, ZAP, reader, commands and JVM suites
+(`ap-wLumFkubsqQtvU8fJ4zsss`), the served explorer test with and without a
+recorder included. Memory peaks are not measured yet.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k 'behind_zap or named_outputs_for_a_passive' -q -s"
+```

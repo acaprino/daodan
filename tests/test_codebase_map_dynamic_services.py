@@ -1750,6 +1750,20 @@ class PodTest(unittest.TestCase):
         self.run_operation([], after_execute=hook)  # no pod: no visit behind ZAP
         assert not seen
 
+    def test_the_hook_serves_the_project_once_more_in_a_pod_of_its_own_in_a_container_it_names(self):
+        seen = []
+
+        def hook(run):
+            seen.append({**run["project"]("served-0", {"DAODAN_SERVE": "0"}, self.out, [], 30, "daodan-served-abc"),
+                         "paused": run["paused"]})
+            return {}
+        self.run_operation([], after_execute=hook, in_pod=True)  # no service, and a pod all the same
+        [served] = self.created("daodan-served-abc")
+        assert "DAODAN_SERVE=0" in served and served[served.index("--network") + 1].startswith("container:")
+        assert seen[0]["phase"] == "served-0" and seen[0]["outcome"] == "exited"
+        rows = [json.loads(line) for line in (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()]
+        assert any(row["phase"] == "served-0" for row in rows)  # on the run's record, as the execution is
+
     def test_a_dependency_can_also_be_an_app_under_its_compose_alias(self):
         web, api = "daodan-app-000000000001", "daodan-app-000000000002"
         result = self.run_operation([

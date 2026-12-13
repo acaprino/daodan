@@ -397,8 +397,8 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 # --- the plan --------------------------------------------------------------------------------------------------
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
-def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_path):
-    from daodan.core import observed_entries
+def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
+    from daodan.core import egress, observed_entries
     project = write(tmp_path / "toy", {
         ".python-version": "3.12", "requirements.txt": "",
         "index.html": """<!doctype html><button onclick="document.title='done'">Click</button>""",
@@ -409,15 +409,20 @@ def test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation(tmp_p
     record = {"starts": [entry], "units": [{"root": ".", "kind": "python-project", "name": "toy"}]}
     manifest = tmp_path / "manifest.sqlite"
     out = tmp_path / "runs"
-    seen = app.explore(manifest, project, record, "toy", out, picked=[selected],
-                       choices=[{**selected, "passive_scan": True}])
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, record, "toy", out, picked=[selected],
+                           choices=[{**selected, "passive_scan": True}])
+        print("ZAP_PROCESS_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    print("ZAP_PROCESS_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
     assert seen["state"] == "ran" and seen["kept"] == 1, seen
     row, = seen["apps"]
     assert row["state"] == "ready" and row["explored"]["pressed"] == 1, seen
-    assert [g["kind"] for g in seen["gaps"] if g["kind"].startswith("passive_scan")] == ["passive_scan_not_started"]
+    assert not [g for g in seen["gaps"] if g["kind"].startswith("passive_scan")], seen
     saved, = observed_entries.apps(manifest, "toy")
-    assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
-    assert not (out / "explore.json").exists()
+    print("ZAP_PROCESS_SAVED", json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
+    assert not (out / "explore.json").exists() and not list(out.glob("served-*"))
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
@@ -459,7 +464,8 @@ def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_rep
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
-    from daodan.core import observed_entries
+    from daodan.core import egress, observed_entries
+    from daodan.core.dynamic import passive_run
     # The press sends a synthetic secret in a query; both servers log the request line, as they do by default.
     marker = "PRIVATE-KIRI-QUERY"
     html = f"<!doctype html><button onclick=\"fetch('/ping?token={marker}');document.title='done'\">Click</button>"
@@ -492,23 +498,39 @@ require('http').createServer((req, res) => {
     chosen = dict(entry, kind="starts", source="project", passive_scan=True)
     record = {"starts": [entry], "units": [{"root": ".", "kind": unit, "name": "toy"}]}
     manifest, out = tmp_path / "manifest.sqlite", tmp_path / "runs"
-    with mock.patch.object(container, "fetch", wraps=container.fetch) as fetched:
+    with mock.patch.object(container, "fetch", wraps=container.fetch) as fetched, \
+            egress.analysis(str(project), allow_all_hosts=True):
         seen = app.explore(manifest, project, record, "toy", out, picked=[chosen], choices=[chosen])
+    print("ZAP_PROCESS_RESULT", runner, json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
     assert seen["state"] == "ran" and seen["kept"] == 1, seen
     assert seen["apps"][0]["explored"]["pressed"] == 1
     saved, = observed_entries.apps(manifest, "toy")
-    assert saved["passive_gap"] == "passive_scan_not_started" and "passive" not in saved
+    print("ZAP_PROCESS_SAVED", runner, json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
     assert not (out / "out" / "traffic.har").exists() and not (out / "out" / "session").exists()
     [request] = [r for page in saved["pages"] for control in page["controls"] for r in control.get("requests", ())]
     assert (request["method"], request["path"]) == ("GET", "/ping")
     kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
     assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
     assert marker not in json.dumps(seen)
-    copied = {call.args[2] for call in fetched.call_args_list if call.args[3] in (out, out / "out")}
-    assert copied == {f"{app.OUT}/{name}" for name in ("app-0.json", "driver-0.log", "explore-0.json")}
+    # the execution brings back nothing of the app, its served phase only its record, its driver's log and its
+    # build's log, and the browser's phase only its own folder (which `passive_run` empties into the driver's)
+    copied = {call.args[2] for call in fetched.call_args_list if call.args[3] == out / "out"}
+    browsed = {call.args[2] for call in fetched.call_args_list if call.args[3] == out}
+    served = {call.args[2] for call in fetched.call_args_list if "served-0" in str(call.args[3])}
+    assert not copied and browsed == {passive_run.INSIDE}, (copied, browsed)
+    assert served == {f"{app.OUT}/{name}" for name in ("app-0.json", "driver-0.log", "build-0.log")}, served
 
 
-def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
+@pytest.fixture
+def without_zap():
+    """Where ZAP's isolated path is not available (`zap.platform`): a requested web app keeps its planned gap."""
+    with mock.patch.object(app.zap, "platform", return_value=False):
+        yield
+
+
+def test_only_the_precise_approved_web_exploration_reports_missing_isolation(without_zap):
     from daodan.core.dynamic import execution_cache
     entry = start("web", "dev")
     selected = {**entry, "kind": "starts", "source": "project"}
@@ -537,7 +559,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation():
 
 
 @pytest.mark.parametrize("linux", [True, False])
-def test_an_image_app_goes_behind_zap_after_the_execution_and_a_process_app_keeps_its_gap(tmp_path, linux):
+def test_every_web_app_goes_behind_zap_after_the_execution_and_a_process_app_is_served_again(tmp_path, linux):
     from daodan.core.dynamic import passive_run
     image = {**image_start("web", service=None, port=8080), "surface": "web"}  # no `argv`: its Dockerfile is its words
     process = {**start("site", "dev"), "surface": "web"}
@@ -546,22 +568,30 @@ def test_an_image_app_goes_behind_zap_after_the_execution_and_a_process_app_keep
         planned = app.plan({"starts": [image, process]}, explore=True, picked=picked,
                            choices=[{**one, "passive_scan": True} for one in picked])
     gaps = {g["root"]: g["detail"] for g in planned["gaps"] if g["kind"] == "passive_scan_not_started"}
-    behind = [one for one in planned["apps"] if one.get("passive")]
-    assert "image apps" in gaps["site"]
+    behind = {one["root"]: one for one in planned["apps"] if one.get("passive")}
     if not linux:
-        assert not behind and "Kiri on Linux" in gaps["web"]
+        assert not behind and "Kiri on Linux" in gaps["web"] and "Kiri on Linux" in gaps["site"]
         assert "after_execute" not in app._browser_run_options(planned)
         return
-    [one] = behind
-    assert one["root"] == "web" and "web" not in gaps
-    visits = app._browser_run_options(planned)["after_execute"]
-    number = one.get("_index", planned["apps"].index(one))
-    assert isinstance(visits, passive_run.Visits) and visits.apps[number]["port"] == 8080
+    assert set(behind) == {"web", "site"} and not gaps
+    numbers = {root: one.get("_index", planned["apps"].index(one)) for root, one in behind.items()}
+    options = app._browser_run_options(planned)
+    visits = options["after_execute"]
+    assert isinstance(visits, passive_run.Visits) and options["in_pod"] is True
+    assert visits.apps[numbers["web"]]["port"] == 8080 and "serve" not in visits.apps[numbers["web"]]
+    assert visits.apps[numbers["site"]]["serve"] is True and visits.apps[numbers["site"]]["recorded"] is True
     outputs = app._ordinary_outputs(planned)
-    assert f"app-{number}.json" not in outputs and f"explore-{number}.json" not in outputs
+    assert not {f"app-{n}.json" for n in numbers.values()} & set(outputs)
     _, execute = runner_module.build_scripts(planned, [])
-    assert f"echo 'DAODAN-PASSIVE {number}'" in execute and f"driver-{number}.log" not in execute
-    assert passive_run.marked(f"DAODAN-PASSIVE {number}\nDAODAN-PASSIVE x\n") == {number}
+    web, site = numbers["web"], numbers["site"]
+    assert f"echo 'DAODAN-PASSIVE {web}'" in execute and f"driver-{web}.log" not in execute
+    # the process app: the execution only marks its turn; the same script with DAODAN_SERVE=<n> starts it alone
+    assert f'if [ -z "${{DAODAN_SERVE:-}}" ] || [ "$DAODAN_SERVE" = {site} ]; then' in execute
+    assert f'if [ -z "${{DAODAN_SERVE:-}}" ] || [ "$DAODAN_SERVE" = {web} ]' not in execute
+    assert (f'if [ -n "${{DAODAN_SERVE:-}}" ]; then' in execute and f"2> {app.OUT}/driver-{site}.log" in execute
+            and f"else echo 'DAODAN-PASSIVE {site}'; fi" in execute and "DAODAN_SERVE_SECONDS=" in execute)
+    assert "DAODAN_VERIFY_HTTP" not in execute  # served as it starts in the execution: an HTTP answer only with verify
+    assert passive_run.marked(f"DAODAN-PASSIVE {web}\nDAODAN-PASSIVE x\n") == {web}
     chosen = {**picked[0], "passive_scan": True}
     assert dynamic.passive_requested(image, [chosen])
     assert not dynamic.passive_requested(image, [{**chosen, "mode": "dev"}])  # another start at the same place
@@ -1894,7 +1924,7 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
                                      '"state": "pressed", "requests": [{}]}]}], "totals": {}}',
                                      '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
                                      '"state": "pressed", "handler": {"url": "/a.js", "line": 1}}]}], "totals": {}}'])
-def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output):
+def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output, without_zap):
     from daodan.core import observed_entries, passive
     manifest = tmp_path / "manifest.sqlite"
     entry = {**start("client", "dev"), "surface": surface}
@@ -1948,7 +1978,7 @@ def test_a_malformed_server_site_is_left_out_of_a_valid_exploration(tmp_path, fa
     assert [row["callee"].split()[:2] for row in control.get("joined", ())] == ([["npm", "unknown"]] if family == "node" else [])
 
 
-def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path):
+def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path, without_zap):
     from daodan.core import observed_entries, passive
     record = {"starts": [start(".", "dev")]}
     selected = dynamic.preselected(dynamic.offered(None, record))
@@ -2007,7 +2037,7 @@ def explorer(calls: list):
     return observe
 
 
-def test_an_explicit_passive_request_never_reuses_a_visit_or_supplies_the_next_ordinary_one(tmp_path):
+def test_an_explicit_passive_request_never_reuses_a_visit_or_supplies_the_next_ordinary_one(tmp_path, without_zap):
     from daodan.core import observed_entries, passive
     entry = start(".", "dev")
     record = {"starts": [entry]}

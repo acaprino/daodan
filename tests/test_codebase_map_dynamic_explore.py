@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -1102,6 +1103,60 @@ def test_server_interval_call_tree_is_recorded_for_a_python_app_and_joined_to_sn
             flatten(n.get("calls") or ())
     flatten(save_row["calls"])
     assert any("handle_save" in caller and "persist" in callee and ref for caller, callee, ref in edges), edges
+
+
+@pytest.mark.parametrize("recorded", [True, False])
+def test_a_served_app_answers_each_press_over_daodan_s_mark_channel_as_its_local_recorder_does(tmp_path, browser,
+                                                                                               recorded):
+    """A passive process app (`passive_run.Visits.served`): `app.cjs` serve mode starts it and prints its port and a
+    mark port; the browser, in another process with no handle on the app, gets each press's server sites over that
+    channel (`remoteRecorder`) as the local recorder gives them, and its STOP ends the app. A stranger's line gets no
+    sites. An app whose family has no recorder (`DAODAN_RECORDER=0`) is asked for no mark and still ended."""
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.py": PY_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.py": PY_CALL_SERVICE})
+    out, seen, site_dir = tmp_path / "out", tmp_path / "seen", tmp_path / "py-site"
+    out.mkdir()
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site_dir)], check=True)
+    app_env = {"PYTHONPATH": str(site_dir), "DYN_ROOT": str(project),
+               "DYN_OUT": str(out / "server-0-%p.json"), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
+    served = subprocess.Popen(["node", str(SCRIPTS / "dynamic/app.cjs"), str(out), "0", str(project), str(port), "30",
+                               f"{sys.executable} server.py"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                              env={**os.environ, "DAODAN_SERVE": "0", "DAODAN_SERVE_SECONDS": "120",
+                                   "DAODAN_VERIFY_HTTP": "1", **({"DAODAN_APP_ENV": json.dumps(app_env)} if recorded else {})})
+    try:
+        said = served.stdout.readline().split()
+        assert said[:2] == ["DAODAN-READY", str(port)], (said, served.stderr.read() if served.poll() is not None else "")
+        marks = int(said[2])
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as stranger:
+            stranger.sendall(b"not-an-id\n")
+            try:
+                answer = stranger.recv(100)
+            except ConnectionResetError:
+                answer = b""
+            assert answer == b""  # refused: no sites, no answer
+        done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(seen), "0", str(project), str(port),
+                               "30", "--pod", "[]"], capture_output=True, text=True, timeout=180,
+                              env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_MARKS": f"127.0.0.1:{marks}",
+                                   "DAODAN_RECORDER": "1" if recorded else "0",
+                                   "DAODAN_READY_ADDRESS": f"http://localhost:{port}/"})
+        assert done.returncode == 0, done.stderr[-1500:]
+        assert served.wait(timeout=60) == 0  # the browser's STOP ended the served app
+    finally:
+        if served.poll() is None:
+            served.kill()
+    assert closed(port)
+    record = json.loads((out / "app-0.json").read_text(encoding="utf-8"))
+    assert record["state"] == "ready" and record["stopped"] != "external", record
+    found = json.loads((seen / "explore-0.json").read_text(encoding="utf-8"))
+    assert "call_tree_not_recorded" not in {gap["kind"] for gap in found["gaps"]}
+    shown = controls(found, "/")
+    save, ping = shown[("button", "Save")], shown[("button", "Ping")]
+    if not recorded:
+        assert not save.get("server_sites") and not ping.get("server_sites")
+        return
+    assert any(site["file"] == "service.py" and site["name"] == "persist" for site in save.get("server_sites", ()))
+    assert not any(site["name"] == "persist" for site in ping.get("server_sites", ()))
 
 
 def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path, browser):

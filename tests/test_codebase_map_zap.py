@@ -107,6 +107,20 @@ def test_the_origin_needs_url_and_host_and_connect_never_reaches_zap():
     assert "default_backend normal" in router and "server gate /to-gate/socket" in router
 
 
+def test_a_served_app_s_marks_reach_it_by_a_tcp_listener_apart_from_the_browser_s_frontend():
+    plain = zap.configs(3000, ORIGIN, LINKS, "10.89.0.2:3128")
+    assert "marks" not in plain["edge"] and "marks" not in plain["router"]
+    found = zap.configs(3000, ORIGIN, LINKS, "10.89.0.2:3128", marks=40001)
+    edge, router = found["edge"].split("listen marks\n")[1], found["router"].split("listen marks\n")[1]
+    assert "bind /to-gate/marks mode 600" in edge and "server marks 127.0.0.1:40001" in edge
+    assert "mode tcp" in router and f"bind 127.0.0.1:{zap.MARKS_PORT}" in router and "/to-gate/marks" in router
+    frontend = found["router"].split("frontend browser")[1].split("backend app")[0]
+    assert "marks" not in frontend  # no rule of the HTTP frontend, which every page request crosses, reaches it
+    for marks in (3000, 4100, 0, 70000, "4100\nlisten x"):
+        with pytest.raises(ValueError):
+            zap.configs(3000, ORIGIN, LINKS, "10.89.0.2:3128", marks=marks)
+
+
 def test_the_app_port_zaps_port_and_links_are_checked():
     with pytest.raises(ValueError):
         zap.configs(3000, ["localhost:3001"], [], "10.89.0.2:3128")

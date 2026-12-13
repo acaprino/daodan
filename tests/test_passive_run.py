@@ -5,6 +5,7 @@ import io
 import json
 import sys
 import tarfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
@@ -146,3 +147,135 @@ def test_a_browser_that_fails_behind_zap_or_an_engine_error_is_never_a_clean_sca
 def test_an_app_whose_turn_never_came_gets_no_visit(tmp_path):
     phases = Phases(tmp_path / "out")
     assert visit(tmp_path, phases, marked=False)[0] is None and not phases.seen
+
+
+class Served:
+    """`run["project"]` as a double: a served phase that prints `ready`, keeps the app's record and its build's line,
+    and ends on STOP, which the browser's end or Daodan's kill gives; `alive` keeps it up with no ready line."""
+
+    def __init__(self, ready="DAODAN-READY 8080 40001\n", alive=None):
+        import threading
+        self.ready, self.alive, self.stopped, self.calls = ready, bool(ready) if alive is None else alive, \
+            threading.Event(), []
+
+    def __call__(self, name, env, folder, outputs, seconds, box):
+        self.calls.append({"name": name, "env": env, "outputs": outputs, "box": box})
+        (folder / f"{name}.log").write_text("DAODAN-MEMORY 0 start - 0\nDAODAN-APP 0 build 0 3\nDAODAN-VERSION 0 x 1\n"
+                                            + self.ready, encoding="utf-8")
+        (folder / "out").mkdir(exist_ok=True)
+        (folder / "out" / "app-0.json").write_text('{"state": "ready", "stopped": "term"}', encoding="utf-8")
+        if self.alive:
+            self.stopped.wait(5)
+        return {"exit_code": 0}
+
+
+def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True, recorded=False):
+    out = tmp_path / "out"
+    out.mkdir(exist_ok=True)
+    (out / "execute.log").write_text("DAODAN-PASSIVE 0\n", encoding="utf-8")
+    run = {"engine": container.Engine("daodan-kiri@x", ("kiri",)), "network": "container:pod", "out_dir": out,
+           "services": [{"name": "db", "host": "db"}], "rows": rows or [{"name": "db", "outcome": "ready",
+                                                                          "ports": ["5432"]}],
+           "boxes": ["daodan-svc-t-0"], "egress": "http://proxy:3128", "limits": {"memory": 2**30, "pids": 99},
+           "project": served, "paused": lambda: False}
+    routed, admitted, killed = [], [], []
+
+    @contextmanager
+    def route(engine, **kw):
+        routed.append(kw)
+        yield {"router": "container:router", "scanner": "zap-box", "key": KEY}
+
+    original = phases.__call__
+
+    def phase(engine, name, **kw):  # the browser says STOP at its end, as `explore.cjs` does
+        row = original(engine, name, **kw)
+        if name.startswith("browser") and says_stop:
+            served.stopped.set()
+        return row
+
+    def cli(engine, *args, **kw):  # only Daodan's kill of the served container
+        killed.append(args)
+        served.stopped.set()
+
+    visits = passive_run.Visits({0: {"port": None, "seeds": [], "serve": True, "build": False,
+                                     "recorded": recorded}}, 30)
+    visits.grace = grace
+    with mock.patch.object(container, "phase", phase), mock.patch.object(container, "pin"), \
+            mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", -299), \
+            mock.patch.object(zap, "supported", return_value=True), mock.patch.object(zap, "route", route), \
+            mock.patch.object(zap, "killed", return_value=0), \
+            mock.patch.object(passive_run, "browser_copy", side_effect=fake_copy), \
+            mock.patch.object(passive_run.passive_route, "admitted", side_effect=lambda *a: admitted.append(a) or {
+                "port": 8080, "authorities": ["localhost:8080"], "links": [], "limits": []}), \
+            mock.patch.object(passive_run.secrets, "token_hex", return_value=SECRET):
+        assert visits(run) == {}
+    written = out / "out" / "passive-0.json"
+    verdict = json.loads(written.read_text(encoding="utf-8")) if written.exists() else None
+    return verdict, routed, admitted, killed
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_a_process_app_is_served_again_in_the_pod_and_its_marks_reach_it_only_through_the_router(tmp_path, recorded):
+    phases, served = Phases(tmp_path / "out"), Served()
+    verdict, routed, admitted, killed = served_visit(tmp_path, phases, served, recorded=recorded)
+    assert verdict["passive"]["coverage"] == "complete" and not killed
+    [call] = served.calls
+    assert call["env"] == {"DAODAN_SERVE": "0"} and KEY not in json.dumps(call, default=str)
+    assert call["outputs"] == {passive_run.OUT: ["app-0.json", "driver-0.log", "build-0.log"]}
+    assert routed[0]["marks"] == 40001 and routed[0]["port"] == 8080
+    name, services, rows = admitted[0]
+    assert rows[-1] == {"name": "daodan-app-0", "outcome": "ready", "ports": ["8080"]}
+    [browser] = phases.named("browser")
+    assert browser["env"]["DAODAN_MARKS"] == f"127.0.0.1:{zap.MARKS_PORT}" and browser["network"] == "container:router"
+    assert browser["env"]["DAODAN_RECORDER"] == ("1" if recorded else "0")  # STOP always, marks only with a recorder
+    back = tmp_path / "out" / "out"
+    assert json.loads((back / "app-0.json").read_text(encoding="utf-8"))["stopped"] == "term"  # the served record
+    log = (tmp_path / "out" / "execute.log").read_text(encoding="utf-8")
+    assert "DAODAN-MEMORY 0 start - 0" in log and "DAODAN-APP 0 build 0 3" in log and "DAODAN-VERSION" not in log
+    assert not (tmp_path / "out" / "served-0").exists()
+
+
+@pytest.mark.parametrize("ready,cause", [("DAODAN-READY 5432 40001\n", "not its own"),
+                                         ("DAODAN-READY 8080 5432\n", "not its own")])
+def test_a_ready_line_naming_a_service_s_port_gets_one_ordinary_visit_with_direct_marks(tmp_path, ready, cause):
+    phases = Phases(tmp_path / "out")
+    verdict, routed, _, _ = served_visit(tmp_path, phases, Served(ready))
+    assert verdict["gap"] == "passive_scan_not_started" and cause in verdict["detail"] and not routed
+    [browser] = phases.named("browser")
+    assert browser["network"] == "container:pod" and browser["env"]["DAODAN_MARKS"].startswith("127.0.0.1:")
+
+
+def test_a_served_app_that_is_not_ready_or_not_stopped_is_killed_and_nothing_waits_for_it(tmp_path):
+    started = time.monotonic()
+    verdict, _, _, killed = served_visit(tmp_path, Phases(tmp_path / "out"), Served(ready=""))  # it ended by itself
+    assert verdict == {"gap": "passive_scan_not_started", "detail": "the app did not start again for its visit behind ZAP"}
+    assert not killed
+    served = Served(ready="", alive=True)  # up, with no ready line before its time: killed without a grace
+    phases = Phases(tmp_path / "out")
+    verdict, _, _, killed = served_visit(tmp_path, phases, served, grace=30)
+    assert verdict["gap"] == "passive_scan_not_started" and not phases.named("browser")
+    assert killed == [("kill", served.calls[0]["box"])] and served.calls[0]["box"].startswith("daodan-served-")
+    served = Served()  # a browser that ends without its STOP: killed after the grace, its record still collected
+    verdict, _, _, killed = served_visit(tmp_path, Phases(tmp_path / "out"), served, says_stop=False)
+    assert verdict["passive"]["coverage"] == "complete" and killed == [("kill", served.calls[0]["box"])]
+    assert not (tmp_path / "out" / "served-0").exists() and time.monotonic() - started < 20
+
+
+def test_a_served_phase_is_pinned_as_the_execution_is_in_the_container_its_caller_names(tmp_path):
+    import subprocess
+    created = []
+
+    def cli(engine, *args, **kw):
+        if args[0] == "create":
+            created.append(args)
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+    with mock.patch.object(container, "cli", cli), mock.patch.object(container, "attached", return_value=0), \
+            mock.patch.object(container, "hold"), mock.patch.object(container, "_removed", return_value=False), \
+            mock.patch.object(passive_run.preparation, "parallelism", return_value="PIN"):
+        for name in ("served-0", "browser-0"):
+            container.phase(container.Engine("daodan-kiri@x", ("kiri",)), name, image="i", command=["sh", "run"],
+                            network="container:pod", env={}, limits={"memory": 1, "pids": 1, "workers": {"cpus": 2}},
+                            timeout=5, copy=None, outputs=[], out_dir=tmp_path, box=f"daodan-{name}")
+    served, browser = created
+    assert served[served.index("--name") + 1] == "daodan-served-0" and "daodan-workers" in served
+    assert browser[browser.index("--name") + 1] == "daodan-browser-0" and "daodan-workers" not in browser
