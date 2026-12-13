@@ -51,6 +51,14 @@ correlation. The stack recognizer returns to declarations.
 - The static reader has no rule per service, per library or per way of writing a call. It selects string nodes by
   grammar (`daodan/core/languages/_treesitter.py`) and validates an authority with the WHATWG or standard-library URL
   parser. The catalogue is applied after it, never as its filter.
+- One reconstruction serves the graph, the flows and the services. `flows.link_facts` already reads the calls the
+  analyzer resolves to a function of `daodan/data/http-clients.json`, with the argument that holds the URL, and today
+  «a URL or method that is not a literal is a gap». Rebuilding that argument from the bindings in reach closes the
+  same gap for a route inside the project and for an address outside it: the value's authority says which. The
+  static reader of addresses is this reconstruction at a call site first. A string that holds an authority and is no
+  argument of a known client is a weaker site, kept apart.
+- A site in code and an observed connection to the same host are joined. The connection says the address is
+  contacted, the site says where from, and only the site gives the graph an edge from a function to a service.
 - A failed or absent phase is a gap with its cause. It is never proof that the project contacts nothing.
 - The fork loses `src/rules/spec/hosts/`, the host fields of its CLI and the grammars bundled for them. `stack_recognition`
   stops reading `hostHints`, `hostGaps` and host `mentions`.
@@ -77,14 +85,19 @@ correlation. The stack recognizer returns to declarations.
 - To settle before acceptance:
   - which step owns the static reader, under [one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md):
     a sub-step of an existing step or a new one, and whether the fast scan runs it;
-  - how far a binding is followed (same file, same module, across imports) and whether the semantic index already
-    gives it. Not verified when this was written;
+  - how far a binding is followed (same file, same module, across imports, through a wrapper `http_wrappers.report`
+    proves) and what the analyzer's index gives of a value. Not verified when this was written;
+  - which clients count. The table holds `fetch` and `requests` under its three-project rule, so a call through
+    `axios` or `httpx` has no site today;
   - what the model may see. Today no URL and no project value reaches it. A reading in context needs the lines around
     a site, masked by Secretlint. This moves a privacy boundary and is the owner's choice;
   - whether an allowed connection is logged by the proxy for every container run or only for the app's run, and how
     a build's registry traffic is told from the app's.
 
 ## Evidence
+
+- [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md):
+  the call sites the graph already has and the gap on a URL that is not a literal.
 
 - [benchmarks/service-hosts/README.md](../../benchmarks/service-hosts/README.md): what the fork's detector added,
   its memory and the code that remains.
