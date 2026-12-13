@@ -3,7 +3,7 @@
 //   node benchmarks/verify-package.mjs
 //
 // Runs `npm pack` here, unpacks the .tgz into a temporary folder outside the repository, and runs from there,
-// with NODE_PATH empty, `node package/dist/cli.mjs` three times: `--catalogue <file>`, then an analysis of
+// with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the host fixtures with and without a grammar, and
 // <repo>/tests/__fixtures__ with `--perimeter <file>` holding `{"skipDirs": [], "ignore": []}`, then the same
 // analysis with `--output out.json`.
 // Exits with 1 when a command fails, when the catalogue is not a non-empty JSON array of entries that all have
@@ -107,9 +107,9 @@ async function main(workdir) {
   await rename(wasm, wasm + '.held');
   await runCli([sample, '--evidence-only', '--output', 'missing.json']);
   await rename(wasm + '.held', wasm);
-  const missing = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
-  if (!missing.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
-      !missing.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
+  const partial = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
+  if (!partial.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
+      !partial.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
 
   // A perimeter that skips nothing and ignores nothing: the file is read and accepted, and the analysis still ends.
   await writeFile(join(unpacked, 'perimeter.json'), JSON.stringify({ skipDirs: [], ignore: [] }));

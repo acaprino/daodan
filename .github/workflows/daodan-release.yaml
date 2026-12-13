@@ -2,7 +2,7 @@ name: Daodan release
 
 on:
   push:
-    branches: [main, "daodan-*"] # a push builds and tests; only a tag or a manual start releases
+    branches: [main, develop, "daodan-*"] # a push builds and tests; only a tag or a manual start releases
     tags: ["v*-daodan.*"]
   workflow_dispatch: # builds the branch it is started on and releases it under the tag of its version
 
@@ -30,6 +30,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - run: npm ci
+      - run: node --check benchmarks/verify-package.mjs
       - run: npm run prebuild
       - run: npm run lint
       - run: npm run build
