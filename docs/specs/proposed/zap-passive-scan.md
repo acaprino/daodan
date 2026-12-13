@@ -4,7 +4,9 @@
 
 [Step 7, `run_and_observe`](../../architecture/steps/07-run-and-observe.md), runs the application and its
 browser in Daodan's container. `daodan/core/dynamic/explore.cjs` opens a fresh Chromium context per visit
-(`browserPilot`). It records the method and URL of each fetch or XHR. The login wall reads
+(`browserPilot`). It records the method and a reduced address for each fetch or XHR.
+The browser uses the full address in memory. Structured HTTP addresses in the driver report
+exclude user information, queries and fragments. The login wall reads
 `WWW-Authenticate` on a 401. Daodan does not record an HTTP Archive (HAR) or run ZAP.
 
 The script reader shares pending reads within one exploration. The command store can bind

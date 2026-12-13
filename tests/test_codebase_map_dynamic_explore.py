@@ -431,10 +431,10 @@ def test_the_checkbox_that_is_pressed_is_not_ticked_first_so_the_press_ticks_it(
     """The fields are filled, never the control about to be pressed: a box ticked by the fill would be unticked by the click."""
     page = form_page("<input type=checkbox aria-label=Agree><input type=text aria-label=Name>")
     script = ("document.querySelector('input[type=checkbox]').addEventListener('change', event =>"
-              " fetch('/api/agree?on=' + event.target.checked));" + chr(10))
+              " fetch('/api/agree/' + event.target.checked));" + chr(10))
     found = explore(tmp_path, browser, {**APP_FILES, "server.js": page, "src/form.js": script}, seeds=["/form"])
     agree = controls(found, "/form")[("checkbox", "Agree")]
-    assert agree["state"] == "pressed" and [request["url"].rpartition("/")[2] for request in agree["requests"]] == ["agree?on=true"]
+    assert agree["state"] == "pressed" and [request["path"] for request in agree["requests"]] == ["/api/agree/true"]
     assert [field["type"] for field in agree["filled"]] == ["text"]  # the box is not one of the fields it filled
 
 
@@ -627,6 +627,33 @@ def test_a_route_sent_to_the_login_is_not_pressed_and_says_where_it_landed_witho
     assert (orders["redirected"], orders["controls"], "login" in orders) == (f"{logins['origin']}/login", [], False)
     landed = [page for page in logins["pages"] if page["url"].split("?")[0].endswith("/login")]
     assert landed and all(page["login"] == MARKED and page["controls"] for page in landed)  # explored as itself
+
+
+def test_login_query_is_private_in_the_whole_exploration(logins):
+    assert "s3cret" not in json.dumps(logins)
+
+
+def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.url === '/') return res.end(`<!doctype html>
+        <a href="/detail?token=PRIVATE-A#PRIVATE-HASH">First</a>
+        <a href="/detail?token=PRIVATE-B">Second</a>
+        <a href="https://PRIVATE-USER:PRIVATE-PASSWORD@id.invalid/start?state=PRIVATE-C">Outside</a>`);
+      if (req.url.startsWith('/detail?')) {
+        const label = req.url.endsWith('PRIVATE-A') ? 'One' : req.url.endsWith('PRIVATE-B') ? 'Two' : 'Lost';
+        return res.end(`<!doctype html><button onclick="fetch('/saved?value=PRIVATE-X',{method:'POST'})">${label}</button>`);
+      }
+      res.end('done');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    details = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    assert sorted(c["name"] for p in details for c in p["controls"]) == ["One", "Two"]
+    requests = [r for p in details for c in p["controls"] for r in c["requests"]]
+    assert [(r["method"], urlsplit(r["url"]).path) for r in requests] == [("POST", "/saved")] * 2
+    assert "PRIVATE-" not in json.dumps(result)
+    assert all(r["path"] == "/saved" for r in requests)
 
 
 def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):

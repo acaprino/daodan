@@ -192,6 +192,10 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
+- [x] Ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
+  Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
+  distinguono due visite con query diverse e controllano l'intero JSON di login.
+  Restano da proteggere i percorsi sensibili, il testo libero e i log dell'app.
 - [ ] Prima dell'uscita dalla VM associare gli scambi a riferimenti opachi per app e visita.
   Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
   valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici

@@ -77,8 +77,8 @@ def _project(source: str | None, files: set[str], folder: str) -> str | None:
 
 
 def _path(url: str) -> str:
-    parts = urlsplit(url)
-    return parts.path + (f"?{parts.query}" if parts.query else "")
+    # Older saved explorations can still contain login queries.
+    return urlsplit(url).path
 
 
 def _asked(url: str) -> str:

@@ -93,6 +93,9 @@ For each module, in this order; each later step runs only while the module's sta
   (`port_source: process`). Two such ports select none.
 - The exploration, when the module has one, uses the started process. The driver then stops the process group
   (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+- Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
+  in `explore-<n>.json` retain the origin and path only. Two visits can therefore have the
+  same displayed address. Observed entries also omit queries from older HTTP records.
 
 ### 5. What the run reports
 

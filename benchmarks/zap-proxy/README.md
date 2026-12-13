@@ -1283,3 +1283,23 @@ in `ap-62Lwwl4j0SaTdB60mPNnlf`.
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```
+
+### Browser output privacy (before measurement)
+
+Run the ordinary product driver on Modal with the local login fixture and a second
+app with two query variants, fetch and a link containing synthetic credentials.
+Use values absent from environment files. Check the entire exploration JSON for
+the markers. Both variants must reach their own controls, and the request method,
+route and login protocol must survive. If both fixtures leak values, remove user
+information, fragments and queries at the point where addresses enter the report.
+Keep the original addresses for browser navigation and source attribution.
+Check the full driver suite and the ordinary Kiri fallback after the change.
+
+Both [browser controls](../../tests/test_codebase_map_dynamic_explore.py) failed
+on `469399f3` in `ap-SJEsE7oJrGy2nC46KG1Oxm`. After the change both passed
+alongside the driver, observed entries, observed flows and visual tests
+(`ap-WD3fGZ9yQ3mGv0arH5ewjm`, 117 passed). Two visits to the same path still
+reached different buttons and sent two POSTs. Structured HTTP addresses in
+the exploration output kept neither query values nor credentials. The ordinary
+Kiri control passed separately in `ap-4fjZRGLXnTBcLoKdgUt3Yy`. This trial
+does not establish that arbitrary paths, labels or process logs are safe.

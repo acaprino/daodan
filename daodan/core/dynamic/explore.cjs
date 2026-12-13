@@ -302,9 +302,16 @@ async function tauriPilot(dir, seconds, command) {
 ${error.message}`); }
 }
 
-const pathOf = address => {
-  try { const parsed = new URL(address); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname + parsed.search : address; }
-  catch (error) { return address; }
+// Keep the full URL for Chromium, deduplication and login detection only. The
+// WHATWG parser separates credentials, query and fragment even on relative links.
+const reported = (address, base) => {
+  if (!address) return null;
+  try {
+    const parsed = new URL(address, base);
+    if (!parsed.host && parsed.protocol !== 'file:') return parsed.protocol;
+    parsed.username = parsed.password = parsed.search = parsed.hash = '';
+    return parsed.href;
+  } catch { return null; }
 };
 
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
@@ -428,10 +435,16 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
-      page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) state.requests.push({ method: request.method(), url: request.url(), path: pathOf(request.url()) }); });
+      page.on('request', request => {
+        if (!['fetch', 'xhr'].includes(request.resourceType())) return;
+        const url = reported(request.url());
+        if (!url) return;
+        const parsed = new URL(url);
+        state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+      });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
       page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));
-      context.on('page', popup => { if (popup !== page) { state.popups.push(popup.url()); popup.close().catch(() => {}); } });
+      context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
       await tab.open();
@@ -456,7 +469,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     if (visited.size >= LIMITS.pages) { hit.add('pages'); break; }
     if ((Date.now() - started) / 1000 > LIMITS.seconds) { hit.add('seconds'); break; }
     visited.add(url);
-    const record = { url, controls: [], errors: [] };
+    const record = { url: reported(url), controls: [], errors: [] };
     pages.push(record);
     const main = makeTab();
     try {
@@ -466,7 +479,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const controls = await controlsAfter(main.page, still);
       const login = await main.login(), landed = where(main.page.url(), origin);
       if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
-        Object.assign(record, landed ? { redirected: landed.split('?')[0] } : { left_the_app: true, ...(login ? { login } : {}) });
+        Object.assign(record, landed ? { redirected: reported(landed) } : { left_the_app: true, ...(login ? { login } : {}) });
         if (landed) queue.push(landed);
         await main.close();
         continue;
@@ -475,7 +488,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       record.errors = main.state.errors.slice(0, 5);
       if (!controls.length) { // nothing to press: say why (its error, what it shows), not a silence
         const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300);
-        gaps.push({ kind: 'page_without_controls', path: url, errors: record.errors, detail: `${url} shows no control to press ` +
+        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, detail: `${record.url} shows no control to press ` +
           `(title "${await main.page.title().catch(() => '')}"): ${record.errors.length ? `its first error: ${record.errors[0]}` : 'no page error'}; ` +
           `it shows: ${shown || 'nothing'}` });
       }
@@ -486,7 +499,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const keyOf = c => `${c.role}\0${c.name}\0${c.occurrence}`;
       const work = controls.map(control => ({ control, path: [], owner: record.controls }));
       const press = async (tab, { control, path, owner }) => {
-        const entry = { role: control.role, name: control.name, url: control.url, occurrence: control.occurrence,
+        const entry = { role: control.role, name: control.name, url: reported(control.url, url), occurrence: control.occurrence,
           ...(path.length ? { opened_by: path.map(step => step.name) } : {}) };
         owner.push(entry);
         if (VALUE.has(control.role)) { Object.assign(entry, { state: 'skipped', reason: 'needs_value' }); return; }
@@ -533,8 +546,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
           Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
             ...(server && server.sites.length ? { server_sites: server.sites, ...(server.node ? { server_node: server.node } : {}), ...(server.python ? { server_python: server.python } : {}) } : {}),
-            ...(landed && landed !== url ? { navigated: landed } : {}),
-            ...(!landed ? { left_the_app: page.url() } : {}),
+            ...(landed && landed !== url ? { navigated: reported(landed) } : {}),
+            ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
             ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
             ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
           if (landed && landed !== url) queue.push(landed);
@@ -587,11 +600,12 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
       await main.close();
-      gaps.push({ kind: 'explore_page_failed', path: url, detail: `${url} did not load: ${String(error.message).split('\n')[0].slice(0, 200)}` });
+      // Playwright's message can include a redirected URL with a token.
+      gaps.push({ kind: 'explore_page_failed', path: record.url, detail: `${record.url} did not load: ${error.name}` });
     }
   }
   if (queue.some(item => !visited.has(item))) hit.add('pages');
-  if (unmapped.size) gaps.push({ kind: 'calls_unmapped', files: unmapped.size, examples: [...unmapped].slice(0, 5),
+  if (unmapped.size) gaps.push({ kind: 'calls_unmapped', files: unmapped.size, examples: [...unmapped].slice(0, 5).map(url => reported(url)),
     detail: `${unmapped.size} scripts of the app ran with no source map: their functions are named by script, not by file` });
   if (hit.size) gaps.push({ kind: 'explore_cap', caps: [...hit], detail: `the exploration stopped at its cap (${[...hit].join(', ')}): ` +
     `${LIMITS.pages} pages, ${LIMITS.presses} presses, ${LIMITS.seconds} s, ${LIMITS.revealed} controls revealed by one press` +
@@ -601,7 +615,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   const logins = pages.filter(item => item.login), providers = all.filter(c => c.login);
   if (logins.length || providers.length) {
     const kinds = [...new Set([...logins.map(item => item.login.kind), ...providers.map(() => 'external')])].sort();
-    const shown = new Set(logins.map(item => item.url.split('?')[0])); // a query may carry a token
+    const shown = new Set(logins.map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
     const unmarked = logins.filter(item => item.login.marked === false).length;
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,

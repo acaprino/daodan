@@ -66,6 +66,8 @@ identified the missing worker update in Chromium's network log. Both isolated
 visits had zero published Kiri ports and zero Modal tunnels. A [separate visit](../../benchmarks/zap-proxy/README.md#interrupting-an-active-visit)
 verified recovery after VM termination with an unfinished response and no scanner.
 
+Reduce structured HTTP addresses before writing the browser report. Removing the
+query only from the login summary left it in the page and control records.
 Keep live capture disabled. The ordinary launcher still shares a network with the
 app and the diagnostic log is restricted to synthetic inputs. Saved observations
 can be read independently of permission to launch a new exploration.

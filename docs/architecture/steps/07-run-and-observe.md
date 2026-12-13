@@ -146,6 +146,11 @@ ones in `ACTIVE` and records a gap for the others.
   says its files use it, not that the start opens a window.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
+- **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
+  source lookup and login detection. The WHATWG URL parser removes credentials, queries and
+  fragments from the HTTP addresses written for pages, links, requests, destinations,
+  popups and script examples. Paths, labels, diagnostics and the application's own output
+  can contain sensitive text. This reduction alone does not establish a safe export for traffic.
 - **Login walls:** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
   `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration gives no
   credential
