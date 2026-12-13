@@ -306,7 +306,11 @@ program
         await writeAtomically(
           outputFile,
           options.evidenceOnly
-            ? JSON.stringify({ ...findings(json), hostGaps, ...(hostHints.length > 0 && { hostHints }) })
+            ? JSON.stringify({
+                ...findings(json),
+                hostGaps,
+                ...(hostHints.length > 0 && { hostHints }),
+              })
             : JSON.stringify(json, undefined, 2)
         );
       } catch (err) {

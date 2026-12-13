@@ -99,7 +99,11 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
       emit(first.text, {
         line,
         partial: true,
-        slot: { name: hole.firstNamedChild.text, tail: tail?.text ?? '', partial: parts.length > 3 },
+        slot: {
+          name: hole.firstNamedChild.text,
+          tail: tail?.text ?? '',
+          partial: parts.length > 3,
+        },
       });
     } else emit(first.text, { line, partial: parts.length > 1 });
     return;

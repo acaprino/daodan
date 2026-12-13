@@ -63,7 +63,7 @@ function template(content: string, emit: Emit): void {
   }
 }
 
-function hostname(value: string, partial: boolean, hint = false): string | undefined {
+function hostname(value: string, { partial = false, hint = false } = {}): string | undefined {
   const scheme = value.slice(0, 8).toLowerCase();
   if (!scheme.startsWith('http://') && scheme !== 'https://') return;
   const start = scheme === 'https://' ? 8 : 7;
@@ -92,9 +92,12 @@ function hostname(value: string, partial: boolean, hint = false): string | undef
 }
 
 // Let WHATWG check the authority with a stand-in label. Only a unique catalogue pair can leave here.
-function candidate(prefix: string, slot: Slot): Pick<HostHint, 'basis' | 'host' | 'tech'> | undefined {
+function candidate(
+  prefix: string,
+  slot: Slot
+): Pick<HostHint, 'basis' | 'host' | 'tech'> | undefined {
   if (!['https://', 'http://'].includes(prefix.toLowerCase())) return;
-  const name = hostname(prefix + 'slot' + slot.tail, slot.partial, true);
+  const name = hostname(prefix + 'slot' + slot.tail, { partial: slot.partial, hint: true });
   if (!name) return;
   const basis = name === 'slot' ? 'variable' : 'domain';
   if (basis === 'domain' && (!name.startsWith('slot.') || name.split('.').length < 3)) return;
@@ -102,7 +105,7 @@ function candidate(prefix: string, slot: Slot): Pick<HostHint, 'basis' | 'host' 
   if (basis === 'variable') {
     for (const rule of rulesDotEnv) {
       const match = rule([slot.name]);
-      if (!match) continue;
+      if (match === false) continue;
       const { tech, hosts } = match[0];
       for (const host of hosts ?? []) matches.push({ tech, host });
     }
@@ -170,7 +173,7 @@ export async function findHostMentions(
       if (!content.includes('://') && (grammar || !content.includes('\\'))) continue;
       const seen = new Set<string>();
       const emit: Emit = (value, { line, partial = false, slot }) => {
-        const host = hostname(value, partial);
+        const host = hostname(value, { partial });
         if (!host && onHint && slot) {
           const hint = candidate(value, slot);
           if (!hint) return;
