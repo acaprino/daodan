@@ -19,7 +19,7 @@ Each new dynamic step removes prior passive results and gaps from the working
 observations before planning, including when execution is skipped. This leaves
 the historical project revisions intact.
 On reopening a project the technical record list and the map validate the
-[reduced reports](../project-file.md#technical_records) again. The map drops
+[reduced reports](../project-file.md#technical_records) and the pointers that cite them again. The map drops
 citations to an invalid report and signals incomplete coverage. This check
 cannot establish the authenticity of a file received from another person.
 

@@ -93,12 +93,28 @@ def bind(apps: list[dict], entries: list[dict], gaps: list[dict]) -> list[dict]:
     return reports
 
 
+def alert(report: dict, locator) -> dict | None:
+    """The alert `locator` names in `report`, in the only form `bind` writes (`/alerts/<index>`), else None. A
+    received project can hold any pointer: the whole record, its counts, a malformed one."""
+    from jsonpointer import JsonPointer, JsonPointerException
+    try:
+        pointer = JsonPointer(locator)
+        parts = pointer.parts
+        # jsonpointer reads `00` as 0: an index the binder writes has no leading zero.
+        index = parts[1] if len(parts) == 2 and parts[0] == "alerts" else ""
+        if not (index.isascii() and index.isdecimal()) or index != str(int(index)):
+            return None
+        found = pointer.resolve(report, None)
+    except (JsonPointerException, TypeError, AttributeError):
+        return None
+    return found if isinstance(found, dict) else None
+
+
 def present(envelope: dict, nodes: dict) -> None:
     """Resolve the same record for both map inspectors, including offline projects."""
     reports = {report["root"]: report for report in envelope.get("passive", ())}
     if not reports:
         return
-    from jsonpointer import resolve_pointer
     for node in nodes.values():
         if node["kind"] == "applicazione" and (report := reports.get(node.get("root"))):
             node["passive"] = {k: report[k] for k in ("coverage", "counts", "alert_without_entry") if k in report}
@@ -110,9 +126,8 @@ def present(envelope: dict, nodes: dict) -> None:
                 continue
             key = item.get("record_key", "")
             if key.startswith("zap:") and (report := reports.get(key[4:])):
-                alert = resolve_pointer(report, item["locator"], None)
-                if isinstance(alert, dict):
-                    alerts.append(alert)
+                if (found := alert(report, item.get("locator"))) is not None:
+                    alerts.append(found)
         if alerts:
             node["alerts"] = alerts
         node["evidence"] = sites

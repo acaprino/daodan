@@ -1509,3 +1509,22 @@ deferred start produced no gap. Both passed after the change in
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py -q -k 'refused_named_copy or not_started_keeps'"
 ```
 
+### Saved evidence pointers (before measurement)
+
+Use the received project controls on Modal and change only the citation of a
+saved alert: an empty pointer, `/counts`, `alerts/0` without the leading
+slash and `/alerts/00`. Open the project and present the map. If any case
+shows a value that is not an alert or raises, accept only the `/alerts/<index>`
+pointer the binder writes, with the same check on write and read.
+
+In `ap-l8Cvt4V2PUIKRqkQYCQEG8` all four [cases](../../tests/test_codebase_map_project_rows.py)
+failed on both roots: the whole record and its counts appeared as alerts,
+`alerts/0` raised from the pointer parser and `jsonpointer` read `00` as the
+first alert. With `passive.alert` they show no alert and the file node keeps
+no artifact citation (`ap-XR9Hk4fzFWEfte0H33825o`, 234 passed with the project,
+delivery and dynamic suites).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_rows.py tests/test_codebase_map_project_file.py benchmarks/zap-proxy/test_delivery.py -q"
+```
+

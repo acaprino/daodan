@@ -250,6 +250,10 @@ Ogni perdita produce `passive_scan_not_finished` anche con risposta OK e coda vu
   nella mappa e nell'elenco dei record. Eliminare campi estranei e ricalcolare i conteggi.
   URL non ammesso o identità incoerente escludono il record e le sue citazioni dalla vista.
 
+- [x] [Ricontrollare i puntatori delle evidenze](../../benchmarks/zap-proxy/README.md#saved-evidence-pointers-before-measurement)
+  alla riapertura con la stessa regola della scrittura (`/alerts/<indice>`). Il record intero,
+  i conteggi, un puntatore malformato o con zeri iniziali non mostrano avvisi e non interrompono la vista.
+
 - [x] `da459f32` salva un [record di sola lettura per app](../../tests/test_codebase_map_project_rows.py)
   con versione e provenienza dello strumento. La chiave dipende dalla radice dell'app.
 - [x] `da459f32` risolve `record_version` e il puntatore JSON nella stessa transazione.
