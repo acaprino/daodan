@@ -104,8 +104,12 @@ describe('files of an untrusted repository', () => {
     });
 
     expect(performance.now() - start).toBeLessThan(2000);
+
     const json = result.toJson('', true);
-    const names = [json, ...json.childs].flatMap((item) => item.declarations ?? []).map((item) => item.name);
+    const names = [json, ...json.childs]
+      .flatMap((item) => item.declarations ?? [])
+      .map((item) => item.name);
+
     expect(names).toStrictEqual([`ext-${'a'.repeat(5000)}!`]);
   });
 });

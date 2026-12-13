@@ -9,10 +9,11 @@ function keyParts(key: string): string[] {
   const parts: string[] = [];
   let held: unknown = parseToml(`${key} = 0`);
   while (held !== null && typeof held === 'object') {
-    const [entry] = Object.entries(held as Record<string, unknown>);
-    if (!entry) break;
-    parts.push(entry[0]);
-    held = entry[1];
+    const entries = Object.entries(held as Record<string, unknown>);
+    const first = entries.at(0);
+    if (entries.length !== 1 || first === undefined) break;
+    parts.push(first[0]);
+    held = first[1];
   }
   return parts;
 }
@@ -24,7 +25,8 @@ function keyParts(key: string): string[] {
  */
 export async function tomlKeyLines(text: string): Promise<Map<string, number>> {
   const lines = new Map<string, number>();
-  const tree = (await bundledParser('toml')).parse(text);
+  const parser = await bundledParser('toml');
+  const tree = parser.parse(text);
   if (!tree) return lines;
   try {
     if (tree.rootNode.hasError) return lines;
