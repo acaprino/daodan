@@ -68,12 +68,11 @@ def sample(name, project):
 
 def measure(manifest):
     import resource
-    import shutil
     from unittest.mock import patch
     from daodan.core import stack_analyser, stack_recognition
 
     cli = Path(os.environ["DAODAN_STACK_ANALYSER"])
-    with patch.object(stack_analyser, "_installed", return_value=(cli, Path(shutil.which("node")))):
+    with patch.object(stack_analyser, "_installed", return_value=(cli, Path(sys.argv[2]))):
         started = time.perf_counter()
         record = stack_recognition.run(manifest)
         elapsed = time.perf_counter() - started
@@ -89,6 +88,7 @@ def measure(manifest):
 @pytest.mark.parametrize("name", ["literals", "atuin", "healthchecks", "caprine"])
 def test_measure(tmp_path, name):
     from daodan.core import snapshot
+    from daodan.core.indexers import runtime
     from daodan.core.snapshot_store import open_snapshot
 
     project = tmp_path / "input"
@@ -98,9 +98,11 @@ def test_measure(tmp_path, name):
     snapshot.read_project(project, manifest)
     with open_snapshot(manifest) as store:
         files = [rel for rel, _ in store.iter_listed()]
+    node = runtime.node(project) / "node"
+    print("HOST-PIN", name, runtime.NODE_VERSION, flush=True)
     readings = []
     for _ in range(3):
-        command = [sys.executable, "-B", __file__, str(manifest)]
+        command = [sys.executable, "-B", __file__, str(manifest), str(node)]
         result = subprocess.run(command, cwd=ROOT, timeout=360, capture_output=True, check=True)
         readings.append(json.loads(result.stdout))
     sites = readings[0]["sites"]
@@ -118,7 +120,7 @@ def test_measure(tmp_path, name):
     for rel in files:
         (verified / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(project / rel, verified / rel)
-    result = subprocess.run(["node", Path(__file__).with_name("mentions.mjs"), verified],
+    result = subprocess.run([node, Path(__file__).with_name("mentions.mjs"), verified],
                             cwd=tmp_path, timeout=300, capture_output=True, check=True)
     api = sorted(json.loads(result.stdout.splitlines()[-1]))
     print("HOST-API", name, len(api), "only API", [s for s in api if s not in sites][:30],
