@@ -222,3 +222,25 @@ def test_original_mixed_trial_accounts_for_chromiums_additional_worker_request()
                      == data[mode]["reader"]["server"]}
         assert unmatched == {"/worker.js"}
     assert data["node"]["reader"]["server"] == data["node"]["reader"]["history"]
+
+
+@pytest.mark.parametrize("scope,old,count", [("root", "mixed-initial", 13), ("scope", "mixed-scoped", 12)])
+def test_network_service_matches_the_original_server_without_changing_the_pilot(scope, old, count):
+    results = Path(__file__).with_name("results")
+    previous = json.loads((results / f"{old}.json").read_text())
+    for name in (f"mixed-{scope}-first", f"exercise-mixed-{scope}"):
+        trial = json.loads((results / f"{name}.json").read_text())
+        assert trial["passed"] and trial["modal_tunnels"] == 0 and exercise.isolated(trial["node"])
+        assert all(exercise.map_checks(trial["direct"], trial["node"]).values())
+        for mode in ("direct", "node"):
+            row, reference = trial[mode], previous[mode]
+            browser = row["browser"]
+            assert browser["contextHistory"] == reference["browser"]["history"]
+            assert browser["fingerprint"] == reference["browser"]["fingerprint"]
+            assert browser["combined"] == reference["reader"]["server"] == row["reader"]["server"]
+            assert browser["messages"] + browser["extra"] == row["reader"]["served"] == count
+            assert browser["eventParity"] and browser["workerLoads"] == (2 if scope == "root" else 1)
+            assert browser["removed"] and row["cleanup"]
+        if name.startswith("exercise-"):
+            assert trial["node"]["bindings"] and trial["node"]["inspected"] == 8
+            assert trial["node"]["external_check"] and trial["node"]["reader"]["report"]["coverage"] == "complete"

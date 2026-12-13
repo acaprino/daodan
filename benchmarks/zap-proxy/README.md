@@ -2,7 +2,7 @@
 
 ## Status
 
-**[Live capture stays disabled](#driver-coverage-and-recovery-results).** The
+**[Live capture stays disabled](#browser-and-restart-results).** The
 [local redirect trial](#local-redirect-results) passed for two declared destinations.
 The [isolated proxy in Kiri](#kiri-isolation-results) kept the scanner private in the synthetic tests.
 The original routing rule still changes two local redirects. A benchmark-only client restored
@@ -1137,7 +1137,8 @@ timeout](results/resilient-vite-initial.json) remains unknown.
 The [first trial](results/mixed-initial.json) (`ap-9ajxqkWCgzQW7HfmOz1krP`) failed.
 On both paths the service received 13 requests while browser events plus auxiliary
 reads counted 12. The [multiset check](test_exercise.py) identifies the additional
-GET of `/worker.js` with a root-scoped service worker. Keep this failure open.
+GET of `/worker.js` with a root-scoped service worker. See the [network service
+comparison](#browser-and-restart-results) for the subsequent trials.
 
 The [scoped control](results/mixed-scoped.json) (`ap-HHkArIIR15xleVLUfsXSEV`) and
 [repeat](results/exercise-mixed.json) (`ap-cZSdJyBKRujEKaMqcEmtp3`) limited the worker
@@ -1161,12 +1162,12 @@ mistook the new process for the old owner. With the recorded process start ident
 the [repeat](results/boot.json) (`ap-v9L4W5W4nmwwAFzZAO4UBx`) removed both stale volumes
 and receipts, preserved a current peer and verified final cleanup. Legacy receipts keep
 the conservative PID check. This tests a filesystem carried across boots after stopping
-Kiri. An abrupt restart during traffic and independent host inspection remain unverified.
+Kiri. The [active visit](#interrupting-an-active-visit) below tests a separate boot
+boundary. Independent inspection of files on the physical host remains unverified.
 
 **Decision.** Leave live scanning disabled in Daodan. The ordinary pilot shares the
-application's network. The fixtures cannot establish isolation, service permissions or
-full worker accounting for that launcher. A missing guarantee must keep the original
-exploration available and must never produce a complete verdict.
+application's network. The fixture's isolated setup does not establish a private route
+or service permissions in that launcher.
 
 ### Ordinary launcher control (before measurement)
 
@@ -1185,4 +1186,100 @@ Run it separately from the tests that use a simulated engine.
 
 ```sh
 modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py::test_real_kiri_keeps_the_ordinary_web_visit_without_verified_isolation -q"
+```
+
+### Browser network service and live interruption (before measurement)
+
+Use the two original mixed fixtures on `2b823a5f`, the same pinned tools, 2 CPUs and
+4 GiB per Linux VM. In `mixed-root` restore the original worker scope and page. In
+`mixed-scope` keep the worker under `/sw/`. Compare Chromium's own NetLog for the
+fixed HTTP transactions with Playwright, the two auxiliary reads, the server and
+history, separately on direct and isolated paths. Use default redaction, only for
+these synthetic pages. Keep the log in the browser's private shared memory and
+remove it before reporting. Export counts and multiset digests only. Require the
+original 13 and 12 exchanges respectively, including two and one network loads of
+the worker. Never fill a gap from server or scanner counts. Require all browser
+events to have a network counterpart after excluding locally supplied responses.
+Keep the original action, source, cache, queue, resource and cleanup checks.
+Also require the three network namespaces, exact private listeners, reader key
+check, private files and no Modal tunnels during the actual pilot comparison.
+
+For a separate boot test, interrupt a fixed local browser visit before it finishes
+in a disposable Kiri VM. Use synthetic traffic only, with no scanner, credentials,
+project or host mounts in the disk snapshot. Require a live browser, server and
+request at the interruption boundary, no published tunnels and a different boot
+ID on the restored disk. Check the original receipts and resources before the
+sweep, their removal afterwards, a concurrent owner's survival and an idempotent
+second sweep. Keep failures. Do not equate disk restoration with power loss on
+the underlying physical host.
+
+On repeat, check Modal's tunnel list from the external controller during the
+isolated visit. Have the guest confirm receipt of that check before the pilot
+returns. Inspect the port bindings of every container named in this run's Kiri
+receipt, including the browser. Reject a missing or late check. Preserve first
+measurements separately. No listener is published for this test.
+
+For the interrupted output control, try a web start and a desktop start with a
+missing or truncated observation file on Modal. If both lose the planned gap,
+retain that cause independently of page output. Require zero invented visits
+and no earlier control or alert on either start. Removing the choice must
+remove the gap on the next ordinary run.
+
+## Browser and restart results
+
+```sh
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise mixed-root
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise mixed-scope
+```
+
+The original [root worker control](results/mixed-initial.json) missed a request.
+Chromium's NetLog counts the second `GET /worker.js` with a completed response.
+The [first root trial](results/mixed-root-first.json) (`ap-NrYDV9cPER6b5AVAIeeG7G`)
+and [first limited-scope trial](results/mixed-scope-first.json) (`ap-D3SAT2V5xqRjK3UnDfdX3h`)
+preserved the original browser events, actions, source locations and server digests.
+The check reads only the known fixture transactions after Chromium closes. The raw
+file stays in the browser container's private `/dev/shm` and is deleted in a
+`finally` block. This diagnostic is restricted to fixed synthetic inputs. Default
+NetLog redaction is insufficient for arbitrary application traffic.
+
+The [second root run](results/exercise-mixed-root.json) (`ap-Dx2xY4GF4jYHNSKQSjOVY9`)
+repeated the 11 browser transactions and two auxiliary reads. Direct and isolated
+server digests and all 13 history records matched. The [second scoped run](results/exercise-mixed-scope.json)
+(`ap-RJNm8SVxSBXN6V06tFsZiW`) matched all 12 records with ten browser transactions
+and two auxiliary reads. Playwright alone saw ten network transactions in each run.
+Both repeats kept the two actions and excluded one cache hit and two responses
+supplied by the worker. Each reduced report contained 23 alerts. In the synthetic
+[delivery test](test_delivery.py), five map to the only declared route and 18
+remain unassigned.
+
+During both isolated visits Kiri reported zero port bindings for the eight registered
+containers. The external controller confirmed an empty Modal tunnel list before
+the guest pilot returned.
+The browser, app and scanner had three network namespaces. This establishes what
+Kiri and Modal exposed on these interfaces. It does not inspect the physical host.
+
+### Interrupting an active visit
+
+Run `modal run benchmarks/zap-proxy/modal_boot.py --visit`. In the [live control](results/boot-visit.json)
+(`ap-YEoqi9Rv7UzQU6G1Enzwsu`) Chromium received the response headers on the fixed
+local page. The server withheld the end of the body. The controller took a disk
+snapshot while the run was active, then terminated the VM without stopping Kiri
+first. There was no scanner or scanner state in this trial. A second Linux VM
+restored the two receipts, containers, network and disposable volume. The first
+sweep removed the abandoned resources and kept the live peer. A second sweep
+left it intact. Final cleanup passed. The [PID reuse control](results/boot.json)
+also passed again (`ap-RMH34LNOmEw8xT5q1ga4EI`).
+
+### Interrupted output
+
+The [web and desktop test](../../tests/test_codebase_map_dynamic_app.py)
+initially failed all four missing or truncated output cases in `ap-UGASZCmkCNrXh5cCDuwvpS`.
+Recording the planning decision independently of the pilot output fixed all four.
+All ten cases passed in `ap-Tx5n8vr6qj0oY14adgQz1d`, including malformed rows and
+an invented passive report. No old pages or reports survived. Revoking the choice
+cleared the gap. The ordinary launcher control above also passed on Kiri again
+in `ap-62Lwwl4j0SaTdB60mPNnlf`.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_app.py::test_interrupted_output_keeps_only_the_planned_passive_gap -q"
 ```

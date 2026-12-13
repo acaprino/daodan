@@ -181,12 +181,15 @@ def drain(mode, result):
         result["queue_seconds"] = round(time.monotonic() - start, 3)
 
 
-def fixture_alerts(alerts, rules, history):
+WORKER_TRIALS = ("mixed-root", "mixed-scope")
+
+
+def fixture_alerts(alerts, rules, history, *, root=False):
     """Only paths known before the mixed trial and names from the installed rule catalogue.
     No header, query, parameter, evidence, description or other message content is safe here."""
     titles = {str(r["id"]): r["name"] for r in rules}
     fixed = {probe.APP + path: path for path in ("/", "/cache", "/actions.js", "/actions.js.map",
-                                                 "/sw/index.html", "/worker.js", "/echo")}
+                                                 "/sw.html" if root else "/sw/index.html", "/worker.js", "/echo")}
     items = []
     for alert in alerts:
         url, rule = alert["url"], str(alert["pluginId"])
@@ -203,20 +206,21 @@ def fixture_alerts(alerts, rules, history):
 
 
 def read(kind, mode, result):
-    if kind in ("routing", "redirects", "archive", "interrupt", "pending", "maps", "worker", "mixed") and mode != "archive":
-        path = "/redirect-counts" if kind == "redirects" else "/counts"
+    if kind in ("routing", "redirects", "archive", "interrupt", "pending", "maps", "worker", "mixed", *WORKER_TRIALS) and mode != "archive":
+        path = "/redirect-counts" if kind in ("redirects", *WORKER_TRIALS) else "/counts"
         with urllib.request.urlopen(probe.APP + path, timeout=5) as response:
             rows = json.load(response)
-        if kind == "redirects":
+        if path == "/redirect-counts":
             rows, control = rows
-            expected = [["GET", REDIRECTS[p], 200] for p in ("/alias", "/port")]
-            result["destinations"] = fingerprint(rows) == fingerprint(EXPECTED + expected)
+            if kind == "redirects":
+                expected = [["GET", REDIRECTS[p], 200] for p in ("/alias", "/port")]
+                result["destinations"] = fingerprint(rows) == fingerprint(EXPECTED + expected)
             if mode != "direct":
                 result.update(app_control=control, namespace=os.readlink("/proc/self/ns/net"))
         own = [r for r in rows if urlsplit(r[1]).netloc == "localhost:3000"]
         if kind == "worker":
             result.update(server=fingerprint(rows), served=len(rows))
-        elif kind in ("maps", "mixed"):
+        elif kind in ("maps", "mixed", *WORKER_TRIALS):
             result.update(server=fingerprint(rows), served=len(rows), maps=sum(
                 row[1] == probe.APP + "/actions.js.map" for row in rows))
         else:
@@ -233,7 +237,7 @@ def read(kind, mode, result):
         return
     probe.KEY = os.environ["FIXTURE_KEY"]
     check(probe.api("core/view/version")["json"]["version"] == probe.ZAP_VERSION, "version")
-    if kind == "redirects":
+    if kind in ("redirects", *WORKER_TRIALS):
         loopback_only()
         result.update(loopback_only=True, key_required=probe.api("core/view/version", key=False)["status"] != 200,
                       open=[port for port in (3000, 3001, 8090, 8091) if connected(port)])
@@ -272,8 +276,8 @@ def read(kind, mode, result):
         result["history_cache"] = sum(r[1] == probe.APP + "/cache" for r in history)
     alerts = probe.api("alert/view/alerts", start="0", count="501")["json"]["alerts"]
     check(len(alerts) < 501, "alert cap")
-    if kind == "mixed":
-        result["report"] = fixture_alerts(alerts, rules, history)
+    if kind in ("mixed", *WORKER_TRIALS):
+        result["report"] = fixture_alerts(alerts, rules, history, root=kind == "mixed-root")
     result["by_rule"] = dict(Counter(str(a["pluginId"]) for a in alerts))
 
 

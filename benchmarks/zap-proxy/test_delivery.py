@@ -10,10 +10,10 @@ import observe
 from daodan.core import app_view, flow_paths, flows, mcp_service, passive, project_file, project_rows, technologies, visual
 
 
-@pytest.fixture
-def report():
-    data = json.loads((Path(__file__).with_name("results") / "exercise-mixed.json").read_text())
-    assert data["passed"] and data["node"]["reader"]["messages"] == 12
+@pytest.fixture(params=["mixed", "mixed-root", "mixed-scope"])
+def report(request):
+    data = json.loads((Path(__file__).with_name("results") / f"exercise-{request.param}.json").read_text())
+    assert data["passed"] and data["node"]["reader"]["messages"] == (13 if request.param == "mixed-root" else 12)
     return data["node"]["reader"]["report"]
 
 

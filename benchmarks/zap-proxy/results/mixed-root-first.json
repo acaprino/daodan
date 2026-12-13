@@ -1,0 +1,424 @@
+{
+ "case": "mixed-root",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 5.782,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 2.052,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.421,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 837808,
+  "reader": {
+   "server": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
+   "served": 13,
+   "maps": 1,
+   "passed": true
+  },
+  "seconds": 15.892,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "replies": true,
+   "hits": 1,
+   "workers": 2,
+   "contextMessages": 10,
+   "contextHistory": "b15384ffc69318378a7485e748f8e36e3d85cfad466d25bae380ebc6a6e25df1",
+   "workerLoads": 2,
+   "eventParity": true,
+   "removed": true,
+   "fingerprint": "0566327811ddd15815cf4f79000a7d0f982b8c7b5b8ce9d658ee3c05254b5faf",
+   "functions": 2,
+   "callers": 2,
+   "extra": 2,
+   "combined": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
+   "mapped": 2,
+   "gaps": [],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 11,
+   "history": "16b7c5e7c3d4afa2403bc1858207dd772a5cac4b6a76ea28b70e921990c4694a",
+   "routes": "192197d133fdfc4f9ad19537171543da7b7208afd3603328249179cba07b8900"
+  },
+  "completed": true
+ },
+ "node": {
+  "vm_kib": 1299252,
+  "tmp_kib": 194564,
+  "reader": {
+   "app_control": {
+    "open": [
+     3000,
+     3001
+    ],
+    "private": true
+   },
+   "server": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
+   "served": 13,
+   "maps": 1,
+   "loopback_only": true,
+   "key_required": true,
+   "open": [
+    3000,
+    8090
+   ],
+   "enabled": 62,
+   "queue_left": 0,
+   "queue_errors": 0,
+   "queue_state": "drained",
+   "queue_seconds": 1.004,
+   "messages": 13,
+   "empty": true,
+   "history": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
+   "report": {
+    "version": "2.17.1",
+    "alerts": [
+     {
+      "rule": "10020-1",
+      "name": "Anti-clickjacking Header",
+      "risk": "Medium",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/",
+      "exact": true,
+      "cwe": 1021
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10038-1",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10109",
+      "name": "Modern Web Application",
+      "risk": "Informational",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/",
+      "exact": true,
+      "cwe": -1
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/actions.js",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/actions.js",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/actions.js.map",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/actions.js.map",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10020-1",
+      "name": "Anti-clickjacking Header",
+      "risk": "Medium",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/cache",
+      "exact": true,
+      "cwe": 1021
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/cache",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/cache",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10038-1",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/cache",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10020-1",
+      "name": "Anti-clickjacking Header",
+      "risk": "Medium",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/echo",
+      "exact": true,
+      "cwe": 1021
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/echo",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/echo",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10038-1",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/echo",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10020-1",
+      "name": "Anti-clickjacking Header",
+      "risk": "Medium",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/sw.html",
+      "exact": true,
+      "cwe": 1021
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/sw.html",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/sw.html",
+      "exact": true,
+      "cwe": 497
+     },
+     {
+      "rule": "10038-1",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/sw.html",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "url": "/worker.js",
+      "exact": true,
+      "cwe": 693
+     },
+     {
+      "rule": "10036-2",
+      "name": "HTTP Server Response Header",
+      "risk": "Low",
+      "confidence": "High",
+      "method": "GET",
+      "url": "/worker.js",
+      "exact": true,
+      "cwe": 497
+     }
+    ],
+    "coverage": "complete"
+   },
+   "by_rule": {
+    "10020": 4,
+    "10038": 4,
+    "10036": 7,
+    "10021": 7,
+    "10109": 1
+   },
+   "passed": true
+  },
+  "seconds": 31.242,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0,
+   "control": {
+    "open": [
+     8091
+    ],
+    "private": true,
+    "loopback_only": true
+   },
+   "replies": true,
+   "hits": 1,
+   "workers": 2,
+   "contextMessages": 10,
+   "contextHistory": "b15384ffc69318378a7485e748f8e36e3d85cfad466d25bae380ebc6a6e25df1",
+   "workerLoads": 2,
+   "eventParity": true,
+   "removed": true,
+   "fingerprint": "0566327811ddd15815cf4f79000a7d0f982b8c7b5b8ce9d658ee3c05254b5faf",
+   "functions": 2,
+   "callers": 2,
+   "extra": 2,
+   "combined": "8bcfff12bf335b71e1bb569737aa077f9de1e6c77527a055b5ea30febfb54243",
+   "mapped": 2,
+   "gaps": [],
+   "visits": 3,
+   "closed": 3,
+   "peak": 2,
+   "reads": 2,
+   "reused": 0,
+   "missed": 0,
+   "foreign": 0,
+   "queries": {
+    "v": 0,
+    "t": 0,
+    "other": 0
+   },
+   "messages": 11,
+   "history": "16b7c5e7c3d4afa2403bc1858207dd772a5cac4b6a76ea28b70e921990c4694a",
+   "routes": "192197d133fdfc4f9ad19537171543da7b7208afd3603328249179cba07b8900"
+  },
+  "namespaces": 3,
+  "volumes_removed": true,
+  "completed": true
+ },
+ "checks": {
+  "node": {
+   "controls": true,
+   "functions": true,
+   "visits": true,
+   "gaps": true,
+   "browser": true,
+   "requests": true,
+   "scanner": true,
+   "isolation": true,
+   "transactions": true,
+   "combined": true,
+   "resources": true,
+   "evidence": true
+  }
+ },
+ "modal_tunnels": 0
+}

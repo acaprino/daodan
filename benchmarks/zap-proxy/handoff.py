@@ -283,6 +283,14 @@ def capture(engine, project, folder, out, case, report):
     report.update(check_recordings(folder))
 
 
+def chrome_archive(work):
+    # The MCR image contains a different browser and no unzip. Repack the verified shell.
+    with tempfile.TemporaryDirectory() as unpacked:
+        subprocess.run(["unzip", "-q", preparation.fetched(*app.BROWSER), "-d", unpacked], check=True)
+        with tarfile.open(work / "chrome.tar", "w") as archive:
+            archive.add(unpacked, arcname=Path(app.SHELL).name)
+
+
 def measure(report):
     for name in ("scanner.py", "modal_probe.py"):
         (HERE / name).chmod(0o644)
@@ -322,11 +330,7 @@ def measure(report):
             require(egress.decide(registry, root, egress.load(root), egress.session(root)) == "allow", "registry")
             report["stage"] = "browser image"
             container.pin(lambda *a, **kw: container.cli(engine, *a, **kw), IMAGE, timeout=480)
-            # The MCR image contains a different browser and no unzip. Repack the product's verified shell.
-            with tempfile.TemporaryDirectory() as unpacked:
-                subprocess.run(["unzip", "-q", preparation.fetched(*app.BROWSER), "-d", unpacked], check=True)
-                with tarfile.open(work / "chrome.tar", "w") as archive:
-                    archive.add(unpacked, arcname=Path(app.SHELL).name)
+            chrome_archive(work)
             for case in ("complete", "write", "transfer"):
                 report["stage"] = case
                 data = report[case] = {}

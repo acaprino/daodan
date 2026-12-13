@@ -10,6 +10,43 @@ const launch = pw.chromium.launch.bind(pw.chromium);
 const digest = items => crypto.createHash('sha256').update(JSON.stringify(items.map(item =>
   JSON.stringify(item)).sort())).digest('hex');
 let stage = 'start';
+const serviceTrial = ['mixed-root', 'mixed-scope'].includes(kind);
+const rootWorker = kind === 'mixed-root';
+const logFile = '/dev/shm/toy-netlog.json';
+
+// Playwright context events miss Chromium's own worker update. For these fixed
+// pages only, use the browser network service's completed HTTP transactions.
+// The toy accepts no headers, URLs or response text from outside this fixture.
+function transactions(playwright, summary) {
+  const stat = fs.lstatSync(logFile);
+  if (!stat.isFile() || stat.nlink !== 1 || stat.size > 4 * 2 ** 20) throw new Error('size');
+  const { constants, events } = JSON.parse(fs.readFileSync(logFile, 'utf8'));
+  const codes = constants.logEventTypes;
+  const paths = ['/', '/actions.js', '/cache', rootWorker ? '/sw.html' : '/sw/index.html', '/worker.js', '/echo'];
+  const pending = new Map(), rows = [];
+  for (const { type, source, params } of events) {
+    if (type === codes.HTTP_TRANSACTION_SEND_REQUEST_HEADERS) {
+      const line = params.line.trim();
+      const file = paths.find(p => line === 'GET ' + (path === 'direct' ? '' : origin) + p + ' HTTP/1.1');
+      if (!file || pending.has(source.id) || !params.headers.includes('Host: localhost:3000'))
+        throw new Error('fixture request');
+      pending.set(source.id, file);
+    } else if (type === codes.HTTP_TRANSACTION_READ_RESPONSE_HEADERS) {
+      if (!pending.has(source.id) || !['HTTP/1.0 200 OK', 'HTTP/1.1 200 OK'].includes(params.headers[0]))
+        throw new Error('fixture reply');
+      rows.push(['GET', origin + pending.get(source.id), 200]);
+      pending.delete(source.id);
+    }
+  }
+  if (pending.size || !rows.length) throw new Error('incomplete');
+  const updates = rows.filter(r => r[1] === origin + '/worker.js');
+  summary.contextMessages = playwright.length;
+  summary.contextHistory = digest(playwright);
+  summary.workerLoads = updates.length;
+  // The actual transactions remain untouched, even if they fail this check.
+  summary.eventParity = digest(rows) === digest([...playwright, ...updates.slice(1)]);
+  return rows;
+}
 
 async function scriptCache() {
   const { scriptReader } = require('./explore.cjs');
@@ -49,11 +86,11 @@ async function scriptCache() {
 async function pilot() {
   if (kind === 'script-cache') return scriptCache();
   let launches = 0, local = null;
-  const exchanges = [];
+  let exchanges = [];
   const extra = [];
   const http = require('node:http');
   const nodeTrial = kind === 'vite-node' || kind === 'vite-shared';
-  const maps = kind === 'maps' || kind === 'mixed';
+  const maps = kind === 'maps' || kind === 'mixed' || serviceTrial;
   const auxiliary = maps || nodeTrial;
   const mixed = {};
   const agent = path === 'node' || (nodeTrial && path === 'isolated')
@@ -63,6 +100,11 @@ async function pilot() {
   let visits = 0, closed = 0, active = 0, peak = 0, reads = 0, missed = 0, foreign = 0;
   pw.chromium.launch = async opts => {
     ++launches;
+    if (serviceTrial) {
+      if (path !== 'direct')
+        mixed.control = await require('./compare.cjs').networkControl('isolated', [3000, 3001, 8090, 8091]);
+      opts = { ...opts, args: [...opts.args, '--log-net-log=' + logFile] };
+    }
     const browser = await launch(path === 'direct' ? opts : { ...opts, proxy });
     // Independent context so the control cannot prime the pilot's browser cache.
     if (process.env.Z1_PORT) {
@@ -83,7 +125,7 @@ async function pilot() {
       ++visits;
       peak = Math.max(peak, ++active);
       context.once('close', () => { ++closed; --active; });
-      if (kind === 'mixed' && visits === 1) {
+      if ((kind === 'mixed' || serviceTrial) && visits === 1) {
         const page = await context.newPage();
         const cdp = await context.newCDPSession(page);
         const cached = new Set(), cacheRequests = new Set();
@@ -102,12 +144,13 @@ async function pilot() {
           if (e.response.fromDiskCache) cached.add(e.requestId);
         });
         await cdp.send('Network.enable');
-        await page.goto(origin + '/sw/index.html');
-        await page.evaluate(async () => {
+        await page.goto(origin + (rootWorker ? '/sw.html' : '/sw/index.html'));
+        if (serviceTrial && path === 'node') console.log('PILOT_ACTIVE');
+        await page.evaluate(async root => {
           for (let i = 0; i < 2; ++i) await (await fetch('/cache')).text();
-          await navigator.serviceWorker.register('/worker.js', { scope: '/sw/' });
+          await navigator.serviceWorker.register('/worker.js', root ? {} : { scope: '/sw/' });
           await navigator.serviceWorker.ready;
-        });
+        }, rootWorker);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
         mixed.replies = await page.evaluate(async () =>
           await (await fetch('/generated')).text() === 'local result' &&
@@ -177,8 +220,17 @@ async function pilot() {
   };
   stage = 'driver';
   const { explore } = require('./explore.cjs');
-  try { await explore({ address: origin + '/' }, '/tmp', 'toy', [], null, null); }
-  finally { agent?.destroy(); }
+  try {
+    await explore({ address: origin + '/' }, '/tmp', 'toy', [], null, null);
+    if (serviceTrial) {
+      stage = 'transactions';
+      exchanges = transactions(exchanges, mixed);
+    }
+  } finally {
+    agent?.destroy();
+    if (serviceTrial && fs.existsSync(logFile)) fs.unlinkSync(logFile);
+  }
+  if (serviceTrial) mixed.removed = !fs.existsSync(logFile);
   const result = JSON.parse(fs.readFileSync('/tmp/explore-toy.json', 'utf8'));
   const queries = { v: 0, t: 0, other: 0 };
   for (const [, href] of exchanges) {
@@ -336,7 +388,8 @@ async function routing() {
 const task = ['routing', 'redirects', 'archive', 'interrupt', 'pending', 'worker'].includes(kind) ? routing : pilot;
 task().then(report => console.log(JSON.stringify(report))).catch(error => {
   const reason = ['ERR_PROXY_CONNECTION_FAILED', 'ERR_TUNNEL_CONNECTION_FAILED', 'ERR_CONNECTION_REFUSED',
-    'ERR_TIMED_OUT', 'ERR_HTTP_RESPONSE_CODE_FAILURE', 'Timeout', 'ENOENT'].find(v => error.message.includes(v));
+    'ERR_TIMED_OUT', 'ERR_HTTP_RESPONSE_CODE_FAILURE', 'Timeout', 'ENOENT', 'fixture request', 'fixture reply',
+    'incomplete', 'size'].find(v => error.message.includes(v));
   console.log(JSON.stringify({ stage, reason: reason || 'other' }));
   process.exitCode = 2;
 }).finally(() => process.exit(process.exitCode || 0));

@@ -5,6 +5,7 @@ import os
 import secrets
 import signal
 import statistics
+import sys
 import threading
 import time
 from pathlib import Path
@@ -163,8 +164,26 @@ def run(engine, work, service, mode, data, index, *, approved=None):
                 require(router in held[0][1]["containers"], "owned router")
                 data["route_stopped"] = cli("kill", router, timeout=10).returncode == 0
 
-        with container.phase_reporting(cut if mode == "visit" else None):
+        during = KIND in observe.WORKER_TRIALS and mode == "node"
+        ack = HERE / "tunnels-checked"
+
+        def verify_ports(phase, chunk):
+            if not chunk or b"PILOT_ACTIVE" not in chunk or "bindings" in data or ack.exists():
+                return
+            print("PILOT_ACTIVE", file=sys.__stdout__, flush=True)
+            boxes = held[0][1]["containers"]
+            data["bindings"] = False
+            for box in boxes:
+                row = cli("inspect", "--format", "{{json .HostConfig.PortBindings}}", box, timeout=5)
+                if row.returncode or row.stdout.strip() not in (b"{}", b"null"):
+                    return
+            data.update(bindings=bool(boxes), inspected=len(boxes))
+
+        with container.phase_reporting(verify_ports if during else cut if mode == "visit" else None):
             row = original(engine, name, **options)
+        if during:
+            data["external_check"] = ack.is_file()
+            require(data["external_check"] and data.get("bindings"), "port publication")
         if row.get("exit_code") == 0 and (mode != "direct" or KIND not in PROJECTS):
             mounts = []
             if mode == "archive":
@@ -201,7 +220,7 @@ def run(engine, work, service, mode, data, index, *, approved=None):
         data["browser"] = json.loads(log.read_text().splitlines()[-1])
     if approved is not None and "reader" in data and resilience.completed(data["browser"], data["reader"]):
         data.update(status="complete", cause=None)
-    if KIND == "redirects" and mode != "direct" and data["exit"] == 0:
+    if KIND in ("redirects", *observe.WORKER_TRIALS) and mode != "direct" and data["exit"] == 0:
         data["namespaces"] = bench.namespaces(data["reader"], data["browser"])
         volumes = held[0][1]["names"]
         data["volumes_removed"] = len(volumes) == 3 and all(
@@ -308,6 +327,14 @@ def routing_checks(direct, test, *, local=False):
     return checks
 
 
+def isolated(row):
+    return (row.get("namespaces") == 3 and row.get("volumes_removed") is True and
+            row["browser"].get("control") == {"open": [8091], "private": True, "loopback_only": True} and
+            row["reader"].get("app_control") == {"open": [3000, 3001], "private": True} and
+            row["reader"].get("open") == [3000, 8090] and row["reader"].get("loopback_only") is True and
+            row["reader"].get("key_required") is True)
+
+
 def redirect_checks(direct, previous, local):
     baseline = routing_checks(direct, previous)
     checks = routing_checks(direct, local, local=True)
@@ -317,12 +344,7 @@ def redirect_checks(direct, previous, local):
     checks["destinations"] = (direct["reader"].get("destinations") is True and
                               direct["browser"].get("destinations") == local["browser"].get("destinations")
                               == [True, True])
-    checks["isolation"] = all(
-        row.get("namespaces") == 3 and row.get("volumes_removed") is True and
-        row["browser"].get("control") == {"open": [8091], "private": True, "loopback_only": True} and
-        row["reader"].get("app_control") == {"open": [3000, 3001], "private": True} and
-        row["reader"].get("open") == [3000, 8090] and row["reader"].get("loopback_only") is True and
-        row["reader"].get("key_required") is True for row in (previous, local))
+    checks["isolation"] = all(isolated(row) for row in (previous, local))
     checks["undeclared"] = previous["browser"].get("undeclared") == local["browser"].get("undeclared") == 403
     return checks
 
@@ -420,7 +442,8 @@ def exercise(engine, work, report):
                  "redirects": ("direct", "isolated", "local"),
                  "pending": ("pending",), "archive": ("direct", "archive"),
                  "worker": ("direct", "isolated"), "maps-node": ("direct", "node"), "script-cache": ("direct",),
-                 "mixed": ("direct", "node"), "maps": ("direct", "isolated", "client")}[KIND]
+                 **{case: ("direct", "node") for case in ("mixed", *observe.WORKER_TRIALS)},
+                 "maps": ("direct", "isolated", "client")}[KIND]
         for mode in modes:
             data = report[mode] = {}
             try:
@@ -444,22 +467,29 @@ def exercise(engine, work, report):
         if KIND == "worker" and all(report[m].get("completed") for m in modes):
             report["checks"] = worker_checks(report["direct"], report["isolated"])
             report["passed"] = all(report["checks"].values())
-        if FIXTURE in ("maps", "mixed") and all(report[m].get("completed") for m in modes):
+        if FIXTURE in ("maps", "mixed", *observe.WORKER_TRIALS) and all(report[m].get("completed") for m in modes):
             report["checks"] = {m: map_checks(report["direct"], report[m]) for m in modes[1:]}
-            if KIND == "mixed":
+            if KIND in ("mixed", *observe.WORKER_TRIALS):
                 test = report["node"]
                 reader = test["reader"]
+                updates = int(KIND == "mixed-root")
+                if KIND in observe.WORKER_TRIALS:
+                    report["checks"]["node"].update(
+                        isolation=isolated(test) and test.get("bindings") and test.get("external_check"),
+                        transactions=all(row["workerLoads"] == 1 + updates and row["eventParity"]
+                                         and row["removed"] and row["contextMessages"] == 10
+                                         for row in (report[m]["browser"] for m in modes)))
                 report["checks"]["node"].update(
                     combined=all(row["hits"] == 1 and row["workers"] == row["extra"] == row["mapped"] == 2
-                                 and row["replies"] and row["messages"] == 10 and row["visits"] == 3
+                                 and row["replies"] and row["messages"] == 10 + updates and row["visits"] == 3
                                  for row in (report[m]["browser"] for m in modes)),
                     resources=max(report[m]["vm_kib"] for m in modes) <= 4096 * 1024
                               and 0 < test.get("tmp_kib", 0) <= 512 * 1024,
-                    evidence=reader.get("messages") == reader.get("served") == 12
+                    evidence=reader.get("messages") == reader.get("served") == 12 + updates
                              and reader.get("queue_state") == "drained"
                              and len(reader["report"]["alerts"]) == sum(reader["by_rule"].values()) > 0)
             report["passed"] = all(all(row.values()) for row in report["checks"].values())
-            if KIND == "mixed" and "report" in report["node"]["reader"]:
+            if KIND in ("mixed", *observe.WORKER_TRIALS) and "report" in report["node"]["reader"]:
                 report["node"]["reader"]["report"]["coverage"] = "complete" if report["passed"] else resilience.PARTIAL
         if KIND == "interrupt":
             report["recovery"] = recover(engine)

@@ -5,20 +5,18 @@ import os
 import secrets
 import shutil
 import socket
-import subprocess
-import tarfile
 import tempfile
 import time
 import traceback
 from pathlib import Path
 from unittest.mock import patch
 
-from daodan.core import container, egress, preparation
+from daodan.core import container, egress
 from daodan.core.dynamic import app
 
 import modal_probe as probe
 import isolate
-from handoff import HERE, IMAGE, require
+from handoff import HERE, IMAGE, chrome_archive, require
 from scanner import listening
 
 BARE = "ghcr.io/zaproxy/zaproxy@" + probe.IMAGES["bare"]
@@ -220,10 +218,7 @@ def measure(report, exercise=None):
                 container.pin(lambda *a, **kw: container.cli(engine, *a, **kw), image, timeout=480)
                 if exercise:
                     decisions[host]["seconds"] = round(time.monotonic() - started, 3)
-            with tempfile.TemporaryDirectory() as folder:
-                subprocess.run(["unzip", "-q", preparation.fetched(*app.BROWSER), "-d", folder], check=True)
-                with tarfile.open(work / "chrome.tar", "w") as archive:
-                    archive.add(folder, arcname=Path(app.SHELL).name)
+            chrome_archive(work)
             if exercise:
                 exercise(engine, work, report)
             for mode in (() if exercise else MODES):

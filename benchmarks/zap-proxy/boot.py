@@ -1,4 +1,4 @@
-"""Synthetic PID reuse on the filesystem of an otherwise empty Kiri guest."""
+"""Synthetic PID reuse or an in-flight browser visit on a disposable Kiri guest."""
 import contextlib
 import json
 import os
@@ -23,6 +23,13 @@ def trial(step, result):
     disk = Path("/opt/probe/boot-control.json")
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     with container.lease() as engine:
+        if os.environ.get("KIRI_VISIT") == "1":
+            import boot_visit
+            if step == "before":
+                boot_visit.before(engine, boot, create)
+            else:
+                boot_visit.after(engine, boot, create, result)
+            return
         def present(token):
             entry = container.running(engine, token)[0]
             volume = container.cli(engine, "volume", "inspect", "daodan-state-" + token).returncode == 0

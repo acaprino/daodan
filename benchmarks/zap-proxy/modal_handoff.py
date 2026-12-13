@@ -53,8 +53,18 @@ def main(alpine: bool = False, kiri: bool = False, exercise: str = ""):
                        "PYTHONPATH=/repo", "Z1_RUNTIME=vm", f"Z1_ALPINE={int(alpine)}", f"Z1_CASE={exercise}",
                        "sh", "-ec", f"exec python -B /opt/probe/{entry} 2>/dev/null",
                        workdir="/repo", timeout=1080)
-        # Only the benchmark's summary crosses this boundary. Neither subprocess logs nor files do.
-        summary = run.stdout.read()
+        # A constant marker requests a check from outside while Chromium is active.
+        # Only the guest controller can see the ack. The project has no guest mount.
+        if exercise in ("mixed-root", "mixed-scope"):
+            chunks = iter(run.stdout)
+            first = next(chunks, "")
+            if first == "PILOT_ACTIVE\n":
+                if box.tunnels() or box.exec("touch", "/opt/probe/tunnels-checked", timeout=5).wait():
+                    raise SystemExit("external port check failed")
+                first = ""
+            summary = first + "".join(chunks)
+        else:
+            summary = run.stdout.read()
         code = run.wait()
         tunnels = len(box.tunnels())
     finally:
