@@ -106,9 +106,10 @@ def graph_state(manifest: Path, *, record=None) -> dict:
         except ValueError as error:
             return {**report, "state": "stale", "reason": f"proposals ledger unreadable: {error}", "modules": len(graph["modules"])}
     stamp = _edges_stamp(manifest)
-    if record is None:
+    if record is None and stamp[-1] is not None:
         record = _premap_record(manifest)
-    if graph.get("premap_digest") != premap_digest(record or {}):
+    in_memory = record is None and stamp[-1] is None and graph.get("premap_in_memory")
+    if not in_memory and graph.get("premap_digest") != premap_digest(record or {}):
         return {**report, "state": "stale", "reason": "the pre-map changed since the structure was written"}
     if graph.get("inputs_digest") == current:
         # The structure binds to the inventory; `imports` and `calls` read the symbols, so to the reading as well, and
@@ -177,6 +178,8 @@ def write_graph(manifest: Path, *, edges: bool = True, record=None, inventory=No
             graph["structure_only"] = True
         if record is not None:  # the units only a build tool's model states are modules `derive` alone does not give
             graph = enrich_with_premap(store, graph, record, inventory=inventory)
+            if stamp[-1] is None:  # no persisted record to reload when completing this graph's edges
+                graph["premap_in_memory"] = True
         if _inputs_digest(manifest, store) != before or stamp[-1] != _edges_stamp(manifest)[-1]:
             raise ValueError("snapshot or ledger changed during derivation; retry")
     graph["changes"] = _changes(graph, previous)

@@ -366,7 +366,7 @@ class RecognizeTests(unittest.TestCase):
     def test_sentry_retains_the_required_and_the_optional_declaration(self):
         unit = self.units["telemetry"]
         self.assertIn("sentry", unit["services"])
-        self.assertEqual({(lib["id"], lib["name"], lib.get("version"), lib["path"], lib["line"], lib["group"])
+        self.assertEqual({(lib["id"], lib["name"], lib.get("version"), lib["path"], lib["line"], lib.get("group"))
                           for lib in unit["libraries"]}, {
             ("sentry", "sentry-sdk", None, "telemetry/pyproject.toml", 3, "project.dependencies"),
             ("sentry", "sentry_sdk", ">=2", "telemetry/pyproject.toml", 5, "project.optional-dependencies.tracing"),

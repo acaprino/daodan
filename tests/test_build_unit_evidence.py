@@ -214,3 +214,22 @@ def test_older_in_memory_model_cannot_validate_the_current_disk_model(tmp_path):
     assert modules.graph_state(manifest)["state"] == "stale"
     assert modules.ensure_graph(manifest)["state"] == "fresh"
     assert modules.load_graph(modules.graph_name(manifest))["modules"][0]["kind"] == "go-module"
+    premap.path(manifest).unlink()
+    assert modules.graph_state(manifest)["state"] == "stale"
+
+
+def test_pub_workspace_root_is_also_a_package(tmp_path):
+    manifest = project(tmp_path, {
+        "pubspec.yaml": "name: root\nworkspace: [child]\n",
+        "child/pubspec.yaml": "name: child\nresolution: workspace\n",
+    })
+    facts = premap.write(manifest, (premap.module_graph,))
+    assert {(u["kind"], u["name"]) for u in facts["units"]} == {("pub-package", "root"), ("pub-package", "child")}
+    assert [(w["tool"], w["members"]) for w in facts["workspace"]] == [("pub", ["child"])]
+
+
+def test_gemspec_and_bundle_keep_their_own_sites(tmp_path):
+    manifest = project(tmp_path, {"Gemfile": 'gem "rake"\n',
+                                  "lib.gemspec": 'Gem::Specification.new do |s|\n  s.name = "lib"\nend\n'})
+    facts = premap.write(manifest, (premap.module_graph,))
+    assert {u["kind"]: u["manifest"] for u in facts["units"]} == {"gem": "lib.gemspec", "bundler-project": "Gemfile"}

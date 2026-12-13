@@ -712,12 +712,11 @@ def _registration(inv, rel, text):
     return [unit]
 
 
-def _terraform(inv, rel, text):
+def _hcl_modules(text):
     """Only direct source attributes of top-level module blocks can register local members."""
     from daodan.core.manifest_syntax import tree
 
     root, said, picked = tree("terraform", text)
-    unit = _unit(rel, "terraform-root")
     body = next((child for child in root.named_children if child.type == "body"), None)
 
     def literal(node):
@@ -744,18 +743,11 @@ def _terraform(inv, rel, text):
             values = [c for c in sources[0].named_children if c.type != "comment"]
             if len(values) == 1 and values[0].type == "literal_value":
                 source = literal(values[0].named_children[0])
-        if not name or not source:
-            _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
-                          "Check the module block and its source attribute with Terraform.")
-        elif source.startswith(("./", "../")):
-            unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
-            unit["members"].append(source)
-    return [unit] if unit["members"] or unit.get("gaps") else []
+        yield name, source
 
 
-def _terraform_json(inv, rel, text):
+def _json_modules(text):
     """Terraform's JSON syntax: the same top-level module blocks, as objects; `${` starts an interpolation."""
-    unit = _unit(rel, "terraform-root")
     data = json.loads(text) if text.strip() else {}
     if not isinstance(data, dict):
         raise ValueError("not an object")
@@ -765,12 +757,19 @@ def _terraform_json(inv, rel, text):
             if name == "//":
                 continue  # Terraform's JSON syntax keeps comments under this key
             source = body.get("source") if isinstance(body, dict) else None
-            if not isinstance(source, str) or "${" in source:
-                _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
-                              "Check the module block and its source attribute with Terraform.")
-            elif source.startswith(("./", "../")):
-                unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
-                unit["members"].append(source)
+            yield name, source if isinstance(source, str) and "${" not in source else None
+
+
+def _terraform(inv, rel, text):
+    unit = _unit(rel, "terraform-root")
+    blocks = _json_modules if rel.lower().endswith(".tf.json") else _hcl_modules
+    for name, source in blocks(text):
+        if not name or not source:
+            _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
+                          "Check the module block and its source attribute with Terraform.")
+        elif source.startswith(("./", "../")):
+            unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
+            unit["members"].append(source)
     return [unit] if unit["members"] or unit.get("gaps") else []
 
 
@@ -896,7 +895,7 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
     for rel in inventory.files:
         name = PurePosixPath(rel).name
         reader = (READERS.get(name) or SUFFIX_READERS.get(PurePosixPath(rel).suffix.lower())
-                  or (("terraform", _terraform_json) if name.lower().endswith(".tf.json") else None))
+                  or (SUFFIX_READERS[".tf"] if name.lower().endswith(".tf.json") else None))
         if reader is None:
             continue
         ecosystem, read = reader

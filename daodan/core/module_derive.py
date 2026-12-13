@@ -736,7 +736,7 @@ def complete_edges(store, graph: dict, ledger: list[dict]) -> dict:
 
 def premap_digest(premap_record: dict) -> str | None:
     """Fingerprint the pre-map facts attached to the module graph."""
-    if not premap_record.get("inputs_digest"):
+    if not premap_record:
         return None
     return _digest({key: premap_record.get(key) for key in (
         "inputs_digest", "units", "workspace", "packages", "package_graphs", "excluded", "toolchains", "gaps")})

@@ -60,33 +60,26 @@ def declared_image(reference: str) -> str:
     return normalize_image(prefix)
 
 
-KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo-crate": "cargo-crate",
-        "go-module": "go-module",
-        "dotnet-project": "dotnet-project",
-        "composer-package": "composer-package", "ruby-gem": "gem",
+KIND = {"python-package": "python-project", "composer-package": "composer-package", "ruby-gem": "gem",
         "ruby-bundle": "bundler-project", "dart-package": "pub-package", "swift-package": "swift-package",
         "mix-project": "mix-project", "mix-umbrella": "mix-project", "deno-package": "deno-project",
         "nx-project": "nx-project", "cabal-package": "cabal-package",
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
-        "terraform-root": "terraform-module", "angular-project": "angular-project",
-        "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
-ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate", "deno-workspace": "deno-project"}
-WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
-             "melos-workspace": "melos", "stack-workspace": "stack",
-             "uv-workspace": "uv", "angular-workspace": "angular", "deno-workspace": "deno"}
-JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
-MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
-            "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",),
+        "terraform-root": "terraform-module", "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
+ROOT_PACKAGE = {"uv-workspace": "python-project", "dart-workspace": "pub-package", "deno-workspace": "deno-project"}
+WORKSPACE = {"pnpm-workspace": "pnpm", "dart-workspace": "pub", "melos-workspace": "melos",
+             "stack-workspace": "stack", "uv-workspace": "uv", "deno-workspace": "deno"}
+MANIFEST = {"python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",),
-            "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
-            "nx-project": ("project.json",), "angular-project": ("angular.json",)}
+            "bundler-project": ("Gemfile",), "gem": (".gemspec",), "deno-project": ("deno.json", "deno.jsonc"),
+            "nx-project": ("project.json",)}
 
 
 def _manifest(module: dict, kind: str) -> str | None:
     for name in MANIFEST.get(kind, ()):
         for manifest in module["manifests"]:
-            if PurePosixPath(manifest).name == name:
+            if name in (PurePosixPath(manifest).name, PurePosixPath(manifest).suffix.lower()):
                 return manifest
     return module["manifests"][0] if module["manifests"] else None
 
@@ -100,11 +93,6 @@ def _unit_kinds(module: dict) -> list[str]:
     found = [KIND[k] for k in kinds if k in KIND]
     if module.get("named", True):
         found += [ROOT_PACKAGE[k] for k in kinds if k in ROOT_PACKAGE]
-    if any(k in JS_WORKSPACES for k in kinds) and any(PurePosixPath(m).name == "package.json"
-                                                      for m in module["manifests"]):
-        found = ["npm-package"] + [k for k in found if k != "npm-package"]
-    if "angular-project" in kinds and "angular-workspace" not in kinds:  # a library's package.json is its manifest
-        found = [k for k in found if k != "npm-package"]
     return list(dict.fromkeys(found))
 
 

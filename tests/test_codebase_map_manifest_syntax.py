@@ -203,7 +203,7 @@ end
 def test_terraform_json_syntax_registers_local_modules():
     from types import SimpleNamespace
     text = '{"module": {"network": {"source": "./modules/network"}, "dynamic": {"source": "./${var.path}"}}}'
-    unit, = build_units._terraform_json(None, "infra/main.tf.json", text)
+    unit, = build_units._terraform(None, "infra/main.tf.json", text)
     assert unit["members"] == ["./modules/network"]
     assert unit["path_dependencies"] == [{"name": "network", "path": "infra/modules/network"}]
     gap, = unit["gaps"]

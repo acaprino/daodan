@@ -77,18 +77,21 @@ def path(manifest: Path) -> Path:
     return Path(manifest).with_name(FILE)
 
 
-def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False) -> tuple[str | None, str, str]:
-    """The digest of what the record is derived from (the stack step's record `stack` among it), and the snapshot's root
-    and target. With `readonly=True` (used by `state`), never derives or writes `modules.json`."""
-    if readonly:
-        if modules.graph_state(manifest).get("state") != "fresh":
-            return None, "", "."
-        try:
-            graph_digest = modules.load_graph(modules.graph_name(manifest)).get("inputs_digest")
-        except (OSError, ValueError):
-            return None, "", "."
-    else:
-        graph_digest = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"])).get("inputs_digest")
+def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False):
+    """Bind the projection to the graph of these facts, including an unpublished build model."""
+    check = modules.graph_state if readonly else modules.ensure_structure
+    report = check(manifest, record=facts if "sources" in facts else None)
+    if report["state"] != "fresh":
+        if readonly:
+            return None, "", ".", None
+        raise ValueError(f"module graph is {report['state']}: {report.get('reason', '')}")
+    try:
+        graph = modules.load_graph(Path(report["graph"]))
+    except (OSError, ValueError):
+        if readonly:
+            return None, "", ".", None
+        raise
+    graph_digest = graph.get("inputs_digest")
     with open_snapshot(manifest) as store:
         root, target = store["root"], store.get("target") or "."
         value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
@@ -96,7 +99,7 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
                  facts.get("node_installations"),
                  facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target, graph
 
 
 def _references(graph: dict, units: list[dict]) -> dict[str, str]:
@@ -244,7 +247,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     (`merge`)."""
     if recognized is None:
         recognized = stack_recognition.ensure(manifest, registry)
-    digest, root, target = inputs or _inputs(manifest, registry, facts, recognized)
+    digest, root, target, graph = inputs or _inputs(manifest, registry, facts, recognized)
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
@@ -261,10 +264,6 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     for found in merged:
         entry = {k: v for k, v in found.items() if k != "source"}
         (entries if any(s["strength"] == "declared" for s in entry["signs"]) else mentioned).append(entry)
-    if "sources" in facts:
-        graph = modules.sync_with_premap(manifest, facts)
-    else:
-        graph = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"]))
     configured = _configured_services(facts, left_out)
     locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): row
               for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}

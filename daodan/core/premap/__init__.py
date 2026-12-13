@@ -263,7 +263,7 @@ def _package_matcher(entries: list[dict], source: str):
         base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
         found = index.get((base, variant, ...))
         if found:
-            if len(found) > 1 and version:
+            if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
                 found = index.get((base, variant, version))
         else:
             # Only an unmarked declaration can corroborate a different condition.
