@@ -172,3 +172,7 @@ and do not isolate the cost of each parser.
   The execution canary confirmed that the installed CLI read the project and skipped all six traps.
   The [pipeline rebuild](https://github.com/acaprino/daodan/actions/runs/49130269946) used the integrated
   Build Units revision and checked the generated scanner entry against the committed data.
+- [Full suite after integrating Build Units](https://github.com/acaprino/daodan/actions/runs/49130217657)
+  passed 6,077 tests and 1,613 subtests in 276 s on 32 shards. There were 234 skips, 9 warnings and
+  zero failures. A later upstream change to the opt-in Kiri runtime test did not change production code.
+  Neither test count includes the separate four-case host benchmark.
