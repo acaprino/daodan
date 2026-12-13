@@ -19,7 +19,7 @@ JSON files. No helper calls a model. The phases of a review, as a person meets t
 
 **Reads.** A unified diff and its numstat; the map's packets of the candidate (`daodan/edit-impact/v2`,
 `daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`); the `changes.json` of the map's
-freshness gate and the map run's code-review documents; the reviewer catalog, roles and contracts of
+freshness gate, the map run's code-review documents and its current flow links (`flow-links.json`); the reviewer catalog, roles and contracts of
 `daodan/review/`; the run record `.daodan/runs/<run>/work.json`; reviewer results and final reports.
 
 **Writes.**
@@ -214,6 +214,13 @@ neither `read` nor `partial` of the job's result. The worker reads
 the documents with `Read`, as hypotheses
 ([ADR](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)).
 
+The same discovery jobs carry `passive`: the alerts the map run's links gave a handler (`passive.bind`), each with
+its `handler`, for the job whose `paths` hold the handler's file (`passive.held`). The flow card and the MCP answer
+show the same items. `bind` reads the links only when they are current (`flows.read_cached_links`) and computes
+none. A handler whose file the gate lists as modified or removed delivers nothing. The prompts give each item as a
+lead to confirm in the handler's code, never a finding alone: an HTTP 500 alone shows no traceback
+([measure](../../../benchmarks/zap-proxy/README.md#reviewer-delivery-before-measurement)).
+
 ### Verification panel and cost guard: code and prompts
 
 What the panel and the cost guard are is in the plugin's
@@ -242,6 +249,8 @@ The review emits no gap kind of the pipeline. It reports its own, as text:
 | Identity absent from the catalog, or role file missing | the job is `unbound` | prepared review `gaps` |
 | A file of the perimeter absent from the inventory | its cell stays open with no job | coverage cells |
 | `map` bound to `null` in a review with coverage | discovery reads no map document | prepared review `gaps` (`map withheld`) |
+| Passive alerts withheld: links not current while a passive record exists, or a handler changed since the run | no job carries those alerts | prepared review `gaps` |
+| A passive scan not complete, or alerts without a single handler | those alerts reach no reviewer | prepared review `gaps` |
 | A cell left `open` | the reason `account` gives | coverage |
 | Secretlint did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
 | No project home, no ledger, unreadable ledger lines | no facts offered | facts `gaps` |

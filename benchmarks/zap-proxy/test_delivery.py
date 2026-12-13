@@ -117,6 +117,13 @@ def test_same_alert_in_map_reopened_project_mcp_and_handler_card(tmp_path, monke
     assert len(evidence) == 5 and all(item["origin"] == "tool-reported" for item in evidence)
     cards = flow_paths.page(manifest, [])["cards"]
     assert cards[0]["passive"] == evidence and "passive" not in cards[1]
+    # the reviewer packet: the same items, for the reviewer whose files hold the handler
+    monkeypatch.setattr(flows, "read_cached_links", lambda *a, **kw: (None, links))
+    held, held_gaps = passive.held(manifest, set())
+    assert [{k: v for k, v in item.items() if k != "handler"} for item in held] == evidence
+    assert {item["handler"] for item in held} == {"web/app.py::home"}
+    assert held_gaps == [f"passive scan of web: {len(report['alerts']) - 5} alerts without a single handler"]
+    assert passive.held(manifest, {"web/app.py"})[0] == []
 
     entities, actual, missing = {}, [], []
 

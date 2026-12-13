@@ -1593,3 +1593,32 @@ query reached the app log as `GET /share?[query]`.
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_app.py -q -k 'bracketed_long or malformed_server_site or interrupted_output'"
 ```
+
+### Reviewer delivery (before measurement)
+
+The flow card and the reviewer's packet are two steps. With the saved mixed
+control and synthetic links (no network), bind a coverage review over a
+published map run whose links hold one alert for `app/a.py::home`. If any
+discovery job carries no alert, or a job whose files do not hold the handler
+carries one, give each discovery job whose paths hold a handler that handler's
+items, read only from the run's current links. Deliver nothing for a handler
+changed since the run, and nothing when the links are not current while a
+passive record exists, each with a gap. Name an incomplete scan and the alerts
+without a single handler in the review's gaps. The items must equal the MCP
+`evidence` and the handler card. Verification and full-context jobs, and jobs of
+another scope, carry none.
+
+Before the change the [composition control](../../tests/test_senior_review_composition.py)
+found no job with alerts and the [delivery sample](test_delivery.py) had no
+packet to compare (`ap-QMih1s3nhH5DwCGNSl5iDa`, 4 failed). After it one job
+carried the alert of `app/a.py::home`, with `handler`, and no other job did.
+The changed handler and the stale links each delivered nothing with their gap.
+On the mixed sample the packet held the same five items as the MCP `evidence`
+and the handler card, and the rest of the alerts appeared as alerts without a
+single handler (`ap-qHgBKMCH0gNNrO046uFKNH`, 175 passed with the project rows,
+JavaScript observer and review suites). The live step from the browser and any
+measure of the alerts' value to a reviewer wait for Z1 and Z2.
+
+```sh
+modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_delivery.py tests/test_senior_review_composition.py -q"
+```

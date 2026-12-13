@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from daodan.core import edge_view
@@ -91,6 +91,37 @@ def bind(apps: list[dict], entries: list[dict], gaps: list[dict]) -> list[dict]:
             gaps.append({"site": root, "reason": coverage})
         reports.append({**report, "root": root, "alert_without_entry": missing})
     return reports
+
+
+def held(manifest, changed) -> tuple[list[dict], list[str]]:
+    """The alerts `bind` gave each handler of a map run, each with its `handler`, for the reviewer whose files hold
+    it, and the gaps of the review. It reads the run's current links only (`flows.read_cached_links`): links not
+    current, or a handler's file changed since the run (`changed`), deliver nothing, said in a gap."""
+    from daodan.core import flows, observed_entries
+    manifest = Path(manifest)
+    rules = manifest.with_name("flow-rules.json")
+    try:
+        kept = flows.read_cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+    except (OSError, ValueError, KeyError):
+        kept = None
+    if kept is None:
+        stale = any(row.get("passive") for row in observed_entries.stored(manifest))
+        return [], ["passive alerts withheld: the map run's links are not current"] if stale else []
+    items, gaps = [], []
+    for entry in kept[1].get("entries") or ():
+        if not entry.get("passive"):
+            continue
+        file = entry["symbol"].partition("::")[0]
+        if file in changed:
+            gaps.append(f"passive alerts withheld for {file}: changed since the map run")
+            continue
+        items += [{"handler": entry["symbol"], **item} for item in entry["passive"]]
+    for report in kept[1].get("passive") or ():
+        if report["coverage"] != "complete":
+            gaps.append(f"passive scan of {report['root']}: {report['coverage']}")
+        if report["alert_without_entry"]:
+            gaps.append(f"passive scan of {report['root']}: {report['alert_without_entry']} alerts without a single handler")
+    return items, gaps
 
 
 def alert(report: dict, locator) -> dict | None:

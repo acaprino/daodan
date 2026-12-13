@@ -279,11 +279,15 @@ deve risolvere il proprio avviso. Un riferimento invalido annulla la scrittura s
 - [x] `da459f32` documenta la risposta di `codebase_map_flows` e verifica con lo stesso
   [campione](../../benchmarks/zap-proxy/test_delivery.py) copertura, lacune ed evidenze
   `tool-reported` negli ingressi e nella scheda del gestore.
-- [ ] Nella [review](../architecture/services/review.md) consegnare l'avviso solo al revisore del gestore
+- [x] Nella [review](../architecture/services/review.md) consegnare l'avviso solo al revisore del gestore
   identificato. La scheda del flusso e il pacchetto del revisore sono due passaggi distinti.
+  La [prova di consegna](../../benchmarks/zap-proxy/README.md#reviewer-delivery-before-measurement) usa link
+  sintetici: un gestore cambiato o link non correnti non consegnano nulla e lasciano una lacuna.
 - [ ] Seguire un avviso sintetico dal browser al record, all'App, alla risposta MCP e al pacchetto del
   revisore. Confrontare riferimenti e valori ripuliti. Provare una pagina di controllo, un ingresso
   ambiguo e uno mai visitato. Il solo HTTP 500 non dimostra la presenza di un traceback.
+  Dal record al pacchetto del revisore lo stesso avviso è verificato su dati sintetici; il passo dal browser
+  attende Z1 e Z2.
 - [ ] Sul campione autorizzato di Z0 confrontare a parità di condizioni controlli premuti, funzioni
   osservate, tempo totale, picco di memoria della VM, spazio temporaneo e avvisi per regola.
   Registrare anche le corse fallite e motivare ogni differenza. Nessun filtro basato su un solo progetto.
