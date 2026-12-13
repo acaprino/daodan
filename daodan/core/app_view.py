@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from itertools import chain, islice
 from pathlib import PurePosixPath
 
 from daodan.core import graph_algorithms, versions
@@ -348,8 +349,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     nothing to open (an external node, a symbol holding no other), is refused, ending with the id.
 
     `natures` (`system_levels.natures_asked`) filters the same view, computed with the opening and never opening a
-    group (`_filter`): `mode` `highlight` keeps every node and dims the others, `hide` keeps only those of the
-    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
+    group (`_filter`). `highlight` dims other nodes. `hide` contracts paths through them, retaining dense
+    junctions as dim nodes. A nature no node has is `absent`.
 
     With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
     without `profile`, every profile's relations remain visible, kept distinct per profile. With `profile`, what it
@@ -408,12 +409,46 @@ def _held(node: dict, entities: dict) -> list[list[str]]:
     return [["codice"]] * len(files) + members
 
 
+def _junctions(edges, visible):
+    """Keep the original connector when its visible neighbours would expand into a dense bipartite graph.
+
+    The page can already dim a real node. Retaining its incident edges preserves profiles, grades and
+    sites without materialising a copy for every pair or introducing a synthetic node type.
+    """
+    profiles = defaultdict(list)
+    for edge in edges:
+        if edge["source"] not in visible or edge["target"] not in visible:
+            profiles[edge.get("profile")].append(edge)
+    common = profiles.pop(None, [])
+    for specific in profiles.values() or [()]:
+        incoming, outgoing, hidden = defaultdict(set), defaultdict(set), defaultdict(set)
+        for edge in chain(common, specific):
+            source, target = edge["source"], edge["target"]
+            if source in visible:
+                incoming[target].add(source)
+            elif target in visible:
+                outgoing[source].add(target)
+            else:
+                hidden[source].add(target)
+        # A fan-in and a fan-out can be separated by a whole hidden subgraph.
+        largest = max(map(len, outgoing.values()), default=0)
+        for node, left in incoming.items():
+            if len(left) < 2 or len(left) * largest <= BLOCK:
+                continue
+            for exit_node in graph_algorithms.reachable([node], lambda n: hidden.get(n, ())) & outgoing.keys():
+                right = outgoing[exit_node]
+                pairs = len(left) * len(right) - len(left & right)
+                if pairs > max(BLOCK, len(left) + len(right)):
+                    yield node
+                    yield exit_node
+
+
 def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, mode: str) -> tuple:
     """The view filtered by the natures `asked`, never opening a group: a node is admitted when it has one of them,
     and a closed node holding admitted ones says how many (`lit`). `highlight` keeps every node and dims (`dim`)
-    those neither admitted nor lit; `hide` keeps only admitted or lit ones and draws an arrow between two of them
+    those neither admitted nor lit. `hide` keeps admitted or lit nodes and draws an arrow between two of them
     (or an open group's frame) through hidden nodes as `system_levels._contract` does (`through`, and the arrows it
-    passes in `steps`, with their sites), its grade the weakest (`GRADES`), a spent path budget a gap. The natures
+    passes in `steps`, with their sites), its grade the weakest (`GRADES`). Dense junctions stay dim. The natures
     no node has nor holds are `absent`."""
     own = {ref: set(_natures(item, entities)) for ref, item in nodes.items()}
     held = {ref: _held(item, entities) for ref, item in nodes.items()}
@@ -426,21 +461,30 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     if mode == "highlight":
         return shown, edges, absent, []
     visible = admitted | frames
+    junctions = set(_junctions(edges, visible))
+    for ref in sorted(junctions):
+        shown[ref] = {**nodes[ref], "dim": True}
+    visible.update(junctions)
     kept = [edge for edge in edges if edge["source"] in visible and edge["target"] in visible]
     by_id = {edge["id"]: edge for edge in edges}
     steps = [{"from": edge["source"], "to": edge["target"], "data": "", "asserts": [], "via": [], "through": [],
-              "status": edge["status"] + (" conflict" if edge.get("conflict") else ""), "proof": [{"edge": edge["id"]}]}
+              "status": edge["status"], "conflict": edge.get("conflict"), "profile": edge.get("profile"),
+              "proof": [{"edge": edge["id"]}]}
              for edge in edges if edge["source"] not in visible or edge["target"] not in visible]
     arrows, gaps = _contract(visible, steps, set(), GRADES)
     for arrow in arrows:
         parts = [by_id[item["edge"]] for item in arrow["proof"]]
-        status, _, conflict = arrow["status"].partition(" ")
+        status, profile, conflict = arrow["status"], arrow.get("profile"), arrow.get("conflict")
+        suffix = (f" {status}" if status != "confirmed" or conflict else "") + (" conflict" if conflict else "")
+        conditions = {p["condition"] for p in parts if p.get("condition")}
         counts = Counter()
         for part in parts:
             counts.update(part["counts"])
-        kept.append({"id": f"{arrow['from']}->{arrow['to']} via" + ("" if arrow["status"] == "confirmed" else f" {arrow['status']}"),
+        kept.append({"id": f"{arrow['from']}->{arrow['to']} via{suffix}" + (f" @{profile}" if profile else ""),
                      "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
-                     "evidence": [site for part in parts for site in part["evidence"]][:EVIDENCE],
+                     **({"profile": profile} if profile else {}),
+                     **({"condition": next(iter(conditions))} if len(conditions) == 1 else {}),
+                     "evidence": list(islice((site for part in parts for site in part["evidence"]), EVIDENCE)),
                      "relations": list(dict.fromkeys(ref for part in parts for ref in part["relations"])),
                      "through": arrow["through"], "steps": parts, **({"conflict": True} if conflict else {})})
     lost = [{"refs": [end for end in (gap["from"], gap["to"]) if end], "reason": gap["reason"]} for gap in gaps]

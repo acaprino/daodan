@@ -191,6 +191,47 @@ projects with the decision rule written first ([`AGENTS.md`](../../AGENTS.md)).
 - **A pruner trained on the edges.** It trades recall for precision (C7) and asks for data a single project does not
   have.
 
+## Projecting edges through hidden nodes
+
+This section supports [projection by hidden component](../adr/2026-12-13-project-simple-paths-by-hidden-component.md)
+in `daodan/core/system_levels.py`. Which evidence survives when a user hides intermediate nodes?
+
+### Results in the literature
+
+| Source | Result used |
+|---|---|
+| [Tarjan and Zwick, *Finding Strong Components Using Depth-First Search*](https://arxiv.org/abs/2201.07197), Theorem 3.5 and the discussion of condensation | Tarjan finds the strongly connected components of a directed graph in reverse topological order. Their condensation is acyclic. |
+| [Mohri, *Semiring Frameworks and Algorithms for Shortest-Distance Problems*](https://cs.nyu.edu/~mohri/pub/jalc.pdf), §4 | The decomposition separates processing within a component from propagation along the acyclic component graph. The acyclic algorithm assumes suitable algebraic operations on weights. |
+| [Martens et al., *Representing Paths in Graph Database Pattern Matching*](https://arxiv.org/abs/2207.13541), Figure 2 and §1 | A chain of n diamonds has 3n + 1 vertices, 4n edges and 2ⁿ shortest simple paths. A graph representation can share common parts. |
+| [Martens and Trautner, *Enumeration Problems for Regular Path Queries*](https://arxiv.org/abs/1710.02317), §§1 and 3 | Simple paths forbid repeated vertices. Counting them is #P-complete in general. Polynomial delay between answers still allows exponentially many answers. |
+| [Green, Karvounarakis and Tannen, *Provenance Semirings*](https://doi.org/10.1145/1265530.1265535), §§2–4 | Query provenance distinguishes combining inputs from combining alternative derivations. |
+| [Sharon, Stern, Felner and Sturtevant, *Conflict-Based Search For Optimal Multi-Agent Path Finding*](https://ojs.aaai.org/index.php/AAAI/article/download/8140/7998), AAAI 2012, Algorithm 1 | A conflict splits a search into alternatives, each constraining one participant. The low-level solver finds a path under the current constraints. |
+| [Royer, Reimann, Andreopoulos and Schroeder, *Unraveling Protein Networks with Power Graph Analysis*](https://doi.org/10.1371/journal.pcbi.1000108), 2008 | Bicliques represent repeated connections between two vertex sets. Power graphs can encode these connections compactly. |
+
+### Deduction and implementation
+
+A visible pair, grade, profile and conflict flag identify one output arrow. Parallel derivations contribute
+their evidence once each. A shortest-path tree loses alternatives. Combining all edges in a cycle can add false evidence.
+In `a → p → q → p → b`, the detour through `q` cannot be part of a simple path from `a` to `b`.
+
+Daodan shares equivalent prefixes. A reverse traversal finds candidate steps for each result. A repeated
+vertex must lie in a cycle. A path through a component with one entrance cannot revisit that entrance.
+The same argument excludes departures from its only exit. In a tree with both directions on every edge,
+every closed walk reverses an edge immediately at least once. Remembering the last vertex prevents that.
+
+For the remaining cycles Daodan adapts the conflict split from Sharon et al. The two paths are the prefix
+and suffix around a candidate step. A conflict here means visiting one physical vertex twice, regardless
+of time or label. If both halves use it, any valid solution omits it from at least one half. Within a
+single half, BFS visits each labelled state once, so a repetition has two different labels. A valid path
+omits at least one of those states. Trying both exclusions preserves all possible solutions. Each split
+removes a state, so the search is finite. It can still take exponential work.
+
+Royer et al. motivate a separate display choice. A real shared junction with m incoming and n outgoing
+neighbours can stand for up to m × n arrows. Daodan keeps that node dim and reuses the original steps
+when the expansion exceeds both one display block and m + n. This threshold is a product decision.
+The [projection benchmark](../../benchmarks/codebase-explorer/README.md#hidden-node-projection)
+tests the adaptations separately from the results in the papers.
+
 ## Not verified
 
 - Garcia, Ivkovic, Medvidovic, «A comparative analysis of software architecture recovery techniques» (ASE 2013): no

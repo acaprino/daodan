@@ -7,6 +7,62 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 1. How long does the service take to compute a view, and how many bytes does it send?
 2. How long does the page take to lay the view out and draw it, and how fast does a selection answer?
 
+## Hidden node projection
+
+The [projection decision](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
+concerns the service before layout. Run the cases on Modal from the repository root.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_map_contraction.py -q -s"
+```
+
+### Method and decision rule
+
+Use the 12 reference graphs with the most `module_edges` in the corpus at `57bb46f0`.
+The fixed cases are in [the test](../../tests/test_map_contraction.py). Sort the endpoint names
+and show every second, third, fifth or seventh name from the first. Treat each directed edge as
+proved. This measures topology on reference data, independent of extraction and classification.
+Compare against ordinary reachability stopping at the first visible node and excluding returns to
+the source. Count each ordered pair once per view.
+
+Require zero missing or spurious pairs in these views. Compare the endpoint, grade, profile,
+conflict and exact proof set of every arrow with exhaustive enumeration on small graphs.
+
+- Use 250 directed multigraphs (seed 36), both plain and with profile and conflict labels (seed 37).
+- Generate two batches of 2,500 graphs (seed 3613 per batch) with 6–11 hidden vertices and edge
+  probability sampled uniformly from 0.16–0.53. Give each internal edge a 16% chance of being
+  declared. In the second batch include refusals (28%) and representation labels (60%).
+- Check dense cycles against their exact contributing edges. Verify that unrelated arrows retain
+  all their evidence. Record the peak Python allocation during contraction with `tracemalloc`,
+  excluding input construction. For a shared junction, measure the edge array with `json.dumps`.
+
+### Results on Modal, 13 December 2026
+
+| Service algorithm | Views with missing pairs | Returned of 1,153 expected | Extra | Gaps |
+|---|---:|---:|---:|---:|
+| [Global 2,000-step limit](https://modal.com/apps/alfio-caprino/main/ap-Vrlt6qZ7hHyBLRaQvq7B7s) | 9 of 48 | 1,014 | 0 | 44 |
+| [Shared prefixes and simple path checks](https://modal.com/apps/alfio-caprino/main/ap-RTDcpGcxmDMhDwFG6Oz8Ym) | 0 of 48 | 1,153 | 0 | 0 |
+
+The missing pairs spanned four projects. Yazi lost 65 across its four views, Iced 65, eShop 8
+and PDFsam 1. The control failed the reachability assertions as expected.
+
+| Synthetic input | Observed outcome |
+|---|---|
+| 40 consecutive diamonds and a disjoint two-step chain | Both arrows and all 162 proofs. The diamonds represent 2⁴⁰ paths. |
+| 10,000-step chain, then a separate 10,000-node ring | Endpoints joined with all intermediate nodes in order. |
+| 100 consecutive cyclic components | 401 contributing edges. Edges that require a repeated vertex stay out. |
+| Complete directed graph on 50 hidden nodes with one exit vertex | All detours that must revisit the exit pruned. No gap. |
+| Same dense graph with two exit vertices and a separate chain | All three pairs, every contributing edge and zero gaps. The separate chain retains both proofs. |
+| [5,000 random graphs](https://modal.com/apps/alfio-caprino/main/ap-nPYkiVewbPkslNvRQilvTR) | Zero missing or extra proofs or grades in either batch. |
+| 32,000 hidden vertices in a bidirectional chain | One arrow, 32,001 proofs and a traced peak of 44.75 MiB. |
+| 200 visible inputs and 200 visible outputs at one hidden vertex | The connector stays dim. All 400 original edges fit in 55,740 bytes. |
+
+In the [earlier implementation with visited sets](https://modal.com/apps/alfio-caprino/main/ap-enyCkoCgkNdEj1lqic8CVo)
+the chain required 108.09 MiB of traced allocations at peak. The shared junction expanded into
+40,000 edges and 18,656,000 bytes. These synthetic cases isolate specific costs. Other directed
+cycles can require exponential search and other graph shapes can produce quadratic output.
+Timings are diagnostics. Rendering and layout are measured separately below.
+
 ## Component
 
 | Part | Code |
