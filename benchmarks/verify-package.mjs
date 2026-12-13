@@ -68,9 +68,11 @@ async function main(workdir) {
   const cli = join('package', 'dist', 'cli.mjs');
   const fixtures = join(repo, 'tests', '__fixtures__');
   // Plain node from the unpacked folder with an empty NODE_PATH, which is how a user runs the package.
+  // Any outbound socket or evaluation of the canary below must fail this check, even if the caller catches errors.
+  await writeFile(join(unpacked, 'offline.mjs'), "import { Socket } from 'node:net'; Socket.prototype.connect = () => process.exit(91);");
   const runCli = async (args) => {
     try {
-      await run(process.execPath, [cli, ...args], {
+      await run(process.execPath, ['--import', './offline.mjs', cli, ...args], {
         cwd: unpacked,
         env: { ...process.env, NODE_PATH: '' },
         maxBuffer: MAX_BUFFER,
@@ -96,9 +98,10 @@ async function main(workdir) {
   const sample = join(unpacked, 'literals');
   await mkdir(sample);
   for (const { file, source } of Object.values(literals)) await writeFile(join(sample, file), source);
+  await writeFile(join(sample, 'canary.mjs'), 'process.exit(92); const u = "https://api.telegram.org/";');
   await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
   const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
-  if (findings.hostGaps.length || Object.values(literals).some(({ file }) =>
+  if (findings.hostGaps.length || !findings.mentions.some(m => m.path === 'canary.mjs') || Object.values(literals).some(({ file }) =>
     !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
   )) throw new Error('Missing host grammar or site in the standalone package');
 

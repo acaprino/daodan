@@ -106,8 +106,11 @@ export class Payload implements Analyser {
    * Analyze a folder recursively.
    * It will modify the current Payload.
    */
-  async recurse(options: AnalyserOptions, filePath: string): Promise<void> {
-    const { provider } = options;
+  async recurse(
+    provider: AnalyserOptions['provider'],
+    filePath: string,
+    onHostGap?: AnalyserOptions['onHostGap']
+  ): Promise<void> {
     const files = await provider.listDir(filePath);
 
     const modules = new Set<Payload>();
@@ -156,7 +159,7 @@ export class Payload implements Analyser {
     ctx.addTechs(matched);
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
-    for (const mention of await findHostMentions(files, options)) {
+    for (const mention of await findHostMentions(files, { provider, onHostGap })) {
       ctx.mentions.push(mention);
     }
 
@@ -173,7 +176,7 @@ export class Payload implements Analyser {
 
       const fp = path.join(filePath, file.name);
 
-      await ctx.recurse(options, fp);
+      await ctx.recurse(provider, fp, onHostGap);
     }
   }
 

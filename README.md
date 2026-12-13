@@ -101,6 +101,18 @@ declarations without invoking project builds. In the JSON, `techs` contains dete
 A mention's `path` is relative to the analysed root with no leading slash (`src/a.ts`), while an evidence `path`
 starts with one (`/src/a.ts`), as in the upstream format.
 
+Only an exact catalogue hostname from a literal HTTP(S) URL is a mention. A mention never adds a technology
+or proves installation, configuration or use. A fixed authority followed by an interpolated path is sufficient.
+There is no code evaluation, network lookup, substitution or subdomain inference. The URL parser discards
+credentials, ports, paths, query strings and fragments. The line is one-based, at the literal or scalar.
+Repeated occurrences of the same host for one technology at that site collapse.
+
+The scanner loads bundled Web Tree-sitter grammars on demand (see `benchmarks/host-literals.json`).
+It reads JSON values after JSON validation, YAML scalars and single-line assignments in dotenv templates.
+Files larger than 2 MB, unreadable files, invalid candidate documents and unavailable grammars produce
+a gap via the optional `onHostGap` callback. An explicit `skipDirs` delegates the perimeter to the caller
+(including test files), still excluding dependency locks, registry catalogues and live dotenv files.
+
 ### Manifest declarations in the JSON output
 
 Each component can include `declarations` for external packages, actions and images, including names with no
@@ -158,7 +170,7 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
   with a drive letter, such as `C:/gen`, or that has a `..` in it, is not inside the analysed folder: the CLI names
   it, exits with code 1 and analyses nothing.
 
-- `--evidence-only` writes only `evidence`, optional `declarations` and `childs` for each component. This keeps legacy dependency tuples with private Git URLs out of the output.
+- `--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`) and `childs` at every level. Root `hostGaps` contains only `{path, reason}` with `invalid`, `unreadable`, `too-large` or `parser`. Use this projection for storage. Full output can include private Git URLs in legacy dependency tuples.
 - `--perimeter <FILE>` takes both lists from a JSON file, for lists too long for a command line:
   `{"skipDirs": ["name", "name"], "ignore": ["path", "path"]}`. A key left out means what the option left out means, and the
   entries follow the same rules as the options, taken as written. It cannot be used with `--skip-dirs` or `--ignore`.

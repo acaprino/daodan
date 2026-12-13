@@ -1,5 +1,15 @@
 # Stack detection checks
 
+## Host literals
+
+`node benchmarks/host-trees.mjs` prints syntax trees for the inert corpus in `host-literals.json`.
+Both the unit tests and the release check require an exact Telegram site at line 2 in all 15 grammars.
+`verify-package.mjs` also removes the Python grammar from the unpacked copy, checks that only its
+recognition fails, and runs Node with a socket trap and a project file that would exit if executed.
+The [package run](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49125539809)
+passed all 15 grammars including the isolated missing-parser case. Daodan's `benchmarks/service-hosts`
+records timing, memory and differences on the same inventory before and after the CLI change.
+
 `verify-manifests.mjs` runs the published CLI entry point from two built package directories. It creates small Maven, Gradle, NuGet, npm, Dart, Python and Rust projects, checks the extended analyser’s output, and prints which requested technology IDs each version emitted. The fixtures include a Maven artifact with the wrong group, an unused managed dependency, plain Vite and a similarly named npm package. All manifests are inert. The script never installs an application dependency or invokes its build.
 
 ```sh

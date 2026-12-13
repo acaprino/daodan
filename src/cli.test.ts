@@ -196,7 +196,7 @@ test('reads declarations from a file and keep their source', async () => {
 
 test.each([
   ['a file that is not an array', '{"type":"npm"}', /must be an array/],
-  ['a file that is not JSON', 'type: npm', /Declarations/],
+  ['a file that is not JSON', 'https://canary@api.telegram.org', /Invalid JSON/],
   [
     'an invalid entry',
     JSON.stringify([
@@ -219,6 +219,7 @@ test.each([
     );
 
     expect(code).toBe(1);
+    expect(out).not.toContain('canary');
     expect(out).toMatch(message);
     expect(output).toBeNull();
   },

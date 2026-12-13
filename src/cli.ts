@@ -31,6 +31,13 @@ function hasNoURL(item: object): boolean {
   );
 }
 
+// JSON syntax errors include excerpts from the input.
+function inputError(err: unknown): string {
+  if (err instanceof SyntaxError) return 'Invalid JSON';
+  if (err instanceof Error && !err.message.includes('://')) return err.message;
+  return 'Invalid input';
+}
+
 /** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
 function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
   return {
@@ -247,12 +254,12 @@ program
           const text = raw.replace(/^\uFEFF/, '');
           perimeter = parsePerimeter(JSON.parse(text));
         } catch (err) {
-          fail(label + (err as Error).message);
+          fail(label + inputError(err));
         }
       }
       const problem = perimeterProblem(perimeter, names);
       if (problem !== undefined) {
-        fail(label + problem);
+        fail(label + inputError(new Error(problem)));
       }
 
       if (!options.output) fail('--output needs a file name');
@@ -271,7 +278,7 @@ program
           const text = raw.replace(/^\uFEFF/, '');
           declarations = parseDeclarations(JSON.parse(text));
         } catch (err) {
-          fail(`Declarations "${declarationsFile}":`, (err as Error).message);
+          fail(`Declarations "${declarationsFile}":`, inputError(err));
         }
       }
 

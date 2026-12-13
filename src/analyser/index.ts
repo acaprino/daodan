@@ -88,7 +88,7 @@ export async function analyser(opts: AnalyserOptions): Promise<Payload> {
   const declarations = opts.declarations === undefined ? [] : parseDeclarations(opts.declarations);
   const pl = new Payload({ name: 'main', folderPath: '/' });
 
-  await pl.recurse(opts, provider.basePath);
+  await pl.recurse(provider, provider.basePath, opts.onHostGap);
 
   // They go on the root component: nothing says which module of the project another tool meant.
   for (const { type, name, path: file, line, source } of declarations) {
