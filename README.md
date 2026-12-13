@@ -117,7 +117,11 @@ a gap via the optional `onHostGap` callback. An explicit `skipDirs` delegates th
 
 Each component can include `declarations` for external packages, actions and images, including names with no
 catalogue match. Each has a type, name, project-relative path and source. Readers can also report the line,
-declared version constraint and Python environment marker. Flattening keeps the original manifest paths.
+declared version constraint and Python environment marker. Cargo declarations also carry the table (`group`:
+`dependencies`, `dev-dependencies`, `build-dependencies` or `workspace.dependencies`), the platform `target` of a
+`[target.<cfg>]` table, the `alias` key of a renamed package and `inherited` for `workspace = true`, each table as its
+own declaration and its line from the TOML grammar. Composer platform packages (`php`, `ext-*`, `lib-*`,
+`composer-*-api`) are not declared, as Composer installs none of them. Flattening keeps the original manifest paths.
 Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools

@@ -6,6 +6,7 @@ import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
 import { insideProject, isRecord } from '../packageManifest.js';
+import { tomlKeyLines } from '../tomlSites.js';
 
 import type { BaseProvider } from '../../../provider/base.js';
 import type { Analyser } from '../../../types/index.js';
@@ -104,19 +105,31 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
 
     const dependencies: Analyser['dependencies'] = [];
     const external = new Set<string>();
+    const lines = await tomlKeyLines(content);
     let inherited: Record<string, unknown> | undefined;
-    // Workspace catalogs list available versions. Members declare what they actually use.
-    for (const table of [json, ...Object.values(json.target ?? {})]) {
+    // Each table is its own declaration: the package's, a target's (`[target.'cfg(unix)'.dependencies]`) and the
+    // workspace's shared one. The shared table lists versions members may take: only what members use is a technology.
+    const tables: [string[], unknown][] = [
+      [[], json],
+      ...Object.entries(json.target ?? {}).map(([target, table]): [string[], unknown] => [
+        ['target', target],
+        table,
+      ]),
+      [['workspace'], json.workspace],
+    ];
+    for (const [prefix, table] of tables) {
       if (!isRecord(table)) continue;
-      for (const group of [
-        table.dependencies,
-        table['dev-dependencies'],
-        table['build-dependencies'],
-      ]) {
+      const shared = prefix[0] === 'workspace';
+      const groups = shared
+        ? ['dependencies']
+        : ['dependencies', 'dev-dependencies', 'build-dependencies'];
+      for (const key of groups) {
+        const group = table[key];
         if (!isRecord(group)) continue;
         for (const [alias, initial] of Object.entries(group)) {
           let value = initial;
-          if (isRecord(value) && value.workspace === true) {
+          const fromWorkspace = isRecord(value) && value.workspace === true;
+          if (fromWorkspace) {
             inherited ??= await inheritedDependencies(json, {
               folder: path.dirname(file.fp),
               provider,
@@ -135,12 +148,18 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
           if (typeof spec.path === 'string') {
             version = `path:${spec.path}${pinned === '' ? '' : `:${pinned}`}`;
           } else {
-            external.add(name);
+            if (!shared) external.add(name);
+            const line = lines.get([...prefix, key, alias].join('\0'));
             pl.declare({
               type: 'rust',
               name,
               path: file.fp,
-              version: initial === value ? pinned : undefined,
+              version: fromWorkspace ? undefined : pinned,
+              group: shared ? 'workspace.dependencies' : key,
+              ...(prefix[0] === 'target' && { target: prefix[1] }),
+              ...(alias !== name && { alias }),
+              ...(fromWorkspace && { inherited: true }),
+              ...(line !== undefined && { line }),
             });
             // Cargo writes git, branch and rev as strings; the first non-empty reference wins.
             const git = typeof spec.git === 'string' ? spec.git : '';
@@ -150,7 +169,7 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
             if (git !== '')
               version = `git:${git}#${typeof reference === 'string' ? reference : 'latest'}`;
           }
-          dependencies.push(['rust', name, version]);
+          if (!shared) dependencies.push(['rust', name, version]);
         }
       }
     }

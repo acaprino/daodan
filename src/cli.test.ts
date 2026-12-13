@@ -776,7 +776,14 @@ test('omits legacy URLs at every level of evidence-only output', async () => {
   expect(output?.childs.flatMap((item) => item.declarations ?? [])).toStrictEqual(
     expect.arrayContaining([
       { type: 'npm', name: 'remote', path: 'web/package.json', source: 'stack-analyser' },
-      { type: 'rust', name: 'other', path: 'api/Cargo.toml', source: 'stack-analyser' },
+      {
+        type: 'rust',
+        name: 'other',
+        path: 'api/Cargo.toml',
+        source: 'stack-analyser',
+        group: 'dependencies',
+        line: 5,
+      },
     ])
   );
   expect(JSON.stringify(output)).toContain('"tech":"react"');

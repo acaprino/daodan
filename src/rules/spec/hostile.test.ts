@@ -93,6 +93,21 @@ describe('files of an untrusted repository', () => {
       '*',
     ]);
   });
+
+  it('should tell a long Composer requirement from a platform package without backtracking', async () => {
+    const start = performance.now();
+    const result = await analyse({
+      'composer.json': JSON.stringify({
+        name: 'a/b',
+        require: { [`ext-${'a'.repeat(5000)}!`]: '*', 'ext-json': '*' },
+      }),
+    });
+
+    expect(performance.now() - start).toBeLessThan(2000);
+    const json = result.toJson('', true);
+    const names = [json, ...json.childs].flatMap((item) => item.declarations ?? []).map((item) => item.name);
+    expect(names).toStrictEqual([`ext-${'a'.repeat(5000)}!`]);
+  });
 });
 
 describe('writing the output', () => {

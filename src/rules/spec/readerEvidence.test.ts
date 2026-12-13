@@ -440,3 +440,95 @@ test('ignores import lookalikes, strings, aliases, local modules and non-Gtk int
 
   expect(result.toJson('').evidence.filter((e) => e.kind === 'source')).toStrictEqual([]);
 });
+
+test('declares each Cargo table on its own with its target, alias, inheritance and line', async () => {
+  const result = await scan({
+    'Cargo.toml': [
+      '[workspace]',
+      'members = ["app"]',
+      '[workspace.dependencies]',
+      'serde = "1"',
+      'member = { path = "member" }',
+    ].join('\n'),
+    'app/Cargo.toml': [
+      '[package]',
+      'name = "app"',
+      '[dependencies]',
+      'serde.workspace = true',
+      '[dev-dependencies]',
+      'old = { package = "serde", version = "=1.0.200" }',
+      "[target.'cfg(unix)'.build-dependencies]",
+      'serde = { version = ">=1.0.210" }',
+      '[dependencies.tokio]',
+      'version = "1"',
+    ].join('\n'),
+  });
+  const rust = (result.toJson('', true).declarations ?? []).filter((item) => item.type === 'rust');
+
+  expect(rust).toStrictEqual(
+    expect.arrayContaining([
+      {
+        type: 'rust',
+        name: 'serde',
+        path: 'Cargo.toml',
+        source: 'stack-analyser',
+        version: '1',
+        group: 'workspace.dependencies',
+        line: 4,
+      },
+      {
+        type: 'rust',
+        name: 'serde',
+        path: 'app/Cargo.toml',
+        source: 'stack-analyser',
+        group: 'dependencies',
+        inherited: true,
+        line: 4,
+      },
+      {
+        type: 'rust',
+        name: 'serde',
+        path: 'app/Cargo.toml',
+        source: 'stack-analyser',
+        version: '=1.0.200',
+        group: 'dev-dependencies',
+        alias: 'old',
+        line: 6,
+      },
+      {
+        type: 'rust',
+        name: 'serde',
+        path: 'app/Cargo.toml',
+        source: 'stack-analyser',
+        version: '>=1.0.210',
+        group: 'build-dependencies',
+        target: 'cfg(unix)',
+        line: 8,
+      },
+      {
+        type: 'rust',
+        name: 'tokio',
+        path: 'app/Cargo.toml',
+        source: 'stack-analyser',
+        version: '1',
+        group: 'dependencies',
+        line: 9,
+      },
+    ])
+  );
+  expect(rust).toHaveLength(5);
+  expect(rust.some((item) => item.name === 'member')).toBe(false);
+});
+
+test('declares no Composer platform package and keeps PHP recognised', async () => {
+  const result = await scan({
+    'composer.json': JSON.stringify({
+      require: { php: '>=8.2', 'ext-json': '*', 'monolog/monolog': '^3' },
+      'require-dev': { 'composer-runtime-api': '^2' },
+    }),
+  });
+  const php = (result.toJson('', true).declarations ?? []).filter((item) => item.type === 'php');
+
+  expect(php.map((item) => item.name)).toStrictEqual(['monolog/monolog']);
+  expect([...result.techs]).toContain('php');
+});

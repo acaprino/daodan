@@ -111,6 +111,14 @@ async function localPackages(
   return names;
 }
 
+/**
+ * Composer's platform packages: what the PHP that runs the project provides, never installed from a repository. Composer's
+ * own `PlatformRepository::PLATFORM_PACKAGE_REGEX` (src/Composer/Repository/PlatformRepository.php), on a package name,
+ * with `[a-z0-9](?:[_.-]?[a-z0-9]+)*` written `[a-z0-9]+(?:[_.-][a-z0-9]+)*`: the same names, matched without backtracking.
+ */
+export const PLATFORM_PACKAGE =
+  /^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9]+(?:[_.-][a-z0-9]+)*|composer(?:-(?:plugin|runtime)-api)?)$/i;
+
 export const detectPhpComponent: ComponentMatcher = async (files, provider) => {
   const file = files.find((item) => item.name === 'composer.json' && item.type === 'file');
   if (!file) return false;
@@ -141,6 +149,8 @@ export const detectPhpComponent: ComponentMatcher = async (files, provider) => {
     folderPath: file.fp,
     ecosystem: 'php',
     requirements,
+    // A platform requirement still names the PHP technology; it declares no package.
+    declared: new Map([...requirements].filter(([id]) => !PLATFORM_PACKAGE.test(id))),
     file: file.fp,
     local,
   });

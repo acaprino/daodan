@@ -95,14 +95,19 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
   }
 }
 
-export async function sourceValues(text: string, source: Source): Promise<void> {
-  const { grammar, emit } = source;
+/** The bundled grammar's parser, loaded once. `grammar` is one of the static names above, or `toml`. */
+export function bundledParser(grammar: string): Promise<Parser> {
   let ready = parsers.get(grammar);
   if (!ready) {
     ready = load(grammar);
     parsers.set(grammar, ready);
   }
-  const parser = await ready;
+  return ready;
+}
+
+export async function sourceValues(text: string, source: Source): Promise<void> {
+  const { grammar, emit } = source;
+  const parser = await bundledParser(grammar);
   const tree = parser.parse(text);
   if (!tree) throw new Error('incomplete parse');
   try {
