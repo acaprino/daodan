@@ -299,3 +299,21 @@ def test_package_script_reader_stays_inside_the_project(tmp_path):
         assert read("../outside") is None
         assert read(str(outside)) is None
         assert read(r"..\outside") is None
+
+
+def test_the_registry_digest_follows_an_edit_without_one_string_of_the_whole_registry(tmp_path):
+    import copy
+    import tracemalloc
+
+    from daodan.core import service_registry, stack_recognition
+
+    manifest = project(tmp_path, {"main.py": "pass\n"})
+    registry = copy.deepcopy(service_registry.load())
+    size = len(json.dumps(registry, sort_keys=True))
+    tracemalloc.start()
+    before, _ = stack_recognition._inputs(manifest, registry)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < size // 4, (peak, size)
+    registry["entries"][-1] = {**registry["entries"][-1], "name": "edited in memory"}
+    assert stack_recognition._inputs(manifest, registry)[0] != before

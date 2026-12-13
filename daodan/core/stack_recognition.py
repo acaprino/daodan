@@ -397,9 +397,13 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     """The digest of what the record is derived from, and the snapshot's inventory digest."""
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
-        value = [digest, store["root"], store.get("excluded") or [], registry, SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v2"]
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), digest
+        value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
+                 stack_analyser.SHA256, "verified-inputs-v3"]
+    hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
+    # Entry by entry, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak memory.
+    for part in ({k: v for k, v in registry.items() if k != "entries"}, *registry.get("entries", ())):
+        hasher.update(json.dumps(part, sort_keys=True).encode("utf-8"))
+    return hasher.hexdigest(), digest
 
 
 def _receipt(target: Path) -> Path:
