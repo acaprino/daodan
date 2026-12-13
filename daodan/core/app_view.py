@@ -72,7 +72,8 @@ def _dependencies(module: dict) -> list[dict]:
     """Keep a declaration beside its resolved direct version when the package identity gives a unique pairing."""
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
-             **({"marker": item["marker"]} if item.get("marker") else {}),
+             **{k: item[k] for k in ("marker", "group", "target", "alias", "role",
+                                     "catalog", "version_from", "conflicts") if item.get(k)},
              **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {}),
              **({"state": "declared_resolved", "resolved_version": item["locked_version"], "direct": True,
@@ -84,9 +85,11 @@ def _dependencies(module: dict) -> list[dict]:
         return ecosystem, package_key(ecosystem, name)
 
     def variant(item):
-        return key(item.get("scope") or item["ecosystem"], item["name"]), item.get("marker")
+        name = item.get("alias", item["name"]) if item.get("ecosystem") == "npm" else item["name"]
+        return key(item.get("scope") or item["ecosystem"], name), item.get("marker")
 
-    declarations = {variant(row): row for row in rows}
+    counts = Counter(variant(row) for row in rows)
+    declarations = {variant(row): row for row in rows if counts[variant(row)] == 1}
     direct = Counter(variant(item) for item in resolved if item["direct"])
     for item in resolved:
         identity = variant(item)
@@ -94,11 +97,13 @@ def _dependencies(module: dict) -> list[dict]:
         if declared is not None and item["direct"] and direct[identity] == 1:
             row = declared
             row.update(state="declared_resolved", resolution_source=item["path"])
+            if item.get("alias"):
+                row["resolved_name"] = item["name"]
         else:
             row = {"name": item["name"], "scope": item["ecosystem"], "source": item["path"], "state": "resolved"}
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
-        row.update({field: item[field] for field in ("marker", "sources") if field in item})
+        row.update({field: item[field] for field in ("marker", "sources", "location", "alias") if field in item})
     installed = module.get("installed_libraries", ())
     if not installed:
         return rows

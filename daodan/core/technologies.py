@@ -39,7 +39,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 10  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 11  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -74,26 +74,29 @@ def path(manifest: Path) -> Path:
     return Path(manifest).with_name(FILE)
 
 
-def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False) -> tuple[str | None, str, str]:
-    """The digest of what the record is derived from (the stack step's record `stack` among it), and the snapshot's root
-    and target. With `readonly=True` (used by `state`), never derives or writes `modules.json`."""
-    if readonly:
-        if modules.graph_state(manifest).get("state") != "fresh":
-            return None, "", "."
-        try:
-            graph_digest = modules.load_graph(modules.graph_name(manifest)).get("inputs_digest")
-        except (OSError, ValueError):
-            return None, "", "."
-    else:
-        graph_digest = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"])).get("inputs_digest")
+def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False):
+    """Bind the projection to the graph of these facts, including an unpublished build model."""
+    check = modules.graph_state if readonly else modules.ensure_structure
+    report = check(manifest, record=facts if "sources" in facts else None)
+    if report["state"] != "fresh":
+        if readonly:
+            return None, "", ".", None
+        raise ValueError(f"module graph is {report['state']}: {report.get('reason', '')}")
+    try:
+        graph = modules.load_graph(Path(report["graph"]))
+    except (OSError, ValueError):
+        if readonly:
+            return None, "", ".", None
+        raise
+    graph_digest = graph.get("inputs_digest")
     with open_snapshot(manifest) as store:
         root, target = store["root"], store.get("target") or "."
         value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
                  facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
                  facts.get("node_installations"),
-                 facts.get("services"), facts.get("configured_services"),
+                 facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target, graph
 
 
 def _references(graph: dict, units: list[dict]) -> dict[str, str]:
@@ -229,13 +232,13 @@ def _placed(sign: dict, declared: dict) -> dict:
     return {**sign, "line": line} if line else sign
 
 
-def derive(manifest: Path, registry: dict, facts: dict) -> dict:
-
+def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inputs=None) -> dict:
     """The stack record of `manifest` from the registry, the stack step's record and the pre-map's `facts`; the signs of the
     sources the recogniser did not run come from the record beside `manifest`, as it is before this one replaces it
     (`merge`)."""
-    recognized = stack_recognition.ensure(manifest, registry)
-    digest, root, target = _inputs(manifest, registry, facts, recognized)
+    if recognized is None:
+        recognized = stack_recognition.ensure(manifest, registry)
+    digest, root, target, graph = inputs or _inputs(manifest, registry, facts, recognized)
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
@@ -253,12 +256,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     for found in merged:
         entry = {k: v for k, v in found.items() if k != "source"}
         (entries if any(s["strength"] == "declared" for s in entry["signs"]) else mentioned).append(entry)
-    if "sources" in facts:
-        graph = modules.sync_with_premap(manifest, facts)
-    else:
-        graph = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"]))
     configured = _configured_services(facts, left_out)
-    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): row
+    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): (row, unit.get("sources"))
               for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
     installations = {(Path(tree["root"]) / "package.json").as_posix(): tree
                      for tree in facts.get("node_installations", ())}
@@ -318,30 +317,35 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         frameworks = [e["id"] for e in matched if e.get("category") == "framework"]
         services = [e["id"] for e in matched if e.get("category") == "service"]
         tools = [e["id"] for e in matched if e.get("category") == "tool"]
-        libraries = {}
+        libraries, pins = {}, {}
         for eco, pkg_name, pkg_path, pkg_line, declaration in raw_packages:
             targets = scoped.get((eco, pkg_name, pkg_path))
             attached = unit["id"] in targets if targets is not None else pkg_path in owned
             if not attached or _versions_only(pkg_path):
                 continue
             version = declaration.get("version")
-            key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration))
+            key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration),
+                   pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"),
+                   declaration.get("catalog"), version)
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
-            if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
-                    eco != "pypi" or previous.get("version") or not version):
+            if previous and not (previous.get("optional") and not scoped_package.get("optional")):
                 continue
             reg_entry = (known_pkg.get((pkg_name.casefold(), pkg_path))
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
-                **{k: declaration[k] for k in ("marker", "sources") if declaration.get(k)},
+                **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role",
+                                              "catalog", "version_from", "conflicts") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }
-            if eco == "npm" and (pin := locked.get((pkg_path, "node_modules/" + pkg_name))):
-                libraries[key].update(locked_version=pin["version"], lock_path=pin["path"])
+            if eco == "npm" and (entry := locked.get((pkg_path, "node_modules/" + pkg_name))):
+                pin, sources = entry
+                pins[pkg_path, pkg_name] = {**pin, "ecosystem": eco, "direct": True,
+                                            **({"alias": pkg_name} if pin["name"] != pkg_name else {}),
+                                            **({"sources": sources} if sources else {})}
         libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
         item = {
             **named, "kind": unit["kind"],
@@ -366,8 +370,9 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                 paths.update(requirements.get(folder, ()))
             resolutions = [member for p in sorted(paths) if not service_registry._is_excluded(p, left_out)
                            for member in resolved_members.get(p, ())]
-            if resolutions:
-                item["resolved_libraries"] = [row for model, i in resolutions for row in _resolved_libraries(model, i)]
+            if resolutions or pins:
+                item["resolved_libraries"] = [*pins.values(), *(row for model, i in resolutions
+                                                                  for row in _resolved_libraries(model, i))]
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)
@@ -441,8 +446,9 @@ def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
     registry = service_registry.load()
     stack = stack_recognition.ensure(manifest, registry)
     facts = premap.ensure(manifest) if facts is None else facts
-    record = _read(manifest, _inputs(manifest, registry, facts, stack)[0])
+    inputs = _inputs(manifest, registry, facts, stack)
+    record = _read(manifest, inputs[0])
     if record is None:
-        record = derive(manifest, registry, facts)
+        record = derive(manifest, registry, facts, recognized=stack, inputs=inputs)
         stack_recognition.publish_record(path(manifest), record)
     return record

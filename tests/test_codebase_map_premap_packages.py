@@ -411,20 +411,28 @@ def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_pat
     }}}})
     got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
     assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in")) for p in got["facts"]["packages"]) == [
-        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/old/package.json", "apps/web/package.json"]),
+        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json"]),
+        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json"]),
         ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
         ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
         ("zod", "apps/web/package.json", None, None)]
-    # one fact per package and file (the pre-map's identity): the legacy catalog's use joins the first catalog's entry
-    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3"},
+    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3",
+               "group": "peerDependencies"},
               {"ecosystem": "crates", "name": "serde", "declared_in": "crates/core/Cargo.toml#L7"},
               {"ecosystem": "crates", "name": "serde", "declared_in": "Cargo.toml#L4", "version": "1.0.210"}]
     joined = premap.join([{"source": "renovate@1", "rank": "reader", "facts": {"packages": got["facts"]["packages"]}},
                           {"source": "modules.py@1", "rank": "reader", "facts": {"packages": reader}}])["packages"]
     assert [(p["name"], p["declared_in"], p.get("used_in")) for p in joined if p["name"] != "zod"] == [
-        ("react", "pnpm-workspace.yaml", ["apps/old/package.json", "apps/web/package.json#L3"]),
+        ("react", "pnpm-workspace.yaml", ["apps/web/package.json#L3"]),
+        ("react", "pnpm-workspace.yaml", ["apps/old/package.json"]),
         ("react", "tools/pnpm-workspace.yaml", ["tools/cli/package.json"]),
         ("serde", "Cargo.toml#L4", ["crates/core/Cargo.toml#L7"])]
+    sites = service_registry.package_sites(Path("unused"), {"packages": joined})
+    assert {(path, p["version"], p.get("group")) for _, name, path, _, p in sites
+            if name == "react" and path.startswith("apps/")} == {
+        ("apps/web/package.json", "^18.3.1", "peerDependencies"),
+        ("apps/old/package.json", "^17.0.2", None),
+    }
 
 
 def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):

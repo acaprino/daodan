@@ -3,6 +3,7 @@ verified against the snapshot hash, and the path and digest helpers every module
 step shares."""
 from __future__ import annotations
 
+from functools import cached_property
 import hashlib
 import json
 import os
@@ -68,6 +69,11 @@ class _Inventory:
         self._text: dict[str, str] = {}
         self._lines: dict[str, dict[str, int]] = {}
         self._perimeter = None
+
+    @cached_property
+    def digest(self) -> str:
+        from daodan.core.snapshot_store import inventory_digest
+        return inventory_digest(self.store, listed=self.headers.items())
 
     def exists(self, path: str) -> bool:
         return path in self.headers or path in self.directories

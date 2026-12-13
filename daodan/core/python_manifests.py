@@ -13,7 +13,19 @@ from packaging.requirements import InvalidRequirement, Requirement
 def uv_roots(inventory) -> list[str]:
     """The directories in which the pre-map can ask uv for a frozen model."""
     return [str(PurePosixPath(rel).parent) for rel in inventory.files
-            if PurePosixPath(rel).name == "pyproject.toml" and (inventory.root / rel).with_name("uv.lock").is_file()]
+            if PurePosixPath(rel).name == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in inventory.headers]
+
+
+def document(inventory, rel: str, text: str):
+    """Share one read-only parse of a verified Python manifest among readers of this inventory."""
+    parse = {"pyproject.toml": tomllib.loads, "setup.cfg": setup_cfg, "setup.py": setup_keywords}[PurePosixPath(rel).name]
+    if inventory is None:
+        return parse(text)
+    if not hasattr(inventory, "_python_documents"):
+        inventory._python_documents = {}
+    if rel not in inventory._python_documents:
+        inventory._python_documents[rel] = parse(text)
+    return inventory._python_documents[rel]
 
 
 def uv_manifests(inventory) -> set[str]:
@@ -27,7 +39,7 @@ def uv_manifests(inventory) -> set[str]:
         rel = str(PurePosixPath(folder) / "pyproject.toml")
         files.add(rel)
         try:
-            data = tomllib.loads(inventory.text(rel))
+            data = document(inventory, rel, inventory.text(rel))
         except tomllib.TOMLDecodeError:
             continue  # the declaration reader reports the syntax error
         workspace = table(table(table(data.get("tool")).get("uv")).get("workspace"))
@@ -122,7 +134,7 @@ def setup_groups(values: dict):
 
 
 def setup_cfg(text: str):
-    """Read setup.cfg once per consumer. A URL fragment is part of the requirement."""
+    """Parse setup.cfg. A URL fragment is part of the requirement."""
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=("#",))
     parser.read_string(text)
     options = [("options.install_requires", parser.get("options", "install_requires", fallback=""))]

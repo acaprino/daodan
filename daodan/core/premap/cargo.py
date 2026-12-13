@@ -130,6 +130,9 @@ def read(context, commands, results):
                 config["build_script"] = build[0]
             if package.get("features"):
                 config["features"] = package["features"]
+            aliases = {dep["rename"]: dep["name"] for dep in package["dependencies"] if dep.get("rename")}
+            if aliases:
+                config["dependency_names"] = aliases
             depends = sorted({dep["name"] for dep in package["dependencies"]
                               if dep.get("path") or dep.get("source") is None})
             unit = {"name": package["name"], "kind": "cargo-crate", "root": unit_root, "manifest": manifest,

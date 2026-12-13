@@ -111,10 +111,10 @@ class Context:
     (`module_derive.build_graph`, in memory: no `modules.json`); for a model command's source, `stated`, the facts
     the sources that ran before it state, joined (`compose` reads the steps `renovate` reads)."""
 
-    def __init__(self, manifest: Path, store):
+    def __init__(self, manifest: Path, store, inventory=None):
         self.manifest, self.store = Path(manifest), store
         self.root = Path(store["root"])
-        self.inventory = modules._Inventory(store)
+        self.inventory = inventory or modules._Inventory(store)
         self._graph = None
         self.stated: dict = {}
         self.stack: dict = {}
@@ -191,44 +191,54 @@ def _places(places: list[str]) -> list[str]:
 
 
 def _used(packages: list[dict]) -> list[dict]:
-    """A package whose version a central file writes (`used_in`: the files of the units that name it, as the source
-    that resolves the version states them) is one entry: the entries of other sources at that central file join it,
-    and an entry at a file of its `used_in` is that unit's use of it, its line the use's line."""
-    def key(entry: dict, place) -> tuple:
+    """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
+    def key(entry, place):
         return entry["ecosystem"], str(entry["name"]).casefold(), _file(place)
 
-    def fold(target: dict, entry: dict, places: list[str]) -> None:
+    def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
         target["sources"] += [s for s in entry["sources"] if s not in target["sources"]]
-        if entry.get("role") and "role" not in target:  # Gradle's model: a platform() of a catalog's entry
+        if entry.get("role") and "role" not in target:
             target["role"] = entry["role"]
+        if entry.get("conflicts"):
+            target.setdefault("conflicts", []).extend(entry["conflicts"])
 
-    central: dict[tuple, dict] = {}
+    def central_key(entry):
+        return key(entry, entry.get("declared_in")), entry.get("catalog"), entry.get("group")
+
+    central = {}
     for entry in packages:
         if entry.get("used_in"):
-            central.setdefault(key(entry, entry["declared_in"]), entry)
+            central.setdefault(central_key(entry), entry)
     if not central:
         return packages
-    kept = []
+    kept, uses = [], {}
     for entry in packages:
-        target = central.get(key(entry, entry.get("declared_in")))
-        if target is None or target is entry:
+        target = central.get(central_key(entry))
+        if target is None or target is entry or (
+                entry.get("version") and target.get("version") and entry["version"] != target["version"]):
             kept.append(entry)
             continue
         target["declared_in"] = _places([target["declared_in"], entry["declared_in"]])[0]
-        if "version" not in target and entry.get("version"):
-            target["version"] = entry["version"]
-        if entry.get("conflicts"):
-            target.setdefault("conflicts", []).extend(entry["conflicts"])
+        if entry.get("version"):
+            target.setdefault("version", entry["version"])
         fold(target, entry, entry.get("used_in") or [])
-    uses = {key(entry, place): entry for entry in kept for place in entry.get("used_in") or ()}
+    for entry in kept:
+        for place in entry.get("used_in") or ():
+            site = key(entry, place)
+            uses[site] = entry if site not in uses else None
     out = []
     for entry in kept:
-        target = None if entry.get("used_in") else uses.get(key(entry, entry.get("declared_in")))
-        if target is None:
+        place = entry.get("declared_in")
+        target = uses.get(key(entry, place))
+        if target is None or entry.get("used_in") or (
+                entry.get("version") and (entry.get("group") or entry["version"] != target.get("version"))):
             out.append(entry)
-        else:
-            fold(target, entry, [entry["declared_in"]])
+            continue
+        fold(target, entry, [place])
+        if entry.get("group"):
+            details = {k: entry[k] for k in ("group", "target", "alias", "marker") if k in entry}
+            target.setdefault("use_sites", {}).setdefault(_file(place), []).append({"declared_in": place, **details})
     return out
 
 
@@ -263,7 +273,7 @@ def _package_matcher(entries: list[dict], source: str):
         base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
         found = index.get((base, variant, ...))
         if found:
-            if len(found) > 1 and version:
+            if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
                 found = index.get((base, variant, version))
         else:
             # Only an unmarked declaration can corroborate a different condition.
@@ -337,6 +347,14 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
         for entry in entries:
             entry.pop("_from")
     if out.get("packages"):
+        # Cargo reports the actual crate behind a workspace alias, including for --no-deps.
+        aliases = {u["manifest"]: u["config"]["dependency_names"] for u in out.get("units", ())
+                   if u.get("kind") == "cargo-crate" and (u.get("config") or {}).get("dependency_names")}
+        for package in out["packages"]:
+            if package.get("inherited") and package["ecosystem"] == "crates":
+                actual = aliases.get(_file(package["declared_in"]), {}).get(package["name"])
+                if actual:
+                    package["alias"], package["name"] = package["name"], actual
         out["packages"] = _used(out["packages"])
     covers = _covered(parts)
     kept, superseded = [], []
@@ -523,7 +541,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1", "model-gaps-v7",
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v7",
              "compose-dotenv-v2"]
     if stack_packages in sources:
         value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
@@ -693,24 +711,28 @@ def _explain(gap: dict) -> dict:
     return {"cause": gap.get("detail") or gap["kind"], "remedy": remedy, **gap}
 
 
-def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None) -> dict:
+def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None, inventory=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
     `root` the project's absolute path where it ran; `tools`, the build tools the stack found, chooses the sources
     (`_chosen`)."""
     sources = _chosen(sources, tools)
-    context = Context(manifest, store)
-    digest = inventory_digest(store)
+    context = Context(manifest, store, inventory)
+    digest = context.inventory.digest
     if stack_packages in sources:
         context.stack = _stack(manifest, digest) if stack is None else stack
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
+    dirty = True
     for i in readers + [i for i in range(len(sources)) if i not in readers]:
-        context.stated = {} if i in readers else join([part for _, part, _ in ran.values() if part], for_model=True)
+        if i not in readers and dirty:
+            context.stated = join([part for _, part, _ in ran.values() if part], for_model=True)
+            dirty = False
         toolchains = context.stated.get("toolchains", ())
         # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
         refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
         ran[i] = _run(sources[i], context, runner, toolchains, refused)
+        dirty = dirty or ran[i][1] is not None
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))
     statuses, parts, gaps = [], [], []
@@ -757,15 +779,18 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     return record
 
 
-def write(manifest: Path, sources=None, runner=None, report=None) -> dict:
+def write(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
     """Derive and publish `premap.json` beside the manifest."""
     manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)
     with open_snapshot(manifest) as store:
         stamp = _snapshot_stamp(manifest)
-        stack = _stack(manifest, inventory_digest(store))
-        record = derive(manifest, store, sources, runner, report, stack.get("tools"), stack=stack)
+        digest = inventory_digest(store)
+        if inventory is not None and inventory.digest != digest:
+            raise ValueError("snapshot changed before the pre-map; retry")
+        stack = _stack(manifest, digest)
+        record = derive(manifest, store, sources, runner, report, stack.get("tools"), stack=stack, inventory=inventory)
         if inventory_digest(store) != record["binding"]["inventory_digest"] or _snapshot_stamp(manifest) != stamp:
             raise ValueError("snapshot changed during the pre-map; retry")
         record["binding"]["snapshot_stamp"] = stamp
@@ -907,7 +932,7 @@ def freshness(record: dict, runner) -> dict:
     return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 
-def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
+def ensure(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
     """The pre-map of `manifest`, derived again when it is not fresh; with a runner, also when model commands were
     left `not_run` (the whole pre-map again: the join needs every source's part). One kept with a runner asks again what
     still waits for an answer (`ask_again`)."""
@@ -916,4 +941,4 @@ def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
         if runner is not None:
             ask_again(record)
         return record
-    return write(manifest, sources, runner, report)
+    return write(manifest, sources, runner, report, inventory=inventory)

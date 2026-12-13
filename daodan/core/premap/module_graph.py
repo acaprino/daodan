@@ -16,7 +16,8 @@ from pathlib import Path, PurePosixPath
 import tomllib
 
 from daodan.core import modules, python_manifests
-from daodan.core.build_units import MODEL_MANIFESTS, normalize_pypi_name
+from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
+from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
 from daodan.core.premap import compose
 
 try:
@@ -27,7 +28,7 @@ except metadata.PackageNotFoundError:
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 PACKAGE_ECOSYSTEM = {
-    "deno": "npm",
+    "npm": "npm", "maven": "maven", "gradle": "maven", "sbt": "maven",
     "python": "pypi", "cargo": "crates", "go": "go",
     "dotnet": "nuget", "composer": "composer", "bundler": "rubygems", "rubygems": "rubygems",
     "pub": "pub", "melos": "pub", "swiftpm": "swiftpm", "mix": "hex", "terraform": "terraform",
@@ -59,33 +60,26 @@ def declared_image(reference: str) -> str:
     return normalize_image(prefix)
 
 
-KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo-crate": "cargo-crate",
-        "go-module": "go-module",
-        "dotnet-project": "dotnet-project",
-        "composer-package": "composer-package", "ruby-gem": "gem",
+KIND = {"python-package": "python-project", "composer-package": "composer-package", "ruby-gem": "gem",
         "ruby-bundle": "bundler-project", "dart-package": "pub-package", "swift-package": "swift-package",
         "mix-project": "mix-project", "mix-umbrella": "mix-project", "deno-package": "deno-project",
         "nx-project": "nx-project", "cabal-package": "cabal-package",
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
-        "terraform-root": "terraform-module", "angular-project": "angular-project",
-        "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
-ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate", "deno-workspace": "deno-project"}
-WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
-             "melos-workspace": "melos", "stack-workspace": "stack",
-             "uv-workspace": "uv", "angular-workspace": "angular", "deno-workspace": "deno"}
-JS_WORKSPACES = {"npm-workspace", "pnpm-workspace", "lerna-workspace"}
-MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
-            "cargo-crate": ("Cargo.toml",), "go-module": ("go.mod",),
+        "terraform-root": "terraform-module", "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
+ROOT_PACKAGE = {"uv-workspace": "python-project", "dart-workspace": "pub-package", "deno-workspace": "deno-project"}
+WORKSPACE = {"pnpm-workspace": "pnpm", "dart-workspace": "pub", "melos-workspace": "melos",
+             "stack-workspace": "stack", "uv-workspace": "uv", "deno-workspace": "deno"}
+MANIFEST = {"python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",),
-            "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
-            "nx-project": ("project.json",), "angular-project": ("angular.json",)}
+            "bundler-project": ("Gemfile",), "gem": (".gemspec",), "deno-project": ("deno.json", "deno.jsonc"),
+            "nx-project": ("project.json",)}
 
 
 def _manifest(module: dict, kind: str) -> str | None:
     for name in MANIFEST.get(kind, ()):
         for manifest in module["manifests"]:
-            if PurePosixPath(manifest).name == name:
+            if name in (PurePosixPath(manifest).name, PurePosixPath(manifest).suffix.lower()):
                 return manifest
     return module["manifests"][0] if module["manifests"] else None
 
@@ -99,11 +93,6 @@ def _unit_kinds(module: dict) -> list[str]:
     found = [KIND[k] for k in kinds if k in KIND]
     if module.get("named", True):
         found += [ROOT_PACKAGE[k] for k in kinds if k in ROOT_PACKAGE]
-    if any(k in JS_WORKSPACES for k in kinds) and any(PurePosixPath(m).name == "package.json"
-                                                      for m in module["manifests"]):
-        found = ["npm-package"] + [k for k in found if k != "npm-package"]
-    if "angular-project" in kinds and "angular-workspace" not in kinds:  # a library's package.json is its manifest
-        found = [k for k in found if k != "npm-package"]
     return list(dict.fromkeys(found))
 
 
@@ -128,16 +117,23 @@ def references(graph: dict) -> dict:
 
 
 def facts(graph: dict) -> dict:
-    build, by_id, edges, names, kinds_of, ref = _read(graph)
-    units, dependencies = [], []
+    return _facts(_read(graph), dependencies=True)
+
+
+def _facts(parsed, *, dependencies=False) -> dict:
+    build, by_id, edges, names, kinds_of, ref = parsed
+    units, external = [], []
+    declared: dict[str, set[str]] = {}
+    for edge in edges:
+        if edge["kind"] == "declares":
+            declared.setdefault(edge["source"], set()).add(ref[edge["target"]])
     for module in build:
         found = [{"name": names[module["id"]], "kind": kind, "root": _root(module), "manifest": _manifest(module, kind),
-                  "depends_on": sorted({ref[e["target"]] for e in edges if e["kind"] == "declares"
-                                        and e["source"] == module["id"]})} for kind in kinds_of[module["id"]]]
+                  "depends_on": sorted(declared.get(module["id"], ()))} for kind in kinds_of[module["id"]]]
         units += found
-        if found:  # once per module; the graph knows the names, the file only when the module has one manifest
+        if dependencies and found:  # once per module; the graph knows the names, the file only when the module has one manifest
             declared_in = module["manifests"][0] if len(module["manifests"]) == 1 else None
-            dependencies += [{"unit": ref[module["id"]], "name": name,
+            external += [{"unit": ref[module["id"]], "name": name,
                               **({"declared_in": declared_in} if declared_in else {})}
                              for name in module.get("external") or []]
     workspaces: dict[str, dict] = {}
@@ -150,11 +146,11 @@ def facts(graph: dict) -> dict:
                     parent["ecosystems"][0] if parent["ecosystems"] else "")
         entry = workspaces.setdefault(parent["id"], {"tool": tool, "root": _root(parent), "members": []})
         entry["members"].append(_root(by_id[edge["target"]]))
-    return {"units": units, "workspace": list(workspaces.values()), "dependencies": dependencies}
+    return {"units": units, "workspace": list(workspaces.values()), "dependencies": external}
 
 
-def _own(name: str, ecosystem: str | None) -> str:
-    return normalize_pypi_name(name) if ecosystem in (None, "pypi") else name.casefold()
+def _own(name: str, ecosystem: str) -> str:
+    return normalize_pypi_name(name) if ecosystem == "pypi" else name.casefold()
 
 
 def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]:
@@ -162,55 +158,68 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
     workspace member or directory (`graph`), and a sign of any ecosystem at a unit's manifest whose name that unit's
     `depends_on` holds as a unit of the project (`units`: the edges the model sources state, Go's `replace`, Cargo's
     path dependencies, npm's links, the Maven and Gradle reactors; no file is read again). An image is never a unit."""
-    names = {_own(u["name"], None) for u in units if u.get("name")}
-    edges = {(u["manifest"], _own(d, None)) for u in units if u.get("manifest")
-             for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
-    edges |= {(u["manifest"], d.casefold()) for u in units if u.get("manifest")
-              for d in u.get("depends_on") or () if isinstance(d, str) and _own(d, None) in names}
-    python = {m["id"]: m for m in graph["modules"] if "python" in m.get("ecosystems", ())}
-    if edges:
-        # Conditional sources can declare both a directory and a remote distribution under the same name.
-        edges.difference_update((path, normalize_pypi_name(dep["name"])) for m in python.values()
-                                for dep in m["path_dependencies"] if dep.get("remote") for path in m["manifests"])
-        packages = [p for p in packages if p["ecosystem"] == "docker" or not isinstance(p.get("name"), str)
-                    or ((p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in edges]
+    def namespace(unit):
+        family = _family(PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""))
+        return PACKAGE_ECOSYSTEM.get(family, family)
 
+    names = {(namespace(u), _own(u["name"], namespace(u))) for u in units if u.get("name")}
     local = set()
-    for edge in graph["edges"]:
-        if edge["kind"] != "declares" or edge["source"] not in python or edge["target"] not in python:
+    for unit in units:
+        if unit.get("manifest"):
+            eco = namespace(unit)
+            for dep in unit.get("depends_on") or ():
+                if isinstance(dep, str) and (eco, key := _own(dep, eco)) in names:
+                    local.add((eco, unit["manifest"], key))
+
+    # A conditional source can name both a directory and an external distribution.
+    for module in graph["modules"]:
+        if "python" not in module.get("ecosystems", ()):
             continue
-        source, target = python[edge["source"]], python[edge["target"]]
-        target_name = normalize_pypi_name(target["name"])
-        external = {normalize_pypi_name(name) for name in source["external"]}
-        workspace = {_root(source), *source["registered_by"]} & {_root(target), *target["registered_by"]}
-        for dep in source["path_dependencies"]:
+        external = {normalize_pypi_name(name) for name in module["external"]}
+        for dep in module["path_dependencies"]:
             name = normalize_pypi_name(dep["name"])
-            if name not in external and (dep["path"] == _root(target) or
-                                         (dep.get("workspace") and workspace and name == target_name)):
-                local.update((rel, name) for rel in source["manifests"] if PurePosixPath(rel).name == "pyproject.toml")
-    if not local:
-        return packages
-    return [p for p in packages if p["ecosystem"] != "pypi" or
-            ((p.get("declared_in") or "").partition("#")[0], normalize_pypi_name(p["name"])) not in local]
+            for rel in module["manifests"]:
+                if dep.get("remote"):
+                    local.discard(("pypi", rel, name))
+                elif name not in external and PurePosixPath(rel).name == "pyproject.toml":
+                    local.add(("pypi", rel, name))
+    return [p for p in packages if not isinstance(p.get("name"), str) or
+            (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
 
 
-def _cargo_requirements(text: str):
-    """Cargo metadata normalizes version requirements. Preserve their original spelling at each table."""
-    data = tomllib.loads(text)
-    for holder in [data, data.get("workspace", {}), *data.get("target", {}).values()]:
+def _cargo_requirements(rel: str, text: str):
+    """Cargo metadata normalizes constraints. Its declarations also have a table, target and alias."""
+    from daodan.core.premap import command_nodes
+    try:
+        data, lines, _ = command_nodes._toml(text)
+    except (ValueError, LookupError):
+        data, lines = tomllib.loads(text), {}  # no grammar for positions
+    tables = [((), data), (("workspace",), data.get("workspace", {}))]
+    tables.extend((("target", target), table) for target, table in data.get("target", {}).items())
+    for prefix, holder in tables:
         for key in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for name, spec in holder.get(key, {}).items():
+            for alias, spec in holder.get(key, {}).items():
                 if isinstance(spec, str):
-                    yield name, spec
-                elif isinstance(spec, dict) and "path" not in spec:
-                    yield spec.get("package", name), spec.get("version")
+                    spec = {"version": spec}
+                if not isinstance(spec, dict) or "path" in spec:
+                    continue
+                name, version = spec.get("package", alias), spec.get("version")
+                if not isinstance(name, str) or not name:
+                    continue
+                line = lines.get((*prefix, key, alias))
+                yield {"ecosystem": "crates", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
+                       "group": "workspace.dependencies" if prefix == ("workspace",) else key,
+                       **({"target": prefix[1]} if len(prefix) == 2 else {}),
+                       **({"alias": alias} if alias != name else {}),
+                       **({"inherited": True} if spec.get("workspace") is True else {}),
+                       **({"version": version} if isinstance(version, str) and version else {})}
 
 
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:
     """Declared package and container image signs from manifests, pubspec SDKs and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
     units = [m for m in graph["modules"] if m["provenance"] == "build"]
-    packages: list[dict] = []
+    packages = list(graph.get("packages", ()))
     seen: set[tuple[str, str, str]] = set()
 
     def add(ecosystem: str, name: str, path: str, line: int | None, version: str | None = None) -> None:
@@ -226,8 +235,9 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     for unit in units:
         ecosystems = sorted({PACKAGE_ECOSYSTEM[e] for e in unit.get("ecosystems", []) if e in PACKAGE_ECOSYSTEM})
         for ecosystem in ecosystems:
-            # Python signs are resolved per declaring manifest by external_packages after joining all readers.
-            dependencies = unit["dependencies"] if ecosystem == "pypi" else unit["external"]
+            if ecosystem == "pypi":  # Python declarations keep their own markers and groups before the unit merge.
+                continue
+            dependencies = unit["external"]
             for path, names in unit.get("declarations", {}).items():
                 versions = (unit.get("versions") or {}).get(path, {})
                 for name in sorted(set(dependencies).intersection(names)):
@@ -239,9 +249,7 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
         if base == "Cargo.toml":
             text = inventory.text(rel)
             try:
-                for name, requirement in _cargo_requirements(text):
-                    if isinstance(name, str):
-                        add("crates", name, rel, inventory.line_of(rel, name), requirement if isinstance(requirement, str) else None)
+                packages.extend(_cargo_requirements(rel, text))
             except (ValueError, AttributeError, TypeError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
                              "remedy": "Check the Cargo dependency tables and retry the scan."})
@@ -265,16 +273,10 @@ def package_facts(manifest: Path) -> list[dict]:
     from daodan.core import premap
     from daodan.core.snapshot_store import open_snapshot
     manifest = Path(manifest).resolve()
-    parts = []
+    sources = (premap.module_graph, premap.python_build, premap.requirements, premap.npm_lock,
+               premap.jvm_files, premap.project_files, premap.vcpkg, premap.stack_packages)
     with open_snapshot(manifest) as store:
-        context = premap.Context(manifest, store)
-        for source in (premap.module_graph, premap.npm_lock, premap.python_build, premap.requirements,
-                       premap.jvm_files, premap.project_files):
-            result = source.run(context)
-            if result and (result.get("facts") or {}).get("packages"):
-                parts.append({"source": premap.label(source), "rank": source.RANK,
-                              "facts": {"packages": result["facts"]["packages"]}})
-        return external_packages(context.graph, premap.join(parts).get("packages", [])) if parts else []
+        return premap.derive(manifest, store, sources=sources).get("packages", [])
 
 
 FAILED = ("model_failed", "model_partial", "manifest_unreadable")
@@ -338,11 +340,12 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
 
 def run(context) -> dict:
     graph = context.graph
-    ref = references(graph)
+    parsed = _read(graph)
+    *_, ref = parsed
     gaps = [dict(gap) for gap in graph.get("gaps") or []]
     gaps += [{**gap, "unit": ref[module["id"]]} for module in graph["modules"] if module["provenance"] == "build"
              for gap in module.get("gaps") or []]
-    found = facts(graph)
+    found = _facts(parsed)
     packages, configured, unread = _declared_packages(graph, context.inventory)
     sdks = sorted({(sdk, rel) for module in graph["modules"] for rel, names in (module.get("sdks") or {}).items()
                    for sdk in names})
