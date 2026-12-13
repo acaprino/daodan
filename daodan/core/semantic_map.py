@@ -12,6 +12,7 @@ import tempfile
 
 from daodan.core import card_store
 from daodan.core import confinement
+from daodan.core import premap
 from daodan.core import semantic_store
 from daodan.core import snapshot
 from daodan.core import source_reader
@@ -278,6 +279,9 @@ def render_map(manifest, *, cards_path=None, paths=None, out=None, engine_store=
     cards = Path(cards_path).absolute() if cards_path is not None else card_store.default_cards_path(manifest)
     engine = Path(engine_store).absolute() if engine_store is not None else manifest.with_name("engine-edges.sqlite")
     inputs = {path: _digest(path) for path in (manifest, cards, engine)}
+    if engine_store is None:
+        model = premap.path(manifest)
+        inputs[model] = _digest(model)
     if {output.resolve(), provenance.resolve()} & {path.resolve() for path in inputs}:
         raise ValueError("map outputs must be separate from their evidence inputs")
     lock = output.with_suffix(".lock")
@@ -293,7 +297,7 @@ def render_map(manifest, *, cards_path=None, paths=None, out=None, engine_store=
             previous = _previous(output, provenance, store["root"])
             entries = {path: store.get_file(path, semantic=False) for path in selected}
             count = sum(len(entry.get("symbols") or {}) for entry in entries.values())
-            with consumer_reader(store, engine_store=engine) as db:
+            with consumer_reader(store, engine_store=engine_store) as db:
                 _require_verified_entities(store, db)
                 graph = _graph(store, db, set(selected))
             queried = semantic_store.query_meta_code(store, cards_path=cards, paths=selected,
@@ -325,6 +329,7 @@ def render_map(manifest, *, cards_path=None, paths=None, out=None, engine_store=
                                    "resolver_version": semantic_store.RESOLVER_VERSION},
                       "cards": {"path": str(cards), "artifact_digest": inputs[cards]},
                       "engine_store": {"path": str(engine), "artifact_digest": inputs[engine]},
+                      **({"premap": {"path": str(model), "artifact_digest": inputs[model]}} if engine_store is None else {}),
                       "query": {"paths": requested, "selected_files": selected},
                       "coverage": {"inventory_files": len(inventory), "selected_files": len(selected), "symbols": count,
                                    "cards": counts, "runtime_files": 0},
@@ -337,7 +342,7 @@ def render_map(manifest, *, cards_path=None, paths=None, out=None, engine_store=
             markdown = _render(report).encode("utf-8")
             report["artifact_digest"] = hashlib.sha256(markdown).hexdigest()
             _inventory(store)
-            with consumer_reader(store, engine_store=engine) as db:
+            with consumer_reader(store, engine_store=engine_store) as db:
                 _require_verified_entities(store, db)
             if any(_digest(path) != digest for path, digest in inputs.items()):
                 raise ValueError("snapshot, cards or engine evidence changed during rendering")

@@ -735,7 +735,7 @@ def premap_digest(premap_record: dict) -> str | None:
     if not premap_record.get("inputs_digest"):
         return None
     return _digest({key: premap_record.get(key) for key in (
-        "inputs_digest", "units", "workspace", "packages", "excluded", "toolchains", "gaps")})
+        "inputs_digest", "units", "workspace", "packages", "package_graphs", "excluded", "toolchains", "gaps")})
 
 
 _WORKSPACE_FILE = {"go": "go.work", "cargo": "Cargo.toml", "npm": "package.json", "uv": "pyproject.toml",

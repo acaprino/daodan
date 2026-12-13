@@ -3,7 +3,7 @@
 This survey founds the pre-map, the build model that step 4 (`find_modules`) writes before any analysis, in
 `daodan/core/premap/` (one thin adapter per tool, joined by `premap.join`), and the installation of the declared
 toolchains in `daodan/core/preparation/`. The decisions are
-[Build the pre-map from the build tools' own models](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+[Collect dependencies during module discovery and indexing](../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 and [Install the most specific version of each declared toolchain, with mise, in the container](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md);
 the mechanics are in [04 · Module discovery](../architecture/steps/04-find-modules.md).
 
@@ -13,12 +13,10 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 
 ## In brief
 
-- **The rule.** Daodan carries no recognition code of its own: languages, frameworks, build tools, structure and
-  toolchain versions come from existing, maintained tools. Dependencies do not enter the pre-map resolved: each
-  analyzer's build tool resolves them in the container. Daodan's own code is only a thin adapter over their output,
-  and only where nothing exists. The aim is a **pre-map**, made before any analysis. It says which analyses to run
-  and how to build the graph. It gives the first division into **explicit modules**, the units the build system
-  itself declares.
+- **The rule.** Maintained tools supply languages, frameworks, build tools, structure and toolchain versions.
+  Thin adapters collect declarations and any dependency graphs the tools can resolve during module discovery.
+  The pre-map gives the initial modules and guides the analyzers. Each analyzer then prepares its own build
+  in the container and can identify further dependencies through the compiler's index.
 - **No tool gives the pre-map by itself.** Those that read the files without running anything (Trivy, Syft,
   component-detection, Renovate) give manifests, lockfiles, packages with versions and sometimes the members of the
   workspace. They do not give source folders, source sets, compile tasks, files per unit, languages per unit or
@@ -51,7 +49,7 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 | Build units and workspaces | Readers that read manifests on the host and run nothing; model sources, the build tool's own command, run only in the container (`go list`, `cargo metadata`, `npm query`, a Gradle init script, `mvn help:effective-pom`, the CMake file API and the others of [step 4](../architecture/steps/04-find-modules.md)). Without a container a model source is `model_not_run`, never a run on the host | `daodan/core/premap/`, `daodan/core/build_units.py`, `daodan/core/container_runner.py` |
 | Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
 | Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
-| Dependencies | The packages a file declares, with the version as written, never resolved by the pre-map; each analyzer's build tool resolves them in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/` |
+| Dependencies | Step 4 keeps the original requirements and each available native graph. Step 6 resolves the build inputs and records references to external packages. | `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/code_graph.py` |
 | Frameworks and services | The pinned stack-analyser fork, in step 3 ([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)) | `daodan/core/stack_analyser.py` |
 | Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
 

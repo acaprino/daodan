@@ -37,12 +37,20 @@ def write(manifest: Path, apps: list[dict]) -> None:
         Path(name).unlink(missing_ok=True)
 
 
+def exploration_digest(digest: str, record: dict) -> str:
+    """The same snapshot may start a different application after a new resolution."""
+    from daodan.core.module_inventory import _digest
+    graphs = record.get("package_graphs")
+    return _digest([digest, graphs]) if graphs else digest
+
+
 def apps(manifest: Path, digest: str) -> list[dict]:
-    """The apps of the file beside `manifest` explored on the snapshot of `digest` (`snapshot_store.logical_digest`,
-    which `dynamic.app.record` writes on each); none when the exploration did not run. One of another snapshot names
-    lines that are now other code: it is dropped here, as `record` drops it at the next exploration."""
+    """Only controls observed on this snapshot with the current dependency graphs."""
+    from daodan.core import premap
     try:
         held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
+        if premap.path(manifest).is_file():
+            digest = exploration_digest(digest, premap.load_record(manifest))
         return [one for one in held if isinstance(one, dict) and one.get("digest") == digest]
     except (OSError, ValueError, KeyError, TypeError):
         return []

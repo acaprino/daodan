@@ -811,7 +811,7 @@ def explore(
     report=None,
 ) -> dict:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
-    from daodan.core import commands, technologies, ui_context
+    from daodan.core import commands, observed_entries, technologies, ui_context
     from daodan.core.dynamic import execution_cache
 
     planned = plan(
@@ -839,6 +839,7 @@ def explore(
             val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
+    digest = observed_entries.exploration_digest(digest, record_)
     key = hashlib.sha256(
         json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, commands.memory_gb(str(Path(project).resolve()))],
                    sort_keys=True).encode()

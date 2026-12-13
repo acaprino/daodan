@@ -40,7 +40,9 @@ def key(binding: dict, graphs: dict, languages: list[str], observer, plan: dict)
     inputs = [binding["manifest_digest"], binding["parser_fingerprint"], binding["resolver_version"],
               observer.NAME, observer.VERSION, recorder_fingerprint(getattr(observer, "__name__", "")),
               [(language, graphs[language]["engine"], graphs[language].get("version"),
-                graphs[language].get("adapter_digest")) for language in languages],
+                graphs[language].get("adapter_digest"), graphs[language].get("options_digest"),
+                graphs[language].get("state"), (graphs[language].get("indexer") or {}).get("installed_packages"))
+               for language in languages],
               plan]
     return hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 

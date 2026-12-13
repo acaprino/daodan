@@ -233,11 +233,15 @@ def test_an_indexer_reaches_the_hosts_the_project_declares_and_one_it_could_not_
         egress.respond("proxy.corp.example", str(Path(_project_dir).resolve()), "once")  # approved for the pass
         with mock.patch("daodan.core.preparation.declared", return_value=declared), \
                 mock.patch("daodan.core.container.find_engine", return_value="the engine"):
-            _result, seen = _run(manifest, index, fields={"needs_container": builds})
+            result, seen = _run(manifest, index, fields={"needs_container": builds})
         assert given.get("declared") == (declared if builds else None)
         assert egress.WHERE[str(Path(_project_dir).resolve())] == declared["where"]  # its runs' requests name the files
         [gap] = _gaps(seen, "link_calls", "host_unreachable")
         assert gap["host"] == "proxy.corp.example" and gap["declared_in"] == ["go.mod"]
+        assert result["link_calls"]["languages"]["go"]["state"] == "partial"
+        assert result["assemble_graph"]["assembly"]["state"] == "partial"
+        assert _gaps(seen, "assemble_graph", "partial-graph")
+        assert not _gaps(seen, "assemble_graph", "no-graph")
 
 
 def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_after_the_answer_it_builds(tmp_path,

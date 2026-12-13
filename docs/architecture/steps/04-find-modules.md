@@ -8,11 +8,19 @@
 Build the project's build model, the [pre-map](../../concepts/glossary.md), by asking each ecosystem's own build
 tool: build units, workspaces, toolchains, package graphs, the test, start and build commands, CI services and
 steps, Dockerfile stages
-([Build the pre-map from the build tools' own models](../../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
+([Collect dependencies during module discovery and indexing](../../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)).
 Derive the modules from that model
 ([Take modules from the build](../../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md))
 and give each module the technologies its files declare. What a module is, its identity, classification, provenance
 and edges are defined in [Modules](../../concepts/modules.md).
+
+Keep the constraints the project declares in `packages` and each native resolution in `package_graphs`.
+For example, Cargo can describe the workspace with `--no-deps` even if `cargo metadata --locked` fails.
+The map keeps the available declarations and the reason the graph is missing. A complete graph here still
+leaves [Step 6](06-link-calls.md) to identify what the selected build and its index actually reference.
+For Python, pip's parser preserves the conditions on versions selected by `uv pip compile --universal`.
+The map carries these markers and the producing tool alongside the resolution. A failed model can be
+retried on the next analysis with a runner. Reading the existing map runs no build tool.
 
 ## Contract
 
@@ -97,7 +105,9 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
    package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
-   pre-map `inputs_digest` of the scan that made it.
+   pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
+   follows each member's graph to give the direct and transitive packages in `resolved_libraries`. The original
+   requirements stay in `libraries`.
 9. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan

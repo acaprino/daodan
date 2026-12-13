@@ -25,7 +25,8 @@ STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
-DESCRIPTIVE = ("languages", "technologies", "libraries", "surface", "ui_kind", "technology", "root")
+DESCRIPTIVE = ("languages", "technologies", "libraries", "resolved_libraries", "installed_libraries",
+               "surface", "ui_kind", "technology", "root")
 SOURCES = ("generators",)  # kept with the attributes; `field_provenance` is the row's `sources` (`_field_sources`)
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)

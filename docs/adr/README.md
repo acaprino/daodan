@@ -82,7 +82,6 @@ reasons live here.
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-11-14 | [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) | Accepted |
 | 2026-11-16 | [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md) | Accepted |
 | 2026-11-25 | [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md) | Accepted |
 | 2026-11-25 | [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md) | Accepted |
@@ -109,6 +108,7 @@ reasons live here.
 | 2026-12-12 | [Make each build unit a module, keep loose files in one virtual module, and classify modules on four orthogonal axes with a deterministic key](2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted |
 | 2026-12-12 | [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 | 2026-12-12 | [Run the analysis as eight steps with one owner per fact](2026-12-12-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md) | Accepted |
+| 2026-12-13 | [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) | Accepted |
 
 ### Build tools
 

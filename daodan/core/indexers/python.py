@@ -83,6 +83,7 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
+MODELS = ("uv", "uv-pip", "poetry")
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
@@ -594,7 +595,11 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     """The runs' contract, with the gaps of their environments (`gaps`) and the folders they read (`configs`)."""
     from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
-    return {**runtime.outcome("scip-python", VERSION, runs), "configs": [unit["root"] for unit in units],
+    outcome = runtime.outcome("scip-python", VERSION, runs)
+    installed = {run["prefix"] or ".": run["packages"] for run in runs if run.get("packages")}
+    if installed:
+        outcome["indexer"]["installed_packages"] = installed
+    return {**outcome, "configs": [unit["root"] for unit in units],
             **({"gaps": gaps} if gaps else {})}
 
 

@@ -43,7 +43,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 8  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 9  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -142,6 +142,13 @@ def _configured_services(facts: dict, excluded: tuple[str, ...]) -> list[dict]:
     return sorted(result, key=lambda item: (item["path"], item.get("line", 0), item["declared_in"], item["name"]))
 
 
+def python_roots(module: dict) -> list[str]:
+    """A requirements-only project can live in the virtual source tree. Other colocated builds do not own it."""
+    if module["provenance"] == "virtual" or (module["provenance"] == "build" and "python" in module.get("ecosystems", ())):
+        return module["paths"]
+    return []
+
+
 def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     """The external packages reachable from a workspace member, including that member's own dev dependencies."""
     nodes = graph["nodes"]
@@ -151,10 +158,12 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
         return [edge["to"] for edge in nodes[index]["dependencies"] if edge.get("kind") != "dev"]
 
     result = [{"ecosystem": graph["ecosystem"], "name": nodes[index]["name"], "version": nodes[index]["version"],
-               "direct": index in direct, "path": graph["path"]}
+               "direct": index in direct, "path": graph["path"],
+               **({"sources": graph["sources"]} if graph.get("sources") else {}),
+               **({"marker": nodes[index]["marker"]} if nodes[index].get("marker") else {})}
               for index in graph_algorithms.reachable(direct, needs) - {member}
               if "manifest" not in nodes[index] and not nodes[index].get("local")]
-    return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"]))
+    return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"] or "", row.get("marker", "")))
 
 
 def _sign_key(ident: str, sign: dict) -> tuple:
@@ -227,8 +236,13 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
     else:
         graph = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"]))
     configured = _configured_services(facts, left_out)
-    resolved_members = {node["manifest"]: (model, i) for model in facts.get("package_graphs", ())
-                        for i, node in enumerate(model["nodes"]) if "manifest" in node}
+    resolved_members = {}
+    for model in facts.get("package_graphs", ()):
+        for i, node in enumerate(model["nodes"]):
+            if "manifest" in node:
+                resolved_members.setdefault(node["manifest"], []).append((model, i))
+    requirements = {u["root"]: (u.get("config") or {}).get("requirements", ())
+                    for u in facts.get("units", ()) if u["kind"] == "python-project"}
     raw_packages = [s for s in packages
                     if s[0] != "docker" and not service_registry._is_excluded(s[2], left_out)]
     known_pkg: dict[tuple[str, str | None], dict] = {}
@@ -308,9 +322,12 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
             "frameworks": frameworks, "libraries": libs, "services": services, "tools": tools,
             "technologies": [e["id"] for e in matched], "technology_evidence": evidence,
         }
-        if unit["provenance"] == "build":
-            resolutions = [resolved_members[p] for p in unit.get("manifests", ()) if p in resolved_members
-                           and not service_registry._is_excluded(p, left_out)]
+        if unit["provenance"] in modules.PHYSICAL:
+            paths = set(unit.get("manifests", ()))
+            for folder in python_roots(unit):
+                paths.update(requirements.get(folder, ()))
+            resolutions = [member for p in sorted(paths) if not service_registry._is_excluded(p, left_out)
+                           for member in resolved_members.get(p, ())]
             if resolutions:
                 item["resolved_libraries"] = [row for model, i in resolutions for row in _resolved_libraries(model, i)]
         all_modules.append(item)

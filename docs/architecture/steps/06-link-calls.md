@@ -12,6 +12,18 @@ typed holes under one evidence model that knows no language
 ([Resolve calls through one evidence model over SCIP indexes from the official compilers](../../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)).
 The difference between a gap and a hole is in [Gaps](../../concepts/gaps.md#gap-and-hole).
 
+Dependency discovery continues even when [Step 4](04-find-modules.md) returned a full graph. For example,
+`indexers.jvm` runs Maven or Gradle with the compiler plugins for `scip-java`. A dependency selected by that
+build can appear as an external target even if no manifest named it directly. The edge records the site,
+resolver and confidence. The symbol links it to the manager, package and version in `externals` when known.
+These references supplement the pre-map. They cannot establish the full set of packages installed during
+preparation or which code ran
+([dependency ADR](../../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)).
+
+For Python, the indexer reports the distributions it found after preparation for each run root. The
+map keeps those versions in `installed_libraries` even for packages with no call site. A failed restore
+leaves the index available with state `partial` and a cause. The next analysis attempts the restore again.
+
 ## Contract
 
 | Aspect | Value |
@@ -27,6 +39,11 @@ The step guarantees, for each language it writes, the accounting invariant `site
 calls and reads of the snapshot (`edge_store.language_coverage`). A site the lexical resolver resolved and the store
 does not answer counts as answered `lexical`. A store that would break the invariant is not written
 (`code_graph.write_store` raises), so no language of that analyzer gets an entry.
+
+For both freshness checks, `engine_pass._model_options` includes a digest of the pre-map's `package_graphs`
+from the sources named in the analyzer's `MODELS`. For example, resolving the same Python requirement to
+a newer version invalidates the Python edges and cached index. A change to Cargo's graph alone leaves them
+valid. The analyzer still prepares its own environment for the selected target.
 
 ### Contract departures
 

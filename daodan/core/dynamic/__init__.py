@@ -1292,8 +1292,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         obsolete = engine_pass.superseded_languages(entries, manifest=manifest)
         if obsolete and edges is not None:
             edges = [edge for edge in edges if edge["language"] not in obsolete]
+        # A completed index with an incomplete restore still has sites the observer can answer.
         graphs = {language: entry for language, entry in entries.items()
-                  if reason is None and language not in obsolete and entry.get("state") == "fresh"}
+                  if reason is None and language not in obsolete and (entry.get("state") == "fresh"
+                      or (entry.get("state") == "partial" and entry.get("reason")))}
         layout = planning.plan(planning.stored(snapshot.store))
         for gap in layout["gaps"]:  # the observers the plan holds are the ones that start
             if gap["kind"] == "no-observer" and gap["language"] in graphs:
@@ -1616,7 +1618,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
     digest = logical_digest(snapshot.store)
     if record.get("starts") and not picks:  # nothing of it was asked: nothing starts, no gap
-        app.record(manifest, {"apps": []}, manifest.parent / RUNS / APP, digest)
+        from daodan.core import observed_entries
+        app.record(manifest, {"apps": []}, manifest.parent / RUNS / APP, observed_entries.exploration_digest(digest, record))
         bus.emit("log", f"{APP}: none of its starts was chosen to run", step=STEP, analyzer=APP, level="debug")
         return {"state": "ran", "apps": 0, "kept": 0}
     try:  # the pages the frameworks declare, which the exploration opens too: none without the record of the entry points

@@ -16,6 +16,7 @@ import time
 
 from daodan.core import edge_view
 from daodan.core import confinement
+from daodan.core import premap
 from daodan.core import resolve_edges
 from daodan.core import retrieval
 from daodan.core import semantic_store as semantics
@@ -156,12 +157,12 @@ def _verify_source(store, boundaries):
         source_reader.read_packet(store, [{"path": rel, "full_file": True} for rel in sorted(actual)])
 
 
-def _stable(stores, bindings, paths, stamps, boundaries):
+def _stable(stores, bindings, stamps, boundaries):
     for name, store in stores.items():
         if _stamp(store.path) != {k: bindings[name][k] for k in ("path", "sha256", "sidecars")}:
             raise ValueError("stale snapshot changed during scope selection")
-    for name, stamp in stamps.items():
-        if stamp != _stamp(Path(paths[name])):
+    for stamp in stamps.values():
+        if stamp != _stamp(Path(stamp["path"])):
             raise ValueError("stale index changed during scope selection")
     _verify_source(stores["candidate"], boundaries)
 
@@ -190,14 +191,23 @@ def _inputs(request, authority, indexes, stack):
         raise ValueError("invalid scope indexes")
     paths = dict(indexes)
     for key, name in (("engine", "candidate"), ("base_engine", "base")):
-        if name in stores:
-            paths.setdefault(key, str(resolve_edges.default_edge_store(stores[name].path)))
+        if name in stores and key not in indexes:
+            paths[key] = str(resolve_edges.default_edge_store(stores[name].path))
+            paths[key + "_premap"] = str(premap.path(stores[name].path))
     stamps = {key: _stamp(_path(path, root)) for key, path in sorted(paths.items())}
     _verify_source(stores["candidate"], bound["read_boundary"])
     binding = {"request": request, "authority": bound, "snapshots": bindings,
                "indices": stamps, "planner_policy": POLICY,
                "parser": snapshot.parser_fingerprint(), "resolver": semantics.RESOLVER_VERSION}
-    return stores, bindings, bound, paths, stamps, retrieval._digest(binding)
+    return stores, bindings, bound, dict(indexes), stamps, retrieval._digest(binding)
+
+
+def _resume_inputs(plan, request, authority, indexes, stack):
+    # Keep every index path in the checkpoint. An engine bound to its pre-map follows the live model
+    # on resume, while an explicitly selected historical store stays fixed.
+    if indexes is None:
+        indexes = {key: path for key, path in plan["index_paths"].items() if key + "_premap" not in plan["indices"]}
+    return _inputs(request, authority, indexes, stack)
 
 
 def _records(store):
@@ -435,12 +445,13 @@ def prepare_scope(request: dict, *, authority: dict, indexes: dict | None = None
     with ExitStack() as stack:
         stores, bindings, bound, paths, stamps, digest = _inputs(request, authority, indexes or {}, stack)
         store = stores["candidate"]
-        view = edge_view.load_edge_view(store, engine_store=paths["engine"])
+        view = edge_view.load_edge_view(store, engine_store=paths.get("engine"))
         plan = {"schema": SCHEMA, "task_id": request["task_id"], "input_digest": digest,
                 "base": bindings["base"], "candidate": bindings["candidate"], "policy_version": POLICY,
                 "resolver_profile": {"profile": view["profile"], "coverage": view["coverage"],
                                      "resolver_version": view["resolver_version"]},
-                "indices": stamps, "index_paths": paths, "boundaries": bound, "intent": request["intent"],
+                "indices": stamps, "boundaries": bound, "intent": request["intent"],
+                "index_paths": {key: stamp["path"] for key, stamp in stamps.items() if not key.endswith("_premap")},
                 "budget": copy.deepcopy(request["budget"]), "entities": _records(store),
                 "usage": {key: 0 for key in _CAPS}, "usage_observations": {}, "provided_source": {},
                 "frontier": [], "active": None, "visited": [], "priorities": {}, "actions": [], "localized": False,
@@ -515,7 +526,7 @@ def prepare_scope(request: dict, *, authority: dict, indexes: dict | None = None
             _gap(plan, "engine_conflicts", "conflicting targets require inspection", conflicts=view["conflicts"])
         # Stable order is stored on disk; no fixed-hop completeness rule.
         plan["frontier"].sort(key=lambda identity: (plan["priorities"][identity], identity))
-        _stable(stores, bindings, paths, stamps, bound["read_boundary"])
+        _stable(stores, bindings, stamps, bound["read_boundary"])
         plan["usage"]["seconds"] = time.monotonic() - started
         return _finish(plan)
 
@@ -596,15 +607,14 @@ def advance_scope(plan: dict, request: dict, *, authority: dict, indexes: dict |
         raise ValueError("max_steps must be a nonnegative checkpoint quota")
     started = time.monotonic()
     with ExitStack() as stack:
-        stores, bindings, bound, paths, stamps, digest = _inputs(request, authority,
-            plan["index_paths"] if indexes is None else indexes, stack)
+        stores, bindings, bound, paths, stamps, digest = _resume_inputs(plan, request, authority, indexes, stack)
         if digest != plan["input_digest"]:
             raise ValueError("stale scope cursor: request, authority, snapshot or index changed")
         result = copy.deepcopy(plan)
         store = stores["candidate"]
         _evidence(result, evidence or {}, store)
         db = stack.enter_context(semantics.semantic_reader(store))
-        semantics.install_edge_view(db, store, engine_store=paths["engine"])
+        semantics.install_edge_view(db, store, engine_store=paths.get("engine"))
         lookup, rows = semantics._ImpactIndex(db), semantics._meta_map(db)
         work = result["frontier"] or result["active"]
         if work and result["usage"]["rounds"] < result["budget"]["max_rounds"]:
@@ -636,7 +646,7 @@ def advance_scope(plan: dict, request: dict, *, authority: dict, indexes: dict |
                     result["active"] = None
         # Optimistic concurrency check: do not seal mixed evidence from a writer
         # that changed an artifact or allowed source during this call.
-        _stable(stores, bindings, paths, stamps, bound["read_boundary"])
+        _stable(stores, bindings, stamps, bound["read_boundary"])
         result["usage"]["seconds"] += time.monotonic() - started
         return _finish(result)
 

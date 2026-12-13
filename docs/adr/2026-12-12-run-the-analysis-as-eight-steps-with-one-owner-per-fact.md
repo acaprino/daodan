@@ -79,7 +79,7 @@ facts whose owners already store them.
 - With fail-open gating, a missing stack record makes every gated source run: slower, but no fact is lost.
 - Steps left open by a killed process are closed as failed, with cause and remedy, by `events.close_open`.
 - Build-tool recognition has two owners, a declared departure from this contract
-  ([pre-map ADR](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
+  ([pre-map ADR](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)).
 - One owner per fact holds as one owner per write: `find_modules` owns the structure of `modules.json`,
   `modules.ensure_graph` its edges, whichever reader triggers it. A reader that needs the edges calls `ensure_graph`;
   one that needs only the modules reads the structure (`ensure_structure`, `load_graph`).
@@ -106,6 +106,6 @@ facts whose owners already store them.
 
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
-- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

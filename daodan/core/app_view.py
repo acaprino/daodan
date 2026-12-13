@@ -93,6 +93,7 @@ def _dependencies(module: dict) -> list[dict]:
             row = {"name": item["name"], "scope": item["ecosystem"], "source": item["path"], "state": "resolved"}
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
+        row.update({field: item[field] for field in ("marker", "sources") if field in item})
     return rows
 
 

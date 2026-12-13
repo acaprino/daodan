@@ -35,7 +35,7 @@ and the measures are in `benchmarks/`.
 | None: positioning of Codebase Map and senior-review; the explorer's exploration ideas | [`context-code-intelligence-tools.md`](context-code-intelligence-tools.md) | Daodan against seven alternatives: search, code maps and review of changes, with pros and cons per scenario | Founds no algorithm. Floorplan's exploration ideas, none of its code, are in the explorer |
 
 The ADRs behind each row: [service registry](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md),
-[pre-map](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md) and
+[pre-map](../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) and
 [declared toolchains](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md),
 [call evidence](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md) and
 [PageRank as a reading order](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md),

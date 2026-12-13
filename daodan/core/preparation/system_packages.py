@@ -8,14 +8,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shlex
+import string
 
 from .python import pip_prefix
 
-# Debian Policy 5.6.1, a package identifier. Exclude APT's trailing +/- actions, patterns, paths and options.
-PACKAGE = re.compile(r"[a-z0-9][a-z0-9+.-]*[a-z0-9]")
+ALNUM = string.ascii_lowercase + string.digits
 FLAGS = {"-y", "--yes", "--assume-yes", "-q", "-qq", "-qy", "-yq", "--no-install-recommends"}
+
+
+def _package_name(name: str) -> bool:
+    """Debian Policy 5.6.1, restricted to plain names before APT runs. dpkg also accepts trailing APT actions."""
+    return (isinstance(name, str) and len(name) >= 2 and name[0] in ALNUM and name[-1] in ALNUM
+            and not name.strip(ALNUM + "+.-"))
 
 
 def requested(words: list[str]) -> list[str] | None:
@@ -27,7 +32,7 @@ def requested(words: list[str]) -> list[str] | None:
     args = [word for word in words[1:] if word not in FLAGS]
     if args == ["update"]:
         return []
-    if args[:1] == ["install"] and len(args) > 1 and all(PACKAGE.fullmatch(word) for word in args[1:]):
+    if args[:1] == ["install"] and len(args) > 1 and all(map(_package_name, args[1:])):
         return list(dict.fromkeys(args[1:]))
     return None
 
@@ -54,7 +59,7 @@ def extract(script: str) -> tuple[list[str], str]:
 
 def script(names: list[str]) -> str:
     """Only trusted fixed arguments and package identifiers reach the installer."""
-    if not names or not all(isinstance(n, str) and PACKAGE.fullmatch(n) for n in names):
+    if not names or not all(map(_package_name, names)):
         raise ValueError("Invalid APT package selection")
     apt = '/usr/bin/apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
     return ('export DEBIAN_FRONTEND=noninteractive\n'

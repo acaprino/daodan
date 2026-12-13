@@ -72,10 +72,12 @@ def _edges_stamp(manifest: Path) -> list:
     """The edge store's files as `flows._links_stamp` stamps them: `calls` read the analyzers' and the observed edges
     through the effective references (`module_derive._call_edges`), so they are of the store they were derived with."""
     from daodan.core.edge_store import default_edge_store
+    from daodan.core.premap import path as premap_path
     from daodan.core.store_graph import source_stamp
     edges = default_edge_store(manifest)
     stamp = []
-    for path in (edges, edges.with_name(edges.name + "-wal")):
+    # A new resolution can invalidate the answers before the next stage writes any edges.
+    for path in (edges, edges.with_name(edges.name + "-wal"), premap_path(manifest)):
         try:
             stamp.append(list(source_stamp(path)))
         except FileNotFoundError:

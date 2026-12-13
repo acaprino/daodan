@@ -1742,13 +1742,15 @@ class IndexerStageTests(unittest.TestCase):
 
     def test_the_gaps_an_indexer_reports_reach_the_pass_and_its_events(self):
         """What the preparation could not do (a restore, a toolchain) is said by the stage and the pass, with the
-        language indexed all the same."""
+        language available but waiting for a complete restore."""
         from daodan.core.pipeline import events
         _project, manifest = self.project("go")
         gap = {"kind": "restore_failed", "manager": "maven", "path": ".", "detail": "[ERROR] Could not resolve x"}
         result, _started, _indexed = self.run_stage(
             "scip-go", manifest, lambda *args, **kwargs: {**self.contract("go"), "gaps": [gap]})
-        self.assertEqual(result["languages"]["go"]["state"], "fresh")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["languages"]["go"]["state"], "partial")
+        self.assertEqual(result["languages"]["go"]["reason"], gap["detail"])
         self.assertEqual(result["engines"]["scip-go"]["gaps"], [gap])
         journal, _cursor = events.read(manifest.with_name(events.JOURNAL))
         said = [event for event in journal if event["kind"] == "gap" and event["step"] == "link_calls"]

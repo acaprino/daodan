@@ -300,6 +300,7 @@ def load_edge_view(
         engine_pass = None
         languages_covered: dict[str, dict] = {}
         types_added: dict[str, list] = {}  # the type packages a language's indexer installed (`name@version`)
+        environments = {}
         if not edge_path.is_file():
             coverage_status = "missing_store"
             engine_pass = resolve_edges.pass_state(store.path)
@@ -324,6 +325,9 @@ def load_edge_view(
                 holes = {hole["reference_id"]: hole["class"] for hole in resolve_edges.read_edge_holes(edge_path)
                          if hole["reference_id"] is not None and hole["language"] not in obsolete}
                 for language, entry in sorted(entries.items()):
+                    installed = (entry.get("indexer") or {}).get("installed_packages")
+                    if installed:
+                        environments[language] = {"source": entry["engine"], "packages": installed}
                     if (entry.get("indexer") or {}).get("types"):
                         types_added[language] = entry["indexer"]["types"]
                     coverage = entry.get("coverage")
@@ -479,6 +483,7 @@ def load_edge_view(
         return {
             "schema": EDGE_VIEW_SCHEMA,
             "version": EDGE_VIEW_VERSION,
+            **({"environments": environments} if environments else {}),
             "manifest_digest": logical_digest(store),
             "parser_fingerprint": store.metadata.get("parser_fingerprint"),
             "resolver_version": semantic_store.RESOLVER_VERSION,

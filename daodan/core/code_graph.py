@@ -1137,7 +1137,7 @@ def _refined(index: Index, graph: dict, refine) -> None:
 
 
 def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None,
-                *, options_digest: str | None = None) -> Path:
+                *, options_digest: str | None = None, incomplete: str | None = None) -> Path:
     """Save `build`'s graphs, `{language: (graph, references)}`, as the snapshot's edge store, beside what it
     already holds for other languages (`resolve_edges.kept_languages`). `rows` holds the graphs that bring their own
     store rows, no index (`indexers.css.rows`): `{language: (edges, holes, coverage, indexer)}`, each row's `file`
@@ -1218,6 +1218,9 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
                              "edges_removed": {}}
     from daodan.core.engine_pass import ENGINE_LANGUAGES, adapter_fingerprint
     for language, entry in entries.items():
+        if incomplete:
+            entry.update(state="partial", reason=incomplete)
+            entry["coverage"] = {**entry["coverage"], "state": "lower-bound"}
         if language in ENGINE_LANGUAGES:
             entry["adapter_digest"] = adapter_fingerprint(ENGINE_LANGUAGES[language].indexer)
             if options_digest is not None:
@@ -1256,6 +1259,8 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
                                     [hole for hole in holes if hole["language"] == language],
                                     (entry.get("coverage") or {}).get("files"))
     none = {"sites": 0, "edges": 0, "closed": {}}
+    if entry.get("state") == "partial":
+        coverage["state"] = "lower-bound"
     coverage[OBSERVED] = {**facts, **coverage.get(OBSERVED, none)}
     entries = {**binding["languages"], language: {**entry, "coverage": coverage}}
     fresh = rx.store_binding(snapshot.store, snapshot.manifest, binding["parser_fingerprint"], entries,

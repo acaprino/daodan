@@ -1432,6 +1432,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
+            **({"environments": view["environments"]} if view.get("environments") else {}),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
             "entries": sorted({(e["symbol"], e["kind"], e["site"], e.get("column"), e.get("shape"),

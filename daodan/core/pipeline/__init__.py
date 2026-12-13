@@ -336,7 +336,10 @@ class AssembleGraph:
                   f"the dynamic step failed: {dynamic['failed']}" if dynamic.get("failed") else
                   dynamic.get("skipped"))
         for language, entry in sorted(languages.items()):
-            if entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
+            if entry.get("state") == "partial":
+                detail = f"{language}: partial graph after an incomplete restore: {entry['reason']}"
+                say(detail, {"kind": "partial-graph", "detail": detail}, language)
+            elif entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
                 # how this run's `link_calls` left it: inside the pass the store's state only says `running`
                 left = linked.get(language) if (linked.get(language) or {}).get("state") not in (None, "fresh") else entry
                 why = left.get("reason") or "no analyzer's stage wrote it"

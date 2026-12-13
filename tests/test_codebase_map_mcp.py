@@ -181,6 +181,8 @@ class MapServiceTests(unittest.TestCase):
         result = self.service.context('candidate', self.context_request(), recipient, base_run_id='example')
         packet = json.loads(Path(result['path']).read_text(encoding='utf8'))
         self.assertIsNotNone(packet['engine_callee_drift'])
+        self.assertIn('base_engine_premap', packet['indices'])
+        self.assertIn('engine_premap', packet['indices'])
 
     def test_context_resume_has_same_input_through_cli_and_service(self):
         from daodan.core.snapshot_store import open_snapshot

@@ -1097,7 +1097,8 @@ class MapService:
         confinement.reject_link_chain(path)
         if not path.resolve().is_relative_to(run.resolve()):
             raise ValueError("engine_store is outside its run")
-        return path
+        # Only an explicitly selected artifact bypasses the current model checks in edge_view.
+        return path if value is not None else None
 
     def graph(self, run_id, paths=None, hops=2, limit=100, engine_store=None):
         _limit(limit)
@@ -1160,14 +1161,12 @@ class MapService:
                 checkpoint = run / _relative(cursor)
                 confinement.reject_link_chain(checkpoint)
             request = dict(request)
-            base_engine = None
             if base_run_id is not None:
-                base_run, _, base, _ = self._bound_run(base_run_id)
+                _, _, base, _ = self._bound_run(base_run_id)
                 expected_base = {'manifest': str(base.path)}
                 if request.get('base') not in (None, expected_base):
                     raise ValueError('context base differs from the independently bound base run')
                 request['base'] = expected_base
-                base_engine = str(base.path.parent / 'engine-edges.sqlite')
             elif request.get('base') is not None:
                 raise ValueError('context base requires a bound base_run_id')
             authority = {'root': str(self.project_root), 'source_root': str(Path(manifest['root'])),
@@ -1183,8 +1182,6 @@ class MapService:
                 if not dense.is_relative_to(manifest.path.parent) or dense.suffix != '.json':
                     raise ValueError('embedding receipt must be a JSON inside the bound snapshot directory')
                 indexes['embedding_result'] = str(dense)
-            if base_engine is not None:
-                indexes['base_engine'] = base_engine
             result = context_packet.create_context(manifest.path, request, recipient,
                 authority=authority, out=output, cursor=checkpoint, indexes=indexes)
             return dict(result, run_id=run_id, cursor=Path(result['cursor_path']).relative_to(run).as_posix())

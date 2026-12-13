@@ -67,9 +67,51 @@ def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path)
     record = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
         {"returncode": 1, "stdout": "", "stderr": "  x No solution found when resolving dependencies", "root": "/work"}
         for _ in commands])
+    [declared] = record["packages"]
+    assert (declared["name"], declared["version"], declared["declared_in"]) == ("nosuchpackage", "==9", "requirements.txt#L1")
     assert "package_graphs" not in record
     [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert gap["path"] == "." and "No solution" in gap["detail"]
+
+
+def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the_index(tmp_path, monkeypatch):
+    """Replay uv and SCIP. A second package first appears in the index, outside the requirements graph."""
+    from contextlib import nullcontext
+    from daodan.core import edge_view, engine_pass, sandbox_factory
+    from test_codebase_map_code_graph import document, occurrence
+
+    manifest = project(tmp_path, {"requirements.txt": "idna>=3\n", "app.py":
+                                 "import idna, requests\nidna.encode('example.org')\nrequests.get('https://example.org')\n"})
+    spec = next(spec for spec in engine_pass.ENGINES if spec.indexer == "python")
+    runs = []
+
+    def index(root, work, **options):
+        runs.append(version)
+        path = work / "scip-python-0.scip"
+        path.write_bytes(document("app.py", [
+            occurrence(2, 5, 11, f"scip-python python idna {version} `idna.core`/encode()."),
+            occurrence(3, 9, 12, "scip-python python requests 2.32.3 `requests.api`/get().")]))
+        return {"indexes": [[str(path), ""]], "runs": [], "indexer": {"name": python.NAME, "version": python.VERSION}}
+
+    monkeypatch.setattr(premap, "ensure", premap.load_record)
+    monkeypatch.setattr(sandbox_factory.ContainerRuntimeFactory, "acquire", lambda: nullcontext("fixture"))
+    monkeypatch.setattr(python, "index", index)
+    for version in ("3.10", "3.10", "3.11"):
+        facts = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
+            {"returncode": 0, "stdout": f"idna=={version}\n    # via -r requirements.txt\n", "stderr": "", "root": "/work"}
+            for _ in commands])
+        assert facts["package_graphs"][0]["nodes"][1]["version"] == version
+        if runs:
+            previous = edge_view.load_edge_view(manifest)["references"]
+            assert any(ref.get("external") for ref in previous) == (runs[-1] == version)
+        report = engine_pass.index_stage(spec, manifest, tmp_path / "proj")
+        assert report["available"], report
+        refs = edge_view.load_edge_view(manifest)["references"]
+        assert {ref["external"]["package"]: ref["external"]["version"] for ref in refs if ref.get("external")} == {
+            "idna": version, "requests": "2.32.3"}
+        [declared] = premap.load_record(manifest)["packages"]
+        assert (declared["name"], declared["version"]) == ("idna", ">=3")
+    assert runs == ["3.10", "3.11"]
 
 
 def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path):

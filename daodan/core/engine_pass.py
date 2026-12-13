@@ -230,7 +230,7 @@ def pass_state(manifest: Path) -> dict | None:
     return None
 
 
-STATE_ORDER = ("missing", "failed", "fresh", "unavailable")
+STATE_ORDER = ("missing", "failed", "partial", "fresh", "unavailable")
 
 
 def _status_inventory(manifest: Path, store_path: Path) -> tuple:
@@ -269,11 +269,11 @@ def edge_state(manifest: Path) -> dict:
     """Report the derived edge store and its pass without touching either.
 
     `languages` holds one state per snapshot language an engine covers: `fresh`
-    from the store, with its `coverage`; `unavailable` or `failed` from the last
+    or `partial` after an incomplete restore, with its `coverage`; `unavailable` or `failed` from the last
     pass; `running` while a pass may still reach it; `missing` otherwise, also when
     the store's entry came from a former source. The overall state is `running`,
     `stopped` or `stale` (store bound to another revision) when one applies, else
-    the first of missing, failed, fresh and unavailable that a language holds.
+    the first state in `STATE_ORDER` that a language holds.
     Every state carries `coverage`, each store entry's by language, and `no_analyzer`
     when the snapshot holds languages no engine covers, each with its files.
     """
@@ -295,16 +295,18 @@ def edge_state(manifest: Path) -> dict:
         if language in entries and from_source(language, entries[language]):
             entry = entries[language]
             state, outcome = entry["state"], outcomes.get(language) or {}
-            if state == "partial":
+            if state == "partial" and not entry.get("reason"):
                 # A pass publishes as it goes: running, then what its stage ended as.
                 state = "running" if running else \
                     outcome["state"] if outcome.get("state") in ("failed", "unavailable") else "failed"
             languages[language] = {"state": state, "engine": entry["engine"], "coverage": entry.get("coverage")}
+            if state == "partial":
+                languages[language]["reason"] = entry["reason"]
             if state in ("failed", "unavailable"):
                 languages[language]["reason"] = outcome.get("reason") or (
                     "the pass ended before this language's stage finished; the next pass resumes from what it "
                     "proved")
-        elif language in outcomes and not running and outcomes[language]["state"] != "fresh":
+        elif language in outcomes and not running and outcomes[language]["state"] not in ("fresh", "partial"):
             # Only the store proves edges; a report can only say why there are none.
             languages[language] = dict(outcomes[language])
         elif last.get("state") == "failed":
@@ -337,7 +339,7 @@ def edge_state(manifest: Path) -> dict:
                           if entry.get("coverage") and language not in obsolete}
     if unserved:
         result["no_analyzer"] = unserved
-    outdated = any(item["state"] == "fresh" and languages.get(language, {}).get("state") != "fresh"
+    outdated = any(item["state"] in ("fresh", "partial") and languages.get(language, {}).get("state") != item["state"]
                    for language, item in outcomes.items())
     if "assembly" in last and not running and stale is None and not outdated:
         result["assembly"] = last["assembly"]
@@ -431,8 +433,8 @@ def configured_languages(manifest: Path, entries: dict) -> dict:
         if spec is not None and spec not in expected:
             try:
                 module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
-                options, _ = _model_options(spec, module, record)
-                expected[spec] = _key(options)
+                options, _, resolutions = _model_options(spec, module, record)
+                expected[spec] = _key(options | resolutions)
             except (ImportError, ValueError, TypeError, KeyError):
                 expected[spec] = None
         if entry.get("options_digest") == expected.get(spec):
@@ -555,14 +557,15 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                     outcomes[language] = {"state": entry["state"], "engine": stage.get("engine"),
                                           **({"reason": entry["reason"]} if entry.get("reason") else {})}
                 _write_report(report_path, report)
-                result = planning.outcome([{"outcome": "total" if outcomes[language]["state"] == "fresh" else "none"}
+                success = {"fresh": "total", "partial": "partial"}
+                result = planning.outcome([{"outcome": success.get(outcomes[language]["state"], "none")}
                                            for language in wanted])
                 bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
                          analyzer=spec.name, languages=wanted, engine=stage.get("engine"), outcome=result)
                 continue
         _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy, memory=memory)
         _write_report(report_path, report)
-    report["available"] = any(outcome["state"] == "fresh" for outcome in outcomes.values())
+    report["available"] = any(outcome["state"] in ("fresh", "partial") for outcome in outcomes.values())
     report["finished_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     bus.progress(STEP, len(plan), len(plan))
     _write_report(report_path, report)
@@ -672,8 +675,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     # The pre-map first: an indexer takes the project's structure from it and looks for no manifest itself.
     from daodan.core import preparation
     record = premap.ensure(Path(manifest))
-    options, declared = _model_options(spec, module, record)
-    options_digest = _key(options)
+    options, declared, resolutions = _model_options(spec, module, record)
+    options_digest = _key(options | resolutions)
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a
     # container reaches, as a CI does.
     from daodan.core import egress
@@ -681,7 +684,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     with code_graph.Snapshot(manifest) as snap:
         if hasattr(module, "READS"):
             options["files"] = sorted(rel for rel in snap.checkout.values() if Path(rel).suffix.lower() in module.READS)
-        inputs = _inputs(spec, record, snap, options)
+        inputs = _inputs(spec, record, snap, options | resolutions)
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     result = _cached(cache, _key(inputs))
     import contextlib
@@ -705,6 +708,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
             result = module.index(Path(project_root), work, **options)
             _keep(cache, inputs, result, work)
         indexer = result.get("indexer") or {}
+        incomplete = _incomplete_restore(result)
         # The entry names the source: rust-analyzer is also an engine, and scip-java indexes Kotlin too.
         resolver = f"{spec.name}@{indexer.get('version')}"
         gaps = [*(result.get("gaps") or ()), *_not_indexed(result, options.get("roots"))]
@@ -753,13 +757,14 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 built = {language: made for language, made in built.items() if language not in failed}
                 if built or rows or not failed:
                     code_graph.write_store(snap, out or default_edge_store(manifest), built, resolver, rows,
-                                           options_digest=options_digest)
+                                           options_digest=options_digest, incomplete=incomplete)
         except ValueError as error:  # a changed source, or a store that would break sites = answered + holes
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": str(error)}
         if failed and not (built or rows):
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": "; ".join(failed.values()),
                     **({"install": "none: no build compiles these files"} if set(failed) <= quiet else {}), **gaps}
-        states = {**{language: {"state": "fresh"} for language in {**built, **rows}},
+        status = {"state": "partial", "reason": incomplete} if incomplete else {"state": "fresh"}
+        states = {**{language: status for language in {**built, **rows}},
                   **{language: {"state": "unavailable" if language in quiet else "failed", "reason": reason}
                      for language, reason in failed.items()}}
         noted = [*gaps.get("gaps", ()), *({"kind": "language_not_indexed", "language": language, "detail": reason}
@@ -782,13 +787,21 @@ def _model_cause(module, record: dict) -> dict | None:
                  and str(gap.get("source", "")).partition("@")[0] in models), None)
 
 
-def _model_options(spec: EngineSpec, module, record: dict) -> tuple[dict, dict]:
+def _model_options(spec: EngineSpec, module, record: dict) -> tuple[dict, dict, dict]:
+    """Adapter arguments, declared hosts and the native resolutions that bind both the edges and cached index.
+
+    An unchanged manifest can resolve differently. The build tool still selects its own inputs in the container.
+    """
     from daodan.core import preparation
     options = module.structure(record) if hasattr(module, "structure") else {}
     declared = preparation.declared(record)
     if spec.needs_container:
         options["declared"] = declared
-    return options, declared
+    models = getattr(module, "MODELS", ())
+    graphs = [graph for graph in record.get("package_graphs") or ()
+              if isinstance(graph, dict) and isinstance(graph.get("sources"), (list, tuple))
+              and any(isinstance(source, str) and source.partition("@")[0] in models for source in graph["sources"])]
+    return options, declared, {"package_graphs": _key(graphs)} if graphs else {}
 
 
 def _inputs(spec: EngineSpec, record: dict, snap, options: dict) -> dict:
@@ -820,7 +833,7 @@ def _inputs(spec: EngineSpec, record: dict, snap, options: dict) -> dict:
                       if language in reads and rel in snap.checkout}}
 
 
-def _key(inputs: dict) -> str:
+def _key(inputs: dict | list) -> str:
     return hashlib.sha256(json.dumps(inputs, sort_keys=True, default=sorted).encode()).hexdigest()
 
 
@@ -842,6 +855,12 @@ def _moved(value, old: str, new: str, found: set | None = None):
     return value
 
 
+def _incomplete_restore(result: dict) -> str | None:
+    """Keep the evidence of a partial restore, but let the next pass try the environment again."""
+    return next((gap.get("detail") or gap["kind"] for gap in result.get("gaps") or ()
+                 if gap.get("kind") in ("restore_failed", "vcs_not_installed", "approval_required", "host_denied")), None)
+
+
 def _cached(cache: Path, key: str) -> dict | None:
     """The kept contract when its inputs are these (`key`), its files in the cache, else None."""
     try:
@@ -849,7 +868,7 @@ def _cached(cache: Path, key: str) -> dict | None:
         kept = _moved(json.loads((cache / "result.json").read_text(encoding="utf-8")), "{cache}", str(cache / "files"))
     except (OSError, ValueError):
         return None
-    return kept if _key(inputs) == key else None
+    return kept if _key(inputs) == key and not _incomplete_restore(kept) else None
 
 
 def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
@@ -859,8 +878,7 @@ def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
     which it does not split per unit, so a changed unit runs the language again. A contract that waited on the user's
     answer about a host (`approval_required`, `host_denied`) is not kept: the next analysis runs again with the answer
     (`egress`). Keeping is best effort: the stage goes on without."""
-    if result.get("state") or not (result.get("indexes") or result.get("graph")) or any(
-            gap.get("kind") in ("approval_required", "host_denied") for gap in result.get("gaps") or ()):
+    if result.get("state") or not (result.get("indexes") or result.get("graph")) or _incomplete_restore(result):
         return
     files, generation = cache / "files", _key(inputs)[:12]
     held, made, temp = set(), set(), None

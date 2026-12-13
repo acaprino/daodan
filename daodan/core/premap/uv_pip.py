@@ -52,11 +52,14 @@ def _graph(text: str, manifest: str) -> list[dict]:
     every = requirements.read(text).requirements  # an unnamed line (`-e .`, a path) bounds the `via` lines too
     found = [req for req in every if req.name]
     lines = text.splitlines()
-    index = {normalize_pypi_name(req.name): number for number, req in enumerate(found, start=1)}
+    index = {}
+    for number, req in enumerate(found, start=1):
+        index.setdefault(normalize_pypi_name(req.name), []).append(number)
     starts = sorted(req.line_number for req in every)
     nodes = [{"name": posixpath.basename(posixpath.dirname(manifest)) or ".", "version": None, "manifest": manifest,
               "dependencies": []}]
-    nodes += [{"name": req.name, "version": next((s.version for s in req.specifier), None), "dependencies": []}
+    nodes += [{"name": req.name, "version": next((s.version for s in req.specifier), None), "dependencies": [],
+               **({"marker": str(req.marker)} if req.marker else {})}
               for req in found]
     for number, req in enumerate(found, start=1):
         start = req.line_number  # the `via` comments follow the requirement's line, up to the next requirement
@@ -67,9 +70,14 @@ def _graph(text: str, manifest: str) -> list[dict]:
             for parent in filter(None, (part.strip() for part in said.split(","))):
                 if parent.startswith("-c "):
                     continue
-                at = 0 if parent.startswith("-r ") else index.get(normalize_pypi_name(parent.split()[0].split("[")[0]))
-                if at is not None:
-                    nodes[at]["dependencies"].append({"to": number})
+                parents = [0] if parent.startswith("-r ") else index.get(
+                    normalize_pypi_name(parent.split()[0].split("[")[0]), [])
+                if len(parents) > 1:
+                    # A universal resolution can split a package by platform. The via annotation gives only its
+                    # name. Use pip's marker when it identifies a single variant, never the last one by file order.
+                    parents = [i for i in parents if found[i - 1].marker == req.marker]
+                if len(parents) == 1:
+                    nodes[parents[0]]["dependencies"].append({"to": number})
     for node in nodes:
         node["dependencies"] = [{"to": to} for to in sorted({edge["to"] for edge in node["dependencies"]})]
     return nodes

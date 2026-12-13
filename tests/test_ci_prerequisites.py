@@ -197,6 +197,16 @@ def test_dynamic_or_unsafe_installs_never_become_system_packages(line):
         system_packages.script([line])
 
 
+def test_apt_uses_the_same_plain_names_for_discovery_and_installation():
+    names = ["libstdc++6", "python3.12-dev", "7z"]
+    assert system_packages.requested(["apt", "install", *names]) == names
+    assert system_packages.script(names).endswith(" ".join(names))
+    for invalid in ("", "a", "+ab", "ab+", "ab-", "ab.", "a_b", "ab\n", "aB", "aé", "a b", "a/b"):
+        assert system_packages.requested(["apt", "install", *names, invalid]) is None
+        with pytest.raises(ValueError):
+            system_packages.script([*names, invalid])
+
+
 @pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
 def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
     root = tmp_path / "source"

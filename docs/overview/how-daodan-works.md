@@ -274,7 +274,7 @@ For `shop/`:
 
 The router chose the build adapters for `shop/`. Steps 5–7 need the workspace boundaries, the toolchains, the restored
 packages and the test and start commands. Step 4 asks the build tools for them
-([ADR](../adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)).
+([ADR](../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)).
 
 - **Input:** the step 1 inventory and `stack.json`.
 - **Where:** host readers first; then, in the container, each selected build tool's own commands.
@@ -292,7 +292,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 | **4.2 · Choose the sources** | Host | Keeps the sources the router selects (`premap._chosen`). |
 | **4.3 · Read the manifests** | Host | Runs the readers: lockfiles, test and start configuration, toolchains. |
 | **4.4 · Ask the build tools** | Container | Runs each selected build tool's own command in a disposable container (Cargo, Go, uv, Poetry, npm, tsc, Gradle, Maven, CMake, .NET, Compose, …; see the [build tool cards](../reference/build-tools/README.md)). |
-| **4.5 · Merge the facts** | Host | Joins the sources by rank (`model` > `reader` > `scanner`: a build tool's own command over a file reader over a scanner), keeps each disagreement in `conflicts`, and writes `premap.json`. |
+| **4.5 · Merge the facts** | Host | Keeps declarations in `packages` and native resolutions in `package_graphs`. For conflicting fields it uses the source rank (`model` > `reader` > `scanner`) and keeps the alternatives in `conflicts`. |
 | **4.6 · Modules, technologies, interfaces** | Host | Updates `modules.json`, attaches step 3's technologies to each module (`technologies.json`) and caches the detected interfaces (`ui.json`). |
 
 In `shop/`:
@@ -346,6 +346,10 @@ are still unresolved. Each language's SCIP indexer, built on the compiler's own 
   its class.
 - **On failure:** a failed stage leaves the other languages as they are. An out-of-memory stops the heavier stages
   still to run and keeps the lighter ones already done.
+
+Step 4 may already have the full dependency graph for a workspace. Step 6 still asks the build tools to
+prepare the selected target. The index can identify a package behind a call even if the build selected it
+indirectly. The edge store keeps the reference. The pre-map retains the original declarations and resolutions.
 
 | Substep | Where | What it does |
 |---|---|---|

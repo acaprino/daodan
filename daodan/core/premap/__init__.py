@@ -478,6 +478,8 @@ def _inputs(digest, root, sources) -> str:
         value.append("cmake-file-api-projects-v2")
     if uv in sources or tox in sources:
         value.append("locked-uv-and-tox-models-v4")
+    if uv_pip in sources:
+        value.append("uv-pip-markers-v1")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")
@@ -819,7 +821,8 @@ def freshness(record: dict, runner) -> dict:
     cause, and once the answer about a host a source asked for changed (`_asked`)."""
     if runner is not None and _asked(record):
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
-    if runner is not None and any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", [])):
+    if runner is not None and (any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", []))
+                               or any(g.get("kind") == "model_failed" for g in record.get("gaps", ()))):
         return {"state": "stale", "reason": "a model source failed or was unavailable"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:

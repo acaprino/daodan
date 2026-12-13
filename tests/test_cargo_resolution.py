@@ -53,6 +53,26 @@ def test_a_member_can_supply_the_resolved_graph_after_the_root_falls_back_to_no_
     assert graph["resolved_in"] == "crates/core"
 
 
+def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):
+    from daodan.core import engine_pass, premap
+    from daodan.core.indexers import python, rust
+
+    record = premap.join([{"source": premap.label(cargo), "rank": cargo.RANK, **read(workspace_answers())}])
+    monkeypatch.setattr(premap, "load_record", lambda manifest: record)
+    entries = {}
+    for language, module in (("rust", rust), ("python", python)):
+        spec = engine_pass.ENGINE_LANGUAGES[language]
+        options, _, resolutions = engine_pass._model_options(spec, module, record)
+        entries[language] = {"options_digest": engine_pass._key(options | resolutions)}
+    manifest = tmp_path / "manifest.sqlite"
+    assert engine_pass.configured_languages(manifest, entries) == entries
+    [graph] = record["package_graphs"]
+    next(node for node in graph["nodes"] if node["name"] == "itoa")["version"] = "1.0.20"
+    assert set(engine_pass.configured_languages(manifest, entries)) == {"python"}
+    record.pop("package_graphs")
+    assert set(engine_pass.configured_languages(manifest, entries)) == {"python"}
+
+
 def test_a_different_member_resolution_reports_which_graph_was_chosen():
     runs = workspace_answers()
     root, member = (next(r for r in runs if r["command"]["cwd"] == folder and "--locked" in r["command"]["argv"])
