@@ -129,16 +129,23 @@ def references(graph: dict) -> dict:
 
 
 def facts(graph: dict) -> dict:
-    build, by_id, edges, names, kinds_of, ref = _read(graph)
-    units, dependencies = [], []
+    return _facts(_read(graph), dependencies=True)
+
+
+def _facts(parsed, *, dependencies=False) -> dict:
+    build, by_id, edges, names, kinds_of, ref = parsed
+    units, external = [], []
+    declared: dict[str, set[str]] = {}
+    for edge in edges:
+        if edge["kind"] == "declares":
+            declared.setdefault(edge["source"], set()).add(ref[edge["target"]])
     for module in build:
         found = [{"name": names[module["id"]], "kind": kind, "root": _root(module), "manifest": _manifest(module, kind),
-                  "depends_on": sorted({ref[e["target"]] for e in edges if e["kind"] == "declares"
-                                        and e["source"] == module["id"]})} for kind in kinds_of[module["id"]]]
+                  "depends_on": sorted(declared.get(module["id"], ()))} for kind in kinds_of[module["id"]]]
         units += found
-        if found:  # once per module; the graph knows the names, the file only when the module has one manifest
+        if dependencies and found:  # once per module; the graph knows the names, the file only when the module has one manifest
             declared_in = module["manifests"][0] if len(module["manifests"]) == 1 else None
-            dependencies += [{"unit": ref[module["id"]], "name": name,
+            external += [{"unit": ref[module["id"]], "name": name,
                               **({"declared_in": declared_in} if declared_in else {})}
                              for name in module.get("external") or []]
     workspaces: dict[str, dict] = {}
@@ -151,7 +158,7 @@ def facts(graph: dict) -> dict:
                     parent["ecosystems"][0] if parent["ecosystems"] else "")
         entry = workspaces.setdefault(parent["id"], {"tool": tool, "root": _root(parent), "members": []})
         entry["members"].append(_root(by_id[edge["target"]]))
-    return {"units": units, "workspace": list(workspaces.values()), "dependencies": dependencies}
+    return {"units": units, "workspace": list(workspaces.values()), "dependencies": external}
 
 
 def _own(name: str, ecosystem: str) -> str:
@@ -192,16 +199,31 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
             (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
 
 
-def _cargo_requirements(text: str):
-    """Cargo metadata normalizes version requirements. Preserve their original spelling at each table."""
-    data = tomllib.loads(text)
-    for holder in [data, data.get("workspace", {}), *data.get("target", {}).values()]:
+def _cargo_requirements(rel: str, text: str):
+    """Cargo metadata normalizes constraints. Its declarations also have a table, target and alias."""
+    from daodan.core.premap import command_nodes
+    try:
+        data, lines, _ = command_nodes._toml(text)
+    except (ValueError, LookupError):
+        data, lines = tomllib.loads(text), {}  # no grammar for positions
+    tables = [((), data), (("workspace",), data.get("workspace", {}))]
+    tables.extend((("target", target), table) for target, table in data.get("target", {}).items())
+    for prefix, holder in tables:
         for key in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for name, spec in holder.get(key, {}).items():
+            for alias, spec in holder.get(key, {}).items():
                 if isinstance(spec, str):
-                    yield name, spec
-                elif isinstance(spec, dict) and "path" not in spec:
-                    yield spec.get("package", name), spec.get("version")
+                    spec = {"version": spec}
+                if not isinstance(spec, dict) or "path" in spec:
+                    continue
+                name, version = spec.get("package", alias), spec.get("version")
+                if not isinstance(name, str) or not name:
+                    continue
+                line = lines.get((*prefix, key, alias))
+                yield {"ecosystem": "crates", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
+                       "group": "workspace.dependencies" if prefix == ("workspace",) else key,
+                       **({"target": prefix[1]} if len(prefix) == 2 else {}),
+                       **({"alias": alias} if alias != name else {}),
+                       **({"version": version} if isinstance(version, str) and version else {})}
 
 
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:
@@ -238,9 +260,7 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
         if base == "Cargo.toml":
             text = inventory.text(rel)
             try:
-                for name, requirement in _cargo_requirements(text):
-                    if isinstance(name, str):
-                        add("crates", name, rel, inventory.line_of(rel, name), requirement if isinstance(requirement, str) else None)
+                packages.extend(_cargo_requirements(rel, text))
             except (ValueError, AttributeError, TypeError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
                              "remedy": "Check the Cargo dependency tables and retry the scan."})
@@ -264,16 +284,10 @@ def package_facts(manifest: Path) -> list[dict]:
     from daodan.core import premap
     from daodan.core.snapshot_store import open_snapshot
     manifest = Path(manifest).resolve()
-    parts = []
+    sources = (premap.module_graph, premap.python_build, premap.requirements, premap.npm_lock,
+               premap.jvm_files, premap.project_files, premap.vcpkg, premap.stack_packages)
     with open_snapshot(manifest) as store:
-        context = premap.Context(manifest, store)
-        for source in (premap.module_graph, premap.npm_lock, premap.python_build, premap.requirements,
-                       premap.jvm_files, premap.project_files):
-            result = source.run(context)
-            if result and (result.get("facts") or {}).get("packages"):
-                parts.append({"source": premap.label(source), "rank": source.RANK,
-                              "facts": {"packages": result["facts"]["packages"]}})
-        return external_packages(context.graph, premap.join(parts).get("packages", [])) if parts else []
+        return premap.derive(manifest, store, sources=sources).get("packages", [])
 
 
 FAILED = ("model_failed", "model_partial", "manifest_unreadable")
@@ -337,11 +351,12 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
 
 def run(context) -> dict:
     graph = context.graph
-    ref = references(graph)
+    parsed = _read(graph)
+    ref = parsed[5]
     gaps = [dict(gap) for gap in graph.get("gaps") or []]
     gaps += [{**gap, "unit": ref[module["id"]]} for module in graph["modules"] if module["provenance"] == "build"
              for gap in module.get("gaps") or []]
-    found = facts(graph)
+    found = _facts(parsed)
     packages, configured, unread = _declared_packages(graph, context.inventory)
     sdks = sorted({(sdk, rel) for module in graph["modules"] for rel, names in (module.get("sdks") or {}).items()
                    for sdk in names})

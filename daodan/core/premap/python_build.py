@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import configparser
 from pathlib import PurePosixPath
-import tomllib
 
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
@@ -101,7 +100,7 @@ def run(context):
         try:
             text = inventory.text(rel)
             if name == "pyproject.toml":
-                data = tomllib.loads(text)
+                data = python_manifests.document(inventory, rel, text)
                 if rel in locked:
                     declarations(rel, build_units.python_dependencies(data, inventory, rel))
                 found, mapping = _pyproject(data)
@@ -110,7 +109,7 @@ def run(context):
                     config["package_dir"] = mapping
                 project, commands = data.get("project") or {}, {}
                 if isinstance(project, dict):
-                    commands = {key: project[key] for key in ("scripts", "gui-scripts")
+                    commands = {key: dict(project[key]) for key in ("scripts", "gui-scripts")
                                 if isinstance(project.get(key), dict) and project[key]}
                     if commands:
                         config["entry_points"] = commands
@@ -128,7 +127,7 @@ def run(context):
                                 "declared_in": f"{rel}#tool.poetry.scripts.{script}", "port": None,
                                 "needs_build": False} for script in sorted(poetry)]
             elif name == "setup.cfg":
-                parser, groups = python_manifests.setup_cfg(text)
+                parser, groups = python_manifests.document(inventory, rel, text)
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 value = parser.get("options", "package_dir", fallback="")
@@ -142,7 +141,7 @@ def run(context):
                 found = [mapping[""]] if "" in mapping else []
                 origins = {requirement(line) for _where, items in groups for line in items} - {None}
             else:
-                values = python_manifests.setup_keywords(text)
+                values = python_manifests.document(inventory, rel, text)
                 groups = list(python_manifests.setup_groups(values))
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))

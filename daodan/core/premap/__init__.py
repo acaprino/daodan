@@ -700,17 +700,21 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     (`_chosen`)."""
     sources = _chosen(sources, tools)
     context = Context(manifest, store, inventory)
-    digest = inventory_digest(store)
+    digest = context.inventory.digest
     if stack_packages in sources:
         context.stack = _stack(manifest, digest) if stack is None else stack
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
+    dirty = True
     for i in readers + [i for i in range(len(sources)) if i not in readers]:
-        context.stated = {} if i in readers else join([part for _, part, _ in ran.values() if part], for_model=True)
+        if i not in readers and dirty:
+            context.stated = join([part for _, part, _ in ran.values() if part], for_model=True)
+            dirty = False
         toolchains = context.stated.get("toolchains", ())
         # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
         refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
         ran[i] = _run(sources[i], context, runner, toolchains, refused)
+        dirty = dirty or ran[i][1] is not None
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))
     statuses, parts, gaps = [], [], []

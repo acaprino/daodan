@@ -89,3 +89,71 @@ def test_changed_premap_before_pipeline_sync_replaces_stale_structure(tmp_path):
     assert modules.ensure_graph(manifest)["state"] == "fresh"
     graph = modules.load_graph(modules.graph_name(manifest))
     assert [m["kind"] for m in graph["modules"]] == ["go-module"]
+
+
+def test_cargo_preserves_table_alias_and_target_without_claiming_a_resolution(tmp_path):
+    manifest = project(tmp_path, {"Cargo.toml": """
+[dependencies]
+serde = "1"
+[dev-dependencies]
+old = { package = "serde", version = "=1.0.200" }
+[target.'cfg(unix)'.build-dependencies]
+serde = { version = ">=1.0.210" }
+[workspace.dependencies]
+member = { path = "member" }
+"""})
+    record = premap.write(manifest, (premap.module_graph, premap.cargo))
+    assert not record["units"] and not record.get("package_graphs")
+    assert {(p["name"], p["version"], p.get("group"), p.get("target"), p.get("alias"))
+            for p in record["packages"]} == {
+        ("serde", "1", "dependencies", None, None),
+        ("serde", "=1.0.200", "dev-dependencies", None, "old"),
+        ("serde", ">=1.0.210", "build-dependencies", "cfg(unix)", None),
+    }
+
+
+def test_condition_errors_leave_sibling_constraints_and_no_credentials(tmp_path):
+    manifest = project(tmp_path, {"pyproject.toml": """[tool.poetry]
+name = "app"
+[tool.poetry.dependencies]
+demo = [{version="^2", python=">=3.12"}, {version="~1", python="<3.12"}]
+broken = {version="*", markers="python_version ???"}
+remote = {git="https://u:do-not-export@example.org/project"}
+"""})
+    facts = premap.write(manifest, (premap.module_graph, premap.python_build))
+    assert "packages" in facts, facts["gaps"]
+    rows = [p for p in facts["packages"] if p["name"] == "demo"]
+    assert len(rows) == 2 and len({p["marker"] for p in rows}) == 2
+    assert any(g.get("cause") == "invalid Poetry constraint" for g in facts["gaps"])
+    assert "do-not-export" not in json.dumps(facts)
+
+
+def test_project_history_keeps_declaration_resolution_and_installation_separate(tmp_path):
+    from contextlib import closing
+
+    from daodan.core import project_file, project_rows
+    from test_codebase_map_project_file import ANALYSIS, HASHES, _envelope
+
+    def rows(version):
+        envelope = _envelope()
+        module = next(e for e in envelope["entities"] if e["ref"] == "module:core")
+        module.update(libraries=[dict(ecosystem="pypi", name="demo", version=version, marker='sys_platform == "win32"',
+                                     group="project.dependencies", path="pyproject.toml", line=4, sources=["reader@1"])],
+                      resolved_libraries=[dict(ecosystem="pypi", name="demo", version="2", direct=True,
+                                               path="uv.lock", sources=["uv@1"])],
+                      installed_libraries=[dict(ecosystem="pypi", name="demo", version="1", source="venv")])
+        return project_rows.from_envelope(envelope, HASHES)
+
+    path = tmp_path / "demo.daodan"
+    source = {"git_commit": "a" * 40}
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows(">=1"), {}), author="daodan")
+    with closing(project_file.open_project(path, write=True)) as db:
+        project_file.analyse(db, rows=rows(">=2"), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")
+        assert len(project_file.history(db)) == 2
+        core = next(e for e in project_rows.to_envelope(db)["entities"] if e["ref"] == "module:core")
+        assert core["libraries"][0]["version"] == ">=2"
+        assert core["libraries"][0]["group"] == "project.dependencies"
+        assert core["resolved_libraries"][0]["sources"] == ["uv@1"]
+        assert core["installed_libraries"][0]["version"] == "1"
+        assert len(app_view._dependencies(core)) == 3

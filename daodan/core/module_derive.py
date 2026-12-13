@@ -209,27 +209,20 @@ def _call_edges(store, symbol_owner: dict[str, dict[str, list[str]]], file_owner
     return calls
 
 
+def _empty_unit(directory: str) -> dict:
+    return {"directory": directory, "name": None, "aliases": [], "kinds": [], "ecosystems": [],
+            "description": None, "manifests": [], "evidence": [], "declarations": {}, "dependencies": set(),
+            "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [], "registered_by": []}
+
+
 def _merge_units(units: list[dict]) -> dict[tuple[str, str, str | None], dict]:
-    """Complementary manifests share a unit; independent build systems do not."""
+    """Complementary manifests share a unit. Independent build systems do not."""
     by_directory: dict[tuple[str, str, str | None], dict] = {}
     for unit in sorted(units, key=lambda u: (u["directory"].count("/"), u["directory"], u["path"])):
         key = (unit["directory"], _family(unit["ecosystem"]), unit.get("slot"))
-        merged = by_directory.get(key)
-        declarations = merged["declarations"] if merged else {}
-        for name in unit["dependencies"]:
-            path = unit.get("dependency_files", {}).get(name, unit["path"])
-            declarations.setdefault(path, set()).add(name)
-        if merged is None:
-            by_directory[key] = {
-                "directory": unit["directory"], "name": unit["name"], "aliases": list(unit["aliases"]),
-                "kinds": [unit["kind"]], "ecosystems": [unit["ecosystem"]], "description": unit["description"],
-                "manifests": [unit["path"]], "evidence": [{"path": unit["path"], "line": unit["line"]}],
-                "declarations": declarations,
-                "dependencies": set(unit["dependencies"]), "versions": {unit["path"]: dict(unit["versions"])},
-                "sdks": {unit["path"]: unit["sdks"]} if unit.get("sdks") else {},
-                "path_dependencies": list(unit["path_dependencies"]),
-                "patterns": [(pattern, unit["path"]) for pattern in unit["members"]], "registered_by": []}
-            continue
+        merged = by_directory.setdefault(key, _empty_unit(unit["directory"]))
+        if unit["dependencies"]:
+            merged["declarations"].setdefault(unit["path"], set()).update(unit["dependencies"])
         if merged["name"] is None:
             merged["name"] = unit["name"]
         elif unit["name"] and unit["name"] != merged["name"] and unit["name"] not in merged["aliases"]:
@@ -268,23 +261,30 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
                     if any(ch in pattern for ch in "*?[") and not (
                             "pnpm" in merged["ecosystems"] and _join(member, "package.json") in inventory.headers):
                         continue  # pnpm can explicitly register a package pending its model
-                    by_directory[member_key] = {
-                        "directory": member, "name": None, "aliases": [], "kinds": ["workspace-member"],
-                        "ecosystems": [merged["ecosystems"][0]], "description": None, "manifests": [],
-                        "evidence": [], "dependencies": set(), "declarations": {}, "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [],
-                        "registered_by": []}
+                    by_directory[member_key] = {**_empty_unit(member), "kinds": ["workspace-member"],
+                                                "ecosystems": [merged["ecosystems"][0]]}
                 site = {"path": manifest, "line": inventory.line_of(manifest, pattern)}
                 by_directory[member_key]["registered_by"].append((key, site))
                 by_directory[member_key]["evidence"].append(site)
 
 
-def _build_module(inventory: _Inventory, merged: dict, by_directory: dict) -> dict:
+def _children(directories) -> dict[str, list[str]]:
+    """Nearest ancestor in the directory set. Only direct children exclude files from a parent's ownership."""
+    children = {d: [] for d in directories}
+    children.setdefault(".", [])
+    for directory in sorted(children):
+        for parent in PurePosixPath(directory).parents:
+            if parent.as_posix() in children:
+                children[parent.as_posix()].append(directory)
+                break
+    return children
+
+
+def _build_module(inventory: _Inventory, merged: dict, excluded: list[str]) -> dict:
     name = merged["name"] or PurePosixPath(merged["directory"]).name or PurePosixPath(inventory.root).name
     basename = PurePosixPath(merged["directory"]).name
     if basename and basename != name and basename not in merged["aliases"]:
         merged["aliases"].append(basename)
-    nested = sorted({d for d, *_ in by_directory if d != merged["directory"] and _inside(d, merged["directory"])})
-    excluded = [d for d in nested if not any(_inside(d, other) for other in nested if other != d)]
     kinds = sorted(set(merged["kinds"]))
     named = merged["name"] is not None
     return {
@@ -309,7 +309,7 @@ def _virtual_source_tree(inventory: _Inventory, build_modules: list[dict]) -> li
     build_dirs = sorted({m["members"][0]["path"] for m in build_modules if m["members"]})
     if "." in build_dirs:
         return []
-    excluded = [d for d in build_dirs if not any(_inside(d, other) for other in build_dirs if other != d)]
+    excluded = _children(build_dirs)["."]
     read_manifests = {mf for m in build_modules for mf in m["manifests"]} | {DECLARED_FILE}
     uncovered = [rel for rel in inventory.files
                  if rel not in read_manifests and not any(_inside(rel, d) for d in excluded)]
@@ -673,7 +673,8 @@ def _build_units(inventory: _Inventory):
     gaps = list(unread)
     by_directory = _merge_units(units)
     _register_members(inventory, by_directory, gaps)
-    return units, by_directory, [_build_module(inventory, merged, by_directory) for merged in by_directory.values()], gaps
+    children = _children(d for d, *_ in by_directory)
+    return units, by_directory, [_build_module(inventory, m, children[m["directory"]]) for m in by_directory.values()], gaps
 
 
 def build_graph(inventory: _Inventory) -> dict:
@@ -885,12 +886,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
         resolved_units.append((unit, ident))
 
     if added_dirs:
-        build_dirs = sorted({m["members"][0]["path"] for m in modules if m["provenance"] == "build" and m.get("members")})
+        children = _children(m["members"][0]["path"] for m in modules if m["provenance"] == "build" and m["members"])
         for module in modules:
             if module["provenance"] in PHYSICAL and module.get("members"):
-                here = module["members"][0]["path"]
-                nested = sorted(d for d in build_dirs if d != here and _inside(d, here))
-                module["excluded"] = [d for d in nested if not any(_inside(d, other) for other in nested if other != d)]
+                module["excluded"] = children[module["members"][0]["path"]]
 
     _measure_modules(inventory, modules, excluded_paths)
     modules = [m for m in modules if not (
@@ -971,6 +970,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
                 edges.add("declares", src_id, dst, "confirmed", unit.get("origin") or site)
     packages = premap_record.get("packages") or ()
     scoped = package_scopes(modules, packages)
+    additions: dict[str, set[str]] = {}
     for package in packages:
         if not package.get("name") or package.get("optional"):
             continue
@@ -982,9 +982,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
             else:
                 targets = [ident for ident, sign in targets.items() if not sign.get("optional")]
             for ident in targets:
-                module = by_id[ident]
-                module["external"] = sorted({*module["external"], package["name"]})
-                module["dependencies"] = sorted({*module["dependencies"], package["name"]})
+                additions.setdefault(ident, set()).add(package["name"])
+    for ident, names in additions.items():
+        for field in ("external", "dependencies"):
+            by_id[ident][field] = sorted(names.union(by_id[ident][field]))
     for gap in premap_record.get("gaps") or ():
         if not (gap.get("remedy") or gap["kind"].startswith("model_")):
             continue

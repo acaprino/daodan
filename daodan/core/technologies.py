@@ -238,13 +238,13 @@ def _placed(sign: dict, declared: dict) -> dict:
     return {**sign, "line": line} if line else sign
 
 
-def derive(manifest: Path, registry: dict, facts: dict) -> dict:
-
+def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inputs=None) -> dict:
     """The stack record of `manifest` from the registry, the stack step's record and the pre-map's `facts`; the signs of the
     sources the recogniser did not run come from the record beside `manifest`, as it is before this one replaces it
     (`merge`)."""
-    recognized = stack_recognition.ensure(manifest, registry)
-    digest, root, target = _inputs(manifest, registry, facts, recognized)
+    if recognized is None:
+        recognized = stack_recognition.ensure(manifest, registry)
+    digest, root, target = inputs or _inputs(manifest, registry, facts, recognized)
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
@@ -334,7 +334,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                 continue
             version = declaration.get("version")
             key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration),
-                   pkg_path, declaration.get("group"), version)
+                   pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"), version)
             previous = libraries.get(key)
             scoped_package = targets[unit["id"]] if targets else {}
             if previous and not (previous.get("optional") and not scoped_package.get("optional")) and (
@@ -344,7 +344,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
                          or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
-                **{k: declaration[k] for k in ("marker", "sources", "group", "role", "conflicts") if declaration.get(k)},
+                **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role", "conflicts") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
@@ -452,11 +452,12 @@ def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
     registry = service_registry.load()
     stack = stack_recognition.ensure(manifest, registry)
     facts = premap.ensure(manifest) if facts is None else facts
-    record = _read(manifest, _inputs(manifest, registry, facts, stack)[0])
+    inputs = _inputs(manifest, registry, facts, stack)
+    record = _read(manifest, inputs[0])
     if record is None:
         target = path(manifest)
         confinement.reject_link_chain(target)
-        record = derive(manifest, registry, facts)
+        record = derive(manifest, registry, facts, recognized=stack, inputs=inputs)
         descriptor, name = tempfile.mkstemp(prefix=".technologies-", dir=target.parent)
         try:
             with os.fdopen(descriptor, "wb") as stream:

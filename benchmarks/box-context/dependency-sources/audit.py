@@ -41,7 +41,7 @@ def project(name, work):
 
 
 def key(p):
-    return p["ecosystem"], p["name"].casefold(), premap._file(p["declared_in"]), premap.package_variant(p) or ""
+    return p["ecosystem"], p["name"].casefold(), premap._file(p["declared_in"]), (premap.package_variant(p) or "", p.get("group") or "", p.get("target") or "")
 
 
 def fork_overlap(packages, rows):
@@ -174,7 +174,7 @@ def measure(name, work, sources, mode):
         if mode == "npm":
             metrics["query"] = npm_output(read, record, False)
             metrics["lock"] = npm_output(read, record, True)
-        return dict(commit=commit, stack=stack["ran"], stack_gaps=stack["gaps"][:2],
+        return dict(commit=commit, units=len(record["units"]), workspaces=record.get("workspace", []), stack=stack["ran"], stack_gaps=stack["gaps"][:2],
                     forced=[s.NAME for s in sources if s not in selected],
                     status={s["source"].split("@")[0]: s["state"] for s in record["sources"]},
                     gaps=[(g.get("source"), g["kind"], str(g.get("detail", ""))[:180])
@@ -202,6 +202,8 @@ def main():
             try:
                 row = measure(name, Path(work), sources, args.mode)
                 print(name, row["total"], row["stack"], row["gaps"][:1], flush=True)
+                if args.mode not in ("static", "stack"):
+                    print("units", row["units"], "workspaces", row["workspaces"], "models", row["status"], "graphs", row["graphs"], "answers", row["approvals"], flush=True)
             except Exception as error:
                 row = {"error": f"{type(error).__name__} {str(error)[:250]}"}
                 print(name, row, flush=True)

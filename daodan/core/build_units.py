@@ -274,9 +274,9 @@ def python_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dic
                     from poetry.core.factory import Factory
                     try:
                         marker = str(Factory.create_dependency(name, conditions).marker)
-                    except (ValueError, TypeError, AttributeError):
+                    except Exception as error:  # poetry-core also raises its vendored parser errors containing raw input
                         gaps.append({"kind": "manifest_unreadable", "cause": "invalid Poetry constraint",
-                                     "detail": f"Invalid condition in {where}.{name}.",
+                                     "detail": f"{type(error).__name__} in {where}.{name}.",
                                      "remedy": "Correct the Poetry marker, Python or platform constraint."})
                 packages.append({"ecosystem": "pypi", "name": name, "group": where,
                                  "declared_in": f"{rel}#L{line}" if line else rel,
@@ -295,7 +295,7 @@ def _python_unit(rel, name, parsed):
 def _pyproject(inv, rel, text):
     if rel in python_manifests.uv_manifests(inv):
         return []  # python_build reports the declarations. uv owns units, members and local edges.
-    data = tomllib.loads(text)
+    data = python_manifests.document(inv, rel, text)
     project, tool = _table(data.get("project")), _table(data.get("tool"))
     poetry, uv = _table(tool.get("poetry")), _table(tool.get("uv"))
     name = project.get("name") or poetry.get("name")
@@ -327,7 +327,7 @@ def _pyproject(inv, rel, text):
 def _setup_cfg(inv, rel, text):
     if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
         return []
-    parser, groups = python_manifests.setup_cfg(text)
+    parser, groups = python_manifests.document(inv, rel, text)
     name = parser.get("metadata", "name", fallback=None)
     return [_python_unit(rel, name.strip() if name else None, _python_requirements(groups, inv, rel))]
 
@@ -335,7 +335,7 @@ def _setup_cfg(inv, rel, text):
 def _setup_py(inv, rel, text):
     if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
         return []
-    values = python_manifests.setup_keywords(text)
+    values = python_manifests.document(inv, rel, text)
     unit = _python_unit(rel, values.get("name"), _python_requirements(python_manifests.setup_groups(values), inv, rel))
     if not unit["name"]:
         unit["gaps"].append({"kind": "not_executed", "cause": "no static name",

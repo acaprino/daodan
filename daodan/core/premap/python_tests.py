@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import configparser
 from pathlib import PurePosixPath
-import tomllib
 
 from daodan.core import python_manifests
 from daodan.core.build_units import normalize_pypi_name
@@ -58,24 +57,16 @@ def _named(data: dict) -> str | None:
     return next((where for where, table in python_manifests.poetry_tables(data) if any(map(_is_pytest, table))), None)
 
 
-def _pyproject(text: str) -> str | None:
-    """Where a `pyproject.toml` declares pytest: its configuration table, else the first list naming it."""
-    data = tomllib.loads(text)
+def _pyproject(inventory, rel: str, text: str):
+    data = python_manifests.document(inventory, rel, text)
     configured = python_manifests.table(data.get("tool")).get("pytest")
+    where = _named(data) or ""
+    section = where
     if isinstance(configured, dict):
-        return "tool.pytest.ini_options" if "ini_options" in configured else "tool.pytest"
-    return _named(data)
-
-
-def _listed(rel: str, text: str, declared: str | None) -> dict | None:
-    """The `deps` a file lists for pytest (the module's docstring), None when its restore installs them."""
-    if requirements.is_requirements(rel):
-        return {"declared_in": rel, "requirements": [f"-r {PurePosixPath(rel).name}"]} if declared else None
-    if PurePosixPath(rel).name != "pyproject.toml":
-        return None
-    where = _named(tomllib.loads(text)) or ""
-    return next(({"declared_in": f"{rel}#{where}", key: [where[len(prefix):]]} for prefix, key in LISTS
-                 if where.startswith(prefix)), None)
+        section = "tool.pytest.ini_options" if "ini_options" in configured else "tool.pytest"
+    listed = next(({"declared_in": f"{rel}#{where}", key: [where[len(prefix):]]} for prefix, key in LISTS
+                   if where.startswith(prefix)), None)
+    return (f"{rel}#{section}" if section else None), listed
 
 
 def _section(text: str, name: str) -> bool:
@@ -89,9 +80,6 @@ def _pytest(rel: str, text: str) -> str | None:
     name = PurePosixPath(rel).name
     if name in CONFIGS:
         return rel
-    if name == "pyproject.toml":
-        where = _pyproject(text)
-        return f"{rel}#{where}" if where else None
     if name in ("tox.ini", "setup.cfg"):
         section = "pytest" if name == "tox.ini" else "tool:pytest"
         return f"{rel}#{section}" if _section(text, section) else None
@@ -181,8 +169,12 @@ def run(context):
             continue
         try:
             text = inventory.text(rel)
-            declared = _pytest(rel, text)
-            named = _listed(rel, text, declared)
+            if name == "pyproject.toml":
+                declared, named = _pyproject(inventory, rel, text)
+            else:
+                declared = _pytest(rel, text)
+                named = ({"declared_in": rel, "requirements": [f"-r {name}"]}
+                         if declared and requirements.is_requirements(rel) else None)
         except (ValueError, configparser.Error) as error:
             gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                          "detail": str(error), "remedy": "Check the test configuration syntax."})
