@@ -10,4 +10,4 @@ const payload = await analyser({ provider });
 const sites = flatten(payload, { merge: true }).mentions.map(({ tech, host, path, line }) =>
   [tech, host, path, line]
 );
-console.log(JSON.stringify(sites));
+console.log(JSON.stringify({ sites, rss: process.memoryUsage().rss, peakKiB: process.resourceUsage().maxRSS }));

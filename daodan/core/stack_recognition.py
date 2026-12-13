@@ -490,8 +490,9 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
         return None
     # Node or the network may have come since the tool failed, unless this process remembers the failure or derived this
     # record itself: a timeout or an exit with an error is not remembered as an install is.
-    if (not stack_analyser._failed and (retry_failed or (str(path(manifest)), digest) not in _derived)
-            and any(g.get("kind") in ("checker_failed", "host_contract_missing", "evidence_malformed")
+    if ((retry_failed or (str(path(manifest)), digest) not in _derived)
+            and any(g.get("kind") == "checker_failed" and not stack_analyser._failed
+                    or g.get("kind") in ("host_contract_missing", "evidence_malformed")
                     or g.get("kind") == "host_values_unreadable" and g.get("reason") in ("parser", "unreadable")
                     for g in record.get("gaps", ()))):
         return None

@@ -387,12 +387,13 @@ def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
-    with mock.patch.object(stack_analyser, "run", side_effect=RuntimeError("no Node")):
+    with mock.patch.object(stack_analyser, "run", side_effect=RuntimeError("https://user:canary@api.telegram.org/")):
         result = pipeline.run(manifest, listeners=[seen.append], stop="recognize_stack")
     assert "failed" not in result["recognize_stack"]
     said = [e for e in seen if e["kind"] == "gap" and e["step"] == "recognize_stack"
             and e["data"]["gap"]["kind"] == "checker_failed"]
-    assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError: no Node", "stack-analyser")]
+    assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError", "stack-analyser")]
+    assert "canary" not in str(seen) and "canary" not in str(result)
 
 
 def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remedy(tmp_path):

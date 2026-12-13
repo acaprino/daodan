@@ -14,6 +14,12 @@ import urllib.request
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# Sites from b972a8222. Review a diff before accepting new ground truth for a pinned project.
+BASELINE = {
+    "atuin": "68434716e2a15d0d7db638a3e2638099ab5ce330d306e5867ecbfff4e6a8db58",
+    "healthchecks": "d52542ed4750133c3f3483e710e6e735338e4f8455dee91b7a61b638b5f737b5",
+    "caprine": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+}
 SOURCES = {
     "client.py": "# \"https://api.telegram.org\"\nu = f\"https://api.telegram.org/{token}\"",
     "client.js": "// \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/${token}`;",
@@ -119,13 +125,17 @@ def test_measure(tmp_path, name):
         shutil.copyfile(project / rel, verified / rel)
     result = subprocess.run(["node", Path(__file__).with_name("mentions.mjs"), verified],
                             cwd=tmp_path, timeout=300, capture_output=True, check=True)
-    api = sorted(json.loads(result.stdout.splitlines()[-1]))
+    probe = json.loads(result.stdout.splitlines()[-1])
+    api = sorted(probe["sites"])
+    print("HOST-RSS", name, "api_kib", probe["rss"] // 1024, "peak_kib", probe["peakKiB"], flush=True)
     print("HOST-API", name, len(api), "only API", [s for s in api if s not in sites][:30],
           "only Daodan", [s for s in sites if s not in api][:30], flush=True)
     assert api == sites
     if name == "literals":
         assert actual == EXPECTED
         assert len(actual) == len(sites)
+    else:
+        assert summary["digest"] == BASELINE[name]
 
 
 if __name__ == "__main__":
