@@ -724,6 +724,9 @@ test('projects only sited host mentions, including child components and safe gap
       'bad.json': '{"url": "https://api.telegram.org/canary",}',
       'other/package.json': '{"dependencies":{"https://user:canary@api.telegram.org":"1"}}',
       'invalid/package.json': '{"url": https://api.telegram.org/canary}',
+      'pubspec.yaml': 'name: client\nurl: !secret https://user:canary@example.org/',
+      'compose.yml': 'services: {}\nurl: !secret https://user:canary@example.org/',
+      '.github/workflows/jobs.yml': 'jobs: {}\nurl: !secret https://user:canary@example.org/',
     },
     ['--evidence-only']
   );
