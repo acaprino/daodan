@@ -80,6 +80,6 @@ Left as they are, with the reason:
   enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`,
   `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`.
 - Other trees are not syntax trees and are walked beside their data: PyYAML nodes (`premap/compose.py`,
-  `premap/command_nodes.py`, `registry_hosts.py`), the component tree of stack-analyser (`stack_recognition.py`,
+  `premap/command_nodes.py`), the component tree of stack-analyser (`stack_recognition.py`,
   `daodan/ui/__init__.py`), folders (`stack_recognition.py`, `tree_scope.py`), the tree of observed calls
   (`observed_entries.py`).

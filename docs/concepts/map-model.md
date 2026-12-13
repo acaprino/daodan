@@ -215,7 +215,7 @@ technology appears ([ADR](../adr/2026-11-26-show-frameworks-and-tools-as-technol
 - All technology nodes sit under one abstract group, «Tecnologie» (`group:technologies`), which opens into them.
   This keeps the first graph small.
 - A **service** a file declares is an external node, drawn beside the modules, with a `uses` edge from each file
-  that shows it. Where a file only mentions the service the edge is `uncertain`.
+  that declares it. An endpoint mentioned in another file gives that file no edge.
 - A **library** is not a node. A module shows the frameworks and libraries of the registry it declares as tiles
   (logos on the module), and counts its other declared packages.
 - A technology that is only mentioned is neither a node nor a tile.

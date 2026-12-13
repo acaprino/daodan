@@ -23,7 +23,7 @@ found: CMake 10, .NET 9, Mix 4, autotools 1, sbt 1. The owner accepted that loss
 - One recognizer: the owner's fork `acaprino/stack-analyzer-daodan`. It recognizes what the project's files declare;
   what the code uses without declaring it (an HTTP call to a service with no SDK) is left to the flow analysis. No
   second recognizer is in the product: the registry (`daodan/data/service-registry.json`) names technologies (name,
-  category, type, site, mark, hosts) and detects none, and `registry_hosts.check_hosts` adds only `mentioned` signs.
+  category, type, site, mark, hosts) and validates host pairs against the pinned catalogue.
 - `recognize_stack` runs before `find_modules` and reads only the inventory of `list_files` (`RecognizeStack`,
   `INPUTS = ("inventory",)`, in `daodan/core/pipeline/__init__.py`). The fork runs at most once per analysis, the
   same in the fast scan (`fast_scan`) and the full one. It receives a temporary copy of the inventoried files, each checked
@@ -38,17 +38,17 @@ found: CMake 10, .NET 9, Mix 4, autotools 1, sbt 1. The owner accepted that loss
   `_environment`). It reads files and executes nothing of the project (`RecognizeStack.EXECUTES = "no"`).
 - Every sign keeps its source, its file and its line when known (`stack_recognition._signs`). The fork's evidence is
   `declared`, except an environment variable (`env`), which is `mentioned`; image, action and Terraform evidence is a
-  `package` sign (`stack_recognition.SIGN_OF`). A URL host that `registry_hosts` finds (tree-sitter over source string
-  literals, and JSON and YAML values) is `mentioned`. A technology with only `mentioned` signs is no module's
+  `package` sign (`stack_recognition.SIGN_OF`). A URL host from the fork's separate `mentions` array is always
+  `mentioned`. The [December 13 comparison](../../benchmarks/service-hosts/README.md) retires the second Python pass. A technology with only `mentioned` signs is no module's
   technology and no graph node (`technologies.derive`).
-- The build tools the fork names (`stack_recognition.tools`: the ids of `category` `tool` with a `stack-analyser`
+- The build tools the fork names (`stack_recognition.tools`: the ids of `category` `tool` with a declared `stack-analyser`
   sign) choose the sources of `find_modules` through `daodan/data/build-tools.json` (`{registry id: [source NAME,
   ...]}`, loaded as `premap.BUILD_TOOLS`, applied by `premap._chosen` with a `CatalogRouter`). A listed source runs
   only when a named tool lists it; a source not in the file always runs; with no stack record of this inventory, or
   when the fork did not run (`tools` is `null`), every source runs.
-- After `find_modules`, `technologies.ensure` gives each module the technologies its files declare. A scan replaces
-  only the signs of the sources it ran (`stack_recognition.SOURCES`); the others stay while their file exists, each
-  with the scan that made it (`technologies.merge`). A technology stays while it has one sign.
+- After `find_modules`, `technologies.ensure` gives each module the technologies its files declare. A completed scan replaces
+  all signs. On failure `technologies.merge` can retain earlier signs with their scan id while their file exists.
+  For hosts the inventory, registry and scanner inputs must also match. A retained sign stays a mention.
 - What the fork misses becomes a rule of the fork, never code in Daodan: the rule goes into the fork, then
   `stack_analyser.VERSION` is raised.
 
@@ -77,7 +77,7 @@ found: CMake 10, .NET 9, Mix 4, autotools 1, sbt 1. The owner accepted that loss
   `test_the_real_stack_analyser_runs_nothing_of_the_project`, run on Modal by `.github/workflows/modal.yml`).
 - An install that fails (no network, no disk) is remembered for the life of the process (`stack_analyser._remembered`):
   later scans return the same gap, whose remedy says to restart Daodan. A failed run (an error exit, an output that is
-  not a JSON object, `stack_analyser.TIMEOUT`) is a `checker_failed` gap; the host mentions still come out, and the
+  not a JSON object, `stack_analyser.TIMEOUT`) is a `checker_failed` gap. No second detector runs. The
   next `recognize_stack` runs the fork again (`stack_recognition._read`, `retry_failed`).
 
 ## Evidence

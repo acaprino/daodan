@@ -16,7 +16,7 @@ which build-tool sources and framework readers to run
 |---|---|
 | **Step ID** | `recognize_stack` (`RecognizeStack` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`: the listed files with their `raw_hash` and `language`, the `root`, the header's `excluded` |
-| **Writes** | `stack.json` (`daodan/stack/v2`) beside the snapshot: `found` (technologies with their signs), `tools` (the recognized build tools; `null` when the scanner did not run), `ran` (the sources that ran), `checkers`, `gaps`, `inputs_digest`, `inventory_digest` |
+| **Writes** | `stack.json` (`daodan/stack/v3`) beside the snapshot: `found` (technologies with their signs), `tools` (the recognized build tools; `null` when the scanner did not run), `ran` (the sources that ran), `checkers`, `gaps`, `inputs_digest`, `inventory_digest` |
 | **Executes project code** | Never (`EXECUTES = "no"`): the scanner reads files, on Daodan's pinned Node, outside the project |
 | **Failure policy** | Non-fatal (`WITHOUT`): the analysis goes on without technologies. A scanner failure is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here |
 | **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A record with a scanner `checker_failed` gap is stale, so the step runs the scanner again, unless this process remembers a failed install (`stack_analyser._failed`); so is one whose missing grammar has become available. A fresh record is skipped |
@@ -31,9 +31,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
 | Module | Role |
 |---|---|
-| [`daodan/core/stack_recognition.py`](../../../daodan/core/stack_recognition.py) | Stages the inventoried files, runs the scanner and the host check, turns evidence into signs, writes `stack.json`; `tools`, `named`, `found_ids` and `imports` serve the later steps |
+| [`daodan/core/stack_recognition.py`](../../../daodan/core/stack_recognition.py) | Stages the inventoried files, runs the scanner once, turns evidence into signs, writes `stack.json`; `tools`, `named`, `found_ids` and `imports` serve the later steps |
 | [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | The pinned scanner release (`VERSION`, `URL`, `SHA256`): install on first use, isolated run (`run`), its rule catalogue (`catalogue`) |
-| [`daodan/core/registry_hosts.py`](../../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON and YAML values against the registry's `hosts` (`check_hosts`); the files named in `LOCKFILES` are skipped |
 | [`daodan/core/service_registry.py`](../../../daodan/core/service_registry.py) | Lookup over `daodan/data/service-registry.json` (`load`, `entry_category`); it holds no detection rule |
 | [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates the registry from the scanner's catalogue, the CNCF Landscape, Simple Icons, Rune Brands and `registry-additions.json`; computes each entry's `support` (`full`, `partial`, `none`); holds `READERS` and `SURFACES`. `check` refuses a sign in an entry or an addition ([ADR](../../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)) |
 
@@ -42,8 +41,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 Only [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 `stack-analyser` with Daodan's additional rules, recognizes technologies
 ([ADR](../../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)). What the fork adds to the
-upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md). `registry_hosts` adds only
-`mentioned` signs. The registry names technologies; it detects none.
+upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md). The registry supplies metadata and validates
+the service and host pairs exported by the fork.
 
 1. **Install.** `stack_analyser.cli` downloads the release once into `engines/stack-analyser/<VERSION>/` of Daodan's
    shared folder (`engine_tools.shared_engine_dir`) and checks its SHA-256. `stack_analyser.node` installs Daodan's
@@ -62,7 +61,10 @@ upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md)
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
    ([ADR](../../adr/2026-12-06-stack-and-manifests.md)).
-6. **Host mentions.** `registry_hosts.check_hosts` runs whether or not the scanner did.
+6. **Host mentions.** `--evidence-only` includes `mentions` at each component and `hostGaps` at the root.
+   Each mention has exactly `tech`, `host`, `path`, `line`. Keep the site once per service and exact catalogue
+   hostname on an inventoried file, with a positive line. Only the fork parses URLs. See the [measurements and
+   parser limits](../../../benchmarks/service-hosts/README.md).
 7. **Record.** `found` joins the signs with the registry entry (`name`, `kind`, `category`, `type`, `site`, `mark`).
    `tools` is the ids of `category` `tool` that the scanner itself found.
 
@@ -74,7 +76,7 @@ upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md)
 | `value` | The matched token: package name, image, file name, import, URL host |
 | `path`, `line` | Project-relative file and 1-based line; `line` is `null` for a file-level sign |
 | `strength` | `declared`, or `mentioned` for `env` and `host` signs |
-| `source` | `stack-analyser` or `registry_hosts` |
+| `source` | `stack-analyser`, with `@<version>` appended for host mentions |
 
 A technology with only `mentioned` signs is no module's technology and no node of the map: see the
 [map model](../../concepts/map-model.md). For example, a `pom.xml` that declares
@@ -88,14 +90,14 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 
 | Kind | Cause |
 |---|---|
-| `checker_failed` | The scanner (`checker: "stack-analyser"`) or the host check (`checker: "host"`) did not finish: Node or the release could not be downloaded or verified, a file could not be staged, the run exited with an error, timed out or answered no JSON object. For the scanner `tools` is `null`; the host mentions stay |
+| `checker_failed` | The scanner (`checker: "stack-analyser"`) did not finish: Node or the release could not be downloaded or verified, a file could not be staged, the run exited with an error, timed out or answered no JSON object. `tools` is `null` and there are no new host observations |
 | `perimeter_entry_left_out` | An `ignore` entry the scanner would refuse (a drive letter, a `..` segment) is not passed: the scanner enters that path and its evidence is dropped afterwards |
 | `evidence_malformed` | Evidence items or components of the wrong shape, counted and dropped |
 | `evidence_without_technology` | Evidence items that name no technology, counted |
 | `evidence_outside_snapshot` | Evidence on paths the inventory does not hold: the count and the first five paths |
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
-| `host_values_unreadable` | A file whose values the host check could not read (over the parse size limit, or not parseable) |
-| `source_grammar_unavailable` | The tree-sitter grammar of a source file is not installed: its string literals are not checked for hosts |
+| `host_values_unreadable` | One file and a reason from the fork (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
+| `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
 
 A failed install (Node or the release) is remembered by the process (`stack_analyser._remembered`): later scans return
 the same gap without retrying, and its remedy says to restart Daodan. A run-time failure is not remembered: the next
@@ -107,7 +109,7 @@ scan runs the scanner again.
   `CatalogRouter`, described in
   [Pipeline orchestration](../services/pipeline-orchestration.md#gating-the-sources-of-steps-4-and-5-catalogrouter).
 - [04 · `find_modules`](04-find-modules.md) runs the pre-map sources that `daodan/data/build-tools.json` names only
-  for the tools found (`stack_recognition.named`), then `technologies.ensure` writes `technologies.json`: it merges the
+  for the tools declared (`stack_recognition.named`), then `technologies.ensure` writes `technologies.json`: it merges the
   signs (`technologies.merge`) and gives each module the technologies its files declare.
 - [05 · `find_entry_points`](05-find-entry-points.md) chooses the framework readers from `found_ids`
   (`registry_build.READERS`).
