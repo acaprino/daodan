@@ -176,3 +176,11 @@ and do not isolate the cost of each parser.
   passed 6,077 tests and 1,613 subtests in 276 s on 32 shards. There were 234 skips, 9 warnings and
   zero failures. A later upstream change to the opt-in Kiri runtime test did not change production code.
   Neither test count includes the separate four-case host benchmark.
+- [Focused Python coverage](https://github.com/acaprino/daodan/actions/runs/49130432620) ran 226 tests
+  and 28 subtests at `9e2e68728` with pytest-cov in a separate Modal image. The nine test files cover
+  1,243 of 1,465 statements (85%) across five modules. Coverage was 96% for `stack_analyser`, 94% for
+  `stack_recognition`, 85% for `technologies`, 84% for `service_registry` and 75% for `registry_build`.
+  These are statement counts on the focused selection. The fork workflow runs Vitest without coverage.
+- [Verify on develop](https://github.com/acaprino/daodan/actions/runs/49130827566) passed on Linux
+  and Windows, including 262 viewer checks, 48 taxonomy and reference tests and 132 security
+  and version tests with 14 integration cases deselected.
