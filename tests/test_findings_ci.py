@@ -42,9 +42,6 @@ def tail(path: Path, size: int = 2500) -> str:
 
 # ------------------------------------------------------------------------------------------------ services
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The services of a GitHub job that runs in a `container:` or under an `if` the evaluator cannot resolve vanish "
-    "from the pre-map with no gap (F3, R3-7)"))
 def test_the_services_of_a_container_job_and_of_an_unresolved_if_are_kept_or_told():
     """Two jobs as `workflow_linux.mjs` annotates them (`daodanUbuntu: null`): `a` runs in `container: node:22` with
     redis, `b` has `if: github.event_name == 'push'` and postgres. Correct: each service is in `services` (redis with
@@ -63,8 +60,6 @@ def test_the_services_of_a_container_job_and_of_an_unresolved_if_are_kept_or_tol
         assert services["redis"]["host"] == "redis", seen
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The services of a GitLab job guarded by `rules: [{if: ...}]` vanish from the pre-map with no gap (F3, R3-7)"))
 def test_the_services_of_a_gitlab_job_with_rules_are_kept_or_told():
     """A GitLab job with `rules: [{if: ...}]` and `services: [postgres:16]`. Correct: postgres in `services`, or a gap
     names it."""

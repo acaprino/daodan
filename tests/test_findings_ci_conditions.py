@@ -172,20 +172,35 @@ def test_documents_that_a_job_on_another_ubuntu_release_counts_as_the_image(eval
 
 # -------------------------------------------------------------------------------- what the reader keeps
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `container:` job, which the evaluator leaves unresolved, loses its services and its test command in the CI "
-    "reader with no gap (F3, C01.1, R1-A.1)"))
-def test_a_container_job_annotated_by_the_evaluator_keeps_its_services_and_tests_or_is_told(evaluate):
-    """`unit` runs `go test ./...` in `container: node:22` beside a postgres service; the same job without
-    `container:` declares both. Correct: the services and the test command are kept, or a gap names the job."""
-    job = {"runs-on": "ubuntu-latest", "container": "node:22", "services": {"db": {"image": "postgres:16"}},
-           "steps": [{"run": "go test ./..."}]}
-    plain, _ = read(evaluate({"on": "push", "jobs": {"unit": {k: v for k, v in job.items() if k != "container"}}}))
+CONTAINER_JOB = {"runs-on": "ubuntu-latest", "container": "node:22", "services": {"db": {"image": "postgres:16"}},
+                 "steps": [{"run": "go test ./..."}]}
+
+
+def container_job(evaluate) -> tuple[dict, list[dict]]:
+    """`unit` runs `go test ./...` in `container: node:22` beside a postgres service, as the evaluator annotates it;
+    the same job without `container:` declares both (the setup)."""
+    plain, _ = read(evaluate({"on": "push", "jobs": {"unit": {k: v for k, v in CONTAINER_JOB.items()
+                                                               if k != "container"}}}))
     if not {"services", "tests"} <= set(plain):
         pytest.fail(f"setup: the job without `container:` does not declare its service and tests: {sorted(plain)}")
-    facts, gaps = read(evaluate({"on": "push", "jobs": {"unit": job}}))
-    told = [g for g in gaps if "jobs.unit" in json.dumps(g)]
-    assert {"services", "tests"} <= set(facts) or told, {"facts": sorted(facts), "gaps": gaps}
+    return read(evaluate({"on": "push", "jobs": {"unit": CONTAINER_JOB}}))
+
+
+def test_a_container_job_annotated_by_the_evaluator_keeps_its_services_or_is_told(evaluate):
+    """Correct: the service is kept, or a gap names it (F3, C01.1, R1-A.1)."""
+    facts, gaps = container_job(evaluate)
+    told = [g for g in gaps if g.get("path", "").endswith("#jobs.unit.services.db")]
+    assert "services" in facts or told, {"facts": sorted(facts), "gaps": gaps}
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A `container:` job, which the evaluator leaves unresolved, loses its test command in the CI reader with no gap "
+    "(F3, C01.1, R1-A.1)"))
+def test_a_container_job_annotated_by_the_evaluator_keeps_its_tests_or_is_told(evaluate):
+    """Correct: the test command is kept, or a gap other than the one of its service names the job."""
+    facts, gaps = container_job(evaluate)
+    told = [g for g in gaps if "jobs.unit" in json.dumps(g) and ".services." not in g.get("path", "")]
+    assert "tests" in facts or told, {"facts": sorted(facts), "gaps": gaps}
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(

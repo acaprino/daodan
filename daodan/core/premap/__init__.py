@@ -586,6 +586,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
         value.append("renovate-ended-v1")
         value.append("renovate-preset-hosts-v1")
         value.append("gitlab-computed-services-v1")
+        value.append("ci-unstarted-services-v1")
     if maven in sources:
         value.append("maven-managed-versions-v1")
         value.append("maven-starts-v1")
