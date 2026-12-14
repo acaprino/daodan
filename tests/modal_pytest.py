@@ -113,7 +113,10 @@ image = (modal.Image.debian_slim(python_version="3.13")
                       "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
                       "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
                       "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0",
-                      "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43")
+                      "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43",
+                      # the Qt window of the GUI start test, in the image's Python 3.13: Debian's python3-pyqt5
+                      # is for its own python3, before the 3.12 the call recorder needs
+                      "PyQt5==5.15.11")
          .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}"))
 if LOCAL:
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]

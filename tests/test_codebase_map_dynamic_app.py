@@ -1250,13 +1250,14 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert "python3-tk" in prepare and "playwright" not in prepare
     assert f"DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + 60} {preparation.display.PRIVATE_SCREEN} " in execute
     out, site = tmp_path / "out", tmp_path / "site"
-    # the call recorder, as `app.scripts` puts it before the start: sys.monitoring needs the system's Python 3.12+
-    subprocess.run(["/usr/bin/python3", str(app.python_tests.RECORDER), "site", str(site)], check=True)
-    recorded = subprocess.run(["/usr/bin/python3", "-c", "import sys; print(hasattr(sys, 'monitoring'))"],
-                              capture_output=True, text=True, check=True).stdout.strip() == "True"
+    # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
+    # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
+    python = sys.executable
+    subprocess.run([python, str(app.python_tests.RECORDER), "site", str(site)], check=True)
+    recorded = sys.version_info >= (3, 12)
     recorder = {"PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]])],
+                    str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
                    env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_APP_ENV": json.dumps(recorder)},
                    check=True, timeout=60)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
@@ -1264,7 +1265,7 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
     if not recorded:  # said, not passed: the part below is what this test is for
-        pytest.skip("the image's /usr/bin/python3 is before 3.12: the calls of the start are not recorded")
+        pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
     # Qt waits in C: the recorder's thread answers, not the signal's handler
     first = {"Daodan Tk test": "Tk", "Daodan Qt test": "QApplication"}[title]  # the script's first call
     assert first in {one["name"] for one in app._startup(out, 0)}, result
