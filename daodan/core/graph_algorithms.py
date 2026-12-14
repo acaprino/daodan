@@ -8,7 +8,9 @@ Ready libraries evaluated:
 - `networkx` (BSD-3-Clause, pure Python, zero transitive dependencies): used here for BFS
   (`generic_bfs_edges`), Tarjan SCC (`strongly_connected_components`), condensation DAG and
   topological ordering (`condensation`, `topological_sort`, `lexicographical_topological_sort`),
-  and Menger's split-vertex node-disjoint paths (`node_disjoint_paths`, `shortest_path`).
+  and Menger's split-vertex node-disjoint paths (`node_disjoint_paths`, `shortest_path`),
+  and Dijkstra's least cost from several starts (`multi_source_dijkstra_path_length`), which with
+  costs 0 and 1 gives the totals of a 0-1 BFS (NetworkX has no deque form of its own).
 - `rustworkx` (Apache-2.0): evaluated and not chosen because it lacks `max_flow` and
   `node_disjoint_paths` (which cyclic simple-path projection requires) and pulls `numpy`
   into every lightweight check and portable runtime.
@@ -30,6 +32,7 @@ __all__ = [
     "condensation_reachability",
     "disjoint_paths_checker",
     "disjoint_step_paths",
+    "least_cost",
     "lexicographical_topological_sort",
     "pagerank",
     "reachable",
@@ -99,6 +102,28 @@ def breadth_first_search(
 def reachable(starts: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> set:
     """Every node that a path leads to from `starts`, the starts included (`breadth_first_search`)."""
     return set(breadth_first_search(starts, successors))
+
+
+def least_cost(starts: Iterable[Hashable], edges: Iterable[tuple[Hashable, Hashable, int]]) -> dict:
+    """Least total cost from any of `starts` (Dijkstra 1959, `nx.multi_source_dijkstra_path_length`).
+
+    `edges` are `(source, target, cost)` with a cost of 0 or more; between two nodes the cheapest counts.
+    With costs 0 and 1 the totals are those of a 0-1 BFS. Returns `{node: total}` for every node a path
+    reaches, the starts at 0, in increasing total; edges are added in sorted order so ties do not depend
+    on the order of the input.
+    """
+    graph = nx.DiGraph()
+    sources = _sort_nodes(set(starts))
+    graph.add_nodes_from(sources)
+    cheapest: dict = {}
+    for source, target, cost in edges:
+        if cost < cheapest.get((source, target), cost + 1):
+            cheapest[source, target] = cost
+    for (source, target), cost in sorted(cheapest.items(), key=lambda item: (_sort_key(item[0][0]), _sort_key(item[0][1]))):
+        graph.add_edge(source, target, cost=cost)
+    if not sources:
+        return {}
+    return dict(nx.multi_source_dijkstra_path_length(graph, sources, weight="cost"))
 
 
 def strongly_connected_components(
