@@ -39,7 +39,7 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 12  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 13  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -152,6 +152,11 @@ def python_roots(module: dict) -> list[str]:
     return []
 
 
+def python_environments(facts: dict) -> dict[str, str]:
+    """A requirements file can be below the Python run that restores it."""
+    return {path: run["root"] or "." for run in premap.python_runs(facts) for path in run["manifests"]}
+
+
 def python_installed(module, environment):
     return [{"ecosystem": "pypi", "name": name, "version": version,
              "root": root, "source": environment["source"]}
@@ -187,19 +192,30 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     """The external packages reachable from a workspace member, including that member's own dev dependencies."""
     nodes = graph["nodes"]
     manifest = nodes[member].get("manifest")
-    direct = {edge["to"] for edge in nodes[member]["dependencies"]}
+    # Cargo records target conditions on each member's edges, even when they select the same release.
+    direct: dict[int, set[str]] = {}
+    for edge in nodes[member]["dependencies"]:
+        direct.setdefault(edge["to"], set()).add(edge.get("target") or "")
 
     def needs(index: int) -> list[int]:  # Cargo builds a dependency without that dependency's own development requirements
         return [edge["to"] for edge in nodes[index]["dependencies"] if edge.get("kind") != "dev"]
 
-    result = [{"ecosystem": graph["ecosystem"], "name": nodes[index]["name"], "version": nodes[index]["version"],
+    result = []
+    for index in graph_algorithms.reachable(direct, needs) - {member}:
+        node = nodes[index]
+        if "manifest" in node or node.get("local"):
+            continue
+        row = {"ecosystem": graph["ecosystem"], "name": node["name"], "version": node["version"],
                "direct": index in direct, "path": graph["path"],
                **({"declared_in": manifest} if manifest else {}),
                **({"sources": graph["sources"]} if graph.get("sources") else {}),
-               **{field: nodes[index][field] for field in ("marker", "context", "target") if nodes[index].get(field)}}
-              for index in graph_algorithms.reachable(direct, needs) - {member}
-              if "manifest" not in nodes[index] and not nodes[index].get("local")]
-    return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"] or "", row.get("marker", "")))
+               **{field: node[field] for field in ("marker", "context", "target") if node.get(field)}}
+        if index in direct and "requested_in" in node:
+            row["requested_in"] = node["requested_in"]
+        for target in direct.get(index, ("",)):
+            result.append({**row, "target": target} if target else row)
+    return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"] or "",
+                                           row.get("marker", ""), row.get("target", "")))
 
 
 def merge(found: list[dict], ran: set[str], previous: dict | None, scan: str, exists, registry: dict,
@@ -274,6 +290,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 resolved_members.setdefault(node["manifest"], []).append((model, i))
     requirements = {u["root"]: (u.get("config") or {}).get("requirements", ())
                     for u in facts.get("units", ()) if u["kind"] == "python-project"}
+    environments = python_environments(facts)
     raw_packages = [s for s in packages
                     if s[0] != "docker" and not service_registry._is_excluded(s[2], left_out)]
     known_pkg: dict[tuple[str, str | None], dict] = {}
@@ -306,6 +323,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             all_modules.append(item)
             continue
         owned = _module_files(unit, physical)
+        for folder in python_roots(unit):
+            owned.update(requirements.get(folder, ()))
         compose = unit["kind"] == "compose-service"
         if compose:
             owned.update(site["path"] for site in unit["evidence"] if site.get("path"))
@@ -379,6 +398,10 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             if resolutions or pins:
                 item["resolved_libraries"] = [*pins.values(), *(row for model, i in resolutions
                                                                   for row in _resolved_libraries(model, i))]
+        for library in [*libs, *item.get("resolved_libraries", ())]:
+            site = library.get("declared_in") or library["path"]
+            if library["ecosystem"] == "pypi" and site in environments and environments[site] != Path(site).parent.as_posix():
+                library["environment_root"] = environments[site]
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)

@@ -58,6 +58,13 @@ def test_python_transitive_uses_normalized_release_identity():
     assert (row["resolved_version"], row["installed_version"]) == ("1.2", "1.2.0")
 
 
+def test_equal_releases_do_not_bridge_distinct_targets():
+    package = {"ecosystem": "pypi", "name": "other-lib", "version": "1.2"}
+    module = {"resolved_libraries": [{**package, "direct": False, "path": "app/uv.lock", "target": "other"}],
+              "installed_libraries": [{**package, "root": "app", "source": "indexer"}]}
+    assert [row["state"] for row in app_view._dependencies(module)] == ["resolved", "installed"]
+
+
 @pytest.mark.parametrize("mismatch", [{"root": "cli"}, {"marker": "other"}])
 def test_python_installation_cannot_rejoin_another_environment_by_version(mismatch):
     package = {"ecosystem": "pypi", "name": "demo"}

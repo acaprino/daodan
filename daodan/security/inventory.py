@@ -17,7 +17,7 @@ def _declaration(row, path):
 
 
 def _site(row):
-    return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from", "declared_in") if k in row}
+    return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from", "declared_in", "requested_in") if k in row}
 
 
 def _remaining(facts, projected, represented, observed):
@@ -92,6 +92,10 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "installed", "root": tree["root"], "observed_at": tree["observed_at"],
                 **{k: row[k] for k in ("direct", "location", "alias", "tag") if k in row}}
     python = (environment or {}).get("packages", {})
+    environments = {}
+    if python and facts.get("units"):
+        from daodan.core.technologies import python_environments
+        environments = python_environments(facts)
     distributions = {(root, catalog.key("pypi", name)): release
                      for root, packages in python.items() for name, release in packages.items()}
 
@@ -99,7 +103,8 @@ def inventory(stack, facts, environment, gaps, references=()):
         if row.get("marker") or row.get("target"):
             return False
         if eco == "pypi" and path:
-            release = distributions.get((Path(path).parent.as_posix(), catalog.key(eco, name)))
+            root = environments.get(path) or row.get("environment_root") or Path(path).parent.as_posix()
+            release = distributions.get((root, catalog.key(eco, name)))
             return versions.library_match(row, {"version": release}) is True
         return eco == "npm" and any(
             versions.library_match(row, choice) is True

@@ -652,6 +652,17 @@ def test_python_observation_refines_only_its_own_environment(local):
     assert data["findings"][0]["evidence"][0]["root"] == "api"
 
 
+def test_nested_requirements_use_the_indexer_run_and_never_a_same_named_sibling(local):
+    roots = ("web", "tools")
+    facts = {"units": [{"kind": "python-project", "root": root,
+                        "config": {"requirements": [root + "/requirements/base.txt"]}} for root in roots],
+             "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": ">=1",
+                           "declared_in": root + "/requirements/base.txt#L1"} for root in roots]}
+    environment = {"source": "index", "packages": {"web": {"our-lib": "1.9"}, "tools/requirements": {"our-lib": "1.9"}}}
+    report = scan.report(local, {"modules": []}, facts, environment)
+    assert [row["evidence"]["path"] for row in report["unresolved"]] == ["tools/requirements/base.txt"]
+
+
 def test_equivalent_releases_are_checked_once_and_keep_the_observed_spelling(local):
     stack = {"modules": [{"id": "app", "resolved_libraries": [
         {"ecosystem": "pypi", "name": "our_lib", "version": "1.9"}]}]}

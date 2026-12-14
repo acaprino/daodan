@@ -93,7 +93,8 @@ def _dependencies(module: dict) -> list[dict]:
 
     def resolved_key(item):
         try:
-            return versions.library_key(item)[:2], versions.release_key("pypi", item["version"])
+            eco, name, _, target = versions.library_key(item)
+            return eco, name, target, versions.release_key(eco, item["version"])
         except (ValueError, TypeError):
             return None
 
@@ -113,7 +114,7 @@ def _dependencies(module: dict) -> list[dict]:
         row.update(resolved_version=item["version"], direct=item["direct"])
         row.update({field: item[field] for field in ("marker", "target", "sources", "location", "alias") if field in item})
         if installed and item["ecosystem"] == "pypi" and (key := resolved_key(item)):
-            by_resolution[key].append((row, item.get("declared_in") or row["source"]))
+            by_resolution[key].append((row, item.get("declared_in") or row["source"], item.get("environment_root")))
     if not installed:
         return rows
     # Match direct requests within the owning manifest. Distinct transitive installations
@@ -121,11 +122,12 @@ def _dependencies(module: dict) -> list[dict]:
     direct_counts = Counter(versions.library_key(item) for item in installed if item.get("direct", True))
     for item in installed:
         row = paired(item, direct_counts)
-        if row is None and item["ecosystem"] == "pypi" and not item.get("marker") and not item.get("target"):
+        if row is None and item["ecosystem"] == "pypi":
             matches = by_resolution[resolved_key(item)]
             if len(matches) == 1:
-                candidate, path = matches[0]
-                if "installed_version" not in candidate and versions.same_environment(path, item):
+                candidate, path, environment_root = matches[0]
+                if ("installed_version" not in candidate and versions.same_environment(path, item, environment_root)
+                        and (not item.get("marker") or item["marker"] == candidate.get("marker"))):
                     row = candidate
         source = item.get("location") or item["source"]
         if row is None:

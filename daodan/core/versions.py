@@ -260,10 +260,13 @@ def library_key(item: dict) -> tuple:
     return eco, ecosystems.key(eco, name), item.get("marker"), item.get("target")
 
 
-def same_environment(path: str | None, selected: dict) -> bool:
+def same_environment(path: str | None, selected: dict, environment_root: str | None = None) -> bool:
     """Older observations may lack a root. Never pair two known, different environments."""
     root = selected.get("root")
-    return not path or not root or PurePosixPath(path).parent == PurePosixPath(root)
+    if not root or not path:
+        return True
+    expected = PurePosixPath(environment_root) if environment_root else PurePosixPath(path).parent
+    return expected == PurePosixPath(root)
 
 
 def library_match(declared: dict, selected: dict) -> bool | None:
@@ -278,7 +281,10 @@ def library_match(declared: dict, selected: dict) -> bool | None:
     path, owner = declared.get("path"), selected.get("declared_in")
     if eco == "npm" and not owner and selected.get("path"):
         owner = (PurePosixPath(selected["path"]).parent / "package.json").as_posix()
-    if (path and owner and path != owner) or not same_environment(path, selected):
+    owners = selected.get("requested_in", (owner,) if owner else None)
+    if path and owners is not None and path not in owners:
+        return False
+    if not same_environment(path, selected, declared.get("environment_root")):
         return False
     stated, release = declared.get("version"), selected.get("version")
     if not release:
