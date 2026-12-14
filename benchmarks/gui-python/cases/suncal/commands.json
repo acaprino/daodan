@@ -1,0 +1,86 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "suncal",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "suncal",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "suncal"
+      ],
+      "declared_in": "README.md:30",
+      "has": "pip install suncal",
+      "what": "Installs the package; the GUI also needs the gui extra (setup.cfg:44).",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "PyQt6 is only in the gui extra, which the README does not name."
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalui"
+      ],
+      "declared_in": "README.md:63",
+      "has": "`suncalui`",
+      "what": "gui_scripts entry suncal.gui.gui_main:main: QApplication and MainGUI, no splash.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "setup.cfg:54",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "suncal"
+          ],
+          "declared_in": "README.md:30"
+        }
+      ]
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "-m",
+        "suncal.gui"
+      ],
+      "declared_in": "README.md:67",
+      "has": "`python -m suncal.gui`",
+      "what": "Module start: a 3 s splash, then MainGUI.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "suncal/gui/__main__.py:87",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "suncal"
+          ],
+          "declared_in": "README.md:30"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

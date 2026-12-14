@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Syncplay/syncplay",
+  "commit": "49e2a1bf36e5be1fc397c5bea14bed350609a9ed",
+  "licence": "Apache-2.0",
+  "why": "One setup.py declares a Qt client in gui_scripts (setup.py:36) and a Twisted server in console_scripts (setup.py:33) that imports no Qt: a start with a window and one without, in the same package."
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "katrain",
+  "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "katrain",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "."
+      ],
+      "declared_in": "INSTALL.md:98",
+      "has": "pip install .",
+      "what": "Installs the package and its console script from the checkout.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "katrain",
+      "kind": "starts",
+      "argv": [
+        "katrain"
+      ],
+      "declared_in": "INSTALL.md:99",
+      "has": "Run the program by typing `katrain` in the terminal.",
+      "what": "Console script katrain.__main__:run_app.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "pyproject.toml:37",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "INSTALL.md:98"
+        }
+      ]
+    },
+    {
+      "unit": "katrain",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "katrain"
+      ],
+      "declared_in": "INSTALL.md:131",
+      "has": "You can now start KaTrain by running `uv run katrain`",
+      "what": "The same script from the locked uv environment, which uv run creates.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "pyproject.toml:37",
+      "interactive": true
+    },
+    {
+      "unit": "katrain",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "-m",
+        "katrain"
+      ],
+      "declared_in": "katrain/__main__.py:1020",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Module start; calls run_app.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "INSTALL.md:98"
+        }
+      ]
+    },
+    {
+      "unit": "katrain",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "katrain.py"
+      ],
+      "declared_in": "katrain.py:4",
+      "has": "run_app()",
+      "what": "Root shim kept for backward compatibility.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "INSTALL.md:98"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

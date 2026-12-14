@@ -39,20 +39,25 @@ giving a window to a start that opens none?
 `corpus.json` lists the cases, their toolkit, their role and the title of the app's main window as its code sets
 it. A case is a folder with `source.json` (repository, commit, licence, why) and `commands.json` (the starts its
 files state, each with its surface, in the schema of `examples/`): the cases already in `examples/` stay there,
-the others are in `cases/`. One app per toolkit, so that no rule rests on one project's way of starting:
+the others are in `cases/`. At least one app per toolkit, so that no rule rests on one project's way of starting:
 
 | Case | Toolkit | Start declared in | Role | Window |
 | --- | --- | --- | --- | --- |
 | `ctk-theme-builder` | CustomTkinter | `[project.scripts]` | gui | CTk Theme Builder |
+| `porcupine` (cases/) | tkinter, reached through the package `__init__` | `[project.scripts]` | gui | Porcupine |
 | `fluent-m3u8` | PySide6 | README only (`python Fluent-M3U8.py`) | gui | Fluent M3U8 |
 | `normcap` | PySide6 | `[project.scripts]` | gui | NormCap |
+| `suncal` (cases/) | PyQt6, in the `gui` extra | `setup.cfg` `gui_scripts` | gui | Suncal |
 | `pyfa` | wxPython | CONTRIBUTING only (`uv run python pyfa.py`) | gui | pyfa |
+| `gtimelog` (cases/) | GTK 3 (PyGObject) | `setup()` `gui_scripts`, `./gtimelog` | gui | Time Log |
 | `dialect` | GTK 4 (PyGObject) | meson | gui | Dialect |
+| `katrain` (cases/) | Kivy | `[project.scripts]` | gui | KaTrain |
+| `ibackep` (cases/) | Flet | README only (`cd src`, `python main.py`) | gui | iBackep |
+| `tap-adql-sandbox` (cases/) | Dear PyGui | `setup.cfg` `console_scripts` | gui | TAP ADQL sandbox |
+| `syncplay` (cases/) | PySide6 through `Qt.py` | `setup()`: client in `gui_scripts`, server in `console_scripts` | mixed | Syncplay |
 | `elia` | Textual | `[project.scripts]` | negative | |
 | `frogmouth` | Textual | `[project.scripts]` | negative | |
 | `mitmproxy` | urwid, web | `[project.scripts]` | negative | |
-
-<!-- the cases of cases/ are added with their row when they are pinned -->
 
 The roles: `gui` opens a window; `mixed` declares starts that open a window and starts that do not; `negative`
 opens none, so any desktop surface there is a false one.
@@ -63,7 +68,8 @@ Each configuration is a run of the Kiri corpus (`benchmarks/module-runtime/modal
 with one-time network approvals (`approve_network`):
 
 ```sh
-CASES=ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect,elia,frogmouth,mitmproxy  # and the cases of cases/
+CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
+tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
 gh workflow run modal.yml -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" -f only="$CASES"
 gh workflow run modal.yml -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" -f only="$CASES" \
   -f discovery=true
@@ -126,4 +132,7 @@ None yet.
   (a project's test, a network service) is not measured, and Result says so.
 - `score.py` matches a start by its folder and words: a start written another way (a `python -m` for a script)
   counts as not found.
+- Toga is not in the corpus: the two apps found (pinned and checked on 14 December 2026) do not start with
+  `python -m` from a checkout, because Toga takes the app's formal name from the installed metadata; a Toga
+  app enters when one starts from its own files.
 - The window's title is the one the code sets; a title translated at run time by the locale may not hold it.

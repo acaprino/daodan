@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Akuli/porcupine",
+  "commit": "f077e630b35078e894a9824266f170e0fa998518",
+  "licence": "MIT",
+  "why": "Plain tkinter code editor started from a [project.scripts] entry point whose module reaches tkinter only through the package __init__ (porcupine/__init__.py:1, porcupine/_state.py:9); a plugin sets the window title."
+}

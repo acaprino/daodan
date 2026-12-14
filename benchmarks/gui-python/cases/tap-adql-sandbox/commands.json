@@ -1,0 +1,86 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "tap-adql-sandbox",
+  "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "tap-adql-sandbox",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "./"
+      ],
+      "declared_in": "README.md:50",
+      "has": "$ pip install ./",
+      "what": "Installs the package and its console script from the checkout.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "kind": "starts",
+      "argv": [
+        "tap-adql-sandbox"
+      ],
+      "declared_in": "README.md:64",
+      "has": "$ tap-adql-sandbox",
+      "what": "Console script tap_adql_sandbox.__main__:main: opens the TAP ADQL sandbox viewport.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "setup.cfg:45",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "./"
+          ],
+          "declared_in": "README.md:50"
+        }
+      ],
+      "note": "astropy may reach the IERS hosts at start (README.md:110-116)."
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "kind": "starts",
+      "argv": [
+        "tap-adql-sandbox",
+        "--ui-scale",
+        "1.5"
+      ],
+      "declared_in": "README.md:70",
+      "has": "$ tap-adql-sandbox --ui-scale 1.5",
+      "what": "The same entry with an explicit UI scale.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "setup.cfg:45",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "./"
+          ],
+          "declared_in": "README.md:50"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

@@ -79,3 +79,14 @@ def test_a_project_in_two_shards_is_refused(root):
     _write(run / "kiri-corpus-1.json", {"projects": {"viewer": {"state": "ran"}}})
     with pytest.raises(ValueError, match="two shards"):
         score.rows(run)
+
+
+def test_every_case_of_the_corpus_is_in_the_catalogue_with_the_starts_its_role_needs():
+    folders = score.catalogue(score.ROOT, score.CATALOGUE)
+    for name, one in json.loads((score.HERE / "corpus.json").read_text(encoding="utf-8"))["cases"].items():
+        starts = [start for start in json.loads((folders[name] / "commands.json").read_text(encoding="utf-8"))["commands"]
+                  if start["kind"] == "starts"]
+        surfaces = {start.get("surface") == "desktop" for start in starts}
+        assert (True in surfaces) == (one["role"] != "negative"), name  # a gui case may state a tool beside its window
+        assert False in surfaces or one["role"] != "mixed", name
+        assert bool(one["window"]) == (one["role"] != "negative"), name
