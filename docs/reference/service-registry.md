@@ -1,5 +1,7 @@
 # Service registry
 
+[← Build tools](build-tools/README.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Recognize stack →](../architecture/steps/03-recognize-stack.md)
+
 The service registry (`daodan/data/service-registry.json`) is Daodan's own list of the frameworks, libraries, tools
 and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark. Daodan
 authors it and answers for it ([ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)). This page lists where its content is taken from, so that the

@@ -1,5 +1,7 @@
 # Step 06 · `link_calls` — Call resolution
 
+[← Find entry points](05-find-entry-points.md) · [L3 · Pipeline 6 of 9](../../README.md#l3--architecture) · [Run and observe →](07-run-and-observe.md)
+
 > **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-9--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
@@ -184,3 +186,7 @@ Step 8 reports it as `not-joined`.
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
   [Pipeline orchestration](../services/pipeline-orchestration.md),
   [Container & Egress](../services/container-and-egress.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [What can a run add to the map? →](07-run-and-observe.md)

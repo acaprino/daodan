@@ -1,5 +1,7 @@
 # Configuration
 
+[← Command line](cli.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [MCP tools →](mcp-tools.md)
+
 Everything Daodan reads to configure itself: environment variables, the settings store, the system's deposit of
 secrets, and the files each surface carries. The surfaces are described in
 [Surfaces](../overview/surfaces.md); the commands and their options in [Command line](cli.md).

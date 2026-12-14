@@ -1,5 +1,7 @@
 # Step 01 · `list_files` — File inventory
 
+[← Architecture](../README.md) · [L3 · Pipeline 1 of 9](../../README.md#l3--architecture) · [Read code →](02-read-code.md)
+
 > **Pipeline position:** Step 1 (`list_files`, runs before `pipeline.STEPS` via `snapshot.read_project`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-9--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
 
@@ -115,3 +117,7 @@ tell binary files apart.
   of `modules.json`, and restates the header's `excluded`, `excluded_unknown` and `gaps` in the pre-map.
 - The callers are the CLI (`daodan snapshot write`), MCP and the App: see
   [Pipeline orchestration](../services/pipeline-orchestration.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How does Daodan read the files? →](02-read-code.md)

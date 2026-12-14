@@ -1,5 +1,7 @@
 # Architecture decision records
 
+[← Project file](../specs/project-file.md) · [Reading guide](../README.md#decisions-research-measures) · [Research →](../research/README.md)
+
 An ADR records one decision of Daodan: the forces behind it, the rule in force and the code that carries it, the
 options rejected, what follows and the evidence. The rest of the documentation describes the system as it is; the
 reasons live here.

@@ -1,5 +1,7 @@
 # Cross-cutting · Secrets and masking
 
+[← Container and egress](container-and-egress.md) · [L3 · Run an analysis](../../README.md#shared-services) · [Safety model →](../../overview/safety-model.md)
+
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) ·
 > **Decisions:** [no file left out, Secretlint where a text leaves](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md),
 > [one rule for environment files](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) ·

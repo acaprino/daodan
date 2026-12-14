@@ -1,11 +1,19 @@
 # Safety model
 
-Daodan analyses code it does not trust. This page says what is untrusted, what Daodan guarantees, how each guarantee
-is kept, and which limits are accepted. The detail lives in the architecture pages
+[← Choose an interface](surfaces.md) · [First map 2 of 3](../README.md#make-your-own-map) · [Getting started →](getting-started.md)
+
+**What happens when you open an unfamiliar project?** Daodan reads its files on your machine. Anything that
+can run project code, including a build script, runs on a copy in a disposable container. If the container is
+unavailable, Daodan skips that work and records a [gap](../concepts/gaps.md).
+
+For example, the build tool may need to download packages to analyse the project. Network access goes through
+a proxy. Some hosts are already allowed. The App asks you about others. Tests and the project's app run only
+when requested. Models are off by default.
+
+The sections below explain the guarantees and their limits. For implementation details see
 [Container & Egress](../architecture/services/container-and-egress.md),
 [Secrets & Masking](../architecture/services/secrets-and-masking.md) and
-[AI touchpoints](../architecture/services/ai-touchpoints.md). Each guarantee links the decision record (ADR) that gives
-its reason. Terms are defined in the [glossary](../concepts/glossary.md).
+[AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 ## Threat model
 
@@ -239,3 +247,7 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
 The complete tables, with severity and the smallest fix for each gap, are
 [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits) and
 [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
+
+---
+
+[Reading guide](../README.md#make-your-own-map) · [How do I make my first map? →](getting-started.md)

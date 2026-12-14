@@ -1,17 +1,24 @@
 # Gaps
 
-A gap is a record of something Daodan could not do or could not establish, with its cause and, where there is one, a
-remedy. This page explains why gaps exist, what a gap record holds, where it is kept, the classes of gap, and how a
-gap reaches the person. Other terms are in the [glossary](glossary.md).
+[← Flows and links](flows-and-links.md) · [L2 · Concepts 3 of 5](../README.md#l2--concepts) · [Modules →](modules.md)
+
+A **gap** tells you what Daodan could not establish, why, and what might help. A missing link in the map
+can mean that Daodan lacked evidence. The application may still work.
+
+Suppose the trace of the [order request](flows-and-links.md#how-sure-is-this-path) stops before the server.
+Read the reason at the call site.
+
+- **`no handler`** means Daodan found no matching route. Compare the method and path in the request with
+  the routes the analysis found.
+- **`several handlers`** means more than one route matched equally well. Inspect the candidates and check
+  which service the deployment uses.
+
+In both cases you can still inspect the steps leading up to the request.
 
 ## Why gaps exist
 
-An analysis is never complete: a tool is missing, a host is not approved, a value is computed at run time, a test
-does not end. Daodan has two honest choices at such a point, to guess or to say what is missing. It always says. A map
-that silently drops what it could not read looks complete and is wrong; a map with gaps says exactly how far it can be
-trusted and what would extend it.
-
-Three decisions make a gap the required outcome rather than a fallback:
+A missing tool, a refused network request or a value computed at runtime can each leave a question open.
+Three design decisions explain when Daodan records a gap.
 
 - Project code runs only in Daodan's container. Without a container, the step is a gap with its cause, never a run on
   the host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
@@ -178,3 +185,7 @@ nowhere". See [06 · Call resolution](../architecture/steps/06-link-calls.md).
   and gaps (`ui_findings`); a result that cannot be read is a gap.
 
 See [Surfaces](../overview/surfaces.md).
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Which files belong to each module? →](modules.md)

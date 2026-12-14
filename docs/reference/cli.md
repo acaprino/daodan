@@ -1,5 +1,7 @@
 # Command line reference
 
+[← Getting started](../overview/getting-started.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Configuration →](configuration.md)
+
 Every subcommand of the `daodan` command: synopsis, arguments, options with their defaults, output and exit codes.
 The functional picture of each surface is in [Surfaces](../overview/surfaces.md); terms are in the
 [glossary](../concepts/glossary.md). The tools of the MCP server are in [MCP tools](mcp-tools.md); the environment

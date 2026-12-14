@@ -1,5 +1,7 @@
 # Cross-cutting · Review (`senior-review`)
 
+[← AI touchpoints](ai-touchpoints.md) · [L3 · Inspect the results](../../README.md#shared-services) · [Dependency security →](security.md)
+
 > **Role:** The code behind the `senior-review` plugin: what computes the roster, binds the jobs, guards the worker,
 > keeps the learned facts and renders the report, and what is left to the plugin's operating texts.  
 > **What it is and how to use it:** [`plugins/senior-review/README.md`](../../../plugins/senior-review/README.md) ·

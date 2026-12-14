@@ -1,5 +1,7 @@
 # Cross-cutting · AI touchpoints
 
+[← Services](../README.md#services) · [L3 · Inspect the results](../../README.md#shared-services) · [Review →](review.md)
+
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
 > [code gathers, the model judges, a person confirms](../../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),

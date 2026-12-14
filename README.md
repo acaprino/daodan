@@ -6,42 +6,39 @@
 
 <p align="center">
   <strong>Code Intelligence Platform</strong><br>
-  A verifiable map of the code and a composed, evidence-bound review, for LLM coding agents.
+  Explore code and review changes with your coding agent.
 </p>
 
-Daodan builds a verifiable map of a codebase for the people and the LLM coding agents who work on it. An agent that
-meets a repository learns it by searching and reading files, and keeps no record of how the parts connect or of what
-it has not seen. Daodan analyzes the repository with established tools, such as tree-sitter parsers, the project's own
-build tools and the compilers' indexers. It records the files, symbols, modules, entry points and calls, how they
-connect, and what it could not establish. Each fact carries the file, and where known the line, that it comes from.
-The map is local and can be refreshed after each edit. The source stays the authority: the map points to it. Terms
-are defined in the [glossary](docs/concepts/glossary.md).
+Daodan builds a local map of your code so you and your coding agent can follow a change across files and services.
+You can refresh the map after each edit.
+
+**Where does an order go when a customer submits it?** In the [example shop](docs/overview/what-is-daodan.md),
+Daodan connects the web request to the server function that handles it. You can open the source behind each
+step. To check whether a particular order was saved, you still need a record of that write.
+
+**[Start here · Guided tour](docs/README.md)** · [Make your first map](docs/overview/getting-started.md) ·
+[Look up a tool](docs/README.md#l4--reference)
 
 ## What you get
 
-- **The map.** Files, symbols, modules, entry points (routes, UI controls, scheduled work) and calls, the links between
-  modules and from HTTP calls to routes, and a *gap* with its cause for each thing that could not be established. A
-  model writes no edge directly: every edge comes from analysis, a declaration or an observed run, and says which
-  ([ADR](docs/adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
-  model output decides an edge are in the [safety model](docs/overview/safety-model.md)). On request, Daodan
-  also runs the project's tests and apps in its container and records the calls they make.
-- **[Dependency security](docs/architecture/services/security.md).** Run `daodan security update --watch` to maintain
-  an offline catalog. [Step 9](docs/architecture/steps/09-check-dependencies.md) checks the collected versions
-  even when observation is off. Open `security.json` beside the snapshot for findings and coverage.
-  Use `daodan security serve` to distribute signed updates without collecting project inventories.
-- **Queries over MCP.** A coding agent asks the map through the `codebase_map_*`
-  tools: search, outline, hash-verified reads, modules, flows, edit impact and more.
-- **Review.** The `senior-review` plugin reviews files, a diff, a pull request, a plan or a document on a finished map
-  of the project. Each finding cites a file and line, and each eligible finding faces one fresh adversarial verifier
-  within a cost guard. The report separates verified, contested and unverified findings, and lists coverage gaps.
+- **[The map](docs/concepts/map-model.md)** shows how files, functions and modules connect. Each link carries
+  evidence. A [gap](docs/concepts/gaps.md) explains what Daodan could not establish. Daodan checks
+  [rules supplied by a model](docs/concepts/flows-and-links.md#link-rules) against the code. On request,
+  it also records calls as tests and apps run in its container.
+- **[Queries over MCP](docs/reference/mcp-tools.md)** let a coding agent search, read source and check what a
+  change could affect.
+- **[Review](plugins/senior-review/README.md)** uses the map to check a change. The report cites files and lines,
+  separates verified, contested and unverified findings, and lists coverage gaps.
+- **[Dependency security](docs/architecture/services/security.md)** checks recorded versions against an offline
+  catalog, even when observation is off. Findings and coverage are in `security.json` beside the snapshot.
 
-For example, asked to change how orders are created in a FastAPI service, an agent calls `codebase_map_search` for
-`create_order` and gets the function's path and line span. `codebase_map_edit_impact` then returns, in one bounded
-packet, its verified source and its callers and callees with the exact sites that reference them.
-`codebase_map_read` returns only the blocks the agent asks for, checked against the snapshot's hashes.
+### Example for a coding agent
 
-[How Daodan works](docs/overview/how-daodan-works.md) follows one analysis of an example project from its folder to the
-finished map.
+Before editing the shop's order handler, an agent can use three tools.
+
+1. Find `create_order` with `codebase_map_search` to get its file and line numbers.
+2. Check `codebase_map_edit_impact` for the function's source, its callers and the functions it calls.
+3. Read any extra lines with `codebase_map_read`. Daodan checks the source against the saved snapshot.
 
 ## Surfaces
 
@@ -55,6 +52,8 @@ finished map.
   `senior-review` use it; [Codebase Map](plugins/codebase-map/README.md) stands alone, and
   [senior-review](plugins/senior-review/README.md) needs it.
 - **CLI.** `daodan snapshot write PROJECT --out OUT/manifest.sqlite` analyzes a local folder without a server.
+  `daodan security update --watch` maintains the offline catalog. `daodan security serve` distributes signed
+  updates without collecting project inventories.
   `daodan formats`, `daodan secrets` and `daodan ui` each run one standalone module, and `daodan delegate` one
   delegated task.
 
@@ -95,16 +94,11 @@ limits: [Safety model](docs/overview/safety-model.md).
 
 ## Documentation
 
-The [documentation map](docs/README.md) lists every page by depth. Three reading paths:
+The [documentation map](docs/README.md) leads from the example shop to the rules, implementation and file formats.
+See the [glossary](docs/concepts/glossary.md) for terms and [AGENTS.md](AGENTS.md) for the repository's working
+rules in Italian.
 
-- **Use Daodan.** [What is Daodan](docs/overview/what-is-daodan.md), [Getting started](docs/overview/getting-started.md),
-  [Surfaces](docs/overview/surfaces.md), [How Daodan works](docs/overview/how-daodan-works.md),
-  [Safety model](docs/overview/safety-model.md).
-- **Work on the analysis.** The [glossary](docs/concepts/glossary.md), then the
-  [architecture index](docs/architecture/README.md) (one page per step and per shared service), then the
-  specifications and references the map lists. The working rules of this repository are in [AGENTS.md](AGENTS.md)
-  (in Italian).
-- **Review a decision.** The [decision records](docs/adr/README.md), each with the evidence it rests on.
+[Start the tour with the missing order →](docs/overview/what-is-daodan.md)
 
 ## License
 

@@ -1,5 +1,7 @@
 # Build tools
 
+[← Languages and tools](../languages.md) · [L4 · Tools and catalogs](../../README.md#tools-and-catalogs) · [Service registry →](../service-registry.md)
+
 This folder holds one card for each build tool, task runner and package manager that Daodan integrates, and one page
 for each family of tools that share their mechanisms. A card says how far its tool goes through the
 [pipeline](../../overview/how-daodan-works.md): which files start it, what each step uses it for, the exact commands

@@ -1,5 +1,7 @@
 # The visual envelope (`daodan/visual@1`)
 
+[← Module preparation](module-preparation-and-start.md) · [L4 · Contracts 3 of 4](../README.md#l4--reference) · [Project file →](project-file.md)
+
 The envelope is the map of one run as one JSON object: the nodes, the relations between them, the groups they belong
 to, the flows and the gaps. `daodan/core/visual.py` builds it from the run's records and infers nothing: every state
 in it is the value its producer wrote. This page lists what the code emits. Where the records come from is in
@@ -360,3 +362,7 @@ three marks (`manual`, `analysis_name`, `conflict`), with the chosen name and de
 
 The envelope recorded in the project file is the one without symbols; the reason is in the ADR
 [Version in the `.daodan` the envelope the App shows, without symbols](../adr/2026-11-28-version-the-envelope-the-app-shows-without-symbols.md).
+
+---
+
+[Reading guide](../README.md#l4--reference) · [How does the map persist across revisions? →](project-file.md)

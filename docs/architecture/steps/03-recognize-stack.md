@@ -1,5 +1,7 @@
 # Step 03 · `recognize_stack` — Stack recognition
 
+[← Read code](02-read-code.md) · [L3 · Pipeline 3 of 9](../../README.md#l3--architecture) · [Find modules →](04-find-modules.md)
+
 > **Pipeline position:** Step 3 (`recognize_stack`, first step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-3-of-9--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
 
@@ -128,3 +130,7 @@ scan runs the scanner again.
 - [07 · `run_and_observe`](07-run-and-observe.md): the `commands` delegated task reads the imports of the
   technologies the registry puts on the `desktop` surface (`stack_recognition.imports`). They say what a file uses,
   never that it starts anything.
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How are the modules identified? →](04-find-modules.md)

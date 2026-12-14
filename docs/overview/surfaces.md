@@ -1,9 +1,17 @@
 # Surfaces
 
-A *surface* is one way of using Daodan. Every surface runs the same analysis and reads the same records
-([How Daodan works](how-daodan-works.md)). They differ in what they take as input, in who answers network requests
-and in where a model enters. To install any of them, read [Getting started](getting-started.md). Terms are defined in
-the [glossary](../concepts/glossary.md).
+[← What is Daodan](what-is-daodan.md) · [First map 1 of 3](../README.md#make-your-own-map) · [Safety model →](safety-model.md)
+
+A *surface* is one way of using Daodan. Choose where you want to work.
+
+- **Explore a public repository or open a saved map.** Use [the App](#the-app) in a browser or its
+  [desktop window](#desktop-window) on Windows.
+- **Work with a coding agent on a local folder.** Connect the [MCP server](#mcp-server). In Claude Code,
+  the [plugins](#claude-code-plugins) can refresh the map after an edit and review a change.
+- **Analyze a folder from a script.** Use the [command line](getting-started.md#from-the-command-line).
+
+These interfaces share [the same analysis](how-daodan-works.md). The table shows which can ask you for
+network access and where a model can participate. For installation, see [Getting started](getting-started.md).
 
 ## At a glance
 
@@ -192,3 +200,7 @@ Each of these runs one module alone, without an analysis.
   setting. With no engine the record is a stub. The division of work between code, model and person:
   [ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). Every place a model
   enters: [AI touchpoints](../architecture/services/ai-touchpoints.md).
+
+---
+
+[Reading guide](../README.md#make-your-own-map) · [What can run on my machine? →](safety-model.md)

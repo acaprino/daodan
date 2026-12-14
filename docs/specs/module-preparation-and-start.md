@@ -1,5 +1,7 @@
 # Module preparation and start
 
+[← Pipeline contract](pipeline-contract.md) · [L4 · Contracts 2 of 4](../README.md#l4--reference) · [Visual envelope →](visual-envelope.md)
+
 This page specifies how Daodan prepares, verifies and starts a module that a person selected to run. It is part of step 7,
 [`run_and_observe`](../architecture/steps/07-run-and-observe.md). Every command and every file of the analysed project
 runs in Kiri, Daodan's container engine
@@ -176,3 +178,7 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | Start of every project of `examples/`, with versions, tests, outcome and gaps | [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) |
 | The pnpm version rule | [`benchmarks/pnpm-version`](../../benchmarks/pnpm-version/README.md) |
 | Kiri started on Linux as root | [`benchmarks/kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |
+
+---
+
+[Reading guide](../README.md#l4--reference) · [How does the App receive a map? →](visual-envelope.md)

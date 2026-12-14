@@ -1,5 +1,7 @@
 # Pipeline contract
 
+[← Specifications](README.md) · [L4 · Contracts 1 of 4](../README.md#l4--reference) · [Module preparation →](module-preparation-and-start.md)
+
 This page is normative: it states who owns each fact of an analysis, in which order the nine steps run, how a command
 is known, what the plan holds and how the App follows it. It states what the code does. How each step works is in
 [`docs/architecture/`](../architecture/README.md); the words used here are in the
@@ -266,3 +268,7 @@ Registries are data files the steps consult.
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md): the runner, the plan, the journal
   and the routers that gate sources.
 - [AI touchpoints](../architecture/services/ai-touchpoints.md): every place a model enters.
+
+---
+
+[Reading guide](../README.md#l4--reference) · [How does a module start in the container? →](module-preparation-and-start.md)

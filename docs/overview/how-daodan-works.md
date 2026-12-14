@@ -1,17 +1,28 @@
 # How Daodan analyzes a codebase
 
-Daodan builds a verifiable map of a codebase for the people and the LLM coding agents who work on it: the files,
-symbols, modules, entry points and calls a project holds, how they connect, and what could not be established. Facts
-carry the file, and where known the line, they come from. People read the map in the App, coding agents query it
-through Daodan's MCP server, and the `senior-review` plugin reviews a change against it.
+[← What is Daodan](what-is-daodan.md) · [L1 · Overview 2 of 2](../README.md#l1--overview) · [The map model →](../concepts/map-model.md)
 
-This page follows one analysis of a small example project, from its folder to the finished graph. Each step links to
-its architecture page in [`docs/architecture/`](../architecture/README.md), and each design choice links to its
-decision record in [`docs/adr/`](../adr/README.md). Terms are defined in the [glossary](../concepts/glossary.md).
-
----
+In the [example shop](what-is-daodan.md), the web app sends an order to a Python service. The web app knows
+the address but never names the Python function. Daodan finds the connection by reading both sides of the request.
 
 ## The picture
+
+1. **Find the pieces (steps 1–3).** Daodan finds the web and server files, reads their functions and calls,
+   and identifies the tools the shop uses.
+2. **Find both ends of the request (steps 4–6).** The web app sends `POST /orders`. The server registers
+   `create_order` for that same method and path.
+3. **Add observations when requested (step 7).** If you run a test or the app, Daodan can record the calls
+   that execution makes. The code alone is enough to match this example.
+4. **Connect the pieces (step 8).** A single matching route links the web app to `create_order`. If several
+   handlers tie and the deployment settings cannot distinguish them, Daodan records the alternatives in a gap.
+5. **Check dependencies (step 9).** Daodan checks the versions it found against a local advisory catalog and
+   reports the results separately.
+
+**[Read the map →](../concepts/map-model.md)**
+
+For a closer look at the analysis, use the diagram below or [follow the shop files step by step](#running-example-shop).
+
+## The nine steps in detail
 
 An analysis is nine steps, always in this order ([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
@@ -512,8 +523,14 @@ with the gap `model_not_run`, until the engine pass runs them.
 
 ## Where to go next
 
-1. Each step's contract and each shared service: [`docs/architecture/README.md`](../architecture/README.md), with
-   the named [graph algorithms](../architecture/algorithms.md#graph-algorithms) and
-   [syntax tree walks](../architecture/algorithms.md#syntax-tree-walks).
-2. Each build tool's support: [`docs/reference/build-tools/README.md`](../reference/build-tools/README.md).
-3. Every language reader, build adapter, indexer version and observer: [`docs/pipeline/`](../pipeline/index.html).
+In the shop, the web app and the server share a route. Follow that connection on the map to see which
+steps have evidence and where a trace can stop.
+
+For implementation details, see the [architecture index](../architecture/README.md),
+[graph algorithms](../architecture/algorithms.md#graph-algorithms) and
+[syntax tree walks](../architecture/algorithms.md#syntax-tree-walks). For a specific technology, open the
+[build tool cards](../reference/build-tools/README.md) or the [pipeline catalog](../pipeline/index.html).
+
+---
+
+[Reading guide](../README.md#l1--overview) · [What do the map's arrows mean? →](../concepts/map-model.md)

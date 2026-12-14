@@ -1,5 +1,7 @@
 # Senior Review: reviewer catalog
 
+[← Codebase Map](codebase-map.md) · [L4 · Tools and catalogs](../../README.md#tools-and-catalogs) · [Review →](../../architecture/services/review.md)
+
 Level 4 reference for the reviewers of the `senior-review` plugin: every identity of `daodan/review/catalog.toml`,
 what it owns and when a review includes it. To run a review read the
 [plugin README](../../../plugins/senior-review/README.md); for how rosters, jobs and verification work read

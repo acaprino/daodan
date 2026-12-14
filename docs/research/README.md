@@ -1,5 +1,7 @@
 # Research
 
+[← Decisions](../adr/README.md) · [Reading guide](../README.md#decisions-research-measures) · [Benchmarks →](../../benchmarks/README.md)
+
 Research notes: literature read and tools evaluated. They are the basis of the algorithms; none is a spec. What the
 product does is in [`docs/architecture/`](../architecture/README.md), the decisions are in [`docs/adr/`](../adr/README.md)
 and the measures are in `benchmarks/`.

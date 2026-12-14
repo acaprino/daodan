@@ -1,5 +1,7 @@
 # Step 05 · `find_entry_points` — Entry points
 
+[← Find modules](04-find-modules.md) · [L3 · Pipeline 5 of 9](../../README.md#l3--architecture) · [Link calls →](06-link-calls.md)
+
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-9--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
@@ -147,3 +149,7 @@ Step 8.
 - Upstream: [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md),
   [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md); the router is
   described in [Pipeline orchestration](../services/pipeline-orchestration.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [Which function does a call reach? →](06-link-calls.md)

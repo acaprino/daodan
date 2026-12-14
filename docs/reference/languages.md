@@ -1,5 +1,7 @@
 # Languages and tools
 
+[← Upstream gaps](../upstream-gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Build tools →](build-tools/README.md)
+
 > **Level:** L4 reference. **Read first:** [How Daodan works](../overview/how-daodan-works.md).
 
 This page lists the languages Daodan reads, what each pipeline step does with them, and the external tools it runs,

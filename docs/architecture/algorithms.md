@@ -1,5 +1,7 @@
 # Graph algorithms and syntax tree walks
 
+[← The map model](../concepts/map-model.md) · [L3 · Understand the graph](../README.md#shared-services) · [Views and project file →](services/views-and-project-file.md)
+
 This page lists every traversal and metric Daodan computes on a graph, and every walk over a syntax tree: the one
 shared implementation of each, who uses it, and the variants that stay beside their data with the reason. The rule
 is in [Give each graph algorithm one named

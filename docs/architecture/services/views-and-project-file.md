@@ -1,5 +1,7 @@
 # Cross-cutting · Views and the project file
 
+[← Algorithms](../algorithms.md) · [L3 · Understand the graph](../../README.md#shared-services) · [Arrows through hidden nodes →](hidden-node-projection.md)
+
 > **Role:** How the map leaves the run folder and reaches a person: the envelope, the views computed from it, the
 > servers that answer the two pages, and the `.daodan` file that keeps the map between analyses.  
 > **Formats:** [Visual envelope](../../specs/visual-envelope.md) · [Project file](../../specs/project-file.md) ·

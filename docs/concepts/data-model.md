@@ -1,11 +1,20 @@
 # Data model: a run and its artifacts
 
-An analysis of a project is a **run**. A run is a folder: one snapshot of the project's files and, beside it, one
-record for each thing the pipeline derives from that snapshot. This page follows those records in the order they are
-written and says, for each, who writes it and who reads it. The steps themselves are described in
-[How Daodan works](../overview/how-daodan-works.md) and, one page each, under
-[`docs/architecture/steps/`](../architecture/README.md); who owns each fact is fixed by the
-[pipeline contract](../specs/pipeline-contract.md). Terms are in the [glossary](glossary.md).
+[← Modules](modules.md) · [L2 · Concepts 5 of 5](../README.md#l2--concepts) · [Architecture →](../architecture/README.md)
+
+One analysis of a project is a **run**. In its folder, Daodan keeps a **snapshot** of what it read and the
+records it derived from that snapshot. Reading those records together gives you the map.
+
+Suppose you want to check why the [example shop](../overview/what-is-daodan.md) connects a request to
+`create_order`. Start with the result and work back to the source.
+
+1. In `flow-links.json`, find the link for `POST /orders` or the gap explaining why it is missing.
+2. In `entry-points.json`, find the server route and its handler.
+3. In `manifest.sqlite`, look up the function and its location in the source.
+
+The diagram follows the records in the order Daodan writes them. [How Daodan works](../overview/how-daodan-works.md)
+follows the same example through the analysis. The [architecture](../architecture/README.md) and
+[pipeline contract](../specs/pipeline-contract.md) identify who writes and reads each record.
 
 ## The chain
 
@@ -167,3 +176,7 @@ The reason for one published snapshot per reading is in the ADR
 [Publish the snapshot once, after two staged writes](../adr/2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md);
 the reason for the project file is in
 [Keep each repository's map and history in one SQLite `.daodan` file](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Which part of the analysis owns each fact? →](../architecture/README.md)

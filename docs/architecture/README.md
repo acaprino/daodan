@@ -1,13 +1,16 @@
 # Architecture
 
-This is the index of the architecture level: how each step of an analysis and each shared service works, naming the
-modules. An analysis runs nine steps in a fixed order, each owning one question, with shared services beside them
-(the container, the secrets boundary, the plan, the model engines). The normative order, inputs and outputs are in
-the [pipeline contract](../specs/pipeline-contract.md); the meaning of the records is in
-[Data model](../concepts/data-model.md). For each language, build tool and framework,
-[`docs/pipeline/`](../pipeline/index.html) lists what each step uses, and
-[`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) simulates a run. Every term is defined in
-the [glossary](../concepts/glossary.md).
+[← Data model](../concepts/data-model.md) · [L3 · Architecture](../README.md#l3--architecture) · [List files →](steps/01-list-files.md)
+
+The [shop example](../overview/what-is-daodan.md) crosses three parts of the analysis.
+[Step 5](steps/05-find-entry-points.md) finds the handler for `POST /orders`.
+[Step 6](steps/06-link-calls.md) identifies the HTTP client call in the web app.
+[Step 8](steps/08-assemble-graph.md#mechanics) connects the two ends.
+
+To study the whole analysis, start at [step 1](steps/01-list-files.md) or [simulate a run](../daodan-pipeline-explainer.html).
+For a particular component, jump to the [steps](#steps), [shared services](#services) or
+[graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
+each language and framework.
 
 ## The pipeline
 
@@ -108,3 +111,7 @@ list, with the variants kept beside their data and the reason, is in [Graph algo
 
 Every walk of a syntax tree uses `descendants` or `nodes_of_types` of `daodan/core/languages/_treesitter.py`; the
 users and the exceptions, with the reason, are in [Syntax tree walks](algorithms.md#syntax-tree-walks).
+
+---
+
+[Reading guide](../README.md#l3--architecture) · [Which files enter the analysis? →](steps/01-list-files.md)

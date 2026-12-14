@@ -1,5 +1,7 @@
 # Step 08 · `assemble_graph` — Graph assembly
 
+[← Run and observe](07-run-and-observe.md) · [L3 · Pipeline 8 of 9](../../README.md#l3--architecture) · [Check dependencies →](09-check-dependencies.md)
+
 > **Pipeline position:** Step 8 (`assemble_graph`, followed by [dependency security](09-check-dependencies.md))  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-9--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
 
@@ -139,3 +141,7 @@ read.
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
   [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md),
   [07 · `run_and_observe`](07-run-and-observe.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How are dependency versions checked? →](09-check-dependencies.md)

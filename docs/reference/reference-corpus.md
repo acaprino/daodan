@@ -1,5 +1,7 @@
 # Reference corpus
 
+[← Modules](../concepts/modules.md#the-reference-corpus) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Real cases →](../real-cases/README.md)
+
 The reference corpus is a set of public repositories, each with the answer a correct analysis should give for it,
 written by reading the source at one commit. Daodan never writes a reference and no reference runs project code. The
 vocabulary of a case (unit, `unit_key`, classification, edge kinds, command kinds) is defined in

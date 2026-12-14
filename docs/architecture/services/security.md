@@ -1,5 +1,7 @@
 # Dependency security
 
+[← Review](review.md) · [L3 · Inspect the results](../../README.md#shared-services) · [Check dependencies →](../steps/09-check-dependencies.md)
+
 ## One machine
 
 Run `daodan security update --watch` as the user running Daodan. It refreshes immediately and polls without

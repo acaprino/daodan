@@ -1,5 +1,7 @@
 # Step 04 · `find_modules` — Module discovery
 
+[← Recognize stack](03-recognize-stack.md) · [L3 · Pipeline 4 of 9](../../README.md#l3--architecture) · [Find entry points →](05-find-entry-points.md)
+
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
@@ -292,3 +294,7 @@ UI events belong to Step 5.
   (`modules.ensure_graph`; any reader of the module graph can trigger the same call earlier).
 - [Pipeline orchestration](../services/pipeline-orchestration.md) supplies the runner (`pipeline._runner`) and
   describes `CatalogRouter`.
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [Where can a request enter the code? →](05-find-entry-points.md)

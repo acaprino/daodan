@@ -1,12 +1,12 @@
 # Arrows through hidden nodes
 
-[Architecture](../README.md) · [Views and the project file](views-and-project-file.md) ·
-[Nature filter](../../concepts/map-model.md#nature-filter)
+[← Views and project file](views-and-project-file.md) · [L3 · Understand the graph](../../README.md#shared-services) · [Visual envelope →](../../specs/visual-envelope.md)
 
 ## Responsibility
 
-When a filter hides a node, the service decides which visible nodes are still connected and which
-steps support each connection. This is **projection**. It changes the answer to a view request.
+When the [nature filter](../../concepts/map-model.md#nature-filter) hides a node, the service decides
+which visible nodes are still connected and which steps support each connection. This is **projection**.
+It changes the answer to a view request.
 The original relations in the [envelope](../../specs/visual-envelope.md) and their history in the
 [`.daodan` file](../../specs/project-file.md) stay intact.
 

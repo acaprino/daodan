@@ -1,35 +1,40 @@
 # What is Daodan
 
-Daodan builds a verifiable map of a codebase for the people and the LLM coding agents who work on it. This page covers
-the problem it solves, who uses it, what it produces and what it is not. To install it, read
-[Getting started](getting-started.md).
+[← Project introduction](../../README.md) · [L1 · Overview 1 of 2](../README.md#l1--overview) · [How Daodan works →](how-daodan-works.md)
+
+Daodan gives you and your coding agent a map of a project. Pick a starting point, follow the connections and
+open the source behind each one.
+
+**A customer placed an order. Where would you look if it never appeared?** In our example shop, the web app
+forwards the order to a server. The map shows you the function to inspect.
+
+```text
+Web app receives the order  →  sends POST /orders  →  server calls create_order
+```
+
+The request matches one handler, `create_order`. You can open that function and see the calls it makes to save
+the order. Whether this customer's order reached the database is still an open question.
+
+**[How did Daodan find the handler? →](how-daodan-works.md)**
+
+Or [inspect the evidence](#an-example) and [try it on your own project](surfaces.md).
 
 ## The problem
 
-To change or review code you did not write, you need to know which parts exist, where a request enters, which function
-a call reaches and what touches a database. A person learns this by reading files. A coding agent does the same with a
-search tool and a limited context. It keeps no record of what it has read, so it cannot tell a call it missed from a
-call that does not exist. Text search does not follow a call through a framework, a build tool or a language
-boundary.
+Searching for `create_order` finds its definition in Python. The web app is written in TypeScript and only
+mentions `/orders`. To find both sides, you need to connect the request the web app sends to the route the
+server accepts. That connection matters when you change the route, debug a missing order or review a change.
 
 ## What Daodan does
 
-Daodan analyzes a repository in nine fixed steps ([How Daodan works](how-daodan-works.md)). Each step uses the
-official tool for what it reads:
+Daodan reads the project and connects the parts it can match. Each connection is a **link**. Following links
+from a starting point gives you a **flow**. The map cites the file and, when known, the line behind a fact.
 
-- tree-sitter grammars for source code;
-- a fork of Specfy's stack-analyser for the technologies;
-- the build tools' own commands for modules;
-- the frameworks' tools and OWASP Noir for routes;
-- the compilers' SCIP indexers for calls;
-- only when asked, the project's own tests and app, run under call recorders.
+If two handlers match equally well and Daodan cannot tell them apart, it records a **gap**. You can inspect
+both candidates. The trace stops at that choice and can continue along other branches.
 
-The final [dependency check](../architecture/steps/09-check-dependencies.md) also runs on static analyses.
-
-Every fact keeps the file, and where known the line, that it comes from. Whatever no tool could establish is written as
-a *gap*, with its cause and, where there is one, a remedy. Terms are defined in the
-[glossary](../concepts/glossary.md). Build tools, tests and the app run only in Daodan's disposable container, never
-directly on the host ([Safety model](safety-model.md)).
+You can also ask Daodan to run tests or the app in its [container](safety-model.md) and record what happens.
+The [dependency check](../architecture/steps/09-check-dependencies.md) also works without running tests or the app.
 
 ## Who uses it
 
@@ -73,10 +78,9 @@ separates verified, contested and unverified findings and lists coverage gaps
 
 ## An example
 
-Take the small `shop/` project that [How Daodan works](how-daodan-works.md#running-example-shop) follows. It has a
-Next.js front end in `web/`, a FastAPI service in `api/` and a PostgreSQL database declared in `docker-compose.yml`. To
-the question "what happens when a customer places an order?", the map answers with a chain of facts. Each fact has its
-source and the step that established it:
+Here is the evidence behind the order above. The [shop](how-daodan-works.md#running-example-shop) has a Next.js
+front end in `web/`, a FastAPI service in `api/` and a PostgreSQL database declared in `docker-compose.yml`.
+Read the first column for the facts and the other two to find out how Daodan established each one.
 
 | Fact | Established by | Step |
 |---|---|---|
@@ -88,9 +92,13 @@ source and the step that established it:
 | The project uses PostgreSQL | stack-analyser, from `docker-compose.yml` | 3 |
 | `pytest` in `api/` and `pnpm run dev` in `web/` can run | The build tools; offered by step 7, not run until asked | 4, 7 |
 
-The map does not say that `create_order` writes to the database. That link needs a link rule. A model writes the
-rule (the App's engine, or a coding agent over MCP), and Daodan applies it to the snapshot. Without the rule there is
-no link.
+**Where the evidence ends.** The calls to `session.add` and `session.commit` and the declaration of PostgreSQL
+are separate facts. Connecting the function to a particular store takes a [link rule](../concepts/flows-and-links.md#link-rules).
+A model supplies the rule and Daodan applies it to the code. Even with that link, checking a particular order
+requires evidence of the write for that order.
+
+Continue with [how Daodan analyzes this shop](how-daodan-works.md) or see [how to read the certainty of each
+link](../concepts/flows-and-links.md#how-sure-is-this-path).
 
 For real projects, the [reference corpus](../real-cases/README.md) in `examples/` holds, for each public repository,
 the map a correct analysis should give, written by hand from the source. Every node cites a line of the project. These
@@ -119,3 +127,7 @@ services that call each other over HTTP with a signed token, two databases and a
   never called.
 - **Not a correctness verdict.** The map describes the code. Judging it is the job of the `senior-review` plugin, whose
   findings each cite a file and line.
+
+---
+
+[Reading guide](../README.md#l1--overview) · [How did Daodan find the handler? →](how-daodan-works.md)

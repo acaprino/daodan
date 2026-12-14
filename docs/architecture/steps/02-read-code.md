@@ -1,5 +1,7 @@
 # Step 02 · `read_code` — Code reader
 
+[← List files](01-list-files.md) · [L3 · Pipeline 2 of 9](../../README.md#l3--architecture) · [Recognize stack →](03-recognize-stack.md)
+
 > **Pipeline position:** Step 2 (`read_code`, runs before `pipeline.STEPS` via `snapshot.read_project` / `snapshot.write_reading`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-2-of-9--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
 
@@ -120,3 +122,7 @@ A reference with no lexical caller never proves dead code: Steps 6 and 7 supply 
   occurrences on the snapshot's call sites.
 - [08 · `assemble_graph`](08-assemble-graph.md) derives the `imports` and `calls` edges between modules from the
   symbols.
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How does Daodan recognize the technology stack? →](03-recognize-stack.md)

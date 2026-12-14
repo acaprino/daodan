@@ -1,5 +1,7 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
+[← Link calls](06-link-calls.md) · [L3 · Pipeline 7 of 9](../../README.md#l3--architecture) · [Assemble graph →](08-assemble-graph.md)
+
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-9--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
 
@@ -241,3 +243,7 @@ outcome's `reason`, for every language left with no observed edge.
 - The App and the plan read `dynamic-runs/offered.json` (`dynamic.offered_of`).
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
   [Container & Egress](../services/container-and-egress.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How do requests meet routes in the graph? →](08-assemble-graph.md)

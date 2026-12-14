@@ -1,5 +1,7 @@
 # Gap kinds
 
+[← Gaps](../concepts/gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Upstream gaps →](../upstream-gaps.md)
+
 Every identifier the code writes in the `kind` field of a gap, by the step or service that emits it. What a gap is,
 its record and its classes are in [Gaps](../concepts/gaps.md); this page is the list.
 

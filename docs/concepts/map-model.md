@@ -1,14 +1,23 @@
 # The map model
 
-The map is the graph Daodan builds for a project: nodes (things of the system), edges (how they relate) and flows
-(paths through the edges). This page explains what each of them means and the rules every view of the map follows.
-Words not defined here are in the [glossary](glossary.md).
+[← How Daodan works](../overview/how-daodan-works.md) · [L2 · Concepts 1 of 5](../README.md#l2--concepts) · [Flows and links →](flows-and-links.md)
 
-The map is read in two directions. **Depth** controls how much detail a node shows when it opens.
-**Nature** controls which nodes the view highlights or hides.
+Start with the [example shop](../overview/what-is-daodan.md). You see the web app, the orders service and
+an arrow between them. Open the service to see the file and function that handle the request.
 
-The stored values of the model are Italian words (`modulo`, `persone`, `chiama`). They are data: this page quotes
-them verbatim with an English meaning.
+- A **node** is a thing you can inspect, such as a service, a file or a function.
+- An **edge** is a connection between two nodes. One arrow on screen can [represent several edges](#summarised-arrows).
+- A **flow** follows connections from a starting point. To check how far the evidence takes you,
+  [follow the steps of the flow](flows-and-links.md#how-sure-is-this-path).
+
+**Depth** controls how much detail you see when you open a node. **Nature** controls which kinds of things
+the view highlights or hides. If an arrow seems to skip a step, [show the hidden nodes](#nature-filter)
+and [open the groups it crosses](#following-a-flow-across-groups).
+
+**[Follow the order through the map →](flows-and-links.md)**
+
+The rest of this page explains how the map represents each item. It gives the stored Italian words
+(`modulo`, `persone`, `chiama`) alongside their English meanings.
 
 ## What a node is
 
@@ -136,7 +145,9 @@ symbol that binds a user action to the handler it binds, and appears as a step o
 
 ## Flows
 
-A **flow** is a path through the map that says how something happens. The map has two records of flows.
+The map can answer two questions about the same order. **What can this request reach?** Start with the
+automatic trace. **Do the parts of “Place an order” connect from start to finish?** Inspect the named
+flow in the system map.
 
 **Flows of the envelope** are traced by Daodan, one from each entry point (a route, a command, a control of the
 interface); how is in [Tracing a flow](flows-and-links.md#tracing-a-flow). Each has an entry, an ordered list of
@@ -147,7 +158,7 @@ profiles, a flow has one **variant** per profile and a list of **divergences**: 
 same site go to different targets in different profiles, each branch with its code site and, where there is one,
 its configuration site.
 
-**Flows of the system map** are named processes («Pay a contact»). Each names its nodes, its **arrows** (from one
+**Flows of the system map** are named processes («Place an order»). Each names its nodes, its **arrows** (from one
 node to another, with the data that passes), an area from a closed list (`system_map.AREAS`) and one or more
 **flow types** (`system_map.FLOW_TYPES`):
 
@@ -165,6 +176,26 @@ An arrow between two nodes with code is **proved** by the flow links: a link fro
 member of the second, or a write and a read of the same store key. It then asserts only what those links say. An
 arrow with an end without code is **declared**: it names its kind and cites a `path:line`. An arrow that nothing
 supports is **refused** with the reason. How links are found is in [flows-and-links.md](flows-and-links.md).
+
+### What verified means
+
+Suppose “Place an order” names the web app as its entry and the orders database as its effect. A request
+that reaches the service only gets us part of the way. Daodan also needs evidence connecting the database
+to the flow through its store.
+
+Without declared entries and effects, `reachability` is `not_declared`. With endpoints declared, it starts
+as `unproved`. Once the nodes are accepted and at least one arrow stands, `system_map._flow_verdict`
+applies two checks.
+
+1. **Connectivity.** Every listed node must be reachable from some entry and able to reach some
+   effect in the direction of the arrows. Both `proved` and `declared` arrows count. Refused arrows are skipped.
+2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
+   An effect with store members needs a proved arrow touching it through at least one of those stores.
+   An internal database or entity without a store fails this check.
+
+Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused
+arrow can leave it `incomplete` even when reachability is `verified`. Whether a particular order was saved
+still requires evidence from that run.
 
 ### The ten step verbs
 
@@ -334,3 +365,7 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node
   «altri N» («N more») that holds the rest and opens into the next block in its place. No child is lost.
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [How far can I follow a request? →](flows-and-links.md)

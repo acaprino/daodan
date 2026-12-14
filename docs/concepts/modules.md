@@ -1,21 +1,17 @@
 # Modules
 
-A module is a named part of the analyzed project. This page says what counts as a module, how a module is identified
-and classified, which properties it carries, and how modules relate to each other. The step that builds the records
-is [04 · Module discovery](../architecture/steps/04-find-modules.md); the files they live in are described in the
-[data model](data-model.md); the words are in the [glossary](glossary.md).
+[← Gaps](gaps.md) · [L2 · Concepts 4 of 5](../README.md#l2--concepts) · [Data model →](data-model.md)
 
-Modules are described in two places, with two vocabularies. This page keeps them apart:
+A **module** is a named part of a project. In the [example shop](../overview/what-is-daodan.md), the web app
+and the API are separate modules. Each has its own build configuration.
 
-| | The product | The reference corpus |
-|---|---|---|
-| What it is | what Daodan writes for a run | the answer a correct analysis should give for a public repository, written by hand |
-| Files | `modules.json` (`daodan/module-graph/v1`) beside the snapshot | `graph.json` and `commands.json` in `examples/<case>/`, checked by `tests/references/` |
-| Key of a module | `id`, a slug of the name | `unit_key` |
-| Edges between modules | `declares`, `contains`, `imports`, `calls`, `uses` | the 18 kinds of `MODULE_EDGE_KINDS` |
+**Is “Orders” a module too?** A folder of order handlers inside the API still belongs to the API's build.
+If the team wants to group the web form and its server handlers by responsibility, it can declare a logical
+module called “Orders”. The files keep their original owners.
 
-Everything below describes the product, except [The reference corpus](#the-reference-corpus). The two share the
-classification of a unit and `unit_key`, both defined in `daodan/core/module_taxonomy.py`.
+To follow a request between the two modules, see [Flows and links](flows-and-links.md). To see how Daodan
+finds the modules themselves, see [Module discovery](../architecture/steps/04-find-modules.md) and the
+[data model](data-model.md).
 
 ## What a module is
 
@@ -278,6 +274,16 @@ also holds the edge families.
 
 ## The reference corpus
 
+The product and the reference corpus share the classification of a unit and `unit_key`, defined in
+`daodan/core/module_taxonomy.py`. Their records differ.
+
+| | The product | The reference corpus |
+|---|---|---|
+| What it is | what Daodan writes for a run | the answer a correct analysis should give for a public repository, written by hand |
+| Files | `modules.json` (`daodan/module-graph/v1`) beside the snapshot | `graph.json` and `commands.json` in `examples/<case>/`, checked by `tests/references/` |
+| Key of a module | `id`, a slug of the name | `unit_key` |
+| Edges between modules | `declares`, `contains`, `imports`, `calls`, `uses` | the 18 kinds of `MODULE_EDGE_KINDS` |
+
 A case of the corpus names the same things as a person would; the files of a case and the rules they satisfy are
 in [Reference corpus](../reference/reference-corpus.md). Its `graph.json` (`daodan/real-graph-expected/v1`)
 lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the four classification fields and a
@@ -355,3 +361,7 @@ A reference case for the same repository names the units by the same keys and wr
   {"from": "@acme/web", "to": "acme-api", "kind": "http", "declared_in": "apps/web/src/api/orders.ts:14"}
 ]}
 ```
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Where does Daodan keep the evidence? →](data-model.md)

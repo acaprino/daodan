@@ -1,7 +1,15 @@
 # Getting started
 
-This page installs Daodan and makes a first map. It covers the requirements, the platforms, the install for each
-surface, where the results are stored and how to turn on a model. What Daodan is: [What is Daodan](what-is-daodan.md).
+[← Safety model](safety-model.md) · [First map 3 of 3](../README.md#make-your-own-map) · [The map model →](../concepts/map-model.md)
+
+For a first map, choose one project and one question, such as “Which function handles this request?”
+You can start with the code alone. Running tests, starting the project's app and turning on a model are optional.
+
+1. Check the [requirements](#requirements) and [what runs on your platform](#platforms).
+2. For a public GitHub repository, use the [Windows window](#windows-window) or the
+   [Python package](#python-package) and [open the App](#in-the-app). For a local folder, use the Python
+   package with [Claude Code](#claude-code-plugins) or the [command line](#from-the-command-line).
+3. Already have a map? Pick a route and [follow its first link](../concepts/flows-and-links.md).
 
 ## Requirements
 
@@ -105,6 +113,9 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    **No, salta** to leave observation off. Open the project history to see each revision's steps and results
    ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
+Start with one entry point. Follow the first step to its source and check why Daodan connects the two ends.
+If the flow stops early, [read the gap](../concepts/gaps.md) before assuming the code ends there.
+
 To see what an arrow crosses, switch the [nature filter](../concepts/map-model.md#nature-filter)
 from **Nascondi** to **Evidenzia**. The filtered nodes reappear dimmed. Open a group to inspect
 the steps inside it. You can do this on the saved map without running the analysis again.
@@ -201,7 +212,9 @@ model on sends project text to it, with secrets masked by Secretlint
 
 ## Where to go next
 
-1. [Surfaces](surfaces.md): the window, the App, the MCP server and plugins, and the command line.
-2. [How Daodan works](how-daodan-works.md): one analysis, step by step.
-3. [Safety model](safety-model.md): what runs where, the network and the secrets.
-4. The [glossary](../concepts/glossary.md), then the [architecture index](../architecture/README.md).
+Choose a route or a button on your map. Find the first function it reaches and open the source behind
+that connection. Keep the [glossary](../concepts/glossary.md) handy for the Italian labels.
+
+---
+
+[Reading guide](../README.md#make-your-own-map) · [How do I read my map? →](../concepts/map-model.md)

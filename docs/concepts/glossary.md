@@ -1,7 +1,12 @@
 # Glossary
 
-The terms Daodan's documentation and records use, in alphabetical order. Each entry says what the term is and links
-the page that explains it in depth. The last section lists the Italian words the code stores or emits as data.
+[← Reading guide](../README.md#reading-guide) · [L2 · Concepts](../README.md#l2--concepts) · [The map model →](map-model.md)
+
+On a first reading, start with the [map](map-model.md). Its **nodes** are things like files and functions.
+Its **links** connect them. Following links from an **entry point** gives a [flow](flows-and-links.md).
+A [gap](gaps.md) explains what Daodan could not establish.
+
+The terms below are in alphabetical order. The last section lists the Italian words the code stores or emits as data.
 
 ## Terms
 
@@ -34,8 +39,8 @@ See *Engine* and [06 · Call resolution](../architecture/steps/06-link-calls.md#
 another, proved by links, declared with a cited line, or refused; in a view, one drawn line that may sum several
 relations. See [Flows](map-model.md#flows) and [Summarised arrows](map-model.md#summarised-arrows).
 
-**Barrier.** An uncertain link met while a flow is traced: it is listed with its reason and not followed. See
-[Tracing a flow](flows-and-links.md#tracing-a-flow).
+**Barrier.** A link with conflicting destinations. The trace lists the link, records its reason in the gaps
+and stops that branch. See [Where a trace stops](flows-and-links.md#where-a-trace-stops).
 
 **Binder.** The one place where a route or handler that a tool reports is tied to a function of the snapshot
 (`daodan/core/binder.py`). A row it cannot tie is a gap. See
@@ -52,8 +57,8 @@ module of provenance `build`. See [Modules](modules.md#the-build-unit).
 **Call site.** A place in a file where a call is written, with its line; step 2 records them and step 6 resolves
 them. See [02 · Read code](../architecture/steps/02-read-code.md).
 
-**Candidate link, proven link.** A candidate link is an `uncertain` one: drawn with its candidates, and crossed by
-no flow. A proven link is `confirmed`. See
+**Candidate link, proven link.** When several handlers tie, the map can show each candidate as `uncertain`.
+The trace has no link to follow there. A proven link is `confirmed`. See
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links).
 
 **Card.** A model's reading of one symbol, kept in `cards.sqlite` and shared by the runs of a project. A *path card*
@@ -68,8 +73,9 @@ kept in the pre-map's `command_files`. See [Modules](modules.md) and
 **Compilation database.** `compile_commands.json`: the compiler command of each C or C++ file, which the C and C++
 analyzer needs. See [C and C++](../reference/build-tools/families/c-cpp.md).
 
-**Conflict.** In the `.daodan` file, a value a person chose that a later analysis disagrees with, kept until the
-person resolves it. See [Manual edits and conflicts](../specs/project-file.md#manual-edits-and-conflicts).
+**Conflict.** At a call site, incompatible destinations cause a [barrier](flows-and-links.md#where-a-trace-stops).
+In the `.daodan` file, a conflict arises when a later analysis disagrees with a manual edit. The file keeps the
+edit until the person resolves it. See [Manual edits and conflicts](../specs/project-file.md#manual-edits-and-conflicts).
 
 **Connection point.** A place where code leaves its module without calling a symbol: an HTTP route, a store, a Tauri
 command or event. The two sides meet only on a key both write. See
@@ -182,8 +188,9 @@ build manifest, the group of build tools that share one ecosystem; see
 **Fast scan.** A run of steps 3 to 5 and 9 with the host readers only: every container command is left `not_run`. See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
-**Flow.** A path through the map that starts at an entry point and follows links: calls, routes, store writes and
-reads. A flow holds references to nodes and edges that already exist, never copies. See
+**Flow.** An automatic trace follows links from an entry point and can branch. A named process in the system
+map is also a flow. [Reading the result](flows-and-links.md#reading-the-result) explains the difference between
+a complete trace and verified reachability. A flow holds references to existing nodes and edges. See
 [Map model](map-model.md#flows), [Tracing a flow](flows-and-links.md#tracing-a-flow) and the
 [ADR](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md).
 

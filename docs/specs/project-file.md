@@ -1,5 +1,7 @@
 # Project file: the SQLite format of `.daodan`
 
+[← Visual envelope](visual-envelope.md) · [L4 · Contracts 4 of 4](../README.md#l4--reference) · [Decisions and research →](../README.md#decisions-research-measures)
+
 > **Level:** L4 reference, normative.
 > **Owns:** the on-disk format of a project file: its tables, columns, allowed values, identity rules and integrity
 > rules.
@@ -822,3 +824,7 @@ write revision, versions and head in one transaction and check the state before 
 | [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
 
 Each file's header gives the Modal command that runs it.
+
+---
+
+[Reading guide](../README.md#l4--reference) · [What evidence shaped these decisions? →](../README.md#decisions-research-measures)

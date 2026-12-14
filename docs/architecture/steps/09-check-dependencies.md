@@ -1,5 +1,7 @@
 # Step 09 · `check_dependencies` — Dependency security
 
+[← Assemble graph](08-assemble-graph.md) · [L3 · Pipeline 9 of 9](../../README.md#l3--architecture) · [Specifications →](../../specs/README.md)
+
 > **Pipeline position** Last selected step of a full or discovery-only analysis  
 > **Guide** [How Daodan works](../../overview/how-daodan-works.md#step-9-of-9--check_dependencies--dependency-security) · [Architecture](../README.md)
 
@@ -52,3 +54,7 @@ file on disk. A matching advisory establishes neither execution nor exploitation
   updating the catalog and watching a saved snapshot. A watcher can detect a new advisory without rerunning Kiri.
 - [Pipeline decision](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) and
   [tests](../../../tests/test_security.py).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [Which contracts define the results? →](../../specs/README.md)

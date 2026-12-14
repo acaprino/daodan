@@ -1,5 +1,7 @@
 # MCP tools reference
 
+[← Configuration](configuration.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Codebase Map →](plugins/codebase-map.md)
+
 The tools and the resource of Daodan's MCP server (`daodan/core/mcp_server.py`; the operations are the methods of
 `MapService` in `daodan/core/mcp_service.py`). The server's role among the surfaces is in
 [Surfaces](../overview/surfaces.md#mcp-server); terms are in the [glossary](../concepts/glossary.md). The code

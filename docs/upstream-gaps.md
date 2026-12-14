@@ -1,5 +1,7 @@
 # Official tools: upstream gaps and what Daodan does
 
+[← Gap kinds](reference/gap-kinds.md) · [L4 · Tools and catalogs](README.md#tools-and-catalogs) · [Languages and tools →](reference/languages.md)
+
 Daodan takes each fact from the official tool of the analysed technology, at a pinned version and hash. This page is the
 register of the places where such a tool has a measured defect: Daodan either builds the tool from the owner's fork that
 carries the fix, or declares the gap, or sets a parameter for a range of versions. The versions in use are in
