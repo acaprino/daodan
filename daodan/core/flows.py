@@ -2038,7 +2038,7 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
     node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
     (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
     The count orders the search and proves nothing: the result has its own schema and no `complete`,
-    and `trace` is unchanged. The budget cuts the result, not the work: every link of `links` is priced.
+    and `trace` is unchanged. Only what `start` reaches is priced; the budget then cuts the result.
     """
     outgoing, incoming = defaultdict(list), defaultdict(list)
     for edge in links["edges"]:
@@ -2063,12 +2063,18 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
 
     # A state is a node and whether it is expanded: a path that ends at a store reaches the node
     # without its own links, as in `_bfs_trace`.
-    priced, outside = [], []  # `outside`: (source node, link), kept only for a node the budget keeps
-    for node in dict.fromkeys([*outgoing, *incoming]):
-        for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
-            if _inside(boundary, nxt):
-                priced.append(((node, True), (nxt, not _terminal(direction, edge, nxt)), 1 if doubt(edge) else 0))
+    def moves(state):
+        node, expanded = state
+        if not expanded:
+            return []
+        return [(edge, (nxt, not _terminal(direction, edge, nxt)))
+                for edge, nxt in _trace_steps(direction, outgoing, incoming, node) if _inside(boundary, nxt)]
+
+    # Only the part of the graph `start` reaches is priced.
+    reached = graph_algorithms.reachable([(start, True)], lambda state: [nxt for _, nxt in moves(state)])
+    priced = [(state, nxt, 1 if doubt(edge) else 0) for state in reached for edge, nxt in moves(state)]
     totals = graph_algorithms.least_cost([(start, True)], priced)
+    outside = []  # (source node, link), kept only for a node the budget keeps
 
     ranked, found = {}, 0  # `found` keeps the order of discovery among links of equal cost
     for (node, expanded), total in totals.items():
