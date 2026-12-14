@@ -299,8 +299,8 @@ A gap on a reached symbol also makes the trace incomplete. A gap without a symbo
 is in a reached file. For `through`, check `incomplete_entries` as well as the matches. The result is complete
 only when there are entries and all their traces are complete.
 
-**Planned for LLM investigations.** The [uncertain path design](../specs/proposed/uncertain-paths.md)
-shows how an extractor could follow both candidates while keeping the uncertainty visible.
+**For LLM investigations.** `flows.investigate` follows both candidates while keeping the uncertainty
+visible, as the [uncertain path design](../specs/proposed/uncertain-paths.md) describes. No tool returns it yet.
 
 ### From a trace to a named flow
 

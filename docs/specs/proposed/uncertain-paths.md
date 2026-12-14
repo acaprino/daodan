@@ -2,8 +2,8 @@
 
 [← Flows and links](../../concepts/flows-and-links.md#where-a-trace-stops) · [Reading guide](../../README.md#roadmap) · [Specifications →](../README.md#proposed)
 
-**Design agreed, implementation pending.** The graph keeps the evidence. The extractor selects a subgraph.
-The LLM reasons about the alternatives.
+**Extractor implemented, not yet offered to the LLM.** The graph keeps the evidence. The extractor,
+`flows.investigate`, selects a subgraph. The LLM will reason about the alternatives once a tool returns it.
 
 ## What would the LLM see?
 
@@ -26,7 +26,8 @@ and point to the evidence needed to tell them apart.
 
 1. **Keep the evidence.** Leave the graph independent of the question. Use the existing links, conflicts,
    source locations and route candidates. A gap with no known destination still ends the branch.
-2. **Follow supported links first.** Use 0–1 breadth-first search (0–1 BFS). A link the current trace
+2. **Follow supported links first.** Use 0–1 breadth-first search (0–1 BFS). Daodan takes the totals from
+   Dijkstra's algorithm in NetworkX (`graph_algorithms.least_cost`), which gives the same totals with costs 0 and 1. A link the current trace
    can cross costs 0. Crossing a conflict or trying a recorded candidate costs 1. A conflict stays
    visible even when a run saw one destination.
 3. **Count uncertain steps.** Start at 0. On first reaching a node or finding a lower total, record that

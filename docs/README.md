@@ -116,8 +116,9 @@ and [which other connection points were studied](research/flow-connection-points
 
 ## Roadmap
 
-**Planned for LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
-uses the shop to show how an LLM could explore both candidate handlers when a trace stops.
+**For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
+uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
+`flows.investigate`; no tool returns it to the LLM yet.
 
 The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
 Proposals cover [access and credentials](specs/proposed/access-and-credentials.md) and

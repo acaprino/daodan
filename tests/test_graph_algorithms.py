@@ -39,6 +39,15 @@ class GraphAlgorithmsTest(unittest.TestCase):
         found = algorithms.breadth_first_search(["a", "b"], successors(graph))
         self.assertEqual(found["y"], (1, "b"))
 
+    def test_least_cost_with_costs_zero_and_one_gives_the_totals_of_a_zero_one_bfs(self):
+        # a -0-> b -1-> d and a -1-> c -0-> d: d costs 1 either way; the cheaper of two parallel edges counts.
+        edges = [("a", "b", 0), ("b", "d", 1), ("a", "c", 1), ("c", "d", 0), ("a", "e", 1), ("a", "e", 0), ("d", "a", 0)]
+        totals = algorithms.least_cost(["a"], edges)
+        self.assertEqual(totals, {"a": 0, "b": 0, "e": 0, "c": 1, "d": 1})
+        self.assertEqual(list(totals.values()), sorted(totals.values()))
+        self.assertEqual(algorithms.least_cost([], edges), {})
+        self.assertEqual(algorithms.least_cost(["z"], edges), {"z": 0})
+
     def test_the_searches_answer_as_the_queues_they_replaced_did_on_random_graphs(self):
         # The callers moved onto these functions kept their own queue before: one that drops what it already
         # took when it takes it (the order of the Sass and Less import groups, of a Compose service's images),

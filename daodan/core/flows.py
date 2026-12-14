@@ -1946,6 +1946,34 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
     return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
 
 
+def _trace_steps(direction, outgoing, incoming, node):
+    """The links a trace in `direction` follows from `node`, each with the node it leads to."""
+    if direction == "from":
+        return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]
+    out = [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "scrive", "usa")]
+    out += [(edge, edge["from"]) for edge in incoming[node] if edge["type"] in ("legge", "scrive")]
+    return out
+
+
+def _terminal(direction, edge, nxt):
+    """Whether reaching `nxt` by `edge` ends this path: a store reader for `from`, a written store for `to`."""
+    return edge["type"] == "legge" if direction == "from" else edge["type"] == "scrive" and nxt == edge["to"]
+
+
+def _inside(boundary, node):
+    if not boundary or "::" not in node:
+        return True
+    file = node.split("::", 1)[0]
+    return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+
+
+def _reached_gaps(links, seen):
+    """The gaps of the reached symbols, and those with no symbol whose site is in a reached file."""
+    files = {node.split("::", 1)[0] for node in seen if "::" in node}
+    return files, [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
+        not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
+
+
 def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
     """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
 
@@ -1953,17 +1981,10 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
     the boundary is listed and not followed, and `max_edges` stops the search.
     """
     def steps(node):
-        if direction == "from":
-            return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]
-        out = [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "scrive", "usa")]
-        out += [(edge, edge["from"]) for edge in incoming[node] if edge["type"] in ("legge", "scrive")]
-        return out
+        return _trace_steps(direction, outgoing, incoming, node)
 
     def inside(node):
-        if not boundary or "::" not in node:
-            return True
-        file = node.split("::", 1)[0]
-        return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+        return _inside(boundary, node)
 
     seen, followed, outside, barriers, queue = {start}, [], [], [], deque([start])
     scheduled, emitted = {start}, set()
@@ -1988,21 +2009,84 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
             seen.add(nxt)
             # A store reader or a side-effect store ends this path. A later call to the same
             # node can still expand it, independent of the order in which the paths arrived.
-            terminal = (edge["type"] == "legge" if direction == "from" else
-                        edge["type"] == "scrive" and nxt == edge["to"])
-            if not terminal and nxt not in scheduled:
+            if not _terminal(direction, edge, nxt) and nxt not in scheduled:
                 scheduled.add(nxt)
                 queue.append(nxt)
         if stopped_at is not None:
             break
-    files = {node.split("::", 1)[0] for node in seen if "::" in node}
-    gaps = [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
-        not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
+    files, gaps = _reached_gaps(links, seen)
     return {"schema": FLOW_SCHEMA, "start": start, "direction": direction,
             "nodes": sorted(seen), "edges": followed, "outside_boundary": outside, "gaps": gaps + barriers,
             "stopped": "budget" if stopped_at is not None else None,
             **({"stopped_at": stopped_at} if stopped_at is not None else {}),
             "complete": stopped_at is None and not (outside or gaps or barriers),
+            "files": sorted(files)}
+
+
+def investigate(links: dict, start: str, direction: str = "from", boundary: list[str] | None = None,
+                max_edges: int = MAX_EDGES, profile: str | None = None) -> dict:
+    """The subgraph an investigation reads from `start`, uncertain alternatives included
+    (`docs/specs/proposed/uncertain-paths.md`).
+
+    The links are those `trace` follows in `direction`, plus the ones it stops at: a link with a
+    conflict (`edge_view.uncertainty`), even when a run saw one destination, and each candidate of a
+    gap with `candidates` (a route several handlers meet). Crossing either costs 1, any other link 0;
+    a gap with no candidate still ends its branch. Each link gets the least total cost of a path
+    from `start` that reaches it (Dijkstra with costs 0 and 1, `graph_algorithms.least_cost`, the
+    totals of a 0-1 BFS) and `max_edges` keeps the cheapest: alternatives that lead to the same
+    node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
+    (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
+    The count orders the search and proves nothing: `trace` and its `complete` are unchanged.
+    """
+    outgoing, incoming = defaultdict(list), defaultdict(list)
+    for edge in links["edges"]:
+        if profile is not None and edge.get("profile") not in (None, profile):
+            continue
+        outgoing[edge["from"]].append(edge)
+        incoming[edge["to"]].append(edge)
+    for gap in links["gaps"]:
+        if gap.get("symbol"):
+            for candidate in gap.get("candidates") or ():
+                outgoing[gap["symbol"]].append({"from": gap["symbol"], "to": candidate, "type": "chiama",
+                                                "site": gap.get("site"), "candidate": True,
+                                                "uncertain": gap["reason"]})
+
+    def doubt(edge):
+        return edge["uncertain"] if edge.get("candidate") else edge_view.uncertainty(edge)
+
+    # A state is a node and whether it is expanded: a path that ends at a store reaches the node
+    # without its own links, as in `_bfs_trace`.
+    priced, outside = [], []
+    for node in dict.fromkeys([*outgoing, *incoming]):
+        for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
+            if _inside(boundary, nxt):
+                priced.append(((node, True), (nxt, not _terminal(direction, edge, nxt)), 1 if doubt(edge) else 0))
+    totals = graph_algorithms.least_cost([(start, True)], priced)
+
+    ranked, found = {}, 0  # `found` keeps the order of discovery among links of equal cost
+    for (node, expanded), total in totals.items():
+        if not expanded:
+            continue
+        for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
+            if not _inside(boundary, nxt):
+                outside.append(edge)
+                continue
+            cost = total + (1 if doubt(edge) else 0)
+            if id(edge) not in ranked or cost < ranked[id(edge)][0]:
+                ranked[id(edge)] = (cost, found, node, edge, nxt)
+                found += 1
+    order = sorted(ranked.values(), key=lambda item: item[:2])
+    kept = order[:max_edges]
+    seen = {start} | {node for _, _, node, _, _ in kept} | {nxt for *_, nxt in kept}
+    edges = []
+    for cost, _, node, edge, _ in kept:
+        reason = doubt(edge)
+        edges.append({**edge, "uncertain_steps": cost, **({"uncertain": reason, "symbol": node} if reason else {})})
+    files, gaps = _reached_gaps(links, seen)
+    return {"schema": FLOW_SCHEMA, "start": start, "direction": direction, "investigation": True,
+            "nodes": sorted(seen), "edges": edges, "outside_boundary": outside, "gaps": gaps,
+            "stopped": "budget" if len(order) > max_edges else None,
+            **({"cut": len(order) - max_edges, "stopped_at": order[max_edges][3]} if len(order) > max_edges else {}),
             "files": sorted(files)}
 
 

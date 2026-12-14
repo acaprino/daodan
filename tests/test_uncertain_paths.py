@@ -1,0 +1,76 @@
+"""The investigation subgraph of `docs/specs/proposed/uncertain-paths.md`: `flows.investigate` crosses what
+`flows.trace` stops at, cheapest first, and leaves `trace` as it was."""
+import unittest
+
+from daodan.core import flows
+
+
+def call(source, target, **facts):
+    return {"from": source, "to": target, "type": "chiama", "site": f"{source.split('::')[0]}:1", **facts}
+
+
+def ends(flow):
+    return {(edge["from"], edge["to"]): edge["uncertain_steps"] for edge in flow["edges"]}
+
+
+class InvestigateTest(unittest.TestCase):
+    def test_a_conflict_is_crossed_at_one_uncertain_step_even_where_a_run_saw_it(self):
+        links = {"gaps": [], "edges": [
+            call("a.py::pay", "a.py::euro", conflict=True, confidence="observed"),
+            call("a.py::pay", "a.py::crypto", conflict=True),
+            call("a.py::crypto", "a.py::wallet"),
+        ]}
+        flow = flows.investigate(links, "a.py::pay")
+        self.assertEqual(ends(flow), {("a.py::pay", "a.py::euro"): 1, ("a.py::pay", "a.py::crypto"): 1,
+                                      ("a.py::crypto", "a.py::wallet"): 1})
+        self.assertEqual({edge["uncertain"] for edge in flow["edges"][:2]}, {"conflicting destinations at the same call site"})
+        self.assertNotIn("uncertain", flow["edges"][2])
+        self.assertEqual(flow["nodes"], ["a.py::crypto", "a.py::euro", "a.py::pay", "a.py::wallet"])
+        trace = flows.trace(links, "a.py::pay", "from")
+        self.assertEqual((trace["nodes"], trace["complete"]), (["a.py::pay"], False))
+
+    def test_the_candidates_of_a_tied_route_are_links_and_a_gap_without_them_ends_the_branch(self):
+        links = {"edges": [call("web.ts::send", "api.py::create_order"), call("web.ts::send", "web.ts::retry")], "gaps": [
+            {"site": "api.py:9", "symbol": "api.py::create_order", "reason": "route POST /orders: several handlers",
+             "candidates": ["api.py::queue_order", "api.py::store_order"]},
+            {"site": "web.ts:4", "symbol": "web.ts::retry", "reason": "route GET /x: no handler"},
+        ]}
+        flow = flows.investigate(links, "web.ts::send")
+        candidates = [edge for edge in flow["edges"] if edge.get("candidate")]
+        self.assertEqual([(edge["to"], edge["uncertain_steps"], edge["uncertain"]) for edge in candidates],
+                         [("api.py::queue_order", 1, "route POST /orders: several handlers"),
+                          ("api.py::store_order", 1, "route POST /orders: several handlers")])
+        self.assertEqual(len(flow["gaps"]), 2)
+        self.assertNotIn("web.ts::retry", {edge["from"] for edge in flow["edges"]})
+
+    def test_the_budget_keeps_the_cheapest_links_and_reports_the_cut(self):
+        links = {"gaps": [], "edges": [
+            call("a.py::f", "a.py::maybe", conflict=True), call("a.py::f", "a.py::g"), call("a.py::g", "a.py::h"),
+        ]}
+        flow = flows.investigate(links, "a.py::f", max_edges=2)
+        self.assertEqual(ends(flow), {("a.py::f", "a.py::g"): 0, ("a.py::g", "a.py::h"): 0})
+        self.assertEqual((flow["stopped"], flow["cut"], flow["stopped_at"]["to"]), ("budget", 1, "a.py::maybe"))
+        self.assertNotIn("a.py::maybe", flow["nodes"])
+
+    def test_an_alternative_to_a_node_reached_for_free_stays(self):
+        links = {"gaps": [], "edges": [
+            call("a.py::f", "a.py::g", conflict=True), call("a.py::f", "a.py::h"), call("a.py::h", "a.py::g"),
+            call("a.py::g", "a.py::end"),
+        ]}
+        self.assertEqual(ends(flows.investigate(links, "a.py::f")), {
+            ("a.py::f", "a.py::h"): 0, ("a.py::h", "a.py::g"): 0, ("a.py::g", "a.py::end"): 0, ("a.py::f", "a.py::g"): 1})
+
+    def test_a_store_reader_ends_its_path_until_a_call_reaches_it(self):
+        links = {"gaps": [], "edges": [
+            {"from": "a.py::save", "to": "store:orders", "type": "scrive", "site": "a.py:2"},
+            {"from": "store:orders", "to": "b.py::report", "type": "legge", "site": "b.py:3"},
+            call("b.py::report", "b.py::mail"),
+            call("a.py::save", "b.py::report", conflict=True),
+        ]}
+        self.assertEqual(ends(flows.investigate(links, "a.py::save")), {
+            ("a.py::save", "store:orders"): 0, ("store:orders", "b.py::report"): 0,
+            ("a.py::save", "b.py::report"): 1, ("b.py::report", "b.py::mail"): 1})
+
+
+if __name__ == "__main__":
+    unittest.main()
