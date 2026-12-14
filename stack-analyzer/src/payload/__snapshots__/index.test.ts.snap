@@ -1,0 +1,58 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`payload > should detect nested dependencies 1`] = `
+{
+  "childs": [
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "2",
+      "inComponent": null,
+      "languages": {},
+      "licenses": [],
+      "name": "GCP",
+      "path": [
+        "/",
+      ],
+      "reason": [
+        "implicit: gcp.pubsub",
+      ],
+      "tech": "gcp",
+      "techs": [],
+    },
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "1",
+      "inComponent": "2",
+      "languages": {},
+      "licenses": [],
+      "name": "PubSub",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": "gcp.pubsub",
+      "techs": [],
+    },
+  ],
+  "dependencies": [],
+  "edges": [],
+  "evidence": [],
+  "id": "0",
+  "inComponent": null,
+  "languages": {},
+  "licenses": [],
+  "name": "root",
+  "path": [
+    "/",
+  ],
+  "reason": [],
+  "tech": null,
+  "techs": [],
+}
+`;

@@ -1,0 +1,323 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`findEdgesInDependencies > should find an edge 1`] = `
+Payload {
+  "childs": [
+    Payload {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "2",
+      "inComponent": null,
+      "languages": {},
+      "licenses": Set {},
+      "mentions": [],
+      "name": "2",
+      "parent": undefined,
+      "path": Set {
+        "/",
+      },
+      "reason": Set {},
+      "tech": null,
+      "techs": Set {},
+    },
+    Payload {
+      "childs": [],
+      "dependencies": [
+        [
+          "npm",
+          "2",
+          "0.0.0",
+        ],
+      ],
+      "edges": [
+        {
+          "read": true,
+          "target": Payload {
+            "childs": [],
+            "dependencies": [],
+            "edges": [],
+            "evidence": [],
+            "id": "2",
+            "inComponent": null,
+            "languages": {},
+            "licenses": Set {},
+            "mentions": [],
+            "name": "2",
+            "parent": undefined,
+            "path": Set {
+              "/",
+            },
+            "reason": Set {},
+            "tech": null,
+            "techs": Set {},
+          },
+          "write": true,
+        },
+      ],
+      "evidence": [],
+      "id": "3",
+      "inComponent": null,
+      "languages": {},
+      "licenses": Set {},
+      "mentions": [],
+      "name": "3",
+      "parent": undefined,
+      "path": Set {
+        "/",
+      },
+      "reason": Set {},
+      "tech": null,
+      "techs": Set {},
+    },
+  ],
+  "dependencies": [],
+  "edges": [],
+  "evidence": [],
+  "id": "1",
+  "inComponent": null,
+  "languages": {},
+  "licenses": Set {},
+  "mentions": [],
+  "name": "main",
+  "parent": undefined,
+  "path": Set {
+    "",
+  },
+  "reason": Set {},
+  "tech": null,
+  "techs": Set {},
+}
+`;
+
+exports[`flatten > should flatten and merge dependencies 1`] = `
+{
+  "childs": [
+    {
+      "childs": [],
+      "dependencies": [
+        [
+          "npm",
+          "aa",
+          "0.0.0",
+        ],
+      ],
+      "edges": [],
+      "evidence": [],
+      "id": "2",
+      "inComponent": null,
+      "languages": {},
+      "licenses": [],
+      "name": "2",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+    {
+      "childs": [],
+      "dependencies": [
+        [
+          "npm",
+          "bb",
+          "0.0.0",
+        ],
+      ],
+      "edges": [],
+      "evidence": [],
+      "id": "3",
+      "inComponent": null,
+      "languages": {},
+      "licenses": [],
+      "name": "3",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+  ],
+  "dependencies": [
+    [
+      "npm",
+      "bb",
+      "0.0.0",
+    ],
+    [
+      "npm",
+      "aa",
+      "0.0.0",
+    ],
+  ],
+  "edges": [],
+  "evidence": [],
+  "id": "new",
+  "inComponent": null,
+  "languages": {},
+  "licenses": [],
+  "name": "flatten",
+  "path": [
+    "/",
+    "",
+  ],
+  "reason": [],
+  "tech": null,
+  "techs": [],
+}
+`;
+
+exports[`flatten > should flatten and merge host 1`] = `
+{
+  "childs": [
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "2",
+      "inComponent": "4",
+      "languages": {},
+      "licenses": [],
+      "name": "2",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "4",
+      "inComponent": null,
+      "languages": {},
+      "licenses": [],
+      "name": "4",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": "vercel",
+      "techs": [
+        "vercel",
+      ],
+    },
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "6",
+      "inComponent": "4",
+      "languages": {},
+      "licenses": [],
+      "name": "6",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+  ],
+  "dependencies": [],
+  "edges": [],
+  "evidence": [],
+  "id": "new",
+  "inComponent": null,
+  "languages": {},
+  "licenses": [],
+  "name": "flatten",
+  "path": [
+    "/",
+    "",
+  ],
+  "reason": [],
+  "tech": null,
+  "techs": [
+    "vercel",
+  ],
+}
+`;
+
+exports[`flatten > should flatten but not merge 1`] = `
+{
+  "childs": [
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "2",
+      "inComponent": "4",
+      "languages": {},
+      "licenses": [],
+      "name": "2",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "4",
+      "inComponent": null,
+      "languages": {},
+      "licenses": [],
+      "name": "4",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": "vercel",
+      "techs": [
+        "vercel",
+      ],
+    },
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [],
+      "id": "6",
+      "inComponent": "4",
+      "languages": {},
+      "licenses": [],
+      "name": "6",
+      "path": [
+        "/",
+      ],
+      "reason": [],
+      "tech": null,
+      "techs": [],
+    },
+  ],
+  "dependencies": [],
+  "edges": [],
+  "evidence": [],
+  "id": "new",
+  "inComponent": null,
+  "languages": {},
+  "licenses": [],
+  "name": "flatten",
+  "path": [
+    "/",
+    "",
+  ],
+  "reason": [],
+  "tech": null,
+  "techs": [],
+}
+`;

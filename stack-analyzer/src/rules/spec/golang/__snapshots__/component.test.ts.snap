@@ -1,0 +1,68 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golang > should match a service 1`] = `
+{
+  "childs": [
+    {
+      "childs": [],
+      "dependencies": [],
+      "edges": [],
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "/cmd/server/main.go",
+          "source": "stack-analyser",
+          "tech": "golang",
+          "value": "main.go",
+        },
+      ],
+      "id": "",
+      "inComponent": "",
+      "languages": {
+        "Go": 1,
+      },
+      "licenses": [],
+      "name": "server",
+      "path": [
+        "/cmd/server/main.go",
+      ],
+      "reason": [
+        "matched file: main.go",
+      ],
+      "tech": "golang",
+      "techs": [
+        "golang",
+      ],
+    },
+  ],
+  "dependencies": [],
+  "edges": [],
+  "evidence": [
+    {
+      "kind": "file",
+      "path": "/go.mod",
+      "source": "stack-analyser",
+      "tech": "golang",
+      "value": "go.mod",
+    },
+  ],
+  "id": "",
+  "inComponent": "",
+  "languages": {
+    "AMPL": 1,
+  },
+  "licenses": [],
+  "name": "flatten",
+  "path": [
+    "/",
+    "/go.mod",
+  ],
+  "reason": [
+    "matched file: go.mod",
+  ],
+  "tech": null,
+  "techs": [
+    "golang",
+  ],
+}
+`;

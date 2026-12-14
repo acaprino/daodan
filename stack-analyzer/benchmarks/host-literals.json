@@ -1,0 +1,62 @@
+{
+  "python": {
+    "file": "client.py",
+    "source": "# \"https://api.telegram.org\"\nu = f\"https://api.telegram.org/{token}\""
+  },
+  "javascript": {
+    "file": "client.js",
+    "source": "// \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/${token}`;"
+  },
+  "typescript": {
+    "file": "client.ts",
+    "source": "// \"https://api.telegram.org\"\nconst u: string = `https://api.telegram.org/${token}`;"
+  },
+  "tsx": {
+    "file": "client.tsx",
+    "source": "// \"https://api.telegram.org\"\nconst u = <X url=\"https://api.telegram.org/\" />;"
+  },
+  "csharp": {
+    "file": "client.cs",
+    "source": "// \"https://api.telegram.org\"\nvar u = $\"https://api.telegram.org/{token}\";"
+  },
+  "elixir": {
+    "file": "client.ex",
+    "source": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\""
+  },
+  "go": {
+    "file": "client.go",
+    "source": "package main // \"https://api.telegram.org\"\nconst u = `https://api.telegram.org/`"
+  },
+  "java": {
+    "file": "client.java",
+    "source": "// \"https://api.telegram.org\"\nclass A { String u = \"https://api.telegram.org/\"; }"
+  },
+  "kotlin": {
+    "file": "client.kt",
+    "source": "// \"https://api.telegram.org\"\nval u = \"https://api.telegram.org/$token\""
+  },
+  "php": {
+    "file": "client.php",
+    "source": "<?php // \"https://api.telegram.org\"\n$u = \"https://api.telegram.org/$token\";"
+  },
+  "rust": {
+    "file": "client.rs",
+    "source": "// \"https://api.telegram.org\"\nconst U: &str = r#\"https://api.telegram.org/\"#;"
+  },
+  "ruby": {
+    "file": "client.rb",
+    "source": "# \"https://api.telegram.org\"\nu = \"https://api.telegram.org/#{token}\""
+  },
+  "swift": {
+    "file": "client.swift",
+    "source": "// \"https://api.telegram.org\"\nlet u = \"https://api.telegram.org/\\(token)\""
+  },
+  "dart": {
+    "file": "client.dart",
+    "source": "// \"https://api.telegram.org\"\nconst u = \"https://api.telegram.org/$token\";"
+  },
+  "vue": {
+    "file": "client.vue",
+    "source": "<!-- \"https://api.telegram.org\" -->\n<script lang=\"ts\">const u = \"https://api.telegram.org/\"</script>\n<template><a href=\"https://api.telegram.org/path\"></a></template>"
+  }
+}
