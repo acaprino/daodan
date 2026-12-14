@@ -131,13 +131,13 @@ def test_gitattributes_decide_whether_a_build_folder_is_vendored(tmp_path):
 
 def test_linguist_reads_a_build_folder_from_the_work_tree_top(tmp_path):
     """Linguist's `docs/build/` expression holds for a tracked `docs/build/` whether the target is the repository
-    or its `docs/` folder: the path it reads starts at the work tree's top."""
+    or its `docs/` folder: the path it reads starts at the work tree's top, as the scope names it."""
     project = git(files(tmp_path / "proj", {"main.py": "x = 1\n", "docs/conf.py": "x = 1\n",
                                             "docs/build/gen.py": "x = 1\n"}))
     whole = walked(project, tmp_path / "out" / "whole" / "manifest.sqlite")
     docs = walked(project / "docs", tmp_path / "out" / "docs" / "manifest.sqlite")
     assert ("docs/build/gen.py" in whole[0], whole[1], "build/gen.py" in docs[0], docs[1]) == (
-        False, ["docs/build"], False, ["build"])
+        False, ["docs/build"], False, ["docs/build"])
 
 
 def test_a_usage_search_reads_every_file_of_the_snapshot(tmp_path):
