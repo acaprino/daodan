@@ -2,8 +2,9 @@
 
 ## Status
 
-B and B0 measured on 14 December 2026, natively and with the discovery: no case opened its window and the gateway
-did not answer (Result), so F3 is not decided yet. The decision rules below were written on 14 December 2026, before
+B, B0 and F1 measured on 14 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
+scip-python's graph holds the rule with two cases fewer than through the snapshot's imports. The gateway did not
+answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
 ## Question
@@ -167,6 +168,34 @@ Runs of 14 December 2026 (`modal.yml`, run ids in brackets), scored with `score.
   on a Tk window and a Qt window: their first call (`Tk`, `QApplication`) is recorded, with Qt waiting in C
   (49380219127).
 - **F1 has its base**: 4 of 12 desktop starts are found locally, none with the desktop surface.
+
+F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `gui` and `mixed` cases:
+
+| Configuration | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` | `regressioni` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1, no stack (49399501916) | 8 | 3 | 1 | 0 | 0 | pyside6 | none |
+| F1, stack, snapshot imports (49401735533) | 8 | 8 | 3 | 1 | 1 | customtkinter, dearpygui, kivy, pyside6 | none |
+| the same, `verify=false` (49404711877) | 7 | 7 | 4 | 0 | 1 | customtkinter, dearpygui, pyside6, tkinter | none |
+| F1, scip-python's graph, `verify=false` (49415207362) | 7 | 5 | 2 | 0 | 0 | pyside6, tkinter | none |
+
+- **F3 stays.** From the second run, cases of four toolkits give the calls of their start and none loses its window
+  against B0 or B. Kivy's (katrain, 46 calls) is a window with no title; katrain did not run in the last two.
+- **F1, `setup.cfg` and `setup()`**: they find the reference's start in suncal, syncplay, gtimelog and
+  tap-adql-sandbox, which B did not find. The part stays.
+- **F1, the reach through the snapshot's imports** (second and third run) gave `syncplay-server` the desktop surface:
+  PySide2 is imported in `syncplay/messages.py:88`, inside `getInitialLanguage()`. By the rule, that part does not
+  stay as it was. The owner chose the imports that run when a module is imported, and then scip-python's graph
+  (`link_calls`) over the snapshot's own resolution.
+- **F1, the reach through scip-python's graph** (last run): no false desktop. It reaches porcupine and normcap, two
+  cases B did not put on the desktop, so the rule holds. It no longer reaches ctk-theme-builder and tap-adql-sandbox,
+  which the snapshot's imports reached. Without the desktop surface, they started with no display, so they lost the
+  window they had in the third run:
+  - ctk-theme-builder: step 6 has no Python graph, because its environment holds only wheels and `pyperclip==1.8.2`
+    has none (`link_calls` reason in the row).
+  - tap-adql-sandbox: step 6 is `fresh`, but no import of `dearpygui` at module level reaches the graph. The probable
+    cause is that Pyright resolves no symbol for its compiled module; not checked on the index.
+- **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
+  reach, once the gateway answers.
 
 ## Limits
 
