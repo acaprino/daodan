@@ -114,7 +114,9 @@ The **witness** for a step is one simple path between the visible endpoints that
    [conflict-based search](../../research/graph-construction-literature.md#projecting-edges-through-hidden-nodes)
    branches on each repeated node, fewest constraints first. Each constrained search starts at
    the required step and stops when it reaches the corresponding endpoint.
-3. After `CBS_BEFORE_FLOW` (16) expansions the search checks physical vertices. A common dominator
+3. After `CBS_BEFORE_FLOW` (16) expansions, `_lazy_checker` builds the physical graph and two
+   dominator trees on demand. Steps leading to the same labelled result reuse them through
+   `graph_algorithms.disjoint_paths_checker`. A common dominator
    (`nx.immediate_dominators`) rules out disjoint halves. Otherwise a 2-unit flow on split vertices
    (`nx.node_disjoint_paths`) can rule out a pair or supply one. A crossed pairing or a pair
    incompatible with the labels leaves the question open. The search continues up to
@@ -131,8 +133,13 @@ without listing all paths.
 
 A shared step budget let one busy branch exhaust the search before it reached unrelated sources.
 On [48 reference views](../../../benchmarks/codebase-explorer/README.md#hidden-node-projection) that
-approach missed 139 of 1,153 expected pairs. The current algorithm has no step budget. It returned
+approach missed 139 of 1,153 expected pairs. The current algorithm has no global step budget. It returned
 all 1,153 pairs in the same comparison, with no extras.
+
+The [paired benchmark](../../../benchmarks/codebase-explorer/README.md#paired-projection-benchmark)
+compares two revisions that already returned every pair. It also checks the set of supporting edges
+for each pair. The median time for all 48 views rose from 52.37 to 70.79 ms (+35.2%). These are
+warm calls to `_contract` on proved module edges. They exclude loading the graph, layout and drawing.
 
 Reverse searches repeat for each result. The witness budget bounds the cost of a difficult directed
 cycle: a component whose two halves share a bottleneck behind 12 shared two-way branches took more than

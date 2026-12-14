@@ -1,7 +1,7 @@
 # Give each graph algorithm one named implementation
 
 - **Status:** Accepted
-- **Date:** 2026-12-11 (recorded; the sources state no decision date; amended 2026-12-14: on NetworkX)
+- **Date:** 2026-12-11 (recorded, the sources state no decision date)
 
 ## Context
 
@@ -41,8 +41,13 @@ unnamed loop hides which classic algorithm it is and what it guarantees.
 
 ## Consequences
 
-- A new traversal either calls `graph_algorithms` or adds its row, with the reason, to the list in
-  `docs/architecture/README.md`.
+- A new traversal either calls `graph_algorithms` or adds its row, with the reason, to the
+  [algorithm catalogue](../architecture/algorithms.md#graph-algorithms).
+- Keep NetworkX for the shared algorithms. The complete projection change preserved the supporting
+  edges for all 1,153 pairs across 48 reference views. The extra time per view was 0.27 ms at the
+  median and 1.73 ms at most. Neither time nor peak Python allocations reached the threshold for
+  further work. The comparison includes changes to evidence ordering and cycle checks, so it
+  cannot isolate the cost of the library.
 - The SQLite PageRank is checked by a test against the in-memory one
   (`tests/test_codebase_map_storage_queries.py`, `test_disk_graph_metrics_match_cycles_and_pagerank`).
 
@@ -52,7 +57,9 @@ unnamed loop hides which classic algorithm it is and what it guarantees.
   [Syntax tree walks](../architecture/README.md#syntax-tree-walks)
 - [`graph_algorithms.py`](../../daodan/core/graph_algorithms.py) module docstring (libraries evaluated)
 - [`tests/test_graph_algorithms.py`](../../tests/test_graph_algorithms.py)
+- [Paired projection benchmark and decision thresholds](../../benchmarks/codebase-explorer/README.md#paired-projection-benchmark)
 
 ## Related
 
 - [Pick syntax nodes by type with a tree-sitter query](2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md)
+- [Project simple paths by hidden component](2026-12-13-project-simple-paths-by-hidden-component.md)

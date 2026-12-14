@@ -1,7 +1,7 @@
 # Project simple paths by hidden component
 
 - **Status:** Accepted
-- **Date:** 2026-12-13 (amended 2026-12-14: canonical order, bounded witness, conditions, frames)
+- **Date:** 2026-12-13
 
 ## Context
 
@@ -24,11 +24,12 @@ A cycle can also make an edge appear to support a connection that would require 
 - For each result, follow predecessors backwards. On acyclic routes and bidirectional trees every
   such transition contributes. Where a cycle remains, `_witness` searches for a simple path containing
   the transition. Join the two BFS trees first. If a node repeats, start best-first conflict-based
-  search. After `CBS_BEFORE_FLOW` expansions check for a common dominator of both halves
-  (`nx.immediate_dominators`) or a 2-unit split-vertex flow (`nx.node_disjoint_paths`). If neither
-  settles the question, continue the search up to `WITNESS_BUDGET` expansions and report a gap
-  if more are needed. Keep the proofs of each successful path once. A refusal or incompatible representation
-  produces a gap with a path exhibiting its cause; the gaps of a pair are reported fewest causes first.
+  search. After `CBS_BEFORE_FLOW` expansions, use `graph_algorithms.disjoint_paths_checker` to
+  check for a common dominator of both halves or a 2-unit split-vertex flow. Build the graph and
+  dominator trees on first use and share them across steps leading to the same labelled result.
+  If neither check settles the question, continue up to `WITNESS_BUDGET` expansions and report
+  a gap if more are needed. Keep the proofs of each successful path once. A refusal or incompatible
+  representation produces a gap with a path exhibiting its cause. Report the fewest causes first.
 - Steps enter the search in one canonical order, so arrows, proofs and gaps do not depend on the order
   of the input. An arrow keeps a conjunction only when all its paths share it. Test for a path
   avoiding each condition after collecting proofs so optional labels do not multiply search states.
@@ -66,6 +67,7 @@ connectors. Other patterns can still have quadratic output. The layout worker ha
 - [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md)
 - [Literature and derivation](../research/graph-construction-literature.md#projecting-edges-through-hidden-nodes)
 - [Reference graphs and stress cases](../../benchmarks/codebase-explorer/README.md#hidden-node-projection)
+- [Comparison of projected pairs, supporting edges and cost across 12 projects](../../benchmarks/codebase-explorer/README.md#paired-projection-benchmark)
 - [Executable checks](../../tests/test_map_contraction.py) and
   [view semantics](../../tests/test_projection_semantics.py)
 

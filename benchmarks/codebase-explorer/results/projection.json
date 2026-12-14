@@ -1,0 +1,406 @@
+{
+  "revisions": {
+    "before": "72cb979cadb793e80e10b5b5c856c4ece101ec18",
+    "after": "6477fdd87c2ad54f14c0bb807bf24eaeb201a793"
+  },
+  "python": "3.13.3",
+  "networkx": "3.7",
+  "cpu": 2,
+  "memory_mb": 4096,
+  "rounds": 20,
+  "pairs": 1153,
+  "before": {
+    "median_round_ms": 52.369,
+    "views": {
+      "yazi/2": {
+        "median_us": 3625.01,
+        "peak_bytes": 118944
+      },
+      "yazi/3": {
+        "median_us": 3294.8,
+        "peak_bytes": 129472
+      },
+      "yazi/5": {
+        "median_us": 2087.16,
+        "peak_bytes": 110392
+      },
+      "yazi/7": {
+        "median_us": 501.42,
+        "peak_bytes": 49824
+      },
+      "antennapod/2": {
+        "median_us": 1855.03,
+        "peak_bytes": 93888
+      },
+      "antennapod/3": {
+        "median_us": 1833.87,
+        "peak_bytes": 91168
+      },
+      "antennapod/5": {
+        "median_us": 303.33,
+        "peak_bytes": 36656
+      },
+      "antennapod/7": {
+        "median_us": 398.06,
+        "peak_bytes": 44616
+      },
+      "mantine/2": {
+        "median_us": 1154.26,
+        "peak_bytes": 73488
+      },
+      "mantine/3": {
+        "median_us": 386.03,
+        "peak_bytes": 37648
+      },
+      "mantine/5": {
+        "median_us": 191.3,
+        "peak_bytes": 28816
+      },
+      "mantine/7": {
+        "median_us": 534.03,
+        "peak_bytes": 73936
+      },
+      "yaak/2": {
+        "median_us": 813.08,
+        "peak_bytes": 62808
+      },
+      "yaak/3": {
+        "median_us": 662.14,
+        "peak_bytes": 53472
+      },
+      "yaak/5": {
+        "median_us": 467.7,
+        "peak_bytes": 44928
+      },
+      "yaak/7": {
+        "median_us": 328.26,
+        "peak_bytes": 38776
+      },
+      "nowinandroid/2": {
+        "median_us": 970.99,
+        "peak_bytes": 58432
+      },
+      "nowinandroid/3": {
+        "median_us": 1701.22,
+        "peak_bytes": 77696
+      },
+      "nowinandroid/5": {
+        "median_us": 661.09,
+        "peak_bytes": 46688
+      },
+      "nowinandroid/7": {
+        "median_us": 233.23,
+        "peak_bytes": 27392
+      },
+      "iced-lib/2": {
+        "median_us": 1439.98,
+        "peak_bytes": 88840
+      },
+      "iced-lib/3": {
+        "median_us": 6127.35,
+        "peak_bytes": 157600
+      },
+      "iced-lib/5": {
+        "median_us": 1808.85,
+        "peak_bytes": 78568
+      },
+      "iced-lib/7": {
+        "median_us": 1247.51,
+        "peak_bytes": 66976
+      },
+      "blueprint/2": {
+        "median_us": 997.64,
+        "peak_bytes": 50896
+      },
+      "blueprint/3": {
+        "median_us": 544.24,
+        "peak_bytes": 42064
+      },
+      "blueprint/5": {
+        "median_us": 443.68,
+        "peak_bytes": 40968
+      },
+      "blueprint/7": {
+        "median_us": 310.64,
+        "peak_bytes": 35136
+      },
+      "jellyfin/2": {
+        "median_us": 1253.29,
+        "peak_bytes": 65680
+      },
+      "jellyfin/3": {
+        "median_us": 1120.47,
+        "peak_bytes": 66896
+      },
+      "jellyfin/5": {
+        "median_us": 766.59,
+        "peak_bytes": 48320
+      },
+      "jellyfin/7": {
+        "median_us": 388.12,
+        "peak_bytes": 33400
+      },
+      "pdfsam/2": {
+        "median_us": 1764.05,
+        "peak_bytes": 74688
+      },
+      "pdfsam/3": {
+        "median_us": 440.77,
+        "peak_bytes": 34392
+      },
+      "pdfsam/5": {
+        "median_us": 755.57,
+        "peak_bytes": 43224
+      },
+      "pdfsam/7": {
+        "median_us": 305.44,
+        "peak_bytes": 34304
+      },
+      "netnewswire/2": {
+        "median_us": 528.4,
+        "peak_bytes": 39856
+      },
+      "netnewswire/3": {
+        "median_us": 429.57,
+        "peak_bytes": 33896
+      },
+      "netnewswire/5": {
+        "median_us": 225.3,
+        "peak_bytes": 25736
+      },
+      "netnewswire/7": {
+        "median_us": 240.73,
+        "peak_bytes": 26976
+      },
+      "eshop/2": {
+        "median_us": 1413.79,
+        "peak_bytes": 70792
+      },
+      "eshop/3": {
+        "median_us": 4897.11,
+        "peak_bytes": 63616
+      },
+      "eshop/5": {
+        "median_us": 614.09,
+        "peak_bytes": 40984
+      },
+      "eshop/7": {
+        "median_us": 387.76,
+        "peak_bytes": 32760
+      },
+      "icecubesapp/2": {
+        "median_us": 705.87,
+        "peak_bytes": 43216
+      },
+      "icecubesapp/3": {
+        "median_us": 310.06,
+        "peak_bytes": 26216
+      },
+      "icecubesapp/5": {
+        "median_us": 109.75,
+        "peak_bytes": 16312
+      },
+      "icecubesapp/7": {
+        "median_us": 430.22,
+        "peak_bytes": 50872
+      }
+    }
+  },
+  "after": {
+    "median_round_ms": 70.788,
+    "views": {
+      "yazi/2": {
+        "median_us": 4735.31,
+        "peak_bytes": 131528
+      },
+      "yazi/3": {
+        "median_us": 4084.07,
+        "peak_bytes": 121880
+      },
+      "yazi/5": {
+        "median_us": 2648.53,
+        "peak_bytes": 105336
+      },
+      "yazi/7": {
+        "median_us": 675.1,
+        "peak_bytes": 56328
+      },
+      "antennapod/2": {
+        "median_us": 2624.38,
+        "peak_bytes": 104840
+      },
+      "antennapod/3": {
+        "median_us": 2409.29,
+        "peak_bytes": 96624
+      },
+      "antennapod/5": {
+        "median_us": 460.37,
+        "peak_bytes": 39616
+      },
+      "antennapod/7": {
+        "median_us": 580.13,
+        "peak_bytes": 48992
+      },
+      "mantine/2": {
+        "median_us": 1690.99,
+        "peak_bytes": 81824
+      },
+      "mantine/3": {
+        "median_us": 584.88,
+        "peak_bytes": 44432
+      },
+      "mantine/5": {
+        "median_us": 295.26,
+        "peak_bytes": 31912
+      },
+      "mantine/7": {
+        "median_us": 766.49,
+        "peak_bytes": 78136
+      },
+      "yaak/2": {
+        "median_us": 1242.9,
+        "peak_bytes": 68648
+      },
+      "yaak/3": {
+        "median_us": 997.23,
+        "peak_bytes": 59672
+      },
+      "yaak/5": {
+        "median_us": 702.88,
+        "peak_bytes": 55408
+      },
+      "yaak/7": {
+        "median_us": 524.65,
+        "peak_bytes": 52336
+      },
+      "nowinandroid/2": {
+        "median_us": 1514.46,
+        "peak_bytes": 71256
+      },
+      "nowinandroid/3": {
+        "median_us": 2307.04,
+        "peak_bytes": 85216
+      },
+      "nowinandroid/5": {
+        "median_us": 1008.74,
+        "peak_bytes": 56648
+      },
+      "nowinandroid/7": {
+        "median_us": 439.48,
+        "peak_bytes": 38784
+      },
+      "iced-lib/2": {
+        "median_us": 2163.65,
+        "peak_bytes": 101896
+      },
+      "iced-lib/3": {
+        "median_us": 7858.17,
+        "peak_bytes": 183024
+      },
+      "iced-lib/5": {
+        "median_us": 2425.22,
+        "peak_bytes": 93120
+      },
+      "iced-lib/7": {
+        "median_us": 1694.19,
+        "peak_bytes": 89864
+      },
+      "blueprint/2": {
+        "median_us": 1387.7,
+        "peak_bytes": 56688
+      },
+      "blueprint/3": {
+        "median_us": 781.2,
+        "peak_bytes": 45728
+      },
+      "blueprint/5": {
+        "median_us": 655.2,
+        "peak_bytes": 47792
+      },
+      "blueprint/7": {
+        "median_us": 481.31,
+        "peak_bytes": 40552
+      },
+      "jellyfin/2": {
+        "median_us": 1813.93,
+        "peak_bytes": 74240
+      },
+      "jellyfin/3": {
+        "median_us": 1579.78,
+        "peak_bytes": 74864
+      },
+      "jellyfin/5": {
+        "median_us": 1153.29,
+        "peak_bytes": 60616
+      },
+      "jellyfin/7": {
+        "median_us": 618.04,
+        "peak_bytes": 50792
+      },
+      "pdfsam/2": {
+        "median_us": 2251.32,
+        "peak_bytes": 77240
+      },
+      "pdfsam/3": {
+        "median_us": 657.68,
+        "peak_bytes": 41352
+      },
+      "pdfsam/5": {
+        "median_us": 1020.56,
+        "peak_bytes": 48424
+      },
+      "pdfsam/7": {
+        "median_us": 470.31,
+        "peak_bytes": 40608
+      },
+      "netnewswire/2": {
+        "median_us": 802.72,
+        "peak_bytes": 44720
+      },
+      "netnewswire/3": {
+        "median_us": 628.47,
+        "peak_bytes": 41040
+      },
+      "netnewswire/5": {
+        "median_us": 342.52,
+        "peak_bytes": 30368
+      },
+      "netnewswire/7": {
+        "median_us": 357.73,
+        "peak_bytes": 33472
+      },
+      "eshop/2": {
+        "median_us": 2043.37,
+        "peak_bytes": 79360
+      },
+      "eshop/3": {
+        "median_us": 5450.86,
+        "peak_bytes": 77480
+      },
+      "eshop/5": {
+        "median_us": 852.12,
+        "peak_bytes": 47896
+      },
+      "eshop/7": {
+        "median_us": 578.09,
+        "peak_bytes": 39680
+      },
+      "icecubesapp/2": {
+        "median_us": 1004.4,
+        "peak_bytes": 49816
+      },
+      "icecubesapp/3": {
+        "median_us": 476.12,
+        "peak_bytes": 33232
+      },
+      "icecubesapp/5": {
+        "median_us": 168.74,
+        "peak_bytes": 21088
+      },
+      "icecubesapp/7": {
+        "median_us": 591.11,
+        "peak_bytes": 52832
+      }
+    }
+  }
+}

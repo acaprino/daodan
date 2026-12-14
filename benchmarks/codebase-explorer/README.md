@@ -2,6 +2,9 @@
 
 ## Question
 
+When a filter hides nodes, does the service keep the same connections and supporting edges?
+How much time and memory does projection add on the 12 reference projects?
+
 With an archive of 80,001 entities and 300 nodes in the first graph:
 
 1. How long does the service take to compute a view, and how many bytes does it send?
@@ -64,7 +67,52 @@ the chain required 108.09 MiB of traced allocations at peak. The shared junction
 cycles can require exponential search and other graph shapes can produce quadratic output.
 Timings are diagnostics. Rendering and layout are measured separately below.
 
+### Paired projection benchmark
+
+Compare the two projection modules immediately before and after the NetworkX change in one
+Modal container. Both versions use the same 48 inputs above and run once to warm up. Require
+the expected pairs, one proved arrow per pair, identical supporting edges irrespective of order,
+and zero gaps. Time only `system_levels._contract`. Alternate which version runs first over
+20 rounds. Measure peak Python allocations per call separately with `tracemalloc` after garbage
+collection. This excludes imports, reading the inputs, rendering and layout.
+
+For this comparison, investigate a slowdown further if the median time per view rises by both
+20% and 5 ms in at least two projects. Flag an increase in peak allocations of at least 1 MiB
+per view in at least two projects. Report absolute costs as well as ratios for small inputs.
+
+Run from the repository root with both commits available in Git. The launcher exports only
+the two modules and their package initializer from each revision. The container uses the same
+reference data, dependencies and test helpers for both revisions.
+
+```sh
+modal run benchmarks/codebase-explorer/modal_projection.py --out benchmarks/codebase-explorer/results/projection.json
+```
+
+In the [14 December 2026 run](https://modal.com/apps/alfio-caprino/main/ap-VwypoSzcgLoCX2atZ8oN5i)
+both revisions returned all 1,153 expected pairs with identical proof sets and zero gaps.
+The [per-view measurements](results/projection.json) used Python 3.13.3 and NetworkX 3.7 on
+two CPUs with 4,096 MB of memory.
+
+| Metric | Before (`72cb979ca`) | After (`6477fdd87`) |
+|---|---:|---:|
+| Median time for all 48 views | 52.37 ms | 70.79 ms |
+| Median of the 48 view medians | 0.64 ms | 0.92 ms |
+| Largest view median, Iced at stride 3 | 6.13 ms | 7.86 ms |
+| Largest allocation peak, same view | 153.91 KiB | 178.73 KiB |
+
+Every view took longer. The median round increased by 35.2%. Subtracting the earlier median
+from the later one for each view gives a median increase of 0.27 ms and a maximum of 1.73 ms.
+Peak allocations rose by at most 24.83 KiB. Both increases stayed below the thresholds, so
+[Daodan keeps NetworkX](../../docs/adr/2026-12-11-give-each-graph-algorithm-one-named-implementation.md).
+
+These measurements cover the whole projection change, including evidence ordering and cycle
+checks. The graphs contain only proved module edges. The synthetic cases below exercise refusals
+and larger cycles.
+
 ### Bounded cycle checks on Modal, 14 December 2026
+
+The [three suites passed all 100 tests](https://modal.com/apps/alfio-caprino/main/ap-CUxshm7O0UqQu4vKI45eH1)
+after the benchmark and tests began sharing the same reference inputs and expected pairs.
 
 Run the same two batches of 2,500 graphs, the traced bidirectional chain, a chain of 3,000
 refusals and the shared bottleneck with 12 diamonds on each side. The bottleneck must finish

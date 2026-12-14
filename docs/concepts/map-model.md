@@ -272,8 +272,12 @@ inferred arrow unless they are in conflict. Profiles and conflict flags stay sep
 include common steps and steps of one profile. It combines conditions with `&&`. An arrow shows a
 condition only when every path carries the same nonempty combination.
 
-See [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) for a checkout example
-and the rules for cycles and shared junctions.
+An arrow and a gap can refer to the same pair of nodes. The arrow keeps the evidence Daodan verified.
+The gap `cyclic path verification exceeded 512 expansions` means a search through a cycle reached
+its limit. Some supporting steps may be missing.
+Switch from **Nascondi** (`hide`) to **Evidenzia** (`highlight`) to inspect the intermediate nodes.
+See [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) for a checkout
+example and the rules for cycles and shared junctions.
 
 The page keeps the chosen natures and mode between visits. The graph of the App builds the levels `persone`,
 `codice` and `fisico` (`app_view.SUPPORTED_LEVELS`), and `fisico` only beside `codice`; a flow of the system map can

@@ -28,7 +28,7 @@ fails when any did.
 
 | Job | Runner | Prepare | Checks |
 | --- | --- | --- | --- |
-| `linux` | `ubuntu-latest` | `npm ci` in `viewer/`; a virtual environment with `pytest` and `jsonpointer` | In `viewer/`: `npm run typecheck`, `npm test`, `sigrid-check` on `src`, `app`, `start` and `pipeline`, `imago-check`. Then `pytest` on `tests/test_module_taxonomy.py` and the five test files of `tests/references/` |
+| `linux` | `ubuntu-latest` | `npm ci` in `viewer/` and a Python environment with pytest, NetworkX and the dependencies in [`verify.json`](../.github/verify.json) | Viewer type checks, tests, `sigrid-check` on `src`, `app`, `start` and `pipeline`, and `imago-check`. Python checks cover module taxonomy, the reference corpus, security and versions, excluding `security_integration`. |
 | `windows` | `windows-latest` (the default) | Creates `apps\desktop\start` | In `apps\desktop\src-tauri`: `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` |
 
 Verify stays small on purpose: the Python suites that need real tools run on Modal, and builds and browser tests run
@@ -109,6 +109,16 @@ Modal's Linux containers, not on the developer's machine and not in Verify.
 | `measure` | `benchmarks/ui-flows-auth/modal_measure.py`, with the result as the artifact `ui-flows-auth-measure` |
 | `corpus` | `benchmarks/module-runtime/modal_corpus.py` in shards, then `summarize.py`, with the artifact `kiri-corpus-report` |
 | `report` | Only the summary, from the artifacts of an earlier corpus run (`corpus_run`) |
+
+### Checking projection through hidden nodes
+
+1. To test the current checkout, run the [projection suites on Modal](../benchmarks/codebase-explorer/README.md#bounded-cycle-checks-on-modal-14-december-2026).
+   They cover cycles, refusals, evidence, profiles and conditions.
+2. To reproduce the [NetworkX comparison](../benchmarks/codebase-explorer/README.md#paired-projection-benchmark),
+   run `modal run benchmarks/codebase-explorer/modal_projection.py` from the repository root.
+   The launcher reads the two commits in `REVISIONS` from local Git history. Uncommitted changes
+   to the projection modules do not enter this comparison. Omit `--out` to print the new measurements
+   without overwriting the [recorded result](../benchmarks/codebase-explorer/results/projection.json).
 
 ## Live model tests through the internal gateway
 

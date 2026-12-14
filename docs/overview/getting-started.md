@@ -105,6 +105,10 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    **No, salta** to leave observation off. Open the project history to see each revision's steps and results
    ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
+To see what an arrow crosses, switch the [nature filter](../concepts/map-model.md#nature-filter)
+from **Nascondi** to **Evidenzia**. The filtered nodes reappear dimmed. Open a group to inspect
+the steps inside it. You can do this on the saved map without running the analysis again.
+
 The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
 commands in that file apply only after you confirm them.
 

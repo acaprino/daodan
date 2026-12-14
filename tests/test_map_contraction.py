@@ -16,15 +16,19 @@ def step(a, b, status="proved", via=()):
             "data": "", "asserts": [], "proof": [{"edge": (a, b)}]}
 
 
+def expected_pairs(visible, steps):
+    outgoing = defaultdict(set)
+    for edge in steps:
+        outgoing[edge["from"]].add(edge["to"])
+    return {(a, b) for a in visible for b in visible & graph_algorithms.reachable(
+        outgoing[a], lambda n: () if n in visible else outgoing[n]) if a != b}
+
+
 def measure(label, visible, steps):
     start = perf_counter()
     arrows, gaps = system_levels._contract(visible, steps, set())
     elapsed = (perf_counter() - start) * 1000
-    outgoing = defaultdict(set)
-    for edge in steps:
-        outgoing[edge["from"]].add(edge["to"])
-    expected = {(a, b) for a in visible for b in visible & graph_algorithms.reachable(
-        outgoing[a], lambda n: () if n in visible else outgoing[n]) if a != b}
+    expected = expected_pairs(visible, steps)
     actual = {(a["from"], a["to"]) for a in arrows}
     print(f"{label} edges={len(steps)} expected={len(expected)} missing={len(expected - actual)} "
           f"extra={len(actual - expected)} gaps={len(gaps)} ms={elapsed:.2f}")
@@ -32,14 +36,22 @@ def measure(label, visible, steps):
     return arrows, gaps
 
 
-@pytest.mark.parametrize("case", ["yazi", "antennapod", "mantine", "yaak", "nowinandroid", "iced-lib",
-                                  "blueprint", "jellyfin", "pdfsam", "netnewswire", "eshop", "icecubesapp"])
-@pytest.mark.parametrize("stride", [2, 3, 5, 7])
-def test_reference_module_graph(case, stride):
+REFERENCE_CASES = ("yazi", "antennapod", "mantine", "yaak", "nowinandroid", "iced-lib",
+                   "blueprint", "jellyfin", "pdfsam", "netnewswire", "eshop", "icecubesapp")
+STRIDES = (2, 3, 5, 7)
+
+
+def reference_view(case, stride):
     graph = Path(__file__).resolve().parents[1] / "examples" / case / "graph.json"
     steps = [step(e["from"], e["to"]) for e in json.loads(graph.read_text(encoding="utf-8"))["module_edges"]]
     nodes = sorted({s[k] for s in steps for k in ("from", "to")})
-    _, gaps = measure(f"{case}/{stride}", set(nodes[::stride]), steps)
+    return set(nodes[::stride]), steps
+
+
+@pytest.mark.parametrize("case", REFERENCE_CASES)
+@pytest.mark.parametrize("stride", STRIDES)
+def test_reference_module_graph(case, stride):
+    _, gaps = measure(f"{case}/{stride}", *reference_view(case, stride))
     assert not gaps
 
 
