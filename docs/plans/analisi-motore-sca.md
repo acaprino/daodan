@@ -28,8 +28,8 @@ autonomo. È solo analisi e progettazione: nessun codice applicativo cambia. Le 
   catalogo v2 e adattatori di versione, poi Go, Maven/Gradle, NuGet, RubyGems, Composer e i pacchetti Debian/Ubuntu
   dell'immagine del progetto. Ogni ecosistema si abilita solo quando il passo proprietario registra release
   confrontabili.
-- **Servizio autonomo:** distribuisce l'edizione firmata del catalogo e, per default, non riceve inventari dei
-  clienti. Un'API che riceva SBOM da confrontare resta una decisione aperta (§8.15).
+- **Servizio autonomo:** distribuisce l'edizione firmata del catalogo e non riceve inventari dei clienti. Il confronto
+  avviene sempre sul computer di chi analizza (decisione della persona del 2026-12-14, §8.15).
 
 ## La regola del proprietario
 
@@ -108,7 +108,7 @@ Le sezioni applicano queste scelte, che sciolgono le contraddizioni trovate fra 
 | D5 | L'identità del componente comprende l'origine (registro, repository o `vcs_url`) e, per le copie installate, ambiente e posizione |
 | D6 | La versione «usata» (SCIP, dinamico) non è mai la versione da confrontare: serve a presentazione e priorità |
 | D7 | Numeri e identificativi corretti dalle verifiche: informativi RustSec 272/244/7, 26 manager Renovate, tre famiglie di versioni, dodici confronti indipendenti, tipi PURL secondo l'indice ufficiale |
-| D8 | Il servizio autonomo distribuisce il catalogo firmato e non riceve inventari per default. Un'API di scansione SBOM chiede un ADR proprio e l'approvazione della persona |
+| D8 | Il servizio autonomo distribuisce solo il catalogo firmato e non riceve inventari né SBOM dei clienti: il confronto avviene sul computer di chi analizza. Deciso dalla persona il 2026-12-14 |
 | D9 | La finestra di freschezza npm di 900 s è del produttore (passo 4), non del passo 9 |
 | D10 | Il benchmark di parità con osv-scanner (B2) gira già nella fase 2 sull'export dei `components` del rapporto v1, senza la risoluzione transitiva di deps.dev |
 | D11 | I produttori nuovi seguono «Regole per versione degli esperti», dimensionamento della memoria e regola invalicabile, ciascuno con il suo test |

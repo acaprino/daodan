@@ -203,8 +203,8 @@ minima (critica §6). I requisiti concreti sono quattro:
 - la persistenza che R1 richiede esiste già: il rapporto v1 salva `components`, `inputs_digest` e `premap_digest`
   (`scan.py:165-170`). D10 usa proprio quei `components` per B2 già nella fase 2.
 
-Un file separato entra solo quando un consumatore concreto lo chiede. Un esempio sarebbe un SBOM esterno in CI, che
-oggi è una decisione aperta (§8.15).
+Un file separato entra solo quando un consumatore concreto lo chiede. Un SBOM esterno in CI entra invece con un lettore
+produttore dei passi 3–4 (D8-bis, §8.15).
 
 Condizioni della scelta B:
 
@@ -278,7 +278,7 @@ Il servizio distribuisce **solo dati pubblici**: un'edizione firmata del catalog
 computer di chi analizza. È già una decisione accettata: «Only the independent updater or subscriber performs catalog
 HTTP requests. Project evidence stays local» (ADR `check-dependencies…:30`). Un'interrogazione per pacchetto «would
 disclose the inventory and prevent offline checks» (`:35`). Per default il servizio non riceve mai inventari,
-manifesti, lockfile o nomi di progetto (D8). Un'API di scansione SBOM è una decisione aperta (§8.15).
+manifesti, lockfile o nomi di progetto (D8). Un'API di scansione SBOM è esclusa (decisione della persona del 2026-12-14, §8.15).
 
 | Modalità | Chi aggiorna dalle fonti | Chi confronta | Rete richiesta | Comando di oggi | Uso |
 |---|---|---|---|---|---|
@@ -454,12 +454,12 @@ La dimensione del catalogo v2 e il traffico incrementale restano elementi non ac
 | Polling invece di push | nessuno stato di connessione, funziona anche in air gap | latenza pari all'intervallo, minimo 60 s |
 | Nessun dato `local_only` nell'edizione | conformità alle licenze | ogni client scarica EPSS e le altre fonti `local_only` da sé |
 
-### 8.15 Decisioni aperte
+### 8.15 Decisioni prese e aperte
 
 | # | Decisione | Opzioni | Cosa serve per decidere |
 |---|---|---|---|
-| **D8** | **API di scansione SBOM nel servizio centrale.** Un endpoint che accetta un inventario (per esempio CycloneDX) e restituisce i finding | (a) nessuna API: resta il default, già coerente con l'ADR `check-dependencies…:30,35`; (b) API facoltativa, separata dalla distribuzione | un ADR proprio e l'approvazione della persona. Con (b) il server riceverebbe inventari dei clienti: servirebbero separazione dei tenant per i dati, conservazione e cancellazione, e un profilo di licenza diverso, perché il servizio consegnerebbe risultati invece di dati. **Non è decisa** |
-| D8-bis | **Uso fuori da un'analisi Daodan** (SBOM esterno in CI, sul computer del cliente) | (a) un lettore di SBOM come produttore dei passi 3–4, che registra i componenti come ogni altro fatto, lasciando invariato il passo 9; (b) un ingresso diretto `scan --components FILE` (c3 §8.2) | (b) farebbe leggere un file al passo 9, contro la regola. (a) la rispetta. La decisione va presa con D8 |
+| **D8** | **API di scansione SBOM nel servizio centrale.** Un endpoint che accetta un inventario (per esempio CycloneDX) e restituisce i finding | (a) nessuna API: resta il default, già coerente con l'ADR `check-dependencies…:30,35`; (b) API facoltativa, separata dalla distribuzione | **Decisa dalla persona il 2026-12-14: (a).** Il servizio distribuisce solo il catalogo. Con (b) il server avrebbe ricevuto inventari dei clienti, con separazione dei tenant per i dati, conservazione e cancellazione, e un profilo di licenza diverso. Riaprirla chiede un ADR nuovo e l'approvazione della persona |
+| D8-bis | **Uso fuori da un'analisi Daodan** (SBOM esterno in CI, sul computer del cliente) | (a) un lettore di SBOM come produttore dei passi 3–4, che registra i componenti come ogni altro fatto, lasciando invariato il passo 9; (b) un ingresso diretto `scan --components FILE` (c3 §8.2) | (b) farebbe leggere un file al passo 9, contro la regola. (a) la rispetta. Con D8 deciso in (a), vale (a) |
 | D-A2 | Fonti sconosciute ignorate dai client invece del rifiuto | come §8.10 | ADR A2 e modifica di `tests/test_security.py:345-370` |
 | D-rot | Rotazione della chiave nel canale | come §8.10 | ADR. Oggi la procedura è manuale e documentata |
 | D-scope | Scope dei grant e gateway condiviso fra repliche | come §8.10 | ADR. Il proxy TLS è già deciso |

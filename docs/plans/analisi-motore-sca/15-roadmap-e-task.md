@@ -115,7 +115,7 @@ modifica porta il codice e, se tocca un ADR in vigore, lo cancella e ne riscrive
 | A16, A17 | `<data>-leave-the-linux-kernel-and-aosp-out-of-the-dependency-check.md`, `<data>-decide-affected-only-from-ecosystem-records-never-from-nvd-cpe-matches.md` | T-56 | T-56 | nessuno |
 | A6 | `<data>-publish-dependency-reports-as-one-versioned-contract-with-stable-identifiers.md` | T-57 | ultima di T-57…T-62 | nessuno |
 | A12, A14 | `<data>-scope-catalog-grants-and-share-quotas-across-replicas-behind-the-tls-proxy.md`, `<data>-rotate-the-catalog-signing-key-through-a-manifest-signed-by-the-previous-key.md` | T-66, T-65 | T-66, T-65 | `check-dependencies…` (grant), se non già riscritto |
-| A13 | `<data>-keep-customer-inventories-off-the-catalog-service.md` | T-69 | solo dopo la decisione della persona (D8) | nessuno |
+| A13 | `<data>-keep-customer-inventories-off-the-catalog-service.md` | T-69 | decisione presa dalla persona il 2026-12-14 (D8): si scrive `Accepted` | nessuno |
 
 Rispetto all'ordine consigliato del §14.3, A3 viene registrato già nella fase 1, perché i cancelli d'identità sono il
 suo contenuto. Resta accettato nella fase 3, quando il registro completo e la copertura per ecosistema chiudono la
@@ -771,11 +771,10 @@ T-13, T-32
 
 **T-69 · Decisioni da prendere con la persona: inventari dei clienti, EPSS, revisione legale** · Area: governance ·
 Chiude: LAC-64, LAC-57, PRB-32 · P2 · S (4–8 h, stima) · Dipende da: nessuna
-- File: `docs/adr/` (A13 `Proposed`), `daodan/core/ecosystems.py` (EPSS `local_only`).
-- Accettazione: A13 registrato con il default già in vigore (il servizio distribuisce il catalogo firmato e non riceve
-  inventari, manifesti, lockfile o nomi di progetto) e con l'API di scansione SBOM come **decisione aperta**, con le
-  conseguenze (separazione dei tenant, conservazione, profilo di licenza); nessun codice dell'API prima di un ADR
-  proprio e dell'approvazione della persona (D8); EPSS resta `local_only` fino a un permesso scritto di FIRST; la
+- File: `docs/adr/` (A13 `Accepted`), `daodan/core/ecosystems.py` (EPSS `local_only`).
+- Accettazione: A13 registrato `Accepted` con la decisione della persona del 2026-12-14 (il servizio distribuisce solo
+  il catalogo firmato e non riceve inventari, SBOM, manifesti, lockfile o nomi di progetto; nessuna API di scansione,
+  D8); l'uso fuori da un'analisi Daodan passa per un lettore di SBOM come produttore (T-87); EPSS resta `local_only` fino a un permesso scritto di FIRST; la
   revisione legale prima dell'offerta commerciale è scritta come prerequisito.
 
 ### 16.10 Fase 7 · Ecosistemi e produttori P2

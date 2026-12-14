@@ -224,10 +224,9 @@ condizioni della modalità autonoma e offline.
    e il link all'originale.
 7. **Bulk dai canali giusti.** Si scarica dal bucket GCS di OSV e dai repository git, mai dall'API GitHub ad alto volume
    (ToS §H) né dall'API EPSS.
-8. **Riservatezza (D8).** Il servizio distribuisce soltanto il catalogo firmato e per default non riceve mai inventari,
-   manifesti o nomi di progetto. Un'eventuale API di scansione SBOM, che accetti un inventario e restituisca i finding,
-   è una **decisione aperta**. Chiede un ADR proprio e l'approvazione della persona, e cambierebbe sia la riservatezza
-   sia il profilo di licenza: il servizio consegnerebbe risultati invece di dati.
+8. **Riservatezza (D8).** Il servizio distribuisce soltanto il catalogo firmato e non riceve mai inventari, SBOM,
+   manifesti o nomi di progetto. Un'API di scansione SBOM è esclusa (decisione della persona del 2026-12-14): avrebbe
+   cambiato sia la riservatezza sia il profilo di licenza, perché il servizio consegnerebbe risultati invece di dati.
 9. **Revisione legale prima del lancio.** Questa analisi non la sostituisce. Deve coprire almeno i punti 1, 3 e 4 e le
    condizioni del §4.6 che riguardano fonti presenti nell'edizione.
 

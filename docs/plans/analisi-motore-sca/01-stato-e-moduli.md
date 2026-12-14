@@ -375,7 +375,7 @@ Note per modulo, con le priorità finali:
   (C1-15, P3: sono normalizzati e compressi, non i 9,35 GiB grezzi).
 - **`service.py` + `access.py`**. Readiness onesta. Oltre 16 trasferimenti la connessione si chiude senza 503
   (P3). I grant si rileggono a ogni richiesta (C1-23, P3). Le quote sono contatori per processo. La modalità
-  centrale fuori dal loopback non esiste ed è una decisione aperta (D8).
+  centrale fuori dal loopback non esiste ed è una decisione aperta (D-scope, §8.15).
 - **`cli.py` + `runtime.py`**. Il codice 2 vale per `partial`, per un'eccezione e per un errore di argomenti
   (c4 P2-2). Il watch ha un intervallo fisso di 10 s, rilegge lo store degli archi e emette il rapporto intero
   (c4 P2-3). Non c'è un export (c4 P2-7).

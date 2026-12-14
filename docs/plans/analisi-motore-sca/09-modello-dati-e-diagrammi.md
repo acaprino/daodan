@@ -807,8 +807,8 @@ flowchart TD
 ### 10.5 Deployment del servizio autonomo
 
 Il servizio distribuisce soltanto il catalogo firmato. Per default non riceve inventari, manifesti, lockfile o nomi di
-progetti (D8). Un'API facoltativa che riceva un SBOM da confrontare è una **decisione aperta**: chiede un ADR proprio
-e l'approvazione della persona. Nel diagramma il suo collegamento è tratteggiato e il nodo è marcato come tale.
+progetti (D8). Un'API facoltativa che riceva un SBOM da confrontare è stata **esclusa** dalla persona il 2026-12-14; riaprirla chiede
+un ADR nuovo. Nel diagramma il suo collegamento è tratteggiato e il nodo è marcato come tale.
 
 ```mermaid
 flowchart LR
@@ -823,7 +823,7 @@ flowchart LR
     DB[("Catalogo ed edizioni per digest")]
     KEY["Chiave Ed25519 fuori dall'host, con backup"]
     TLS["Proxy TLS dell'organizzazione"]
-    API["API di scansione SBOM: decisione aperta, non decisa"]
+    API["API di scansione SBOM: esclusa (D8)"]
   end
   subgraph Client["Computer di chi analizza"]
     C1["Daodan e catalogo locale: il confronto avviene qui"]
@@ -841,7 +841,7 @@ flowchart LR
   EP --> C1
   PJ --> C1
   DB -. "export su supporto" .-> C2
-  C1 -. "nessun invio per default, solo se un ADR futuro lo decide" .-> API
+  C1 -. "nessun invio" .-> API
 ```
 
 ### 10.6 Modello dati (ER)
