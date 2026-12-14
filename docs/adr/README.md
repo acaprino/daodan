@@ -111,6 +111,7 @@ reasons live here.
 | 2026-12-13 | [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) | Accepted |
 | 2026-12-13 | [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md) | Accepted |
 | 2026-12-13 | [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md) | Accepted |
+| 2026-12-13 | [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md) | Accepted |
 
 ### Build tools
 
