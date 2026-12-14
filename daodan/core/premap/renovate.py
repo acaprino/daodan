@@ -675,7 +675,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
         # A wrapper may hide the test command. Offer the installation by folder, without selecting it.
         unlinked = not any(tested) and not any(inside)
-        offered = set()  # the steps whose literal installations an unresolved condition left as offers
+        offered = set()  # (step, suite): an unresolved condition left the step's installations as that suite's offer
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
@@ -691,10 +691,11 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     first = here if _applies(job) else f"{rel}#jobs.{job_id}.steps.0"
                     facts.append({"declared_in": first, "tests": entry["declared_in"],
                                   "cause": UNRESOLVED_STEP if _applies(job) else _unresolved_job(job)})
-                    for number in sorted(set(range(index + 1)) - offered):
-                        offered.add(number)
-                        facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
-                                               installs[number], None, entry["declared_in"]))
+                    for number in range(index + 1):
+                        if (number, entry["declared_in"]) not in offered:
+                            offered.add((number, entry["declared_in"]))
+                            facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
+                                                   installs[number], None, entry["declared_in"]))
                     continue
                 if entry["declared_in"] in claimed:
                     continue
@@ -716,8 +717,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     if fact and packages and not why and (steps[number].get("daodanUbuntu") is not True
                                                          or steps[index].get("daodanUbuntu") is not True):
                         # Its literal installations stay an offer beside the cause, never selected.
-                        if number not in offered:
-                            offered.add(number)
+                        if (number, entry["declared_in"]) not in offered:
+                            offered.add((number, entry["declared_in"]))
                             facts.extend(_unlinked(fact["declared_in"], cwds[number], installs[number], None,
                                                    entry["declared_in"]))
                         fact = {"declared_in": fact["declared_in"], "cause": UNRESOLVED}
@@ -974,9 +975,11 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                     # As on GitHub: the gap on the job's first line, its literal installations offered, not selected.
                     facts.append({"declared_in": lines[0][0], "tests": entry["declared_in"], "name": str(job_id),
                                   "cause": GITLAB_UNRESOLVED})
-                    for before in sorted(set(range(number + 1)) - offered):
-                        offered.add(before)
-                        facts.extend(_unlinked(lines[before][0], ".", system_packages.extract(lines[before][1]), None))
+                    for before in range(number + 1):
+                        if (before, entry["declared_in"]) not in offered:
+                            offered.add((before, entry["declared_in"]))
+                            facts.extend(_unlinked(lines[before][0], ".", system_packages.extract(lines[before][1]),
+                                                   None, entry["declared_in"]))
                     continue
                 if entry["declared_in"] in claimed:
                     continue

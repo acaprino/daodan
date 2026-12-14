@@ -156,6 +156,23 @@ def test_c01_3_an_offer_of_an_unresolved_job_is_its_suite_s_in_the_suite_s_folde
     assert [(one["name"], one["root"]) for one in facts["packages"]] == [("libpq-dev", "api")]
 
 
+def test_c01_3_an_unresolved_installation_is_an_offer_of_every_suite_it_comes_before():
+    api = {"runner": "pytest", "root": "api", "declared_in": "api/pyproject.toml"}
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "container": "python:3.12", "daodanUbuntu": None, "steps": [
+        {"daodanUbuntu": None, "run": "apt-get install -y libpq-dev"}, {"daodanUbuntu": None, "run": "pytest"}]}}}
+    for order in ([api, TEST], [TEST, api]):
+        facts, _ = _read(doc, order)
+        roots = dynamic._test_roots({"tests": order})
+        assert {suite["root"]: [step["tests"] for step in dynamic._slot_steps(facts, suite["root"], suite["declared_in"],
+                                                                             roots) if step.get("optional")]
+                for suite in order} == {"api": [api["declared_in"]], ".": [TEST["declared_in"]]}
+    tagged = {"api-tests": {"tags": ["docker"], "script": ["apt-get install -y libpq-dev", "cd api && pytest"]}}
+    facts, _ = _read(tagged, [api], GITLAB)
+    roots = dynamic._test_roots({"tests": [api]})
+    assert [step["tests"] for step in dynamic._slot_steps(facts, "api", api["declared_in"], roots)
+            if step.get("optional")] == [api["declared_in"]]  # a tagged job's offer is its suite's too
+
+
 def test_c01_3_a_null_setup_before_a_test_step_daodan_runs_is_offered_and_so_is_a_guarded_gitlab_job_s():
     doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
         {"daodanUbuntu": None, "if": "steps.cache.outputs.cache-hit != 'true'", "run": "sudo apt-get install -y libpq-dev"},
@@ -251,22 +268,29 @@ def test_c10_2_every_session_of_a_log_and_a_coloured_summary_are_read():
     assert entry["state"] == "ran" and not gaps
 
 
-def test_c10_2_the_5_of_unittest_and_of_a_typed_pytest_does_not_block_and_any_suite_reads_pytest_s_summary():
+def test_c10_2_the_5_of_unittest_and_of_a_typed_pytest_does_not_block_and_a_pytest_log_alone_is_read():
     from daodan.core.dynamic.module_runtime import Progress
-    verified = [{"path": "Makefile#test", "runner": "make", "argv": ["make", "test"]},
+    verified = [{"path": "tox.ini#testenv", "runner": "tox", "argv": ["tox"]},
                 {"path": "tox.ini", "runner": "unittest", "argv": ["python", "-m", "unittest"]},
-                {"path": "Makefile#lint", "runner": "make", "argv": ["make", "lint"]}]
+                {"path": "Makefile#lint", "runner": "make", "argv": ["make", "lint"]},
+                {"path": "Makefile#test", "runner": "make", "argv": ["make", "test"]}]
     gates = [line for line in module_runtime.test_lines({"root": ".", "verify": verified}, 0, {}, "/o")
              if line.startswith("if ")]
-    assert ['[ "$t" != 5 ]' in line for line in gates] == [False, True, False]
-    execute_log = "".join(f"DAODAN-MODULE 0 test {index} {code}\n" for index, code in enumerate((0, 5, 5)))
-    logs = {0: "== 4 skipped, 2 deselected in 0.10s ==\n"}
+    assert ['[ "$t" != 5 ]' in line for line in gates] == [False, True, False, False]
+    execute_log = "".join(f"DAODAN-MODULE 0 test {index} {code}\n" for index, code in enumerate((0, 5, 5, 0)))
+    skipped = "== 4 skipped, 2 deselected in 0.10s ==\n"
+    logs = {0: skipped, 3: f"Tests:       40 passed, 40 total\n{skipped}"}  # jest's 40, then pytest's skips
     assert [one["state"] for one in module_runtime.results(execute_log, 0, verified, logs.get)] == [
-        "no_tests", "no_tests", "failed"]  # make's own 5 is a failure
+        "no_tests", "no_tests", "failed", "passed"]  # make's own 5 is a failure; its log is not pytest's alone
     events = []
     progress = Progress([{"root": ".", "verify": verified}], lambda phase, **data: events.append(data))
     progress("execute", execute_log.encode())
-    assert [data["outcome"] for data in events] == ["passed", "no_tests", "failed"]
+    assert [data["outcome"] for data in events] == ["passed", "no_tests", "failed", "passed"]
+    script = {"root": ".", "runner": "python", "declared_in": "Makefile#test", "script": True}
+    for argv, code, log, state in ((["python", "-m", "pytest"], "5 1", "no tests ran in 0.01s\n", "no_tests"),
+                                   (["make", "test"], "0 1", logs[3], "ran"), (["make", "test"], "5 1", "", "not_started")):
+        entry, _gaps = python._outcome({**script, "argv": argv}, {"python": "3.12.3 1", "exit": code}, log, 1, "exited")
+        assert entry["state"] == state
 
 
 # Report voice by voice: a voice after a failed one it waits for is not_run, with that voice as its cause.

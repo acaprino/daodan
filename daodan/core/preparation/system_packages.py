@@ -188,11 +188,12 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
             owner.setdefault(identity, step["declared_in"])
             found.setdefault(identity, {**entry, "root": root, **({"cwd": cwd} if cwd != root else {}),
                                         **({"optional": True} if step.get("optional") else {})})
-    # An offer is its content (`option`): the same installation twice in a job is one offer, its first place.
-    offers = {step["declared_in"]: step for step in reversed(steps) if step.get("optional")}
+    # An offer is its content (`option`) for its suite: the same installation twice in a job is one offer of each
+    # suite it comes before, at its first place.
+    offers = {(step["declared_in"], step.get("tests")): step for step in reversed(steps) if step.get("optional")}
     return [{k: v for k, v in step.items() if k != "prepares"} for step in steps
-            if step["declared_in"] not in redundant and (not step.get("optional") or offers[step["declared_in"]] is step)
-            ], list(found.values())
+            if step["declared_in"] not in redundant
+            and (not step.get("optional") or offers[step["declared_in"], step.get("tests")] is step)], list(found.values())
 
 
 def packages(prepares: list[dict]) -> list[dict]:

@@ -82,6 +82,8 @@ def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_lis
     tight = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {}, room)
     assert tight["text"].endswith("? yes\n +1\n") and len(tight["text"]) <= room
     assert tight["left"] == [f"{WORKFLOW}#jobs.mac"]
+    none = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {}, 5)  # not even the count fits
+    assert none["text"] == "" and none["left"] == [f"{WORKFLOW}#jobs.test", f"{WORKFLOW}#jobs.mac"]
 
 
 def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_that_names_it(tmp_path):

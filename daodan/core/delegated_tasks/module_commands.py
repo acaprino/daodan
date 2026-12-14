@@ -66,8 +66,9 @@ EVIDENCE = {
     "premap.json workflow_triggers": "CI",
     "premap.json compose": "CI",
     "premap.json ci_builds": "CI",
-    "premap.json ci_jobs": "CI",
-    "premap.json ci_steps": "CI",
+    **dict.fromkeys(("premap.json ci_jobs", "premap.json ci_steps"),
+                    _PART + "CI has each job's verdicts while the CI's room holds them; past it a count, and a gap "
+                            "names the jobs"),
     "premap.json docker_builds": _NOT + "a Dockerfile's stages; MANIFESTS lists the Dockerfile, which may be asked",
     "premap.json profiles": _NOT + "the deployment profiles",
     "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
@@ -132,7 +133,7 @@ EVIDENCE = {
                      "technologies.json target"), _MADE),
     # step 5, `entry_points`: the facets of `entry_points.IDENTITY`
     "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
-    "entry-points.json framework_entries": "ENTRY",
+    "entry-points.json framework_entries": _PART + "ENTRY has the entries that start something; a route is no start",
     "entry-points.json gaps": _GAPS,
     **dict.fromkeys(("entry-points.json schema", "entry-points.json binding", "entry-points.json bound",
                      "entry-points.json egress", "entry-points.json inputs_digest", "entry-points.json sources"),
@@ -166,8 +167,9 @@ SYSTEM = (
     "You give, for one module of a software project, how it starts in development and how its tests run. You have "
     "no tools. The text opens with files given whole, each under `=== path ===`, each line after its number: the "
     "README files of the root; the project's CI files, then CI: each job (`file#jobs.<id>`, or `file#<id>` of "
-    "GitLab) with Daodan's verdict on it (yes: it runs on Daodan's Ubuntu, no: on another system, ?: its condition "
-    "is unresolved) and after `steps` its steps' in order, and a CI file not shown with its size; the README files "
+    "GitLab) with Daodan's verdict on it (yes: it runs on Daodan's Ubuntu, no: on another system, ?: Daodan cannot "
+    "tell, by a condition, a container, a runner or tags it does not resolve) and after `steps` its steps' in order, "
+    "and a CI file not shown with its size; the README files "
     "of the folders above the module and of the module, then their example environment files (ENV names one not "
     "read). PROSE lists the other documents there, path and size, not shown. Then UNIT, a "
     "JSON line of what is known of the module, manifest lines (`path:line| text`), ENTRY (the processes that start "
@@ -352,6 +354,7 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     judged = {job["declared_in"].partition("#")[0] for job in jobs}
     blocks, lines, whole, left, unread, listed = [], [], [], [], [], {}
     room -= len("CI:\n +99999\n")  # the list's header, and the count of its lines past the room
+    bounded = room >= 0  # else not even the count fits: the CI gives nothing, and every name is left
     for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
         body = text(rel)
         block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
@@ -378,7 +381,7 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
         said.append(line)
     past = [name for name, _ in lines[len(said):] if name not in (*left, *unread)]
     left += list(dict.fromkeys(past))
-    said += [f" +{len(lines) - len(said)}"] if len(said) < len(lines) else []
+    said += [f" +{len(lines) - len(said)}"] if bounded and len(said) < len(lines) else []
     return {"text": "".join([*blocks, *(["CI:\n", *(line + "\n" for line in said)] if said else [])]),
             "whole": whole, "left": left, "unread": unread, "listed": listed}
 

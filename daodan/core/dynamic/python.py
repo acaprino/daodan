@@ -444,6 +444,10 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                                              "recorder needs sys.monitoring, Python 3.12 or later")]
     if not code:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
+    from daodan.core.dynamic import module_runtime
+    from daodan.core.premap import python_tests
+    # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
+    said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
     gaps = []
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
@@ -453,7 +457,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed after {entry['seconds']} s, as a process is when the "
                                         f"container's memory limit ({memory / 2**30:g} GB) is reached: {tail}"))
-    elif entry["exit_code"] == 5 and not run.get("script"):  # an arbitrary command's codes are its own
+    elif entry["exit_code"] == 5 and (not run.get("script") or said in module_runtime.QUIT_EMPTY):
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
     elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
@@ -464,7 +468,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         if entry["exit_code"] and (not uncollected or beyond):
             gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
                                             f"its calls: {tail}"))
-        if entry["exit_code"] == 0 and not uncollected and ran_none(log):
+        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and ran_none(log):
             # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
             entry["state"] = "no_tests"
             gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))

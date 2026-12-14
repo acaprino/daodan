@@ -184,9 +184,10 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   | Characters sent to the model | at most B = 135 000 per module and per round |
 
   - A suite is run unless it is `no_tests` (`module_runtime.results`): code 5 of pytest or unittest, or code 0 with
-    pytest's summaries only skipped or deselected, whatever runs pytest. Of any other runner Daodan reads only the
-    exit code, so its code 0 counts as run even with no test: the report gives apart how many suites of the goals
-    are of such runners, on each side, so that the metric is read with them.
+    pytest's summaries only skipped or deselected where its log is pytest's alone (pytest, tox). Of any other runner,
+    or a script beside pytest, Daodan reads only the exit code, so its code 0 counts as run even with no test: the
+    report gives apart how many suites of the goals are of such runners, on each side, so that the metric is read
+    with them.
   - B is absolute, because the base plan sends nothing to the model and no multiple of its cost means anything: two
     calls of `module_commands.CALL_CHARS` (60 000), the text and the one request for more it may make, each with the
     instruction and schema it sends (6 814 characters, measured on 14 December 2026), and the second's `SO FAR`

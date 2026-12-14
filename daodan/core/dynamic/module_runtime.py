@@ -24,6 +24,7 @@ PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE depe
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
 OUTCOMES = {None: "running", 0: "passed"}  # a test's marker: no code while it runs, then its exit code
 QUIT_EMPTY = ("pytest", "unittest")  # the runners whose code 5 says they ran no test (`quits_empty`)
+SUMMARISED = ("pytest", "tox")  # the runners whose log is pytest's alone, whose summaries say what ran (`summarised`)
 # The kernel counts the processes it kills in a container that reaches its memory limit (cgroup v2, `memory.events`,
 # the line `oom_kill <n>`: docs.kernel.org/admin-guide/cgroup-v2.html). The script prints the count where it begins and
 # after each build, test and start (`memory_line`): a step that ends with a higher count had a process killed for
@@ -262,19 +263,30 @@ def failed_environments(log: str) -> set[int]:
     return {number for number, state in environments(log).items() if state == "failed"}
 
 
-def quits_empty(test: dict) -> bool:
-    """Whether a required suite's code 5 says that it ran no test: pytest's, and unittest's from Python 3.12. Read
-    from its runner or from the command it starts (`premap.python_tests.runner`), so a `python -m pytest` the person
-    typed is the pre-map's `pytest`."""
+def _runners(test: dict) -> tuple[str | None, str | None]:
+    """A required suite's runner and the runner its command starts (`premap.python_tests.runner`), so that a
+    `python -m pytest` the person typed is the pre-map's `pytest`."""
     from daodan.core.premap import python_tests
-    return any(name in QUIT_EMPTY for name in (test.get("runner"), python_tests.runner(test.get("argv") or [])[0]))
+    return test.get("runner"), python_tests.runner(test.get("argv") or [])[0]
+
+
+def quits_empty(test: dict) -> bool:
+    """Whether a required suite's code 5 says that it ran no test: pytest's, and unittest's from Python 3.12."""
+    return any(name in QUIT_EMPTY for name in _runners(test))
+
+
+def summarised(test: dict) -> bool:
+    """Whether a required suite's log is pytest's alone (`SUMMARISED`), so that its summaries say whether a test ran:
+    a script that runs pytest beside another runner has tests Daodan does not count."""
+    label, command = _runners(test)
+    return label in SUMMARISED or command == "pytest"
 
 
 def results(log: str, number: int, verified: list[dict], read=None) -> list[dict]:
     """One result for each required suite, including those a stopped container never reached: `passed` (code 0),
     `failed`, `not_run`, or `no_tests` for a suite that ran no test: code 5 from a runner that says so with it
-    (`quits_empty`), or code 0 with pytest's summaries only skipped or deselected (`read(index)` the suite's log), for
-    whatever runs pytest. Any other `passed` means code 0."""
+    (`quits_empty`), or code 0 with pytest's summaries only skipped or deselected (`read(index)` the suite's log) where
+    the log is pytest's alone (`summarised`). Any other `passed` means code 0."""
     from daodan.core.dynamic import python
     codes = {}
     for line in log.splitlines():
@@ -286,7 +298,8 @@ def results(log: str, number: int, verified: list[dict], read=None) -> list[dict
         code = codes.get(index)
         if code is None:
             return "not_run"
-        if code == 5 and quits_empty(test) or code == 0 and read is not None and python.ran_none(read(index) or ""):
+        if code == 5 and quits_empty(test) or (code == 0 and read is not None and summarised(test)
+                                               and python.ran_none(read(index) or "")):
             return "no_tests"
         return "passed" if code == 0 else "failed"
 
