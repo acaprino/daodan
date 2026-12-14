@@ -156,6 +156,7 @@ reasons live here.
 | 2026-12-12 | [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) | Accepted |
 | 2026-12-12 | [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) | Accepted |
 | 2026-12-12 | [Give the project's text only to a harness that runs with no tool](2026-12-12-give-the-projects-text-only-to-a-harness-that-runs-with-no-tool.md) | Accepted |
+| 2026-12-13 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Proposed |
 
 ### Map, project file and UI
 
