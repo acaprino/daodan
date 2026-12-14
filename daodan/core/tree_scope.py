@@ -186,6 +186,7 @@ class Perimeter:
         self._ignored_seen: set[Path] = set()
         self._unlisted: set[Path] = set()
         self._tracked_dirs: frozenset[str] | None = None
+        self._prefix: str | None = None  # the base's path from the work tree's top, asked once
 
     def _ask_git(self) -> tuple[frozenset[str], frozenset[str], str]:
         """
@@ -237,29 +238,45 @@ class Perimeter:
 
     def _committed(self, relative: str) -> bool:
         """Whether a dependency or build directory by name is the project's own: Git answered, tracks a file in it,
-        and Linguist does not call it vendored. Without Git nothing says so, and the name prunes it."""
+        and Linguist does not call it vendored (`_vendored`). Without Git nothing says so, and the name prunes it."""
         if self.git_ignore != "applied" or _key(relative) in self._ignored_dirs:
             return False
-        if detection.linguist_expressions()["vendor"].search(relative + "/"):
-            return False
-        return _key(relative) in self._tracked()
+        return _key(relative) in self._tracked() and not self._vendored(relative)
+
+    def _git(self, *argv: str) -> bytes | None:
+        """What Git prints for a read-only question asked at the base, or None when it does not answer."""
+        git = git_executable()
+        try:
+            proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(self.base), *argv],
+                                  capture_output=True, timeout=GIT_TIMEOUT_SECONDS) if git else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return proc.stdout if proc is not None and proc.returncode == 0 else None
 
     def _tracked(self) -> frozenset[str]:
         """The directories below the base that hold a file Git tracks, asked once and only when a walk meets a
         dependency or build directory Git does not ignore. Empty when Git does not answer: the name prunes then."""
         if self._tracked_dirs is None:
             dirs: set[str] = set()
-            git = git_executable()
-            try:
-                proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(self.base), "ls-files", "-z"],
-                                      capture_output=True, timeout=GIT_TIMEOUT_SECONDS) if git else None
-            except (OSError, subprocess.SubprocessError):
-                proc = None
-            for raw in proc.stdout.split(b"\0") if proc is not None and proc.returncode == 0 else ():
+            for raw in (self._git("ls-files", "-z") or b"").split(b"\0"):
                 parts = raw.decode("utf-8", errors="surrogateescape").split("/")[:-1]
                 dirs.update(_key("/".join(parts[:depth])) for depth in range(1, len(parts) + 1))
             self._tracked_dirs = frozenset(dirs)
         return self._tracked_dirs
+
+    def _vendored(self, relative: str) -> bool:
+        """Whether Linguist calls a directory vendored, as the inventory reads a file (`file_inventory._holds`): the
+        project's `.gitattributes` when it sets or unsets `linguist-vendored` on the folder or on what it holds
+        (`git check-attr`), else Linguist's expressions over the path from the work tree's top, as Linguist reads it."""
+        said = (self._git("check-attr", "-z", "linguist-vendored", "--", relative, relative + "/probe") or b"")
+        value = next((v for v in said.split(b"\0")[2::3] if v != b"unspecified"), None)
+        if value in (b"set", b"true"):
+            return True
+        if value in (b"unset", b"false"):
+            return False
+        if self._prefix is None:
+            self._prefix = (self._git("rev-parse", "--show-prefix") or b"").decode("utf-8", "surrogateescape").strip()
+        return detection.linguist_expressions()["vendor"].search(self._prefix + relative + "/") is not None
 
     def _ignores_file(self, path: Path, relative: str, record: bool) -> bool:
         if _key(relative) not in self._ignored_files:

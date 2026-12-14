@@ -130,9 +130,12 @@ class _Inventory:
         if self._perimeter is None:
             target = (self.root / self.target).resolve()
             self._perimeter = Perimeter(target) if target.is_dir() else False
-        # a folder of such a name that Git tracks a file in is the project's own (`tree_scope`): asked of the deepest
+        # a folder of such a name that Git tracks a file in is the project's own (`tree_scope`): asked of the deepest,
+        # when the perimeter holds it; outside the target its name prunes it
         named = [depth for depth, part in enumerate(parts, 1) if part in DEPENDENCY_DIRS]
-        if named and not (self._perimeter and self._perimeter.covers(self.root.joinpath(*parts[:named[-1]], "probe"))):
+        folder = self.root.joinpath(*parts[:named[-1]]) if named else None
+        if named and not (self._perimeter and folder.resolve().is_relative_to(self._perimeter.base)
+                          and self._perimeter.covers(folder / "probe")):
             return "inside a dependency or build directory, outside the map perimeter"
         try:
             exists, is_dir = path.exists(), path.is_dir()

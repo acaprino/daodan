@@ -6,10 +6,12 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import retrieval, scope_planner, snapshot
+from daodan.core import module_inventory, retrieval, scope_planner, snapshot, usage_finder
+from daodan.core.delegated_tasks import commands
 from daodan.core.snapshot_store import open_snapshot
 
 APP = {"app.py": "def main():\n    return 1\n"}
@@ -102,3 +104,69 @@ def test_build_output_git_tracks_nothing_in_and_committed_dependencies_stay_out_
         with open_snapshot(manifest) as store:
             found[name] = (sorted(store.iter_paths()), store.get("scope")["skipped"]["dependency_directories"])
     assert found == {"git": (["main.go"], ["node_modules", "target"]), "plain": (["app.py"], ["build"])}
+
+
+def git(project: Path) -> Path:
+    for argv in (["git", "init", "-q"], ["git", "add", "-A"]):
+        subprocess.run(argv, cwd=project, check=True, timeout=60)
+    return project
+
+
+def walked(folder: Path, manifest: Path) -> tuple[list, list]:
+    """The paths the snapshot of `folder` inventories, and the dependency directories its scope names."""
+    snapshot.read_project(folder, manifest)
+    with open_snapshot(manifest) as store:
+        return sorted(store.iter_paths()), store.get("scope")["skipped"]["dependency_directories"]
+
+
+def test_gitattributes_decide_whether_a_build_folder_is_vendored(tmp_path):
+    """As the inventory reads a file, `.gitattributes` comes before Linguist's expressions: a tracked `dist/` the
+    project says is not vendored is walked, a tracked `build/` it says is vendored stays out and is named."""
+    project = git(files(tmp_path / "proj", {
+        ".gitattributes": "dist/** linguist-vendored=false\nbuild/** linguist-vendored\n",
+        "main.py": "x = 1\n", "dist/app.py": "x = 1\n", "build/gen.py": "x = 1\n"}))
+    paths, named = walked(project, tmp_path / "out" / "manifest.sqlite")
+    assert ("dist/app.py" in paths, "build/gen.py" in paths, named) == (True, False, ["build"])
+
+
+def test_linguist_reads_a_build_folder_from_the_work_tree_top(tmp_path):
+    """Linguist's `docs/build/` expression holds for a tracked `docs/build/` whether the target is the repository
+    or its `docs/` folder: the path it reads starts at the work tree's top."""
+    project = git(files(tmp_path / "proj", {"main.py": "x = 1\n", "docs/conf.py": "x = 1\n",
+                                            "docs/build/gen.py": "x = 1\n"}))
+    whole = walked(project, tmp_path / "out" / "whole" / "manifest.sqlite")
+    docs = walked(project / "docs", tmp_path / "out" / "docs" / "manifest.sqlite")
+    assert ("docs/build/gen.py" in whole[0], whole[1], "build/gen.py" in docs[0], docs[1]) == (
+        False, ["docs/build"], False, ["build"])
+
+
+def test_a_usage_search_reads_every_file_of_the_snapshot(tmp_path):
+    """A tracked `src/build/` is in the snapshot, so a search for the modules importing a symbol reads it too."""
+    project = git(files(tmp_path / "proj", {"core.py": "def save():\n    return 1\n",
+                                            "src/build/use.py": "from core import save\n\nsave()\n"}))
+    assert usage_finder.find_importing_modules("save", "core", [project]) == ["proj/src/build/use.py"]
+
+
+def test_tracked_files_outside_the_snapshot_follow_the_perimeter_rule(tmp_path):
+    """The files Git tracks that the snapshot does not record are listed for the commands' evidence, but for those
+    in a dependency folder the perimeter leaves out: a tracked `build/` is the project's, a `node_modules/` is not."""
+    project = git(files(tmp_path / "proj", {"main.go": "package main\n", "build/tool.cfg": "a = 1\n",
+                                            "node_modules/a/index.js": "var a;\n"}))
+    found, why = commands._tracked(SimpleNamespace(root=project, headers={}))
+    assert (sorted(found), why) == (["build/tool.cfg", "main.go"], None)
+
+
+class Listed(dict):
+    """A snapshot store as `module_inventory._Inventory` reads it, with no inventoried file."""
+
+    def iter_listed(self):
+        return iter(())
+
+
+def test_a_dependency_folder_outside_the_target_keeps_its_reason(tmp_path):
+    """A cited `node_modules/` beside the target `app/` is outside the perimeter by its name, not "on disk but not in
+    this snapshot"."""
+    project = files(tmp_path / "proj", {"app/main.py": "x = 1\n", "node_modules/a/index.js": "var a;\n"})
+    inventory = module_inventory._Inventory(Listed(root=str(project), target="app"))
+    assert inventory.absence("node_modules/a/index.js") == (
+        "inside a dependency or build directory, outside the map perimeter")

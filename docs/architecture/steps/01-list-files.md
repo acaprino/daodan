@@ -49,7 +49,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `vendor`, `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`): a `src/build/` or `build/package/` the project commits is walked, a committed
-     `node_modules/`, `vendor/` or `dist/` is not. Without Git the name prunes. Both lists are data of
+     `node_modules/`, `vendor/` or `dist/` is not. Vendored is what the project's `.gitattributes` says with
+     `linguist-vendored`, else Linguist's expressions over the path from the work tree's top, as the inventory reads a
+     file. Without Git the name prunes. Both lists are data of
      `daodan/formats/data/file-formats.json`;
    - a symbolic link or a Windows junction, whether or not its target exists.
 
