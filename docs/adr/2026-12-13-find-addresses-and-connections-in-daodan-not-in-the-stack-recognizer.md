@@ -91,8 +91,8 @@ The stack recognizer returns to declarations.
     a sub-step of an existing step or a new one, and whether the fast scan runs it;
   - what makes an expression a candidate, so that no site is lost and the count stays payable: the cost of the
     judgement grows with the number of sites;
-  - what the model sees. Today no URL and no project value reaches it. The judgement needs the lines around a site,
-    masked by Secretlint. This moves a privacy boundary;
+  - what the model sees. The current host task withholds URLs and project values. Giving it source lines,
+    even masked by Secretlint, moves a privacy boundary. The public benchmark leaves that choice open.
   - what becomes of `daodan/data/http-clients.json` and the wrapper proof once the judgement gives the route links;
   - whether an allowed connection is logged by the proxy for every container run or only for the app's run, and how
     a build's registry traffic is told from the app's.
@@ -105,4 +105,10 @@ The stack recognizer returns to declarations.
   its memory and the code that remains.
 - [benchmarks/service-hosts/corpus.md](../../benchmarks/service-hosts/corpus.md): the 20-project challenge set, the
   two missed GitHub sites and the model's review.
+- On 14 December 2026 [rule A](../../benchmarks/service-hosts/candidates.md) offered every labelled site,
+  including 14 and 15, with 295 candidates on the median project and 4,887 on the largest. It missed the
+  proof line at 15 sites. The [judgement experiment](../../benchmarks/service-hosts/README.md#judging-the-labelled-sites-with-their-proof-14-december-2026)
+  supplied the annotated proof lines alongside the masked context. One `janura-bench` batch failed
+  (`box_engine_failed`). All 20 sites went unanswered. Host and target accuracy remain unknown.
+  The sample contains only external destinations and says nothing about finding the bindings automatically.
 - The owner's statement of 2026-12-13 in the project thread.
