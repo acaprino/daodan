@@ -133,8 +133,9 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
     from daodan.core import commands as kept
-    from daodan.core import container_runner, egress, node_preparation, premap, snapshot
+    from daodan.core import container_runner, egress, node_preparation, premap, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
+    from daodan.core.script_discovery import launchers
 
     project, output = Path("/work/project"), Path("/work/result")
     output.mkdir(parents=True, exist_ok=True)
@@ -162,9 +163,13 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         # The flag's one entry for a caller that is no command line: every public host «allow once» for this analysis.
         with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=automatic_approvals()):
             try:
+                if mode != "resume":  # the pipeline's step 3: its record chooses the pre-map's sources and gives
+                    enter("stack")  # the toolkit imports a launcher's reach reads (`script_discovery.launchers`)
+                    stack_recognition.ensure(manifest)
                 enter("premap")
                 record = premap.load_record(manifest) if mode == "resume" else premap.write(
                     manifest, runner=container_runner.runner(manifest))
+                record = launchers.desktop(manifest, record)  # as the planner reads the starts (`proposed`)
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
