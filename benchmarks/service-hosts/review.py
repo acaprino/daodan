@@ -39,15 +39,17 @@ def guard_batch(monkeypatch, expected, metrics):
     assert 0 < len(expected) <= 60
     send = engines._run_tool_json
     metrics.update(calls=0, rows=len(expected))
+    received = []
 
     def counted(argv, **kwargs):
         # Check the final masked payload and bound even the adapter's transient retries.
         text = kwargs["stdin_text"]
         if metrics["calls"] or "--no-tools" not in argv or [json.loads(row) for row in text.splitlines()] != expected:
-            pytest.fail("unexpected request, withheld before dispatch")
+            pytest.fail("unexpected request, withheld before dispatch", pytrace=False)
         metrics["calls"] += 1
         metrics["bytes"] = len(text.encode())
         result = send(argv, **kwargs)
+        received.append((result[2] or {}).get("text"))
         cause = engines._remote_retry_cause(result[0], result[2], transient=True)
         metrics["timed_out"] = cause == "timeout"
         if cause:
@@ -59,6 +61,7 @@ def guard_batch(monkeypatch, expected, metrics):
         return result
 
     monkeypatch.setattr(engines, "_run_tool_json", counted)
+    return received
 
 
 def review(monkeypatch, engine, metrics):
