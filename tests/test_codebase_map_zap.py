@@ -179,6 +179,9 @@ def test_memory_kills_and_where_the_layout_was_measured(monkeypatch):
     for out, expected in rows.items():
         monkeypatch.setattr(container, "cli", lambda *a, **kw: CompletedProcess(a, 0, stdout=out))
         assert zap.killed(ENGINE, "box") == expected
+    for out, code, expected in ((b"734003200\n", 0, 734003200), (b"", 1, None), (b"max\n", 0, None)):
+        monkeypatch.setattr(container, "cli", lambda *a, **kw: CompletedProcess(a, code, stdout=out))
+        assert zap.peak(ENGINE, "box") == expected  # a kernel before 5.19 has no `memory.peak`: no number
     monkeypatch.setattr(zap.sys, "platform", "linux")
     assert zap.supported(ENGINE)
     assert not zap.supported(container.Engine("docker", ("docker",)))

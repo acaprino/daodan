@@ -2214,7 +2214,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     box)` is the one way it runs the project's code: a phase exactly like the execution (its image, copy, volumes,
     user, network, environment and CPU pin) with `env` added, in the container `box`, on the run's record, as the
     visit of a process app needs its app served once more (`DAODAN_SERVE`); `paused` says while a person's answer
-    holds the run. `in_pod`: the execution runs in a pod even with no service, so that hook has one to join.
+    holds the run. `in_pod`: the execution runs in a pod even with no service, so that hook has one to join. When
+    the pod did not start, the hook gets only `{out_dir, cause}`.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     _check_out_dir(project, out_dir)
@@ -2482,6 +2483,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                               "update Daodan: its Kiri must commit a container")
                 run_copy, based, image = None, image, kept_image or image
             firewall()  # a run without a preparation is behind the proxy all the same
+            unpodded = None
             if (pinned or in_pod) and joined is None:
                 pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
@@ -2490,6 +2492,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     served += started
                 else:
                     served += unstarted(failure)
+                    unpodded = failure
             report()
             # Beyond this boundary the command may have performed actions, even
             # when no output came back. A late approval can still retry preparation.
@@ -2516,6 +2519,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
                     "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir, "project": project,
                     "paused": paused()}))
+            elif after_execute and unpodded and row.get("outcome") == "exited":  # no pod to join: the hook says why
+                result.update(after_execute({"out_dir": out_dir, "cause": f"the run's pod did not start: {unpodded}"}))
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap

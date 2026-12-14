@@ -55,10 +55,14 @@ its driver's log and its build's log; its build line replaces the execution's in
 fails says why. It ends on the browser's STOP; otherwise Daodan kills its container (named by Daodan) after a grace of
 60 seconds, at once when the app never got ready, and an interruption waits at most 10 seconds. An app whose family has
 no recorder (Go, JVM, PHP, Bun) is asked for no mark (`DAODAN_RECORDER=0`), so it keeps its parallel presses and gets
-no false `call_tree_not_recorded`. Residual limit: the ready line shares the phase's output with the project's own
-commands, which run as the same user, so a project can forge it. No secret can be kept from code of the same user in
-the same container; Daodan bounds what a forged line chooses instead: the declared port must match, a port Kiri
-checked for a service is refused, the origin is probed again, and the kill ends any wait.
+no false `call_tree_not_recorded`. The ready line shares the phase's output with the project's own commands, which
+run as the same user, so a project can write one. Daodan passes over a line that names a port other than the declared
+one, a port Kiri checked for a service, or a mark port where no driver answers `PORT` with that app port (asked from
+the pod, `zap_reader.serves`), and waits for the app's own; the measured fault (a line naming the service's port) first
+reached ZAP with the service as the origin, because a CI service's row carries no checked port. Residual limit: a
+project that runs a listener speaking the driver's protocol can still pass the check, since no secret can be kept
+from code of the same user in the same container; the origin is probed again and the kill ends any wait. When the
+run's pod does not start, each passive app gets `passive_scan_not_started` with that cause.
 
 The [proposal](../specs/proposed/zap-passive-scan.md) separates the app, browser and scanner
 networks. The app keeps its normal egress policy. The browser and scanner share no loopback

@@ -204,7 +204,7 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   passa 644 test e 55 sottotest. La suite standard salta sette casi che richiedono
   una VM Kiri e uno specifico di Windows.
 - [ ] Offrire la scelta nell'App e in MCP solo dopo la verifica della piattaforma. Nessuna review può autorizzare l'avvio.
-- [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
+- [x] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser.
   Le app immagine (servizi del pod) sono collegate: il piano le segna `passive` su Linux, l'esecuzione lascia
@@ -227,7 +227,15 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   `ap-4EcdMFu9t2Y4f7c0HkSvmB`, `ap-XJxBfx3ix3rKRLEvjKUzDl`). La revisione avversaria ha trovato dieci difetti, corretti
   prima della seconda corsa (attese limitate con kill del container, nessuna fase di stop, app senza registratore,
   pin CPU, causa della seconda build). Limite residuo: la riga `DAODAN-READY` si può falsificare dal progetto, che
-  gira con lo stesso utente; Daodan ne limita gli effetti. Restano aperti i picchi di memoria.
+  gira con lo stesso utente; Daodan ne limita gli effetti.
+  [Accettazione Z2](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-pairs-canary-and-faults-before-measurement)
+  in Kiri su Modal: Flask ed Express, con e senza un Redis del CI, tre corse con ZAP spento e tre passive ciascuno.
+  Ogni corsa passiva: copertura `complete`, funzioni lato server uguali alla corsa senza ZAP, canary che non trova
+  nulla, una sola fase `served-0` e una `browser-0`. Tempo in più a caldo mediano 28,9 s (limite 30 s), a freddo
+  35-56 s (limite 180 s); picco della VM sotto 1,8 GiB, di ZAP sotto 573 MiB (`zap.peak`, riga `zap-<n>` del
+  registro). La prima serie ha trovato che una riga `DAODAN-READY` falsa con la porta di un servizio del CI passava,
+  perché quella riga di Kiri non ha porte controllate: ora Daodan chiede `PORT` alla porta dei segni dal pod e la
+  seconda serie passa anche quel guasto. Restano due coppie a caldo per fixture invece di tre e una VM da 4 CPU.
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.
@@ -240,13 +248,16 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
   I [conteggi](../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)
   coprono ciò che il contesto del browser riporta: non provano che ogni scambio sia stato visto.
-- [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
+- [x] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
   Il lettore privato sta nel motore (`daodan/core/dynamic/zap_reader.py`, [prova](../../tests/test_passive_reader.py)):
   pagine di cronologia, HMAC per corsa del multinsieme `[metodo, URL, stato]`, avvisi solo su percorsi già
-  esportati e con il nome della regola installata, gli altri contati come `withheld`. Manca la prova in Kiri.
+  esportati e con il nome della regola installata, gli altri contati come `withheld`. In Kiri le HMAC del lettore
+  sono uguali a quelle del browser in tutte le 24 corse passive dell'[accettazione Z2](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-pairs-canary-and-faults-before-measurement)
+  e nell'app immagine (`ap-FvSUgGrwlSqDQeCgCOKDBJ`); il lettore scarta i record temporanei (tipo 0), rifiuta la
+  sessione con un'origine inattesa e controlla regole passive attive e coda esaurita prima degli avvisi.
 - [x] In `11d06fd0` ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
   Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
   distinguono due visite con query diverse e controllano l'intero JSON di login.

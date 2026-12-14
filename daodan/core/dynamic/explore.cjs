@@ -407,8 +407,9 @@ const sent = address => { try { const { search } = new URL(address); if (search.
 const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
 
 // The served app's recorder (`app.cjs` serve mode) asked over Daodan's own mark channel, never through ZAP: one TCP
-// connection a mark, the request's id echoed back in one JSON line of at most MARK_CAP bytes, else a missed mark.
-const MARK_CAP = 2 ** 20;
+// connection a mark, the request's id echoed back in one JSON line of at most MARK_CAP bytes, within MARK_SECONDS of
+// silence, else a missed mark. The first mark only clears the startup sites, which the app does not send back.
+const MARK_CAP = 64 * 2 ** 20, MARK_SECONDS = 30;
 function remoteRecorder(address) {
   const at = address.lastIndexOf(':'), host = address.slice(0, at), port = Number(address.slice(at + 1));
   let seq = 0, missed = 0, answered = 0;
@@ -416,7 +417,8 @@ function remoteRecorder(address) {
     const socket = net.connect({ host, port });
     let text = '', settled = false;
     const done = value => { if (!settled) { settled = true; socket.destroy(); resolve(value); } };
-    socket.setTimeout(3000, () => done(null));
+    socket.setEncoding('utf8'); // a character split between two reads stays whole
+    socket.setTimeout(MARK_SECONDS * 1000, () => done(null));
     socket.on('error', () => done(null));
     socket.on('end', () => done(null));
     socket.on('connect', () => socket.write(`${line}\n`));
@@ -430,7 +432,7 @@ function remoteRecorder(address) {
   return {
     stats: () => ({ missed, answered }),
     async mark() {
-      const id = String(seq++), got = await ask(id);
+      const id = String(seq++), got = await ask(id === '0' ? `${id} clear` : id);
       if (!got || typeof got !== 'object' || got.id !== id || got.ok !== true || !Array.isArray(got.sites)) {
         missed += 1;
         return { ok: false, sites: [] };

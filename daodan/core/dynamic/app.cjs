@@ -328,10 +328,13 @@ async function serve(argv) {
         heard = true;
         const line = text.slice(0, end).trim();
         if (line === 'STOP') { socket.end(); stop(); return; }
-        if (!/^\d{1,9}$/.test(line)) { socket.destroy(); return; } // an id is a decimal: a line without grammar
+        if (line === 'PORT') { socket.end(`${JSON.stringify({ port: ready.port })}\n`); return; } // Daodan's check
+        // an id is a decimal, ` clear` on the mark that only clears the startup sites: a line without grammar
+        const asked = /^(\d{1,9})( clear)?$/.exec(line);
+        if (!asked) { socket.destroy(); return; }
         turn = turn.then(async () => {
           const said = recorder ? await recorder.mark() : { ok: false, sites: [] };
-          socket.end(`${JSON.stringify({ id: line, ...said })}\n`);
+          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [] } : {}) })}\n`);
         }).catch(() => socket.destroy());
       });
     });

@@ -41,6 +41,9 @@ class Phases:
         log = self.out / f"{name}.log"
         if name.startswith("probe"):
             log.write_text(json.dumps({"origin": self.origin}) + "\n", encoding="utf-8")
+        elif name.startswith("marks"):  # only the driver's mark port names the app's port
+            marks = json.loads(files["work/reader.json"])["marks"]
+            log.write_text(json.dumps({"serves": 8080 if marks == 40001 else None}) + "\n", encoding="utf-8")
         elif name.startswith("browser"):
             inside = self.out / "passive"
             inside.mkdir(exist_ok=True)
@@ -60,6 +63,9 @@ class Phases:
         return [one for one in self.seen if one["name"].startswith(prefix)]
 
 
+PEAK = 700 * 2**20  # ZAP's peak as the kernel gives it (`zap.peak`)
+
+
 def visit(tmp_path, phases, *, cause=None, killed=0, marked=True, supported=True):
     out = tmp_path / "out"
     out.mkdir(exist_ok=True)
@@ -76,7 +82,7 @@ def visit(tmp_path, phases, *, cause=None, killed=0, marked=True, supported=True
 
     with mock.patch.object(container, "phase", phases), mock.patch.object(container, "pin"), \
             mock.patch.object(zap, "supported", return_value=supported), mock.patch.object(zap, "route", route), \
-            mock.patch.object(zap, "killed", return_value=killed), \
+            mock.patch.object(zap, "killed", return_value=killed), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=lambda target, secret: fake_copy(target, secret)), \
             mock.patch.object(passive_run.passive_route, "admitted", return_value={
                 "port": 8080, "authorities": ["localhost:8080"], "links": [], "limits": []}), \
@@ -111,6 +117,9 @@ def test_a_complete_visit_keeps_the_key_in_the_reader_and_the_secret_in_a_file(t
     back = tmp_path / "out" / "out"
     assert (back / "explore-0.json").exists() and (back / "app-0.json").exists()
     assert not (tmp_path / "out" / "passive").exists() and not (tmp_path / "out" / "reader-0.log").exists()
+    rows = [json.loads(line) for line in (tmp_path / "out" / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()]
+    [zap_row] = [row for row in rows if row.get("phase") == "zap-0"]  # ZAP's memory on the run's record, for the benchmark
+    assert zap_row["memory_peak"] == PEAK and zap_row["oom_kill"] == 0 and zap_row["limits"] == zap.LIMITS
 
 
 @pytest.mark.parametrize("phases_given,killed,detail", [
@@ -203,7 +212,7 @@ def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True,
     with mock.patch.object(container, "phase", phase), mock.patch.object(container, "pin"), \
             mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", -299), \
             mock.patch.object(zap, "supported", return_value=True), mock.patch.object(zap, "route", route), \
-            mock.patch.object(zap, "killed", return_value=0), \
+            mock.patch.object(zap, "killed", return_value=0), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=fake_copy), \
             mock.patch.object(passive_run.passive_route, "admitted", side_effect=lambda *a: admitted.append(a) or {
                 "port": 8080, "authorities": ["localhost:8080"], "links": [], "limits": []}), \
@@ -235,14 +244,16 @@ def test_a_process_app_is_served_again_in_the_pod_and_its_marks_reach_it_only_th
     assert not (tmp_path / "out" / "served-0").exists()
 
 
-@pytest.mark.parametrize("ready,cause", [("DAODAN-READY 5432 40001\n", "not its own"),
-                                         ("DAODAN-READY 8080 5432\n", "not its own")])
-def test_a_ready_line_naming_a_service_s_port_gets_one_ordinary_visit_with_direct_marks(tmp_path, ready, cause):
-    phases = Phases(tmp_path / "out")
-    verdict, routed, _, _ = served_visit(tmp_path, phases, Served(ready))
-    assert verdict["gap"] == "passive_scan_not_started" and cause in verdict["detail"] and not routed
-    [browser] = phases.named("browser")
-    assert browser["network"] == "container:pod" and browser["env"]["DAODAN_MARKS"].startswith("127.0.0.1:")
+@pytest.mark.parametrize("forged", ["DAODAN-READY 5432 40001\n", "DAODAN-READY 8080 5432\n", "DAODAN-READY 80 80\n",
+                                    "DAODAN-READY 6379 6380\n", "DAODAN-READY 8080 6380\n"])
+def test_a_ready_line_naming_a_service_s_port_is_passed_over_for_the_app_s_own(tmp_path, forged):
+    phases = Phases(tmp_path / "out")  # a project's line first, then the driver's
+    verdict, routed, _, _ = served_visit(tmp_path, phases, Served(forged + "DAODAN-READY 8080 40001\n"))
+    assert verdict["passive"]["coverage"] == "complete" and routed[0]["port"] == 8080 and routed[0]["marks"] == 40001
+    phases = Phases(tmp_path / "out")  # the forged line alone: no visit at all, and the app is killed
+    verdict, routed, _, killed = served_visit(tmp_path, phases, Served(forged, alive=True))
+    assert verdict["gap"] == "passive_scan_not_started" and not routed and not phases.named("browser") and killed
+    assert len(phases.named("marks")) <= 1  # each line is checked once, however long Daodan waits
 
 
 def test_a_served_app_that_is_not_ready_or_not_stopped_is_killed_and_nothing_waits_for_it(tmp_path):
@@ -279,3 +290,24 @@ def test_a_served_phase_is_pinned_as_the_execution_is_in_the_container_its_calle
     served, browser = created
     assert served[served.index("--name") + 1] == "daodan-served-0" and "daodan-workers" in served
     assert browser[browser.index("--name") + 1] == "daodan-browser-0" and "daodan-workers" not in browser
+
+
+def test_an_earlier_run_s_served_folder_is_never_read_as_this_one_s(tmp_path):
+    old = tmp_path / "out" / "served-0"
+    (old / "out").mkdir(parents=True)  # a folder an interrupted run left, with its own ready line
+    (old / "served-0.log").write_text("DAODAN-READY 9999 40002\n", encoding="utf-8")
+    verdict, routed, _, _ = served_visit(tmp_path, Phases(tmp_path / "out"), Served())
+    assert verdict["passive"]["coverage"] == "complete" and routed[0]["port"] == 8080 and routed[0]["marks"] == 40001
+
+
+def test_a_run_whose_pod_did_not_start_says_why_for_each_app_whose_turn_came(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "execute.log").write_text("DAODAN-PASSIVE 0\n", encoding="utf-8")
+    phases = Phases(out)
+    with mock.patch.object(container, "phase", phases):
+        assert passive_run.Visits({0: {"port": None, "seeds": [], "serve": True}, 1: {"port": 80, "seeds": []}}, 30)(
+            {"out_dir": out, "cause": "the run's pod did not start: refused"}) == {}
+    assert json.loads((out / "out" / "passive-0.json").read_text(encoding="utf-8")) == {
+        "gap": "passive_scan_not_started", "detail": "the run's pod did not start: refused"}
+    assert not (out / "out" / "passive-1.json").exists() and not phases.seen  # app 1's turn never came

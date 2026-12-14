@@ -23,8 +23,9 @@ browser shares no container, volume or network namespace with the app.
 Each app's verdict is `passive-<n>.json` in the driver's folder, which `app.record` reads through `passive.checked`.
 
 CPU and memory: the browser phase gets the run's own limits (`container.shape` through `limits`), as the ordinary
-visit had in the execution; ZAP and its relays get `zap.LIMITS` (owner's item O4: on top of the run, unmeasured on
-products). A browser killed for memory leaves its driver's record without `ready`, the ordinary `app_not_started`.
+visit had in the execution; ZAP and its relays get `zap.LIMITS` (owner's item O4: on top of the run), and ZAP's peak
+(`zap.peak`) goes on the run's record as a row `zap-<n>`. A browser killed for memory leaves its driver's record
+without `ready`, the ordinary `app_not_started`; ZAP killed for memory makes the visit `passive_scan_not_finished`.
 """
 from __future__ import annotations
 
@@ -156,7 +157,8 @@ class Visits:
             for number, app in sorted(self.apps.items()):
                 if number in turns:
                     try:
-                        verdict = self.visit(run, number, app, Path(work))
+                        verdict = {"gap": NOT_STARTED, "detail": run["cause"][:300]} if run.get("cause") \
+                            else self.visit(run, number, app, Path(work))
                     except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
                         # no verdict of ZAP: the scan is not started, never clean (`app._passive_verdict`)
                         verdict = {"gap": NOT_STARTED, "detail": type(error).__name__}
@@ -248,6 +250,10 @@ class Visits:
             if row.get("exit_code") != 0:
                 return {"gap": NOT_FINISHED, "detail": "the browser behind ZAP did not finish"}
             killed = zap.killed(engine, route["scanner"])  # before the reader, whose last call stops ZAP
+            # ZAP's own memory, on top of the run's (owner's item O4): its peak on the run's record, for the benchmark
+            container.append_record(Path(run["out_dir"]) / container.RECORD_NAME, {
+                "phase": f"zap-{number}", "image": zap.SCANNER, "limits": zap.LIMITS,
+                "memory_peak": zap.peak(engine, route["scanner"]), "oom_kill": killed})
             config = {"zap_port": zap.zap_port(found["port"]), "key": route["key"], "secret": secret,
                       "origin": found["authorities"], "version": ZAP_VERSION, "paths": self.paths(run, number)}
             reader = noted(run, container.phase(engine, f"reader-{number}", image=container.PROXY_IMAGE,
@@ -267,7 +273,8 @@ class Visits:
         cause = None if zap.supported(run["engine"]) else "ZAP's isolated path needs Daodan's Kiri on Linux"
         cause = cause or self.pinned(run)  # before the app starts, so it does not wait on a pull
         folder = Path(run["out_dir"]) / f"served-{number}"
-        folder.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(folder, ignore_errors=True)  # an earlier run's leftover is never read as this one's
+        folder.mkdir(parents=True)
         # the app's own log stays in the VM (`app._ordinary_outputs`); the build's log says why a second build failed
         names = [f"app-{number}.json", f"driver-{number}.log", f"build-{number}.log"]
         box = f"daodan-served-{secrets.token_hex(6)}"
@@ -275,18 +282,20 @@ class Visits:
             run["project"], f"served-{number}", {"DAODAN_SERVE": str(number)}, folder, {OUT: names},
             SERVED + (runner.BUILD if app.get("build") else 0), box))
         thread.start()
+        declared = app.get("port")
+        checked = {str(text) for row in run["rows"] for text in row.get("ports") or ()}
+
+        def own(port: int, marks: int) -> bool:  # never the declared port's rival, never a port Kiri checked
+            return (declared in (None, port) and str(port) not in checked and str(marks) not in checked
+                    and self.answers(run, number, work, marks) == port)
         said, interrupted = None, False
         try:
             said = self.ready(folder / f"served-{number}.log", thread, run.get("paused"),
-                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0))
+                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0), own)
             if said is None:
                 return {"gap": NOT_STARTED, "detail": "the app did not start again for its visit behind ZAP"}
             port, marks = said
-            declared = app.get("port")
             app = {**app, "port": port, "marks": marks}
-            checked = {str(text) for row in run["rows"] for text in row.get("ports") or ()}
-            if declared not in (None, port) or str(port) in checked or str(marks) in checked:
-                return self.ordinary(run, number, app, work, cause or "the served app's ports are not its own")
             if cause:
                 return self.ordinary(run, number, app, work, cause)
             name = f"daodan-app-{number}"
@@ -314,26 +323,39 @@ class Visits:
             return
         self.collected(run, number, folder, names)
 
-    def ready(self, log: Path, thread: threading.Thread, paused, seconds: float) -> tuple[int, int] | None:
-        """The first `DAODAN-READY <port> <marks>` the served phase printed: two distinct TCP ports, or None once the
-        phase ended or `seconds` passed without one; time a person's answer holds the run (`paused`) does not count.
-        The line shares the phase's output with the project's own commands: the checks after it bound what a forged
-        one can choose (`served`)."""
-        left = seconds
+    def ready(self, log: Path, thread: threading.Thread, paused, seconds: float, own) -> tuple[int, int] | None:
+        """The first `DAODAN-READY <port> <marks>` the served phase printed with two distinct TCP ports that `own`
+        accepts, or None once the phase ended or `seconds` passed without one; time a person's answer holds the run
+        (`paused`) does not count. The line shares the phase's output with the project's own commands, which run as
+        the same user: one that `own` refuses (a port Kiri checked, not the declared one, or a mark port where no driver
+        names that app port) is passed over, and what an accepted forged one can choose is bounded (`served`)."""
+        left, refused = seconds, set()
         while left > 0:
             try:
                 text = log.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 text = ""
             for parts in (line.split() for line in text.splitlines()):
-                if len(parts) == 3 and parts[0] == "DAODAN-READY":
+                if len(parts) == 3 and parts[0] == "DAODAN-READY" and tuple(parts) not in refused:
                     port, marks = (passive_route._port(part) for part in parts[1:])
-                    return (port, marks) if port and marks and port != marks else None
+                    if port and marks and port != marks and own(port, marks):
+                        return port, marks
+                    refused.add(tuple(parts))  # each line is checked once
             if not thread.is_alive():
                 return None
             time.sleep(0.5)
             left -= 0 if paused and paused() else 0.5
         return None
+
+    def answers(self, run: dict, number: int, work: Path, marks: int) -> int | None:
+        """The app port the driver names on the mark port `marks`, asked from the pod (`zap_reader.serves`)."""
+        row = noted(run, container.phase(run["engine"], f"marks-{number}", image=container.PROXY_IMAGE,
+                                         command=["python3", "-I", "/work/zap_reader.py"], network=run["network"],
+                                         env={}, limits={"memory": 64 * 2**20, "pids": 16, "cpus": 1}, timeout=30,
+                                         out_dir=run["out_dir"], outputs=[], flags=container.RESTORE,
+                                         copy=reader_copy(work / f"marks-{number}.tar", {"mode": "marks",
+                                                                                         "marks": marks})))
+        return _line(row).get("serves")
 
     def collected(self, run: dict, number: int, folder: Path, names: list[str]) -> None:
         """The served phase's record of the app beside the execution's outputs, and its build and memory lines in

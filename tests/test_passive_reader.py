@@ -146,3 +146,24 @@ def test_the_reader_s_line_names_the_check_that_failed_and_nothing_else(tmp_path
     line = zap_reader.main(str(config))
     assert line == {"loopback_only": loopback, "passed": False, "failure": failure,
                     **({"key_status": 200} if loopback else {})} and not config.exists()
+
+
+@pytest.mark.parametrize("answer,expected", [(b'{"port": 8080}\n', 8080), (b'{"port": "8080"}\n', None),
+                                             (b"-ERR unknown command\r\n", None), (b"", None)])
+def test_a_mark_port_counts_only_when_a_driver_names_the_app_s_port_there(answer, expected):
+    import socket
+    import threading
+    server = socket.create_server(("127.0.0.1", 0))
+
+    def reply():
+        conn, _ = server.accept()
+        with conn:
+            conn.recv(16)
+            conn.sendall(answer)
+    threading.Thread(target=reply, daemon=True).start()
+    port = server.getsockname()[1]
+    try:
+        assert zap_reader.serves(port) == expected
+    finally:
+        server.close()
+    assert zap_reader.serves(port, timeout=1) is None  # nobody listens: no driver

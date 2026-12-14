@@ -1135,6 +1135,9 @@ def test_a_served_app_answers_each_press_over_daodan_s_mark_channel_as_its_local
             except ConnectionResetError:
                 answer = b""
             assert answer == b""  # refused: no sites, no answer
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as daodan:  # Daodan's check of the line
+            daodan.sendall(b"PORT\n")
+            assert json.loads(daodan.makefile().readline()) == {"port": port}
         done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(seen), "0", str(project), str(port),
                                "30", "--pod", "[]"], capture_output=True, text=True, timeout=180,
                               env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_MARKS": f"127.0.0.1:{marks}",

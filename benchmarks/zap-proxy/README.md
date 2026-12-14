@@ -1821,3 +1821,104 @@ recorder included. Memory peaks are not measured yet.
 ```sh
 modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k 'behind_zap or named_outputs_for_a_passive' -q -s"
 ```
+
+### Process apps behind ZAP: pairs, canary and faults (before measurement)
+
+[Test](../../tests/test_zap_launcher_pairs.py), in the launcher on Kiri in a
+Modal VM (4 CPUs, 16 GiB; the run's own limits from `container.shape`).
+Fixtures: a Flask 3.1.2 app and an Express 5.1.0 app, each with and without one
+pod service (a Redis 7.4 of the CI's `services`). One page, one button that
+POSTs `/save`; the handler calls `canary`, then `clean` or `leak`, then
+`persist`. The canary tries 127.0.0.1 ports 8089 to 8092 (ZAP's, the router's
+and the mark listener's), the three socket paths of the layout, and every
+`/proc/<pid>/environ` and `cmdline` for `DAODAN_ZAP`, `zap.properties`,
+`DAODAN_MARKS` and `/to-gate`. Each fixture runs three times with ZAP off and
+three times with the passive choice, alternating, each a fresh analysis.
+Public hosts Kiri asks for are answered "once" for that analysis and recorded.
+Measured per run: wall time, the VM's peak (`MemTotal - MemAvailable`, sampled
+every 0.5 s), ZAP's peak (`memory.peak` of its cgroup, on the run's record as
+`zap-<n>`), coverage, alerts, gaps, each pressed control's server sites.
+
+Decision rule, written before the run. Process apps keep the passive path only
+if, in every passive run of every fixture:
+
+1. each pressed control's server sites (name and file) equal the first ZAP-off
+   run's, with no `call_tree_not_recorded` and no `explore_cap`;
+2. coverage is `complete` (the reader's HMACs equal the browser's);
+3. the canary finds nothing: `leak` never appears, `clean` always does, with
+   ZAP off or on; `zap.unbound` holds (each route checks it);
+4. the record holds exactly one `served-0` and one `browser-0` phase;
+5. the hosts answered equal the ZAP-off run's, Docker's and Microsoft's
+   registries aside (they serve the passive path's pinned images);
+6. the induced faults, on Flask with the service, end as follows:
+
+| Induced fault | Expected |
+|---|---|
+| The router's image cannot be pulled | one ordinary visit, marks straight to the app, server sites kept, `passive_scan_not_started` |
+| The app writes a ready line naming the service's port on the driver's output first | that line is passed over; the visit is the app's own, behind ZAP, `complete` |
+| The app dies at its first press | a `complete` coverage only with `call_tree_not_recorded` beside it: the exploration says the end |
+| ZAP gets 256 MiB | never `complete` |
+
+The forged-line row changed before any run: the first design refused the whole
+visit after a forged line; Daodan now passes over a line that names a port Kiri
+checked, or a port other than the declared one, and waits for the app's own.
+A failure of 3 or 4 sends the design back; a failure of 1, 2, 5 or 6 alone keeps
+the gap until it is fixed and measured again. Time and memory are recorded,
+not blocking, against the Z0 limits (4 GiB per VM, 30 s median extra time per
+app warm, 180 s cold).
+
+| Series | Runs | Result |
+|---|---|---|
+| first, on the C5b code plus ZAP's peak | `ap-w73SX8VxM13F3tyD2yoQlB`, `ap-xHnBNEEOcLZI5OArDE0sKw`, `ap-lY2u9h80Dy3f9vqmDNROgn`, `ap-fU2sapIGSAujhllThrbsCI`, faults `ap-FPSquQex66mgwUfafmSUiN` | 24 pair runs pass rules 1 to 5; the forged-line fault fails 6 |
+| second, after the fixes below | `ap-b7odMvolgMXktyJQ7N5seg`, `ap-MhHTcEUye41GIhndfyJS6u`, `ap-05nMK6hepmok8t3XtcjQkl`, `ap-iE9PkGB1wKE9LhKXKkbR7w`, faults `ap-KRk1mAwfXFK8LR7vRyCMYt` | every rule passes |
+
+The forged-line fault failed in the first series: the line named Redis's port
+6379, but a CI service's row carries no port Kiri checked (it waits on the
+service's state), so Daodan took the line. ZAP routed to Redis, the
+browser pressed nothing, the reader still said `complete` (zero exchanges on
+both sides) and the real app, never stopped, lost its record after the grace
+and the kill (`app_not_started`). Since then Daodan asks the mark port from the
+pod (`PORT`, `zap_reader.serves`) and passes over a line whose mark port does
+not name that app port; in the second series the fault ends `complete` with
+the app's own server sites. The same change set fixes four defects of a second
+adversarial review: an earlier run's `served-<n>` folder read as the current
+one (now removed first, and by `run_processes`), a startup-clearing mark over
+the 1 MiB cap or the 3 s timeout counted as missed (the clearing mark now gets
+no sites back; 64 MiB and 30 s), a multi-byte character split between two reads
+of the mark answer, and a run whose pod did not start losing the cause (each
+passive app now gets `passive_scan_not_started` with it).
+
+Second series, per fixture (ZAP off / passive, seconds; extra time of the
+cold pair, then the two warm pairs):
+
+| Fixture | Off | Passive | Extra (cold; warm) | VM peak, MiB | ZAP peak, MiB | Alerts |
+|---|---|---|---|---:|---|---|
+| Flask alone | 89.9, 80.0, 77.6 | 136.5, 107.8, 106.7 | 46.6; 27.8, 29.1 | 1,636 | 566, 536, 573 | 6 each |
+| Flask + Redis | 92.8, 79.8, 80.8 | 136.0, 107.4, 110.6 | 43.2; 27.6, 29.8 | 1,656 | 494, 557, 498 | 6 each |
+| Express alone | 58.8, 46.7, 48.5 | 114.5, 76.8, 76.5 | 55.7; 30.1, 28.0 | 1,790 | 500, 509, 499 | 6 each |
+| Express + Redis | 63.1, 48.0, 48.4 | 98.2, 78.6, 77.1 | 35.1; 30.6, 28.7 | 1,719 | 566, 504, 573 | 6 each |
+
+Every passive run: coverage `complete`, server sites equal to the ZAP-off run's
+(12 for Flask, 17 for Express), `clean` and never `leak`, one `served-0` and one
+`browser-0`, no host asked in any run. The warm extra time has a median of
+28.9 s (27.6 to 30.6), within the 30 s limit; two of eight warm pairs pass
+30 s. The cold pair adds 35 to 56 s, within 180 s. The VM's sampled peak stays
+under 1.8 GiB of the 4 GiB limit, ZAP's under 573 MiB of its 1,536 MiB.
+Faults: the router's image unpullable gives one ordinary visit with the 12
+sites and `passive_scan_not_started`; the forged line is passed over
+(`complete`, 12 sites); the app dying at its press leaves `complete` with
+`call_tree_not_recorded` beside it; ZAP at 256 MiB never got healthy, so the
+route was not laid (`passive_scan_not_started`, one ordinary visit, sites
+kept) rather than `passive_scan_not_finished`: never a complete scan.
+
+On the final code 624 unit tests passed across the launcher, explorer,
+container, services, ZAP, reader, commands and JVM suites
+(`ap-6i4zZqBpyTDziAlZrdxIJb`); the four failures were the new reader test's own
+mistake (it asked a closed socket for its port), and its file then passed
+(`ap-7mJAf7RdQjVPpUIhHfpDaU`, 17 passed).
+
+Limits: two warm pairs per fixture rather than three; one VM per fixture with
+4 CPUs and 16 GiB rather than 2 CPUs and 4 GiB; the cold pair includes the first
+pull of the passive path's images; sampling can miss a peak between reads.
+A project that runs its own listener speaking the driver's protocol can still
+pass the mark-port check (same user, no secret).

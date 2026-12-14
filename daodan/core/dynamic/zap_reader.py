@@ -243,6 +243,25 @@ def probe(port: int, timeout=5) -> str:
         return "closed"
 
 
+def serves(marks: int, timeout=5) -> int | None:
+    """The app port a served app's driver names on its mark channel (`PORT`, `app.cjs` serve mode), or None: a ready
+    line of the project's own names a mark port where no driver answers."""
+    try:
+        with socket.create_connection(("127.0.0.1", marks), timeout=timeout) as raw:
+            raw.sendall(b"PORT\n")
+            data = b""
+            while b"\n" not in data and len(data) < 64:
+                chunk = raw.recv(64)
+                if not chunk:
+                    break
+                data += chunk
+        found = json.loads(data.split(b"\n")[0])
+    except (OSError, ValueError):
+        return None
+    port = found.get("port") if isinstance(found, dict) else None
+    return port if type(port) is int else None
+
+
 def main(path="/work/reader.json") -> dict:
     with open(path, encoding="utf-8") as handle:
         config = json.load(handle)
@@ -250,6 +269,8 @@ def main(path="/work/reader.json") -> dict:
         os.unlink(path)
     if config.get("mode") == "probe":
         return {"origin": probe(int(config["port"]))}
+    if config.get("mode") == "marks":
+        return {"serves": serves(int(config["marks"]))}
     result = {"loopback_only": loopback_only()}
     api = caller(f"http://127.0.0.1:{int(config['zap_port'])}", config["key"])
     try:

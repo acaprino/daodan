@@ -793,6 +793,8 @@ def run_processes(
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     for old in out_dir.glob("build-*.log"):
         old.unlink(missing_ok=True)
+    for old in out_dir.glob("served-*"):  # a served app's folder an interrupted run left (`passive_run`)
+        shutil.rmtree(old, ignore_errors=True)
     unrun = list(planned.get("gaps") or ())
     if not planned["apps"]:
         return {"state": "ran", "apps": [], "gaps": unrun}

@@ -1763,6 +1763,10 @@ class PodTest(unittest.TestCase):
         assert seen[0]["phase"] == "served-0" and seen[0]["outcome"] == "exited"
         rows = [json.loads(line) for line in (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()]
         assert any(row["phase"] == "served-0" for row in rows)  # on the run's record, as the execution is
+        seen.clear()
+        with mock.patch.object(container, "start_pod", return_value=(None, "the engine refused the pod")):
+            self.run_operation([], after_execute=lambda run: seen.append(run) or {}, in_pod=True)
+        assert seen == [{"out_dir": self.out.resolve(), "cause": "the run's pod did not start: the engine refused the pod"}]
 
     def test_a_dependency_can_also_be_an_app_under_its_compose_alias(self):
         web, api = "daodan-app-000000000001", "daodan-app-000000000002"

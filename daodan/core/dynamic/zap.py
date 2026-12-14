@@ -302,18 +302,30 @@ def cleaned(engine, run) -> bool:
         return False
 
 
+def _cgroup(engine, box, name: str) -> str:
+    """The text of the cgroup v2 file `name` of the running `box`, as the kernel writes it, or "" when it does not
+    say."""
+    try:
+        row = container.cli(engine, "exec", box, "cat", f"/sys/fs/cgroup/{name}", timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return (row.stdout or b"").decode("ascii", "replace") if row.returncode == 0 else ""
+
+
 def killed(engine, box) -> int | None:
     """How many processes the kernel killed for memory in `box` (cgroup v2 `memory.events`, line `oom_kill <n>`), or
     None when it does not say."""
-    try:
-        row = container.cli(engine, "exec", box, "cat", "/sys/fs/cgroup/memory.events", timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    for line in (row.stdout or b"").decode("ascii", "replace").splitlines() if row.returncode == 0 else ():
+    for line in _cgroup(engine, box, "memory.events").splitlines():
         key, _, value = line.partition(" ")
         if key == "oom_kill" and value.strip().isdecimal():
             return int(value)
     return None
+
+
+def peak(engine, box) -> int | None:
+    """The most memory `box` used so far, in bytes (cgroup v2 `memory.peak`, Linux 5.19 and later), or None."""
+    value = _cgroup(engine, box, "memory.peak").strip()
+    return int(value) if value.isdecimal() else None
 
 
 def _teardown(engine, child) -> None:
