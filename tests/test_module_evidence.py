@@ -75,8 +75,13 @@ def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_lis
     # a job whose file the snapshot cannot read is still a verdict; the file is named, not silently dropped
     gone = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {})
     assert gone["text"] == (f"CI:\n {WORKFLOW} not readable\n {WORKFLOW}#jobs.test yes steps yes ? yes\n"
-                            f" {WORKFLOW}#jobs.mac no steps no\n") and gone["left"] == [WORKFLOW]
+                            f" {WORKFLOW}#jobs.mac no steps no\n") and gone["unread"] == [WORKFLOW]
     assert module_commands._ci({}, {"README.md": "x"}, files.get, {})["text"] == ""
+    # the verdicts are within the room too: past it a count, and the jobs it leaves are named
+    room = len(f"CI:\n {WORKFLOW} not readable\n {WORKFLOW}#jobs.test yes steps yes ? yes\n +99999\n")
+    tight = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {}, room)
+    assert tight["text"].endswith("? yes\n +1\n") and len(tight["text"]) <= room
+    assert tight["left"] == [f"{WORKFLOW}#jobs.mac"]
 
 
 def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_that_names_it(tmp_path):
@@ -95,13 +100,47 @@ def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_t
         assert all(WORKFLOW in unit["whole"] and len(unit["digest"]) == 64 for unit in units.values())
         root = next(unit for unit in units.values() if unit["module"]["root"] == ".")
         found = [key for key in root["found"] if key.startswith("starts:")]
-        assert len(found) > commands.HEAD_ITEMS and found[commands.HEAD_ITEMS] in root["left"]
+        cut = root["left"][f"past the {commands.HEAD_ITEMS} facts of FOUND"]
+        assert len(found) > commands.HEAD_ITEMS and found[commands.HEAD_ITEMS] in cut
         _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
         named = [gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial"]
         assert any(found[-1] in detail for detail in named)
     with module_commands.prepared(manifest, premap_record=record) as (again, _read):
         assert {name: unit["digest"] for name, unit in again["modules"].items()} == {
             name: unit["digest"] for name, unit in units.items()}  # the same evidence, the same digest
+
+
+def test_the_head_is_within_the_call_and_the_digest_holds_the_files_an_answer_may_read(tmp_path, monkeypatch):
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    readme = len("=== README.md ===\n1| # Shop\n")
+    monkeypatch.setattr(module_commands, "CALL_CHARS", readme + 100)  # the root's README fits, the CI file does not
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        for unit in given["modules"].values():
+            assert unit["prefix"] <= module_commands.CALL_CHARS and WORKFLOW not in unit["whole"]
+            assert any(WORKFLOW in names for names in unit["left"].values())
+    texts = {"a.yml": "runs-on: ubuntu-latest", "b.yml": "runs-on: macos-latest!"}  # the same size
+    assert module_commands._digest("x", ["a.yml"], texts.get) != module_commands._digest(
+        "x", ["a.yml"], {"a.yml": texts["b.yml"]}.get)
+
+
+def test_the_text_holds_what_the_records_give_where_evidence_places_it(tmp_path):
+    """Real values, not only a place for each field: a pre-map fact in FOUND or as its node's mark, the module's name
+    and kind in UNIT, the root README in README, each CI job's verdict in CI; a Noir route is in no section."""
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    graph = json.loads(manifest.with_name("modules.json").read_text(encoding="utf-8"))
+    with module_commands.prepared(manifest, premap_record=record) as (given, _read):
+        for unit in given["modules"].values():
+            text = unit["text"]
+            module = next(one for one in graph["modules"] if one["name"] == text.split("UNIT: ", 1)[1].split("\n")[0])
+            assert f"\nUNIT: {module['name']}\n" in text and f'"kind":"{module["kind"]}"' in text
+            assert text.startswith("=== README.md ===\n1| # Shop\n")
+            assert all(f" {job['declared_in']} " in text for job in JOBS)
+            assert all(key in text for key in list(unit["found"])[:commands.HEAD_ITEMS])
+    assert module_commands.EVIDENCE["entry-points.json noir_entries"].startswith("gap: ")
+    route = {"name": "GET /x", "method": "GET", "site": "app.py:3", "module": "web"}
+    assert commands.entries(manifest, graph, rows=[route]) == {}
 
 
 def test_every_field_of_the_records_of_steps_3_to_6_has_a_place_in_the_text_or_a_gap(tmp_path):

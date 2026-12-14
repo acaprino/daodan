@@ -68,6 +68,7 @@ UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is 
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
 SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+, )*\d+ \w+) in [\d.]+s\b", re.M)  # pytest's last line: `1 failed, 2 passed`
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
@@ -399,18 +400,24 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
+def _summaries(log: str) -> list[dict[str, int]]:
+    """What each pytest summary line of a log counts (`1 failed, 2 passed`), by outcome, its colours removed."""
+    return [{{"errors": "error"}.get(name, name): int(count) for count, name in re.findall(r"(\d+) (\w+)", summary)}
+            for summary in SUMMARY.findall(ANSI.sub("", log))]
+
+
 def summary_counts(log: str) -> dict[str, int]:
-    """What pytest's last summary line counts (`1 failed, 2 passed`), by outcome; empty without one."""
-    summary = SUMMARY.findall(log)
-    return {{"errors": "error"}.get(name, name): int(count)
-            for count, name in re.findall(r"(\d+) (\w+)", summary[-1] if summary else "")}
+    """What pytest's last summary line counts, by outcome; empty without one."""
+    summaries = _summaries(log)
+    return summaries[-1] if summaries else {}
 
 
 def ran_none(log: str) -> bool:
-    """Whether pytest's summary counts outcomes and none of them is a test that ran (`RAN`): all skipped or
-    deselected. Without a summary line nothing is said."""
-    counts = summary_counts(log)
-    return bool(counts) and not any(counts.get(name) for name in RAN)
+    """Whether pytest's summaries count outcomes and none of them a test that ran (`RAN`): all skipped or deselected.
+    A log with several sessions (tox's environments, a script that runs pytest twice) ran none only if none of them
+    did; without a summary line nothing is said."""
+    summaries = _summaries(log)
+    return bool(summaries) and not any(counts.get(name) for counts in summaries for name in RAN)
 
 
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:

@@ -196,17 +196,17 @@ def test_mixed_setup_behind_an_unknown_wrapper_never_offers_arbitrary_script_tex
 def test_dynamic_or_unsafe_installs_never_become_system_packages(line):
     assert system_packages.extract(line) == ([], line)
     with pytest.raises(ValueError):
-        system_packages.script([line])
+        system_packages.install([line])
 
 
 def test_apt_uses_the_same_plain_names_for_discovery_and_installation():
     names = ["libstdc++6", "python3.12-dev", "7z"]
     assert system_packages.requested(["apt", "install", *names]) == names
-    assert system_packages.script(names).endswith(" ".join(names))
+    assert system_packages.install(names).endswith(" ".join(names))
     for invalid in ("", "a", "+ab", "ab+", "ab-", "ab.", "a_b", "ab\n", "aB", "aé", "a b", "a/b"):
         assert system_packages.requested(["apt", "install", *names, invalid]) is None
         with pytest.raises(ValueError):
-            system_packages.script([*names, invalid])
+            system_packages.install([*names, invalid])
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
@@ -239,7 +239,9 @@ def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
     with egress.analysis(str(root), allow_all_hosts=True):
         try:
             facts = premap.write(manifest, sources=(renovate,), runner=container_runner.runner(manifest))
-            [step] = facts["ci_steps"]
+            # the unresolved step's literal installation is offered beside its cause (C01.3), never chosen
+            unknown, step = sorted(facts["ci_steps"], key=lambda one: one.get("packages") != ["unknown"])
+            assert unknown["packages"] == ["unknown"] and unknown["optional"]
             assert step["packages"] == ["daodan-nonexistent-package"] and step["optional"]
             assert any(g.get("path") == WORKFLOW + "#jobs.smoke.steps.1" for g in facts["gaps"])
             with container.beside([], {}, [step]) as said:

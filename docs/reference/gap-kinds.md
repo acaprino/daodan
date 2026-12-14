@@ -130,7 +130,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_prompt_withheld` | `__init__.py` | the prompt could not be masked, so it was not sent | |
 | `box_answer_malformed` | `__init__.py` | the answer is not the JSON object of the schema | |
 | `box_item_malformed` | `__init__.py` | one item of the answer is dropped | |
-| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give: a file past a call's characters, a node, a FOUND fact or a listed file past its list's limit | |
+| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give, with why, every name in one gap or more: a file past a call's characters, a CI file or job past the CI's, an unreadable CI file, a node, a FOUND fact or a listed file past its list's limit | |
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
 | `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
@@ -220,7 +220,7 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `observer-malformed` | a test batch returned an invalid result | |
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
-| `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow changed): it does not run | |
+| `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
 | `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |

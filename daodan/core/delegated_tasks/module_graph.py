@@ -209,9 +209,9 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
-    the other sections take set aside); one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`, `NODE_CHARS`). A
-    node past either is a name under `also:`. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON
-    (`declared`)."""
+    the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
+    and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
+    UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
     citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node)}
                for node in nodes}
@@ -236,9 +236,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
         head = heads.setdefault(entry_file(node), node)
         if head["call"][-1] != head["name"] and node["call"][-1] == node["name"]:
             heads[entry_file(node)] = node
-    blocks, shown = {}, []
-    left = {False: NODE_CHARS,  # by whether the node is of the unit's own files
-            True: room - NODE_CHARS - VAR_CHARS - sum(len(line) + 1 for line in (*lines, *declared))}
+    written = {}
     for node in nodes:
         ident, own = node["id"], node["id"] in pool["own"]
         invocation = entry_file(node)
@@ -258,11 +256,20 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
                  *(f"   {line}| {said if own else said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
                  *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
                  *([f"   dir: {node['dir']}"] if node.get("dir") else [])]
-        size = sum(len(line) + 1 for line in block)
-        full, also = blocks.setdefault(invocation, ([], []))
-        if size <= left[own]:
-            left[own] -= size
-            full += block
+        written[ident] = block
+    room -= VAR_CHARS + sum(len(line) + 1 for line in (*lines, *declared))
+    above, fits = NODE_CHARS, set()
+    for node in sorted(nodes, key=lambda node: node["id"] not in pool["own"]):  # the unit's own first, the most wanted
+        size, own = sum(len(line) + 1 for line in written[node["id"]]), node["id"] in pool["own"]
+        if size <= room and (own or size <= above):
+            room -= size
+            above -= 0 if own else size
+            fits.add(node["id"])
+    blocks, shown = {}, []
+    for node in nodes:
+        full, also = blocks.setdefault(entry_file(node), ([], []))
+        if node["id"] in fits:
+            full += written[node["id"]]
             shown.append(node)
         else:
             also.append(node["name"])

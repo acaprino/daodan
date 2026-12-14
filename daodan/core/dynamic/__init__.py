@@ -926,6 +926,11 @@ def _test_roots(record):
             for t in record.get("tests") or () if t.get("declared_in")}
 
 
+def offer_root(item: dict, roots: dict) -> str:
+    """The folder of an optional CI offer: its suite's, where the offer names one (`tests`), else where it runs."""
+    return roots.get(item.get("tests"), item.get("cwd") or ".")
+
+
 def _slot_steps(record, root, declared_in, roots):
     """Choose the binding for this suite (then folder) before collapsing a shared CI site."""
     def priority(item):
@@ -934,7 +939,7 @@ def _slot_steps(record, root, declared_in, roots):
 
     seen = set()
     for item in sorted(record.get("ci_steps") or (), key=priority):
-        if item.get("optional") and item["cwd"] != root:
+        if item.get("optional") and offer_root(item, roots) != root:
             continue
         key = item.get("declared_in"), bool(item.get("test"))
         if key[0] and key not in seen:
@@ -998,7 +1003,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         path = item["declared_in"]
         step_root = norm if (declared_in and item.get("tests") == declared_in) else test_roots.get(item.get("tests"), ".")
         if item.get("optional"):
-            step_root = item["cwd"]
+            step_root = offer_root(item, test_roots)
         is_other = step_root != norm
         if item.get("test"):
             computed = set(item.get("computed") or ())
@@ -1027,8 +1032,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # A saved step the analysis no longer offers runs nothing: said, not dropped (C06.1).
     gaps = [{"kind": "chosen_step_gone", "path": path, "root": norm,
-             "detail": f"{path}: the CI step chosen for {norm} is no longer offered (the workflow changed): it does not "
-                       "run; choose the steps again in the App"}
+             "detail": f"{path}: the CI step chosen for {norm} is no longer offered (the workflow, or how Daodan names "
+                       "its steps, changed): it does not run; choose the steps again in the App"}
             for path in explicit_steps or () if path not in {step["declared_in"] for step in pre_steps}]
 
     # 3. Tracked example `.env` files in exact folder

@@ -23,6 +23,7 @@ PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE depe
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
 OUTCOMES = {None: "running", 0: "passed"}  # a test's marker: no code while it runs, then its exit code
+QUIT_EMPTY = ("pytest", "unittest")  # the runners whose code 5 says they ran no test (`quits_empty`)
 # The kernel counts the processes it kills in a container that reaches its memory limit (cgroup v2, `memory.events`,
 # the line `oom_kill <n>`: docs.kernel.org/admin-guide/cgroup-v2.html). The script prints the count where it begins and
 # after each build, test and start (`memory_line`): a step that ends with a higher count had a process killed for
@@ -195,8 +196,8 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
-        # pytest's 5, no test collected, is not a failure: the start goes on, unverified (`results`).
-        failed = '[ "$t" != 0 ] && [ "$t" != 5 ]' if runs_pytest(test) else '[ "$t" != 0 ]'
+        # a 5 that says no test ran is not a failure: the start goes on, unverified (`results`).
+        failed = '[ "$t" != 0 ] && [ "$t" != 5 ]' if quits_empty(test) else '[ "$t" != 0 ]'
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
             f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
@@ -237,25 +238,43 @@ def version_mark(line: str) -> tuple[int, str, str] | None:
     return number, words[2], words[3]
 
 
+def environment_mark(line: str) -> tuple[int, str] | None:
+    """`(module, state)` of a line `DAODAN-ENVIRONMENT <module> passed|failed`, None for any other line."""
+    words = line.split(" ")
+    if len(words) != 3 or words[0] != ENVIRONMENT_MARK or words[2] not in ("passed", "failed"):
+        return None
+    number = _count(words[1])
+    return None if number is None else (number, words[2])
+
+
 def environment_failed(line: str) -> int | None:
     """The module of a line `DAODAN-ENVIRONMENT <module> failed`, None for any other line."""
-    words = line.split(" ")
-    return _count(words[1]) if len(words) == 3 and words[0] == ENVIRONMENT_MARK and words[2] == "failed" else None
+    mark = environment_mark(line)
+    return mark[0] if mark and mark[1] == "failed" else None
+
+
+def environments(log: str) -> dict[int, str]:
+    """How each module's environment check ended, by module: a module with no check has no entry."""
+    return dict(mark for line in log.splitlines() if (mark := environment_mark(line)))
 
 
 def failed_environments(log: str) -> set[int]:
-    return {number for line in log.splitlines() if (number := environment_failed(line)) is not None}
+    return {number for number, state in environments(log).items() if state == "failed"}
 
 
-def runs_pytest(test: dict) -> bool:
-    """Whether a required suite runs pytest, whose codes and summary Daodan reads (`python._outcome`)."""
-    return test.get("runner") == "pytest"
+def quits_empty(test: dict) -> bool:
+    """Whether a required suite's code 5 says that it ran no test: pytest's, and unittest's from Python 3.12. Read
+    from its runner or from the command it starts (`premap.python_tests.runner`), so a `python -m pytest` the person
+    typed is the pre-map's `pytest`."""
+    from daodan.core.premap import python_tests
+    return any(name in QUIT_EMPTY for name in (test.get("runner"), python_tests.runner(test.get("argv") or [])[0]))
 
 
 def results(log: str, number: int, verified: list[dict], read=None) -> list[dict]:
     """One result for each required suite, including those a stopped container never reached: `passed` (code 0),
-    `failed`, `not_run`, or `no_tests` for a pytest suite that collected none (code 5) or ran none (code 0, its
-    summary only skipped or deselected; `read(index)` the suite's log). Any other runner's `passed` means code 0."""
+    `failed`, `not_run`, or `no_tests` for a suite that ran no test: code 5 from a runner that says so with it
+    (`quits_empty`), or code 0 with pytest's summaries only skipped or deselected (`read(index)` the suite's log), for
+    whatever runs pytest. Any other `passed` means code 0."""
     from daodan.core.dynamic import python
     codes = {}
     for line in log.splitlines():
@@ -267,7 +286,7 @@ def results(log: str, number: int, verified: list[dict], read=None) -> list[dict
         code = codes.get(index)
         if code is None:
             return "not_run"
-        if runs_pytest(test) and (code == 5 or code == 0 and read is not None and python.ran_none(read(index) or "")):
+        if code == 5 and quits_empty(test) or code == 0 and read is not None and python.ran_none(read(index) or ""):
             return "no_tests"
         return "passed" if code == 0 else "failed"
 
@@ -349,5 +368,6 @@ class Progress:
             if step != "test":
                 self.report(step, root=root)
             elif index is not None and index < len(one.get("verify") or ()):
-                path = one["verify"][index]["path"]
-                self.report("test", root=root, path=path, outcome=OUTCOMES.get(code, "failed"))
+                test = one["verify"][index]
+                outcome = "no_tests" if code == 5 and quits_empty(test) else OUTCOMES.get(code, "failed")
+                self.report("test", root=root, path=test["path"], outcome=outcome)

@@ -44,7 +44,8 @@ reported beside and stay out of the comparison.
 ## Result
 
 The texts fit. Measured on 6 December 2026 on the thirteen static snapshots, 67 units; file
-`results/module-text.json`.
+`results/module-text.json`. These figures are of v6: v7 adds the CI after the root's README files (F1 of
+`docs/plans/avvio-guidato-dal-modello.md`), within the call's limit, and has not been measured yet.
 
 | Measure | Result |
 | --- | --- |

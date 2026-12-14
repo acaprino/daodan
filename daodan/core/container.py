@@ -1731,10 +1731,13 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
     picks one when the step names none), all of them within `limit` seconds (coreutils' or BusyBox's `timeout`,
     where the image has one); a step that fails does not stop the next. Each step's output lies between two lines of
     `token` that `stepped` reads: its code and its seconds. GitHub's command files (`GITHUB_ENV`, `GITHUB_PATH`,
-    `GITHUB_OUTPUT`) are empty files of the step's own, so writing one does not fail it; one it leaves written is a
+    `GITHUB_OUTPUT`) are empty files of the step's own, made before it runs (GitHub's toolkit, `@actions/core`,
+    refuses one that does not exist), so writing one does not fail it; one it leaves written is a
     line `stepped` reads too. What it sets is not carried to the next steps or the tests: GitHub's runner
-    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it."""
+    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it. A GitLab
+    line gets none of them."""
     from daodan.core import preparation
+    from daodan.core.premap import renovate
     mark = f"@@daodan-step-{token}"
     files = f"/tmp/daodan-github-{token}"
     lines = ['( "$@" ) || exit $?', f"mkdir -p {files}",
@@ -1752,16 +1755,20 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
             # A step's own environment takes precedence over the job's, within the same CPU allocation.
             exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
-        exports += "".join(f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES)
-        written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES)
-        lines += [f"s=$(date +%s); l=$((D - s)); echo {mark} begin {number}",
+        # a GitHub step's command files; a GitLab line has none, as GitLab's runner gives it none
+        github = step["declared_in"].startswith(renovate.WORKFLOWS + "/")
+        written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
+        exports += "".join(f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
+        lines += [f"s=$(date +%s); l=$((D - s)); "
+                  + (f"for f in {written}; do true > \"$f\"; done 2>/dev/null; " if github else "")
+                  + f"echo {mark} begin {number}",
                   f'if [ "$l" -gt 0 ]; then ( cd {shlex.quote(step.get("cwd") or ".")} || exit; {exports}'
                   f'b "$l" {shell} -c {shlex.quote(step["run"])} ) </dev/null; c=$?; e=$(( $(date +%s) - s )); '
                   'if [ "$c" -eq 124 ] || { [ "$c" -gt 128 ] && [ "$e" -ge "$l" ]; }; then c=timeout; fi; '
                   'else c=timeout; e=0; fi',
                   f"echo {mark} end {number} $c $e",
-                  f'w=; for f in {written}; do if [ -s "$f" ]; then w="$w GITHUB_${{f##*.}}"; fi; done; '
-                  f'if [ -n "$w" ]; then echo {mark} wrote {number}$w; fi']
+                  *([f'w=; for f in {written}; do if [ -s "$f" ]; then w="$w GITHUB_${{f##*.}}"; fi; done; '
+                     f'if [ -n "$w" ]; then echo {mark} wrote {number}$w; fi'] if github else [])]
     return "\n".join(lines) + f"\nrm -rf {files}\nexit 0\n"
 
 
@@ -2391,6 +2398,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 tell()
             execute_flags = CAPLESS
             installs = [item for item in steps if item.get("packages")]
+            failed, refused = f"@@daodan-apt-{token} failed", []  # the line of a step whose names APT refused
             if installs:
                 from daodan.core import preparation
                 from daodan.core.preparation import system_packages
@@ -2398,11 +2406,13 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     raise Gap("CI packages require the Ubuntu preparation image", "Choose a native Ubuntu run")
                 # Install before the restore (native headers), commit the root for execution (programs and data).
                 # The package list alone crosses this boundary. Shell steps retain their original phase.
-                packages = [name for item in installs for name in item["packages"]]
-                install = system_packages.script(packages)
-                # A name APT refuses fails its own steps only (`ci_step_failed`): the preparation goes on.
-                prepare = ["sh", "-c", f'({install}) || echo "@@daodan-apt-{token} failed $?" >&2\n'
-                           'exec "$@"', "sh", *prepare]
+                # One call a step: a name APT refuses fails its own step (`ci_step_failed`), whose cause is APT's
+                # output before its line; the other steps' names are installed and the preparation goes on.
+                apt = [system_packages.UPDATE + f' || echo "{failed} update $?" >&2']
+                apt += [f'{system_packages.install(item["packages"])} || echo "{failed} {number} $?" >&2'
+                        for number, item in enumerate(steps) if item.get("packages")]
+                prepare = ["sh", "-c", "(export DEBIAN_FRONTEND=noninteractive\n" + "\n".join(apt) + ')\nexec "$@"',
+                           "sh", *prepare]
                 registries = (*registries, *preparation.ARCHIVES)
                 keep_root = True
                 steps = [{"run": ":", **item} if item.get("packages") else item for item in steps]
@@ -2482,17 +2492,23 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
                     said_steps = stepped(log, steps, token, timeout)
-                    failed = f"@@daodan-apt-{token} failed "
-                    code = next((line[len(failed):].strip() for line in log.splitlines() if line.startswith(failed)), None)
-                    if installs and code is not None:
-                        for item, status in zip(steps, said_steps):
-                            if item.get("packages"):
-                                status.update(outcome="exited", exit_code=int(code) if code.isdigit() else None,
-                                              cause=f"APT could not install {' '.join(item['packages'])}: {log[-500:]}")
+                    start = 0  # APT's output for a step: what it printed after the line of the step before
+                    for line in log.splitlines(keepends=True) if installs else ():
+                        words = line.removeprefix(failed).split() if line.startswith(failed + " ") else []
+                        if len(words) == 2 and words[0].isdigit() and int(words[0]) < len(steps):
+                            at = log.index(line, start)
+                            item, status = steps[int(words[0])], said_steps[int(words[0])]
+                            status.update(outcome="exited", exit_code=int(words[1]) if words[1].isdigit() else None,
+                                          cause=f"APT could not install {' '.join(item['packages'])}: "
+                                                f"{log[start:at].strip()[-500:]}")
+                            refused += item["packages"]
+                            start = at + len(line)
                 tell()
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
-                    result["cause"] = row.get("cause") or (f"preparation {row['outcome']}" + (
-                        f" with code {row['exit_code']}" if row["exit_code"] is not None else "") + f"; see {row['log']}")
+                    result["cause"] = (f"APT could not install {' '.join(refused)}, and then " if refused else "") + (
+                        row.get("cause") or (f"preparation {row['outcome']}" + (
+                            f" with code {row['exit_code']}" if row["exit_code"] is not None else "")
+                                             + f"; see {row['log']}"))
                     report()
                     return result
                 if kept_image and "committed" not in last:

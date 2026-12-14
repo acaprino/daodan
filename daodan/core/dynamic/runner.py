@@ -169,8 +169,9 @@ def beside(
             selected = {path for choice in choices if choice.get("kind") == "tests" and choice.get("source")
                         and choice.get("root") == root and choice.get("declared_in") in paths
                         for path in choice.get("ci_steps") or ()}
+            roots = dynamic._test_roots(record)
             for step in record.get("ci_steps") or ():
-                if step.get("optional") and step["cwd"] == root and step["declared_in"] in selected:
+                if step.get("optional") and dynamic.offer_root(step, roots) == root and step["declared_in"] in selected:
                     resolved["steps"].append(dynamic._runnable_step(step))
         for st in resolved["steps"]:
             if st not in chosen_steps:
@@ -351,6 +352,7 @@ def build_scripts(
             execute += [
                 f"if ! ( cd {cwd} && {check} ); then",
                 f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
+                f"else echo 'DAODAN-ENVIRONMENT {number} passed'",
                 "fi",
             ]
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
@@ -460,11 +462,12 @@ def checked_json(path: Path, schema: dict):
         return None
 
 
-def module_voices(one: dict, number: int, environment_failed: bool, exec_marks: dict, checked: list[dict],
+def module_voices(one: dict, number: int, environment: str | None, exec_marks: dict, checked: list[dict],
                   killed: set, entry: dict, gaps: list[dict]) -> list[dict]:
-    """The report of a module voice by voice (`module_runtime.voices`), from what the execute script printed."""
-    planned = [{"voice": "environment", "state": "failed" if environment_failed else "passed",
-                "gap": "module_environment_failed" if environment_failed else None}]
+    """The report of a module voice by voice (`module_runtime.voices`), from what the execute script printed;
+    `environment` is how its environment check ended, None for a module no technology checks: `not_run`."""
+    planned = [{"voice": "environment", "state": environment or "not_run",
+                "gap": "module_environment_failed" if environment == "failed" else None}]
     if one.get("build") and not one.get("image"):
         built = exec_marks.get((number, "build"))
         planned.append({"voice": "build", "state": "not_run" if built is None else "passed" if built == "0" else "failed",
@@ -1010,7 +1013,8 @@ def run_processes(
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
         execute_log = read_text(out_dir / "execute.log")
-        failed_environments = module_runtime.failed_environments(execute_log)
+        checked_environments = module_runtime.environments(execute_log)
+        failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
         exec_marks = marks(execute_log)
         killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
@@ -1089,7 +1093,7 @@ def run_processes(
                                          "detail": f"{one['root']}: the launch did not record every required test "
                                                    "result"})
             if "verify" in one:  # a module's run, with its environment check and its required tests
-                entry["voices"] = module_voices(one, number, number in failed_environments, exec_marks, checked,
+                entry["voices"] = module_voices(one, number, checked_environments.get(number), exec_marks, checked,
                                                 killed, entry, own_gaps)
             versions = module_runtime.versions(execute_log, number)
             if versions:

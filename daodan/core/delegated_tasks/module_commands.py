@@ -36,6 +36,7 @@ VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job
 _MADE = "gap: how the record was made (schema, digests, binding, sources, approvals), no evidence"
 _GAPS = "gap: a record's gaps are not in the text; the command readers' give the task's box_evidence_partial"
 _NOT = "gap: not in the text: "
+_PART = "gap: in part: "  # a section holds some of it, and says what it leaves
 # Where each field of the records of steps 3 to 6 reaches a unit's text: the section that holds it (`SECTIONS`), or a
 # gap with why it does not. `record field`, and `record list[].field` for a field of each item of a list. A field a
 # record adds has no place until this table gives it one (`tests/test_module_evidence.py`).
@@ -60,7 +61,7 @@ EVIDENCE = {
     "premap.json builds": "FOUND",
     "premap.json command_files": "NODES",
     "premap.json targets": _NOT + "the platform targets an app may wait for",
-    "premap.json services": "CI",  # in the job's text
+    "premap.json services": _PART + "CI has the step that starts them, not what Compose resolves of them",
     "premap.json configured_services": _NOT + "the services Compose declares; Compose's commands are NODES",
     "premap.json workflow_triggers": "CI",
     "premap.json compose": "CI",
@@ -69,7 +70,7 @@ EVIDENCE = {
     "premap.json ci_steps": "CI",
     "premap.json docker_builds": _NOT + "a Dockerfile's stages; MANIFESTS lists the Dockerfile, which may be asked",
     "premap.json profiles": _NOT + "the deployment profiles",
-    "premap.json packages": "UNIT",  # `libraries`, through `technologies.json`
+    "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
     "premap.json package_graphs": _NOT + "the resolved dependency graphs",
     "premap.json gaps": _GAPS,
     "premap.json superseded": _GAPS,
@@ -79,7 +80,7 @@ EVIDENCE = {
     "modules.json modules[].name": "UNIT",
     "modules.json modules[].id": "UNIT",  # its unit's name stands for it
     "modules.json modules[].kind": "UNIT",
-    "modules.json modules[].paths": "UNIT",
+    "modules.json modules[].paths": _PART + "UNIT has the first, its root",
     "modules.json modules[].manifests": "UNIT",  # the first; the others are NODES or MANIFESTS
     "modules.json modules[].description": "UNIT",
     "modules.json modules[].languages": "UNIT",
@@ -87,7 +88,8 @@ EVIDENCE = {
     "modules.json modules[].toolchains": "UNIT",
     "modules.json modules[].dependencies": "UNIT",  # `uses` and `used_by`, among the project's modules
     "modules.json modules[].evidence": "UNIT",  # its first two lines, as written
-    "modules.json modules[].files": "SKELETON",  # what its entry files declare; MANIFESTS and NODES its build files
+    "modules.json modules[].files": _PART + "SKELETON has what its entry files declare, 1500 characters at most; "
+                                            "MANIFESTS and NODES its build files",
     "modules.json modules[].members": _NOT + "the members of a workspace, which are units of their own",
     "modules.json modules[].external": _NOT + "the packages outside the project it uses",
     "modules.json modules[].ecosystems": _NOT + "its package ecosystems; its toolchains are UNIT",
@@ -129,7 +131,7 @@ EVIDENCE = {
                      "technologies.json manifest", "technologies.json root", "technologies.json stack_digest",
                      "technologies.json target"), _MADE),
     # step 5, `entry_points`: the facets of `entry_points.IDENTITY`
-    "entry-points.json noir_entries": "ENTRY",
+    "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
     "entry-points.json framework_entries": "ENTRY",
     "entry-points.json gaps": _GAPS,
     **dict.fromkeys(("entry-points.json schema", "entry-points.json binding", "entry-points.json bound",
@@ -309,8 +311,8 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
     files whole, then the example environment files whole, each line after its number, while `room` characters hold
     them, and `PROSE`, the other prose files by path and size (no list of names says which matter: the model
     asks); `prefix`, the characters of the root's README files, which the call's limit alone bounds, whatever the
-    unit, so that they are the same for every unit; `whole`, the files given whole; `left`, those that did not fit
-    and the prose files past the list's `FACT_ITEMS`; `listed`, the files an answer may ask for."""
+    unit, so that they are the same for every unit; `whole`, the files given whole; `left`, those that did not fit;
+    `more`, the prose files past the list's `FACT_ITEMS`; `listed`, the files an answer may ask for."""
     blocks, whole, left, listed, prefix = [], [], [], {}, 0
     files = [(rel, True) for folder in folders for rel in documents.get(folder, ()) if _readme(rel)]
     files += [(rel, body) for folder in folders for rel, body in environment.get(folder, ())]
@@ -331,24 +333,25 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
         prefix += len(block) if first else 0
     others = [rel for folder in folders for rel in documents.get(folder, ()) if not _readme(rel)]
     listed.update({rel: sizes.get(rel, 0) for rel in others[:commands.FACT_ITEMS]})
-    left += others[commands.FACT_ITEMS:]  # a count in the text, and a gap that names them
-    more = len(others) - commands.FACT_ITEMS
-    index = [f" {rel} {size}\n" for rel, size in listed.items()] + ([f" +{more}\n"] if more > 0 else [])
+    more = others[commands.FACT_ITEMS:]  # a count in the text, and a gap that names them
+    index = [f" {rel} {size}\n" for rel, size in listed.items()] + ([f" +{len(more)}\n"] if more else [])
     return {"text": "".join([*blocks, *(["PROSE:\n", *index] if index else [])]), "prefix": prefix, "whole": whole,
-            "left": left, "listed": listed}
+            "left": left, "more": more, "listed": listed}
 
 
-def _ci(record: dict, files, text, sizes: dict) -> dict:
-    """The CI files whole, each line after its number, while `CI_CHARS` hold them, then `CI`: Daodan's verdict on each
-    job and its steps (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions), each file past the
-    limit by path and size and one with no verdict. The same for every unit: no rule says which jobs serve which
-    module, the model reads them. The files are those Renovate reads (`renovate.ci_file`) and those the jobs cite;
-    `listed` those an answer may ask for, `left` those not given, which a gap names."""
+def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
+    """The CI files whole, each line after its number, then `CI`: Daodan's verdict on each job and its steps
+    (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions), each file not given whole by path
+    and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
+    for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
+    reads (`renovate.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
+    jobs past the room and `unread` the files the snapshot cannot read, which gaps name."""
     from daodan.core.premap import renovate
 
     jobs = [job for job in record.get("ci_jobs") or () if isinstance(job, dict) and job.get("declared_in")]
     judged = {job["declared_in"].partition("#")[0] for job in jobs}
-    blocks, lines, whole, left, listed, room = [], [], [], [], {}, CI_CHARS
+    blocks, lines, whole, left, unread, listed = [], [], [], [], [], {}
+    room -= len("CI:\n +99999\n")  # the list's header, and the count of its lines past the room
     for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
         body = text(rel)
         block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
@@ -356,16 +359,28 @@ def _ci(record: dict, files, text, sizes: dict) -> dict:
             room -= len(block)
             blocks.append(block)
             whole.append(rel)
+        elif body is None:
+            unread.append(rel)
+            lines.append((rel, f" {rel} not readable"))
         else:
             left.append(rel)
-            listed.update({rel: sizes.get(rel, len(body))} if body is not None else {})
-            lines.append(f" {rel} {sizes.get(rel, len(body))}" if body is not None else f" {rel} not readable")
-        lines += [] if rel in judged else [f" {rel} no verdict"]
-    lines += [f" {job['declared_in']} {VERDICTS.get(job.get('ubuntu'), '?')}"
-              + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else "")
+            listed[rel] = sizes.get(rel, len(body))
+            lines.append((rel, f" {rel} {listed[rel]}"))
+        lines += [] if rel in judged else [(rel, f" {rel} no verdict")]
+    lines += [(job["declared_in"], f" {job['declared_in']} {VERDICTS.get(job.get('ubuntu'), '?')}"
+               + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else ""))
               for job in jobs]
-    return {"text": "".join([*blocks, *(["CI:\n", *(line + "\n" for line in lines)] if lines else [])]),
-            "whole": whole, "left": left, "listed": listed}
+    said = []
+    for _, line in lines:
+        if len(line) + 1 > room:
+            break
+        room -= len(line) + 1
+        said.append(line)
+    past = [name for name, _ in lines[len(said):] if name not in (*left, *unread)]
+    left += list(dict.fromkeys(past))
+    said += [f" +{len(lines) - len(said)}"] if len(said) < len(lines) else []
+    return {"text": "".join([*blocks, *(["CI:\n", *(line + "\n" for line in said)] if said else [])]),
+            "whole": whole, "left": left, "unread": unread, "listed": listed}
 
 
 def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[str, int]:
@@ -410,9 +425,10 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite and what it may ask to read, from the records beside `manifest`, the project's command files,
     its CI and its prose; None selects all units. Nothing of the project runs. The evidence is computed here, from
-    what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text, is what a
-    record made from it is keyed by. The text is the project's data: Secretlint masks it before any call, and a
-    call whose text cannot be masked is not sent (`delegated_tasks.run`)."""
+    what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text and of the
+    files it may ask for (`_digest`), is what a record made from it is keyed by. The text is the project's data:
+    Secretlint masks it before any call, and a call whose text cannot be masked is not sent (`delegated_tasks.run`).
+    The root's README files and the CI come first, the same for every unit and within the call's `CALL_CHARS`."""
     from daodan.core import technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
@@ -442,9 +458,12 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             documents.setdefault(posixpath.dirname(rel) or ".", []).append(rel)
         environment, untracked = _environment(Path(store["root"]))
         unnamed = [rel for held in environment.values() for rel, body in held if body is None]
-        ci = _ci(record, project.files, project.text, sizes)
-        # the root's README files and the CI, the same head of every unit: what they take is no room of its own nodes
-        head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"] + len(ci["text"])
+        # the root's README files and the CI, the same head of every unit, within the call: what they take is no room
+        # of its own nodes
+        head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"]
+        ci_room = min(CI_CHARS, CALL_CHARS - head)
+        ci = _ci(record, project.files, project.text, sizes, ci_room)
+        head += len(ci["text"])
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
         nodes, variables, unread = _nodes(project, manifest, store, record)
@@ -482,19 +501,43 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
                         **{rel: True for rel in built}, **{rel: True for rel in ci["listed"]}}
             shared = around["prefix"] + len(ci["text"])  # the root's README files, then the CI
             whole = around["text"][:around["prefix"]] + ci["text"] + around["text"][around["prefix"]:] + text
-            # what the text does not give, a gap names: by file, node or FOUND id
-            left = [*around["left"], *ci["left"], *cut, *(key for key, _ in facts[commands.HEAD_ITEMS:]),
-                    *list(files)[commands.FACT_ITEMS:]]
+            # what the text does not give, a gap names with why: by file, node or FOUND id
+            left = {f"past the {CALL_CHARS} characters of a call": [*around["left"], *cut],
+                    f"past the {ci_room} characters the CI is given": ci["left"], "not readable": ci["unread"],
+                    f"past the {commands.HEAD_ITEMS} facts of FOUND": [key for key, _ in facts[commands.HEAD_ITEMS:]],
+                    f"past the {commands.FACT_ITEMS} files of a list": [*around["more"],
+                                                                         *list(files)[commands.FACT_ITEMS:]]}
             inputs[name] = {"module": {**module, "tools": tools}, "found": candidates,
                             "text": whole, "nodes": citable, "shown": shown, "readable": readable,
                             "before": len(around["text"]) + len(ci["text"]), "prefix": shared,
-                            "whole": [*around["whole"], *ci["whole"]], "left": left,
-                            "digest": hashlib.sha256(whole.encode()).hexdigest()}
+                            "whole": [*around["whole"], *ci["whole"]],
+                            "left": {why: names for why, names in left.items() if names},
+                            "digest": _digest(whole, readable, project.text)}
         missing = [*(["the snapshot has no import graph or PageRank"] if not semantic else []),
                    *(["command files not read whole: " + "; ".join(unread)] if unread else []),
                    *([f"{', '.join(unnamed)} {UNREAD}, their variable names not known"] if unnamed else []),
                    *([untracked] if untracked else [])]
         yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None}, project
+
+
+def _digest(whole: str, readable, text) -> str:
+    """The hash of a unit's text and of each file an answer may ask to read, which the text may give by path and
+    size alone: an edit that keeps a file's size changes it too."""
+    digest = hashlib.sha256(whole.encode())
+    for rel in sorted(readable):
+        digest.update(f"\0{rel}\0{text(rel)}".encode())
+    return digest.hexdigest()
+
+
+def _named(head: str, names: list[str]) -> list[str]:
+    """`head` and `names` in as many details of a gap's `GAP_TEXT` characters as they take, each name whole in one."""
+    details, said = [], []
+    for item in names:
+        if said and len(head) + len(", ".join([*said, item])) > delegated_tasks.GAP_TEXT:
+            details.append(head + ", ".join(said))
+            said = []
+        said.append(item)
+    return [detail[:delegated_tasks.GAP_TEXT] for detail in [*details, *([head + ", ".join(said)] if said else [])]]
 
 
 def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
@@ -563,8 +606,8 @@ def asked(given: dict, ask, project: commands.Project | None) -> dict | None:
 
 
 def repeated(given: dict) -> int:
-    """The characters of the units' texts that repeat a text already sent: the root's README files (`prefix`), the
-    same at the head of every unit of the project, but once."""
+    """The characters of the units' texts that repeat a text already sent: the root's README files and the CI
+    (`prefix`), the same at the head of every unit of the project, but once."""
     sizes = [unit["prefix"] for unit in given["modules"].values()]
     return sum(sizes) - max(sizes, default=0)
 
@@ -632,18 +675,17 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     dropped alone, with its gap); for a unit, kind and surface the
     best stays (node-backed, then cited, then proposal; the first given of a tie); the same invocation is one
     command of all its modules, a different build or prepare among them a gap. What a unit's text left out (`left`:
-    a README, a CI file, the lines of a node of its own files, a FOUND fact, a prose or build file past its list) and
-    what an answer asked to read and was not given (`unread`) are gaps too."""
+    a README, a CI file or job, the lines of a node of its own files, a FOUND fact, a prose or build file past its
+    list), each name in a gap with why (`_named`), and what an answer asked to read and was not given (`unread`) are
+    gaps too."""
     grounds = commands._Grounds({}, project, exact_manifests=True)
     gaps = []
     if given.get("evidence_partial"):
         gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
     for name, unit in sorted(given["modules"].items()):
-        if unit.get("left"):
-            detail = (f"{name}: not in its text, past the {CALL_CHARS} characters of a call or a list's limit: "
-                      f"{', '.join(unit['left'])}")
-            gaps.append(delegated_tasks.gap("box_evidence_partial", detail[:delegated_tasks.GAP_TEXT]))
-        if len(unit["text"]) > CALL_CHARS:  # the map alone: what is whole (README, own nodes) is within the limit
+        gaps += [delegated_tasks.gap("box_evidence_partial", detail) for why, names in (unit.get("left") or {}).items()
+                 for detail in _named(f"{name}: not in its text, {why}: ", names)]
+        if len(unit["text"]) > CALL_CHARS:  # what a text keeps whatever its room: UNIT, ENTRY, FOUND and the lists
             detail = f"{name}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail))
     gaps += [delegated_tasks.gap("box_read_dropped", note[:delegated_tasks.GAP_TEXT]) for note in output.get("unread", ())]

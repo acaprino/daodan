@@ -14,7 +14,8 @@ cover, and for every unit the group names, it reads the project's command nodes 
 - `build_in_node`: the same test for the build the need asks for, where it asks for one, among the nodes the unit's
   text shows with their lines;
 - `in_prose`: the file the need cites is one the unit's text gives whole (a README of its folder or of one above,
-  each line after its number: `module_commands._around`), so the answer can cite its line;
+  each line after its number: `module_commands._around`; since v7 also a CI file, `module_commands._ci`), so the
+  answer can cite its line;
 - `root`: the need's folder against the unit's (`same`, `above`, `below`, `apart`).
 
 A group no node holds is printed with the file its need cites and that file's gaps, or that no reader knows the

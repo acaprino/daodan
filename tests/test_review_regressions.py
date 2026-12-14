@@ -22,36 +22,68 @@ def _read(doc: dict, tests=(), rel: str = WORKFLOW) -> tuple[dict, list[dict]]:
                                lambda _: None, list(tests))
 
 
-# C02.1: a name APT refuses fails its own steps, not the preparation of every chosen step.
+# C02.1: a name APT refuses fails its own step, not the preparation of every chosen step.
 
-def test_c02_1_a_refused_apt_name_fails_its_step_and_the_run_goes_on():
+def _apt_refused(prepared: str):
+    """A run whose chosen steps install `libgood` (step 0) and `libgl1-mesa-glx` (step 1), on the fake engine of
+    `test_codebase_map_container.py`, which runs no sh: the phase holding the installs prints what APT and the
+    wrapper print when APT refuses step 1's name (its code, 100), then ends as `prepared` (`exit 0` or `exit 1`)."""
     import test_codebase_map_container as kit
     case = kit.FakeEngineTest("test_project_is_never_mounted_or_written_and_outputs_come_back")
     case.setUp()
     try:
-        # The fake engine runs no sh: the phase holding the install prints what the wrapper prints when apt-get
-        # refuses a name (its code, 100), and the preparation goes on, as the wrapper's `exec "$@"` does.
         patched = kit.FAKE_CLI.replace(
             '    elif command[:1] == ["exit"]:',
             '    elif command[:1] == ["sh"] and any("@@daodan-apt-" in word for word in command):\n'
             '        import re\n'
-            '        print(re.search("@@daodan-apt-[0-9a-f]+ failed", " ".join(command)).group(0) + " 100")\n'
+            '        print("Reading package lists...\\nE: Unable to locate package libgl1-mesa-glx")\n'
+            '        print(re.search("@@daodan-apt-[0-9a-f]+ failed", " ".join(command)).group(0) + " 1 100")\n'
+            '        sys.exit(int(command[-1]))\n'
             '    elif command[:1] == ["exit"]:')
         assert patched != kit.FAKE_CLI
         case.fake.write_text(patched, encoding="utf-8")
-        step = {"declared_in": "w.yml#jobs.t.steps.1", "cwd": ".", "packages": ["libgl1-mesa-glx"]}
-        with container.beside([], {}, [step]) as said:
-            result = case.run_operation(["sleep", "0"], image=preparation.IMAGE, prepare=["exit", "0"])
+        steps = [{"declared_in": "w.yml#jobs.t.steps.0", "cwd": ".", "packages": ["libgood"]},
+                 {"declared_in": "w.yml#jobs.t.steps.1", "cwd": ".", "packages": ["libgl1-mesa-glx"]}]
+        with container.beside([], {}, steps) as said:
+            result = case.run_operation(["sleep", "0"], image=preparation.IMAGE, prepare=["exit", prepared])
         created = case.created()
     finally:
         case.doCleanups()
+    return result, said, created
+
+
+def test_c02_1_a_refused_apt_name_fails_its_step_and_the_run_goes_on():
+    result, said, created = _apt_refused("0")
     assert not any("exit 71" in word for call in created for word in call)
     assert result["state"] == "done" and "APT" not in (result.get("cause") or "")
     assert any(call[-2:] == ["sleep", "0"] for call in created)  # the execution ran
-    [row] = said.ci_steps
-    assert row["exit_code"] == 100 and "libgl1-mesa-glx" in row["cause"]
-    [gap] = dynamic._step_gaps(said.ci_steps)
-    assert gap["kind"] == "ci_step_failed" and gap["path"] == step["declared_in"]
+    # each step's names in a call of their own, so a refused name leaves the others installed
+    [script] = [word for call in created for word in call if "@@daodan-apt-" in word]
+    assert "install -y --no-install-recommends --no-remove libgood ||" in script
+    assert "install -y --no-install-recommends --no-remove libgl1-mesa-glx ||" in script
+    # the fake engine runs no step: step 0 ran nothing, and only step 1, whose name APT refused, failed
+    [gap] = [one for one in dynamic._step_gaps(said.ci_steps) if one["kind"] == "ci_step_failed"]
+    assert gap["path"] == "w.yml#jobs.t.steps.1" and gap["exit_code"] == 100
+    assert "Unable to locate package libgl1-mesa-glx" in gap["detail"] and "libgood" not in gap["detail"]
+
+
+def test_c02_1_a_preparation_that_fails_after_a_refused_name_still_names_apt():
+    result, _said, _created = _apt_refused("1")
+    assert result["state"] == "failed"
+    assert result["cause"].startswith("APT could not install libgl1-mesa-glx, and then preparation exited")
+
+
+def test_c09_2_a_github_command_file_exists_before_the_step_runs():
+    """GitHub's toolkit (`@actions/core`) refuses a command file that does not exist: each GitHub step finds its own,
+    empty; a GitLab line, which GitLab's runner gives none, gets no GITHUB_ variable."""
+    import subprocess
+    steps = [{"declared_in": ".github/workflows/w.yml#jobs.t.steps.0", "cwd": ".",
+              "run": '[ -f "$GITHUB_ENV" ] && [ -f "$GITHUB_PATH" ] && [ ! -s "$GITHUB_OUTPUT" ] || exit 9'},
+             {"declared_in": ".gitlab-ci.yml#t.script.0", "cwd": ".", "run": '[ -z "$GITHUB_OUTPUT" ] || exit 9'}]
+    script = container.steps_script(steps, 60, "0123456789ab")
+    ran = subprocess.run(["sh", "-c", script, "sh", "true"], capture_output=True, text=True, timeout=60)
+    rows = container.stepped(ran.stdout + ran.stderr, steps, "0123456789ab", 60)
+    assert [(row["outcome"], row["exit_code"]) for row in rows] == [("exited", 0), ("exited", 0)], rows
 
 
 # C01.1: only a job the evaluator proves foreign is left out; an unresolved one keeps its facts.
@@ -96,6 +128,7 @@ def test_c01_3_an_unresolved_job_offers_its_packages_and_names_its_first_step():
     assert cfg["steps"] == []  # offered, not run by default
     [gap] = cfg["gaps"]
     assert gap["kind"] == "ci_step_not_run" and gap["path"] == f"{WORKFLOW}#jobs.check.steps.0"
+    assert "`python:3.12`" in gap["detail"]  # the container that makes the verdict null, not a condition it lacks
 
 
 def test_c01_3_a_test_step_under_an_unresolved_condition_keeps_the_setup_of_its_job_offered():
@@ -107,6 +140,68 @@ def test_c01_3_a_test_step_under_an_unresolved_condition_keeps_the_setup_of_its_
     cfg = dynamic.ci_steps({"tests": [TEST], **facts}, [TEST])
     assert cfg["steps"] == [] and [gap["kind"] for gap in cfg["gaps"]] == ["ci_step_not_run"]
     assert cfg["gaps"][0]["path"] == f"{WORKFLOW}#jobs.check.steps.1"  # the test step's own condition
+
+
+def test_c01_3_an_offer_of_an_unresolved_job_is_its_suite_s_in_the_suite_s_folder():
+    api = {"runner": "pytest", "root": "api", "declared_in": "api/pyproject.toml"}
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "container": "python:3.12", "daodanUbuntu": None, "steps": [
+        {"daodanUbuntu": None, "run": "apt-get install -y libpq-dev"},
+        {"daodanUbuntu": None, "run": "pytest", "working-directory": "api"}]}}}
+    facts, _ = _read(doc, [api])
+    [offer] = [step for step in facts["ci_steps"] if step.get("optional")]
+    assert offer["tests"] == api["declared_in"] and offer["cwd"] == "."  # it runs where the job runs it
+    roots = dynamic._test_roots({"tests": [api]})
+    assert [step["declared_in"] for step in dynamic._slot_steps(facts, "api", api["declared_in"], roots)
+            if step.get("optional")] == [offer["declared_in"]]
+    assert [(one["name"], one["root"]) for one in facts["packages"]] == [("libpq-dev", "api")]
+
+
+def test_c01_3_a_null_setup_before_a_test_step_daodan_runs_is_offered_and_so_is_a_guarded_gitlab_job_s():
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
+        {"daodanUbuntu": None, "if": "steps.cache.outputs.cache-hit != 'true'", "run": "sudo apt-get install -y libpq-dev"},
+        {"daodanUbuntu": True, "run": "pytest"}]}}}
+    facts, _ = _read(doc, [TEST])
+    assert [(one["name"], one.get("optional")) for one in facts["packages"]] == [("libpq-dev", True)]
+    gitlab = {"test": {"rules": [{"if": "$CI_COMMIT_BRANCH"}], "script": ["apt-get install -y libpq-dev", "pytest"]}}
+    facts, _ = _read(gitlab, [TEST], GITLAB)
+    assert [(one["name"], one.get("optional")) for one in facts["packages"]] == [("libpq-dev", True)]
+    assert any(step.get("cause") and step["declared_in"] == f"{GITLAB}#test.script.0" for step in facts["ci_steps"])
+
+
+def test_c06_1_the_same_installation_twice_in_a_job_is_one_offer():
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
+        {"daodanUbuntu": True, "run": "sudo apt-get install -y xvfb"}, {"daodanUbuntu": True, "run": "make check"},
+        {"daodanUbuntu": True, "run": "sudo apt-get install -y xvfb"}]}}}
+    facts, _ = _read(doc)
+    [offer] = facts["ci_steps"]
+    assert offer["packages"] == ["xvfb"] and offer["site"] == f"{WORKFLOW}#jobs.check.steps.0"
+
+
+def test_c01_1_a_suite_is_the_command_of_a_job_daodan_runs_before_one_of_an_unresolved_job():
+    doc = {"jobs": {
+        "integration": {"runs-on": "ubuntu-latest", "if": "github.event_name == 'schedule'", "daodanUbuntu": None,
+                        "steps": [{"daodanUbuntu": None, "run": "pytest tests/integration"}]},
+        "unit": {"runs-on": "ubuntu-latest", "daodanUbuntu": True,
+                 "steps": [{"daodanUbuntu": True, "run": "sudo apt-get install -y libsqlite3-dev"},
+                           {"daodanUbuntu": True, "run": "pytest -q"}]}}}
+    facts, _ = _read(doc)
+    assert [(test["argv"], test["declared_in"]) for test in facts["tests"]] == [
+        (["pytest", "-q"], f"{WORKFLOW}#jobs.unit.steps.1")]
+    assert [step["declared_in"] for step in facts["ci_steps"] if step.get("packages")] == [
+        f"{WORKFLOW}#jobs.unit.steps.0"]
+
+
+def test_c01_1_a_gitlab_job_whose_tags_choose_its_runner_has_no_verdict():
+    doc = {"default": {"tags": ["windows"]}, "unit": {"script": ["pytest"]},
+           "mac": {"tags": ["saas-macos-medium-m1"], "script": ["pytest"]},
+           "linux": {"inherit": {"default": False}, "script": ["pytest"]}}
+    assert renovate._gitlab_ci_jobs(GITLAB, doc) == [
+        {"declared_in": f"{GITLAB}#unit", "ubuntu": None}, {"declared_in": f"{GITLAB}#mac", "ubuntu": None},
+        {"declared_in": f"{GITLAB}#linux", "ubuntu": True}]
+    mac = {"mac": {"tags": ["saas-macos-medium-m1"], "script": ["brew install vips", "pytest"]}}
+    facts, _ = _read(mac, [TEST], GITLAB)
+    assert not any(step.get("run") for step in facts["ci_steps"])  # nothing of a tagged job runs in Kiri
+    assert any(step.get("cause") for step in facts["ci_steps"])
 
 
 # C10.2: code 0 with no test run is not a pass, and pytest's 5 does not block the start.
@@ -132,9 +227,10 @@ def test_c10_2_a_suite_that_runs_no_test_is_no_tests_in_the_observer_and_in_the_
 
 def test_c10_2_a_module_whose_pytest_collects_nothing_still_starts_unverified_with_its_report(tmp_path):
     from test_codebase_map_dynamic_app import Played, observe, result, start
-    log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 5\nDAODAN-MODULE 0 start -\nDAODAN-APP 0 exit 0 4\n"
+    log = ("DAODAN-ENVIRONMENT 0 passed\nDAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 5\nDAODAN-MODULE 0 start -\n"
+           "DAODAN-APP 0 exit 0 4\n")
     played = Played({"app-0.json": result()}, {"execute.log": log})
-    suite = {"path": "pyproject.toml", "runner": "pytest", "argv": ["python3", "-m", "pytest"]}
+    suite = {"path": "pyproject.toml", "runner": "python3", "argv": ["python3", "-m", "pytest"]}  # as a person types it
     seen = observe(tmp_path, played, apps=[{**start(".", "dev"), "verify": [suite]}])
     [one] = seen["apps"]
     assert one["state"] == "not_verified" and one["tests"] == [{"path": "pyproject.toml", "state": "no_tests",
@@ -144,6 +240,33 @@ def test_c10_2_a_module_whose_pytest_collects_nothing_still_starts_unverified_wi
                              {"voice": "test:0", "path": "pyproject.toml", "state": "no_tests", "exit_code": 5,
                               "gap": "no_tests"},
                              {"voice": "start", "state": "passed"}]
+
+
+def test_c10_2_every_session_of_a_log_and_a_coloured_summary_are_read():
+    unit = "============ 3 passed in 0.20s ============\n"
+    skipped = "\x1b[33m============ \x1b[33m12 skipped\x1b[0m\x1b[33m in 0.31s\x1b[0m\x1b[33m ============\x1b[0m\n"
+    assert python.ran_none(skipped) and not python.ran_none(unit + skipped)  # tox: one environment ran tests
+    run = {"root": ".", "runner": "tox", "declared_in": "tox.ini", "argv": ["tox"]}
+    entry, gaps = python._outcome(run, {"python": "3.12.3 1", "exit": "0 1"}, unit + skipped, 1, "exited")
+    assert entry["state"] == "ran" and not gaps
+
+
+def test_c10_2_the_5_of_unittest_and_of_a_typed_pytest_does_not_block_and_any_suite_reads_pytest_s_summary():
+    from daodan.core.dynamic.module_runtime import Progress
+    verified = [{"path": "Makefile#test", "runner": "make", "argv": ["make", "test"]},
+                {"path": "tox.ini", "runner": "unittest", "argv": ["python", "-m", "unittest"]},
+                {"path": "Makefile#lint", "runner": "make", "argv": ["make", "lint"]}]
+    gates = [line for line in module_runtime.test_lines({"root": ".", "verify": verified}, 0, {}, "/o")
+             if line.startswith("if ")]
+    assert ['[ "$t" != 5 ]' in line for line in gates] == [False, True, False]
+    execute_log = "".join(f"DAODAN-MODULE 0 test {index} {code}\n" for index, code in enumerate((0, 5, 5)))
+    logs = {0: "== 4 skipped, 2 deselected in 0.10s ==\n"}
+    assert [one["state"] for one in module_runtime.results(execute_log, 0, verified, logs.get)] == [
+        "no_tests", "no_tests", "failed"]  # make's own 5 is a failure
+    events = []
+    progress = Progress([{"root": ".", "verify": verified}], lambda phase, **data: events.append(data))
+    progress("execute", execute_log.encode())
+    assert [data["outcome"] for data in events] == ["passed", "no_tests", "failed"]
 
 
 # Report voice by voice: a voice after a failed one it waits for is not_run, with that voice as its cause.
@@ -156,7 +279,7 @@ def test_the_report_voice_by_voice_names_the_failed_voice_the_next_ones_waited_f
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     [one] = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])["apps"]
     assert one["voices"] == [
-        {"voice": "environment", "state": "passed"},
+        {"voice": "environment", "state": "not_run"},  # no technology checked it: nothing says it passed
         {"voice": "test:0", "path": "package.json#scripts.test", "state": "failed", "exit_code": 1,
          "gap": "module_test_failed"},
         {"voice": "test:1", "path": "package.json#scripts.check", "state": "passed", "exit_code": 0},  # tests all run
@@ -193,7 +316,8 @@ def test_c09_2_user_bin_folders_are_on_the_path_and_a_github_command_file_is_sai
     assert {f"{state}/go/bin", f"{state}/cargo/bin", f"{preparation.ENV['HOME']}/.local/bin"} <= set(places)
     assert places.index(f"{state}/go/bin") > places.index("/usr/bin")  # after the system's: the project writes them
     assert not any(place.startswith("/work") for place in places)
-    step = {"run": 'echo A=1 >> "$GITHUB_ENV"', "cwd": ".", "declared_in": "w#jobs.t.steps.0", "name": "seed"}
+    step = {"run": 'echo A=1 >> "$GITHUB_ENV"', "cwd": ".", "declared_in": ".github/workflows/w.yml#jobs.t.steps.0",
+            "name": "seed"}
     script = container.steps_script([step], 60, "t")
     assert "export GITHUB_ENV=" in script and "export GITHUB_PATH=" in script and "export GITHUB_OUTPUT=" in script
     log = "@@daodan-step-t begin 0\n@@daodan-step-t end 0 0 1\n@@daodan-step-t wrote 0 GITHUB_ENV\n"
@@ -203,7 +327,8 @@ def test_c09_2_user_bin_folders_are_on_the_path_and_a_github_command_file_is_sai
     assert gap["kind"] == "ci_step_incomplete" and gap["path"] == step["declared_in"] and "GITHUB_ENV" in gap["detail"]
 
 
-# C06.1: a saved choice names contents, not positions.
+# C06.1: an offer is named by its content and a saved step no longer offered is a gap. Bound CI steps are still
+# saved by their place (the review's fix 4, left to the owner).
 
 def test_c06_1_a_saved_step_no_longer_offered_is_a_gap():
     suite, site = "pyproject.toml#tool.pytest", ".github/workflows/ci.yml#jobs.check.steps."

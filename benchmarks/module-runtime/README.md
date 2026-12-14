@@ -177,18 +177,25 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   | Metric | Threshold, against the base plan |
   | --- | ---: |
   | Modules with a verified start (`ready`) | +10 percentage points |
-  | Suites actually run (at least one test executed, not `no_tests`) | +10 percentage points |
+  | Suites actually run (not `no_tests`: see below) | +10 percentage points |
   | Regressions (a module ready or a suite run by the base plan that the model's plan loses) | 0 |
-  | Minutes of Kiri | at most 2 times |
-  | Gain of the correction (model with correction against model without) | +5 percentage points |
-  | Characters sent to the model | at most B = 120 000 per module and per round |
+  | Minutes of Kiri, the corpus's total for each configuration (with and without the correction) | at most 2 times |
+  | Gain of the correction (model with correction against model without), on each of the first two metrics | +5 percentage points |
+  | Characters sent to the model | at most B = 135 000 per module and per round |
 
+  - A suite is run unless it is `no_tests` (`module_runtime.results`): code 5 of pytest or unittest, or code 0 with
+    pytest's summaries only skipped or deselected, whatever runs pytest. Of any other runner Daodan reads only the
+    exit code, so its code 0 counts as run even with no test: the report gives apart how many suites of the goals
+    are of such runners, on each side, so that the metric is read with them.
   - B is absolute, because the base plan sends nothing to the model and no multiple of its cost means anything: two
-    calls of `module_commands.CALL_CHARS` (60 000), the text and the one request for more it may make.
+    calls of `module_commands.CALL_CHARS` (60 000), the text and the one request for more it may make, each with the
+    instruction and schema it sends (6 814 characters, measured on 14 December 2026), and the second's `SO FAR`
+    (`commands.FOUND_CHARS`, 1 000). The characters are counted for the module the call is for, not by the text's
+    first line, which is the same root README and CI for every module.
   - Each configuration runs three times. A threshold passes on the median of the three; regressions must be zero in
     each of them.
   - The small and the large model of `janura-bench` each pass on their own. The small one is enough if it stays
-    within 10 points of the large one.
+    within 10 points of the large one on each of the first two metrics.
   - Projects: normcap, healthchecks, mealie, paperless-ngx, spotify-player, codex-monitor, supersonic, tiny-rdm,
     pdfsam, docuseal, lldap, halloy, alacritty, czkawka, radicale, whisper-webui. The pilot, before the App's
     approval and the correction, runs five of them: normcap, healthchecks, paperless-ngx, alacritty, lldap; it goes
