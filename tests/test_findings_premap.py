@@ -61,9 +61,6 @@ def summary(record: dict) -> dict:
                      for g in record.get("gaps", ())]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "In a pnpm workspace (no package-lock.json) a member's `workspace:*` dependency on another member gives no "
-    "`depends_on` edge between their units, and no gap names the unread pnpm workspace (F7, R3-3)"))
 def test_a_pnpm_workspace_member_depends_on_the_member_it_names(tmp_path):
     """`js-pnpm-workspace` (pnpm-lock.yaml): apps/web declares `"@acme/shared": "workspace:*"`. Correct: the unit
     @acme/web has `depends_on: ["@acme/shared"]`, or a gap names the pnpm workspace it could not link."""
@@ -86,19 +83,24 @@ def test_a_pnpm_workspace_member_is_not_an_external_package(tmp_path):
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "In a Yarn workspace the members are not units, their `workspace:^` link is lost, and a gap asks for an npm "
-    "lockfile a Yarn project cannot have (F7, R3-3 and R4-py1-1)"))
-def test_yarn_workspace_members_are_linked_units_without_an_npm_lockfile_remedy(tmp_path):
+    "In a Yarn workspace the members are not units and their `workspace:^` link is lost: npm query does not read "
+    "Yarn's workspace, and the pre-map does not run Yarn's own (F7, R3-3; intervention I7)"))
+def test_yarn_workspace_members_are_linked_units(tmp_path):
     """`js-yarn-berry` (yarn.lock, `workspaces: ["packages/*"]`): packages/app declares `"@acme/lib": "workspace:^"`.
-    Correct: units for packages/app and packages/lib, app depends on @acme/lib, and no gap tells the person to supply an
-    npm lockfile."""
+    Correct: units for packages/app and packages/lib, and app depends on @acme/lib."""
     record = corpus_premap(tmp_path, "js-yarn-berry")
     roots = {u["root"]: u for u in record["units"] if u["kind"] == "npm-package"}
-    impossible = [g for g in record["gaps"] if "Supply it" in (g.get("detail") or "")
-                  or "Supply the package lockfile" in (g.get("detail") or "")]
     assert {"packages/app", "packages/lib"} <= set(roots), summary(record)
     assert "@acme/lib" in (roots["packages/app"].get("depends_on") or ()), summary(record)
-    assert impossible == [], summary(record)
+
+
+def test_an_unread_yarn_workspace_names_yarn_and_asks_for_no_npm_lockfile(tmp_path):
+    """Same project. The gap of the workspace npm query does not read names Yarn, and none tells the person to supply
+    an npm lockfile, which a Yarn project cannot have (R4-py1-1)."""
+    record = corpus_premap(tmp_path, "js-yarn-berry")
+    details = [g.get("detail") or "" for g in record["gaps"]]
+    assert [d for d in details if "yarn manages" in d], summary(record)
+    assert not [d for d in details if "Supply it" in d or "Supply the package lockfile" in d], summary(record)
 
 
 SETUP_CFG = ("[metadata]\nname = mytool\nversion = 0.1\n\n[options]\npackages = find:\n\n"
