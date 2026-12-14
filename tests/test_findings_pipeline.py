@@ -15,9 +15,6 @@ OBSERVED = {"edges": 4, "sites": 3, "closed": {"unresolved": 1}, "resolver": "py
             "files": {"executed": 2, "not_executed": []}}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Observed calls kept from an earlier run are reported as this analysis's (`graph.ready`, no gap) when this "
-    "run's dynamic step was unavailable, failed or off (F9, R3-29)"))
 @pytest.mark.parametrize("dynamic_result", [
     pytest.param({"requested": True, "languages": {"python": {
         "state": "unavailable", "reason": "the tests run only in a container: no container engine"}}},
@@ -30,7 +27,7 @@ OBSERVED = {"edges": 4, "sites": 3, "closed": {"unresolved": 1}, "resolver": "py
 def test_observed_rows_of_an_earlier_run_are_not_presented_as_this_run(tmp_path, monkeypatch, dynamic_result):
     """The store still holds the observed rows of an earlier run (coverage `observed` with its `at`), and this
     analysis's dynamic step was unavailable, failed or off. Correct: step 8 says the observed calls are not this
-    analysis's: a gap for python, and a verdict other than `ready`."""
+    analysis's: a gap for python, and a verdict other than `ready` (F9, R3-29)."""
     monkeypatch.setattr(modules, "ensure_graph", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(resolve_edges, "edge_state", lambda manifest: {
         "state": "fresh", "languages": {"python": {"state": "fresh", "coverage": {"observed": OBSERVED}}}})

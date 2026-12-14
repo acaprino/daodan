@@ -301,7 +301,7 @@ saved map never starts a scan.
 
 ## `assemble_graph`
 
-Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marked *runtime* are
+Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marked *runtime* are
 `pipeline.RUNTIME_GAPS`.
 
 | Kind | Cause | Remedy |
@@ -317,6 +317,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marke
 | `routes-not-joined` | HTTP calls that no route answers | |
 | `tests-not-run` (runtime) | a test command did not run | |
 | `not-observed` (runtime) | no edge of the language was observed in a run | |
+| `observed-earlier` (runtime) | the observed calls of the language are of a run before this analysis, whose dynamic step did not observe it (unavailable, failed, off, or ran none of its commands): the graph is not `ready` | |
 | `files-not-executed` (runtime) | files of the language that no run executed | |
 | `observed-conflict` (runtime) | observed calls that contradict the static graph | |
 
