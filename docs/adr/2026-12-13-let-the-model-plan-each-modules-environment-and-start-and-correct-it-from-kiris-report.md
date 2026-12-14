@@ -21,7 +21,7 @@ one question: "given everything this project says, how do I set it up and start 
 it once, with a cut input, and never with the error.
 
 Three constraints stand. The project's text, its README included, is untrusted and can carry instructions for the
-model; the harness has no tool and Kiri alone executes. Daodan stays default-off for models, so without an engine the
+model. Kiri alone executes project commands. Daodan stays default-off for models, so without an engine the
 analysis must still prepare and start what the project declares. Only a person approves what runs.
 
 ## Decision
@@ -182,7 +182,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
 - [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
-- [Give the project's text only to a harness that runs with no tool](2026-12-12-give-the-projects-text-only-to-a-harness-that-runs-with-no-tool.md)
+- [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
 - [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)

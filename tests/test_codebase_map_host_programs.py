@@ -396,16 +396,15 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     )
     assert listed_remote["ok"] is True and listed_remote["source"] == "endpoint"
 
-    # Box-style tool-free harness call: every harness gets --no-tools, and only one Mukade says runs with no tool at all
+    # A configured Codex uses Mukade's read-only --no-tools even when its model retains tools.
     h_out = engines.MukadeHarness("claude_code", model="sonnet", effort="high", environment=env).run({"prompt": "hi"})
     assert h_out["state"] == "done" and h_out["text"] == "answered"
-    for other_harness in ("hermes", "deepseek_harness"):
+    for other_harness in ("hermes", "deepseek_harness", "codex"):
         assert engines.MukadeHarness(other_harness, environment=env).run({"prompt": "hi"})["state"] == "done"
         refused = engines.MukadeHarness(other_harness, model="EARLY_EXIT", environment=env).run({"prompt": "hi"})
         assert refused["state"] == "failed" and refused["cause"] == "early refusal"
-    for kept, why in (("codex", "apply_patch"), ("antigravity", "no switch removes its tools")):
-        refused = engines.MukadeHarness(kept, environment=env).run({"prompt": "hi"})
-        assert refused["state"] == "failed" and why in refused["cause"]  # Mukade says tools stay: never asked
+    refused = engines.MukadeHarness("antigravity", environment=env).run({"prompt": "hi"})
+    assert refused["state"] == "failed" and "no switch removes its tools" in refused["cause"]
 
     # Early exit without reading large stdin preserves Mukade's real JSON error; cancel and timeout stop cleanly
     early = engines.MukadeHarness("claude_code", model="EARLY_EXIT", environment=env).run({"prompt": "x" * 200_000})
@@ -417,13 +416,13 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     st, _c, _p, _e = engines._run_tool_json([str(mukade_bin), "ask", "claude_code", "--model", "SLOW_CALL"], stdin_text="hi", env=env, timeout=1)
     assert st == "timeout" and timed.mukade_harness == "claude_code"
 
-    # Isolated MCP call on claude_code; codex keeps tools and is refused; fail-closed on unverified harness (`pi`)
+    # Only the two harnesses with a Daodan MCP adapter can use the map.
     mcp = {"command": "/usr/bin/python3", "args": ["-I", "-m", "daodan", "mcp"]}
     tools_spec = [{"name": "codebase_map_read"}]
     c_out = engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     x_out = engines.MukadeHarness("codex", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     p_out = engines.MukadeHarness("pi", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
-    assert c_out["state"] == "done" and x_out["state"] == "failed" and "apply_patch" in x_out["cause"]
+    assert c_out["state"] == x_out["state"] == "done"
     assert p_out["state"] == "failed" and "isolated Daodan MCP" in (p_out["cause"] or "")
 
     # Remote ask via Mukade v0.1.1: key passes only via env var; --mcp + --schema work across all 3 protocols;
@@ -480,6 +479,7 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
 
     # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
     app = launcher.App(tmp_path / "work", environment=env)
+    assert app.probe({"engine": "codex"})["reachable"] is True
     app.engine = {**app.engine, "engine": "remote", "base_url": "https://api.example/v1", "api_key": "sk-kept"}
     assert app.engine_harnesses({})["available"] is True
     app.engine_models({"engine": "remote", "base_url": "https://other.example/v1", "protocol": "openai-chat"})
@@ -512,7 +512,10 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     claude_mcp_call = next(c for c in mukade_calls if "--mcp-config" in c["argv"])
     assert "--strict-mcp-config" in claude_mcp_call["argv"] and "--allowedTools" in claude_mcp_call["argv"]
     assert not Path(claude_mcp_call["argv"][claude_mcp_call["argv"].index("--mcp-config") + 1]).exists()
-    assert not [c for c in mukade_calls if c["argv"][:2] == ["ask", "codex"]]  # Codex keeps tools: never asked
+    codex_calls = [c["argv"] for c in mukade_calls if c["argv"][:2] == ["ask", "codex"]]
+    assert len(codex_calls) == 3 and all("--ephemeral" in args for args in codex_calls)
+    assert sum("--no-tools" in args for args in codex_calls) == 2  # plain task and probe
+    assert not any(c["argv"][:2] == ["ask", "antigravity"] for c in mukade_calls)
     asked = [c["argv"][1] for c in mukade_calls if c["argv"][0] == "harnesses"]
     assert asked and len(asked) == len(set(asked))  # Mukade's `no_tools` is read once for each harness
 

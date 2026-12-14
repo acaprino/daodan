@@ -85,13 +85,12 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
   folder, never the project. Before a task, Daodan reads what `--no-tools` takes away from the harness
-  (`engines.no_tools`: `mukade harnesses <harness> --json`, its `no_tools`, once for each Mukade and harness). A
-  harness whose tools cannot all be removed fails every task with Mukade's words: `codex` keeps the tools of its
-  model catalog (`partial`), `antigravity` has no switch (`supported` false), and a Mukade older than
-  `MUKADE_VERSION` does not say. Without tools, the harness gets `--no-tools`. With Daodan's MCP server,
-  `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools; every other harness
-  fails the task. A harness reads the answer's
-  schema in its instruction (`delegated_tasks.instruction`).
+  (`engines.no_tools`, once per binary and harness). Only a [selected Codex](../../adr/2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
+  can run with partial isolation. An unknown or unsupported capability stops the call. Without MCP the harness
+  gets `--no-tools`. With MCP, `claude_code` gets a strict MCP configuration and no native tools. Codex ignores
+  the user's config and runs read-only with the shell disabled. Both receive the task's allowed tool names.
+  Other harnesses cannot use Daodan's MCP adapter. A harness reads the answer's schema in its instruction
+  (`delegated_tasks.instruction`).
 - **Tool allowlist.** Daodan's MCP server is started with `-I` (or `-P` when the App is not isolated) and
   `--allow-tools` naming only the task's tools (`_allowed`, `_mcp_entry`); the server registers no other tool
   (`mcp_server.create_server`). `remote` refuses a tool list for a server that is not Daodan's.
@@ -107,7 +106,7 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   Vago's installations, cached until `?refresh=1`; one is `selectable` when it is not bundled, has an executable, has
   status `ok`, `shadowed` or `running`, and is a harness Mukade runs. `POST /api/app/engine/models` lists Mukade's
   models for the draft setting, `POST /api/app/engine` saves it, and `POST /api/app/probe` tries it without keeping it:
-  `engines.probe` asks for a random word with no tools and reports `tools: false` for a harness other than
+  `engines.probe` asks for a random word with `--no-tools` and reports `tools: false` for a harness other than
   `claude_code` and `codex`.
 - **Desktop packaging.** The release workflow runs `.github/scripts/bundle-tools.mjs`. It takes the latest release of
   `acaprino/vago` and `acaprino/mukade` (a pre-release or a draft stops the build), downloads the `*-windows-x64.zip`

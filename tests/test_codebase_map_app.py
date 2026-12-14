@@ -508,6 +508,21 @@ def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_pa
         assert done.returncode == 0 and "--project" in done.stdout, done.stderr
 
 
+@pytest.mark.parametrize(("harness", "policy"), [
+    ("codex", None),
+    ("codex", {"supported": False, "partial": True}),
+    ("codex", {"supported": True}),
+    ("codex", {"supported": True, "partial": "false"}),
+    ("pi", {"supported": True, "partial": True}),
+])
+def test_only_codex_accepts_a_known_partial_tool_policy(tmp_path, monkeypatch, harness, policy):
+    mukade = _fake_mukade(tmp_path, "print('unexpected ask')")
+    monkeypatch.setattr(engines, "no_tools", lambda *args: policy)
+    monkeypatch.setattr(engines, "_run_tool_json", lambda *args, **kwargs: pytest.fail("unexpected ask"))
+    engine = engines.configured({"engine": harness}, {"DAODAN_MUKADE": str(mukade)})
+    assert engine.run({"prompt": "p"})["state"] == "failed"
+
+
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
     log_path = tmp_path / "harness-args.jsonl"
     mukade = _fake_mukade(
@@ -526,16 +541,27 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     assert engines.configured({"engine": "claude_code"}, env).run(task)["state"] == "done"
     assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
     assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "tools": task["tools"]})["state"] == "failed"
-    for codex_task in (task, {"prompt": "p", "mcp": mcp}, {"prompt": "p"}):  # Codex keeps tools: never asked
-        refused = engines.configured({"engine": "codex"}, env).run(codex_task)
-        assert refused["state"] == "failed" and "apply_patch" in refused["cause"]
+    codex = engines.configured({"engine": "codex"}, env)
+    assert codex.run(task)["state"] == "done"
+    assert codex.run({"prompt": "p", "mcp": mcp})["state"] == "done"
+    assert codex.run({"prompt": "p", "tools": task["tools"]})["state"] == "failed"
+    assert codex.run({**task, "mcp": {"command": "/other/server"}})["state"] == "failed"
     calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
-    claude, claude_none = calls
+    claude, claude_none, codex_map, codex_none = calls
     assert claude["argv"][claude["argv"].index("--tools") + 1] == "" and "--strict-mcp-config" in claude["argv"]
     assert claude["argv"][claude["argv"].index("--allowedTools") + 1].split(",") == [
         f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     assert "--allow-tools" in claude["cfg"]["mcpServers"][engines.SERVER]["args"]
     assert "--no-tools" in claude_none["argv"] and "--mcp-config" not in claude_none["argv"] and "--allowedTools" not in claude_none["argv"]  # fail closed: none named, none allowed
+    argv = codex_map["argv"]
+    assert "--ephemeral" in argv and "--ignore-user-config" in argv
+    assert argv[argv.index("--sandbox") + 1] == "read-only"
+    disabled = {argv[i + 1] for i, word in enumerate(argv) if word == "--disable"}
+    assert {"shell_tool", "unified_exec", "multi_agent"} <= disabled
+    assert 'mcp_servers.daodan.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in argv
+    args = next(word.split("=", 1)[1] for word in argv if word.startswith("mcp_servers.daodan.args="))
+    assert json.loads(args)[-2:] == ["--allow-tools", "codebase_map_read,codebase_map_flows"]
+    assert "--no-tools" in codex_none["argv"] and "--" not in codex_none["argv"]
 
 
 def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):

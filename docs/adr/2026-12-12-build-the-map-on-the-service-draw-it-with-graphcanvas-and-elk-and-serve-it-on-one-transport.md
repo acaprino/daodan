@@ -116,7 +116,7 @@
   - a path the person types is opened or saved only as a `.daodan` project file, recognised by `project_file`, with
     links refused (`/api/app/project/open`, `/api/app/project/save`);
   - the analysed project's commands run only in Daodan's container (`/api/app/run`);
-  - a question goes to the engine through Mukade, only to a harness that runs with no tool.
+  - a question goes through Mukade to the selected engine with access only to the task's Daodan tools.
 - A new action goes to the App. When a harness needs it, it is an MCP tool, and the MCP page gets at most a request
   for the host session.
 
@@ -190,5 +190,5 @@
 - [Version in the `.daodan` the envelope the App shows, without symbols](2026-11-28-version-the-envelope-the-app-shows-without-symbols.md)
 - [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md)
 - [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
-- [Give the project's text only to a harness that runs with no tool](2026-12-12-give-the-projects-text-only-to-a-harness-that-runs-with-no-tool.md)
+- [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
