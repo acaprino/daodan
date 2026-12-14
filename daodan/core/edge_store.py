@@ -252,13 +252,17 @@ def language_coverage(sites, edges, holes, files: dict | None = None) -> dict:
     The rows of a run (`OBSERVED`) are counted apart, so what the static steps answer stays comparable: a site
     keeps its static class whatever a run saw there; a hole with an end of a run is answered `observed` and leaves
     `holes`, its class counted in `observed.closed`. `observed` (the sites with such an end, the `edges`, `closed`
-    by hole class) is there only when the store holds such rows.
+    by hole class) is there only when the store holds such rows. An end two runs saw (the tests and the start of an
+    app, `RUNS`) is one edge; `by_run` counts each run's, there only when a run other than the tests' wrote.
     """
     import collections
-    rows, seen = collections.defaultdict(list), collections.Counter()
+    rows, seen = collections.defaultdict(list), collections.defaultdict(set)
+    runs = collections.defaultdict(set)  # each run's ends (`RUNS`, the tests' without a name)
     for edge in edges:
         if edge.get("confidence") == OBSERVED:
-            seen[edge.get("reference_id")] += 1
+            end = (edge.get("verdict"), edge.get("target_id"), edge.get("symbol"))  # two runs that saw it: one edge
+            seen[edge.get("reference_id")].add(end)
+            runs[(edge.get("payload") or {}).get("run") or "tests"].add((edge.get("reference_id"), end))
         elif edge.get("reference_id") is not None:
             rows[edge["reference_id"]].append(edge)
     holed = {hole["reference_id"]: hole["class"] for hole in holes if hole.get("reference_id") is not None}
@@ -298,8 +302,10 @@ def language_coverage(sites, edges, holes, files: dict | None = None) -> dict:
     if violations:
         out["violations"] = dict(sorted(violations.items()))
     if seen:
-        out[OBSERVED] = {"sites": len(seen.keys() - {None}), "edges": sum(seen.values()),
-                         "closed": dict(sorted(closed.items()))}
+        out[OBSERVED] = {"sites": len(seen.keys() - {None}), "edges": sum(map(len, seen.values())),
+                         "closed": dict(sorted(closed.items())),
+                         **({"by_run": {run: len(ends) for run, ends in sorted(runs.items())}} if set(runs) - {"tests"}
+                            else {})}
     return out
 
 

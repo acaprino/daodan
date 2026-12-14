@@ -145,14 +145,18 @@ def test_the_start_of_an_app_and_the_tests_are_two_runs_that_never_erase_each_ot
             return ends, binding["languages"]["python"]["coverage"][edge_store.OBSERVED]
 
         code_graph.write_observed(snap, out, "python", [row("first")], {"resolver": "rec@1", "tests": ["t"]})
-        code_graph.write_observed(snap, out, "python", [row("second")], {"resolver": "rec@1", "joined": 1}, run="app")
+        code_graph.write_observed(snap, out, "python", [row("first"), row("second")], {"resolver": "rec@1", "joined": 1},
+                                  run="app")
         ends, facts = observed()
-        assert ends == {(targets["first"], None), (targets["second"], "app")}
-        assert facts["tests"] == ["t"] and facts["app"] == {"resolver": "rec@1", "joined": 1} and facts["edges"] == 2
+        assert ends == {(targets["first"], None), (targets["first"], "app"), (targets["second"], "app")}
+        assert facts["tests"] == ["t"] and facts["app"] == {"resolver": "rec@1", "joined": 1}
+        assert facts["edges"] == 2 and facts["by_run"] == {"app": 2, "tests": 1}  # an end both runs saw is one edge
         code_graph.write_observed(snap, out, "python", [], {"resolver": "rec@1", "tests": []})  # the tests, again
         ends, facts = observed()
-        assert ends == {(targets["second"], "app")} and facts["tests"] == [] and facts["app"]["joined"] == 1
+        assert ends == {(targets["first"], "app"), (targets["second"], "app")} and facts["tests"] == []
+        assert facts["app"]["joined"] == 1 and facts["by_run"] == {"app": 2}
         code_graph.write_observed(snap, out, "python", [], {"resolver": "rec@1", "joined": 0}, run="app")
-        assert observed()[0] == set()
+        ends, facts = observed()
+        assert ends == set() and "by_run" not in facts and facts["edges"] == 0  # no count of a run kept
         with pytest.raises(ValueError, match="unknown run"):
             code_graph.write_observed(snap, out, "python", [], {}, run="other")

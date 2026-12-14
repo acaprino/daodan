@@ -63,6 +63,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 
+from daodan.core import edge_store  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
 
 
@@ -367,12 +368,19 @@ class AssembleGraph:
             try:
                 earlier = (entry.get("coverage") or {}).get("observed") or {}
                 outcome = outcomes.get(language) or {}
-                # the rows of a run before this one, whose dynamic step did not observe the language
-                if dynamic is not None and earlier.get("edges") and outcome.get("state") != "observed":
+                # the rows of a run before this one, whose dynamic step did not observe the language: the tests' and
+                # the start of an app's (`edge_store.RUNS`) are each this analysis's only where `fresh` names them
+                fresh = outcome.get("fresh") or (["tests"] if outcome.get("state") == "observed" else [])
+                counts = earlier.get("by_run") or {"tests": earlier.get("edges", 0)}
+                stale = [run for run, count in counts.items() if count and run not in fresh]
+                old = min(sum(counts[run] for run in stale), earlier.get("edges", 0))  # an end both saw is one
+                if dynamic is not None and old:
                     why = outcome.get("reason") or absent or "the dynamic step did not observe this language"
-                    detail = (f"{language}: the {earlier['edges']} observed calls are of an earlier run "
-                              f"({earlier.get('at') or 'time unknown'}), not of this analysis: {why}")
-                    say(detail, {"kind": "observed-earlier", "at": earlier.get("at"), "detail": detail}, language)
+                    at = next((facts.get("at") for facts in (earlier if run == "tests" else earlier.get(run)
+                                                             for run in stale) if isinstance(facts, dict)), None)
+                    detail = (f"{language}: the {old} observed calls are of an earlier run "
+                              f"({at or 'time unknown'}), not of this analysis: {why}")
+                    say(detail, {"kind": "observed-earlier", "at": at, "detail": detail}, language)
                 if not (dynamic or {}).get("skipped"):
                     AssembleGraph.observed(language, entry.get("coverage") or {}, outcome.get("reason") or absent,
                                            context.bus, say, outcome.get("remedy") or (dynamic or {}).get("remedy"))
@@ -473,12 +481,16 @@ class AssembleGraph:
                       f"left them: {', '.join(idle[:5])}")
             say(detail, {"kind": "files-not-executed", "count": len(idle), "files": idle[:60], "detail": detail},
                 language)
-        conflicts = seen.get("conflicts") or {}
-        if conflicts.get("count"):
-            detail = (f"{language}: {conflicts['count']} observed edges contradict a proven edge at the same call, "
-                      f"a defect of one of the two steps; both are kept: {conflicts['examples'][0]['site']}")
-            say(detail, {"kind": "observed-conflict", "count": conflicts["count"],
-                         "examples": conflicts["examples"], "detail": detail}, language)
+        for run, facts in [(None, seen), *((run, seen[run]) for run in edge_store.RUNS
+                                           if isinstance(seen.get(run), dict))]:
+            conflicts = facts.get("conflicts") or {}
+            if conflicts.get("count"):
+                detail = (f"{language}: {conflicts['count']} observed edges"
+                          f"{f' of the run {run}' if run else ''} contradict a proven edge at the same call, "
+                          f"a defect of one of the two steps; both are kept: {conflicts['examples'][0]['site']}")
+                say(detail, {"kind": "observed-conflict", "count": conflicts["count"],
+                             "examples": conflicts["examples"], "detail": detail, **({"run": run} if run else {})},
+                    language)
 
 
 class CheckDependencies:
@@ -712,8 +724,10 @@ def runtime(manifest: Path) -> dict:
         seen = coverage.get("observed") or {}
         if seen.get("edges"):
             files = seen.get("files") or {}
+            resolver = seen.get("resolver") or next((seen[run].get("resolver") for run in edge_store.RUNS
+                                                     if isinstance(seen.get(run), dict)), None)
             languages[language] = {
-                "resolver": seen.get("resolver"), "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
+                "resolver": resolver, "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
                 "closed": sum((seen.get("closed") or {}).values()),
                 "files": {"executed": files.get("executed", 0), "not_executed": len(files.get("not_executed") or ())},
                 "tests": [{key: test.get(key) for key in ("root", "runner", "state")}

@@ -47,7 +47,7 @@ the others are in `cases/`. At least one app per toolkit, so that no rule rests 
 | `porcupine` (cases/) | tkinter, reached through the package `__init__` | `[project.scripts]` | gui | Porcupine |
 | `fluent-m3u8` | PySide6 | README only (`python Fluent-M3U8.py`) | gui | Fluent M3U8 |
 | `normcap` | PySide6 | `[project.scripts]` | gui | NormCap |
-| `suncal` (cases/) | PyQt6, in the `gui` extra | `setup.cfg` `gui_scripts` | gui | Suncal |
+| `suncal` (cases/) | PyQt6, in the `gui` extra | `setup.cfg`: window in `gui_scripts`, five calculators in `console_scripts` | mixed | Suncal |
 | `pyfa` | wxPython | CONTRIBUTING only (`uv run python pyfa.py`) | gui | pyfa |
 | `gtimelog` (cases/) | GTK 3 (PyGObject) | `setup()` `gui_scripts`, `./gtimelog` | gui | Time Log |
 | `dialect` | GTK 4 (PyGObject) | meson | gui | Dialect |
@@ -70,9 +70,13 @@ with one-time network approvals (`approve_network`):
 ```sh
 CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
 tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
-gh workflow run modal.yml -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" -f only="$CASES"
-gh workflow run modal.yml -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" -f only="$CASES" \
-  -f discovery=true
+gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
+  -f only="$CASES"
+gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
+  -f only="$CASES" -f discovery=true
+# B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue)
+gh workflow run modal.yml --ref develop -f run=corpus -f corpus_revision=9699f66e4702d9f0ae95448cd38a4e9c6ddee440 \
+  -f only=ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
 gh run download <run id> -p 'kiri-corpus-[0-9]*' -D runs/<name>
 python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
 ```
@@ -86,10 +90,15 @@ python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
 | `finestra` | `sua`: an app was ready with a window whose title holds the case's; `altra`: ready with another window; `no` |
 | `causa` | why there is no window of its own: the run's cause, the gap of the start, or the other window's title |
 | `falsi_desktop` | the starts given the desktop surface that open no window (a start the reference states on another surface, any start of a `negative` case) |
-| `regressioni` | with `--base`: the cases with their window in the base run and not in this one |
+| `chiamate_avvio` | the calls the recorder gave of the start of the ready windows (the apps' `startup`), before they are joined on the graph; `toolkit_con_chiamate` in the totals |
+| `regressioni` | with `--base`: the cases with their window in the base run and not in this one, measured in both |
 
-The configurations: **B**, the commit before F1, native; **F1**, the commit of the local readers, native; **F2**,
-the F1 commit with the discovery (`janura-bench`), three times; **F3** is measured on B and F1, with the recorder.
+The configurations: **B0**, `develop` without the recorder on desktop starts: the `develop` commit that the pull
+request adding it merged last (`9699f66e`), so that B and B0 differ by that pull request alone, on the cases of
+`examples/`, the only catalogue that commit knows; **B**, the commit before
+F1, native, with the recorder; **F1**, the commit of the local readers, native; **F2**, the F1 commit with the
+discovery (`janura-bench`), three times. **F3** is measured on B against B0. The cases of `cases/` have no run
+without the recorder: their F3 measure is the calls alone.
 
 ## Decision rule
 
@@ -117,10 +126,12 @@ gateway down, a failed checkout) leaves both sides of the comparison.
 - **Own window.** A check that the window is the app's (the second reading of R3-28, or the title against the
   app's name) enters only if at least 2 cases are counted ready with a window that is not theirs (`finestra:
   altra`). Otherwise the probe stays as it is and R3-28 stays a known limit.
-- **F3, start calls.** The recorder on desktop starts stays if no case ready with its window in B loses it with the
-  recorder, and at least 2 cases of two toolkits give calls of the start joined on the graph (`startup` above 0, the
-  log line `calls of the windows' starts joined`). A toolkit whose start gives none keeps the gap
-  `call_tree_not_recorded`, with the toolkit named in Result. Otherwise the recorder is removed from desktop starts.
+- **F3, start calls.** The recorder on desktop starts stays if no case ready with its window in B0 loses it in B
+  (`regressioni` of B with `--base` B0), and at least 2 cases of two toolkits give calls of the start
+  (`chiamate_avvio` above 0, two entries in `toolkit_con_chiamate`). A corpus run does not join the calls on a
+  graph: that they become observed edges of the run `app` is proved by the dynamic step's tests. A toolkit whose
+  start gives none keeps the gap `call_tree_not_recorded`, with the toolkit named in Result. Otherwise the recorder
+  is removed from desktop starts.
 
 ## Result
 

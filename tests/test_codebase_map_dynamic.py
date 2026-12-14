@@ -513,6 +513,56 @@ def test_the_calls_a_window_made_until_it_showed_are_observed_edges_of_their_own
     assert row["payload"]["run"] == dynamic.APP and row["target_id"] == "main.py::function@1:0"
     assert binding["languages"]["python"]["coverage"]["observed"][dynamic.APP]["joined"] == 1
     assert any("calls of the windows' starts joined" in event["message"] for event in events)
+    with mock.patch.object(app, "explore", return_value={**seen, "sites": []}):  # started again, no call recorded
+        result, _events, _asked = step(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _reason = rx.read_edge_store(out, snap.store)
+    assert not [edge for edge in edges if edge["confidence"] == "observed"]
+    assert result["languages"]["python"]["state"] != "observed" and result["languages"]["python"]["fresh"] == [dynamic.APP]
+
+
+def test_rows_of_the_tests_an_analysis_did_not_run_are_said_earlier_beside_a_fresh_start(tmp_path):
+    """The start of a window observed the language in this analysis (`fresh`), the tests did not run: their rows,
+    left by an earlier analysis, are said to be earlier, and counted apart from the start's."""
+    from daodan.core.dynamic import app
+    files = {**APP_FILES, "main.py": "def build():\n    return len('x')\n\n\nbuild()\n"}
+    _project, manifest = write_project(tmp_path, files)
+    out = static_store(manifest)
+    site = {"file": "main.py", "line": 4, "column": 0, "name": "build", "role": "call", "callees": [
+        {"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "ready", "startup": 1}], "kept": 0, "gaps": [],
+            "sites": [site]}
+    with mock.patch.object(app, "explore", return_value=seen):
+        step(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, _binding, _reason = rx.read_edge_store(out, snap.store)
+        [row] = [edge for edge in edges if edge["confidence"] == "observed"]
+        code_graph.write_observed(snap, out, "python", [{**row, "payload": {}}], {"resolver": RESOLVER, "at": "then"})
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, _seen, _asked = step(manifest)
+    assert result["languages"]["python"]["state"] == "observed" and result["languages"]["python"]["fresh"] == [dynamic.APP]
+    said = []
+    bus = pipeline.events.Bus()
+    bus.subscribe(said.append)
+    union = pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
+    assert union["languages"]["python"]["coverage"]["observed"]["by_run"] == {"app": 1, "tests": 1}
+    [earlier] = gaps(said, "observed-earlier")
+    assert "the 1 observed calls are of an earlier run (then)" in earlier["detail"]
+    with mock.patch.object(app, "explore", return_value={key: seen[key] for key in seen if key != "sites"}):
+        result, _seen, _asked = step(manifest)  # neither run this time: the end both saw is one call
+    said.clear()
+    pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
+    [earlier] = gaps(said, "observed-earlier")
+    assert "the 1 observed calls are of an earlier run (" in earlier["detail"]
+
+
+def test_the_conflicts_of_an_app_s_start_with_a_proven_edge_are_a_gap_of_their_run():
+    said = []
+    coverage = {"observed": {"sites": 1, "edges": 1, "closed": {}, dynamic.APP: {
+        "conflicts": {"count": 1, "examples": [{"site": "main.py:4 build"}]}}}}
+    pipeline.AssembleGraph.observed("python", coverage, None, pipeline.events.Bus(), lambda *args: said.append(args), None)
+    [(detail, gap, language)] = [one for one in said if one[1]["kind"] == "observed-conflict"]
+    assert gap["run"] == dynamic.APP and "of the run app" in detail and language == "python"
 
 
 def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_path):

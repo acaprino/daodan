@@ -1270,7 +1270,8 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
     none = {"sites": 0, "edges": 0, "closed": {}}
     if entry.get("state") == "partial":
         coverage["state"] = "lower-bound"
-    held = (entry.get("coverage") or {}).get(OBSERVED) or {}
+    held = {key: value for key, value in ((entry.get("coverage") or {}).get(OBSERVED) or {}).items()
+            if key not in ("sites", "edges", "closed", "by_run")}  # counted again below, never kept
     said = {**held, run: facts} if run else {**facts, **{key: held[key] for key in RUNS if key in held}}
     coverage[OBSERVED] = {**said, **coverage.get(OBSERVED, none)}
     entries = {**binding["languages"], language: {**entry, "coverage": coverage}}

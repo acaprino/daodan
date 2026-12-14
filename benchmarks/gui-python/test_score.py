@@ -56,7 +56,7 @@ def test_local_and_model_starts_the_window_and_false_desktop_are_counted_apart(r
     assert result["casi"]["later"] == {"toolkit": "kivy", "ruolo": "gui", "esito": "non_misurato"}
     assert result["totali"] | {"non_misurati": None} == {
         "casi_gui": 1, "avvio_locale": 1, "superficie_locale": 0, "avvio_modello": 1, "superficie_modello": 1,
-        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "non_misurati": None}
+        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "toolkit_con_chiamate": [], "non_misurati": None}
 
 
 def test_a_window_that_is_not_the_cases_is_named_and_a_lost_window_is_a_regression(root):
@@ -66,6 +66,21 @@ def test_a_window_that_is_not_the_cases_is_named_and_a_lost_window_is_a_regressi
     viewer = result["casi"]["viewer"]
     assert (viewer["avvio_modello"], viewer["finestra"], viewer["causa"]) == ("-", "altra", "finestra «Error»")
     assert result["regressioni"] == ["viewer"]
+
+
+def test_a_case_not_measured_on_one_side_is_no_regression_and_the_start_calls_are_counted(root):
+    base = _run(root / "base", {
+        "viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Viewer"}, "startup": 3}]},
+        "later": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Later"}}]}})
+    run = _run(root / "run", {"viewer": {"state": "blocked", "phase": "checkout", "cause": "git: timed out"}})
+    result = score.score(run, base, root=root)
+    assert result["casi"]["viewer"] == {"toolkit": "pyqt6", "ruolo": "mixed", "esito": "non_misurato",
+                                        "causa": "checkout: git: timed out"}
+    assert result["regressioni"] == [] and result["totali"]["non_misurati"] == ["later", "tui", "viewer"]
+    before = score.score(base, root=root)
+    assert before["casi"]["viewer"]["chiamate_avvio"] == 3 and before["totali"]["toolkit_con_chiamate"] == ["pyqt6"]
+    blocked = _run(root / "late", {"viewer": {"state": "blocked", "phase": "run", "cause": "Daodan failed"}})
+    assert score.score(blocked, base, root=root)["regressioni"] == ["viewer"]  # Daodan's own failure counts
 
 
 def test_an_app_that_did_not_start_gives_its_gap_as_the_cause(root):

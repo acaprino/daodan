@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from unittest import mock
 
@@ -480,3 +482,78 @@ def test_a_python_the_recorder_is_not_verified_on_is_said(tmp_path):
     result = observe(tmp_path, Played(execute="DAODAN-DYNAMIC 0 python 3.14.1 1\nDAODAN-DYNAMIC 0 exit 0 2\n"))
     [gap] = result["gaps"]
     assert gap["kind"] == "recorder_unverified" and "3.14.1" in gap["detail"]
+
+
+BLOCKED = '''import signal, time
+def work():
+    return 1
+work()
+signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR2})  # as a toolkit's loop waiting in C: no handler runs
+print("waiting", flush=True)
+time.sleep(4)
+'''
+SLOW_WRITE = '''import importlib.util, os, signal, sys, threading, time
+spec = importlib.util.spec_from_file_location("record", sys.argv[1])
+record = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(record)
+plain = record.write
+def slow(*args, **kwargs):  # a large interval: Python runs, so a second signal's handler runs inside the first's
+    end = time.time() + 1
+    while time.time() < end:
+        pass
+    return plain(*args, **kwargs)
+record.write = slow
+dir = os.environ["DYN_INTERVAL_DIR"]
+def again():
+    time.sleep(0.3)
+    with open(os.path.join(dir, "seq"), "w") as stream:
+        stream.write("1")
+    os.kill(os.getpid(), signal.SIGUSR2)
+with open(os.path.join(dir, "seq"), "w") as stream:
+    stream.write("0")
+threading.Thread(target=again, daemon=True).start()
+os.kill(os.getpid(), signal.SIGUSR2)
+for _ in range(40):
+    time.sleep(0.1)
+'''
+recorded = pytest.mark.skipif(not hasattr(sys, "monitoring"), reason="the recorder needs sys.monitoring (3.12+)")
+
+
+def _intervals(folder: Path) -> list[str]:
+    return sorted(path.name for path in folder.glob("interval-*.json"))
+
+
+@recorded
+def test_an_interval_is_written_while_the_main_thread_waits_in_c_and_only_once(tmp_path):
+    """A Qt, wx or Tk loop waits in C, where Python runs no signal handler: the recorder's thread, woken by the
+    signal's pipe, writes the interval at once; the handler, run later, finds it written."""
+    project, site, intervals = tmp_path / "project", tmp_path / "site", tmp_path / "intervals"
+    project.mkdir()
+    (project / "app.py").write_text(BLOCKED, encoding="utf-8")
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site)], check=True)
+    env = {**os.environ, "PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(intervals)}
+    with subprocess.Popen([sys.executable, "app.py"], cwd=project, env=env, stdout=subprocess.PIPE, text=True) as app:
+        assert app.stdout.readline().strip() == "waiting"
+        (intervals / "seq").write_text("0", encoding="utf-8")
+        os.kill(app.pid, signal.SIGUSR2)
+        for _ in range(60):
+            if _intervals(intervals):
+                break
+            time.sleep(0.05)
+        assert app.poll() is None, "written only once the wait in C ended"
+        [name] = _intervals(intervals)
+        assert any(site["name"] == "work" for site in json.loads((intervals / name).read_text())["sites"])
+        assert app.wait(timeout=30) == 0
+    assert _intervals(intervals) == [name]
+
+
+@recorded
+def test_a_signal_during_a_write_is_answered_after_it_and_never_hangs_the_app(tmp_path):
+    """The driver gives up waiting and marks again while the first interval is still being written: the handler
+    of the second signal runs inside the first's, in the same thread, and must not wait for the lock it holds."""
+    intervals = tmp_path / "intervals"
+    env = {**os.environ, "DYN_ROOT": str(tmp_path), "DYN_INTERVAL_DIR": str(intervals)}
+    done = subprocess.run([sys.executable, "-I", "-c", SLOW_WRITE, str(SCRIPTS / "dynamic/python_record.py")],
+                          env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert [name.split("-")[1] for name in _intervals(intervals)] == ["0", "1"]

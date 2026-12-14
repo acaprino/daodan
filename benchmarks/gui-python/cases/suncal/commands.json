@@ -78,6 +78,81 @@
           "declared_in": "README.md:30"
         }
       ]
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncal"
+      ],
+      "declared_in": "setup.cfg:48",
+      "has": "suncal = suncal.__main__:main_unc",
+      "what": "console_scripts entry of the command line calculator: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.cfg:47"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalf"
+      ],
+      "declared_in": "setup.cfg:49",
+      "has": "suncalf = suncal.__main__:main_setup",
+      "what": "console_scripts entry of the command line calculator: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.cfg:47"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalrev"
+      ],
+      "declared_in": "setup.cfg:50",
+      "has": "suncalrev = suncal.__main__:main_reverse",
+      "what": "console_scripts entry of the command line calculator: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.cfg:47"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalrisk"
+      ],
+      "declared_in": "setup.cfg:51",
+      "has": "suncalrisk = suncal.__main__:main_risk",
+      "what": "console_scripts entry of the command line calculator: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.cfg:47"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalfit"
+      ],
+      "declared_in": "setup.cfg:52",
+      "has": "suncalfit = suncal.__main__:main_curvefit",
+      "what": "console_scripts entry of the command line calculator: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.cfg:47"
     }
   ],
   "environment": [],

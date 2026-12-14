@@ -1609,15 +1609,18 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         explored = _app(manifest, snapshot, bus, say, verification, starts,
                         declared["gaps"] if declared else (), choices=choices, work=work)
         startup = explored.pop("sites", None)
-        if startup:  # the calls of the Python windows' starts, joined as the tests' are, as a run of their own
+        if startup is not None:  # the calls of the Python windows' starts, joined as the tests' are, as a run of their own
             from . import python as module
             at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
             for language in (language for language in module.LANGUAGES if language in graphs):
                 rows, facts = join(snapshot, language, startup, edges, module)
+                held = ((graphs[language].get("coverage") or {}).get("observed") or {}).get(APP)
+                if not rows and not held:  # nothing to keep, nothing of an earlier start to replace
+                    continue
                 coverage = code_graph.write_observed(snapshot, store, language, rows,
                                                      {"resolver": resolver(module), "at": at, **facts}, run=APP)
-                if rows and outcomes.get(language, {}).get("state") != "observed":
-                    outcomes[language] = _outcome(coverage)
+                if rows or language in outcomes:
+                    outcomes[language] = _with_app(outcomes.get(language), coverage, bool(rows))
                 bus.emit("log", f"{APP}: {facts['joined']} calls of the windows' starts joined in {language}",
                          step=STEP, analyzer=APP, language=language)
     outcome = planning.outcome(work)
@@ -1731,7 +1734,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         work.append({"analyzer": APP, "root": root, "state": one["state"], "reused": bool(seen.get("reused")),
                      "outcome": outcome, **({"tests": tests} if tests else {})})
     work.extend({"analyzer": APP, "root": root, "state": "not_started", "outcome": "none"} for root in sorted(roots))
-    return {key: seen[key] for key in ("state", "cause", "remedy", "reused", "sites") if seen.get(key)} | {
+    return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if seen.get(key)} | (
+        {"sites": seen["sites"]} if isinstance(seen.get("sites"), list) else {}) | {  # even empty: it replaces
         "state": seen["state"], "apps": len(seen["apps"]), "kept": seen["kept"]}
 
 
@@ -1757,6 +1761,17 @@ def _outcome(coverage: dict) -> dict:
     seen = coverage.get("observed") or {}
     return {"state": "observed", "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
             "closed": sum((seen.get("closed") or {}).values())}
+
+
+def _with_app(outcome: dict | None, coverage: dict, rows: bool) -> dict:
+    """A language's outcome once the start of its windows wrote its calls (`coverage`, `write_observed`'s; `rows`,
+    whether there were any): observed where they placed a call, with `fresh` naming the runs of this analysis, so
+    that the rows of the others are said to be earlier (`AssembleGraph`); a tests' outcome that did not observe keeps
+    its reason."""
+    if outcome is None or outcome["state"] == "observed":
+        tests = (outcome or {}).get("fresh", ["tests"]) if outcome else []
+        return {**(outcome or {}), **_outcome(coverage), "fresh": [*tests, APP]}
+    return {**outcome, **(_outcome(coverage) if rows else {}), "fresh": [APP]}
 
 
 def _told(outcome: dict) -> str:
