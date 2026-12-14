@@ -1,7 +1,5 @@
 """Project declarations and Cargo's resolved package versions in the pre-map view."""
-from pathlib import Path
-import sys
-
+import pytest
 
 from daodan.core import app_view  # noqa: E402
 
@@ -58,3 +56,43 @@ def test_python_transitive_uses_normalized_release_identity():
               "installed_libraries": [{"ecosystem": "pypi", "name": "other_lib", "version": "1.2.0", "source": "indexer"}]}
     row, = app_view._dependencies(module)
     assert (row["resolved_version"], row["installed_version"]) == ("1.2", "1.2.0")
+
+
+@pytest.mark.parametrize("mismatch", [{"root": "cli"}, {"marker": "other"}])
+def test_python_installation_cannot_rejoin_another_environment_by_version(mismatch):
+    package = {"ecosystem": "pypi", "name": "demo"}
+    module = {"libraries": [{**package, "version": ">=1", "path": "api/pyproject.toml"}],
+              "resolved_libraries": [{**package, "version": "1.2", "direct": True,
+                                      "path": "uv.lock", "declared_in": "api/pyproject.toml"}],
+              "installed_libraries": [{**package, "version": "1.2.0", "root": "api", "source": "indexer", **mismatch}]}
+    declared, installed = app_view._dependencies(module)
+    assert declared["state"] == "declared_resolved" and "installed_version" not in declared
+    assert installed["state"] == "installed" and installed["installed_version"] == "1.2.0"
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_incompatible_lock_and_installation_cannot_satisfy_the_request(legacy):
+    request = {"ecosystem": "npm", "name": "demo", "path": "web/package.json", "version": "^3"}
+    lock = {"ecosystem": "npm", "name": "demo", "path": "web/package-lock.json", "version": "2.1.0", "direct": True}
+    module = {"libraries": [request], "installed_libraries": [
+        {**request, "version": "1.0.0", "location": "node_modules/demo", "direct": True}]}
+    if legacy:
+        request.update(locked_version=lock["version"], lock_path=lock["path"])
+    else:
+        module["resolved_libraries"] = [lock]
+
+    declared, resolved, installed = app_view._dependencies(module)
+    assert declared["state"] == "declared" and declared["version"] == "^3"
+    assert resolved["state"] == "resolved" and resolved["resolved_version"] == "2.1.0"
+    assert installed["state"] == "installed" and installed["installed_version"] == "1.0.0"
+
+
+@pytest.mark.parametrize("other", [{"target": "cfg(windows)"}, {"declared_in": "other/Cargo.toml"}])
+def test_another_target_or_workspace_member_keeps_its_own_selection(other):
+    dependency = {"ecosystem": "crates", "name": "lib", "target": "cfg(unix)"}
+    module = {"libraries": [{**dependency, "version": "^1", "path": "app/Cargo.toml"}],
+              "resolved_libraries": [{**dependency, "version": "1.4.0", "direct": True, "path": "Cargo.lock",
+                                      "declared_in": "app/Cargo.toml", **other}]}
+    declared, resolved = app_view._dependencies(module)
+    assert declared["state"] == "declared" and declared["target"] == "cfg(unix)"
+    assert resolved["state"] == "resolved" and resolved["target"] == other.get("target", "cfg(unix)")

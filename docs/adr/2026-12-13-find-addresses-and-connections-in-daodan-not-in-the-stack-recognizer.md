@@ -5,9 +5,9 @@
 
 ## Context
 
-The stack recognizer (the owner's fork of Specfy's stack-analyser) exists to name what a project's files declare:
-dependencies, libraries, frameworks, tools. [The decision that put it first](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
-said so: «what the code uses without declaring it (an HTTP call to a service with no SDK) is left to the flow analysis».
+Daodan's [internal stack recognizer](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
+names the dependencies, libraries, frameworks and tools that a project's files declare.
+Determining whether the code calls a service belongs to flow analysis.
 
 On 13 December the fork also became the reader of hostnames in sources. Releases .13 to .15 added a host detector to it
 (`src/rules/spec/hosts/`, 15 bundled Tree-sitter grammars), then a reader of simple interpolations that offers a

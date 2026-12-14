@@ -5,9 +5,9 @@
 
 ## Context
 
-Technologies are recognized by stack-analyser, Specfy's tool, through the owner's fork `acaprino/stack-analyzer-daodan`
-at the release pinned in `stack_analyser.VERSION` (`daodan/core/stack_analyser.py`, [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)). In the design approved on
-2026-11-21 languages belonged to go-enry, so Daodan dropped from the fork's result every technology recognized only by
+Daodan's [internal stack recognizer](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
+is based on Specfy's stack-analyser. In the design approved on 2026-11-21 languages belonged to go-enry,
+so Daodan dropped from the recognizer's result every technology recognized only by
 a file extension ([spec of 2026-11-21, line 81](https://github.com/acaprino/daodan/blob/96d4dc12c/docs/specs/2026-11-21-stack-dal-fork.md#L81)).
 
 On 2026-11-27 `list_files` (pipeline step 1) took over language detection, and `recognize_stack` (step 3) became an
@@ -18,7 +18,7 @@ lost a declared start.
 
 ## Decision
 
-- The fork recognizes the technologies. When it reports a file extension and a folder (or file), Daodan binds the
+- When the recognizer reports a file extension and a folder (or file), Daodan binds the
   result to an inventoried file in that folder bearing that suffix. The file must be inside the analysis perimeter, and
   its content classification (the inventory's language) must agree with the extension. The file's path attributes the
   technology to the module that holds it (`stack_recognition._extension_sites`, `stack_recognition._signs`).
@@ -39,8 +39,8 @@ lost a declared start.
 
 - An extension sign whose matching files are all excluded, or classified by content as another language, is dropped.
   A cited folder with no inventoried file of that suffix counts in the `evidence_outside_snapshot` gap.
-- The binding relies on the pinned fork reporting the suffix (compound and case-sensitive) and the cited folder or
-  file; raising `stack_analyser.VERSION` must keep that evidence.
+- The binding relies on the recognizer reporting the suffix (compound and case-sensitive) and the cited folder or
+  file. Updating the package must preserve that evidence.
 - A source absent from `build-tools.json` runs on every project. A listed source runs only when the stack names one of
   its tools, and always when the stack did not run (`tools` is `null`).
 - `python-build` turns each script of `[project.scripts]`, of Poetry's `[tool.poetry.scripts]` and of
@@ -51,9 +51,9 @@ lost a declared start.
 - [benchmarks/box-context](../../benchmarks/box-context/python-starts.md): the six cases
   before the fix and the rerun after it (Python evidenced by a file in 6 of 6, `python-build` selected in all, the
   starts `pysemver` and `elia` reach the classifier with their `pyproject.toml#project.scripts.*` provenance).
-- [docs/upstream-gaps.md](../upstream-gaps.md): the row of the stack-analyser fork.
+- [Updating the stack recognizer from Specfy](../upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
 
 ## Related
 
-- [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
+- [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)

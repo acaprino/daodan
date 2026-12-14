@@ -810,7 +810,7 @@ test('reports the manifest range and tag even when a lock lists an exact version
   );
 
   expect(code).toBe(0);
-  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toEqual(
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({ name: 'react', version: '^18.2.0', path: 'web/package.json' }),
       expect.objectContaining({ name: 'lodash', version: 'latest', path: 'web/package.json' }),

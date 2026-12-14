@@ -12,6 +12,16 @@ from daodan.core import app_view, confinement, premap, service_registry, stack_a
 SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
 
 
+def test_stack_keeps_python_constraints_distinct_from_selected_releases():
+    item = {"type": "python", "path": "pyproject.toml", "source": "stack-analyser"}
+    packages = []
+    stack_recognition.found({"declarations": [
+        {**item, "name": "Demo_Lib", "version": ">=1, <2"},
+        {**item, "name": "other", "version": "^3.1"}]},
+        {"entries": []}, {item["path"]}, (), packages=packages)
+    assert {row["name"]: row["version"] for row in packages} == {"demo-lib": "<2,>=1", "other": "^3.1"}
+
+
 def test_only_sited_declarations_cross_the_stack_boundary():
     item = {"type": "npm", "name": "unknown", "path": "package.json", "source": "stack-analyser"}
     packages = []

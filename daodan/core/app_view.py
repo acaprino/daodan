@@ -21,7 +21,7 @@ from daodan.core import edge_view, graph_algorithms, versions
 from daodan.core import node_model
 from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
-from daodan.core.service_registry import load as load_registry, marked, package_key
+from daodan.core.service_registry import load as load_registry, marked
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
 from daodan.core.system_levels import NATURES, _contract, natures_asked
 from daodan.core.technologies import module_declaration
@@ -71,32 +71,39 @@ def _inside(path: str, root: str) -> bool:
 
 def _dependencies(module: dict) -> list[dict]:
     """Keep a declaration beside its resolved direct version when the package identity gives a unique pairing."""
+    libraries = module.get("libraries", [])
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
              **{k: item[k] for k in ("marker", "group", "target", "alias", "role",
                                      "catalog", "version_from", "conflicts") if item.get(k)},
              **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
-             **({"version": item["version"]} if item.get("version") else {}),
-             **({"state": "declared_resolved", "resolved_version": item["locked_version"], "direct": True,
-                 "resolution_source": item["lock_path"]} if item.get("locked_version") else {})}
-            for item in module.get("libraries", [])]
-    resolved = module.get("resolved_libraries") or []
+             **({"version": item["version"]} if item.get("version") else {})}
+            for item in libraries]
+    declarations = {}
+    for item, row in zip(libraries, rows):
+        key = versions.library_key(item)
+        declarations[key] = (item, row) if key not in declarations else None
 
-    def key(ecosystem, name):
-        return ecosystem, package_key(ecosystem, name)
+    def paired(item, counts):
+        key = versions.library_key(item)
+        match = declarations.get(key)
+        if match and counts[key] == 1 and versions.library_match(match[0], item) is not False:
+            return match[1]
+        return None
 
-    def variant(item):
-        name = item.get("alias", item["name"]) if item.get("ecosystem") == "npm" else item["name"]
-        return key(item.get("scope") or item["ecosystem"], name), item.get("marker")
+    def resolved_key(item):
+        try:
+            return versions.library_key(item)[:2], versions.release_key("pypi", item["version"])
+        except (ValueError, TypeError):
+            return None
 
-    counts = Counter(variant(row) for row in rows)
-    declarations = {variant(row): row for row in rows if counts[variant(row)] == 1}
-    direct = Counter(variant(item) for item in resolved if item["direct"])
+    resolved = versions.library_resolutions(module)
+    installed = module.get("installed_libraries", ())
+    by_resolution = defaultdict(list)
+    direct = Counter(versions.library_key(item) for item in resolved if item["direct"])
     for item in resolved:
-        identity = variant(item)
-        declared = declarations.get(identity)
-        if declared is not None and item["direct"] and direct[identity] == 1:
-            row = declared
+        row = paired(item, direct)
+        if row is not None:
             row.update(state="declared_resolved", resolution_source=item["path"])
             if item.get("alias"):
                 row["resolved_name"] = item["name"]
@@ -104,42 +111,28 @@ def _dependencies(module: dict) -> list[dict]:
             row = {"name": item["name"], "scope": item["ecosystem"], "source": item["path"], "state": "resolved"}
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
-        row.update({field: item[field] for field in ("marker", "sources", "location", "alias") if field in item})
-    installed = module.get("installed_libraries", ())
+        row.update({field: item[field] for field in ("marker", "target", "sources", "location", "alias") if field in item})
+        if installed and item["ecosystem"] == "pypi" and (key := resolved_key(item)):
+            by_resolution[key].append((row, item.get("declared_in") or row["source"]))
     if not installed:
         return rows
     # Match direct requests within the owning manifest. Distinct transitive installations
     # retain their location even when a direct request has the very same name.
-    def requested(item):
-        return key(item["ecosystem"], item.get("alias", item["name"]))
-
-    def resolved_key(identity, version):
-        try:
-            return identity, versions.release_key(identity[0], version)
-        except (ValueError, TypeError):
-            return identity, version
-
-    direct_counts = Counter(requested(item) for item in installed if item.get("direct", True))
-    by_resolution = defaultdict(list)
-    for row in rows:
-        if row["scope"] == "pypi" and row.get("resolved_version"):
-            by_resolution[resolved_key(key(row["scope"], row["name"]), row["resolved_version"])].append(row)
+    direct_counts = Counter(versions.library_key(item) for item in installed if item.get("direct", True))
     for item in installed:
-        identity = requested(item)
-        row = (declarations.get((identity, item.get("marker")))
-               if item.get("direct", True) and direct_counts[identity] == 1 else None)
-        if row and item.get("path") and row["source"] != item["path"] and not row["source"].startswith(item["path"] + ":"):
-            row = None
-        if row is None and item["ecosystem"] == "pypi":
-            matches = by_resolution[resolved_key(identity, item["version"])]
-            if len(matches) == 1 and "installed_version" not in matches[0]:
-                row = matches[0]
+        row = paired(item, direct_counts)
+        if row is None and item["ecosystem"] == "pypi" and not item.get("marker") and not item.get("target"):
+            matches = by_resolution[resolved_key(item)]
+            if len(matches) == 1:
+                candidate, path = matches[0]
+                if "installed_version" not in candidate and versions.same_environment(path, item):
+                    row = candidate
         source = item.get("location") or item["source"]
         if row is None:
             row = {"name": item["name"], "scope": item["ecosystem"], "state": "installed", "source": source}
             rows.append(row)
         row.update(installed_version=item["version"], installation_source=source)
-        row.update({field: item[field] for field in ("direct", "tag", "observed_at") if field in item})
+        row.update({field: item[field] for field in ("direct", "tag", "observed_at", "marker", "target") if field in item})
         if "alias" in item:
             row["package_name"] = item["name"]
         if "available" in item:

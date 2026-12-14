@@ -18,7 +18,6 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from packaging.markers import InvalidMarker, Marker
-from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -26,6 +25,7 @@ from daodan.core import confinement  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
+from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 
@@ -171,12 +171,10 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
         try:
             if "marker" in fields:
                 fields["marker"] = str(Marker(fields["marker"]))
-            if "version" in fields:
-                fields["version"] = str(SpecifierSet(fields["version"]))
         except InvalidMarker:
             return None
-        except InvalidSpecifier:
-            pass  # Poetry also accepts constraints outside PEP 440.
+    if "version" in fields:
+        fields["version"] = versions.library_request(ecosystem, fields["version"])
     return {"ecosystem": ecosystem, "name": name, "declared_in": f"{path}#L{line}" if line else path,
             **fields}
 

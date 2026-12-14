@@ -10,7 +10,7 @@
 Name every framework, library, build tool and external service that the project's files show, each with the file and
 line that shows it, from the inventory alone and without executing project code. Later steps use the answer to choose
 which build-tool sources and framework readers to run
-([Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](../../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
+([decision on Daodan's internal package](../../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
 ## Contract
 
@@ -40,20 +40,22 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | Module | Role |
 |---|---|
 | [`daodan/core/stack_recognition.py`](../../../daodan/core/stack_recognition.py) | Stages the inventoried files, runs the scanner once, turns evidence into signs, writes `stack.json`; `tools`, `named`, `found_ids` and `imports` serve the later steps |
-| [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | The pinned scanner release (`VERSION`, `URL`, `SHA256`): install on first use, isolated run (`run`), its rule catalogue (`catalogue`) |
+| [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | Installs the bundled scanner (`VERSION`, `ARCHIVE`, `SHA256`), runs it in isolation (`run`) and reads its rule catalogue (`catalogue`) |
 | [`daodan/core/service_registry.py`](../../../daodan/core/service_registry.py) | Lookup over `daodan/data/service-registry.json` (`load`, `entry_category`); it holds no detection rule |
 | [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates the registry from the scanner's catalogue, the CNCF Landscape, Simple Icons, Rune Brands and `registry-additions.json`; computes each entry's `support` (`full`, `partial`, `none`); holds `READERS` and `SURFACES`. `check` refuses a sign in an entry or an addition ([ADR](../../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)) |
 
 ### The scanner
 
-Only [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
-`stack-analyser` with Daodan's additional rules, recognizes technologies
-([ADR](../../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)). What the fork adds to the
-upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md). The registry supplies metadata and validates
-the service and host pairs exported by the fork.
+Daodan's [Stack Analyzer module](../../../stack-analyzer/) recognizes technologies. The registry supplies
+metadata and validates service and host pairs. See the [Specfy sources and update procedure](../../upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
 
-1. **Install.** `stack_analyser.cli` downloads the release once into `engines/stack-analyser/<VERSION>/` of Daodan's
-   shared folder (`engine_tools.shared_engine_dir`) and checks its SHA-256. `stack_analyser.node` installs Daodan's
+The scanner sends declarations with their file and optional line through `--evidence-only`. The
+[shared version engine](../../../daodan/core/versions.py) normalizes library requests and matches them to
+resolver and installation evidence by ecosystem, package, conditions and owning manifest. A declaration
+such as `^3` alone never proves that a release is installed. A conflicting lock entry stays separate.
+
+1. **Install.** `stack_analyser.cli` verifies the SHA-256 of `daodan/data/stack-analyzer.tgz` and unpacks it
+   once into `engines/stack-analyser/<VERSION>-<digest prefix>/` in the shared folder. `stack_analyser.node` installs Daodan's
    pinned Node (`runtime.NODE_VERSION`, checked against `runtime.NODE_SHA256`; nothing is downloaded with less than
    1 GiB free, `runtime.MIN_DISK`).
 2. **Perimeter.** `stack_recognition.perimeter` writes what the scanner must not enter, passed as `perimeter.json`
@@ -72,7 +74,7 @@ the service and host pairs exported by the fork.
    ([ADR](../../adr/2026-12-06-stack-and-manifests.md)).
 6. **Host mentions.** `--evidence-only` includes `mentions` at each component and `hostGaps` at the root.
    Each mention has exactly `tech`, `host`, `path`, `line`. Keep the site once per service and exact catalogue
-   hostname on an inventoried file, with a positive line. Only the fork parses URLs. See the [measurements and
+   hostname on an inventoried file, with a positive line. Only the scanner parses URLs. See the [measurements and
    parser limits](../../../benchmarks/service-hosts/README.md).
    Optional root `hostHints` adds a `basis` of `domain` or `variable` to those four fields for a
    possible dynamic endpoint. The same catalogue, file, line and exclusion checks apply. Distinct
@@ -104,13 +106,13 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 
 | Kind | Cause |
 |---|---|
-| `checker_failed` | The scanner (`checker: "stack-analyser"`) did not finish: Node or the release could not be downloaded or verified, a file could not be staged, the run exited with an error, timed out or answered no JSON object. `tools` is `null` and there are no new host observations |
+| `checker_failed` | The scanner could not install Node or verify and unpack the bundled archive, stage a file, or return a JSON object in time. `tools` is `null` and there are no new host observations |
 | `perimeter_entry_left_out` | An `ignore` entry the scanner would refuse (a drive letter, a `..` segment) is not passed: the scanner enters that path and its evidence is dropped afterwards |
 | `evidence_malformed` | Evidence items or components of the wrong shape, counted and dropped |
 | `evidence_without_technology` | Evidence items that name no technology, counted |
 | `evidence_outside_snapshot` | Evidence on paths the inventory does not hold: the count and the first five paths |
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
-| `host_values_unreadable` | One file and a reason from the fork (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
+| `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
 
 A failed install (Node or the release) is remembered by the process (`stack_analyser._remembered`): later scans return

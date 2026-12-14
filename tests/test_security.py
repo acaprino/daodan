@@ -630,6 +630,20 @@ def test_tag_moves_do_not_relabel_a_kiri_installation(local, installed, availabl
     assert scan.report(local, stack, facts)["unresolved"][0]["evidence"]["module"] == "other"
 
 
+@pytest.mark.parametrize("other", [{"direct": False}, {"declared_in": "other/pyproject.toml"},
+                                   {"version": "2.1"}, {"marker": "win32"}])
+def test_an_unrelated_selection_does_not_hide_a_requirement(local, other):
+    library = {"ecosystem": "pypi", "name": "our_lib", "path": "api/pyproject.toml", "version": "<2"}
+    selection = {"ecosystem": "pypi", "name": "our-lib", "version": "1.9", "path": "uv.lock",
+                 "declared_in": library["path"], "direct": True}
+    module = {"id": "test", "libraries": [library], "resolved_libraries": [{**selection, **other}]}
+    report = scan.report(local, {"modules": [module]}, {})
+    assert report["checked"] == 1
+    assert [row["requirement"] for row in report["unresolved"]] == ["<2"]
+    module["resolved_libraries"] = [selection]
+    assert scan.report(local, {"modules": [module]}, {})["unresolved"] == []
+
+
 def test_python_observation_refines_only_its_own_environment(local):
     stack = {"modules": [{"id": root, "libraries": [{"ecosystem": "pypi", "name": "our_lib",
                "path": root + "/requirements.txt", "version": ">=1"}]} for root in ("api", "tools")]}

@@ -58,7 +58,7 @@ What each step may not do:
   later step that finds a store holding only its inventory does not read the files itself.
 - `recognize_stack` emits URL sites as versioned host mentions. A mention selects no tool, declares no module,
   proves no configuration or use and creates no graph edge. This step takes no fact of the pre-map
-  ([Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
+  ([Recognize the stack from the inventory with Daodan's internal package](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 - `find_modules` does not recognize a build tool the stack owns: a pre-map source that `daodan/data/build-tools.json`
   names runs only for a tool `recognize_stack` found. It states no route, page or event.
 - `find_entry_points` resolves no call. A row with no unique target carries a gap, never a guessed function.

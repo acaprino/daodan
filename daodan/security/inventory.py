@@ -20,12 +20,6 @@ def _site(row):
     return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from", "declared_in") if k in row}
 
 
-def compatible(row, release):
-    """Do not let a conflicting selection hide an independent declaration."""
-    return bool(release) and (not row.get("version") or
-                              versions.admits(ecosystems.canonical(row["ecosystem"]), row["version"], release) is True)
-
-
 def _remaining(facts, projected, represented, observed):
     """Preserve evidence without an owning module, even in a partially modeled workspace."""
     from daodan.core import service_registry, stack_recognition
@@ -102,37 +96,35 @@ def inventory(stack, facts, environment, gaps, references=()):
                      for root, packages in python.items() for name, release in packages.items()}
 
     def observed(eco, name, path, row):
-        if row.get("marker"):
+        if row.get("marker") or row.get("target"):
             return False
         if eco == "pypi" and path:
             release = distributions.get((Path(path).parent.as_posix(), catalog.key(eco, name)))
-            return release is not None and compatible(row, release)
+            return versions.library_match(row, {"version": release}) is True
         return eco == "npm" and any(
-            compatible(row, choice.get("version")) or choice.get("tag") == row.get("version")
+            versions.library_match(row, choice) is True
             for choice in selected.get((path, name), ()))
 
     represented = set()
     projected = set()
     for module in stack.get("modules", ()):
-        resolved = module.get("resolved_libraries", ())
         seen = defaultdict(list)
-        for row in resolved:
+        for row in versions.library_resolutions(module):
             eco, name = row["ecosystem"], row["name"]
             if row.get("declared_in"):
                 projected.add((eco, row.get("path"), row["declared_in"]))
             # A direct npm lock selection can also be projected into a module. Keep its one original lock site.
             if eco == "npm" and (row.get("path"), row.get("location"), name, row.get("version")) in locks:
                 continue
-            seen[(eco, catalog.key(eco, name), row.get("marker"), row.get("target"))].append(row.get("version"))
+            seen[versions.library_key(row)].append(row)
             yield eco, name, row.get("version"), {
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
-            key = row["ecosystem"], catalog.key(row["ecosystem"], row["name"]), row.get("marker"), row.get("target")
             represented.add(_declaration(row, row.get("path")))
             if observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
-            if not any(compatible(row, version) for version in seen[key]):
+            if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
                 yield row["ecosystem"], row["name"], row.get("version"), {
                     "kind": "declared", "module": module["id"],
                     **{k: row[k] for k in ("path", "line") if k in row}, **_site(row)}
