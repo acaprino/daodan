@@ -130,7 +130,8 @@ export function recordedStep(step: PlanStep) {
       result(action, ACTION_STATE[action.state]?.[0] ?? action.state), !off && cause(action)].filter(Boolean).join(' · ')) ?? [],
     ...step.work?.flatMap(run => [
       [run.root, run.runner ?? run.target ?? run.analyzer, run.declared_in, result(run, run.state),
-        run.state === 'no_longer_offered' ? 'Comando non più disponibile' : run.state === 'not_started' ? 'Avvio non riuscito' :
+        run.state === 'no_longer_offered' ? 'Comando non più disponibile' : run.state === 'not_planned' ? 'Non pianificato' :
+          run.state === 'not_started' ? 'Avvio non riuscito' :
           run.outcome !== 'total' && run.state].filter(Boolean).join(' · '),
       ...run.tests?.map(check => [run.root, 'Test prima dell’avvio', check.path,
         { passed: 'Superato', failed: 'Fallito', not_run: 'Non eseguito' }[check.state],

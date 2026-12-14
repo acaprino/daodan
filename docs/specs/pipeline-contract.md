@@ -120,7 +120,7 @@ results. `state` records progress, `reused`
 identifies prior results and `outcome` measures success (`total`, `partial`, `none`). A step skipped by choice
 has no outcome. The dynamic step records `requested` separately and lists individual runs under `work`.
 Test completion and the assertion results are separate. An approved command missing on replay is recorded
-as `no_longer_offered` with outcome `none`. For application starts, `work[].tests` records each check's
+as `no_longer_offered` with outcome `none`; one the observer's plan of the chosen commands together holds no run of, as `not_planned` with outcome `none` and a `not_planned` gap. For application starts, `work[].tests` records each check's
 `path`, `state` (`passed`, `failed` or `not_run`) and `exit` when available.
 Graph assembly derives its outcome from its own verdict. The dependency check records coverage independently.
 It keeps confirmed matches, possible matches, release notices and warnings on tag targets in separate counts.

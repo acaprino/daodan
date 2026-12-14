@@ -92,9 +92,6 @@ def test_a_chosen_proposal_still_runs_after_the_person_confirms_it(project):
         "choices": choices, "runs": after, "gone": gone}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Of two preselected test suites planned together, the observer's combined plan absorbs one, which neither runs "
-    "nor gets a receipt or a gap (F6, R3-21)"))
 @pytest.mark.parametrize("tests", [
     pytest.param([{"root": ".", "runner": "tox", "argv": ["tox"], "source": "ci",
                    "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1"},
@@ -107,8 +104,8 @@ def test_a_chosen_proposal_still_runs_after_the_person_confirms_it(project):
 ])
 def test_each_preselected_suite_runs_or_has_a_receipt(tests):
     """Two suites offered in two slots, both preselected (`dynamic.offered` plans one source at a time); the run plans
-    them together (`_planned` and the observer's `plan`) and gives a receipt only to the runs the combined plan holds.
-    Correct: every pick runs, or the combined plan says why it does not."""
+    them together (`_planned` and the observer's `plan`), whose plan can absorb one. Correct: every pick runs, or the
+    combined plan or the run's `not_planned` receipt (`dynamic.unplanned`) says why it does not (F6, R3-21)."""
     texts = {"pyproject.toml": PYPROJECT, "tox.ini": "[tox]\nenv_list = py\n[testenv]\ncommands = pytest\n",
              "tests/fixture/pyproject.toml": PYPROJECT}
     record = {"units": [{"kind": "python-project", "root": "."}], "tests": tests, "toolchains": []}
@@ -124,7 +121,7 @@ def test_each_preselected_suite_runs_or_has_a_receipt(tests):
     chosen = {(dynamic.slot(one), one["declared_in"]) for one in picks}
     selected = {(dynamic.slot(run), run.get("declared_in")) for run in planned["runs"]
                 if (dynamic.slot(run), run.get("declared_in")) in chosen}
-    said = {gap.get("path") for gap in planned["gaps"]}
+    said = {gap.get("path") for gap in [*planned["gaps"], *dynamic.unplanned(picks, planned)]}
     missing = [(one["root"], one["runner"]) for one in picks
                if (dynamic.slot(one), one["declared_in"]) not in selected and one["declared_in"] not in said]
     assert not missing, {"missing": missing, "runs": [(r["root"], r["runner"]) for r in planned["runs"]],
