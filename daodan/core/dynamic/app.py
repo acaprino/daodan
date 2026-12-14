@@ -23,7 +23,7 @@ from pathlib import Path
 from daodan.core import preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import module_runtime, runner
+from daodan.core.dynamic import module_runtime, passive_run, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
 
@@ -363,6 +363,7 @@ def plan(
     gaps: list[dict] = []
     no_ui_roots: list[str] = []
     has_passive_request = False
+    zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
         is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
@@ -372,14 +373,16 @@ def plan(
                 continue
         on = None if is_no_ui else surface(entry, held)
         requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
-        if requested:
-            # The ordinary Kiri pod shares the app's network. Only the isolated
-            # benchmark has a verified VM boundary and a private reader today.
+        # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
+        # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
+        # in the pod by the execution's own script (owner's decision 2026-12-13: every app).
+        isolated = requested and on == WEB and not entry.get("pilot") and zap_supported
+        if requested and not isolated:
             unsupported = on != WEB or bool(entry.get("pilot"))
             gaps.append({"kind": "passive_scan_not_piloted" if unsupported else "passive_scan_not_started",
                          "root": norm_root, "path": entry["declared_in"],
                          "detail": ("ZAP requires a web browser pilot" if unsupported else
-                                    "ZAP requires a verified isolated Linux VM and a private reader")})
+                                    "ZAP's isolated path needs Daodan's Kiri on Linux")})
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
@@ -418,6 +421,7 @@ def plan(
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
                 **ui_fields,
+                **({"passive": True} if isolated else {}),
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
@@ -654,9 +658,10 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
     names = []
     for idx, one in enumerate(run_plan["apps"]):
         number = one.get("_index", idx)
-        names.extend((f"app-{number}.json", f"driver-{number}.log"))
-        if _app_explore(run_plan, one):
-            names.append(f"explore-{number}.json")
+        if not one.get("passive"):  # its visit runs after the execution, in a phase of its own (`passive_run`)
+            names.extend((f"app-{number}.json", f"driver-{number}.log"))
+            if _app_explore(run_plan, one):
+                names.append(f"explore-{number}.json")
         if one.get("build") and not one.get("image"):
             names.append(f"build-{number}.log")
         names.extend(f"verify-{number}-{i}.log" for i in range(len(one.get("verify", ()))))
@@ -685,6 +690,15 @@ def _browser_run_options(run_plan: dict) -> dict:
         "keep_root": need_browser,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}, "replay_execution": False}
            if run_plan.get("passive_requested") else {}),
+        **({"after_execute": passive_run.Visits({
+            one.get("_index", idx): {"port": one.get("port"), "seeds": sorted({*(run_plan.get("seeds") or ()),
+                                                                              *one.get("seeds", ())}),
+                                     **({"serve": True, "build": bool(one.get("build")),
+                                         "recorded": _recorded(one) is not None} if not one.get("image") else {})}
+            for idx, one in enumerate(run_plan["apps"]) if one.get("passive")}, READY)}
+           if any(one.get("passive") for one in run_plan["apps"]) else {}),
+        # a process app's second start joins the pod, which a run without services would not have
+        **({"in_pod": True} if any(one.get("passive") and not one.get("image") for one in run_plan["apps"]) else {}),
     }
 
 
@@ -828,6 +842,21 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
     return pages
 
 
+def _passive_verdict(back: Path, number: int) -> dict:
+    """What `passive_run` decided for one app: the checked report (`passive.checked`), or the gap; a missing or
+    malformed verdict is a scan not started, never a clean one."""
+    from daodan.core import passive
+    try:
+        found = json.loads((back / f"passive-{number}.json").read_text(encoding="utf-8"))
+        if found.get("gap") == passive_run.NOT_STARTED:
+            return {"passive_gap": found["gap"]}
+        if found.get("gap") == passive_run.NOT_FINISHED:  # a visit behind ZAP whose reading is lost: no alert
+            found = {"passive": {"version": passive_run.ZAP_VERSION, "coverage": passive_run.NOT_FINISHED, "alerts": []}}
+        return {"passive": passive.checked(found["passive"])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"passive_gap": passive_run.NOT_STARTED}
+
+
 def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
     """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
     `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
@@ -869,6 +898,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             "declared_in": one["declared_in"],
             "pages": pages,
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
+            **(_passive_verdict(Path(out_dir) / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
     apps.sort(key=lambda one: one["root"])
     if apps == held:

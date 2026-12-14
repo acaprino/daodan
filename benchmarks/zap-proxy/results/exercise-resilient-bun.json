@@ -10,17 +10,17 @@
  "registry": {
   "mcr.microsoft.com": {
    "reply": "once",
-   "seconds": 5.496,
+   "seconds": 5.245,
    "after": "ask"
   },
   "ghcr.io": {
    "reply": "once",
-   "seconds": 8.789,
+   "seconds": 3.737,
    "after": "ask"
   },
   "docker.io": {
    "reply": "once",
-   "seconds": 1.029,
+   "seconds": 0.825,
    "after": "ask"
   },
   "registry.npmjs.org": {
@@ -28,7 +28,7 @@
    "after": "allow"
   }
  },
- "build_seconds": 9.68,
+ "build_seconds": 14.6,
  "build_exit": 0,
  "node": "v26.13.0",
  "lock": "ea6ff668764ad970dd012771d93b7188f84879f0aeba45ef71fb4094a98e532b",
@@ -37,8 +37,8 @@
   "ms": "2.1.3"
  },
  "direct": {
-  "port": 4550,
-  "vm_kib": 747524,
+  "port": 4326,
+  "vm_kib": 787164,
   "services": [
    "ready",
    "ready"
@@ -46,7 +46,7 @@
   "attempts": 1,
   "private_cleanup": true,
   "status": "off",
-  "seconds": 12.542,
+  "seconds": 12.991,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -81,8 +81,8 @@
   }
  },
  "stale": {
-  "port": 4653,
-  "vm_kib": 750996,
+  "port": 4756,
+  "vm_kib": 814536,
   "services": [
    "ready",
    "ready"
@@ -91,7 +91,7 @@
   "private_cleanup": true,
   "status": "passive_scan_not_started",
   "cause": "registration",
-  "seconds": 11.96,
+  "seconds": 12.218,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -126,8 +126,8 @@
   }
  },
  "failed": {
-  "port": 4170,
-  "vm_kib": 774880,
+  "port": 4565,
+  "vm_kib": 778728,
   "services": [
    "ready",
    "failed"
@@ -136,7 +136,7 @@
   "private_cleanup": true,
   "status": "passive_scan_not_started",
   "cause": "registration",
-  "seconds": 10.605,
+  "seconds": 10.907,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -171,8 +171,8 @@
   }
  },
  "stopped": {
-  "port": 4355,
-  "vm_kib": 1200052,
+  "port": 4467,
+  "vm_kib": 1120288,
   "services": [
    "ready",
    "ready"
@@ -182,7 +182,7 @@
   "status": "passive_scan_not_started",
   "cause": "service",
   "killed": "redirect",
-  "seconds": 34.753,
+  "seconds": 36.422,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -217,8 +217,8 @@
   }
  },
  "startup-loss": {
-  "port": 4643,
-  "vm_kib": 782956,
+  "port": 4696,
+  "vm_kib": 775228,
   "services": [
    "ready",
    "ready"
@@ -229,7 +229,7 @@
   "cause": "startup",
   "killed": "zap",
   "setup_error": "RuntimeError",
-  "seconds": 12.816,
+  "seconds": 13.225,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -264,8 +264,8 @@
   }
  },
  "reader-loss": {
-  "port": 4376,
-  "vm_kib": 1272124,
+  "port": 4605,
+  "vm_kib": 1264108,
   "services": [
    "ready",
    "ready"
@@ -277,7 +277,7 @@
   "tmp_kib": 194496,
   "killed": "zap",
   "reader_error": "RuntimeError",
-  "seconds": 35.065,
+  "seconds": 35.936,
   "cleanup": true,
   "exit": 0,
   "refused": [],
@@ -312,8 +312,8 @@
   }
  },
  "healthy": {
-  "port": 4130,
-  "vm_kib": 1275252,
+  "port": 4814,
+  "vm_kib": 1290824,
   "services": [
    "ready",
    "ready"
@@ -328,7 +328,7 @@
    "queue_left": 0,
    "queue_errors": 0,
    "queue_state": "drained",
-   "queue_seconds": 1.006,
+   "queue_seconds": 1.005,
    "messages": 6,
    "empty": true,
    "history": "d1db47c9fb8df8486e82efb04130682eca664f2c370fcba84f6c4f2209188510",
@@ -339,7 +339,7 @@
    },
    "passed": true
   },
-  "seconds": 36.67,
+  "seconds": 37.565,
   "cleanup": true,
   "exit": 0,
   "refused": [],

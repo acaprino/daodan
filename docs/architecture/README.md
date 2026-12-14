@@ -65,6 +65,7 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 | Secrets and masking | [Secrets and masking](services/secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `review_guard.py` |
 | AI touchpoints: every place a model enters | [AI touchpoints](services/ai-touchpoints.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `delegated_tasks/`, `ui_context.py` |
 | Views and the project file | [Views and project file](services/views-and-project-file.md) | `daodan/core/visual.py`, `app_view.py`, `view_cache.py`, `project_file.py`, `project_rows.py` |
+| How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |
 | Review | [Review](services/review.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
 
 Standalone packages, each with its own README:

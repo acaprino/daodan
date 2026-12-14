@@ -2450,6 +2450,75 @@ def natured() -> dict:
             "gaps": [], "meta": {}, "technologies": []}
 
 
+@pytest.mark.parametrize("condition", ["second", None, "first"])
+def test_grouped_and_projected_arrows_are_independent_of_relation_order(condition):
+    envelope = natured()
+    gateway, stripe = envelope["relations"][:2]
+    gateway.update(profile="prod", condition="first")
+    file_call = {**gateway, "ref": "also-gateway", "target": "file:api/main.py", "status": "inferred",
+                 "condition": condition, "evidence": [{"path": "api/main.py", "line": 10}]}
+    envelope["relations"] = [gateway, file_call, stripe]
+
+    def views():
+        return (app_view.view(envelope)["edges"],
+                app_view.view(envelope, natures=["logico"], mode="hide")["edges"])
+
+    grouped, projected = views()
+    envelope["relations"].reverse()
+    assert views() == (grouped, projected)
+    arrow = next(edge for edge in grouped if edge["source"] == gateway["source"])
+    [via] = projected
+    assert arrow["id"] == "external:gateway->build:api @prod"
+    assert arrow["counts"] == {"calls": 2}
+    assert set(arrow["relations"]) == {gateway["ref"], file_call["ref"]}
+    assert set(via["relations"]) == {gateway["ref"], file_call["ref"], stripe["ref"]}
+    assert via["steps"][0] == arrow
+    for edge in (arrow, via):
+        assert edge["status"] == "inferred" and edge["profile"] == "prod"
+        if condition == "first":
+            assert edge["condition"] == "first"
+        else:
+            assert "condition" not in edge
+    assert gateway["status"] == "confirmed" and gateway["condition"] == "first"
+
+
+def test_grouped_arrows_keep_stable_sites_and_all_references_beyond_display_limit():
+    first = natured()["relations"][0]
+    relations = [{**first, "ref": f"call:{i:02}", "evidence": [{"path": "api/main.py", "line": i}]}
+                 for i in range(1, app_view.EVIDENCE + 2)]
+    relations[-1]["status"] = "inferred"
+    nodes = {first["source"], first["target"]}
+    [edge] = app_view._edges(relations, nodes, {})
+    assert app_view._edges(relations[::-1], nodes, {}) == [edge]
+    assert len(edge["evidence"]) == app_view.EVIDENCE
+    assert len(edge["relations"]) == edge["counts"]["calls"] == len(relations)
+    assert edge["status"] == "inferred"
+
+
+def test_grouped_symbol_calls_with_a_shared_ref_keep_sites_in_order():
+    first = natured()["relations"][0]
+    calls = [{**first, "evidence": [{"path": "api/main.py", "line": line}]} for line in (22, 3, 10)]
+    nodes = {first["source"], first["target"]}
+    [edge] = app_view._edges(calls, nodes, {})
+    assert edge["relations"] == [first["ref"]]
+    assert edge["counts"] == {"calls": 3}
+    assert [site["line"] for site in edge["evidence"]] == [3, 10, 22]
+
+
+def test_grouped_grade_preserves_flow_edge_and_original_relations_when_opened():
+    envelope = payments(linked=False)
+    [call] = envelope["relations"]
+    envelope["relations"].append({**call, "ref": "other", "target": "file:pay/b.py", "status": "inferred",
+                                  "evidence": [{"path": "web/app.ts", "line": 9}]})
+    [grouped] = app_view.view(envelope)["edges"]
+    [step] = app_view.flow(envelope, "flow:submit")["steps"]
+    assert grouped["status"] == "inferred"
+    assert step["edge"] == grouped["id"] == "build:web->build:pay"
+    opened = app_view.view(envelope, ("build:pay",))
+    assert {e["target"]: e["status"] for e in opened["edges"]} == {
+        "file:pay/a.py": "confirmed", "file:pay/b.py": "inferred"}
+
+
 def test_hide_keeps_each_profile_separate_and_common_steps_available():
     envelope = natured()
     first, last = envelope["relations"][:2]

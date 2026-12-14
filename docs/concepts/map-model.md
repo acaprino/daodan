@@ -4,9 +4,8 @@ The map is the graph Daodan builds for a project: nodes (things of the system), 
 (paths through the edges). This page explains what each of them means and the rules every view of the map follows.
 Words not defined here are in the [glossary](glossary.md).
 
-The map is read in two directions. Vertically, by **depth**: the first graph is small, and a node opens in place
-into what it holds. Horizontally, by **nature**: the view shows, or highlights, only the nodes of one or more
-natures.
+The map is read in two directions. **Depth** controls how much detail a node shows when it opens.
+**Nature** controls which nodes the view highlights or hides.
 
 The stored values of the model are Italian words (`modulo`, `persone`, `chiama`). They are data: this page quotes
 them verbatim with an English meaning.
@@ -263,9 +262,17 @@ group by itself. An asked nature that no node of the view has or holds is report
 
 - **`highlight`**: every node stays; those that neither have an asked nature nor hold one are dimmed (`dim`). A
   closed group that holds nodes of an asked nature is lit and says how many (`lit`).
-- **`hide`**: only the nodes that have an asked nature, or hold one, stay. Where two of them were joined through
-  hidden nodes, one arrow is drawn between them: it lists the nodes it passes through and the edges it is made of,
-  with their sites, and its status is the weakest of theirs.
+- **`hide`** keeps matching nodes and groups that hold them. It draws arrows through hidden nodes to the next
+  visible node. A shared junction can stay dim when hiding it would multiply the number of arrows.
+
+A projected arrow can combine several paths. It lists their intermediate nodes and supporting edges, with
+their sites. Each path takes the weakest status among its [grouped edges](#summarised-arrows). Paths with
+different resulting statuses, profiles or conflict flags give separate arrows. A path can include common
+steps and steps of one profile. A step available only in `dev` cannot continue along a step available
+only in `prod`.
+
+See [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) for a checkout example
+and the rules for cycles and shared junctions.
 
 The page keeps the chosen natures and mode between visits. The graph of the App builds the levels `persone`,
 `codice` and `fisico` (`app_view.SUPPORTED_LEVELS`), and `fisico` only beside `codice`; a flow of the system map can
@@ -280,12 +287,16 @@ the detail line. The choice is one switch on the page, kept between visits with 
 
 When a group is closed, the edges of what it holds rise to it.
 
-- Between two nodes in view, the `confirmed` and `inferred` relations of one profile share one arrow. It counts its
-  links by kind, keeps up to 20 cited sites (`app_view.EVIDENCE`) and lists the reference of every relation it sums
-  up: the way back to the original edges.
+- Between two nodes in view, the `confirmed` and `inferred` relations of one profile share one arrow.
+  The weakest status wins. For example, one `inferred` relation and three `confirmed` ones give an
+  `inferred` arrow in any order.
+- A grouped arrow shows a condition only when every relation carries the same nonempty condition.
+  When conditions differ or one is missing, the original conditions remain on the individual relations.
+- The arrow counts links by kind, lists every relation reference and shows up to 20 cited sites
+  (`app_view.EVIDENCE`). Even a relation beyond those 20 sites contributes to the status and counts.
 - Opening the group replaces the arrow with the arrows that make it up.
-- An `uncertain` relation, an `observed` one, a `declared` one and one in conflict are never summed with the
-  others: each stays a separate arrow (`app_view._edge_key`), and the gaps stay.
+- `uncertain`, `observed` and `declared` each form a separate group. Relations in conflict group separately
+  by status (`app_view._edge_key`). The gaps stay.
 - An edge whose two ends are inside the same closed node is not drawn.
 
 ## Following a flow across groups
@@ -311,8 +322,8 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
 
 - A limit of computation is a [gap](gaps.md) that says what was left out. The envelope reads its inputs in lists of
   1,000 (`visual.LIMIT`): a longer list of paths is split, and a file with more symbols or calls than that records
-  a gap. The search for arrows through hidden nodes stops after 2,000 steps and records a gap
-  (`system_levels.MAX_PATHS`).
+  a gap. [Projection through hidden nodes](../architecture/services/hidden-node-projection.md#cost-and-limits)
+  has no fixed step limit.
 - The service computes each view and sends only the nodes in view and their arrows; the page asks for the view
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node

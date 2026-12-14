@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -85,7 +86,8 @@ def beside(driver: str) -> str:
     return driver
 
 
-def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None) -> dict:
+def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
+            env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
     port = port or free_port()
     project = write(tmp_path / "proj", {**files, "server.js": files.get("server.js", SERVER).replace("PORT", str(port))})
@@ -101,7 +103,7 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
         driver.write_text(beside(text), encoding="utf-8")
     done = subprocess.run(["node", str(driver), str(out), "0", str(project), str(port), "30",
                            "node server.js", json.dumps(list(seeds))], capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
     return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
@@ -817,6 +819,44 @@ def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_p
     assert page["exchanges"]["network"] >= 1 and result["visits"] == {"opened": 3, "closed": 3}
     seen = json.loads((tmp_path / "proj/seen.json").read_text(encoding="utf-8"))
     assert (seen.get("/cache"), seen.get("/sw/generated")) == (1, None)  # the counts asked for nothing
+    assert "passive" not in result and "digest" not in counts  # no ZAP path, nothing of it
+
+
+def test_behind_zap_the_exchanges_that_crossed_leave_as_hmacs_equal_to_the_proxy_s(tmp_path, browser):
+    """The browser and the script reader reach the app only through the proxy ZAP would be, and their multiset of
+    `[method, url, status]` (cache hits left out) equals the proxy's, as HMACs under the run's secret: no URL."""
+    from daodan.core.dynamic import zap_reader
+    proxy = free_port()
+    relay = """
+    const crossed = [];
+    http.createServer((req, res) => {  // a recording forward proxy, where ZAP stands on the isolated path
+      const target = new URL(req.url);
+      const upstream = http.request({ host: '127.0.0.1', port: target.port, path: target.pathname + target.search,
+        method: req.method, headers: req.headers }, answer => {
+        crossed.push([req.method, req.url, answer.statusCode]);
+        fs.writeFileSync('crossed.json', JSON.stringify(crossed));
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');"""
+    pages = {"/cached.js": "document.title = 'cached';"}
+    server = SERVER.replace("res.setHeader('content-type', 'text/html'); res.end(pages",
+                            "if (req.url === '/cached.js') { res.setHeader('cache-control', 'max-age=600'); "
+                            f"return res.end({json.dumps(pages['/cached.js'])}); }}\n  "
+                            "res.setHeader('content-type', 'text/html'); res.end(pages")
+    server = server.replace("<script src=\"/src/app.js\"></script>", "<script src=\"/src/app.js\"></script>"
+                            "<script src=\"/cached.js\"></script>")
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {**APP_FILES, "server.js": server + relay.replace("PROXY", str(proxy))},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    crossed = json.loads((tmp_path / "proj/crossed.json").read_text(encoding="utf-8"))
+    assert crossed and all(urlsplit(url).hostname in ("localhost", "127.0.0.1") for _, url, _ in crossed)
+    passive = result["passive"]
+    assert passive["digest"] == zap_reader.digest(crossed, "s" * 64) and passive["reads"] >= 1
+    assert all(len(item) == 64 and set(item) <= set("0123456789abcdef") for item in passive["digest"])
+    assert zap_reader.digest(crossed, "t" * 64) != passive["digest"]
 
 
 def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tmp_path, browser):
@@ -840,11 +880,10 @@ def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tm
       req.pipe(upstream);
     }).listen(PROXY, '127.0.0.1');
     relay.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });"""
-    launch = "chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })"
-    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={
-        "workers: 4": "workers: 1",
-        launch: launch.replace("headless: true,", f"headless: true, proxy: {{ server: 'http://127.0.0.1:{proxy}', "
-                                                  "bypass: '<-loopback>' },")})
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={"workers: 4": "workers: 1"},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
     found = controls(result, "/")
     save, reset = found[("button", "Save")], found[("button", "Reset")]
     assert save["state"] == "pressed" and [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
@@ -1064,6 +1103,63 @@ def test_server_interval_call_tree_is_recorded_for_a_python_app_and_joined_to_sn
             flatten(n.get("calls") or ())
     flatten(save_row["calls"])
     assert any("handle_save" in caller and "persist" in callee and ref for caller, callee, ref in edges), edges
+
+
+@pytest.mark.parametrize("recorded", [True, False])
+def test_a_served_app_answers_each_press_over_daodan_s_mark_channel_as_its_local_recorder_does(tmp_path, browser,
+                                                                                               recorded):
+    """A passive process app (`passive_run.Visits.served`): `app.cjs` serve mode starts it and prints its port and a
+    mark port; the browser, in another process with no handle on the app, gets each press's server sites over that
+    channel (`remoteRecorder`) as the local recorder gives them, and its STOP ends the app. A stranger's line gets no
+    sites. An app whose family has no recorder (`DAODAN_RECORDER=0`) is asked for no mark and still ended."""
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.py": PY_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.py": PY_CALL_SERVICE})
+    out, seen, site_dir = tmp_path / "out", tmp_path / "seen", tmp_path / "py-site"
+    out.mkdir()
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site_dir)], check=True)
+    app_env = {"PYTHONPATH": str(site_dir), "DYN_ROOT": str(project),
+               "DYN_OUT": str(out / "server-0-%p.json"), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
+    served = subprocess.Popen(["node", str(SCRIPTS / "dynamic/app.cjs"), str(out), "0", str(project), str(port), "30",
+                               f"{sys.executable} server.py"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                              env={**os.environ, "DAODAN_SERVE": "0", "DAODAN_SERVE_SECONDS": "120",
+                                   "DAODAN_VERIFY_HTTP": "1", **({"DAODAN_APP_ENV": json.dumps(app_env)} if recorded else {})})
+    try:
+        said = served.stdout.readline().split()
+        assert said[:2] == ["DAODAN-READY", str(port)], (said, served.stderr.read() if served.poll() is not None else "")
+        marks = int(said[2])
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as stranger:
+            stranger.sendall(b"not-an-id\n")
+            try:
+                answer = stranger.recv(100)
+            except ConnectionResetError:
+                answer = b""
+            assert answer == b""  # refused: no sites, no answer
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as daodan:  # Daodan's check of the line
+            daodan.sendall(b"PORT\n")
+            assert json.loads(daodan.makefile().readline()) == {"port": port}
+        done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(seen), "0", str(project), str(port),
+                               "30", "--pod", "[]"], capture_output=True, text=True, timeout=180,
+                              env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_MARKS": f"127.0.0.1:{marks}",
+                                   "DAODAN_RECORDER": "1" if recorded else "0",
+                                   "DAODAN_READY_ADDRESS": f"http://localhost:{port}/"})
+        assert done.returncode == 0, done.stderr[-1500:]
+        assert served.wait(timeout=60) == 0  # the browser's STOP ended the served app
+    finally:
+        if served.poll() is None:
+            served.kill()
+    assert closed(port)
+    record = json.loads((out / "app-0.json").read_text(encoding="utf-8"))
+    assert record["state"] == "ready" and record["stopped"] != "external", record
+    found = json.loads((seen / "explore-0.json").read_text(encoding="utf-8"))
+    assert "call_tree_not_recorded" not in {gap["kind"] for gap in found["gaps"]}
+    shown = controls(found, "/")
+    save, ping = shown[("button", "Save")], shown[("button", "Ping")]
+    if not recorded:
+        assert not save.get("server_sites") and not ping.get("server_sites")
+        return
+    assert any(site["file"] == "service.py" and site["name"] == "persist" for site in save.get("server_sites", ()))
+    assert not any(site["name"] == "persist" for site in ping.get("server_sites", ()))
 
 
 def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path, browser):

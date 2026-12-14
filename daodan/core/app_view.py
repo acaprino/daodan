@@ -1160,10 +1160,16 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
     """The relations between `nodes`, each end lifted to the node that shows it now (`owner`: a file's group, a
     symbol's outermost shown holder): one between two files counts once, with the pair as its site; any
     other keeps its counts and sites (a module's, a use, a symbol's call), a deduced link its key too; an uncertain one
-    is its own edge. Each edge lists the `ref` of every relation it sums up (`relations`), however many sites it
-    keeps: the way back to the original arcs."""
+    is its own edge. A summary takes the weakest status and only a condition shared by all its relations.
+    It lists every relation ref even when the displayed sites reach EVIDENCE."""
+    def relation_order(item):
+        # Match the envelope's ref order before taking the first EVIDENCE sites. Calls read on
+        # demand can share a ref across sites in the same symbol.
+        site = (item.get("evidence") or [{}])[0]
+        return (item.get("ref") or "", site.get("path") or "", site.get("line") or 0, site.get("resolver") or "")
+
     edges: dict[tuple, dict] = {}
-    for relation in relations:
+    for relation in sorted(relations, key=relation_order):
         if relation["kind"] in ("contains", "defines"):
             continue
         source, target = (_lift(relation[end], nodes, owner) for end in ("source", "target"))
@@ -1182,8 +1188,13 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
             **({"profile": rel_profile} if rel_profile else {}),
             **({"condition": relation["condition"]} if relation.get("condition") else {}),
             **({"conflict": True} if conflict else {})})
-        if relation.get("ref") and relation["ref"] not in edge["relations"]:
-            edge["relations"].append(relation["ref"])
+        edge["status"] = min(edge["status"], relation["status"], key=node_model.certainty)
+        if edge.get("condition") != relation.get("condition"):
+            edge.pop("condition", None)
+        # Equal refs are adjacent, even when several call sites share the same ref.
+        ref = relation.get("ref")
+        if ref and (not edge["relations"] or edge["relations"][-1] != ref):
+            edge["relations"].append(ref)
         for kind, count in counts.items():
             edge["counts"][kind] = edge["counts"].get(kind, 0) + count
         sites = relation.get("evidence", []) if site is None else [site]

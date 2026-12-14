@@ -18,7 +18,9 @@
 // binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way. With
 // `tauri` the app's development command runs for the whole exploration (its first window, its dev server), and each visit is the
 // app's program again, in a window driven through WebKit's inspector (`webkit.cjs`).
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -28,6 +30,27 @@ const { SourceMap } = require('node:module');
 const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_PLAYWRIGHT || 'playwright-core');
 const app = require('./app.cjs');
 const loginWall = require('./login_wall.cjs');
+
+// ZAP's isolated path (`daodan/core/dynamic/zap.py`): the launcher gives the router as the only proxy and a file with the
+// run's secret. Chromium (Playwright's own `proxy` option, loopback not bypassed) and the script reader (Node's
+// `http.Agent` `proxyEnv`, which follows no redirect) then reach the app only through ZAP, and each exchange with the
+// app leaves as an HMAC of `[method, url, status]` under the secret, as `zap_reader.digest` computes ZAP's: no URL.
+// Without the variable nothing changes.
+const ZAP = process.env.DAODAN_ZAP_PROXY ? { server: process.env.DAODAN_ZAP_PROXY, bypass: '<-loopback>',
+  secret: fs.readFileSync(process.env.DAODAN_ZAP_SECRET_FILE, 'utf8').trim(), seen: [], reads: [] } : null;
+const digest = row => crypto.createHmac('sha256', ZAP.secret).update(JSON.stringify(row)).digest('hex');
+const zapAgent = ZAP && new http.Agent({ proxyEnv: { HTTP_PROXY: ZAP.server } });
+// One script read through ZAP: its text, or a throw; the read counts among the exchanges ZAP must hold.
+const zapGet = address => new Promise((resolve, reject) => {
+  http.get(address, { agent: zapAgent, signal: AbortSignal.timeout(6000) }, response => {
+    ZAP.reads.push(digest(['GET', new URL(address).href, response.statusCode]));
+    const chunks = [];
+    response.on('data', chunk => chunks.push(chunk));
+    response.on('end', () => response.statusCode === 200 ? resolve(Buffer.concat(chunks).toString('utf8'))
+      : reject(new Error('source unavailable')));
+    response.on('error', reject);
+  }).on('error', reject);
+});
 
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
@@ -170,6 +193,7 @@ function scriptReader(api, origin) {
   const get = async from => {
     if (!ownScript(from, origin)) throw new Error('outside the application');
     if (origin === 'file://') return fs.readFileSync(fileURLToPath(from), 'utf8');
+    if (ZAP) return zapGet(from);
     const response = await api.get(from, { maxRedirects: 0 });
     if (!response.ok()) throw new Error('source unavailable');
     return response.text();
@@ -228,7 +252,8 @@ async function ran(cdp, read, origin, unmapped) {
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
 // the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
 async function browserPilot() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
     visit: async () => {
       const context = await browser.newContext();
@@ -338,25 +363,37 @@ const reported = (address, base) => {
 // request. The extra `Network` domain keeps no bodies (buffers of 0 bytes), and the context closes with the visit.
 // A pilot whose context has no events (Tauri's WebKit window) says `counted: false` by leaving it out: no counts.
 async function exchangesOf(context, cdp, origin) {
-  const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Set(), cached = new Set();
+  const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Map(), cached = new Set(), rows = [];
   const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
   context.on('request', request => { if (web(request.url()) && !ownScript(request.url(), origin)) counts.other_origin += 1; });
   context.on('response', response => {
-    if (ownScript(response.url(), origin)) counts[response.fromServiceWorker() ? 'worker' : 'network'] += 1;
+    if (!ownScript(response.url(), origin)) return;
+    counts[response.fromServiceWorker() ? 'worker' : 'network'] += 1;
+    if (ZAP && !response.fromServiceWorker()) rows.push([response.request().method(), response.url(), response.status()]);
   });
   context.on('requestfailed', request => {
     if (!ownScript(request.url(), origin)) return;
     const why = (request.failure() || {}).errorText || 'failed'; // Chromium's error name, never the address
     counts.failed[why] = (counts.failed[why] || 0) + 1;
   });
-  cdp.on('Network.requestWillBeSent', ({ requestId, request }) => { if (ownScript(request.url, origin)) own.add(requestId); });
+  cdp.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    if (ownScript(request.url, origin)) own.set(requestId, [request.method, request.url, null]);
+  });
   cdp.on('Network.requestServedFromCache', ({ requestId }) => { if (own.has(requestId)) cached.add(requestId); });
   cdp.on('Network.responseReceived', ({ requestId, response }) => {
+    if (own.has(requestId)) own.get(requestId)[2] = response.status;
     if (own.has(requestId) && !response.fromServiceWorker && (response.fromDiskCache || response.fromPrefetchCache)) cached.add(requestId);
   });
   await cdp.send('Network.enable', { maxTotalBufferSize: 0, maxResourceBufferSize: 0, maxPostDataSize: 0 });
   // Playwright reports a cache hit as a response too: it is taken out of the network's count.
-  return () => ({ ...counts, network: counts.network - cached.size, cache: cached.size, failed: { ...counts.failed } });
+  // With ZAP, the responses that crossed the network: Playwright's, less one of each the cache served (a multiset difference).
+  const crossed = () => {
+    const left = rows.map(row => JSON.stringify(row));
+    for (const id of cached) { const at = left.indexOf(JSON.stringify(own.get(id))); if (at >= 0) left.splice(at, 1); }
+    return left.map(row => digest(JSON.parse(row))).sort();
+  };
+  return () => ({ ...counts, network: counts.network - cached.size, cache: cached.size, failed: { ...counts.failed },
+    ...(ZAP ? { digest: crossed() } : {}) });
 }
 
 // Every query this run's browser asked for. Text written out of the VM shows it as `?[query]`: Playwright's errors
@@ -369,99 +406,61 @@ const QUERIES = new Set();
 const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
 const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
 
-// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
-// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
-function makeRecorder(running, dir) {
-  if (!dir || !running || !running.child || !running.child.pid) return null;
-  const pid = running.child.pid;
+// The served app's recorder (`app.cjs` serve mode) asked over Daodan's own mark channel, never through ZAP: one TCP
+// connection a mark, the request's id echoed back in one JSON line of at most MARK_CAP bytes, within MARK_SECONDS of
+// silence, else a missed mark. The first mark only clears the startup sites, which the app does not send back.
+const MARK_CAP = 64 * 2 ** 20, MARK_SECONDS = 30;
+function remoteRecorder(address) {
+  const at = address.lastIndexOf(':'), host = address.slice(0, at), port = Number(address.slice(at + 1));
   let seq = 0, missed = 0, answered = 0;
-  const liveReady = () => {
-    const group = new Set(app.members(pid, entry => entry));
-    try {
-      return fs.readdirSync(dir)
-        .filter(file => file.startsWith('ready-'))
-        .map(file => file.slice('ready-'.length).split('-')[0])
-        .filter(one => group.has(one));
-    } catch (error) { return []; }
-  };
-  const readInterval = id => {
-    const prefix = `interval-${id}-`, files = [];
-    try {
-      for (const name of fs.readdirSync(dir)) {
-        if (name.startsWith(prefix) && name.endsWith('.json')) files.push(name);
-      }
-    } catch (error) { /* dir gone */ }
-    return files.sort();
-  };
-  const mergeSites = files => {
-    const merged = new Map();
-    let nodeVersion = null, pythonVersion = null;
-    for (const file of files) {
-      let data;
-      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (error) { continue; }
-      if (data.node) nodeVersion = data.node;
-      if (data.python) pythonVersion = data.python;
-      for (const site of data.sites || []) {
-        const role = site.role || 'call';
-        const key = `${site.file}|${site.line}|${site.column}|${site.name}|${role}`;
-        let entry = merged.get(key);
-        if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
-        for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
-      }
-    }
-    return {
-      sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
-      ...(nodeVersion ? { node: nodeVersion } : {}),
-      ...(pythonVersion ? { python: pythonVersion } : {}),
-    };
-  };
+  const ask = line => new Promise(resolve => {
+    const socket = net.connect({ host, port });
+    let text = '', settled = false;
+    const done = value => { if (!settled) { settled = true; socket.destroy(); resolve(value); } };
+    socket.setEncoding('utf8'); // a character split between two reads stays whole
+    socket.setTimeout(MARK_SECONDS * 1000, () => done(null));
+    socket.on('error', () => done(null));
+    socket.on('end', () => done(null));
+    socket.on('connect', () => socket.write(`${line}\n`));
+    socket.on('data', chunk => {
+      text += chunk;
+      const end = text.indexOf('\n');
+      if (end < 0) return text.length > MARK_CAP ? done(null) : undefined;
+      try { done(JSON.parse(text.slice(0, end))); } catch (error) { done(null); }
+    });
+  });
   return {
     stats: () => ({ missed, answered }),
     async mark() {
-      const id = String(seq++);
-      try {
-        fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, 'seq.tmp'), id);
-        fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
-      } catch (error) { missed += 1; return { ok: false, sites: [] }; }
-      const expected = [...new Set(liveReady())];
-      if (expected.length) {
-        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
-        let sent = 0;
-        for (const target of expected) {
-          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
-        }
-        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
-      } else {
-        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      const id = String(seq++), got = await ask(id === '0' ? `${id} clear` : id);
+      if (!got || typeof got !== 'object' || got.id !== id || got.ok !== true || !Array.isArray(got.sites)) {
+        missed += 1;
+        return { ok: false, sites: [] };
       }
-      const until = Date.now() + (expected.length ? 2000 : 500);
-      let files = [];
-      for (;;) {
-        files = readInterval(id);
-        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
-        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
-        if (Date.now() >= until) break;
-        await sleep(25);
-      }
-      if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
       answered += 1;
-      return { ok: true, interval: id, ...mergeSites(files) };
+      const { id: _id, ...said } = got;
+      return said;
     },
+    stop: () => ask('STOP'),
   };
 }
 
 async function explore(ready, out, name, seeds, pilot, running) {
   const started = Date.now(), origin = originOf(ready.address);
-  const recorder = makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
-  if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
-  pilot = pilot || await browserPilot();
+  // A served app's channel ends it with STOP whatever happens; it answers marks only where its family has a recorder.
+  const remote = process.env.DAODAN_MARKS ? remoteRecorder(process.env.DAODAN_MARKS) : null;
+  const recorder = remote ? (process.env.DAODAN_RECORDER === '0' ? null : remote)
+    : app.makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
   let api;
   try {
+    if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
+    pilot = pilot || await browserPilot();
     api = await apiRequest.newContext();
     await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
   } finally {
-    try { await api?.dispose(); } finally { await pilot.close(); }
+    try { await api?.dispose(); } finally {
+      try { await pilot?.close(); } finally { if (remote) await remote.stop(); } // the visit is over: the app may end
+    }
   }
 }
 
@@ -516,6 +515,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
     };
     tab.close = async () => {
+      if (ZAP && tab.session && tab.exchanges) ZAP.seen.push(...tab.exchanges().digest);
       if (tab.session) await tab.session.close().then(() => { visits.closed += 1; }, () => {});
       tab.session = null;
     };
@@ -705,7 +705,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
-  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, visits, limits: { ...LIMITS, declared: DECLARED }, gaps },
+  // the multiset ZAP's history must equal: every visit's crossed exchanges and the script reads, as HMACs only
+  const passive = ZAP ? { passive: { digest: [...ZAP.seen, ...ZAP.reads].sort(), reads: ZAP.reads.length } } : {};
+  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, visits, limits: { ...LIMITS, declared: DECLARED }, gaps,
+    ...passive },
     (key, value) => typeof value === 'string' ? hide(value) : value));
 }
 

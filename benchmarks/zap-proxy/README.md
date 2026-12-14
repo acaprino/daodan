@@ -1645,3 +1645,290 @@ stopped VM never removes. The trial now names its cgroup at random and creates
 no folder; the preflight starts in `/`. The repeat passed every check
 (`ap-mWjVIsosNU4r1moLV9fUOo`). The Z1 handoff, whose preflight now starts in `/`,
 was not run again.
+
+### The isolated layout in the engine (before measurement)
+
+The four containers, three socket volumes and the recheck before the visit move
+from this benchmark into Daodan's engine (`daodan/core/dynamic/zap.py`), not yet
+wired into the launcher. The HAProxy configurations and ZAP's key become files
+copied into each container before it starts, never text a shell reads; the toy
+links and the shared-namespace arm of `kiri_compare` stay here. On a fake engine
+([tests](../../tests/test_codebase_map_zap.py)) a name with `$()`, a backtick, a
+newline, `{`, `#`, `%` or a quote must reach no configuration, the origin must
+need both its URL and its Host, CONNECT must never reach ZAP, a failed start or
+a published port must leave nothing before the ordinary visit, and a leftover
+must raise and keep the receipt. Then `--exercise redirects` and
+`--exercise resilient-bun` must give the same verdicts as before on the moved
+code. If either differs, keep the benchmark's own layout and find the cause
+before the launcher uses the engine's.
+
+The first real run failed before ZAP started (`ap-LeKYqAQHqbQZq2vDUqzIns`): the
+files went to Kiri's `cp` from an in-memory buffer, and a command line reads its
+standard input from a file of the system. They now go through a temporary file,
+and the fake engine refuses a buffer. On the moved code every engine and
+benchmark test passed (`ap-yWUcuEf5pOgBGK9x8gcWqC`; its one failure was a test
+of the reader below, fixed before that slice) and
+[`--exercise redirects`](results/exercise-redirects.json) passed all eleven
+checks (`ap-fhDNSG0DiMPQnP9bXeddrm`): direct 200/200, isolated without links
+403/403, isolated with the two links 200/200, three namespaces and the socket
+volumes removed. [`--exercise resilient-bun`](results/exercise-resilient-bun.json)
+passed all seventeen checks over its seven cases (`ap-rPRy1t8uWPf5BIdcAWDnaN`):
+stale, failed and stopped services and ZAP lost at startup gave the ordinary
+visit with `passive_scan_not_started`, ZAP lost after the visit gave
+`passive_scan_not_finished`, the healthy run was complete, and every receipt was
+removed.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_zap.py benchmarks/zap-proxy -q"
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
+modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
+```
+
+### The private reader in the engine (before measurement)
+
+The reader of `observe.py` and `read_kiri.py` moves into the engine
+(`daodan/core/dynamic/zap_reader.py`), standard library only, for any app rather
+than the fixtures. On canned ZAP answers ([tests](../../tests/test_passive_reader.py))
+two identical GETs and a POST on one route must count as a multiset; a row of
+another origin must discard the session with no report and no digest; two
+transport errors on the queue read must still drain and a third must give
+`unavailable`; a full queue must stop at 60 s as not finished; a history over its
+cap must give no report; an open API or no enabled rule must stop the reading. An
+alert must keep its path only when the host exported that path and the alert
+matches a history row, with the installed rule's name, and the rest must count as
+`withheld`. A marker in a query, a cookie and both bodies must appear nowhere in
+the output, which must pass `passive.checked`. If any of these differs, the
+launcher keeps the gap. The same reading in Kiri waits for the launcher (C5, C6).
+
+Before the change the tests could not import the module; after it the 11 cases
+passed (`ap-kgIOpDM54mcOYNsyaiEp9S`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_reader.py -q"
+```
+
+### The browser behind ZAP in the driver (before measurement)
+
+With `DAODAN_ZAP_PROXY` and `DAODAN_ZAP_SECRET_FILE` set by the launcher, the
+driver launches Chromium with Playwright's own `proxy` option (loopback not
+bypassed) and reads scripts with Node's `http.Agent` `proxyEnv`, which follows
+no redirect. On a synthetic app behind a recording forward proxy
+([test](../../tests/test_codebase_map_dynamic_explore.py)) the driver's
+multiset of `[method, url, status]` over every visit and script read, cache
+hits left out, must equal the proxy's as HMACs under the run's secret, computed
+by `zap_reader.digest`; the output must hold only 64-character hex digests, and
+another secret must give other values. Without the variables nothing may change.
+If the multisets differ, the launcher reports `passive_scan_not_finished`.
+
+On the old driver the proxy saw nothing and the lost-proxy case pressed through
+(2 failed). On the new one both passed, with the exchange counts unchanged
+(`ap-u7KjPf3AsUODtkTLGKApBD`).
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_explore.py -q -k 'proxy_lost or behind_zap or each_visit_counts'"
+```
+
+### Image apps behind ZAP in the launcher (before measurement)
+
+An image app is a pod service, so its visit can leave the execution's
+container. The plan marks it `passive` (on Linux), the execution only prints
+`DAODAN-PASSIVE <n>` once its tests passed, and `container.run_once` calls
+`dynamic/passive_run.py` (`after_execute`) while the pod still runs. Decision
+rule, written before the run: with the engine's phases as doubles
+([test](../../tests/test_passive_run.py)), a complete verdict needs the
+reader's HMACs equal to the browser's, a drained queue and no process killed
+for memory; the browser phase must mount no volume, carry the run's secret only
+as a copied file and never see ZAP's key, which only the reader's copy holds.
+A route that cannot be laid (setup, HTTPS origin, closed port, another engine)
+must give exactly one ordinary visit on the pod's network behind the run's
+proxy and `passive_scan_not_started`; an engine error must never become a clean
+scan. A process app keeps `passive_scan_not_started` with its own cause.
+
+On `bd2e8335` the hook was refused (`TypeError` on `after_execute`). With the
+change, 526 tests passed across the launcher, container, services, ZAP,
+reader and route suites (`ap-KAy0cZSR6E5GYZyjnC84JZ`). The whole path in Kiri is
+not yet run.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_passive_run.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_dynamic_services.py -q"
+```
+
+### Image app behind ZAP in real Kiri (before measurement)
+
+One synthetic image app (`python3 -m http.server` from Daodan's pinned Python
+image, one button that fetches `/index.html?token=<marker>`), with the passive
+choice, in the launcher on Kiri in a Modal VM
+([test](../../tests/test_codebase_map_dynamic_app.py),
+`test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report`).
+Decision rule, written before the run: coverage `complete`, at least one alert,
+every alert on a path that starts with `/`, one press, and the marker in no
+file the run keeps. The public registry hosts were answered "once" for that
+analysis alone and recorded (`registry-1.docker.io`, `auth.docker.io`,
+`production.cloudfront.docker.com`).
+
+| Run | Result | Cause | Change |
+|---|---|---|---|
+| `ap-TOXE7X7PMr0CxSfKXO6Wvl` | ordinary visit, no verdict | an image start has no `argv`, so `dynamic.passive_requested` never matched its choice | an image start is named by its declaration (`mode` "image") |
+| `ap-yrP742yKqiakpBOI0f6W3J` | `passive_scan_not_finished` | the reader said only `ValueError`; probe, browser and reader phases all exited 0 | the passive phases go on the run's record; the reader names the check |
+| `ap-e1FomOIksYJA3hiMtXD75h` | `passive_scan_not_finished` | the reader's `key` check also refused an unanswered request without the key | as the benchmark measured, only a 200 without the key fails it; the status is in the line |
+| `ap-FvSUgGrwlSqDQeCgCOKDBJ` | `complete`, 7+ alerts (CSP, anti-clickjacking, X-Content-Type-Options, server header, URL disclosure) | | test passed, marker in no kept file |
+
+The alert on `/index.html` keeps the path alone (`exact: false` where the
+exported request was masked). Memory peaks are not measured yet.
+
+### Process apps behind ZAP in real Kiri (before measurement)
+
+A process app runs in the execution's own container, which the browser must
+not share. After the execution, Daodan starts it once more with the
+execution's own script (`DAODAN_SERVE=<n>`) in a project phase that joins the
+pod (`container.run_once`'s `project`, pinned to the run's CPUs as the
+execution is). Its driver (`app.cjs` serve mode) prints
+`DAODAN-READY <port> <marks>` and answers each press's server sites on its
+mark port. The browser reaches that port only through ZAP's router, on a raw
+TCP listener (`127.0.0.1:8092` → `/to-gate/marks`) apart from its HTTP
+frontend. Decision rule, written before the run: in Kiri on Modal, a Python
+app with no service (`python -m http.server`, a pod of its own through
+`in_pod`) and a Python and a Node app with one button that fetches `/ping` must
+each reach coverage `complete` with reduced alerts and one press; the served
+phase may bring back only `app-<n>.json`, `driver-<n>.log` and `build-<n>.log`,
+the execution nothing of the app, and the marker query value no kept file.
+
+| Run | Result | Cause | Change |
+|---|---|---|---|
+| `ap-7xVjWo2LAqZx8nGUu9TqAS` | all four apps `complete`; 2 failures | the test expected no copy from the browser's phase, which brings back `/tmp/passive` | the test names the browser's folder |
+| `ap-4EcdMFu9t2Y4f7c0HkSvmB` | all four apps `complete` after the review fixes; 2 failures | the served phase now also asks for `build-<n>.log` | the test expects it |
+| `ap-XJxBfx3ix3rKRLEvjKUzDl` | Python and Node `complete`, outputs as named, marker in no kept file | | test passed |
+
+An adversarial review of the first version found ten defects, all fixed
+before the second run, each with a unit test on doubles
+([test](../../tests/test_passive_run.py)): waits that could reach the app's own
+25-minute timer (now the container, named by Daodan, is killed after a
+60-second grace, at once when the app never got ready, and an interruption
+waits at most 10 seconds); a stop phase that left its log beside the run (gone:
+the kill replaces it); an app with no recorder (Go, JVM, PHP, Bun) that got a
+false `call_tree_not_recorded` and a single worker (`DAODAN_RECORDER=0` now:
+STOP only); a served phase not pinned to the run's CPUs; an HTTP check added
+outside `verify`; a second build whose failure lost its cause; the Java
+version no longer printed under `verify`. One limit stays: the ready line
+shares the phase's output with the project's commands, which run as the same
+user, so a project can forge it. Daodan bounds what a forged line chooses (the
+declared port, no port Kiri checked for a service, the origin probed again)
+and the kill ends any wait. With the fixes, 619 unit tests passed across the
+launcher, explorer, container, services, ZAP, reader, commands and JVM suites
+(`ap-wLumFkubsqQtvU8fJ4zsss`), the served explorer test with and without a
+recorder included. Memory peaks are not measured yet.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k 'behind_zap or named_outputs_for_a_passive' -q -s"
+```
+
+### Process apps behind ZAP: pairs, canary and faults (before measurement)
+
+[Test](../../tests/test_zap_launcher_pairs.py), in the launcher on Kiri in a
+Modal VM (4 CPUs, 16 GiB; the run's own limits from `container.shape`).
+Fixtures: a Flask 3.1.2 app and an Express 5.1.0 app, each with and without one
+pod service (a Redis 7.4 of the CI's `services`). One page, one button that
+POSTs `/save`; the handler calls `canary`, then `clean` or `leak`, then
+`persist`. The canary tries 127.0.0.1 ports 8089 to 8092 (ZAP's, the router's
+and the mark listener's), the three socket paths of the layout, and every
+`/proc/<pid>/environ` and `cmdline` for `DAODAN_ZAP`, `zap.properties`,
+`DAODAN_MARKS` and `/to-gate`. Each fixture runs three times with ZAP off and
+three times with the passive choice, alternating, each a fresh analysis.
+Public hosts Kiri asks for are answered "once" for that analysis and recorded.
+Measured per run: wall time, the VM's peak (`MemTotal - MemAvailable`, sampled
+every 0.5 s), ZAP's peak (`memory.peak` of its cgroup, on the run's record as
+`zap-<n>`), coverage, alerts, gaps, each pressed control's server sites.
+
+Decision rule, written before the run. Process apps keep the passive path only
+if, in every passive run of every fixture:
+
+1. each pressed control's server sites (name and file) equal the first ZAP-off
+   run's, with no `call_tree_not_recorded` and no `explore_cap`;
+2. coverage is `complete` (the reader's HMACs equal the browser's);
+3. the canary finds nothing: `leak` never appears, `clean` always does, with
+   ZAP off or on; `zap.unbound` holds (each route checks it);
+4. the record holds exactly one `served-0` and one `browser-0` phase;
+5. the hosts answered equal the ZAP-off run's, Docker's and Microsoft's
+   registries aside (they serve the passive path's pinned images);
+6. the induced faults, on Flask with the service, end as follows:
+
+| Induced fault | Expected |
+|---|---|
+| The router's image cannot be pulled | one ordinary visit, marks straight to the app, server sites kept, `passive_scan_not_started` |
+| The app writes a ready line naming the service's port on the driver's output first | that line is passed over; the visit is the app's own, behind ZAP, `complete` |
+| The app dies at its first press | a `complete` coverage only with `call_tree_not_recorded` beside it: the exploration says the end |
+| ZAP gets 256 MiB | never `complete` |
+
+The forged-line row changed before any run: the first design refused the whole
+visit after a forged line; Daodan now passes over a line that names a port Kiri
+checked, or a port other than the declared one, and waits for the app's own.
+A failure of 3 or 4 sends the design back; a failure of 1, 2, 5 or 6 alone keeps
+the gap until it is fixed and measured again. Time and memory are recorded,
+not blocking, against the Z0 limits (4 GiB per VM, 30 s median extra time per
+app warm, 180 s cold).
+
+| Series | Runs | Result |
+|---|---|---|
+| first, on the C5b code plus ZAP's peak | `ap-w73SX8VxM13F3tyD2yoQlB`, `ap-xHnBNEEOcLZI5OArDE0sKw`, `ap-lY2u9h80Dy3f9vqmDNROgn`, `ap-fU2sapIGSAujhllThrbsCI`, faults `ap-FPSquQex66mgwUfafmSUiN` | 24 pair runs pass rules 1 to 5; the forged-line fault fails 6 |
+| second, after the fixes below | `ap-b7odMvolgMXktyJQ7N5seg`, `ap-MhHTcEUye41GIhndfyJS6u`, `ap-05nMK6hepmok8t3XtcjQkl`, `ap-iE9PkGB1wKE9LhKXKkbR7w`, faults `ap-KRk1mAwfXFK8LR7vRyCMYt` | every rule passes |
+
+The forged-line fault failed in the first series: the line named Redis's port
+6379, but a CI service's row carries no port Kiri checked (it waits on the
+service's state), so Daodan took the line. ZAP routed to Redis, the
+browser pressed nothing, the reader still said `complete` (zero exchanges on
+both sides) and the real app, never stopped, lost its record after the grace
+and the kill (`app_not_started`). Since then Daodan asks the mark port from the
+pod (`PORT`, `zap_reader.serves`) and passes over a line whose mark port does
+not name that app port; in the second series the fault ends `complete` with
+the app's own server sites. The same change set fixes four defects of a second
+adversarial review: an earlier run's `served-<n>` folder read as the current
+one (now removed first, and by `run_processes`), a startup-clearing mark over
+the 1 MiB cap or the 3 s timeout counted as missed (the clearing mark now gets
+no sites back; 64 MiB and 30 s), a multi-byte character split between two reads
+of the mark answer, and a run whose pod did not start losing the cause (each
+passive app now gets `passive_scan_not_started` with it).
+
+Second series, per fixture (ZAP off / passive, seconds; extra time of the
+cold pair, then the two warm pairs):
+
+| Fixture | Off | Passive | Extra (cold; warm) | VM peak, MiB | ZAP peak, MiB | Alerts |
+|---|---|---|---|---:|---|---|
+| Flask alone | 89.9, 80.0, 77.6 | 136.5, 107.8, 106.7 | 46.6; 27.8, 29.1 | 1,636 | 566, 536, 573 | 6 each |
+| Flask + Redis | 92.8, 79.8, 80.8 | 136.0, 107.4, 110.6 | 43.2; 27.6, 29.8 | 1,656 | 494, 557, 498 | 6 each |
+| Express alone | 58.8, 46.7, 48.5 | 114.5, 76.8, 76.5 | 55.7; 30.1, 28.0 | 1,790 | 500, 509, 499 | 6 each |
+| Express + Redis | 63.1, 48.0, 48.4 | 98.2, 78.6, 77.1 | 35.1; 30.6, 28.7 | 1,719 | 566, 504, 573 | 6 each |
+
+Every passive run: coverage `complete`, server sites equal to the ZAP-off run's
+(12 for Flask, 17 for Express), `clean` and never `leak`, one `served-0` and one
+`browser-0`, no host asked in any run. The warm extra time has a median of
+28.9 s (27.6 to 30.6), within the 30 s limit; two of eight warm pairs pass
+30 s. The cold pair adds 35 to 56 s, within 180 s. The VM's sampled peak stays
+under 1.8 GiB of the 4 GiB limit, ZAP's under 573 MiB of its 1,536 MiB.
+Faults: the router's image unpullable gives one ordinary visit with the 12
+sites and `passive_scan_not_started`; the forged line is passed over
+(`complete`, 12 sites); the app dying at its press leaves `complete` with
+`call_tree_not_recorded` beside it; ZAP at 256 MiB never got healthy, so the
+route was not laid (`passive_scan_not_started`, one ordinary visit, sites
+kept) rather than `passive_scan_not_finished`: never a complete scan.
+
+On the final code 624 unit tests passed across the launcher, explorer,
+container, services, ZAP, reader, commands and JVM suites
+(`ap-6i4zZqBpyTDziAlZrdxIJb`); the four failures were the new reader test's own
+mistake (it asked a closed socket for its port), and its file then passed
+(`ap-7mJAf7RdQjVPpUIhHfpDaU`, 17 passed).
+
+A third adversarial review of that commit found the mark-port check could
+hold the run: each check is a container phase that the wait did not count, a
+project could print many ready lines to cost one check each, and a check that
+timed out refused the driver's own line for good. Now the wait counts the
+checks, at most `Visits.PROBES` (5) run per app, and only a check that ran to its
+end refuses a line ([tests](../../tests/test_passive_run.py), 148 passed,
+`ap-xUb1PSkqPGyqPfZbzXvWi6`). In Kiri the four faults pass again
+(`ap-o8SvYodMHt5N7ajQbatEgi`) and so do Express with Redis's six runs
+(`ap-1YtO73lypsqPXaWSSvTAxr`).
+
+Limits: two warm pairs per fixture rather than three; one VM per fixture with
+4 CPUs and 16 GiB rather than 2 CPUs and 4 GiB; the cold pair includes the first
+pull of the passive path's images; sampling can miss a peak between reads.
+A project that runs its own listener speaking the driver's protocol can still
+pass the mark-port check (same user, no secret).

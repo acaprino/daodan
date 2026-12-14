@@ -135,12 +135,15 @@ part, and the limits of a view, are in [Depth](../../concepts/map-model.md#depth
 3. `levels` reads the natures to build: `persone`, `codice` and `fisico` (`SUPPORTED_LEVELS`), and `fisico` only
    beside `codice`. Without `levels` the view shows `codice` and `fisico`, plus `persone` when the envelope has UI
    nodes.
-4. `_edges` lifts each relation to the node that shows each of its ends and sums the relations between the same
-   two shown nodes.
-5. `_filter` applies the nature filter: `mode` `highlight` marks the other nodes `dim`; `hide` drops them and
-   contracts the arrows through them with `system_levels._contract`, within `MAX_PATHS` steps.
-6. With `profile`, only relations common to all profiles or of that profile enter, and what the profile deploys
-   comes with the view (`_deployments`).
+4. `_view_relations` selects the named profile's relations and the common ones. With no profile selected,
+   all profiles enter the view. A selected profile also supplies its deployments (`_deployments`).
+5. `_edges` lifts each relation to the node that shows each end. It computes the
+   [summary](../../concepts/map-model.md#summarised-arrows) from every relation in the group. It orders
+   relations by reference before taking the first 20 sites. Calls with the same reference are ordered
+   by path, line and resolver. The graph and the flow use the same arrow identifier (`_edge_key`).
+6. `_filter` applies the nature filter. `highlight` dims the other nodes. `hide` retains dense junctions
+   as dim nodes and calls `system_levels._contract` to [project arrows through hidden nodes](hidden-node-projection.md).
+   Each path uses at most one named profile.
 
 `flows_list` answers the summary of every flow and `flow` one flow step by step with the same opening; a closed
 group the flow crosses lists in `to_prove` the paths no arc inside it joins
@@ -168,9 +171,9 @@ App, through `/api/app/map`.
   `path:line`.
 - `system_map.load` answers the recorded map with the project's declared records (`codebase-system-map.json`) over
   it, verified again on the current snapshot.
-- `system_levels.view(system, flow, levels, links)` shows one flow at the asked natures: a node at the first asked
-  nature it has, an arrow between two shown nodes through hidden ones (`_contract`) at the grade of its weakest
-  step. `inside` opens one node.
+- `system_levels.view(system, flow, levels, links)` shows each node at the first requested nature it has.
+  It uses the [same projection](hidden-node-projection.md#contract) to combine steps of the named flow,
+  checking the storage keys at hidden entities. `inside` opens one node.
 
 ### Project file (`project_rows.py`, `project_file.py`)
 
@@ -263,15 +266,13 @@ seconds for reads, never for posts.
 
 ## Gaps
 
-This service emits no gap kind of the pipeline. Its gaps are `{refs, reason}` records
-([meaning](../../concepts/gaps.md)). Those of the envelope are listed in its
-[specification](../../specs/visual-envelope.md#gaps), with one more for a file whose calls reach `LIMIT`
-(`file_symbols`). The views add two:
+The service reports [gaps](../../concepts/gaps.md) in the answer where they arise.
 
-| Reason | Cause |
+| Answer | Where to look |
 |---|---|
-| `path budget of 2000 steps spent: paths not followed` | the contraction of hidden paths stopped (`MAX_PATHS`) |
-| `no arc inside <group> joins what enters it to what leaves it` | a flow crosses a closed group unproved |
+| Graph (`app_view.view`) | `gaps` carries the [envelope gaps](../../specs/visual-envelope.md#gaps) and any gaps from reading opened files, including the call limit in `file_symbols`. The graph uses `refs` and `reason` for a projection gap. |
+| Flow (`app_view.flow`) | `gaps` comes from the flow or its selected variant. A path through a closed group whose entry and exit lack an internal connection appears separately in [`to_prove`](../../concepts/map-model.md#following-a-flow-across-groups). |
+| System map (`system_levels.view`) | A refused step or incompatible storage keys on a path appear in [projection gaps](hidden-node-projection.md#gaps) with endpoints, intermediate nodes and cause. |
 
 Limits that are not gaps in the data:
 

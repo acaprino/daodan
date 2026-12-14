@@ -1282,19 +1282,21 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
           limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
-          entrypoint: str | None = None) -> dict:
+          entrypoint: str | None = None, box: str | None = None) -> dict:
     """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
     capabilities) after its name: its record, with the outputs brought back; with `commit`, a container that exited
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
     answer). Its log is `<name>.log`, or with `log` the end of `<log>.log`, which an earlier phase began. `paused`:
-    while it holds, the time does not count against `timeout` (`attached`)."""
+    while it holds, the time does not count against `timeout` (`attached`). `box` names the container, so that its
+    caller can end it while it runs (`passive_run`)."""
     # Pin the parent of the whole phase, including CI pre-steps and package lifecycle scripts.
     # The original argv stays intact. Only the built-in project images opt in.
-    if limits.get("workers") and name in ("prepare", "execute", "steps", "generate", "node-restore", "node-generate"):
+    if limits.get("workers") and (name in ("prepare", "execute", "steps", "generate", "node-restore", "node-generate")
+                                  or name.startswith("served-")):  # a process app served again, as in the execution
         from daodan.core import preparation
         pin = preparation.parallelism(**limits["workers"])
         command = ["sh", "-c", pin + '\nexec "$@"', "daodan-workers", *command]
-    box = f"daodan-{uuid.uuid4().hex[:12]}"
+    box = box or f"daodan-{uuid.uuid4().hex[:12]}"
     args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
             "--security-opt", "no-new-privileges", "-w", WORKDIR]
@@ -1907,6 +1909,8 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 item["ports"] = exposed(run, row["pinned"])
             if not item["ports"] or reached(run, network, item["ports"]):
                 row["outcome"] = "ready"
+                if item["ports"]:  # what Kiri checked, and the passive route admits (`passive_route.admitted`)
+                    row["ports"] = item["ports"]
             elif late:
                 row.update(outcome="failed", cause=f"its ports {' '.join(item['ports'])} accepted no connection in "
                                                    f"{limit} s")
@@ -2178,7 +2182,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
-             replay_execution: bool = True) -> dict:
+             replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
+             in_pod: bool = False) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2217,6 +2222,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     With `generate` (`preparation.rebuild`'s lines: the lifecycle scripts of the packages the preparation restored
     without them), a phase behind the proxy runs it after the preparation, as its user, its output in `prepare.log`;
     the CI's steps then run in a phase of their own after it (`T3.A.6d`).
+    With `after_execute`, once the execution exited and while the pod and its services still run, it is called with
+    the run's `{engine, network, services, rows, boxes, egress, limits, out_dir, project, paused}` (the pod's
+    services as started, Kiri's rows for them and their containers, the pod's own proxy), and what it returns joins
+    the result: the passive visit behind ZAP (`dynamic.passive_run`). `project(name, env, out_dir, outputs, timeout,
+    box)` is the one way it runs the project's code: a phase exactly like the execution (its image, copy, volumes,
+    user, network, environment and CPU pin) with `env` added, in the container `box`, on the run's record, as the
+    visit of a process app needs its app served once more (`DAODAN_SERVE`); `paused` says while a person's answer
+    holds the run. `in_pod`: the execution runs in a pod even with no service, so that hook has one to join. When
+    the pod did not start, the hook gets only `{out_dir, cause}`.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     _check_out_dir(project, out_dir)
@@ -2248,6 +2262,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
     execution_started = False
+    started: list[dict] = []  # the pod's services as Kiri started them, in their order (`start_services`)
     run = running(found, token)  # what the engine keeps for this run, on record before it exists (`hold`)
     mark = HELD.set(run)
     service_images = []
@@ -2367,7 +2382,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 for item in served:
                     append_record(record, {**mask_row(item, hide), "engine": found.name})
                 if services:
-                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause")
+                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause", "ports")
                                            if key in item} for item in served]
                     said.services.extend(result["services"])
 
@@ -2431,7 +2446,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout)
                     if pod:
                         joined = f"container:{pod}"
-                        served += start_services(engine_cli, pinned, joined, limits, token, copy)
+                        started = start_services(engine_cli, pinned, joined, limits, token, copy)
+                        served += started
                     else:
                         served, pinned = served + unstarted(failure), []
                 user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
@@ -2484,13 +2500,16 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                               "update Daodan: its Kiri must commit a container")
                 run_copy, based, image = None, image, kept_image or image
             firewall()  # a run without a preparation is behind the proxy all the same
-            if pinned and joined is None:
+            unpodded = None
+            if (pinned or in_pod) and joined is None:
                 pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
                     joined = f"container:{pod}"
-                    served += start_services(engine_cli, pinned, joined, limits, token, copy)
+                    started = start_services(engine_cli, pinned, joined, limits, token, copy)
+                    served += started
                 else:
                     served += unstarted(failure)
+                    unpodded = failure
             report()
             # Beyond this boundary the command may have performed actions, even
             # when no output came back. A late approval can still retry preparation.
@@ -2503,6 +2522,22 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
             if "cause" in row:
                 result["cause"] = row["cause"]
+            if after_execute and joined and row.get("outcome") == "exited":
+                def project(name: str, more: dict, folder: Path, wanted: Outputs, seconds: float, box: str) -> dict:
+                    served = phase(found, name, image=image, command=command, network=joined,
+                                   env={**proxied, **more}, limits=limits, timeout=seconds, copy=run_copy,
+                                   outputs=wanted, out_dir=folder, volumes=mounts, flags=execute_flags,
+                                   paused=paused(), entrypoint=entrypoint, box=box)
+                    append_record(record, hidden(served))
+                    return served
+
+                result.update(after_execute({
+                    "engine": found, "network": joined, "services": pinned, "rows": started,
+                    "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
+                    "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir, "project": project,
+                    "paused": paused()}))
+            elif after_execute and unpodded and row.get("outcome") == "exited":  # no pod to join: the hook says why
+                result.update(after_execute({"out_dir": out_dir, "cause": f"the run's pod did not start: {unpodded}"}))
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap

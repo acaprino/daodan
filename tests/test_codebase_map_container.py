@@ -2765,11 +2765,17 @@ class BuildImageTest(unittest.TestCase):
               "wait": "ports", "ports": ["8000"], "wait_seconds": 90}],
             "container:pod", {"memory": 2**30, "pids": 128}, "abc",
         )
-        self.assertEqual(rows[0]["outcome"], "ready")
+        self.assertEqual((rows[0]["outcome"], rows[0]["ports"]), ("ready", ["8000"]))
         # Reached probe checked explicit port 8000 without needing `image inspect`
         reach = next(c for c in calls if c[:2] == ("run", "--rm"))
         self.assertEqual(reach[-1], "8000")
         self.assertFalse(any(c[:2] == ("image", "inspect") for c in calls))
+        # Ready by its health check alone: no port Kiri checked, none on its row
+        rows = container.start_services(
+            fake_run, [{"name": "db", "image": "db", "pinned": "db", "host": "localhost", "env": {}, "args": [],
+                        "command": []}], "container:pod", {"memory": 2**30, "pids": 128}, "abd")
+        self.assertEqual(rows[0]["outcome"], "ready")
+        self.assertNotIn("ports", rows[0])
 
 
 if __name__ == "__main__":

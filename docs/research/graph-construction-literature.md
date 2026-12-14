@@ -193,8 +193,10 @@ projects with the decision rule written first ([`AGENTS.md`](../../AGENTS.md)).
 
 ## Projecting edges through hidden nodes
 
-This section supports [projection by hidden component](../adr/2026-12-13-project-simple-paths-by-hidden-component.md)
-in `daodan/core/system_levels.py`. Which evidence survives when a user hides intermediate nodes?
+Which evidence survives when a user hides intermediate nodes? These results inform the
+[projection decision](../adr/2026-12-13-project-simple-paths-by-hidden-component.md).
+[Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) follows an example
+through the service.
 
 ### Results in the literature
 

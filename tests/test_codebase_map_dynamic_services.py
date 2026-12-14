@@ -1738,6 +1738,37 @@ class PodTest(unittest.TestCase):
         assert not any("example/api:old" in str(call) for call in self.calls())
         remove.assert_called_once_with(self.engine, tag, "receipt")
 
+    def test_after_execute_gets_the_running_pod_once_the_execution_exited(self):
+        seen = []
+        hook = lambda run: seen.append({**run, "running": [c[-1] for c in self.created("daodan-svc-")]}) or {"x": 1}
+        result = self.run_operation([{"name": "daodan-app-0", "local_image": True, "image": "daodan-app-000000000001"}],
+                                    after_execute=hook)
+        [run] = seen
+        assert result["x"] == 1 and run["network"].startswith("container:") and run["egress"] == "http://proxy:3128"
+        assert [row["outcome"] for row in run["rows"]] == ["ready"] and run["running"] == ["daodan-app-000000000001"]
+        assert len(run["boxes"]) == 1 and run["boxes"][0].startswith("daodan-svc-") and run["out_dir"] == self.out.resolve()
+        seen.clear()
+        self.run_operation([], after_execute=hook)  # no pod: no visit behind ZAP
+        assert not seen
+
+    def test_the_hook_serves_the_project_once_more_in_a_pod_of_its_own_in_a_container_it_names(self):
+        seen = []
+
+        def hook(run):
+            seen.append({**run["project"]("served-0", {"DAODAN_SERVE": "0"}, self.out, [], 30, "daodan-served-abc"),
+                         "paused": run["paused"]})
+            return {}
+        self.run_operation([], after_execute=hook, in_pod=True)  # no service, and a pod all the same
+        [served] = self.created("daodan-served-abc")
+        assert "DAODAN_SERVE=0" in served and served[served.index("--network") + 1].startswith("container:")
+        assert seen[0]["phase"] == "served-0" and seen[0]["outcome"] == "exited"
+        rows = [json.loads(line) for line in (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()]
+        assert any(row["phase"] == "served-0" for row in rows)  # on the run's record, as the execution is
+        seen.clear()
+        with mock.patch.object(container, "start_pod", return_value=(None, "the engine refused the pod")):
+            self.run_operation([], after_execute=lambda run: seen.append(run) or {}, in_pod=True)
+        assert seen == [{"out_dir": self.out.resolve(), "cause": "the run's pod did not start: the engine refused the pod"}]
+
     def test_a_dependency_can_also_be_an_app_under_its_compose_alias(self):
         web, api = "daodan-app-000000000001", "daodan-app-000000000002"
         result = self.run_operation([

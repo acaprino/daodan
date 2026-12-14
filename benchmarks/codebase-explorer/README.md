@@ -9,8 +9,9 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 
 ## Hidden node projection
 
-The [projection decision](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
-concerns the service before layout. Run the cases on Modal from the repository root.
+These cases measure how the service [projects arrows through hidden nodes](../../docs/architecture/services/hidden-node-projection.md)
+before layout. The [decision record](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
+explains the alternatives. Run the cases on Modal from the repository root.
 
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_map_contraction.py -q -s"
@@ -62,6 +63,25 @@ the chain required 108.09 MiB of traced allocations at peak. The shared junction
 40,000 edges and 18,656,000 bytes. These synthetic cases isolate specific costs. Other directed
 cycles can require exponential search and other graph shapes can produce quadratic output.
 Timings are diagnostics. Rendering and layout are measured separately below.
+
+### Grouping before projection
+
+The exhaustive comparison starts at `system_levels._contract`. The
+[grouping tests](../../tests/test_codebase_map_app.py) also check the input to projection.
+Reversing the relations must give identical grouped and projected edges, including references and sites.
+
+Use the first two relations from [`natured()`](../../tests/test_codebase_map_app.py). Give the gateway
+call profile `prod` and condition `first`. Copy it with a new reference, target `file:api/main.py`,
+status `inferred` and condition `second`. Leave the API module closed. Run both orders of the two calls,
+followed by the common edge to Stripe, with `natures=["logico"]` and `mode="hide"`.
+
+| Modal run on 14 December 2026 | Module call first | File call first |
+|---|---|---|
+| [First relation supplied the summary](https://modal.com/apps/alfio-caprino/main/ap-glSmIvZpK6RPHv5WhX5ol2) | `confirmed`, condition `first` | `inferred`, condition `second` |
+| [Weakest status and shared condition](https://modal.com/apps/alfio-caprino/main/ap-LJQrCprn0ONYZ58iGDa33L) | `inferred`, no shared condition | `inferred`, no shared condition |
+
+Both orders now give the same [grouped edge](../../docs/concepts/map-model.md#summarised-arrows).
+The projected arrow keeps all three references.
 
 ## Component
 

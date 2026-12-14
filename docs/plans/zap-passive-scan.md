@@ -124,6 +124,13 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   Un redirect da solo non autorizza alcuna destinazione. Conservare le risposte
   e la politica di rete. Ricavare l'origine HTTP dall'app pronta. Con app HTTPS
   lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
+  `passive_route.admitted` legge solo le specifiche dei servizi della corsa e le righe di Kiri, pronte e con
+  le porte verificate ([prova](../../tests/test_passive_route.py)). Manca la prova in Kiri con il percorso acceso.
+  La rete isolata sta nel motore, non ancora collegata al launcher (`daodan/core/dynamic/zap.py`,
+  [prova](../../tests/test_codebase_map_zap.py)): configurazioni e chiave come file copiati, ricontrollo dei
+  servizi subito prima della visita, pulizia verificata con ricevuta propria. Il benchmark la usa.
+  Decisione del proprietario del 2026-12-13: il percorso copre ogni app, anche quelle avviate come processo,
+  senza perdere la registrazione delle funzioni lato server.
 - [x] Interrompere [avvio, visita e lettura](../../benchmarks/zap-proxy/results/exercise-interrupt.json)
   su base `15dc7a05`. Provare separatamente la [coda con due messaggi](../../benchmarks/zap-proxy/results/exercise-pending.json).
   Dopo la terminazione forzata del processo proprietario, Kiri rimuove le risorse registrate
@@ -197,9 +204,38 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   passa 644 test e 55 sottotest. La suite standard salta sette casi che richiedono
   una VM Kiri e uno specifico di Windows.
 - [ ] Offrire la scelta nell'App e in MCP solo dopo la verifica della piattaforma. Nessuna review può autorizzare l'avvio.
-- [ ] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
+- [x] In `dynamic/runner.py` e `container.phase` usare solo il percorso isolato verificato in Z1.
   Conservare il collegamento fra azioni e funzioni osservate. Eseguire i controlli prima di avviare
   il browser.
+  Le app immagine (servizi del pod) sono collegate: il piano le segna `passive` su Linux, l'esecuzione lascia
+  solo il segno `DAODAN-PASSIVE <n>` dopo i test, e `container.run_once(after_execute=...)` chiama
+  [`dynamic/passive_run.py`](../../daodan/core/dynamic/passive_run.py) col pod ancora vivo: porta controllata da Kiri,
+  sonda TLS, `zap.route`, browser in una fase propria dietro il router (nessun volume, segreto delle HMAC in un file
+  copiato), lettore nello spazio di rete di ZAP, verdetto in `passive-<n>.json` letto da `passive.checked`.
+  Se la rotta non si stende resta una sola visita ordinaria con `passive_scan_not_started`; HMAC diverse, coda non
+  esaurita o un processo ucciso per memoria danno `passive_scan_not_finished`.
+  [Prova](../../tests/test_passive_run.py) con le fasi come doppioni (526 test verdi su Modal,
+  `ap-KAy0cZSR6E5GYZyjnC84JZ`; rosso del gancio su `bd2e8335`: `TypeError` su `after_execute`).
+  In Kiri su Modal un'app immagine sintetica arriva a copertura `complete` con avvisi ridotti e nessun valore
+  della query nei file conservati (`ap-FvSUgGrwlSqDQeCgCOKDBJ`, [quattro corse](../../benchmarks/zap-proxy/README.md#image-app-behind-zap-in-real-kiri-before-measurement)):
+  la prima ha trovato che la scelta passiva non valeva per un avvio da immagine, corretto.
+  Le app processo sono collegate (decisione del proprietario: ogni app): dopo l'esecuzione lo stesso script le
+  riavvia con `DAODAN_SERVE=<n>` in una fase del progetto che entra nel pod, con il pin CPU dell'esecuzione; il
+  driver risponde ai segni di ogni pressione su un canale TCP del router separato dalle pagine (`127.0.0.1:8092`),
+  così la registrazione lato server resta. In Kiri su Modal Python senza servizi, Python e Node arrivano a copertura
+  `complete` ([tre corse](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-in-real-kiri-before-measurement),
+  `ap-4EcdMFu9t2Y4f7c0HkSvmB`, `ap-XJxBfx3ix3rKRLEvjKUzDl`). La revisione avversaria ha trovato dieci difetti, corretti
+  prima della seconda corsa (attese limitate con kill del container, nessuna fase di stop, app senza registratore,
+  pin CPU, causa della seconda build). Limite residuo: la riga `DAODAN-READY` si può falsificare dal progetto, che
+  gira con lo stesso utente; Daodan ne limita gli effetti.
+  [Accettazione Z2](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-pairs-canary-and-faults-before-measurement)
+  in Kiri su Modal: Flask ed Express, con e senza un Redis del CI, tre corse con ZAP spento e tre passive ciascuno.
+  Ogni corsa passiva: copertura `complete`, funzioni lato server uguali alla corsa senza ZAP, canary che non trova
+  nulla, una sola fase `served-0` e una `browser-0`. Tempo in più a caldo mediano 28,9 s (limite 30 s), a freddo
+  35-56 s (limite 180 s); picco della VM sotto 1,8 GiB, di ZAP sotto 573 MiB (`zap.peak`, riga `zap-<n>` del
+  registro). La prima serie ha trovato che una riga `DAODAN-READY` falsa con la porta di un servizio del CI passava,
+  perché quella riga di Kiri non ha porte controllate: ora Daodan chiede `PORT` alla porta dei segni dal pod e la
+  seconda serie passa anche quel guasto. Restano due coppie a caldo per fixture invece di tre e una VM da 4 CPU.
 - [x] In `4ee5cb2a` [limitare le copie da Kiri](../../benchmarks/zap-proxy/README.md#kiri-output-isolation-before-measurement)
   ai file ordinari previsti per il gruppo con richiesta passiva. Verificare su Python e Node
   le chiamate a `fetch`, i file ricevuti, l'azione osservata e la lacuna di isolamento.
@@ -212,10 +248,16 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   per visita, senza aggiungere richieste. Se il proxy cade, conservare le osservazioni già raccolte.
   I [conteggi](../../benchmarks/zap-proxy/README.md#browser-exchange-accounting-before-measurement)
   coprono ciò che il contesto del browser riporta: non provano che ogni scambio sia stato visto.
-- [ ] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
+- [x] Confrontare in Kiri metodo, URL, stato e molteplicità degli scambi con la cronologia ZAP.
   Escludere i record temporanei e scartare la sessione se contiene un'origine inattesa.
   Verificare che l'analisi passiva sia attiva e la coda esaurita prima di leggere gli avvisi.
   Tenere separati esito dell'esplorazione, copertura e numero di avvisi.
+  Il lettore privato sta nel motore (`daodan/core/dynamic/zap_reader.py`, [prova](../../tests/test_passive_reader.py)):
+  pagine di cronologia, HMAC per corsa del multinsieme `[metodo, URL, stato]`, avvisi solo su percorsi già
+  esportati e con il nome della regola installata, gli altri contati come `withheld`. In Kiri le HMAC del lettore
+  sono uguali a quelle del browser in tutte le 24 corse passive dell'[accettazione Z2](../../benchmarks/zap-proxy/README.md#process-apps-behind-zap-pairs-canary-and-faults-before-measurement)
+  e nell'app immagine (`ap-FvSUgGrwlSqDQeCgCOKDBJ`); il lettore scarta i record temporanei (tipo 0), rifiuta la
+  sessione con un'origine inattesa e controlla regole passive attive e coda esaurita prima degli avvisi.
 - [x] In `11d06fd0` ridurre gli indirizzi HTTP nei campi strutturati del pilota e nelle voci della mappa.
   Le [prove di riservatezza](../../benchmarks/zap-proxy/README.md#browser-output-privacy-before-measurement)
   distinguono due visite con query diverse e controllano l'intero JSON di login.
@@ -224,6 +266,8 @@ interruzioni e pulizia con la JVM nel guest. Questi risultati valgono solo per q
   Esportare solo i campi ammessi dalla specifica. Omettere frammenti dubbi, percorsi sensibili,
   valori di query, cookie, credenziali e corpi anche negli errori. Provare con segreti sintetici
   assenti dai file `.env`. Controllare anche gli output ordinari di esplorazione e i log.
+  Con `DAODAN_ZAP_PROXY` il driver esce solo dal proxy e scrive il multinsieme degli scambi come HMAC per
+  corsa, uguale a quello del proxy registratore ([prova](../../tests/test_codebase_map_dynamic_explore.py)).
 - [x] In `da459f32` una [richiesta esplicita](../../tests/test_codebase_map_dynamic_app.py) esclude il
   riuso della visita in lettura e scrittura. Verificati richiesta ripetuta, revoca, esito contraffatto
   nell'output ordinario e [invalidazione dei collegamenti](../../benchmarks/zap-proxy/test_delivery.py).

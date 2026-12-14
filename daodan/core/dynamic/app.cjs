@@ -51,6 +51,7 @@ function appEnv() {
 function startApp(cwd, command, more = {}) {
   const extra = { ...appEnv(), ...more };
   const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
+  for (const key of ['DAODAN_SERVE', 'DAODAN_SERVE_SECONDS']) delete env[key]; // the driver's, never the app's
   for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
     if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
   }
@@ -213,6 +214,138 @@ function failureDetail(text) {
   return error && !end.includes(error.trim()) ? `${error.trim().slice(0, 400)} | ${end}` : end;
 }
 
+// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
+// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
+function makeRecorder(running, dir) {
+  if (!dir || !running || !running.child || !running.child.pid) return null;
+  const pid = running.child.pid;
+  let seq = 0, missed = 0, answered = 0;
+  const liveReady = () => {
+    const group = new Set(members(pid, entry => entry));
+    try {
+      return fs.readdirSync(dir)
+        .filter(file => file.startsWith('ready-'))
+        .map(file => file.slice('ready-'.length).split('-')[0])
+        .filter(one => group.has(one));
+    } catch (error) { return []; }
+  };
+  const readInterval = id => {
+    const prefix = `interval-${id}-`, files = [];
+    try {
+      for (const name of fs.readdirSync(dir)) {
+        if (name.startsWith(prefix) && name.endsWith('.json')) files.push(name);
+      }
+    } catch (error) { /* dir gone */ }
+    return files.sort();
+  };
+  const mergeSites = files => {
+    const merged = new Map();
+    let nodeVersion = null, pythonVersion = null;
+    for (const file of files) {
+      let data;
+      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (error) { continue; }
+      if (data.node) nodeVersion = data.node;
+      if (data.python) pythonVersion = data.python;
+      for (const site of data.sites || []) {
+        const role = site.role || 'call';
+        const key = `${site.file}|${site.line}|${site.column}|${site.name}|${role}`;
+        let entry = merged.get(key);
+        if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
+        for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
+      }
+    }
+    return {
+      sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
+      ...(nodeVersion ? { node: nodeVersion } : {}),
+      ...(pythonVersion ? { python: pythonVersion } : {}),
+    };
+  };
+  return {
+    stats: () => ({ missed, answered }),
+    async mark() {
+      const id = String(seq++);
+      try {
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'seq.tmp'), id);
+        fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
+      } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      const expected = [...new Set(liveReady())];
+      if (expected.length) {
+        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
+        let sent = 0;
+        for (const target of expected) {
+          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
+        }
+        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
+      } else {
+        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      }
+      const until = Date.now() + (expected.length ? 2000 : 500);
+      let files = [];
+      for (;;) {
+        files = readInterval(id);
+        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
+        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
+        if (Date.now() >= until) break;
+        await sleep(25);
+      }
+      if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
+      answered += 1;
+      return { ok: true, interval: id, ...mergeSites(files) };
+    },
+  };
+}
+
+// Serve mode (`DAODAN_SERVE`, a passive process app's second start after the execution, `passive_run`): the app
+// starts as in `run`, and once it is ready the driver prints `DAODAN-READY <port> <marks>` on its own output and
+// answers its mark channel on `127.0.0.1:<marks>` (a port the kernel gives before the app starts): a line `<id>` gets
+// `{id, ...recorder.mark()}` in one line, `STOP` ends the visit, as `DAODAN_SERVE_SECONDS` does. One mark at a time.
+function listening(server) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen({ host: '127.0.0.1', port: 0 }, () => resolve(server.address().port));
+  });
+}
+
+async function serve(argv) {
+  const seconds = Number(process.env.DAODAN_SERVE_SECONDS) || 600;
+  const marks = net.createServer();
+  const port = await listening(marks);
+  let stop;
+  const stopped = new Promise(resolve => { stop = resolve; });
+  let turn = Promise.resolve();
+  await run(argv, async (ready, out, name, running) => {
+    const recorder = makeRecorder(running, appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
+    marks.on('connection', socket => {
+      let text = '', heard = false;
+      socket.setTimeout(10000, () => socket.destroy());
+      socket.on('error', () => socket.destroy());
+      socket.on('data', chunk => {
+        if (heard) return;
+        text += chunk;
+        const end = text.indexOf('\n');
+        if (end < 0) { if (text.length > 64) socket.destroy(); return; }
+        heard = true;
+        const line = text.slice(0, end).trim();
+        if (line === 'STOP') { socket.end(); stop(); return; }
+        if (line === 'PORT') { socket.end(`${JSON.stringify({ port: ready.port })}\n`); return; } // Daodan's check
+        // an id is a decimal, ` clear` on the mark that only clears the startup sites: a line without grammar
+        const asked = /^(\d{1,9})( clear)?$/.exec(line);
+        if (!asked) { socket.destroy(); return; }
+        turn = turn.then(async () => {
+          const said = recorder ? await recorder.mark() : { ok: false, sites: [] };
+          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [] } : {}) })}\n`);
+        }).catch(() => socket.destroy());
+      });
+    });
+    process.stdout.write(`DAODAN-READY ${ready.port} ${port}\n`);
+    let timer;
+    await Promise.race([stopped, new Promise(resolve => { timer = setTimeout(resolve, seconds * 1000); })]);
+    clearTimeout(timer);
+  });
+  marks.close();
+}
+
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same. `hide` masks what the exploration saw in text that leaves the VM. The app's own output
@@ -227,7 +360,10 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
+  // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
+  const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
+  const ready = given ? { state: 'ready', address: given, port: Number(port) }
+    : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
     : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
@@ -242,5 +378,5 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 }
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
-if (require.main === module) run(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED };
+if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve };
