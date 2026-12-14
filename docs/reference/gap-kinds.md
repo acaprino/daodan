@@ -130,7 +130,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_prompt_withheld` | `__init__.py` | the prompt could not be masked, so it was not sent | |
 | `box_answer_malformed` | `__init__.py` | the answer is not the JSON object of the schema | |
 | `box_item_malformed` | `__init__.py` | one item of the answer is dropped | |
-| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence | |
+| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give, with why, every name in one gap or more: a file past a call's characters, a CI file or job past the CI's, an unreadable CI file, a node, a FOUND fact or a listed file past its list's limit | |
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
 | `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
@@ -220,10 +220,11 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `observer-malformed` | a test batch returned an invalid result | |
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
+| `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
 | `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
-| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently | |
+| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
 | `ci_step_failed` | a CI pre-step did not end with code 0 | |
 | `service_unavailable`, `service_incomplete` | a service the tests need did not start, or started in part | |
@@ -235,7 +236,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 
 | Kind | Emitted by (`daodan/core/dynamic/`) | Cause |
 | --- | --- | --- |
-| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py` | nothing to run, or the run found no test |
+| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | nothing to run, or the run found no test, or ran none (pytest: code 5, or code 0 with only skipped or deselected tests) |
 | `no_test_command` | `javascript.py`, `python.py` | the project declares no way to run its tests |
 | `tests_not_started` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the build or the command failed before any test |
 | `tests_failed` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the tests ran and failed |

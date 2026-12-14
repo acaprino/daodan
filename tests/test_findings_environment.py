@@ -133,10 +133,6 @@ def test_the_gate_before_a_start_installs_the_suite_s_dependency_group(tmp_path)
     assert [row.get("deps") for row in rows] == [deps], rows
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The test gate before a module's start inherits the observer's recorder limit: with Python 3.11 declared the "
-    "suite's line has no command, ends with exit 127 and blocks the start, though the gate runs no recorder (C09.1, "
-    "R3-B.2)"))
 def test_the_gate_runs_a_suite_the_recorder_cannot_observe(tmp_path):
     """A pytest suite on a declared Python 3.11, which the observer's recorder refuses (`python_too_old`). Correct: the
     gate's line still runs pytest."""
@@ -160,18 +156,12 @@ def test_documents_that_a_linked_npm_ci_runs_beside_the_restore():
     assert [step["run"] for step in runner.beside(record, [{"root": "."}])["steps"]] == ["npm ci"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The command's PATH lacks the folders where a CI step's `go install` and `cargo install` write ($GOPATH/bin, "
-    "$CARGO_HOME/bin), so a tool a step installs is not found by the command after it (C09.2, R3-B.3)"))
 def test_the_tools_a_ci_step_installs_are_on_the_command_s_path():
     """Correct: `$GOPATH/bin` and `$CARGO_HOME/bin` are on the run's PATH."""
     places = preparation.PATH.split(":")
     assert f"{preparation.ENV['GOPATH']}/bin" in places and f"{preparation.ENV['CARGO_HOME']}/bin" in places, places
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step that writes `$GITHUB_ENV` is replayed with no cause and without a `GITHUB_ENV` file, so the variables "
-    "it sets for the next steps and the tests are lost silently (C09.2, R3-C.2, R3-B.3)"))
 def test_a_step_that_writes_github_env_is_told_or_carried():
     """`echo "A=1" >> "$GITHUB_ENV"` before `pytest`. Correct: the step has a cause, or the replay gives it a
     `GITHUB_ENV` file."""

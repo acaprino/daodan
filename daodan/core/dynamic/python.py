@@ -68,6 +68,7 @@ UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is 
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
 SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+, )*\d+ \w+) in [\d.]+s\b", re.M)  # pytest's last line: `1 failed, 2 passed`
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
@@ -157,9 +158,10 @@ def _request(stated: list[dict], env: str) -> dict | None:
     return item if item and admits(str(item["version"]), PYTHON) is False else None
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
-    text: see the module's docstring. A run is `{root, runner, declared_in, argv, env, manager, install}`:
+    text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
+    nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
     entry's, and `python_request` is said where uv picks the Python (`_request`)."""
@@ -209,7 +211,7 @@ def plan(record: dict, files: list[str], read) -> dict:
                   and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
         picked = held.get(env) == "uv"
         gap, install = _python(stated, picked)
-        if gap:
+        if gap and recorder:
             gaps.append(gap)
             continue
         if install and install not in toolchains:
@@ -398,6 +400,26 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
+def _summaries(log: str) -> list[dict[str, int]]:
+    """What each pytest summary line of a log counts (`1 failed, 2 passed`), by outcome, its colours removed."""
+    return [{{"errors": "error"}.get(name, name): int(count) for count, name in re.findall(r"(\d+) (\w+)", summary)}
+            for summary in SUMMARY.findall(ANSI.sub("", log))]
+
+
+def summary_counts(log: str) -> dict[str, int]:
+    """What pytest's last summary line counts, by outcome; empty without one."""
+    summaries = _summaries(log)
+    return summaries[-1] if summaries else {}
+
+
+def ran_none(log: str) -> bool:
+    """Whether pytest's summaries count outcomes and none of them a test that ran (`RAN`): all skipped or deselected.
+    A log with several sessions (tox's environments, a script that runs pytest twice) ran none only if none of them
+    did; without a summary line nothing is said."""
+    summaries = _summaries(log)
+    return bool(summaries) and not any(counts.get(name) for counts in summaries for name in RAN)
+
+
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One run's entry and its gaps, from the marks its script printed and its tests' log. The runner's exit code
     says how the tests ended (pytest's: 1 some failed or a module could not be collected, 5 none found, any other
@@ -422,6 +444,10 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                                              "recorder needs sys.monitoring, Python 3.12 or later")]
     if not code:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
+    from daodan.core.dynamic import module_runtime
+    from daodan.core.premap import python_tests
+    # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
+    said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
     gaps = []
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
@@ -431,21 +457,23 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed after {entry['seconds']} s, as a process is when the "
                                         f"container's memory limit ({memory / 2**30:g} GB) is reached: {tail}"))
-    elif entry["exit_code"] == 5 and not run.get("script"):  # an arbitrary command's codes are its own
+    elif entry["exit_code"] == 5 and (not run.get("script") or said in module_runtime.QUIT_EMPTY):
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
     elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
-        summary = SUMMARY.findall(log)
-        counts = {{"errors": "error"}.get(name, name): int(count)
-                  for count, name in re.findall(r"(\d+) (\w+)", summary[-1] if summary else "")}
+        counts = summary_counts(log)
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
             gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
                                             f"its calls: {tail}"))
+        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and ran_none(log):
+            # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
+            entry["state"] = "no_tests"
+            gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))
         if uncollected:
-            if counts and not any(counts.get(name) for name in RAN):
+            if ran_none(log):
                 entry["state"] = "not_started"
             said = "; ".join(f"{item['file']} ({item['error']})" for item in uncollected[:5])
             gaps.append({**gap("tests_not_collected",

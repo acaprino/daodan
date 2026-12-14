@@ -23,6 +23,8 @@ PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE depe
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
 OUTCOMES = {None: "running", 0: "passed"}  # a test's marker: no code while it runs, then its exit code
+QUIT_EMPTY = ("pytest", "unittest")  # the runners whose code 5 says they ran no test (`quits_empty`)
+SUMMARISED = ("pytest", "tox")  # the runners whose log is pytest's alone, whose summaries say what ran (`summarised`)
 # The kernel counts the processes it kills in a container that reaches its memory limit (cgroup v2, `memory.events`,
 # the line `oom_kill <n>`: docs.kernel.org/admin-guide/cgroup-v2.html). The script prints the count where it begins and
 # after each build, test and start (`memory_line`): a step that ends with a higher count had a process killed for
@@ -99,7 +101,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                         and (not run.get("declared_in") or path == entry["path"])):
                     path = entry["path"]
                     del found[key]
-            found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"]})
+            found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
+                                                  **({"runner": run["runner"]} if run.get("runner") else {})})
     return list(found.values())
 
 
@@ -126,7 +129,9 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
 
     allowed = {**record, "tests": [test for test in record.get("tests") or ()
                                    if test.get("grade") != GRADES["assistant"]]}
-    runs = [run for run in observer.plan(allowed, files, read)["runs"]
+    # The gate records nothing: the Python observer's refusals for its recorder do not apply (C09.1).
+    planned = observer.plan(allowed, files, read, **({"recorder": False} if observer is python else {}))
+    runs = [run for run in planned["runs"]
             if run.get("argv") and posixpath.normpath(run["root"] or ".") in roots
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
@@ -192,13 +197,15 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
+        # a 5 that says no test ran is not a failure: the start goes on, unverified (`results`).
+        failed = '[ "$t" != 0 ] && [ "$t" != 5 ]' if quits_empty(test) else '[ "$t" != 0 ]'
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
             f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
-            'if [ "$t" != 0 ]; then c=$t; fi',
+            f'if {failed}; then c=$t; fi',
         ]
     return lines
 
@@ -232,29 +239,89 @@ def version_mark(line: str) -> tuple[int, str, str] | None:
     return number, words[2], words[3]
 
 
+def environment_mark(line: str) -> tuple[int, str] | None:
+    """`(module, state)` of a line `DAODAN-ENVIRONMENT <module> passed|failed`, None for any other line."""
+    words = line.split(" ")
+    if len(words) != 3 or words[0] != ENVIRONMENT_MARK or words[2] not in ("passed", "failed"):
+        return None
+    number = _count(words[1])
+    return None if number is None else (number, words[2])
+
+
 def environment_failed(line: str) -> int | None:
     """The module of a line `DAODAN-ENVIRONMENT <module> failed`, None for any other line."""
-    words = line.split(" ")
-    return _count(words[1]) if len(words) == 3 and words[0] == ENVIRONMENT_MARK and words[2] == "failed" else None
+    mark = environment_mark(line)
+    return mark[0] if mark and mark[1] == "failed" else None
+
+
+def environments(log: str) -> dict[int, str]:
+    """How each module's environment check ended, by module: a module with no check has no entry."""
+    return dict(mark for line in log.splitlines() if (mark := environment_mark(line)))
 
 
 def failed_environments(log: str) -> set[int]:
-    return {number for line in log.splitlines() if (number := environment_failed(line)) is not None}
+    return {number for number, state in environments(log).items() if state == "failed"}
 
 
-def results(log: str, number: int, verified: list[dict]) -> list[dict]:
-    """One result for each required suite, including those a stopped container never reached."""
+def _runners(test: dict) -> tuple[str | None, str | None]:
+    """A required suite's runner and the runner its command starts (`premap.python_tests.runner`), so that a
+    `python -m pytest` the person typed is the pre-map's `pytest`."""
+    from daodan.core.premap import python_tests
+    return test.get("runner"), python_tests.runner(test.get("argv") or [])[0]
+
+
+def quits_empty(test: dict) -> bool:
+    """Whether a required suite's code 5 says that it ran no test: pytest's, and unittest's from Python 3.12."""
+    return any(name in QUIT_EMPTY for name in _runners(test))
+
+
+def summarised(test: dict) -> bool:
+    """Whether a required suite's log is pytest's alone (`SUMMARISED`), so that its summaries say whether a test ran:
+    a script that runs pytest beside another runner has tests Daodan does not count."""
+    label, command = _runners(test)
+    return label in SUMMARISED or command == "pytest"
+
+
+def results(log: str, number: int, verified: list[dict], read=None) -> list[dict]:
+    """One result for each required suite, including those a stopped container never reached: `passed` (code 0),
+    `failed`, `not_run`, or `no_tests` for a suite that ran no test: code 5 from a runner that says so with it
+    (`quits_empty`), or code 0 with pytest's summaries only skipped or deselected (`read(index)` the suite's log) where
+    the log is pytest's alone (`summarised`). Any other `passed` means code 0."""
+    from daodan.core.dynamic import python
     codes = {}
     for line in log.splitlines():
         mark = module_mark(line)
         if mark and mark[0] == number and mark[1] == "test" and mark[2] is not None and mark[3] is not None:
             codes[mark[2]] = mark[3]
-    return [
-        {"path": test["path"], "state": ("passed" if codes.get(index) == 0 else
-                                        "failed" if index in codes else "not_run"),
-         **({"exit": codes[index]} if index in codes else {})}
-        for index, test in enumerate(verified)
-    ]
+
+    def state(index: int, test: dict) -> str:
+        code = codes.get(index)
+        if code is None:
+            return "not_run"
+        if code == 5 and quits_empty(test) or (code == 0 and read is not None and summarised(test)
+                                               and python.ran_none(read(index) or "")):
+            return "no_tests"
+        return "passed" if code == 0 else "failed"
+
+    return [{"path": test["path"], "state": state(index, test), **({"exit": codes[index]} if index in codes else {})}
+            for index, test in enumerate(verified)]
+
+
+def voices(planned: list[dict]) -> list[dict]:
+    """The report of a module, one row per voice in the order the execute script runs them (`environment`, `build`,
+    `test:<index>`, `start`), each `{voice, state, exit_code?, gap?}` as it ended: `passed`, `failed`, `no_tests` or
+    `not_run`. A voice after the first failed one it waits for (the script's `c`) is `not_run` with `after`, that
+    voice: everything waits for the environment and the build, the start for the tests too; a test never waits for
+    another test, and a `no_tests` stops nothing. The same rows for every plan, the base one included."""
+    blocked, rows = None, []
+    for row in planned:
+        kind = row["voice"].partition(":")[0]
+        if blocked and (blocked.partition(":")[0] != "test" or kind == "start"):
+            row = {"voice": row["voice"], "state": "not_run", "after": blocked}
+        rows.append({key: value for key, value in row.items() if value is not None})
+        if row["state"] == "failed" and blocked is None:
+            blocked = row["voice"]
+    return rows
 
 
 def versions(log: str, number: int) -> dict:
@@ -314,5 +381,6 @@ class Progress:
             if step != "test":
                 self.report(step, root=root)
             elif index is not None and index < len(one.get("verify") or ()):
-                path = one["verify"][index]["path"]
-                self.report("test", root=root, path=path, outcome=OUTCOMES.get(code, "failed"))
+                test = one["verify"][index]
+                outcome = "no_tests" if code == 5 and quits_empty(test) else OUTCOMES.get(code, "failed")
+                self.report("test", root=root, path=test["path"], outcome=outcome)

@@ -9,13 +9,14 @@ and how much of it repeats between the units of a project?
 
 ## Component
 
-`daodan/core/delegated_tasks/module_commands.py`: `prepared`, `_around` and `repeated`, with `module_graph.text`
+`daodan/core/delegated_tasks/module_commands.py`: `prepared`, `_around`, `_ci` (since v7) and `repeated`, with `module_graph.text`
 (`daodan/core/delegated_tasks/module_graph.py`). The three levels
 ([ADR](../../docs/adr/2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md)):
 
 - prose and environment whole: the README files of the root, of each folder above the unit and of the unit, the
-  root's first and the same for every unit of a project, then the example environment files of those folders; the
-  other prose files are a list of paths and sizes (`PROSE`);
+  root's first and the same for every unit of a project, then (since v7) the CI files and Daodan's verdict on each job,
+  the same for every unit too, then the example environment files of those folders; the other prose files are a list
+  of paths and sizes (`PROSE`);
 - build tool files as command nodes, those of the unit's own files with every line;
 - sources as a map of what the entry files declare (`SKELETON`), never whole.
 
@@ -30,9 +31,10 @@ python benchmarks/box-context/measure_module_graph.py <work> --show <case> <unit
 ```
 
 No model is asked and nothing of a project runs: the script builds the first call's text of every unit of the saved
-snapshots. Per case and in all: `characters`, the sum of the texts; `repeated`, the root's README files sent again
-with each unit after the first (`module_commands.repeated`); `before`, the files given whole and the prose list;
-`largest`; `left`, the files a text left out at the limit.
+snapshots. Per case and in all: `characters`, the sum of the texts; `repeated`, the root's README files (and since v7
+the CI) sent again with each unit after the first (`module_commands.repeated`); `before`, the files given whole and the
+prose list; `largest`; `left`, what a text left out (since v7 whatever the cause: a file, a CI job, a node, a FOUND fact,
+a file past a list).
 
 ## Decision rule
 
@@ -44,7 +46,8 @@ reported beside and stay out of the comparison.
 ## Result
 
 The texts fit. Measured on 6 December 2026 on the thirteen static snapshots, 67 units; file
-`results/module-text.json`.
+`results/module-text.json`. These figures are of v6: v7 adds the CI after the root's README files (F1 of
+`docs/plans/avvio-guidato-dal-modello.md`), within the call's limit, and has not been measured yet.
 
 | Measure | Result |
 | --- | --- |

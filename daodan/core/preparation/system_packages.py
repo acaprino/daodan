@@ -57,14 +57,15 @@ def extract(script: str) -> tuple[list[str], str]:
     return list(dict.fromkeys(names)), text.decode()
 
 
-def script(names: list[str]) -> str:
+APT = '/usr/bin/apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
+UPDATE = f"{APT} -qq update"
+
+
+def install(names: list[str]) -> str:
     """Only trusted fixed arguments and package identifiers reach the installer."""
     if not names or not all(map(_package_name, names)):
         raise ValueError("Invalid APT package selection")
-    apt = '/usr/bin/apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
-    return ('export DEBIAN_FRONTEND=noninteractive\n'
-            f'{apt} -qq update && {apt} -q install -y --no-install-recommends --no-remove '
-            f'{shlex.join(list(dict.fromkeys(names)))}')
+    return f"{APT} -q install -y --no-install-recommends --no-remove {shlex.join(list(dict.fromkeys(names)))}"
 
 
 # Other installers run as literal argument vectors at the usual CI step boundary, only on the person's choice.
@@ -128,14 +129,31 @@ def invocation(argv):
     return ["apt-get", "install", *packages] if packages else installer(argv)
 
 
+def job_of(site: str) -> str:
+    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
+    lives. Any other site is its own."""
+    for marker in (".steps.", ".before_script.", ".script."):
+        if marker in site:
+            return site.split(marker, 1)[0]
+    return site
+
+
+def content_identity(site: str, value) -> tuple[str, str]:
+    """The identity of what a CI site holds, not of where it stands (C06.1): its file and job (`job_of`) and a digest
+    of `value`, its words. A step that moves keeps it; one whose words change does not. What names an optional CI
+    offer (`option`)."""
+    return job_of(site), hashlib.sha256(json.dumps(value).encode()).hexdigest()[:20]
+
+
 def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict | None:
-    """Bind the person's selection to the cited command. A changed proposal requires a new selection."""
+    """Bind the person's selection to the cited command, by its content (`content_identity`): a changed proposal
+    requires a new selection, a moved one keeps it. `site` keeps the exact place it was read at."""
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
-    key = hashlib.sha256(json.dumps([root, words, place, assistant]).encode()).hexdigest()[:20]
+    job, key = content_identity(place, [root, words, assistant])
     title = "Proposta" if assistant else "CI"
-    step = {"declared_in": f"{place}#install-{key}", "cwd": root,
+    step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
             "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
     if words[:2] == ["apt-get", "install"]:
         return {**step, "packages": words[2:]}
@@ -143,14 +161,16 @@ def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict |
 
 
 def citation(step: dict) -> str:
-    return step["declared_in"].rsplit("#install-", 1)[0] if step.get("optional") else step["declared_in"]
+    if not step.get("optional"):
+        return step["declared_in"]
+    return step.get("site") or step["declared_in"].rsplit("#install-", 1)[0]
 
 
 def installations(steps, tests) -> tuple[list[dict], list[dict]]:
     """Keep ordered CI steps for execution. Report each installation with its suite's root and original site."""
     roots = {test["declared_in"]: test.get("root") or "." for test in tests
              if isinstance(test, dict) and test.get("declared_in")}
-    found, redundant = {}, set()
+    found, owner, redundant = {}, {}, set()
     # Prefer the bound step to a standalone job inheriting the same setup (GitLab default.before_script).
     for step in sorted(steps, key=lambda s: bool(s.get("optional"))):
         if step.get("cause") or step.get("test"):
@@ -162,12 +182,18 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
             entries = ({"argv": words, "declared_in": citation(step)} for words in declared(step))
         for entry in entries:
             identity = key(root, entry["argv"], cwd)
-            if identity in found and step.get("optional") and found[identity]["declared_in"] != entry["declared_in"]:
+            if identity in found and step.get("optional") and owner[identity] != step["declared_in"] and (
+                    found[identity]["declared_in"] != entry["declared_in"]):
                 redundant.add(step["declared_in"])
+            owner.setdefault(identity, step["declared_in"])
             found.setdefault(identity, {**entry, "root": root, **({"cwd": cwd} if cwd != root else {}),
                                         **({"optional": True} if step.get("optional") else {})})
-    return [{k: v for k, v in step.items() if k != "prepares"}
-            for step in steps if step["declared_in"] not in redundant], list(found.values())
+    # An offer is its content (`option`) for its suite: the same installation twice in a job is one offer of each
+    # suite it comes before, at its first place.
+    offers = {(step["declared_in"], step.get("tests")): step for step in reversed(steps) if step.get("optional")}
+    return [{k: v for k, v in step.items() if k != "prepares"} for step in steps
+            if step["declared_in"] not in redundant
+            and (not step.get("optional") or offers[step["declared_in"], step.get("tests")] is step)], list(found.values())
 
 
 def packages(prepares: list[dict]) -> list[dict]:

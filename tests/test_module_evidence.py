@@ -1,0 +1,168 @@
+"""F1 of the model-planned start (`docs/plans/avvio-guidato-dal-modello.md`): each module's evidence, computed from what
+steps 3 to 6 hold. The CI's jobs and steps with Daodan's verdict, what does not fit named by a gap, a digest of the
+text, and a place or a gap for each field of those steps' records. No project code runs: the static steps on a
+snapshot, as `test_module_commands.py` builds it."""
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core import entry_points, mcp_service, modules, pipeline, premap  # noqa: E402
+from daodan.core.delegated_tasks import commands, module_commands  # noqa: E402
+from daodan.core.premap import renovate  # noqa: E402
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
+from test_boxes import PACKAGE  # noqa: E402
+from test_codebase_map_dynamic_javascript import write  # noqa: E402
+
+WORKFLOW = ".github/workflows/ci.yml"
+CI = ("on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n"
+      "      - if: matrix.os == 'x'\n        run: apt-get install -y libpq-dev\n      - run: npm test\n"
+      "  mac:\n    runs-on: macos-latest\n    steps:\n      - run: brew install vips\n")
+JOBS = [{"declared_in": f"{WORKFLOW}#jobs.test", "ubuntu": True, "steps": [True, None, True]},
+        {"declared_in": f"{WORKFLOW}#jobs.mac", "ubuntu": False, "steps": [False]}]
+
+
+def _snapshot(tmp_path: Path, files: dict) -> Path:
+    """The records of steps 3 to 5 of a two-module npm workspace with `files`, and its module graph."""
+    from model_answers import answered, npm_package
+    root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
+    project = write(tmp_path / "shop", {
+        "package.json": root, "src/main.js": "console.log(1)\n", "README.md": "# Shop\n",
+        "apps/web/package.json": PACKAGE.replace("shop", "web"), "apps/web/src/main.js": "console.log(2)\n", **files})
+    service = mcp_service.MapService(project)
+    with answered(premap.npm, [npm_package(".", "shop"), npm_package("apps/web", "web")]):
+        service.create_run(".", "r1", engine=False)
+        manifest = resolve_run_snapshot(
+            project / ".daodan/map/runs/r1",
+            json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+        pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    modules.ensure_graph(manifest)
+    return manifest
+
+
+def test_each_ci_job_has_daodan_s_verdict_on_it_and_on_its_steps():
+    doc = {"jobs": {"test": {"daodanUbuntu": True, "steps": [{"daodanUbuntu": True}, {"if": "x", "daodanUbuntu": None}]},
+                    "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False}]},
+                    "reuse": {"uses": "./.github/workflows/other.yml", "daodanUbuntu": None}}}
+    jobs = [*JOBS[:1], *JOBS[1:]]
+    assert renovate._ci_jobs(WORKFLOW, doc) == [
+        {**jobs[0], "steps": [True, None]}, jobs[1], {"declared_in": f"{WORKFLOW}#jobs.reuse", "ubuntu": None}]
+    facts, _gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+                                       lambda _: None)
+    assert [job["declared_in"] for job in facts["ci_jobs"]] == [f"{WORKFLOW}#jobs.{one}" for one in doc["jobs"]]
+    gitlab = {"stages": ["test"], "unit": {"script": ["pytest"]}, "nightly": {"script": ["make"], "rules": [{"if": "$X"}]},
+              ".template": {"script": ["x"]}, "notes": {"image": "alpine"}}
+    assert renovate._gitlab_ci_jobs(".gitlab-ci.yml", gitlab) == [
+        {"declared_in": ".gitlab-ci.yml#unit", "ubuntu": True}, {"declared_in": ".gitlab-ci.yml#nightly", "ubuntu": None}]
+    assert [renovate.ci_file(rel) for rel in (WORKFLOW, ".github/workflows/a.yaml", ".gitlab-ci.yml",
+                                              ".github/workflows/x/a.yml", ".github/ci.yml", "ci.yml")] == [
+        True, True, True, False, False, False]
+
+
+def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_listed_and_named():
+    files = {WORKFLOW: CI, ".github/workflows/big.yml": "x: 1\n" * 9_000, "README.md": "# Shop\n"}
+    ci = module_commands._ci({"ci_jobs": JOBS}, files, files.get, {rel: len(body) for rel, body in files.items()})
+    assert ci["text"].startswith(f"=== {WORKFLOW} ===\n1| on: push\n")
+    assert ci["text"].endswith(
+        "CI:\n .github/workflows/big.yml 45000\n .github/workflows/big.yml no verdict\n"
+        f" {WORKFLOW}#jobs.test yes steps yes ? yes\n {WORKFLOW}#jobs.mac no steps no\n")
+    assert ci["whole"] == [WORKFLOW] and ci["left"] == [".github/workflows/big.yml"]
+    assert ci["listed"] == {".github/workflows/big.yml": 45_000}  # the answer may ask it
+    # a job whose file the snapshot cannot read is still a verdict; the file is named, not silently dropped
+    gone = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {})
+    assert gone["text"] == (f"CI:\n {WORKFLOW} not readable\n {WORKFLOW}#jobs.test yes steps yes ? yes\n"
+                            f" {WORKFLOW}#jobs.mac no steps no\n") and gone["unread"] == [WORKFLOW]
+    assert module_commands._ci({}, {"README.md": "x"}, files.get, {})["text"] == ""
+    # the verdicts are within the room too: past it a count, and the jobs it leaves are named
+    room = len(f"CI:\n {WORKFLOW} not readable\n {WORKFLOW}#jobs.test yes steps yes ? yes\n +99999\n")
+    tight = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {}, room)
+    assert tight["text"].endswith("? yes\n +1\n") and len(tight["text"]) <= room
+    assert tight["left"] == [f"{WORKFLOW}#jobs.mac"]
+    none = module_commands._ci({"ci_jobs": JOBS}, {}, lambda _rel: None, {}, 5)  # not even the count fits
+    assert none["text"] == "" and none["left"] == [f"{WORKFLOW}#jobs.test", f"{WORKFLOW}#jobs.mac"]
+
+
+def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_that_names_it(tmp_path):
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    record["starts"] = [*(record.get("starts") or ()), *({"root": ".", "argv": ["node", f"s{i}.js"],
+                                                          "declared_in": f"README.md:{i}"} for i in range(25))]
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        units = given["modules"]
+        head = f"=== README.md ===\n1| # Shop\n=== {WORKFLOW} ===\n1| on: push\n"
+        assert len(units) == 2 and all(unit["text"].startswith(head) for unit in units.values())
+        assert len({unit["text"][:unit["prefix"]] for unit in units.values()}) == 1  # one prefix, sent once
+        assert all(f" {WORKFLOW}#jobs.test yes steps yes ? yes\n" in unit["text"][:unit["prefix"]]
+                   for unit in units.values())
+        assert module_commands.repeated(given) == next(iter(units.values()))["prefix"]
+        assert all(WORKFLOW in unit["whole"] and len(unit["digest"]) == 64 for unit in units.values())
+        root = next(unit for unit in units.values() if unit["module"]["root"] == ".")
+        found = [key for key in root["found"] if key.startswith("starts:")]
+        cut = root["left"][f"past the {commands.HEAD_ITEMS} facts of FOUND"]
+        assert len(found) > commands.HEAD_ITEMS and found[commands.HEAD_ITEMS] in cut
+        _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
+        named = [gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial"]
+        assert any(found[-1] in detail for detail in named)
+    with module_commands.prepared(manifest, premap_record=record) as (again, _read):
+        assert {name: unit["digest"] for name, unit in again["modules"].items()} == {
+            name: unit["digest"] for name, unit in units.items()}  # the same evidence, the same digest
+
+
+def test_the_head_is_within_the_call_and_the_digest_holds_the_files_an_answer_may_read(tmp_path, monkeypatch):
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    readme = len("=== README.md ===\n1| # Shop\n")
+    monkeypatch.setattr(module_commands, "CALL_CHARS", readme + 100)  # the root's README fits, the CI file does not
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        for unit in given["modules"].values():
+            assert unit["prefix"] <= module_commands.CALL_CHARS and WORKFLOW not in unit["whole"]
+            assert any(WORKFLOW in names for names in unit["left"].values())
+    texts = {"a.yml": "runs-on: ubuntu-latest", "b.yml": "runs-on: macos-latest!"}  # the same size
+    assert module_commands._digest("x", ["a.yml"], texts.get) != module_commands._digest(
+        "x", ["a.yml"], {"a.yml": texts["b.yml"]}.get)
+
+
+def test_the_text_holds_what_the_records_give_where_evidence_places_it(tmp_path):
+    """Real values, not only a place for each field: a pre-map fact in FOUND or as its node's mark, the module's name
+    and kind in UNIT, the root README in README, each CI job's verdict in CI; a Noir route is in no section."""
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    graph = json.loads(manifest.with_name("modules.json").read_text(encoding="utf-8"))
+    with module_commands.prepared(manifest, premap_record=record) as (given, _read):
+        for unit in given["modules"].values():
+            text = unit["text"]
+            module = next(one for one in graph["modules"] if one["name"] == text.split("UNIT: ", 1)[1].split("\n")[0])
+            assert f"\nUNIT: {module['name']}\n" in text and f'"kind":"{module["kind"]}"' in text
+            assert text.startswith("=== README.md ===\n1| # Shop\n")
+            assert all(f" {job['declared_in']} " in text for job in JOBS)
+            assert all(key in text for key in list(unit["found"])[:commands.HEAD_ITEMS])
+    assert module_commands.EVIDENCE["entry-points.json noir_entries"].startswith("gap: ")
+    route = {"name": "GET /x", "method": "GET", "site": "app.py:3", "module": "web"}
+    assert commands.entries(manifest, graph, rows=[route]) == {}
+
+
+def test_every_field_of_the_records_of_steps_3_to_6_has_a_place_in_the_text_or_a_gap(tmp_path):
+    """The plan's check of F1: the fields of the records of steps 3 to 6 (each facet of the pre-map and of the entry
+    points, the fields of the records a snapshot writes and of their modules, the tables of the calls) each have a
+    section of the unit's text or a gap with why (`module_commands.EVIDENCE`)."""
+    from daodan.core import edge_store
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    fields = {f"premap.json {facet}" for facet in premap.IDENTITY}
+    fields |= {f"entry-points.json {facet}" for facet in entry_points.IDENTITY}
+    for name in ("stack.json", "premap.json", "modules.json", "technologies.json", "entry-points.json"):
+        record = json.loads(manifest.with_name(name).read_text(encoding="utf-8"))
+        fields |= {f"{name} {field}" for field in record}
+        fields |= {f"{name} modules[].{field}" for one in record.get("modules") or () if isinstance(one, dict)
+                   for field in one}
+    written = edge_store.write_edge_store(tmp_path / "engine-edges.sqlite", [], {})
+    with sqlite3.connect(written) as connection:
+        tables = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    assert {"edges", "holes", "externals"} <= set(tables)
+    fields |= {f"engine-edges {table}" for table in tables}
+    assert fields - module_commands.EVIDENCE.keys() == set()
+    assert all(place in module_commands.SECTIONS or place.startswith("gap: ")
+               for place in module_commands.EVIDENCE.values())

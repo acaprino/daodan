@@ -427,9 +427,6 @@ def planned(facts: dict, tests=(PYTEST,)) -> dict:
     return dynamic.ci_steps({"tests": list(tests), **facts}, list(tests))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A GitHub job the evaluator leaves unresolved (`daodanUbuntu: null`, here a `container:` job) loses its test "
-    "command and its image build with no gap (F3, C01.1, R2-A.1)"))
 def test_an_unresolved_job_keeps_its_tests_and_builds_or_is_told():
     """Job `unit` runs `go test ./...` and `docker/build-push-action` in `container: node:22`, annotated `null`; the
     same job resolved declares both. Correct: the test command and the build are kept, or a gap names the job."""
@@ -446,9 +443,6 @@ def test_an_unresolved_job_keeps_its_tests_and_builds_or_is_told():
     assert {"tests", "ci_builds"} <= set(facts) or told, {"facts": sorted(facts), "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The test command of a GitLab job guarded by `rules: [{if: ...}]` is dropped from the pre-map with no gap (F3, "
-    "C01.1, R1-B.1)"))
 def test_the_test_command_of_a_gitlab_job_with_rules_is_kept_or_told():
     """Job `test` with `rules` runs `cargo test --workspace`. Correct: the command is a `tests` entry, or a gap names
     the job."""
@@ -680,9 +674,6 @@ def test_a_step_the_evaluator_did_not_mark_does_not_apply():
     assert renovate._applies({"run": "pytest"}) is False
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `container:` job's gap says «the Ubuntu job or step condition is unresolved» on its test step, naming neither "
-    "the job's image, the real cause, nor the packages it installs, which are dropped (C01.3, R4-H1.4)"))
 def test_the_gap_of_a_container_job_names_its_image_and_packages():
     """Job `check` in `container: python:3.12` installs `libpq-dev`, then runs `pytest`. Correct: a gap names the
     image, and `libpq-dev` is in a fact or a gap."""

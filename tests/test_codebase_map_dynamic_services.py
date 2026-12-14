@@ -133,7 +133,8 @@ def test_each_service_a_workflow_job_declares_is_a_fact_as_its_file_writes_it(tm
     the job gives its steps go with it. A job in a container reaches its services by their names; a service
     written as its image alone has that image; one whose image is empty does not start (GitHub's rule)."""
     other = {"env": {"LEVEL": "debug", "PORT": 1}, "jobs": {
-        "unit": {"container": "node:22", "env": {"PORT": 2}, "services": {
+        # null, as the Actions evaluator annotates a job in a container: unresolved is not absent (C01.1)
+        "unit": {"container": "node:22", "daodanUbuntu": None, "env": {"PORT": 2}, "services": {
             "redis": "redis:7", "off": {"image": ""},
             "db": {"image": "mysql:8", "command": "--sql-mode=", "entrypoint": "docker-entrypoint.sh",
                    "volumes": ["/data:/var/lib/mysql"]}}},

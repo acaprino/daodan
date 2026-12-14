@@ -311,7 +311,7 @@ def test_a_cited_install_is_told_apart_from_an_invented_one():
     invented = one(kind="prepares", argv=["apt-get", "install", "pandoc"], source="proposal", declared_in=None,
                    has=None, rests_on=["README.md:1"], why="the docs are built")
     steps = box.merged({}, said(cited, invented)).get("ci_steps") or []
-    kept = [{key: value for key, value in step.items() if key not in ("declared_in", "name", "packages", "run", "cwd")}
+    kept = [{key: value for key, value in step.items() if key not in ("declared_in", "site", "name", "packages", "run", "cwd")}
             for step in steps]
     assert len(kept) == 2 and kept[0] != kept[1], steps
 
@@ -345,9 +345,6 @@ def test_a_pip_to_uv_correction_of_a_found_install_is_not_offered_again():
     assert not out.get("ci_steps") and len(out["prepares"]) == 1, out
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A proposal's identity is computed from the lines it rests on, the model's free text, so the same installation "
-    "citing another line is another choice and the person's selection is lost (C05.5, R1-D.7)"))
 def test_the_same_proposal_citing_another_line_keeps_its_identity():
     """`apt-get install jq` resting on README.md:4, then on README.md:5. Correct: the same identity."""
     base = {"root": ".", "argv": ["apt-get", "install", "jq"], "declared_in": None}
@@ -382,9 +379,6 @@ def test_an_expected_install_of_the_corpus_passes_the_check(tmp_path):
     assert [command["argv"] for command in checked["commands"]] == [["uv", "sync"]], gaps
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A model's correction of a declared installation is added beside it as an optional step, and no field says which "
-    "declaration it corrects (C05.3, R2-A.5)"))
 def test_a_correction_names_the_declaration_it_corrects():
     """The CI's `apt install graphviz` bound to the suite; the model corrects it to `libgraphviz-dev`. Correct: the
     correction's step names the corrected site, or the schema has no `corrected` status."""

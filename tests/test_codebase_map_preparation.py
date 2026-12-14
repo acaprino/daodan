@@ -1006,6 +1006,7 @@ def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_wit
     assert any(f"fetch //srv:bin" in line and f"touch {marker}" in line for line in own["lines"])
     assert any(f"fetch //srv:unit" in line and f"touch {marker}" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
+    assert "else echo 'DAODAN-ENVIRONMENT 0 passed'" in execute  # the report's environment voice ran
     assert f"bazel {bazel.ROOT} --batch build --nofetch {bazel.JOBS}" in execute and "//srv:bin" in execute
     assert f"bazel {bazel.ROOT} --batch test --nofetch {bazel.JOBS}" in execute and "//srv:unit" in execute
     assert "'./bazel-bin/srv/bin'" in execute or "./bazel-bin/srv/bin" in execute

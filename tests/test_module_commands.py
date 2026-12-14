@@ -100,13 +100,13 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     assert shown == ["apps/web/Makefile:all", "Makefile:all"]
     # the call's room bounds the unit's own nodes too: one past it is a name, as one of a folder above past its own
     own = sum(len(line) + 1 for line in text.splitlines()[4:12])
-    rest = len("UNIT: web\n{}\n") + module_graph.NODE_CHARS + module_graph.VAR_CHARS
+    rest = len("UNIT: web\n{}\n") + module_graph.VAR_CHARS
     text, citable, shown = module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own - 1)
     assert text.splitlines()[3:5] == ["== apps/web/Makefile | make <name> | root apps/web | static | in UNIT",
                                       " also: all"]
     assert shown == ["Makefile:all"] and "apps/web/Makefile:all" in citable
-    assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own)[2] == ["apps/web/Makefile:all",
-                                                                                        "Makefile:all"]
+    # the unit's own nodes are laid out first: a folder above has what they leave, NODE_CHARS at most
+    assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own)[2] == ["apps/web/Makefile:all"]
 
 
 def _said(**given) -> dict:
@@ -277,9 +277,15 @@ def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_c
     assert more == "=== GUIDE.md ===\n1| line 1\n2| line 2\n"
     assert notes == [f"GUIDE.md: over the {module_commands.CALL_CHARS} characters of a call, cut",
                      f"Makefile: over the {module_commands.CALL_CHARS} characters of a call, left out"]
-    given["modules"]["web"]["left"] = ["README.md"]  # what a unit's text left out is a gap of the record
+    # what a unit's text left out is a gap of the record, with why, each name in one however many there are
+    names = [f"starts:{index}" for index in range(60)]
+    given["modules"]["web"]["left"] = {"past the 60000 characters of a call": ["README.md"],
+                                       "past the 20 facts of FOUND": names}
     _, gaps = module_commands.check(given, {"commands": [], "gaps": []}, project)
-    assert [gap["kind"] for gap in gaps] == ["box_evidence_partial"] and "README.md" in gaps[0]["detail"]
+    assert {gap["kind"] for gap in gaps} == {"box_evidence_partial"} and len(gaps) > 2
+    assert gaps[0]["detail"] == "web: not in its text, past the 60000 characters of a call: README.md"
+    said = [name for gap in gaps[1:] for name in gap["detail"].split(": ", 2)[2].split(", ")]
+    assert said == names and all(len(gap["detail"]) <= delegated_tasks.GAP_TEXT for gap in gaps)
 
 
 def test_the_prose_around_a_unit_is_whole_the_root_s_first_and_the_rest_a_list(monkeypatch):

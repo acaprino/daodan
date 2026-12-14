@@ -60,14 +60,23 @@ For each module, in this order; each later step runs only while the module's sta
 | Start | the declared start, through `app.cjs` | 90 s to be ready (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
 
 - Every test of the module runs, also after another one failed, and each prints its own exit code
-  (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed` or
-  `not_run`.
+  (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed`,
+  `not_run` or `no_tests`. A suite that runs no test is `no_tests`, with the gap `no_tests`: code 5 from pytest or
+  from unittest (from Python 3.12), told by its runner or by the command it starts (`python -m pytest`), or code 0
+  with pytest's summaries all skipped or deselected where the log is pytest's alone (pytest, tox): a script that runs
+  pytest beside another runner has tests Daodan does not count. It does not stop the start, and the module stays
+  `not_verified`. Otherwise `passed` means code 0: Daodan reads no other runner's summary.
+- The module's record also has `voices`, its report voice by voice in the order they run (`environment`, `build`,
+  `test:<i>`, `start`): each with its state (`passed`, `failed`, `no_tests`, `not_run`), exit code and gap kind; the
+  environment of a module no technology checks is `not_run`. A
+  voice that did not run because an earlier one failed is `not_run` with `after`, that voice: everything waits for
+  the environment and the build, the start for the tests too (`module_runtime.voices`).
 - A failed test stops the start of its module only: gap `app_not_started`, plus one gap per failed test,
   `module_test_failed` (exit code, or the time limit), `module_test_unresolved` (no command could be resolved) or
   `memory_limit_reached` when the kernel killed a process at the container's memory limit. A build or a start killed
   there carries `memory_limit_reached` in place of its own gap.
 - A module that became ready without every required test `passed` has state `not_verified` and the gap
-  `module_verification_incomplete`.
+  `module_verification_incomplete` (`no_tests` alone where every other test passed).
 - A module started from an image with required tests is not started: gap `module_tests_need_image_runner`.
 - Builds, tests and starts run on the CPUs and the memory of the run's shape
   ([ADR](../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
@@ -115,7 +124,7 @@ For each module, in this order; each later step runs only while the module's sta
   `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
   From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),
   and per module `version` (tool and version in use), `environment_failed`, `build`, `test` (path and outcome:
-  `running`, `passed`, `failed`), `start` and `memory`. Each module event carries the module's folder.
+  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`. Each module event carries the module's folder.
 - Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
   `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record). The record carries the app's

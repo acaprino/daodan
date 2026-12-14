@@ -89,7 +89,7 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
-   `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
+   `workflow_triggers`, `compose`, `ci_builds`, `ci_jobs`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.

@@ -138,9 +138,6 @@ def test_a_preparation_commits_each_image_under_its_own_name():
 
 # ------------------------------------------------------------------------------------- a suite with no test
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A pytest run whose twelve tests were all skipped is `ran` with no gap, so a suite that tested nothing counts as "
-    "passed (C10.2, S7.5, R4-H3.1)"))
 def test_a_suite_whose_tests_were_all_skipped_is_told():
     """`collected 12 items`, `12 skipped`, exit 0. Correct: a gap says no test ran, or the state is not `ran`."""
     run = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "argv": ["-m", "pytest"]}

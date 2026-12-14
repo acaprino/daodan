@@ -193,9 +193,6 @@ def test_a_container_job_annotated_by_the_evaluator_keeps_its_services_or_is_tol
     assert "services" in facts or told, {"facts": sorted(facts), "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `container:` job, which the evaluator leaves unresolved, loses its test command in the CI reader with no gap "
-    "(F3, C01.1, R1-A.1)"))
 def test_a_container_job_annotated_by_the_evaluator_keeps_its_tests_or_is_told(evaluate):
     """Correct: the test command is kept, or a gap other than the one of its service names the job."""
     facts, gaps = container_job(evaluate)

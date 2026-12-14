@@ -73,9 +73,9 @@ def test_an_install_that_names_g_plus_plus_is_read():
     "Daodan's APT command accepts `l.b`, which apt-get reads as a regular expression when no package has that exact "
     "name, and does not turn APT's patterns off (C08.17, R1-F.3)"))
 def test_a_name_apt_would_read_as_a_pattern_is_refused_or_patterns_are_off():
-    """`script(["l.b"])`. Correct: it raises, or the command sets `APT::Cmd::Pattern-Only`."""
+    """`install(["l.b"])`. Correct: it raises, or the command sets `APT::Cmd::Pattern-Only`."""
     try:
-        text = system_packages.script(["l.b"])
+        text = system_packages.install(["l.b"])
     except ValueError:
         return
     assert "Pattern-Only" in text, text
@@ -114,8 +114,8 @@ def test_an_expression_on_another_line_keeps_the_literal_install():
     "Daodan's APT command always adds `--no-install-recommends`, so a package the CI installs with its recommended "
     "packages is installed without them (C13.1, R1-C.3)"))
 def test_the_apt_command_installs_what_the_ci_installs():
-    """`script(["xvfb"])` for a CI that writes `apt-get install -y xvfb`. Correct: no `--no-install-recommends`."""
-    assert "--no-install-recommends" not in system_packages.script(["xvfb"])
+    """`install(["xvfb"])` for a CI that writes `apt-get install -y xvfb`. Correct: no `--no-install-recommends`."""
+    assert "--no-install-recommends" not in system_packages.install(["xvfb"])
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(

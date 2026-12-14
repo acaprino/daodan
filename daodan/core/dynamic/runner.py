@@ -169,8 +169,9 @@ def beside(
             selected = {path for choice in choices if choice.get("kind") == "tests" and choice.get("source")
                         and choice.get("root") == root and choice.get("declared_in") in paths
                         for path in choice.get("ci_steps") or ()}
+            roots = dynamic._test_roots(record)
             for step in record.get("ci_steps") or ():
-                if step.get("optional") and step["cwd"] == root and step["declared_in"] in selected:
+                if step.get("optional") and dynamic.offer_root(step, roots) == root and step["declared_in"] in selected:
                     resolved["steps"].append(dynamic._runnable_step(step))
         for st in resolved["steps"]:
             if st not in chosen_steps:
@@ -351,6 +352,7 @@ def build_scripts(
             execute += [
                 f"if ! ( cd {cwd} && {check} ); then",
                 f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
+                f"else echo 'DAODAN-ENVIRONMENT {number} passed'",
                 "fi",
             ]
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
@@ -458,6 +460,33 @@ def checked_json(path: Path, schema: dict):
         return found if Draft202012Validator(schema).is_valid(found) else None
     except (OSError, ValueError, RecursionError):
         return None
+
+
+def module_voices(one: dict, number: int, environment: str | None, exec_marks: dict, checked: list[dict],
+                  killed: set, entry: dict, gaps: list[dict]) -> list[dict]:
+    """The report of a module voice by voice (`module_runtime.voices`), from what the execute script printed;
+    `environment` is how its environment check ended, None for a module no technology checks: `not_run`."""
+    planned = [{"voice": "environment", "state": environment or "not_run",
+                "gap": "module_environment_failed" if environment == "failed" else None}]
+    if one.get("build") and not one.get("image"):
+        built = exec_marks.get((number, "build"))
+        planned.append({"voice": "build", "state": "not_run" if built is None else "passed" if built == "0" else "failed",
+                        "exit_code": int(built) if built and built.isdigit() else None,
+                        "gap": None if built in (None, "0") else "memory_limit_reached"
+                        if (number, "build", None) in killed else "build_failed"})
+    for index, test in enumerate(checked):
+        failed = test["state"] == "failed"
+        planned.append({"voice": f"test:{index}", "path": test["path"], "state": test["state"],
+                        "exit_code": test.get("exit"),
+                        "gap": "no_tests" if test["state"] == "no_tests" else None if not failed
+                        else "module_test_unresolved" if not one["verify"][index].get("argv")
+                        else "memory_limit_reached" if (number, "test", index) in killed else "module_test_failed"})
+    started = entry["state"] in ("ready", "not_verified")
+    own = next((gap["kind"] for gap in gaps if gap.get("path") == one["declared_in"]
+                and gap["kind"] not in ("module_environment_failed", "build_failed")), None)
+    planned.append({"voice": "start", "state": "passed" if started else "failed",
+                    "gap": None if started else own})
+    return module_runtime.voices(planned)
 
 
 def read_text(path: Path) -> str:
@@ -984,7 +1013,8 @@ def run_processes(
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
         execute_log = read_text(out_dir / "execute.log")
-        failed_environments = module_runtime.failed_environments(execute_log)
+        checked_environments = module_runtime.environments(execute_log)
+        failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
         exec_marks = marks(execute_log)
         killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
@@ -999,7 +1029,8 @@ def run_processes(
         for idx, one in enumerate(runnable_apps):
             number = one.get("_index", idx)
             svc_row = app_svc_rows.get(one.get("_service", ""))
-            checked = module_runtime.results(execute_log, number, one.get("verify", []))
+            checked = module_runtime.results(execute_log, number, one.get("verify", []),
+                                             lambda index: read_text(back / f"verify-{number}-{index}.log"))
             failed = [test for test in checked if test["state"] == "failed"]
             if number in failed_environments:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
@@ -1051,10 +1082,19 @@ def run_processes(
                     own_gaps = [memory_gap(one, step, one["declared_in"], limit, log, cpus_seen)]
             if "verify" in one:
                 entry["tests"] = checked
+                own_gaps += [{"kind": "no_tests", "path": test["path"],
+                              "detail": f"{one['root']}: the test ran no test (exit {test['exit']}), so it verifies "
+                                        f"nothing; see verify-{number}-{index}.log"}
+                             for index, test in enumerate(checked) if test["state"] == "no_tests"]
                 if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
                     entry["state"] = "not_verified"
-                    own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
-                                     "detail": f"{one['root']}: the launch did not record every required test result"})
+                    if any(test["state"] not in ("passed", "no_tests") for test in checked):
+                        own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
+                                         "detail": f"{one['root']}: the launch did not record every required test "
+                                                   "result"})
+            if "verify" in one:  # a module's run, with its environment check and its required tests
+                entry["voices"] = module_voices(one, number, checked_environments.get(number), exec_marks, checked,
+                                                killed, entry, own_gaps)
             versions = module_runtime.versions(execute_log, number)
             if versions:
                 entry["versions"] = versions

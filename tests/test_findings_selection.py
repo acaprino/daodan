@@ -350,9 +350,6 @@ def ubuntu_job(*steps, **more) -> dict:
             "steps": [{"daodanUbuntu": True, **(step if isinstance(step, dict) else {"run": step})} for step in steps]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A saved choice of CI steps names their positions (`steps.0`, `steps.2`): after the workflow changes, a chosen "
-    "step that is now the test step silently drops out of the run (C06.1, R1-E.2)"))
 def test_a_saved_step_choice_that_no_longer_matches_is_told():
     """The person chose steps 0 and 2; the workflow then gained a step, so step 2 is the test step and the chosen
     install is step 1. Correct: a gap says the chosen step 2 is no longer a step before the tests."""
@@ -368,9 +365,6 @@ def test_a_saved_step_choice_that_no_longer_matches_is_told():
     assert [gap for gap in gaps if site + "2" in json.dumps(gap)], {"steps": resolved["steps"], "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A saved choice of a CI test command names its file and position only, so after a pull the same choice runs "
-    "whatever command now stands there (C06.1, R4-H2.2)"))
 def test_a_saved_ci_choice_does_not_run_another_command_at_the_same_place():
     """The person chose `pytest tests/unit` at `steps.3`; the workflow now runs `pytest tests/integration -m slow`
     there. Correct: the choice does not pick the new command."""
