@@ -216,7 +216,8 @@ function failureDetail(text) {
 }
 
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
-// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
+// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`;
+// a recorded process that does not answer while another does is counted (`unanswered`).
 function makeRecorder(running, dir) {
   if (!dir || !running || !running.child || !running.child.pid) return null;
   const pid = running.child.pid;
@@ -283,10 +284,10 @@ function makeRecorder(running, dir) {
       }
       // the long `wait` only where a recorder said it was ready; none answers once its processes are gone
       const until = Date.now() + (expected.length ? (wait || 2000) : 500);
-      let files = [];
+      let files = [], got = new Set();
       for (;;) {
         files = readInterval(id);
-        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
+        got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
         if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
         if (Date.now() >= until || running.ended) break;
         if (expected.length) {
@@ -297,7 +298,8 @@ function makeRecorder(running, dir) {
       }
       if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
       answered += 1;
-      return { ok: true, interval: id, ...mergeSites(files) };
+      const unanswered = expected.filter(one => !got.has(one)).length;
+      return { ok: true, interval: id, ...(unanswered ? { unanswered } : {}), ...mergeSites(files) };
     },
   };
 }
@@ -383,7 +385,8 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
       const asked = Date.now();
       const marked = await recorder.mark(Number(limit) * 1000);
       fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
-        { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000) }));
+        { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
+          unanswered: marked.unanswered || 0 }));
     }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);

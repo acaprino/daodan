@@ -105,18 +105,44 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
                            'tool = "tools.cli:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
-         "porcu/_ui.py": "import tkinter\n", "porcu/main.py": "def run():\n    pass\n",
-         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n"}
+         "porcu/_ui.py": "from tkinter import (\n    ttk,\n)\n", "porcu/main.py": "def run():\n    pass\n",
+         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"}
 
 
-def _porcu(tmp_path, read=True):
-    from daodan.core import file_inventory
+# The imports of PORCU as `link_calls`' Python graph holds them (the shape scip-python 0.6.8 gives, `code_graph.build`):
+# file, line, the module named, its package (None for the project's), the definition holding it (None: the module).
+LINKED = [("porcu/__init__.py", 1, "porcu", None, None), ("porcu/__init__.py", 1, "porcu._state", None, None),
+          ("porcu/_state.py", 1, "porcu", None, None), ("porcu/_state.py", 1, "porcu._ui", None, None),
+          ("porcu/_ui.py", 1, "tkinter", "python-stdlib", None), ("tools/cli.py", 1, "json", "python-stdlib", None),
+          ("tools/cli.py", 3, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/run()."),
+          ("tools/cli.py", 4, "porcu._ui", None, "scip-python python python _ `tools.cli`/run().")]
+
+
+def _linked(manifest, imports):
+    """The edge store `link_calls` writes beside `manifest`, holding `imports` (as `LINKED`)."""
+    from daodan.core import edge_store
+    from daodan.core.snapshot_store import open_snapshot
+    edges = [{"reference_id": None, "file": file, "language": "python", "kind": "unknown", "caller": None, "l0": line,
+              "c0": 0, "verdict": "external" if package else "project-value", "target_id": None,
+              "symbol": f"scip-python python {package or 'python'} {'3.12' if package else '_'} `{module}`/__init__:",
+              "resolver": "scip", "confidence": "confirmed", "payload": {"from": held or file, "chain": [], "detail": ""},
+              **({"external": {"manager": "python", "package": package, "version": "3.12"}} if package else {})}
+             for file, line, module, package, held in imports]
+    with open_snapshot(manifest) as store:
+        binding = edge_store.store_binding(store, manifest, store.metadata.get("parser_fingerprint"),
+                                           {"python": {"engine": "scip"}}, {})
+    edge_store.write_edge_store(edge_store.default_edge_store(manifest), edges, binding)
+
+
+def _porcu(tmp_path, linked=True):
     project = tmp_path / "project"
     for rel, text in PORCU.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8")
     manifest = tmp_path / "scan" / "manifest.sqlite"
-    (snapshot.read_project if read else file_inventory.write)(project, manifest)
+    snapshot.read_project(project, manifest)
+    if linked:
+        _linked(manifest, LINKED)
     record = premap.write(manifest, sources=(premap.python_build,))
     signs = [{"sign": "source", "source": "stack-analyser", "path": path, "value": "tkinter", "line": line}
              for path, line in (("porcu/_ui.py", 1), ("tools/cli.py", 3))]
@@ -126,9 +152,9 @@ def _porcu(tmp_path, read=True):
 
 
 def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_its_chain(tmp_path):
-    """Through the snapshot's imports at module scope, from the package the import runs first; a start whose toolkit
-    is imported inside a function, or one Poetry names by a table, stays as the pre-map wrote it, and so does every
-    start before the files are read."""
+    """Through the imports `link_calls`' Python graph holds outside a definition, from the package the import runs
+    first; a start whose toolkit, or the file that imports it, is imported inside a function, or one Poetry names by a
+    table, stays as the pre-map wrote it, and so does every start without that graph."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     starts = {start["runner"]: start for start in launchers.desktop(manifest, record)["starts"]}
@@ -137,19 +163,42 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
                                           "tech": "tkinter", "import": "tkinter", "line": 1}
     assert "surface" not in starts["tool"] and "surface" not in starts["other"]
     assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
-    unread, inventory = _porcu(tmp_path / "inventory", read=False)
-    assert launchers.desktop(unread, inventory) == inventory
+    unlinked, alone = _porcu(tmp_path / "alone", linked=False)
+    assert launchers.desktop(unlinked, alone) == alone
 
 
-def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_no_ui_and_a_stated_one_does_not(tmp_path):
+def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_folder_and_a_stated_one_does_not(tmp_path):
+    """The run and the plan's alternatives share the rule (`app.stated`): no-UI or another surface for the folder
+    wins over a reach, a desktop target or no `ui.json` keeps it, a stated surface always holds."""
     from daodan.core.dynamic import app
+    from daodan.core.pipeline import plan
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     found = launchers.desktop(manifest, record)
     no_ui = {"state": "ran", "targets": [{"root": "elsewhere", "surface": "web"}]}
+    web, desktop = ({"state": "ran", "targets": [{"root": ".", "surface": on}]} for on in ("web", "desktop"))
     [porcu] = [start for start in found["starts"] if start["runner"] == "porcu"]
     [offer] = [one for one in dynamic.offered(None, found) if one["argv"] == ["porcu"]]
-    assert app.plan(found, picked=[offer], ui_record=no_ui)["no_ui"] == ["."]
+    assert offer["reaches"] == porcu["reaches"]
+    units = [{"id": "m", "name": "porcu", "paths": ["."], "technologies": ["tkinter"]}]
+    planned = app.plan(found, picked=[offer], ui_record=no_ui, units=units)
+    assert planned["no_ui"] == ["."] and "ui_execution_deferred:desktop" in {gap["kind"] for gap in planned["gaps"]}
+    for ui, on in ((no_ui, None), (web, "web"), (desktop, "desktop"), (None, "desktop")):
+        [shown] = [one for one in plan._alternatives(dynamic.offered(None, found), [], None, ui_record=ui)
+                   if one["argv"] == ["porcu"]]
+        assert shown["surface"] == on
+        if on:
+            [app_] = app.plan(found, picked=[offer], ui_record=ui)["apps"]
+            assert app_["surface"] == on
+    tui = {"state": "ran", "targets": [{"root": ".", "surface": "tui", "technology": "textual"}]}
+    [deferred] = [gap for gap in app.plan(found, picked=[offer], ui_record=tui)["gaps"]
+                  if gap["kind"] == "ui_execution_deferred:tui"]
+    assert porcu["declared_in"] not in deferred["detail"]  # the detector's gap, not one the start states
+    box = {"state": "ran", "output": {"commands": [{"kind": "starts", "root": ".", "argv": ["porcu"], "surface": "web",
+                                                    "port": 8080}]}}
+    [proposed] = [one for one in commands.merged(found, box)["starts"] if one.get("by") == "assistant"]
+    assert "reaches" not in proposed and app.stated(proposed, app.ui_targets_by_root(desktop)) == "web"
     stated = {key: value for key, value in porcu.items() if key != "reaches"}  # a file or a person states it
-    [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=no_ui)["apps"]
-    assert app_["surface"] == "desktop" and app_.get("ui_status") != "no_ui"
+    for ui in (no_ui, web):
+        [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=ui)["apps"]
+        assert app_["surface"] == "desktop" and app_.get("ui_status") != "no_ui"

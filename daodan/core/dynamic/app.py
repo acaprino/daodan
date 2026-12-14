@@ -6,7 +6,8 @@ Delegates the generic container process lifecycle (`builds`, `starts`, restores,
 - Playwright/Chromium headless exploration (`explore.cjs`, `login_wall.cjs`, `webkit.cjs`)
 - server/client interval call joining (`_join_control_calls`) and observed-controls caching (`record`, `explore`).
 - the calls a Python desktop app makes until its window shows (`_window_recorded`): `app.cjs` marks them once, in
-  `startup-<n>.json`, and `observe` gives them as `sites`, which the dynamic step joins on the graph as the tests' are.
+  `startup-<n>.json`, and `observe` gives them as `sites`, by folder, which the dynamic step joins on the graph as the
+  tests' are; each start's replace only those the same start gave, kept per snapshot (`startup`).
 
 CPU and memory: every build and start of a run, a Python window under the recorder too, has the run's limits
 (`runner.shape`, the person's `container.shape`, given to the container by `runner.run_processes`); the recorder
@@ -27,7 +28,7 @@ import shlex
 import sqlite3
 from pathlib import Path
 
-from daodan.core import preparation
+from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
 from daodan.core.dynamic import module_runtime, passive_run, runner, zap
@@ -89,7 +90,8 @@ EXPLORE = 900
 ACTIVE = ("web", "webview", "desktop")
 # Run only where a start or the UI detector states it: a toolkit among a module's technologies says that its files use
 # it (an import too, `stack_recognition.imports`), not that the module's start opens a window. A start whose program
-# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's no-UI.
+# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's targets
+# for its folder (`stated`).
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
@@ -177,6 +179,16 @@ def surfaces(units: list[dict], ui_record: dict | None = None, *, shown: bool = 
             if found:
                 held[root] = sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one))
     return held
+
+
+def stated(entry: dict, ui_by_root: dict | None) -> str | None:
+    """The surface `entry` states: one a file or a person writes; one its program reaches (`reaches`,
+    `script_discovery.launchers`) only where `ui.json` did not run or gives that surface to its folder."""
+    on = entry.get("surface")
+    if on and entry.get("reaches") and ui_by_root is not None:
+        targets = ui_by_root.get(posixpath.normpath(entry.get("root") or "."), ())
+        return on if any(target.get("surface") == on for target in targets) else None
+    return on
 
 
 def surface(entry: dict, held: dict[str, list[str]]) -> str:
@@ -375,13 +387,13 @@ def plan(
     zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
-        stated = entry.get("surface") and not entry.get("reaches")  # a surface a file or a person states
-        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not stated
+        own = stated(entry, ui_by_root)
+        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not own
         if is_no_ui:
             no_ui_roots.append(norm_root)
             if explore and not verify:
                 continue
-        on = None if is_no_ui else surface(entry, held)
+        on = None if is_no_ui else surface({**entry, "surface": own}, held)
         requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
         # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
         # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
@@ -399,7 +411,7 @@ def plan(
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
         if not is_no_ui and on not in ACTIVE:
-            if entry.get("surface"):
+            if own:
                 gaps.append({
                     "kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
                     "detail": (
@@ -461,10 +473,10 @@ def plan(
                     and (posixpath.dirname(gap["path"]) or ".") in active)
     left_out = {
         posixpath.normpath(root or ".") for root, entry in preselected.items()
-        if root not in starts and surface(entry, held) in ACTIVE
+        if root not in starts and surface({**entry, "surface": stated(entry, ui_by_root)}, held) in ACTIVE
     }
     quiet = {
-        posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE
+        posixpath.normpath(root or ".") for root, entry in starts.items() if stated(entry, ui_by_root) in ACTIVE
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
@@ -496,10 +508,10 @@ def _app_explore(planned: dict, one: dict) -> bool:
 
 
 def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, asked: bool = True,
-                          kept: list[dict] | None = None, answered: list[bool] | None = None) -> tuple[dict, list[dict]]:
-    """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count, added
-    to `kept`; whether the recorder answered, added to `answered`; `UNRECORDED` where it gave no call), and, where
-    the exploration was asked, the gap that says nothing read it."""
+                          kept: dict[str, list[dict]] | None = None) -> tuple[dict, list[dict]]:
+    """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
+    `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
+    answer, whose earlier calls then stay), and, where the exploration was asked, the gap that says nothing read it."""
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
@@ -511,16 +523,20 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
     if not _window_recorded(one):
         return {}, gaps
     sites = _startup(back, number)
-    try:  # what `app.cjs` says of its mark: whether the recorder answered, and in how long
-        said = json.loads(_text(back / f"startup-{number}.json") or "{}")
-    except ValueError:
+    try:  # what `app.cjs` says of its mark; the folder is the project's too (`dynamic.recorded`)
+        said = dynamic.decoded(dynamic.recorded(back / f"startup-{number}.json"))
+    except (OSError, ValueError):
         said = {}
     said = said if isinstance(said, dict) else {}
-    if kept is not None:
-        kept.extend(sites)
-    if answered is not None:  # a recorder that did not answer says nothing of the calls an earlier start made
-        answered.append(said["answered"] if isinstance(said.get("answered"), bool) else bool(sites))
-    if not sites:
+    silent = said["unanswered"] if type(said.get("unanswered")) is int and said["unanswered"] > 0 else 0
+    # a recorder that did not answer, even one of several, says nothing of the calls an earlier start made
+    if kept is not None and not silent and (said["answered"] if isinstance(said.get("answered"), bool) else bool(sites)):
+        kept[posixpath.normpath(one["root"] or ".")] = sites
+    if silent:
+        gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
+                     "detail": f"{_command(one)} in {one['root']} opened its window and {silent} of its recorded "
+                               f"processes did not answer in {said.get('waited')} s: their calls are not recorded"})
+    elif not sites:
         waited = said.get("waited") if said.get("answered") is False else None
         why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
                "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
@@ -756,15 +772,14 @@ def _browser_run_options(run_plan: dict) -> dict:
 
 def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=None) -> dict:
     """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True.
-    The result's `sites` are the calls the Python windows made until they showed (`_window_recorded`)."""
-    sites: list[dict] = []
-    recorded: list[bool] = []  # the Python windows whose recorder answered, with or without calls
+    The result's `sites` are the calls the Python windows made until they showed (`_window_recorded`), by folder,
+    where the recorder answered."""
+    sites: dict[str, list[dict]] = {}
 
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
             if runner.by_window(one):
-                return _window_extra_outcome(one, number, found, back, _explore_asked(run_plan, one), sites,
-                                             recorded)
+                return _window_extra_outcome(one, number, found, back, _explore_asked(run_plan, one), sites)
             return {}, []
         extra_fields, extra_gaps = _explore_extra_outcome(one, number, found, back)
         if "explored" in extra_fields:
@@ -794,8 +809,24 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
         extra_outcome=extra_outcome,
         report=report,
     )
-    # `sites` even empty where a recorder answered: the run replaces the calls an earlier start kept
-    return {**result, "sites": python_tests.merged(sites)} if any(recorded) else result
+    # a folder's `sites`, even empty, where its recorder answered: they replace the calls that start gave before
+    return {**result, "sites": sites} if sites else result
+
+
+def startup(folder: Path, digest: str, answered: dict[str, list[dict]]) -> list[dict]:
+    """The calls of every window's start until it showed, kept for snapshot `digest` (`startup.json` in `folder`,
+    Daodan's own): those of a folder whose recorder `answered` now replace that folder's, the others' stay."""
+    from daodan.core.run_store import _write_json_atomic
+    file = Path(folder) / "startup.json"
+    try:
+        held = json.loads(file.read_text(encoding="utf-8"))
+        held = held["starts"] if held.get("digest") == digest and isinstance(held.get("starts"), dict) else {}
+    except (OSError, ValueError, AttributeError):
+        held = {}
+    starts = {**held, **answered}
+    file.parent.mkdir(parents=True, exist_ok=True)
+    _write_json_atomic(file, {"digest": digest, "starts": starts})
+    return python_tests.merged([site for found in starts.values() for site in found])
 
 
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
@@ -1025,6 +1056,8 @@ def explore(
         pass
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
+    if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
+        seen["sites"] = startup(folder, digest, seen["sites"])
     seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
     if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)

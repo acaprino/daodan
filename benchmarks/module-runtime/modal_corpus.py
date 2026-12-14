@@ -139,7 +139,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
     from daodan.core import commands as kept
-    from daodan.core import container_runner, egress, node_preparation, premap, snapshot, stack_recognition
+    from daodan.core import container_runner, egress, node_preparation, premap, resolve_edges, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
     from daodan.core.script_discovery import launchers
 
@@ -175,6 +175,11 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 enter("premap")
                 record = premap.load_record(manifest) if mode == "resume" else premap.write(
                     manifest, runner=container_runner.runner(manifest))
+                linked = None
+                if mode != "resume":  # the pipeline's step 6: Python's graph is what a launcher's reach reads
+                    enter("link_calls")
+                    report = resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
+                    linked = (report.get("languages") or {}).get("python")
                 record = launchers.desktop(manifest, record)  # as the planner reads the starts (`proposed`)
                 if mode == "discovery":
                     from daodan.core import modules
@@ -202,7 +207,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 enter(phase)  # before the analysis's answers end with it
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
-            "network_decisions": network,
+            "network_decisions": network, **({"link_calls": linked} if linked is not None else {}),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
             "starts": native.get("starts", []), "declared_toolchains": native.get("toolchains", []),
             **({"discovery": model, "selected_proposals": approved} if review else {}),

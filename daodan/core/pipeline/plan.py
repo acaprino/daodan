@@ -314,6 +314,7 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
         held.setdefault(app.unit_root(unit), unit)
     on = app.surfaces(units, ui_record=ui_record) if any(one.get("kind") == "starts" for one in offered) else {}
     ui_roots = app.ui_roots(ui_record)
+    by_root = app.ui_targets_by_root(ui_record)
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
     shown = []
@@ -321,8 +322,9 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
         unit = held.get(dynamic.slot(one)[0])
         start = {}
         if one["kind"] == "starts":
-            service = ui_roots is not None and one["root"] not in ui_roots and not one.get("surface")
-            start = {"surface": None if service else app.surface(one, on)}
+            own = app.stated(one, by_root)  # the run's rule (`app.plan`), so the plan shows where it runs
+            service = ui_roots is not None and one["root"] not in ui_roots and not own
+            start = {"surface": None if service else app.surface({**one, "surface": own}, on)}
         shown.append({**one, **start, **({"suite": suite} if suite else {}),
                       "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
                       "preselected": id(one) in first, "chosen": id(one) in picks})

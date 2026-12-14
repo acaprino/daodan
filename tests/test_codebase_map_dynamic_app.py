@@ -1154,24 +1154,48 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
                      "startup-0.json": json.dumps({"sites": [SITE, {"file": "main.py", "line": "1"}]})},
                     {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     seen = observe(tmp_path, played, planned["apps"])
-    assert seen["sites"] == [SITE] and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
+    assert seen["sites"] == {".": [SITE]} and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
     assert f"{app.IN}/{app.python_tests.RECORDER.name}" in played.inputs
 
 
 @pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
-                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code")])
+                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code"),
+                                       ('{"sites": [], "x": ' + "[" * 100_000 + "]" * 100_000 + "}", "no Python code")])
 def test_a_python_window_whose_recorder_gave_no_call_is_said_with_why(tmp_path, said, why):
-    """A recorder that answered with no call gives empty `sites`, which replace the calls of an earlier start; one
-    that did not answer gives none, and those calls stay."""
+    """A recorder that answered with no call gives its folder empty `sites`, which replace the calls of an earlier
+    start; one that did not answer, or a file no recorder wrote (nested past what the parser descends), gives none,
+    and those calls stay."""
+    text = said if isinstance(said, str) else json.dumps(said)
     played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
-                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+                     "startup-0.json": text}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     planned = app.plan({"starts": [PY_WINDOW]})
     _prepare, execute = app.scripts(planned, [])
     [line] = [line for line in execute.splitlines() if "app.cjs" in line]
     assert f"timeout -k 30 {2 * app.READY + 60} " in line  # the calls may take as long as the window
     seen = observe(tmp_path, played, planned["apps"], explore=True)
-    assert seen.get("sites", "none") == ([] if said["answered"] else "none") and seen["apps"][0]["startup"] == 0
+    answered = isinstance(said, dict) and said["answered"]
+    assert seen.get("sites", "none") == ({".": []} if answered else "none") and seen["apps"][0]["startup"] == 0
     assert [gap["kind"] for gap in seen["gaps"]] == [app.WINDOW_GAP, app.UNRECORDED] and why in seen["gaps"][1]["detail"]
+
+
+@pytest.mark.parametrize("sites", [[SITE], []])
+def test_a_window_whose_recorded_processes_did_not_all_answer_says_so_and_replaces_no_earlier_call(tmp_path, sites):
+    said = {"sites": sites, "answered": True, "waited": 2, "unanswered": 1}
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, app.plan({"starts": [PY_WINDOW]})["apps"])
+    assert "sites" not in seen and [gap["kind"] for gap in seen["gaps"]] == [app.UNRECORDED]
+    assert "1 of its recorded processes did not answer in 2 s" in seen["gaps"][0]["detail"]
+
+
+def test_each_window_s_start_calls_replace_only_those_the_same_start_gave(tmp_path):
+    """`startup` keeps the calls by folder for a snapshot: a folder whose recorder answered replaces its own, even with
+    none; a folder not run now, or whose recorder did not answer, keeps its; another snapshot keeps nothing."""
+    other = {**SITE, "file": "b/main.py"}
+    assert app.startup(tmp_path, "d", {".": [SITE]}) == [SITE]
+    assert app.startup(tmp_path, "d", {"b": [other]}) == app.python_tests.merged([SITE, other])
+    assert app.startup(tmp_path, "d", {".": []}) == [other]
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
 
 
 MARK = """const [driver, dir] = process.argv.slice(-2);
@@ -1196,6 +1220,40 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
                           timeout=30, check=True)
     said = json.loads(done.stdout.strip().splitlines()[-1])
     assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+
+
+RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
+process.on('SIGUSR2', () => { if (process.env.ANSWER) fs.writeFileSync(path.join(dir,
+  `interval-${fs.readFileSync(path.join(dir, 'seq'), 'utf8')}-${process.pid}.json`), '{"sites": []}'); });
+fs.writeFileSync(path.join(dir, `ready-${process.pid}`), '');
+setInterval(() => {}, 1000);
+"""
+GROUP = """const { spawn } = require('child_process'), [script, dir] = process.argv.slice(1);
+for (const answer of ['1', '']) spawn(process.execPath, ['-e', script, dir], { env: { ...process.env, ANSWER: answer },
+                                                                              stdio: 'inherit' });
+setInterval(() => {}, 1000);
+"""
+SILENT = """const [driver, dir, group, script] = process.argv.slice(-4);
+const { makeRecorder } = require(driver), fs = require('fs');
+const { spawn } = require('child_process');
+const child = spawn(process.execPath, ['-e', group, script, dir], { detached: true, stdio: 'inherit' });
+const app = { child, text: '', ended: null };
+const ready = () => fs.readdirSync(dir).filter(name => name.startsWith('ready-')).length === 2;
+const poll = setInterval(async () => {
+  if (!ready()) return;
+  clearInterval(poll);
+  const marked = await makeRecorder(app, dir).mark(1500);
+  process.kill(-child.pid, 'SIGKILL');
+  console.log(JSON.stringify({ ok: marked.ok, unanswered: marked.unanswered }));
+}, 50);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_mark_counts_a_recorded_process_that_did_not_answer_while_another_did(tmp_path):
+    done = subprocess.run(["node", "-e", SILENT, "--", str(app.DRIVER), str(tmp_path), GROUP, RECORDED],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout.strip().splitlines()[-1]) == {"ok": True, "unanswered": 1}
 
 
 def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
@@ -2074,6 +2132,18 @@ def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path, witho
     assert [(row["pages"], row["passive_gap"]) for row in rows] == [([], "passive_scan_not_started")]
     gaps = []
     assert passive.bind(rows, [], gaps) == [] and gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+
+
+def test_the_exploration_gives_the_step_the_calls_of_every_window_s_start_kept_for_its_snapshot(tmp_path):
+    from daodan.core import observed_entries
+    record = {"starts": [PY_WINDOW]}
+    seen = {"state": "ran", "apps": [{"state": "ready"}], "gaps": [], "sites": {".": [SITE]}}
+    with mock.patch.object(app, "observe", lambda *args, **kwargs: dict(seen)):
+        explored = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                               picked=dynamic.preselected(dynamic.offered(None, record)))
+    assert explored["sites"] == [SITE]
+    held = json.loads((tmp_path / "runs" / "startup.json").read_text(encoding="utf-8"))
+    assert held == {"digest": observed_entries.exploration_digest("snapshot", record), "starts": {".": [SITE]}}
 
 
 def test_a_requested_start_that_is_not_started_keeps_its_passive_gap(tmp_path):

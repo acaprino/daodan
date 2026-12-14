@@ -24,7 +24,8 @@ giving a window to a start that opens none?
 - The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
   `setup.cfg` and a literal `setup()`, where setuptools reads them).
 - The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program reaches a
-  desktop toolkit's import through the snapshot's imports at module scope, with the chain in `reaches`).
+  desktop toolkit's import through the imports scip-python's graph (step 6, `link_calls`) holds outside a definition,
+  with the chain in `reaches`). The corpus runs step 6 before it (`resolve_edges.run_pass`), as the pipeline does.
 - The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
 - The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
   detector (`daodan.ui`).
