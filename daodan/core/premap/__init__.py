@@ -557,6 +557,9 @@ def _inputs(digest, root, sources, stack=None) -> str:
         value.append("package-ecosystems-v2")
     if stack_packages in sources:
         value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
+    if python_build in sources:  # its starts' surface follows the toolkits the stack read
+        from daodan.core import stack_recognition
+        value.append(stack_recognition.surface_imports(stack or {}, "desktop"))
     if sbt in sources:
         value.append("sbt-project-names-v2")
     if gradle in sources or maven in sources:
@@ -733,7 +736,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     sources = _chosen(sources, tools)
     context = Context(manifest, store, inventory)
     digest = context.inventory.digest
-    if stack_packages in sources:
+    if stack_packages in sources or python_build in sources:
         context.stack = _stack(manifest, digest) if stack is None else stack
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
