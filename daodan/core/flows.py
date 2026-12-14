@@ -104,6 +104,7 @@ from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 RULES_SCHEMA = "daodan/flow-rules/v1"
 LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
 FLOW_SCHEMA = "daodan/flow/v1"
+INVESTIGATION_SCHEMA = "daodan/investigation/v1"  # not a trace: no `complete`, see `investigate`
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
 MAX_EDGES = 5000
 MODULE = "<module>"  # the node of the code a file runs outside any named function
@@ -1993,7 +1994,7 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
         node = queue.popleft()
         for edge, nxt in steps(node):
             if not inside(nxt):
-                outside.append(edge)
+                outside.append((node, edge))
                 continue
             reason = edge_view.uncertainty(edge)
             if id(edge) not in emitted:
@@ -2036,7 +2037,8 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
     totals of a 0-1 BFS) and `max_edges` keeps the cheapest: alternatives that lead to the same
     node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
     (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
-    The count orders the search and proves nothing: `trace` and its `complete` are unchanged.
+    The count orders the search and proves nothing: the result has its own schema and no `complete`,
+    and `trace` is unchanged. The budget cuts the result, not the work: every link of `links` is priced.
     """
     outgoing, incoming = defaultdict(list), defaultdict(list)
     for edge in links["edges"]:
@@ -2044,19 +2046,24 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
             continue
         outgoing[edge["from"]].append(edge)
         incoming[edge["to"]].append(edge)
+    offered = set()  # a static and an observed gap can name the same candidates of one call
     for gap in links["gaps"]:
-        if gap.get("symbol"):
-            for candidate in gap.get("candidates") or ():
-                outgoing[gap["symbol"]].append({"from": gap["symbol"], "to": candidate, "type": "chiama",
-                                                "site": gap.get("site"), "candidate": True,
-                                                "uncertain": gap["reason"]})
+        if not gap.get("symbol") or profile is not None and gap.get("profile") not in (None, profile):
+            continue
+        for candidate in gap.get("candidates") or ():
+            if (gap["symbol"], candidate) not in offered:
+                offered.add((gap["symbol"], candidate))
+                outgoing[gap["symbol"]].append({
+                    "from": gap["symbol"], "to": candidate, "type": "chiama", "site": gap.get("site"),
+                    **{key: gap[key] for key in ("origin", "confidence", "profile") if key in gap},
+                    "candidate": True, "uncertain": gap.get("reason") or "several candidates"})
 
     def doubt(edge):
         return edge["uncertain"] if edge.get("candidate") else edge_view.uncertainty(edge)
 
     # A state is a node and whether it is expanded: a path that ends at a store reaches the node
     # without its own links, as in `_bfs_trace`.
-    priced, outside = [], []
+    priced, outside = [], []  # `outside`: (source node, link), kept only for a node the budget keeps
     for node in dict.fromkeys([*outgoing, *incoming]):
         for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
             if _inside(boundary, nxt):
@@ -2069,7 +2076,7 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
             continue
         for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
             if not _inside(boundary, nxt):
-                outside.append(edge)
+                outside.append((node, edge))
                 continue
             cost = total + (1 if doubt(edge) else 0)
             if id(edge) not in ranked or cost < ranked[id(edge)][0]:
@@ -2083,8 +2090,9 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
         reason = doubt(edge)
         edges.append({**edge, "uncertain_steps": cost, **({"uncertain": reason, "symbol": node} if reason else {})})
     files, gaps = _reached_gaps(links, seen)
-    return {"schema": FLOW_SCHEMA, "start": start, "direction": direction, "investigation": True,
-            "nodes": sorted(seen), "edges": edges, "outside_boundary": outside, "gaps": gaps,
+    return {"schema": INVESTIGATION_SCHEMA, "start": start, "direction": direction,
+            "nodes": sorted(seen), "edges": edges, "outside_boundary": [edge for node, edge in outside if node in seen],
+            "gaps": gaps,
             "stopped": "budget" if len(order) > max_edges else None,
             **({"cut": len(order) - max_edges, "stopped_at": order[max_edges][3]} if len(order) > max_edges else {}),
             "files": sorted(files)}

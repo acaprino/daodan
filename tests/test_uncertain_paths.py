@@ -71,6 +71,37 @@ class InvestigateTest(unittest.TestCase):
             ("a.py::save", "store:orders"): 0, ("store:orders", "b.py::report"): 0,
             ("a.py::save", "b.py::report"): 1, ("b.py::report", "b.py::mail"): 1})
 
+    def test_a_static_and_an_observed_gap_of_one_call_give_each_candidate_once(self):
+        gap = {"site": "web.ts:2", "symbol": "web.ts::send", "candidates": ["api.py::a", "api.py::b"]}
+        links = {"edges": [], "gaps": [{**gap, "reason": "route POST /x: several handlers"},
+                                       {**gap, "reason": "observed route POST /x: several handlers",
+                                        "origin": "osservato", "confidence": "observed"}]}
+        flow = flows.investigate(links, "web.ts::send")
+        self.assertEqual([edge["to"] for edge in flow["edges"]], ["api.py::a", "api.py::b"])
+        self.assertEqual(flow["schema"], flows.INVESTIGATION_SCHEMA)
+        self.assertNotIn("complete", flow)
+
+    def test_the_boundary_lists_only_links_of_nodes_the_budget_keeps(self):
+        links = {"gaps": [], "edges": [
+            call("app/a.py::f", "app/a.py::g"), call("app/a.py::f", "app/a.py::maybe", conflict=True),
+            call("app/a.py::g", "lib/x.py::kept"), call("app/a.py::maybe", "lib/x.py::dropped"),
+        ]}
+        whole = flows.investigate(links, "app/a.py::f", boundary=["app"])
+        self.assertEqual([edge["to"] for edge in whole["outside_boundary"]], ["lib/x.py::kept", "lib/x.py::dropped"])
+        cut = flows.investigate(links, "app/a.py::f", boundary=["app"], max_edges=1)
+        self.assertEqual(([edge["to"] for edge in cut["edges"]], cut["cut"]), (["app/a.py::g"], 1))
+        self.assertEqual([edge["to"] for edge in cut["outside_boundary"]], ["lib/x.py::kept"])
+
+    def test_to_follows_where_the_data_comes_from_across_a_conflict(self):
+        links = {"gaps": [], "edges": [
+            {"from": "store:orders", "to": "b.py::show", "type": "legge", "site": "b.py:1"},
+            {"from": "a.py::save", "to": "store:orders", "type": "scrive", "site": "a.py:2"},
+            call("a.py::save", "a.py::audit", conflict=True),
+        ]}
+        flow = flows.investigate(links, "b.py::show", "to")
+        self.assertEqual(ends(flow), {("store:orders", "b.py::show"): 0, ("a.py::save", "store:orders"): 0,
+                                      ("a.py::save", "a.py::audit"): 1})
+
 
 if __name__ == "__main__":
     unittest.main()
