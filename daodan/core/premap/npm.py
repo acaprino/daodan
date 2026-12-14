@@ -179,9 +179,12 @@ def read(context, commands, results):
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": "npm query :link did not answer. Check the lockfile and retry to get local links."})
         manager = npm_start.runner(folder, context.inventory, managers)
+        specs = [spec for _, _, spec in npm_lock.dependencies(manifests.get(folder, {}))]
+        # `workspace:` is no npm protocol: with no lockfile or packageManager naming it, the manager is another one
+        if manager == "npm" and any(spec.startswith("workspace:") for spec in specs):
+            manager = "another package manager (pnpm, Yarn or Bun), as its workspace: links say,"
         other = f"{manager} manages this folder, and npm query reads neither its lockfile nor its workspace"
-        if not locked and any(spec.startswith(("file:", "link:", "workspace:")) for _, _, spec in
-                              npm_lock.dependencies(manifests.get(folder, {}))):
+        if not locked and any(spec.startswith(("file:", "link:", "workspace:")) for spec in specs):
             gaps.append({"kind": "model_partial", "path": folder, "detail": (
                 f"{other}: the local links (file:, link:, workspace:) between units are not read." if manager != "npm"
                 else "npm query could not resolve local links. Supply the package lockfile and retry.")})

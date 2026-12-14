@@ -1371,7 +1371,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 continue
             picks = picked(alternatives, choices)
             planned = dict(plan(_planned(record, alternatives, picks), files, read))
-            for gap in unplanned(picks, planned):  # a receipt and a gap: a choice never vanishes
+            absorbed = unplanned(picks, planned)
+            for gap in absorbed:  # a receipt and a gap: a choice never vanishes
                 work.append({"analyzer": entry, "root": gap["root"], "runner": gap["runner"],
                              "declared_in": gap["path"], "state": "not_planned", "outcome": "none"})
                 say(gap["detail"], gap, entry)
@@ -1410,10 +1411,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 bus.emit("analyzer.finished", f"{entry}: test execution reused", step=STEP, analyzer=entry,
                          languages=wanted, fresh=True)
                 continue
-            if planned["runs"] and not retry:  # nothing of it was asked: no gap, nothing starts
-                left(wanted, "not-run", "none of its commands was chosen to run")
-                bus.emit("log", f"{entry}: none of its commands was chosen to run", step=STEP, analyzer=entry,
-                         level="debug", languages=wanted)
+            if planned["runs"] and not retry:  # nothing of it was asked, or what was is absorbed: nothing starts
+                why = "; ".join(gap["detail"] for gap in absorbed) or "none of its commands was chosen to run"
+                left(wanted, "not-run", why)
+                bus.emit("log", f"{entry}: {why}", step=STEP, analyzer=entry, level="debug", languages=wanted)
                 continue
             bus.emit("analyzer.started", f"{entry} for {', '.join(wanted)}", step=STEP, analyzer=entry,
                      languages=wanted)
