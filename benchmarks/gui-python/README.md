@@ -74,15 +74,19 @@ with one-time network approvals (`approve_network`):
 CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
 tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
 gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
-  -f only="$CASES"
+  -f only="$CASES" -f verify=false
 gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
-  -f only="$CASES" -f discovery=true
+  -f only="$CASES" -f verify=false -f discovery=true
 # B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue)
 gh workflow run modal.yml --ref develop -f run=corpus -f corpus_revision=9699f66e4702d9f0ae95448cd38a4e9c6ddee440 \
   -f only=ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
 gh run download <run id> -p 'kiri-corpus-[0-9]*' -D runs/<name>
 python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
 ```
+
+`verify=false` starts each app without first running its module's required tests (Alfio's choice, 14 December 2026):
+the benchmark measures the start, the window and its calls, not the project's tests, and a test that cannot run in the
+container (pytest's exit 4) would hide the window. B0 and B ran with them; F1 onwards without.
 
 `score.py` reads only the shards and the references, never a project, and gives for each case:
 

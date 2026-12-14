@@ -53,6 +53,10 @@ on:
         description: "corpus: GB of memory for each project's containers (empty: Daodan's own limit; the VM has 16)"
         type: string
         default: ""
+      verify:
+        description: "corpus: start an app only after its module's required tests pass (off: the start alone, as the Python GUI benchmark measures it)"
+        type: boolean
+        default: true
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -198,6 +202,7 @@ jobs:
           KIRI_CORPUS_ENDPOINT: ${{ inputs.endpoint }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
+          KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
           SHARD: ${{ matrix.shard }}

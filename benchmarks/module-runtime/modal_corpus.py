@@ -22,6 +22,12 @@ def automatic_approvals() -> bool:
     return os.environ.get("KIRI_AUTO_APPROVE", "1") == "1"
 
 
+def verify() -> bool:
+    """Whether a start runs only after its module's required tests pass (`KIRI_VERIFY`, `app.plan`'s `verify`); off,
+    the start alone is measured (the Python GUI benchmark: a window, not the project's tests)."""
+    return os.environ.get("KIRI_VERIFY", "1") == "1"
+
+
 def memory_gb() -> int | None:
     """The memory of each project's containers in this run (`KIRI_MEMORY_GB`), None for Daodan's own limit."""
     return int(os.environ["KIRI_MEMORY_GB"]) if os.environ.get("KIRI_MEMORY_GB") else None
@@ -184,7 +190,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     model = review["model"]
                     record, picked, approved = _reviewed_starts(record, model, review["references"])
                 enter("planning")
-                planned = app.plan(record, project=project, verify=True, picked=picked)
+                planned = app.plan(record, project=project, verify=verify(), picked=picked)
                 enter("run")
                 with egress.asking("app"):
                     result = app.observe(project, planned, output / "apps")
@@ -251,7 +257,7 @@ else:
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
-                           f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
+                           f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -327,7 +333,7 @@ else:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
-                    "projects": rows}
+                    "verify": verify(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)
