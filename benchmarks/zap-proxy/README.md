@@ -1917,6 +1917,16 @@ container, services, ZAP, reader, commands and JVM suites
 mistake (it asked a closed socket for its port), and its file then passed
 (`ap-7mJAf7RdQjVPpUIhHfpDaU`, 17 passed).
 
+A third adversarial review of that commit found the mark-port check could
+hold the run: each check is a container phase that the wait did not count, a
+project could print many ready lines to cost one check each, and a check that
+timed out refused the driver's own line for good. Now the wait counts the
+checks, at most `Visits.PROBES` (5) run per app, and only a check that ran to its
+end refuses a line ([tests](../../tests/test_passive_run.py), 148 passed,
+`ap-xUb1PSkqPGyqPfZbzXvWi6`). In Kiri the four faults pass again
+(`ap-o8SvYodMHt5N7ajQbatEgi`) and so do Express with Redis's six runs
+(`ap-1YtO73lypsqPXaWSSvTAxr`).
+
 Limits: two warm pairs per fixture rather than three; one VM per fixture with
 4 CPUs and 16 GiB rather than 2 CPUs and 4 GiB; the cold pair includes the first
 pull of the passive path's images; sampling can miss a peak between reads.

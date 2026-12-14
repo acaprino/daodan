@@ -58,7 +58,7 @@ no recorder (Go, JVM, PHP, Bun) is asked for no mark (`DAODAN_RECORDER=0`), so i
 no false `call_tree_not_recorded`. The ready line shares the phase's output with the project's own commands, which
 run as the same user, so a project can write one. Daodan passes over a line that names a port other than the declared
 one, a port Kiri checked for a service, or a mark port where no driver answers `PORT` with that app port (asked from
-the pod, `zap_reader.serves`), and waits for the app's own; the measured fault (a line naming the service's port) first
+the pod, `zap_reader.serves`, at most five checks per app, each counted in the wait), and waits for the app's own; the measured fault (a line naming the service's port) first
 reached ZAP with the service as the origin, because a CI service's row carries no checked port. Residual limit: a
 project that runs a listener speaking the driver's protocol can still pass the check, since no secret can be kept
 from code of the same user in the same container; the origin is probed again and the kill ends any wait. When the

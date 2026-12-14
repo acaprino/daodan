@@ -24,8 +24,9 @@ ROWS = [["GET", "http://localhost:8080/", 200]]
 class Phases:
     """`container.phase` as a double: what each phase saw, and what the browser and the reader leave."""
 
-    def __init__(self, out: Path, origin="http", browser_exit=0, digest=None, report=None, error=None):
+    def __init__(self, out: Path, origin="http", browser_exit=0, digest=None, report=None, error=None, lost=0):
         self.out, self.origin, self.browser_exit, self.error = out, origin, browser_exit, error
+        self.lost = lost  # how many checks of a mark port time out first
         self.digest = digest if digest is not None else ["d1"]
         self.report = report if report is not None else {"version": "2.17.1", "coverage": "complete", "alerts": []}
         self.seen: list[dict] = []
@@ -42,6 +43,9 @@ class Phases:
         if name.startswith("probe"):
             log.write_text(json.dumps({"origin": self.origin}) + "\n", encoding="utf-8")
         elif name.startswith("marks"):  # only the driver's mark port names the app's port
+            if self.lost:
+                self.lost -= 1
+                return {"exit_code": None, "outcome": "timeout", "log": str(log)}
             marks = json.loads(files["work/reader.json"])["marks"]
             log.write_text(json.dumps({"serves": 8080 if marks == 40001 else None}) + "\n", encoding="utf-8")
         elif name.startswith("browser"):
@@ -162,13 +166,15 @@ class Served:
     """`run["project"]` as a double: a served phase that prints `ready`, keeps the app's record and its build's line,
     and ends on STOP, which the browser's end or Daodan's kill gives; `alive` keeps it up with no ready line."""
 
-    def __init__(self, ready="DAODAN-READY 8080 40001\n", alive=None):
+    def __init__(self, ready="DAODAN-READY 8080 40001\n", alive=None, late=0.0):
         import threading
         self.ready, self.alive, self.stopped, self.calls = ready, bool(ready) if alive is None else alive, \
             threading.Event(), []
+        self.late = late  # seconds before its first output, as a container's create and copy take
 
     def __call__(self, name, env, folder, outputs, seconds, box):
         self.calls.append({"name": name, "env": env, "outputs": outputs, "box": box})
+        time.sleep(self.late)
         (folder / f"{name}.log").write_text("DAODAN-MEMORY 0 start - 0\nDAODAN-APP 0 build 0 3\nDAODAN-VERSION 0 x 1\n"
                                             + self.ready, encoding="utf-8")
         (folder / "out").mkdir(exist_ok=True)
@@ -178,7 +184,7 @@ class Served:
         return {"exit_code": 0}
 
 
-def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True, recorded=False):
+def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True, recorded=False, wait=1):
     out = tmp_path / "out"
     out.mkdir(exist_ok=True)
     (out / "execute.log").write_text("DAODAN-PASSIVE 0\n", encoding="utf-8")
@@ -210,7 +216,7 @@ def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True,
                                      "recorded": recorded}}, 30)
     visits.grace = grace
     with mock.patch.object(container, "phase", phase), mock.patch.object(container, "pin"), \
-            mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", -299), \
+            mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", wait - 300), \
             mock.patch.object(zap, "supported", return_value=True), mock.patch.object(zap, "route", route), \
             mock.patch.object(zap, "killed", return_value=0), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=fake_copy), \
@@ -294,10 +300,22 @@ def test_a_served_phase_is_pinned_as_the_execution_is_in_the_container_its_calle
 
 def test_an_earlier_run_s_served_folder_is_never_read_as_this_one_s(tmp_path):
     old = tmp_path / "out" / "served-0"
-    (old / "out").mkdir(parents=True)  # a folder an interrupted run left, with its own ready line
-    (old / "served-0.log").write_text("DAODAN-READY 9999 40002\n", encoding="utf-8")
-    verdict, routed, _, _ = served_visit(tmp_path, Phases(tmp_path / "out"), Served())
-    assert verdict["passive"]["coverage"] == "complete" and routed[0]["port"] == 8080 and routed[0]["marks"] == 40001
+    (old / "out").mkdir(parents=True)  # a folder an interrupted run left, with a ready line Daodan would accept
+    (old / "served-0.log").write_text("DAODAN-READY 8080 40001\n", encoding="utf-8")
+    phases = Phases(tmp_path / "out")  # this run's app is slow to print and never gets ready
+    verdict, routed, _, killed = served_visit(tmp_path, phases, Served("", alive=True, late=1.0))
+    assert verdict["gap"] == "passive_scan_not_started" and not routed and not phases.named("browser") and killed
+
+
+def test_a_check_that_did_not_end_is_run_again_and_a_project_s_lines_cost_at_most_a_few_checks(tmp_path):
+    phases = Phases(tmp_path / "out", lost=1)  # the first check of the driver's own line times out
+    verdict, routed, _, _ = served_visit(tmp_path, phases, Served(), wait=10)
+    assert verdict["passive"]["coverage"] == "complete" and len(phases.named("marks")) == 2
+    lines = "".join(f"DAODAN-READY {7000 + i} {9000 + i}\n" for i in range(50))  # many lines no driver answers
+    phases = Phases(tmp_path / "out")
+    verdict, routed, _, killed = served_visit(tmp_path, phases, Served(lines + "DAODAN-READY 8080 40001\n"), wait=30)
+    assert verdict["gap"] == "passive_scan_not_started" and not routed and killed
+    assert len(phases.named("marks")) == passive_run.Visits.PROBES
 
 
 def test_a_run_whose_pod_did_not_start_says_why_for_each_app_whose_turn_came(tmp_path):

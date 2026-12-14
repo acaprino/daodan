@@ -144,6 +144,7 @@ class Visits:
     `serve` (and `build`) for a process app, which `served` starts once more."""
 
     grace = 60  # seconds a served app has to end after its visit said STOP
+    PROBES = 5  # checks of a mark port a served app's ready lines may cost: a project's lines cannot hold the run
 
     def __init__(self, apps: dict[int, dict], seconds: int):
         self.apps, self.seconds = apps, seconds
@@ -286,12 +287,12 @@ class Visits:
         checked = {str(text) for row in run["rows"] for text in row.get("ports") or ()}
 
         def own(port: int, marks: int) -> bool:  # never the declared port's rival, never a port Kiri checked
-            return (declared in (None, port) and str(port) not in checked and str(marks) not in checked
-                    and self.answers(run, number, work, marks) == port)
+            return declared in (None, port) and str(port) not in checked and str(marks) not in checked
         said, interrupted = None, False
         try:
             said = self.ready(folder / f"served-{number}.log", thread, run.get("paused"),
-                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0), own)
+                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0), own,
+                              lambda marks: self.answers(run, number, work, marks))
             if said is None:
                 return {"gap": NOT_STARTED, "detail": "the app did not start again for its visit behind ZAP"}
             port, marks = said
@@ -323,39 +324,53 @@ class Visits:
             return
         self.collected(run, number, folder, names)
 
-    def ready(self, log: Path, thread: threading.Thread, paused, seconds: float, own) -> tuple[int, int] | None:
+    def ready(self, log: Path, thread: threading.Thread, paused, seconds: float, own, probe) -> tuple[int, int] | None:
         """The first `DAODAN-READY <port> <marks>` the served phase printed with two distinct TCP ports that `own`
-        accepts, or None once the phase ended or `seconds` passed without one; time a person's answer holds the run
-        (`paused`) does not count. The line shares the phase's output with the project's own commands, which run as
-        the same user: one that `own` refuses (a port Kiri checked, not the declared one, or a mark port where no driver
-        names that app port) is passed over, and what an accepted forged one can choose is bounded (`served`)."""
-        left, refused = seconds, set()
-        while left > 0:
+        accepts and whose mark port names that app port (`probe`, `answers`), or None once the phase ended, `seconds`
+        passed (time a person's answer holds the run, `paused`, does not count; the checks do) or `PROBES` checks ran
+        without one. The line shares the phase's output with the project's own commands, which run as the same user:
+        a line refused is passed over for good, one whose check did not run to its end is checked again, and what an
+        accepted forged one can choose is bounded (`served`)."""
+        until, refused, probes = time.monotonic() + seconds, set(), 0
+
+        def going() -> bool:
+            return time.monotonic() < until and thread.is_alive() and probes < self.PROBES
+        while going():
             try:
                 text = log.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 text = ""
             for parts in (line.split() for line in text.splitlines()):
-                if len(parts) == 3 and parts[0] == "DAODAN-READY" and tuple(parts) not in refused:
-                    port, marks = (passive_route._port(part) for part in parts[1:])
-                    if port and marks and port != marks and own(port, marks):
-                        return port, marks
-                    refused.add(tuple(parts))  # each line is checked once
-            if not thread.is_alive():
-                return None
+                if len(parts) != 3 or parts[0] != "DAODAN-READY" or tuple(parts) in refused:
+                    continue
+                port, marks = (passive_route._port(part) for part in parts[1:])
+                if not (port and marks and port != marks and own(port, marks)):
+                    refused.add(tuple(parts))
+                    continue
+                if not going():
+                    return None
+                probes += 1
+                answered = probe(marks)
+                if answered is not None and answered.get("serves") == port:
+                    return port, marks
+                if answered is not None:
+                    refused.add(tuple(parts))
             time.sleep(0.5)
-            left -= 0 if paused and paused() else 0.5
+            if paused and paused():
+                until += 0.5
         return None
 
-    def answers(self, run: dict, number: int, work: Path, marks: int) -> int | None:
-        """The app port the driver names on the mark port `marks`, asked from the pod (`zap_reader.serves`)."""
+    def answers(self, run: dict, number: int, work: Path, marks: int) -> dict | None:
+        """`{serves}`, the app port the driver names on the mark port `marks` (or None), asked from the pod
+        (`zap_reader.serves`); None when that phase did not run to its end."""
         row = noted(run, container.phase(run["engine"], f"marks-{number}", image=container.PROXY_IMAGE,
                                          command=["python3", "-I", "/work/zap_reader.py"], network=run["network"],
                                          env={}, limits={"memory": 64 * 2**20, "pids": 16, "cpus": 1}, timeout=30,
                                          out_dir=run["out_dir"], outputs=[], flags=container.RESTORE,
                                          copy=reader_copy(work / f"marks-{number}.tar", {"mode": "marks",
                                                                                          "marks": marks})))
-        return _line(row).get("serves")
+        line = _line(row)
+        return line if row.get("outcome", "exited") == "exited" and "serves" in line else None
 
     def collected(self, run: dict, number: int, folder: Path, names: list[str]) -> None:
         """The served phase's record of the app beside the execution's outputs, and its build and memory lines in
