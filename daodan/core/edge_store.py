@@ -34,6 +34,9 @@ EXTERNAL_COLUMNS = ("symbol", "manager", "package", "version")
 # for that run, and proves that the call can arrive there, not that it arrives only there. Its `resolver` names the
 # recorder.
 OBSERVED = "observed"
+# The runs whose observed rows are kept apart from the tests' (their payload's `run`, `code_graph.write_observed`): the
+# start of an app until its window shows (`dynamic.app._window_recorded`).
+RUNS = ("app",)
 UNREAD = "invalid engine edge store"  # how `read_edge_store`'s reason begins when the read failed: no verdict on it
 
 

@@ -1239,19 +1239,28 @@ def _sites(snapshot: Snapshot, language: str) -> list[dict]:
             for identity, rel, kind, resolution, _target, span, parts, _reason in snapshot.references(language)]
 
 
-def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict], facts: dict) -> dict:
+def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict], facts: dict,
+                   run: str | None = None) -> dict:
     """Save a run's rows (`dynamic.join`) in the store's entry of `language`, in place of the ones of a run it
     held, and return the entry's coverage, counted again over the same sites: the static rows and the holes stay
     as the analyzer wrote them, the ends of the run are counted apart by provenance
     (`resolve_edges.language_coverage`), and `facts`, what the run says of itself (its resolver, its tests, what
     it did not join or execute, its conflicts with proven edges), join the coverage's `observed`. The store must
-    hold the language: an observed edge answers a reference of a graph that is there."""
+    hold the language: an observed edge answers a reference of a graph that is there.
+
+    `run` names a run other than the tests' (one of `edge_store.RUNS`): its rows carry it in their payload and
+    replace only the rows of the same run, and its facts stay under its name in `observed`, so the tests and the
+    start of an app, each run again on its own, never erase each other."""
     from daodan.core import resolve_edges as rx
-    from daodan.core.edge_store import OBSERVED
+    from daodan.core.edge_store import OBSERVED, RUNS
+    if run is not None and run not in RUNS:
+        raise ValueError(f"unknown run {run!r}")
     edges, binding, reason = rx.read_edge_store(out, snapshot.store)
     if reason is not None or language not in binding["languages"]:
         raise ValueError(reason or f"the edge store holds no {language} graph")
-    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED] + rows
+    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED
+             or (edge.get("payload") or {}).get("run") != run]
+    edges += [{**row, "payload": {**(row.get("payload") or {}), "run": run}} for row in rows] if run else rows
     holes = rx.read_edge_holes(out)
     entry = binding["languages"][language]
     coverage = rx.language_coverage(_sites(snapshot, language),
@@ -1261,7 +1270,9 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
     none = {"sites": 0, "edges": 0, "closed": {}}
     if entry.get("state") == "partial":
         coverage["state"] = "lower-bound"
-    coverage[OBSERVED] = {**facts, **coverage.get(OBSERVED, none)}
+    held = (entry.get("coverage") or {}).get(OBSERVED) or {}
+    said = {**held, run: facts} if run else {**facts, **{key: held[key] for key in RUNS if key in held}}
+    coverage[OBSERVED] = {**said, **coverage.get(OBSERVED, none)}
     entries = {**binding["languages"], language: {**entry, "coverage": coverage}}
     fresh = rx.store_binding(snapshot.store, snapshot.manifest, binding["parser_fingerprint"], entries,
                              binding.get("engine_reports") or {})

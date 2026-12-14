@@ -1,0 +1,81 @@
+"""The measures of `score.py` on hand-made shards and references, without Modal.
+
+    python -m pytest benchmarks/gui-python/test_score.py -q
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location("gui_python_score", Path(__file__).with_name("score.py"))
+score = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(score)
+
+DESKTOP = {"kind": "starts", "root": ".", "argv": ["viewer"], "surface": "desktop"}
+CLI = {"kind": "starts", "root": ".", "argv": ["viewer-cli"], "surface": "cli"}
+
+
+def _write(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+@pytest.fixture
+def root(tmp_path):
+    _write(tmp_path / "benchmarks/gui-python/corpus.json", {"cases": {
+        "viewer": {"toolkit": "pyqt6", "role": "mixed", "window": "Viewer"},
+        "tui": {"toolkit": "textual", "role": "negative", "window": None},
+        "later": {"toolkit": "kivy", "role": "gui", "window": "Later"}}})
+    for folder, name, starts in (("examples", "tui", [{"kind": "starts", "root": ".", "argv": ["tui"], "surface": "tui"}]),
+                                 ("benchmarks/gui-python/cases", "viewer", [DESKTOP, CLI]),
+                                 ("benchmarks/gui-python/cases", "later", [])):
+        _write(tmp_path / folder / name / "source.json", {"commit": name})
+        _write(tmp_path / folder / name / "commands.json", {"commands": starts})
+    return tmp_path
+
+
+def _run(folder: Path, projects: dict) -> Path:
+    _write(folder / "kiri-corpus-0.json", {"daodan": "x", "projects": projects})
+    return folder
+
+
+def test_local_and_model_starts_the_window_and_false_desktop_are_counted_apart(root):
+    run = _run(root / "run", {
+        "viewer": {"state": "ran", "starts": [{"root": ".", "argv": ["viewer"]}, {"root": ".", "argv": ["viewer-cli"]}],
+                   "discovery": {"output": {"commands": [{**DESKTOP}, {**CLI, "surface": "desktop"}]}},
+                   "apps": [{"state": "ready", "window": {"title": "Viewer — untitled"}}]},
+        "tui": {"state": "ran", "starts": [{"root": ".", "argv": ["tui"], "surface": "desktop"}], "apps": []}})
+    result = score.score(run, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_locale"], viewer["superficie_locale"]) == ("si", "no")  # found, on no surface
+    assert (viewer["avvio_modello"], viewer["superficie_modello"], viewer["finestra"]) == ("si", "si", "sua")
+    assert viewer["falsi_desktop"] == ["viewer-cli"] and result["casi"]["tui"]["falsi_desktop"] == ["tui"]
+    assert result["casi"]["later"] == {"toolkit": "kivy", "ruolo": "gui", "esito": "non_misurato"}
+    assert result["totali"] | {"non_misurati": None} == {
+        "casi_gui": 1, "avvio_locale": 1, "superficie_locale": 0, "avvio_modello": 1, "superficie_modello": 1,
+        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "non_misurati": None}
+
+
+def test_a_window_that_is_not_the_cases_is_named_and_a_lost_window_is_a_regression(root):
+    base = _run(root / "base", {"viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Viewer"}}]}})
+    run = _run(root / "run", {"viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Error"}}]}})
+    result = score.score(run, base, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_modello"], viewer["finestra"], viewer["causa"]) == ("-", "altra", "finestra «Error»")
+    assert result["regressioni"] == ["viewer"]
+
+
+def test_an_app_that_did_not_start_gives_its_gap_as_the_cause(root):
+    run = _run(root / "run", {"viewer": {"state": "ran", "apps": [{"state": "not_started"}],
+                                         "gaps": [{"kind": "explore_failed"}, {"kind": "restore_failed", "detail": "wx"}]}})
+    assert score.score(run, root=root)["casi"]["viewer"]["causa"] == "restore_failed: wx"
+
+
+def test_a_project_in_two_shards_is_refused(root):
+    run = _run(root / "run", {"viewer": {"state": "ran"}})
+    _write(run / "kiri-corpus-1.json", {"projects": {"viewer": {"state": "ran"}}})
+    with pytest.raises(ValueError, match="two shards"):
+        score.rows(run)

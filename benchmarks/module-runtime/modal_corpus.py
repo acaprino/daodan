@@ -1,4 +1,5 @@
-"""Verify declared starts and tests at the commits pinned in examples, using Kiri in Modal VMs."""
+"""Verify declared starts and tests at the commits pinned in the catalogue (`examples`, or the folders
+`KIRI_CATALOGUE` names), using Kiri in Modal VMs."""
 from __future__ import annotations
 
 import contextlib
@@ -26,12 +27,20 @@ def memory_gb() -> int | None:
     return int(os.environ["KIRI_MEMORY_GB"]) if os.environ.get("KIRI_MEMORY_GB") else None
 
 
+def catalogue(root: Path) -> dict[str, Path]:
+    """The folder of each case of the run (`plan.catalogue`, from `KIRI_CATALOGUE`), read on the machine that starts
+    the VMs: the VM gets each case's source, never the catalogue."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from plan import catalogue as folders
+    return folders(root)
+
+
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
-    entries = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
-               for path in sorted((root / "examples").glob("*/source.json"))}
+    entries = {name: json.loads((folder / "source.json").read_text(encoding="utf-8"))
+               for name, folder in catalogue(root).items()}
     names = set(only.split(",")) if only else entries.keys()
     if unknown := set(names) - entries.keys():
-        raise ValueError(f"unknown examples: {', '.join(sorted(unknown))}")
+        raise ValueError(f"unknown cases: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
     selected = [(name, source) for name, source in entries.items() if name in names]
@@ -286,7 +295,7 @@ else:
                         model = {"state": "failed", "gaps": [{"kind": "inference_failed",
                                  "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
-                catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
+                catalog = json.loads((catalogue(REPO)[name] / "commands.json").read_text())
                 references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")

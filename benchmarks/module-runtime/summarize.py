@@ -1,12 +1,16 @@
-"""Combine Kiri corpus shards and check coverage against the commits pinned in examples."""
+"""Combine Kiri corpus shards and check coverage against the commits pinned in the catalogue (`plan.catalogue`)."""
 from __future__ import annotations
 
 import argparse
 import csv
 from datetime import datetime, timezone
 import json
+import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plan import catalogue  # noqa: E402
 
 
 def _cell(value: str | None) -> str:
@@ -41,11 +45,11 @@ def write_network_report(rows: dict, output: Path) -> None:
 
 def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False,
             supplement: Path | None = None) -> dict:
-    sources = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
-               for path in sorted((root / "examples").glob("*/source.json"))}
+    folders = catalogue(root)
+    sources = {name: json.loads((folder / "source.json").read_text(encoding="utf-8")) for name, folder in folders.items()}
     expected = set(only.split(",")) if only else set(sources)
     if extra := expected - sources.keys():
-        raise ValueError(f"unknown examples: {', '.join(sorted(extra))}")
+        raise ValueError(f"unknown cases: {', '.join(sorted(extra))}")
     rows, revisions, policies, memories = {}, set(), set(), set()
     modes = set()
     overlaps = []
@@ -64,7 +68,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 modes.update(bool(row.get("discovery")) for row in shard["projects"].values() if row["state"] == "ran")
             for name, row in shard["projects"].items():
                 if name in seen or name not in expected or row["commit"] != sources[name]["commit"]:
-                    raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched example {name}")
+                    raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched case {name}")
                 seen.add(name)
                 if name in rows:
                     overlaps.append(name)
@@ -100,7 +104,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
-            catalog = json.loads((root / "examples" / name / "commands.json").read_text(encoding="utf-8"))
+            catalog = json.loads((folders[name] / "commands.json").read_text(encoding="utf-8"))
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
             model = row.get("discovery") or {}

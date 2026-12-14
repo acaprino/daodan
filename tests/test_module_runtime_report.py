@@ -120,3 +120,21 @@ def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
     assert plan(4, discovery=True, wide=True, bounded_reader=True) == (4, 1, 4)
     assert plan(238, discovery=False, wide=True, bounded_reader=True) == (40, 6, 256)
     assert plan(238, discovery=True, wide=True, bounded_reader=False) == (40, 1, 1)
+
+
+def test_a_catalogue_of_two_folders_reads_each_case_where_it_is_and_refuses_a_name_in_both(tmp_path, runs, monkeypatch):
+    first, _ = runs
+    gui = tmp_path / "benchmarks/gui-python/cases/gamma"
+    gui.mkdir(parents=True)
+    (gui / "source.json").write_text(json.dumps({"commit": "gamma"}), encoding="utf-8")
+    (gui / "commands.json").write_text('{"commands": [{"kind": "starts", "root": ".", "argv": ["gamma"]}]}',
+                                       encoding="utf-8")
+    shard(first, {"gamma": {"commit": "gamma", "state": "ran", "seconds": 3, "starts": [], "apps": []}})
+    monkeypatch.setenv("KIRI_CATALOGUE", "examples benchmarks/gui-python/cases")
+    report = SUMMARY(tmp_path, first, tmp_path / "report", "alpha,gamma", partial=True)
+    assert (report["attesi"], report["misurati"], report["mancanti"]) == (2, 1, ["alpha"])
+    assert report["esiti"]["avvio_non_rilevato"] == 1  # gamma's start, read in its own folder
+    (tmp_path / "benchmarks/gui-python/cases/alpha").mkdir()
+    (tmp_path / "benchmarks/gui-python/cases/alpha/source.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="alpha is in two folders"):
+        SUMMARY(tmp_path, first, tmp_path / "report")

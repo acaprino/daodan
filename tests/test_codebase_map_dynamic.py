@@ -493,6 +493,28 @@ def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_n
     assert "1 apps started, 1 explored" in done["message"]
 
 
+def test_the_calls_a_window_made_until_it_showed_are_observed_edges_of_their_own_run(tmp_path):
+    """The sites of the Python windows' starts (`app.observe`'s `sites`) are joined as the tests' are and saved as the
+    run `app` (`code_graph.write_observed`): with no test that ran, they make the language observed."""
+    from daodan.core.dynamic import app
+    files = {**APP_FILES, "main.py": "def build():\n    return len('x')\n\n\nbuild()\n"}
+    _project, manifest = write_project(tmp_path, files)
+    out = static_store(manifest)
+    site = {"file": "main.py", "line": 4, "column": 0, "name": "build", "role": "call", "callees": [
+        {"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "ready", "startup": 1}], "kept": 0, "gaps": [],
+            "sites": [site]}
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, events, _asked = step(manifest)
+    assert "sites" not in result["app"] and result["languages"]["python"]["state"] == "observed"
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _reason = rx.read_edge_store(out, snap.store)
+    [row] = [edge for edge in edges if edge["confidence"] == "observed"]
+    assert row["payload"]["run"] == dynamic.APP and row["target_id"] == "main.py::function@1:0"
+    assert binding["languages"]["python"]["coverage"]["observed"][dynamic.APP]["joined"] == 1
+    assert any("calls of the windows' starts joined" in event["message"] for event in events)
+
+
 def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_path):
     from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)

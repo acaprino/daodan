@@ -65,7 +65,10 @@ browser (`app.explore`, plan task 11): the controls it pressed are kept in `obse
 the entry candidates (`observed_entries`) and the links (`flows._observed_entries`). Its starts are alternatives too
 (`OFFERED` under `APP`), and only the folders picked start: with starts and none picked nothing starts and no gap says
 so. It has its own record in `RUNS/app` and
-is reused on the same snapshot; the step's result says it as `app`: `{state, apps, kept}`. Its run asks for hosts under
+is reused on the same snapshot; the step's result says it as `app`: `{state, apps, kept}`. A Python app on the desktop
+surface starts under the call recorder (`app._window_recorded`): the calls it made until its window showed are joined
+as the tests' are and saved as a run of their own (`code_graph.write_observed`, `run` `APP`), so neither erases the
+other. Its run asks for hosts under
 the name `APP` (`egress.asking`), as an observer's under its own. A project that declares no app,
 no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
@@ -1605,6 +1608,18 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         verification = _planned(record, suites, picked(suites, choices), keep_defaults=False)
         explored = _app(manifest, snapshot, bus, say, verification, starts,
                         declared["gaps"] if declared else (), choices=choices, work=work)
+        startup = explored.pop("sites", None)
+        if startup:  # the calls of the Python windows' starts, joined as the tests' are, as a run of their own
+            from . import python as module
+            at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+            for language in (language for language in module.LANGUAGES if language in graphs):
+                rows, facts = join(snapshot, language, startup, edges, module)
+                coverage = code_graph.write_observed(snapshot, store, language, rows,
+                                                     {"resolver": resolver(module), "at": at, **facts}, run=APP)
+                if rows and outcomes.get(language, {}).get("state") != "observed":
+                    outcomes[language] = _outcome(coverage)
+                bus.emit("log", f"{APP}: {facts['joined']} calls of the windows' starts joined in {language}",
+                         step=STEP, analyzer=APP, language=language)
     outcome = planning.outcome(work)
     return {"requested": True, "outcome": outcome, "work": work,
             "languages": outcomes, "app": explored, **({"stages": staged} if staged else {}),
@@ -1716,8 +1731,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         work.append({"analyzer": APP, "root": root, "state": one["state"], "reused": bool(seen.get("reused")),
                      "outcome": outcome, **({"tests": tests} if tests else {})})
     work.extend({"analyzer": APP, "root": root, "state": "not_started", "outcome": "none"} for root in sorted(roots))
-    return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if key in seen} | {
-        "apps": len(seen["apps"]), "kept": seen["kept"]}
+    return {key: seen[key] for key in ("state", "cause", "remedy", "reused", "sites") if seen.get(key)} | {
+        "state": seen["state"], "apps": len(seen["apps"]), "kept": seen["kept"]}
 
 
 def _unplaced(snapshot, language: str, sites: list[dict], facts: dict) -> str:
