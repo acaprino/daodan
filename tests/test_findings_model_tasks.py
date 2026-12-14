@@ -272,6 +272,20 @@ def one(**given) -> dict:
             "port": None, "runner": None, **given}
 
 
+@pytest.mark.parametrize("source", ["project", "proposal"])
+def test_an_installation_of_an_unsupported_type_is_dropped_with_that_cause(tmp_path, source):
+    """`python -m nltk.downloader stopwords`, quoted from the script that runs it, or proposed resting on it: Daodan runs
+    no installation of that type, and the dropped command's gap says so, not that the quote lacks it (F11, R4-GEN-3)."""
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/fetch_data.sh").write_text("#!/bin/sh\npython -m nltk.downloader stopwords\n", "utf-8")
+    cited = {"declared_in": "scripts/fetch_data.sh:2", "has": "python -m nltk.downloader stopwords", "rests_on": []}
+    proposed = one(kind="prepares", argv=["python", "-m", "nltk.downloader", "stopwords"], why="text.py reads it",
+                   source=source, **(cited if source == "project" else {
+                       "declared_in": None, "has": None, "rests_on": ["scripts/fetch_data.sh:2"]}))
+    checked, gaps = box.check({}, {"commands": [proposed], "gaps": []}, box.project(tmp_path))
+    assert checked["commands"] == [] and "Daodan runs no installation of this type" in gaps[-1]["detail"], gaps
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "A model's proposal passes the check with any argument, a package index of its own (`--index-url "
     "https://evil.example/simple`) included, and becomes a step offered to run (C05.1, R1-D.1)"))

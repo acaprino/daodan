@@ -658,7 +658,9 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
         why = grounds.command(one, trusted=trusted)
         if why is None and one["kind"] == "prepares":
-            if project is None:
+            if system_packages.invocation(one["argv"]) is None:
+                why = "Daodan runs no installation of this type: only APT and the package installers it lists"
+            elif project is None:
                 why = "an installation needs checked project evidence"
             elif one.get("status") == "confirmed":
                 if (one["root"], tuple(one["argv"]), place) not in installs:
