@@ -152,7 +152,7 @@ ones in `ACTIVE` and records a gap for the others.
 |---|---|---|
 | `web` | Active | Headless Chromium with Playwright |
 | `webview` | Active | Electron through Playwright's `_electron` pilot, Tauri through WebKitGTK's Web Inspector (`webkit.cjs`) |
-| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`) | The start runs on a private X11 display and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. The window is not explored |
+| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`), or where a Python start's program reaches a desktop toolkit's import (`script_discovery/launchers.py`, `reaches`), unless `ui.json` says the folder has no UI | The start runs on a private X11 display and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. The window is not explored. A Python start runs under the call recorder: the calls made until the window showed are saved as observed edges of the run `app`, apart from the tests' (`edge_store.RUNS`) |
 | `tui`, `android`, `ios`, `windows` | Deferred, whether a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder, the technology and, where known, the module and the file that declares it |
 
 - **Which surface a start runs on (`app.surface`):** the surface the start states, else the first surface of its

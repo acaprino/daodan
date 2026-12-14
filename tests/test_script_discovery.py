@@ -100,3 +100,54 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
     result = commands.ensure(manifest, premap_record=record, engine=engine)
     assert result["state"] == "ran" and not result["output"]["commands"]
     assert not script_discovery.proposed(manifest, record).get("starts")
+
+
+PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
+                           'tool = "tools.cli:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
+         "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
+         "porcu/_ui.py": "import tkinter\n", "porcu/main.py": "def run():\n    pass\n",
+         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    pass\n"}
+
+
+def _porcu(tmp_path, read=True):
+    from daodan.core import file_inventory
+    project = tmp_path / "project"
+    for rel, text in PORCU.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "scan" / "manifest.sqlite"
+    (snapshot.read_project if read else file_inventory.write)(project, manifest)
+    record = premap.write(manifest, sources=(premap.python_build,))
+    sign = {"sign": "source", "source": "stack-analyser", "path": "porcu/_ui.py", "value": "tkinter", "line": 1}
+    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter", "signs": [sign]}],
+                                          "inventory_digest": record["binding"]["inventory_digest"]})
+    return manifest, record
+
+
+def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_its_chain(tmp_path):
+    """Through the snapshot's imports, from the package the import runs first; a start reaching no toolkit, or one
+    Poetry names by a table, stays as the pre-map wrote it, and so does every start before the files are read."""
+    from daodan.core.script_discovery import launchers
+    manifest, record = _porcu(tmp_path)
+    starts = {start["runner"]: start for start in launchers.desktop(manifest, record)["starts"]}
+    assert starts["porcu"]["surface"] == "desktop"
+    assert starts["porcu"]["reaches"] == {"chain": ["porcu/__init__.py", "porcu/_state.py", "porcu/_ui.py"],
+                                          "tech": "tkinter", "import": "tkinter", "line": 1}
+    assert "surface" not in starts["tool"] and "surface" not in starts["other"]
+    assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
+    unread, inventory = _porcu(tmp_path / "inventory", read=False)
+    assert launchers.desktop(unread, inventory) == inventory
+
+
+def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_no_ui_and_a_stated_one_does_not(tmp_path):
+    from daodan.core.dynamic import app
+    from daodan.core.script_discovery import launchers
+    manifest, record = _porcu(tmp_path)
+    found = launchers.desktop(manifest, record)
+    no_ui = {"state": "ran", "targets": [{"root": "elsewhere", "surface": "web"}]}
+    [porcu] = [start for start in found["starts"] if start["runner"] == "porcu"]
+    [offer] = [one for one in dynamic.offered(None, found) if one["argv"] == ["porcu"]]
+    assert app.plan(found, picked=[offer], ui_record=no_ui)["no_ui"] == ["."]
+    stated = {key: value for key, value in porcu.items() if key != "reaches"}  # a file or a person states it
+    [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=no_ui)["apps"]
+    assert app_["surface"] == "desktop" and app_.get("ui_status") != "no_ui"

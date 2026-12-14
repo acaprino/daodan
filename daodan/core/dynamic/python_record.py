@@ -25,6 +25,18 @@ GeneratorExp). A callee is its definition (file, line, qualified name) for proje
 the package and version; C functions carry "native": true; a function made by functools.wraps carries "wraps",
 the function it wraps; a mock carries "mock": true.
 
+With DYN_INTERVAL_DIR the recorder also keeps the sites of an interval: on SIGUSR2 it writes those since the last
+one to `interval-<seq>-<pid>.json` (`seq` from the folder's `seq` file, the driver's, `app.cjs`) and starts the next.
+Python runs a signal's handler in the main thread only between two instructions, and a toolkit's loop (Qt, wx, Tk)
+can wait in C for as long as nothing happens on the window: the signal's wakeup pipe (`signal.set_wakeup_fd`) wakes a
+thread of the recorder, which writes the interval at once; the handler, when it runs later, finds it written. A loop
+that sets its own pipe (asyncio, PyGObject's) runs the handler itself. A signal that comes during a write (the
+driver gave up waiting and marks again) is answered by the one writing once it is done: the handler never waits
+for the lock, which its own thread may hold.
+
+CPU and memory: the recorder counts none and sizes nothing; it runs in the project's process, within the limits its
+launcher gives the run (`dynamic/python.py`, `dynamic/app.py`), which also says a process killed for memory.
+
 Not recorded: a function called back by a C function (sorted's key, a class's __init__ under the class call:
 the site keeps the C callee or the class), attribute access that runs no Python code (__slots__, instance and
 module attributes), a generator's steps after its call, imports, code without a file (doctests, exec of a
@@ -194,7 +206,27 @@ def install(root: str, out: str) -> None:
             except OSError:
                 pass
 
+            answering = threading.Lock()  # the wakeup thread and the handler: one interval at a time
+            written = [None]  # the last `seq` answered: the other of the two finds it written
+            pending = [False]  # a signal came while the other held the lock: its holder answers once more
+
+            def answer_all(blocking):
+                """Answer until no signal is pending. The handler does not wait (`blocking` false): it runs in the
+                main thread, which may be the one writing, when a signal comes during the write."""
+                pending[0] = True
+                while pending[0]:
+                    if not answering.acquire(blocking):
+                        return  # the holder sees `pending` once it is done
+                    try:
+                        pending[0] = False
+                        answer()
+                    finally:
+                        answering.release()
+
             def on_signal(_signum, _frame):
+                answer_all(False)
+
+            def answer():
                 monitoring.set_events(tool, 0)
                 try:
                     try:
@@ -202,10 +234,14 @@ def install(root: str, out: str) -> None:
                             seq = stream.read().strip()
                     except OSError:
                         seq = ""
+                    if seq and seq == written[0]:
+                        return
                     if not seq:
                         seq = str(local_seq[0])
                         local_seq[0] += 1
-                    snap_calls, snap_implicit = dict(interval_calls), dict(interval_implicit)
+                    # dict() and set() copy in one step each, while the other thread may still add to the tables
+                    snap_calls = {key: set(value) for key, value in dict(interval_calls).items()}
+                    snap_implicit = {key: set(value) for key, value in dict(interval_implicit).items()}
                     interval_calls.clear()
                     interval_implicit.clear()
                     dest = os.path.join(interval_dir, f"interval-{seq}-{os.getpid()}.json")
@@ -213,12 +249,33 @@ def install(root: str, out: str) -> None:
                     write(tmp, root, inside, relative, callees, snap_calls, snap_implicit, counts,
                           places=places, extra={"interval": seq, "pid": os.getpid()})
                     os.replace(tmp, dest)
+                    written[0] = seq
                 except Exception:
                     counts["errors"] += 1
                 finally:
                     monitoring.set_events(tool, events.CALL | events.PY_START)
 
             signal.signal(signal.SIGUSR2, on_signal)
+            try:
+                wake, wakes = os.pipe()
+                os.set_blocking(wakes, False)
+                signal.set_wakeup_fd(wakes, warn_on_full_buffer=False)
+            except (OSError, ValueError):
+                wake = None
+
+            def woken():
+                while True:
+                    try:
+                        said = os.read(wake, 512)
+                    except OSError:
+                        return
+                    if not said:
+                        return
+                    if signal.SIGUSR2 in said:  # the pipe holds the numbers of the signals received
+                        answer_all(True)
+
+            if wake is not None:
+                threading.Thread(target=woken, name="daodan-record-interval", daemon=True).start()
 
     monitoring.register_callback(tool, events.CALL, on_call)
     monitoring.register_callback(tool, events.PY_START, on_start)

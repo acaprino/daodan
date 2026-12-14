@@ -1,0 +1,179 @@
+# Python desktop apps: start, window and calls
+
+## Status
+
+B and B0 measured on 14 December 2026, natively and with the discovery: no case opened its window and the gateway
+did not answer (Result), so F3 is not decided yet. The decision rules below were written on 14 December 2026, before
+any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
+
+## Question
+
+Does Daodan find how a real Python desktop app starts, give that start the desktop surface, see the app's own
+window and record the calls of its start, first with what it reads by itself and then with the model, without
+giving a window to a start that opens none?
+
+| Name | Question |
+| --- | --- |
+| Local start | Do the readers of the pre-map (`[project.scripts]`, `[tool.poetry.scripts]`, `setup.cfg`, `setup()`) find a start that opens the window, and on the desktop surface? |
+| Model start | Does the model (`commands` with `GUI_IMPORT`, the UI detector `daodan.ui`) add the starts and surfaces the readers miss? |
+| Own window | Is the window that makes the app ready the app's own, not an error dialog or a splash (R3-28)? |
+| Start calls | Does the call recorder give the calls of the start until the window shows, for each toolkit? |
+
+## Component
+
+- The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
+  `setup.cfg` and a literal `setup()`, where setuptools reads them).
+- The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program reaches a
+  desktop toolkit's import through the snapshot's imports, with the chain in `reaches`).
+- The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
+- The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
+  detector (`daodan.ui`).
+- The window: `DESKTOP` and `PRIVATE_SCREEN` in `daodan/core/preparation/display.py`, `waitWindow` in
+  `daodan/core/dynamic/app.cjs`, `daodan/core/dynamic/window_probe.py`, the library scan
+  (`daodan/core/preparation/libraries.py`).
+- The start calls: `app._window_recorded`, the interval of `daodan/core/dynamic/python_record.py` that `app.cjs`
+  marks once the window shows (`startup-<n>.json`), joined as a run of its own (`code_graph.write_observed`, `run`
+  `app`).
+
+## Method
+
+### Corpus
+
+`corpus.json` lists the cases, their toolkit, their role and the title of the app's main window as its code sets
+it. A case is a folder with `source.json` (repository, commit, licence, why) and `commands.json` (the starts its
+files state, each with its surface, in the schema of `examples/`): the cases already in `examples/` stay there,
+the others are in `cases/`. At least one app per toolkit, so that no rule rests on one project's way of starting:
+
+| Case | Toolkit | Start declared in | Role | Window |
+| --- | --- | --- | --- | --- |
+| `ctk-theme-builder` | CustomTkinter | `[project.scripts]` | gui | CTk Theme Builder |
+| `porcupine` (cases/) | tkinter, reached through the package `__init__` | `[project.scripts]` | gui | Porcupine |
+| `fluent-m3u8` | PySide6 | README only (`python Fluent-M3U8.py`) | gui | Fluent M3U8 |
+| `normcap` | PySide6 | `[project.scripts]` | gui | NormCap |
+| `suncal` (cases/) | PyQt6, in the `gui` extra | `setup.cfg`: window in `gui_scripts`, five calculators in `console_scripts` | mixed | Suncal |
+| `pyfa` | wxPython | CONTRIBUTING only (`uv run python pyfa.py`) | gui | pyfa |
+| `gtimelog` (cases/) | GTK 3 (PyGObject) | `setup()` `gui_scripts`, `./gtimelog` | gui | Time Log |
+| `dialect` | GTK 4 (PyGObject) | meson | gui | Dialect |
+| `katrain` (cases/) | Kivy | `[project.scripts]` | gui | KaTrain |
+| `ibackep` (cases/) | Flet | README only (`cd src`, `python main.py`) | gui | iBackep |
+| `tap-adql-sandbox` (cases/) | Dear PyGui | `setup.cfg` `console_scripts` | gui | TAP ADQL sandbox |
+| `syncplay` (cases/) | PySide6 through `Qt.py` | `setup()`: client in `gui_scripts`, server in `console_scripts` | mixed | Syncplay |
+| `elia` | Textual | `[project.scripts]` | negative | |
+| `frogmouth` | Textual | `[project.scripts]` | negative | |
+| `mitmproxy` | urwid, web | `[project.scripts]` | negative | |
+
+The roles: `gui` opens a window; `mixed` declares starts that open a window and starts that do not; `negative`
+opens none, so any desktop surface there is a false one.
+
+### Runs
+
+Each configuration is a run of the Kiri corpus (`benchmarks/module-runtime/modal_corpus.py`) on this catalogue,
+with one-time network approvals (`approve_network`):
+
+```sh
+CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
+tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
+gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
+  -f only="$CASES" -f verify=false
+gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
+  -f only="$CASES" -f verify=false -f discovery=true
+# B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue)
+gh workflow run modal.yml --ref develop -f run=corpus -f corpus_revision=9699f66e4702d9f0ae95448cd38a4e9c6ddee440 \
+  -f only=ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
+gh run download <run id> -p 'kiri-corpus-[0-9]*' -D runs/<name>
+python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
+```
+
+`verify=false` starts each app without first running its module's required tests (Alfio's choice, 14 December 2026):
+the benchmark measures the start, the window and its calls, not the project's tests, and a test that cannot run in the
+container (pytest's exit 4) would hide the window. B0 and B ran with them; F1 onwards without.
+
+`score.py` reads only the shards and the references, never a project, and gives for each case:
+
+| Column | Meaning |
+| --- | --- |
+| `avvio_locale`, `superficie_locale` | the pre-map has a start with the folder and words of a desktop start of the reference; that start has the desktop surface |
+| `avvio_modello`, `superficie_modello` | the same in the model's commands (a run with the discovery); `non_misurato` where the model did not answer, with its gap in `causa_modello` and the case in `modello_non_misurati` |
+| `finestra` | `sua`: an app was ready with a window whose title holds the case's; `altra`: ready with another window; `no` |
+| `causa` | why there is no window of its own: the run's cause, the gap of the start, or the other window's title |
+| `falsi_desktop` | the starts given the desktop surface that open no window (a start the reference states on another surface, any start of a `negative` case) |
+| `chiamate_avvio` | the calls the recorder gave of the start of the ready windows (the apps' `startup`), before they are joined on the graph; `toolkit_con_chiamate` in the totals |
+| `regressioni` | with `--base`: the cases with their window in the base run and not in this one, measured in both |
+
+The configurations: **B0**, `develop` without the recorder on desktop starts: the `develop` commit that the pull
+request adding it merged last (`9699f66e`), so that B and B0 differ by that pull request alone, on the cases of
+`examples/`, the only catalogue that commit knows; **B**, the commit before
+F1, native, with the recorder; **F1**, the commit of the local readers, native; **F2**, the F1 commit with the
+discovery (`janura-bench`), three times. **F3** is measured on B against B0. The cases of `cases/` have no run
+without the recorder: their F3 measure is the calls alone.
+
+## Decision rule
+
+Every threshold counts the cases of the corpus at the time of the run; a case that a run could not measure (the
+gateway down, a failed checkout) leaves both sides of the comparison.
+
+- **F1, entry points to a toolkit.** A start of `[project.scripts]` or `[tool.poetry.scripts]` (and, since 14
+  December 2026 and before any F1 run, a `console_scripts` the second part reads) gets the desktop
+  surface when the module of its function reaches the import of a desktop toolkit of `service-registry.json`
+  through the import graph Daodan already resolves. It stays if, against B, it gives the desktop surface to the
+  reference's start in at least 2 cases, gives none to a `negative` case or a CLI start of a `mixed` one, and no case
+  loses its window. Otherwise it is removed.
+- **F1, `setup.cfg` and `setup()`.** Reading their `gui_scripts` and `console_scripts` stays if it finds the
+  reference's start in at least 2 cases B did not find, with the same two conditions. Otherwise the
+  `manifest_partial` gap stays.
+- **F1 as a whole.** The parts that stay are the local recognition if, together, they find the start on the
+  desktop surface in at least half of the `gui` and `mixed` cases. Below half, F2 is measured for the cases F1 does
+  not reach and nothing of F1 is removed for it.
+- **System packages of a toolkit.** A package enters the preparation of a toolkit (`display.DESKTOP`, the library
+  table) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an `ImportError` of a shared object).
+  In one case it stays a gap with its cause.
+- **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
+  median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
+  to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither
+  F1 nor `commands` did. Otherwise the part that does not pay is turned off.
+- **Own window.** A check that the window is the app's (the second reading of R3-28, or the title against the
+  app's name) enters only if at least 2 cases are counted ready with a window that is not theirs (`finestra:
+  altra`). Otherwise the probe stays as it is and R3-28 stays a known limit.
+- **F3, start calls.** The recorder on desktop starts stays if no case ready with its window in B0 loses it in B
+  (`regressioni` of B with `--base` B0), and at least 2 cases of two toolkits give calls of the start
+  (`chiamate_avvio` above 0, two entries in `toolkit_con_chiamate`). A corpus run does not join the calls on a
+  graph: that they become observed edges of the run `app` is proved by the dynamic step's tests. A toolkit whose
+  start gives none keeps the gap `call_tree_not_recorded`, with the toolkit named in Result. Otherwise the recorder
+  is removed from desktop starts.
+
+## Result
+
+Runs of 14 December 2026 (`modal.yml`, run ids in brackets), scored with `score.py`:
+
+| Configuration | Cases measured | `avvio_locale` | `superficie_locale` | `avvio_modello` | `finestra_sua` | `regressioni` |
+| --- | --- | --- | --- | --- | --- | --- |
+| B0, native (49375710932) | 5 of `examples/` | 2 | 0 | - | 0 | - |
+| B, native (49375715503) | 15 (12 with a window) | 4 | 0 | - | 0 | none |
+| B0, discovery (49378299728) | 5 | 2 | 0 | not measured | 0 | - |
+| B, discovery (49378296003) | 15 | 4 | 0 | not measured | 0 | none |
+
+- **No case opened its window**, in any run. The causes, the same in B with and without the discovery:
+  no start command in 8 cases (dialect, fluent-m3u8, gtimelog, ibackep, pyfa, suncal, syncplay, tap-adql-sandbox);
+  a required test of the project that fails before the start in 4 (ctk-theme-builder exit 1, normcap and
+  porcupine exit 4, mitmproxy); katrain's start ends on a missing `xclip`; elia's restore does not find its
+  `file:///textual` source; frogmouth exits with code 0 before it is ready.
+- **The discovery measured nothing.** The gateway (`janura-bench`) did not answer any of the 20 projects:
+  two attempts of about 12 s each, both timeouts (`box_engine_failed`). `score.py` counts these cases as
+  `modello_non_misurati`, with the gap in `causa_modello`; F2 needs these runs again with the gateway up.
+- **F3 is not decided.** B has no regression against B0, but with no ready window the corpus gave no start calls
+  (`toolkit_con_chiamate` empty). Cases with no window measured nothing of the recorder, so the corpus leaves the
+  rule open; the rule does not count them as calls missing. Only the dynamic step's Modal tests prove the recorder,
+  on a Tk window and a Qt window: their first call (`Tk`, `QApplication`) is recorded, with Qt waiting in C
+  (49380219127).
+- **F1 has its base**: 4 of 12 desktop starts are found locally, none with the desktop surface.
+
+## Limits
+
+- One app per toolkit measures the toolkit through that app: a toolkit whose app stops for a cause of its own
+  (a project's test, a network service) is not measured, and Result says so.
+- `score.py` matches a start by its folder and words: a start written another way (a `python -m` for a script)
+  counts as not found.
+- Toga is not in the corpus: the two apps found (pinned and checked on 14 December 2026) do not start with
+  `python -m` from a checkout, because Toga takes the app's formal name from the installed metadata; a Toga
+  app enters when one starts from its own files.
+- The window's title is the one the code sets; a title translated at run time by the locale may not hold it.

@@ -364,25 +364,30 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                        *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]))})
 
 
-def sites(folder: Path, run: int | None = None) -> list[dict]:
+def sites(folder: Path, run: int | None = None, pattern: str | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (one per process, `observed-<run>-<pid>.json`; of one run
-    or of all), each site once with every callee a process saw there. The project's processes write in that
-    folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not as the recorder writes
-    it is left out."""
-    merged: dict = {}
-    for path in sorted(Path(folder).glob(f"observed-{'*' if run is None else run}-*.json")):
+    or of all; or the files `pattern` names), each site once with every callee a process saw there. The project's
+    processes write in that folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not
+    as the recorder writes it is left out."""
+    found = []
+    for path in sorted(Path(folder).glob(pattern or f"observed-{'*' if run is None else run}-*.json")):
         try:
             data = dynamic.decoded(dynamic.recorded(path))
         except (OSError, ValueError):
             continue  # a process killed while it wrote: its file is no observation
-        found = data.get("sites") if isinstance(data, dict) else None
-        for site in found if isinstance(found, list) else ():
-            if not dynamic.well_formed(site):
-                continue
-            key = (site["file"], site["line"], site["column"], site["name"], site["role"])
-            entry = merged.setdefault(key, {**site, "callees": {}})
-            entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})
-    return [{**entry, "callees": list(entry["callees"].values())} for _key, entry in sorted(merged.items())]
+        listed = data.get("sites") if isinstance(data, dict) else None
+        found += [site for site in listed if dynamic.well_formed(site)] if isinstance(listed, list) else []
+    return merged(found)
+
+
+def merged(found: list[dict]) -> list[dict]:
+    """Each site of well-formed `found` once, with every callee seen there, in the order of their places."""
+    held: dict = {}
+    for site in found:
+        key = (site["file"], site["line"], site["column"], site["name"], site["role"])
+        entry = held.setdefault(key, {**site, "callees": {}})
+        entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})
+    return [{**entry, "callees": list(entry["callees"].values())} for _key, entry in sorted(held.items())]
 
 
 def _text(path: Path) -> str:

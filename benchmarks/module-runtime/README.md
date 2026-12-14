@@ -63,6 +63,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Parameter | Workflow input | Effect |
 | --- | --- | --- |
 | Projects | `only` | Comma-separated cases; empty for the whole catalogue. |
+| Catalogue | `catalogue` | The folders of the cases, separated by spaces (`plan.catalogue`, `KIRI_CATALOGUE`); empty for `examples`. A case is a folder with its `source.json`, and `commands.json` for the discovery; `benchmarks/gui-python` adds `benchmarks/gui-python/cases`. |
 | Revision | `corpus_revision` | A full commit SHA in the history of the dispatched revision; empty for the dispatched one. |
 | Network | `approve_network` | `true`: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `false`: Daodan's normal handling of requests. |
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |

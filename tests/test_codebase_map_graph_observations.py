@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 
 from daodan.core import app_view
 from daodan.core import code_graph
@@ -111,3 +113,50 @@ def test_links_reject_old_cache_and_follow_the_engine_wal_and_module_inputs(tmp_
     assert flows.cached_links(manifest, []) == {"generation": 4}
     monkeypatch.setattr(flows, "_links_reader_digest", lambda: "next-reader")
     assert flows.cached_links(manifest, []) == {"generation": 5}
+
+
+def test_the_start_of_an_app_and_the_tests_are_two_runs_that_never_erase_each_other(tmp_path):
+    """`write_observed` with `run`: the rows of an app's start (`edge_store.RUNS`) replace only the rows of that run,
+    and the tests' rows only theirs, so the two, each run again on its own, both stay; their facts too."""
+    root = tmp_path / "src"
+    root.mkdir()
+    (root / "dispatch.py").write_text("def dispatch(fn): return fn()\n", encoding="utf-8")
+    (root / "handlers.py").write_text("def first(): pass\ndef second(): pass\n", encoding="utf-8")
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        (ident, file, caller, line, col), = snap.connection.execute(
+            "SELECT id,file,caller,l0,c0 FROM sem_references WHERE kind='call'").fetchall()
+        place = dict(reference_id=ident, file=file, language="python", kind="call", l0=line, c0=col, caller=caller)
+        out = edge_store.default_edge_store(manifest)
+        binding = edge_store.store_binding(snap.store, manifest, snap.store.metadata["parser_fingerprint"], {
+            "python": {"engine": "scip-python", "state": "fresh",
+                       "coverage": edge_store.language_coverage(code_graph._sites(snap, "python"), [], [])}}, {})
+        edge_store.write_edge_store(out, [], binding, [])
+        targets = dict(snap.connection.execute("SELECT name,id FROM sem_declarations WHERE file='handlers.py'"))
+
+        def row(name):
+            return {**place, "verdict": "project-callable", "symbol": targets[name], "target_id": targets[name],
+                    "resolver": "rec@1", "confidence": edge_store.OBSERVED, "payload": {"chain": []}}
+
+        def observed():
+            edges, binding, _ = edge_store.read_edge_store(out, snap.store)
+            ends = {(edge["target_id"], (edge["payload"] or {}).get("run")) for edge in edges}
+            return ends, binding["languages"]["python"]["coverage"][edge_store.OBSERVED]
+
+        code_graph.write_observed(snap, out, "python", [row("first")], {"resolver": "rec@1", "tests": ["t"]})
+        code_graph.write_observed(snap, out, "python", [row("first"), row("second")], {"resolver": "rec@1", "joined": 1},
+                                  run="app")
+        ends, facts = observed()
+        assert ends == {(targets["first"], None), (targets["first"], "app"), (targets["second"], "app")}
+        assert facts["tests"] == ["t"] and facts["app"] == {"resolver": "rec@1", "joined": 1}
+        assert facts["edges"] == 2 and facts["by_run"] == {"app": 2, "tests": 1}  # an end both runs saw is one edge
+        code_graph.write_observed(snap, out, "python", [], {"resolver": "rec@1", "tests": []})  # the tests, again
+        ends, facts = observed()
+        assert ends == {(targets["first"], "app"), (targets["second"], "app")} and facts["tests"] == []
+        assert facts["app"]["joined"] == 1 and facts["by_run"] == {"app": 2}
+        code_graph.write_observed(snap, out, "python", [], {"resolver": "rec@1", "joined": 0}, run="app")
+        ends, facts = observed()
+        assert ends == set() and "by_run" not in facts and facts["edges"] == 0  # no count of a run kept
+        with pytest.raises(ValueError, match="unknown run"):
+            code_graph.write_observed(snap, out, "python", [], {}, run="other")

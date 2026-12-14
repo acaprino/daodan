@@ -1,0 +1,64 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gtimelog",
+  "commit": "158c1e219deb3ab3f18b3de6857645b79e974908",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "gtimelog",
+      "kind": "starts",
+      "argv": [
+        "gtimelog"
+      ],
+      "declared_in": "README.rst:38",
+      "has": "$ gtimelog",
+      "what": "gui_scripts entry gtimelog.main:main: Gtk.Application whose activate builds the main window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "setup.py:91",
+      "interactive": true,
+      "note": "Needs python3-gi with the Gtk-3.0, Soup-3.0 and Secret-1 typelibs (other-requirements.txt:2-6)."
+    },
+    {
+      "unit": "gtimelog",
+      "kind": "starts",
+      "argv": [
+        "./gtimelog"
+      ],
+      "declared_in": "README.rst:44",
+      "has": "$ ./gtimelog",
+      "what": "Script at the checkout's root: puts src/ on sys.path and runs gtimelog.main:main.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "gtimelog:13",
+      "interactive": true
+    },
+    {
+      "unit": "gtimelog",
+      "kind": "starts",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "declared_in": "Makefile:30",
+      "has": "run: $(runtime_files)",
+      "what": "Make target that builds the runtime files (.mo, gschemas.compiled) and runs ./gtimelog.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "Makefile:31",
+      "interactive": true
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

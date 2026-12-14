@@ -296,3 +296,60 @@ def test_configuration_and_requirements_augment_only_a_unit_uv_reported(tmp_path
 def test_a_make_expression_is_not_a_nested_shell_invocation(tmp_path):
     record = _scan(tmp_path, {"Makefile": "show:\n\techo $(python -m unittest)\n"})
     assert not record.get("tests")
+
+
+def _starts(record) -> dict:
+    return {start["runner"]: start for start in record.get("starts", ())}
+
+
+def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptools_reads_them(tmp_path):
+    """`importlib.metadata` reads them as the `entry_points.txt` setuptools writes: names keep their case, a
+    gui_script is on the desktop; beside `[project]` only a `dynamic` table, under another backend none; a file
+    reference, a computed value and a line without `=` are the file's gaps; the file is never run."""
+    flag = tmp_path / "executed"
+    record = _scan(tmp_path, {
+        "cfg/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    CalcF = cfg.f:main\n"
+                         "gui_scripts =\n    Viewer = cfg.gui:main\npytest11 =\n    plug = cfg.plug\n",
+        "dyn/pyproject.toml": '[project]\nname = "dyn"\nversion = "1"\ndynamic = ["gui-scripts"]\n'
+                              '[project.scripts]\nShared = "dyn.a:main"\n',
+        "dyn/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    Other = dyn.b:main\n"
+                         "gui_scripts =\n    Window = dyn.gui:main\n",
+        "hatch/pyproject.toml": '[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n',
+        "hatch/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    stale = hatch.old:main\n",
+        "lit/setup.py": f"open({str(flag)!r}, 'w')\nsetup(name='lit', entry_points={{\n"
+                        "    'console_scripts': ['lit-serve = lit.server:run'],\n"
+                        "    'gui_scripts': 'lit = lit.client:main'})\n",
+        "ini/setup.py": "setup(name='ini', entry_points='''[gui_scripts]\nini-app = ini:main\n''')\n",
+        "file/setup.cfg": "[metadata]\nname = file\n[options]\nentry_points = file: entry_points.cfg\n",
+        "calc/setup.py": "setup(name='calc', entry_points=read_entry_points())\n",
+        "typo/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    mytool\n"})
+    starts = _starts(record)
+    assert not flag.exists()
+    assert starts["CalcF"]["declared_in"] == "cfg/setup.cfg#options.entry_points.scripts.CalcF"
+    assert "surface" not in starts["CalcF"] and starts["Viewer"]["surface"] == "desktop"
+    assert "Other" not in starts and starts["Window"]["declared_in"] == "dyn/setup.cfg#options.entry_points.gui-scripts.Window"
+    assert "stale" not in starts and "plug" not in starts  # another backend's leftover; a plugin's group
+    assert starts["lit"] == {"root": "lit", "mode": "run", "runner": "lit", "argv": ["lit"], "surface": "desktop",
+                             "declared_in": "lit/setup.py#setup.entry_points.gui-scripts.lit", "port": None,
+                             "needs_build": False, "sources": [premap.label(premap.python_build)]}
+    assert starts["lit-serve"]["root"] == "lit" and starts["ini-app"]["surface"] == "desktop"
+    units = {unit["root"]: unit for unit in record["units"]}
+    assert units["cfg"]["config"]["entry_points"] == {"scripts": {"CalcF": "cfg.f:main"},
+                                                      "gui-scripts": {"Viewer": "cfg.gui:main"}}
+    unread = {gap["path"]: gap["detail"] for gap in record["gaps"] if gap.get("cause") == "entry points not read"}
+    assert set(unread) == {"file/setup.cfg", "calc/setup.py"}
+    assert "a file it points to" in unread["file/setup.cfg"] and "computed" in unread["calc/setup.py"]
+    [typo] = [gap for gap in record["gaps"] if gap["path"] == "typo/setup.cfg"]
+    assert typo["kind"] == "manifest_unreadable" and "pyproject.toml" not in typo["path"]
+
+
+def test_an_entry_of_a_program_cites_the_file_that_declares_it(tmp_path):
+    from types import SimpleNamespace
+
+    from daodan.core.entry_points import flow_entries
+    record = _scan(tmp_path, {"setup.cfg": "[options.entry_points]\nconsole_scripts =\n    calc = calc.cli:main\n",
+                              "pyproject.toml": '[tool.poetry.scripts]\npo = "calc.po:main"\n'})
+    store = SimpleNamespace(format="json", get_file=lambda _path: None)
+    rows = {row["label"]: row["declared_in"] for row in flow_entries.declarations(record["units"], store)}
+    assert rows == {"calc": "setup.cfg#options.entry_points.scripts.calc", "po": "pyproject.toml#tool.poetry.scripts.po"}
+

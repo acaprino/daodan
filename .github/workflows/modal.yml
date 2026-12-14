@@ -45,10 +45,18 @@ on:
         description: "corpus: automatically answer public network requests for this isolated benchmark"
         type: boolean
         default: true
+      catalogue:
+        description: "corpus/report: the folders of the cases, separated by spaces (empty: examples; the Python GUI benchmark: examples benchmarks/gui-python/cases)"
+        type: string
+        default: ""
       memory_gb:
         description: "corpus: GB of memory for each project's containers (empty: Daodan's own limit; the VM has 16)"
         type: string
         default: ""
+      verify:
+        description: "corpus: start an app only after its module's required tests pass (off: the start alone, as the Python GUI benchmark measures it)"
+        type: boolean
+        default: true
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -146,7 +154,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             examples
-            benchmarks/module-runtime
+            benchmarks
           fetch-depth: ${{ inputs.corpus_revision && '0' || '1' }}
       - id: revision
         env:
@@ -160,6 +168,7 @@ jobs:
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
+          KIRI_CATALOGUE: ${{ inputs.catalogue }}
           DISCOVERY: ${{ inputs.discovery }}
           WIDE: ${{ inputs.wide }}
         run: |
@@ -193,6 +202,8 @@ jobs:
           KIRI_CORPUS_ENDPOINT: ${{ inputs.endpoint }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
+          KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
+          KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.corpus-plan.outputs.count }}
@@ -243,6 +254,7 @@ jobs:
           ONLY: ${{ inputs.only }}
           MODE: ${{ inputs.run }}
           SUPPLEMENT_RUN: ${{ inputs.supplement_run }}
+          KIRI_CATALOGUE: ${{ inputs.catalogue }}
         run: |
           args=(--inputs corpus-shards --out corpus-report --only "$ONLY" --run-id "$CORPUS_RUN")
           if [ "$MODE" = report ]; then args+=(--partial); fi

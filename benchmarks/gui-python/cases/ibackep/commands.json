@@ -1,0 +1,59 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ibackep",
+  "commit": "ba80f5949d73a56bb228da735eb9d6d8a7d5315b",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "ibackep",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "declared_in": "README.md:23",
+      "has": "pip install -r requirements.txt",
+      "what": "Installs Flet and pymobiledevice3.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "ibackep",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "main.py"
+      ],
+      "declared_in": "README.md:29",
+      "has": "python main.py",
+      "what": "Runs ft.run(main) at src/main.py:20, which opens the window titled iBackep.",
+      "source": "project",
+      "root": "src",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "src/main.py:20",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:23"
+        }
+      ],
+      "note": "Flet may download its desktop client on the first run."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

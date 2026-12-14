@@ -1,4 +1,5 @@
-"""Verify declared starts and tests at the commits pinned in examples, using Kiri in Modal VMs."""
+"""Verify declared starts and tests at the commits pinned in the catalogue (`examples`, or the folders
+`KIRI_CATALOGUE` names), using Kiri in Modal VMs."""
 from __future__ import annotations
 
 import contextlib
@@ -21,17 +22,31 @@ def automatic_approvals() -> bool:
     return os.environ.get("KIRI_AUTO_APPROVE", "1") == "1"
 
 
+def verify() -> bool:
+    """Whether a start runs only after its module's required tests pass (`KIRI_VERIFY`, `app.plan`'s `verify`); off,
+    the start alone is measured (the Python GUI benchmark: a window, not the project's tests)."""
+    return os.environ.get("KIRI_VERIFY", "1") == "1"
+
+
 def memory_gb() -> int | None:
     """The memory of each project's containers in this run (`KIRI_MEMORY_GB`), None for Daodan's own limit."""
     return int(os.environ["KIRI_MEMORY_GB"]) if os.environ.get("KIRI_MEMORY_GB") else None
 
 
+def catalogue(root: Path) -> dict[str, Path]:
+    """The folder of each case of the run (`plan.catalogue`, from `KIRI_CATALOGUE`), read on the machine that starts
+    the VMs: the VM gets each case's source, never the catalogue."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from plan import catalogue as folders
+    return folders(root)
+
+
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
-    entries = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
-               for path in sorted((root / "examples").glob("*/source.json"))}
+    entries = {name: json.loads((folder / "source.json").read_text(encoding="utf-8"))
+               for name, folder in catalogue(root).items()}
     names = set(only.split(",")) if only else entries.keys()
     if unknown := set(names) - entries.keys():
-        raise ValueError(f"unknown examples: {', '.join(sorted(unknown))}")
+        raise ValueError(f"unknown cases: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
     selected = [(name, source) for name, source in entries.items() if name in names]
@@ -124,8 +139,9 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
     from daodan.core import commands as kept
-    from daodan.core import container_runner, egress, node_preparation, premap, snapshot
+    from daodan.core import container_runner, egress, node_preparation, premap, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
+    from daodan.core.script_discovery import launchers
 
     project, output = Path("/work/project"), Path("/work/result")
     output.mkdir(parents=True, exist_ok=True)
@@ -153,9 +169,13 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         # The flag's one entry for a caller that is no command line: every public host «allow once» for this analysis.
         with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=automatic_approvals()):
             try:
+                if mode != "resume":  # the pipeline's step 3: its record chooses the pre-map's sources and gives
+                    enter("stack")  # the toolkit imports a launcher's reach reads (`script_discovery.launchers`)
+                    stack_recognition.ensure(manifest)
                 enter("premap")
                 record = premap.load_record(manifest) if mode == "resume" else premap.write(
                     manifest, runner=container_runner.runner(manifest))
+                record = launchers.desktop(manifest, record)  # as the planner reads the starts (`proposed`)
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
@@ -170,7 +190,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     model = review["model"]
                     record, picked, approved = _reviewed_starts(record, model, review["references"])
                 enter("planning")
-                planned = app.plan(record, project=project, verify=True, picked=picked)
+                planned = app.plan(record, project=project, verify=verify(), picked=picked)
                 enter("run")
                 with egress.asking("app"):
                     result = app.observe(project, planned, output / "apps")
@@ -237,7 +257,7 @@ else:
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
-                           f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
+                           f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -286,7 +306,7 @@ else:
                         model = {"state": "failed", "gaps": [{"kind": "inference_failed",
                                  "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
-                catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
+                catalog = json.loads((catalogue(REPO)[name] / "commands.json").read_text())
                 references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
@@ -313,7 +333,7 @@ else:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
-                    "projects": rows}
+                    "verify": verify(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)

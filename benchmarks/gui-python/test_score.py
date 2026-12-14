@@ -1,0 +1,119 @@
+"""The measures of `score.py` on hand-made shards and references, without Modal.
+
+    python -m pytest benchmarks/gui-python/test_score.py -q
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location("gui_python_score", Path(__file__).with_name("score.py"))
+score = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(score)
+
+DESKTOP = {"kind": "starts", "root": ".", "argv": ["viewer"], "surface": "desktop"}
+CLI = {"kind": "starts", "root": ".", "argv": ["viewer-cli"], "surface": "cli"}
+
+
+def _write(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+@pytest.fixture
+def root(tmp_path):
+    _write(tmp_path / "benchmarks/gui-python/corpus.json", {"cases": {
+        "viewer": {"toolkit": "pyqt6", "role": "mixed", "window": "Viewer"},
+        "tui": {"toolkit": "textual", "role": "negative", "window": None},
+        "later": {"toolkit": "kivy", "role": "gui", "window": "Later"}}})
+    for folder, name, starts in (("examples", "tui", [{"kind": "starts", "root": ".", "argv": ["tui"], "surface": "tui"}]),
+                                 ("benchmarks/gui-python/cases", "viewer", [DESKTOP, CLI]),
+                                 ("benchmarks/gui-python/cases", "later", [])):
+        _write(tmp_path / folder / name / "source.json", {"commit": name})
+        _write(tmp_path / folder / name / "commands.json", {"commands": starts})
+    return tmp_path
+
+
+def _run(folder: Path, projects: dict) -> Path:
+    _write(folder / "kiri-corpus-0.json", {"daodan": "x", "projects": projects})
+    return folder
+
+
+def test_local_and_model_starts_the_window_and_false_desktop_are_counted_apart(root):
+    run = _run(root / "run", {
+        "viewer": {"state": "ran", "starts": [{"root": ".", "argv": ["viewer"]}, {"root": ".", "argv": ["viewer-cli"]}],
+                   "discovery": {"output": {"commands": [{**DESKTOP}, {**CLI, "surface": "desktop"}]}},
+                   "apps": [{"state": "ready", "window": {"title": "Viewer — untitled"}}]},
+        "tui": {"state": "ran", "starts": [{"root": ".", "argv": ["tui"], "surface": "desktop"}], "apps": []}})
+    result = score.score(run, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_locale"], viewer["superficie_locale"]) == ("si", "no")  # found, on no surface
+    assert (viewer["avvio_modello"], viewer["superficie_modello"], viewer["finestra"]) == ("si", "si", "sua")
+    assert viewer["falsi_desktop"] == ["viewer-cli"] and result["casi"]["tui"]["falsi_desktop"] == ["tui"]
+    assert result["casi"]["later"] == {"toolkit": "kivy", "ruolo": "gui", "esito": "non_misurato"}
+    assert result["totali"] | {"non_misurati": None} == {
+        "casi_gui": 1, "avvio_locale": 1, "superficie_locale": 0, "avvio_modello": 1, "superficie_modello": 1,
+        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "toolkit_con_chiamate": [], "non_misurati": None,
+        "modello_non_misurati": []}
+
+
+def test_a_model_that_did_not_answer_measured_nothing_and_says_why(root):
+    gap = {"kind": "box_engine_failed", "detail": "the provider did not answer in time, twice"}
+    run = _run(root / "run", {"viewer": {"state": "ran", "starts": [{"root": ".", "argv": ["viewer"]}],
+                                         "discovery": {"state": "failed", "output": None, "gaps": [gap]}}})
+    result = score.score(run, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_locale"], viewer["avvio_modello"], viewer["superficie_modello"]) == ("si", "non_misurato", "-")
+    assert viewer["causa_modello"] == "box_engine_failed: the provider did not answer in time, twice"
+    assert result["totali"]["avvio_modello"] == 0 and result["totali"]["modello_non_misurati"] == ["viewer"]
+
+
+def test_a_window_that_is_not_the_cases_is_named_and_a_lost_window_is_a_regression(root):
+    base = _run(root / "base", {"viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Viewer"}}]}})
+    run = _run(root / "run", {"viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Error"}}]}})
+    result = score.score(run, base, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_modello"], viewer["finestra"], viewer["causa"]) == ("-", "altra", "finestra «Error»")
+    assert result["regressioni"] == ["viewer"]
+
+
+def test_a_case_not_measured_on_one_side_is_no_regression_and_the_start_calls_are_counted(root):
+    base = _run(root / "base", {
+        "viewer": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Viewer"}, "startup": 3}]},
+        "later": {"state": "ran", "apps": [{"state": "ready", "window": {"title": "Later"}}]}})
+    run = _run(root / "run", {"viewer": {"state": "blocked", "phase": "checkout", "cause": "git: timed out"}})
+    result = score.score(run, base, root=root)
+    assert result["casi"]["viewer"] == {"toolkit": "pyqt6", "ruolo": "mixed", "esito": "non_misurato",
+                                        "causa": "checkout: git: timed out"}
+    assert result["regressioni"] == [] and result["totali"]["non_misurati"] == ["later", "tui", "viewer"]
+    before = score.score(base, root=root)
+    assert before["casi"]["viewer"]["chiamate_avvio"] == 3 and before["totali"]["toolkit_con_chiamate"] == ["pyqt6"]
+    blocked = _run(root / "late", {"viewer": {"state": "blocked", "phase": "run", "cause": "Daodan failed"}})
+    assert score.score(blocked, base, root=root)["regressioni"] == ["viewer"]  # Daodan's own failure counts
+
+
+def test_an_app_that_did_not_start_gives_its_gap_as_the_cause(root):
+    run = _run(root / "run", {"viewer": {"state": "ran", "apps": [{"state": "not_started"}],
+                                         "gaps": [{"kind": "explore_failed"}, {"kind": "restore_failed", "detail": "wx"}]}})
+    assert score.score(run, root=root)["casi"]["viewer"]["causa"] == "restore_failed: wx"
+
+
+def test_a_project_in_two_shards_is_refused(root):
+    run = _run(root / "run", {"viewer": {"state": "ran"}})
+    _write(run / "kiri-corpus-1.json", {"projects": {"viewer": {"state": "ran"}}})
+    with pytest.raises(ValueError, match="two shards"):
+        score.rows(run)
+
+
+def test_every_case_of_the_corpus_is_in_the_catalogue_with_the_starts_its_role_needs():
+    folders = score.catalogue(score.ROOT, score.CATALOGUE)
+    for name, one in json.loads((score.HERE / "corpus.json").read_text(encoding="utf-8"))["cases"].items():
+        starts = [start for start in json.loads((folders[name] / "commands.json").read_text(encoding="utf-8"))["commands"]
+                  if start["kind"] == "starts"]
+        surfaces = {start.get("surface") == "desktop" for start in starts}
+        assert (True in surfaces) == (one["role"] != "negative"), name  # a gui case may state a tool beside its window
+        assert False in surfaces or one["role"] != "mixed", name
+        assert bool(one["window"]) == (one["role"] != "negative"), name

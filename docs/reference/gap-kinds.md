@@ -56,7 +56,7 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 | --- | --- | --- | --- |
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py`, `daodan/core/module_derive.py` | a unit's folder is not in the inventory | include the unit's folder and rescan |
-| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, or the entry points of a `setup.cfg` or a `setup()` call are not read (cause `entry points not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs in `pyproject.toml` (`[project.scripts]`) |
+| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, or the entry points of a `setup.cfg` (a `file:` reference) or of a `setup()` call (a computed value) are not read (cause `entry points not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs literally or in `pyproject.toml` (`[project.scripts]`) |
 | `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool | check the member path and the build tool's output |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
@@ -295,7 +295,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `calls_unmapped` | `explore.cjs` | scripts of the app ran with no source map: their functions are named by script, not by file |
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
 | `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass |
-| `call_tree_not_recorded` | `explore.cjs` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded |
+| `call_tree_not_recorded` | `explore.cjs`, `app.py` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded; or a Python window opened and its recorder gave no call of the start (it did not answer in the time the window had, or the start ran no Python code of the project) |
 
 The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
 `passive_scan_not_finished` covers incomplete coverage or a rejected report.
@@ -320,7 +320,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marke
 | `routes-not-joined` | HTTP calls that no route answers | |
 | `tests-not-run` (runtime) | a test command did not run | |
 | `not-observed` (runtime) | no edge of the language was observed in a run | |
-| `observed-earlier` (runtime) | the observed calls of the language are of a run before this analysis, whose dynamic step did not observe it (unavailable, failed, off, or ran none of its commands): the graph is not `ready` | |
+| `observed-earlier` (runtime) | the observed calls of the language are of a run before this analysis, whose dynamic step did not observe it (unavailable, failed, off, or ran none of its commands): the graph is not `ready`. The tests and the start of an app are two runs: the calls of the one this analysis did not run are said, beside the other's fresh ones | |
 | `files-not-executed` (runtime) | files of the language that no run executed | |
 | `observed-conflict` (runtime) | observed calls that contradict the static graph | |
 

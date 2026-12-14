@@ -1133,6 +1133,71 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
 
 
+PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
+             "port": None, "needs_build": False, "surface": "desktop"}
+SITE = {"file": "main.py", "line": 1, "column": 0, "name": "build", "role": "call",
+        "callees": [{"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+
+
+def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_until_it_showed(tmp_path):
+    """Without the exploration too, a Python start on the desktop surface runs with the call recorder, and `app.cjs`
+    marks its calls once the window shows (`startup-<n>.json`): the run's `sites`, the count on the app. A site that is
+    not the recorder's is left out; an Electron window has no Python recorder."""
+    planned = app.plan({"starts": [PY_WINDOW]})
+    [one] = planned["apps"]
+    assert not planned["explore"] and app._window_recorded(one) and not app._window_recorded({**ELECTRON, "family": "node"})
+    _prepare, execute = app.scripts(planned, [])
+    assert f"{app.IN}/{app.python_tests.RECORDER.name} site {app.PY_SITE}" in execute
+    [line] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert "DYN_INTERVAL_DIR" in line and "DAODAN_READY_WINDOW=1" in line and "explore.cjs" not in execute
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps({"sites": [SITE, {"file": "main.py", "line": "1"}]})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, planned["apps"])
+    assert seen["sites"] == [SITE] and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
+    assert f"{app.IN}/{app.python_tests.RECORDER.name}" in played.inputs
+
+
+@pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
+                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code")])
+def test_a_python_window_whose_recorder_gave_no_call_is_said_with_why(tmp_path, said, why):
+    """A recorder that answered with no call gives empty `sites`, which replace the calls of an earlier start; one
+    that did not answer gives none, and those calls stay."""
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    planned = app.plan({"starts": [PY_WINDOW]})
+    _prepare, execute = app.scripts(planned, [])
+    [line] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert f"timeout -k 30 {2 * app.READY + 60} " in line  # the calls may take as long as the window
+    seen = observe(tmp_path, played, planned["apps"], explore=True)
+    assert seen.get("sites", "none") == ([] if said["answered"] else "none") and seen["apps"][0]["startup"] == 0
+    assert [gap["kind"] for gap in seen["gaps"]] == [app.WINDOW_GAP, app.UNRECORDED] and why in seen["gaps"][1]["detail"]
+
+
+MARK = """const [driver, dir] = process.argv.slice(-2);
+const { makeRecorder } = require(driver);
+const { spawn } = require('child_process');
+const child = spawn('sleep', ['60'], { detached: true });
+const app = { child, text: '', ended: null };
+child.on('exit', (code, signal) => { app.ended = { code, signal }; });
+setTimeout(async () => {
+  const started = Date.now();
+  const marked = await makeRecorder(app, dir).mark(20000);
+  console.log(JSON.stringify({ ok: marked.ok, ms: Date.now() - started, ended: app.ended }));
+}, 300);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path):
+    """The start's mark may wait as long as the window (`app.cjs`), only for a recorder that said it was ready: a
+    process with none is ended by the signal, and the mark does not wait for an interval that cannot come."""
+    done = subprocess.run(["node", "-e", MARK, "--", str(app.DRIVER), str(tmp_path)], capture_output=True, text=True,
+                          timeout=30, check=True)
+    said = json.loads(done.stdout.strip().splitlines()[-1])
+    assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+
+
 def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
     entry = {**start("app", "image", runner="docker"), "surface": "desktop", "image": {"image": "shop"}}
     assert runner_module.unprepared(entry, [], "image") == "the sibling image has no shared X11 display"
@@ -1183,15 +1248,27 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
     prepare, execute = app.scripts(planned, [])
     assert "python3-tk" in prepare and "playwright" not in prepare
-    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 150 {preparation.display.PRIVATE_SCREEN} " in execute
-    out = tmp_path / "out"
+    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + 60} {preparation.display.PRIVATE_SCREEN} " in execute
+    out, site = tmp_path / "out", tmp_path / "site"
+    # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
+    # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
+    python = sys.executable
+    subprocess.run([python, str(app.python_tests.RECORDER), "site", str(site)], check=True)
+    recorded = sys.version_info >= (3, 12)
+    recorder = {"PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]])],
-                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=30)
+                    str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_APP_ENV": json.dumps(recorder)},
+                   check=True, timeout=60)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
-    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP], gaps
+    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP] + ([] if recorded else [app.UNRECORDED]), gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
+    if not recorded:  # said, not passed: the part below is what this test is for
+        pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
+    # Qt waits in C: the recorder's thread answers, not the signal's handler
+    first = {"Daodan Tk test": "Tk", "Daodan Qt test": "QApplication"}[title]  # the script's first call
+    assert first in {one["name"] for one in app._startup(out, 0)}, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")

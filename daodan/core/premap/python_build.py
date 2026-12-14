@@ -13,18 +13,59 @@ and URL sources of either. Each script of `[project.scripts]` (PEP 621, read wit
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
-The entry points of a `setup.cfg` (`[options.entry_points]`, `options.entry_points`) or of a `setup()` call
-(`entry_points=`) are not read: a `manifest_partial` gap names them, so a missing start is never a silence.
+So are the `console_scripts` and `gui_scripts` of a `setup.cfg`'s `[options.entry_points]` and of a literal
+`entry_points=` of `setup()`, read by `importlib.metadata`'s own parser of `entry_points.txt`, the file setuptools writes
+from them, where setuptools reads them: with no build backend or setuptools' own, and, beside a `[project]` table, only
+for a table `project.dynamic` names (setuptools' rule for `pyproject.toml`). An `options.entry_points` that points to a
+file, or a computed `entry_points=`, is a `manifest_partial` gap, so a missing start is never a silence. Evaluated and
+not used: setuptools' own `prepare_metadata_for_build_wheel` (PEP 517), which writes `entry_points.txt` without an
+install and would read a computed `entry_points=` too, but runs `setup.py`, so only in the container with the backend
+installed from the network: the upgrade when computed entry points are measured on several projects. `pip install
+--report` and `build`'s metadata hold no entry points. No version rule: the `dynamic` rule holds from setuptools 61,
+the first that reads `[project]`. Which of these starts opens a window is `script_discovery.launchers`'s.
 """
 from __future__ import annotations
 
 import configparser
+from importlib import metadata
 from pathlib import PurePosixPath
 
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v11", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v12", "reader"
+GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
+SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
+
+
+class _Declared(metadata.Distribution):
+    """The `entry_points.txt` a build backend would write, so that `importlib.metadata` parses it."""
+
+    def __init__(self, text: str):
+        self._text = text
+
+    def read_text(self, filename):
+        return self._text if filename == "entry_points.txt" else None
+
+    def locate_file(self, path):
+        raise FileNotFoundError(path)
+
+
+def _entry_points(declared) -> dict[str, dict[str, str]] | None:
+    """The programs `declared` names, by PEP 621's table: `declared` is the text of an `entry_points.txt` or a mapping
+    of setuptools' groups to their `name = module:attr` lines (a text or a list); None when it is neither (computed)."""
+    if isinstance(declared, dict) and all(isinstance(lines, str) or (isinstance(lines, (list, tuple)) and all(
+            isinstance(line, str) for line in lines)) for lines in declared.values()):
+        declared = "".join(f"[{group}]\n{lines if isinstance(lines, str) else chr(10).join(lines)}\n"
+                           for group, lines in declared.items() if group in GROUPS)
+    if not isinstance(declared, str):
+        return None
+    try:
+        points = _Declared(declared).entry_points
+    except TypeError as error:  # a line without `=`: the file's own gap, never the reader's failure
+        raise ValueError(f"entry points: {error}") from error
+    found = {GROUPS[group]: {point.name: point.value for point in points.select(group=group)} for group in GROUPS}
+    return {table: programs for table, programs in found.items() if programs}
 
 
 def _join(root: str, folder: str) -> str:
@@ -59,10 +100,22 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     return found, package_dir
 
 
-def _entry_points_unread(rel: str) -> dict:
+def _setup_tables(data: dict) -> set[str]:
+    """The tables setuptools takes from setup.cfg and setup() beside this `pyproject.toml`: none under another build
+    backend; beside a `[project]` table, only those its `dynamic` names; otherwise both."""
+    backend = python_manifests.table(data.get("build-system")).get("build-backend")
+    if backend is not None and backend not in SETUPTOOLS:
+        return set()
+    if "project" not in data:
+        return set(GROUPS.values())
+    dynamic = python_manifests.table(data["project"]).get("dynamic")
+    return {table for table in GROUPS.values() if isinstance(dynamic, list) and table in dynamic}
+
+
+def _entry_points_unread(rel: str, why: str) -> dict:
     return {"kind": "manifest_partial", "path": rel, "cause": "entry points not read",
-            "detail": f"The entry points {rel} declares are not read: their programs are no start and no entry.",
-            "remedy": "Declare the programs in pyproject.toml ([project.scripts], [project.gui-scripts])."}
+            "detail": f"The entry points {rel} declares are not read ({why}): their programs are no start and no entry.",
+            "remedy": "Declare the programs literally, or in pyproject.toml ([project.scripts], [project.gui-scripts])."}
 
 
 def _strings(value) -> list[str]:
@@ -91,6 +144,7 @@ def _origins(data: dict) -> set:
 
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
+    setup_tables = {}  # root -> the tables setuptools takes from setup.cfg and setup() there (`_setup_tables`)
     configs, gaps, starts, packages = {}, [], [], []
     locked = python_manifests.uv_manifests(inventory)
 
@@ -98,6 +152,20 @@ def run(context):
         declared, unread, _ = parsed
         packages.extend(declared)
         gaps.extend({"path": rel, **gap} for gap in unread)
+
+    def declare(root, rel, where, table, programs):
+        """Each program of `programs` (name -> target) a start of `root`, unless an earlier file declared its name."""
+        config = configs[root]
+        named = {name for held in config.get("entry_points", {}).values() for name in held}
+        fresh = {name: target for name, target in programs.items() if name not in named}
+        if not fresh:
+            return
+        config.setdefault("entry_points", {}).setdefault(table, {}).update(fresh)
+        for name in sorted(fresh):
+            config.setdefault("declared_in", {})[name] = f"{rel}#{where}.{name}"
+            starts.append({"root": root, "mode": "run", "runner": name, "argv": [name],
+                           "declared_in": f"{rel}#{where}.{name}", "port": None, "needs_build": False,
+                           **({"surface": "desktop"} if table == "gui-scripts" else {})})
 
     for rel in inventory.files:
         name = PurePosixPath(rel).name
@@ -115,29 +183,25 @@ def run(context):
                 origins = _origins(data)
                 if mapping:
                     config["package_dir"] = mapping
-                project, commands = data.get("project") or {}, {}
-                if isinstance(project, dict):
-                    commands = {key: dict(project[key]) for key in ("scripts", "gui-scripts")
-                                if isinstance(project.get(key), dict) and project[key]}
-                    if commands:
-                        config["entry_points"] = commands
-                    starts += [{"root": root, "mode": "run", "runner": script, "argv": [script],
-                                "declared_in": f"{rel}#project.{key}.{script}", "port": None, "needs_build": False,
-                                **({"surface": "desktop"} if key == "gui-scripts" else {})}
-                               for key, scripts in commands.items() for script in sorted(scripts)]
+                project = python_manifests.table(data.get("project"))
+                setup_tables[root] = _setup_tables(data)
+                for table in ("scripts", "gui-scripts"):
+                    if isinstance(project.get(table), dict):
+                        declare(root, rel, f"project.{table}", table, project[table])
                 tool = python_manifests.table(data.get("tool"))
                 poetry = python_manifests.table(tool.get("poetry")).get("scripts")
-                poetry = {name: target for name, target in (poetry if isinstance(poetry, dict) else {}).items()
-                          if isinstance(target, (str, dict)) and name not in commands.get("scripts", {})}
-                if poetry:  # Poetry's own table: the programs its install puts in the environment, as PEP 621's
-                    config.setdefault("entry_points", {}).setdefault("scripts", {}).update(poetry)
-                    starts += [{"root": root, "mode": "run", "runner": script, "argv": [script],
-                                "declared_in": f"{rel}#tool.poetry.scripts.{script}", "port": None,
-                                "needs_build": False} for script in sorted(poetry)]
+                # Poetry's own table: the programs its install puts in the environment, as PEP 621's
+                declare(root, rel, "tool.poetry.scripts", "scripts", {
+                    name: target for name, target in (poetry if isinstance(poetry, dict) else {}).items()
+                    if isinstance(target, (str, dict))})
             elif name == "setup.cfg":
                 parser, groups = python_manifests.document(inventory, rel, text)
-                if parser.has_section("options.entry_points") or parser.has_option("options", "entry_points"):
-                    gaps.append(_entry_points_unread(rel))
+                if parser.has_section("options.entry_points"):
+                    for table, programs in _entry_points(dict(parser.items("options.entry_points"))).items():
+                        if table in setup_tables.get(root, GROUPS.values()):
+                            declare(root, rel, f"options.entry_points.{table}", table, programs)
+                if parser.has_option("options", "entry_points"):
+                    gaps.append(_entry_points_unread(rel, "a file it points to"))
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 value = parser.get("options", "package_dir", fallback="")
@@ -154,7 +218,12 @@ def run(context):
                 values = python_manifests.document(inventory, rel, text)
                 groups = list(python_manifests.setup_groups(values))
                 if "entry_points" in values:
-                    gaps.append(_entry_points_unread(rel))
+                    declared = _entry_points(values["entry_points"])
+                    if declared is None:
+                        gaps.append(_entry_points_unread(rel, "computed by setup.py"))
+                    for table, programs in (declared or {}).items():
+                        if table in setup_tables.get(root, GROUPS.values()):
+                            declare(root, rel, f"setup.entry_points.{table}", table, programs)
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}

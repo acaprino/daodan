@@ -3,7 +3,8 @@
 // under Daodan's Node, over the project's copy:
 //   node app.cjs <out dir> <name> <cwd> <port|-> <limit seconds> <command>
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
-// With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers.
+// With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers; under a
+// call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json.
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
 const http = require('node:http');
@@ -262,7 +263,7 @@ function makeRecorder(running, dir) {
   };
   return {
     stats: () => ({ missed, answered }),
-    async mark() {
+    async mark(wait) {  // `wait`: how long to wait for the intervals, in ms (a press's 2 s by default)
       const id = String(seq++);
       try {
         fs.mkdirSync(dir, { recursive: true });
@@ -280,13 +281,18 @@ function makeRecorder(running, dir) {
       } else {
         try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
       }
-      const until = Date.now() + (expected.length ? 2000 : 500);
+      // the long `wait` only where a recorder said it was ready; none answers once its processes are gone
+      const until = Date.now() + (expected.length ? (wait || 2000) : 500);
       let files = [];
       for (;;) {
         files = readInterval(id);
         const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
         if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
-        if (Date.now() >= until) break;
+        if (Date.now() >= until || running.ended) break;
+        if (expected.length) {
+          const group = new Set(members(pid, entry => entry));
+          if (!expected.some(one => group.has(one) && !got.has(one))) break;
+        }
         await sleep(25);
       }
       if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
@@ -369,6 +375,16 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
     try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+  } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
+    // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
+    // recorder writes them all at once, which takes long for a large start: it has the time the window had.
+    const recorder = makeRecorder(app, appEnv().DYN_INTERVAL_DIR || null);
+    if (recorder) {
+      const asked = Date.now();
+      const marked = await recorder.mark(Number(limit) * 1000);
+      fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
+        { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000) }));
+    }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
   Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sandialabs/suncal",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "licence": "GPL-3.0-only",
+  "why": "PyQt6 measurement-uncertainty calculator whose window start is a setup.cfg gui_scripts entry (setup.cfg:54) with PyQt6 only in the gui extra (setup.cfg:44); pyproject.toml holds only the build system."
+}
