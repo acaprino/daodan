@@ -794,6 +794,31 @@ test('projects only sited host mentions, including child components and safe gap
   });
 }, 20_000);
 
+test('reports the manifest range and tag even when a lock lists an exact version', async () => {
+  const { output, code } = await runCli(
+    {
+      'web/package.json': JSON.stringify({
+        name: 'web',
+        dependencies: { react: '^18.2.0', lodash: 'latest' },
+      }),
+      'web/package-lock.json': JSON.stringify({
+        lockfileVersion: 3,
+        packages: { 'node_modules/react': { version: '18.3.1' } },
+      }),
+    },
+    ['--evidence-only']
+  );
+
+  expect(code).toBe(0);
+  expect(output?.childs.flatMap((item) => item.declarations ?? [])).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'react', version: '^18.2.0', path: 'web/package.json' }),
+      expect.objectContaining({ name: 'lodash', version: 'latest', path: 'web/package.json' }),
+    ])
+  );
+  expect(JSON.stringify(output)).not.toContain('18.3.1');
+}, 20_000);
+
 test('omits legacy URLs at every level of evidence-only output', async () => {
   const url = 'https://user:example-only@example.org/repo.git';
   const { output, code } = await runCli(

@@ -1,31 +1,32 @@
-# stack-analyzer-daodan
+# Daodan stack recognizer
 
-A fork of [specfy/stack-analyser](https://github.com/specfy/stack-analyser), published as `stack-analyzer-daodan`, with its own additions: more rules and readers, `--declarations`, `--perimeter` and `--catalogue` for the CLI, and evidence on every technology. The original project is the work of Specfy and its contributors, under the MIT license kept in [LICENSE](./LICENSE). The two badges below are the upstream project's.
+Daodan uses this TypeScript module to identify technologies in a repository without running the project's code.
+It reads manifests such as `package.json`, `docker-compose.yml` and `go.mod`, inspects source files and records
+the evidence for each match. See the [rules](./src/rules) and [detection benchmarks](./benchmarks/README.md).
 
-[![Main](https://github.com/specfy/stack-analyser/actions/workflows/ci.yaml/badge.svg)](https://github.com/specfy/stack-analyser/actions/workflows/ci.yaml)
-[![codecov](https://codecov.io/gh/specfy/stack-analyser/branch/main/graph/badge.svg?token=6L5O79P9UI)](https://codecov.io/gh/specfy/stack-analyser)
+The original [specfy/stack-analyser](https://github.com/specfy/stack-analyser) is the work of Specfy and its
+contributors. Its [MIT license](./LICENSE) applies here. Daodan adds readers, rules, evidence and CLI options
+for sharing declarations and restricting the scan to the inventory.
 
-This library provide a simple way to extract from any repository: dependencies, languages, infrastructure, SaaS, databases, etc.
+## How Daodan uses this module
 
-Detect more than **1,000 technologies** in your codebase.
+The [Daodan workflow](../.github/workflows/stack-analyzer.yml) builds and tests the module on GitHub Actions.
+Its `stack-analyzer` artifact contains `stack-analyzer.tgz`. Daodan ships that archive as
+`daodan/data/stack-analyzer.tgz`. The [Python launcher](../daodan/core/stack_analyser.py) runs the packaged CLI
+with Daodan's own Node.js runtime in a temporary working directory outside the analysed project.
 
-- **Full Support:** NodeJS, Docker, Typescript, PHP, Github Actions, Python, Ruby, Rust, Golang
-- Partial Support: Deno, Terraform, Zig, Clojure, c, c++, c#, dart, elixir, java
+The recognizer reports what each manifest **declares**. For example, `^3.2.0` is a request that several releases
+can satisfy. Daodan records the release a resolver selected and the release observed in an installation separately.
+The shared [version engine](../daodan/core/versions.py) interprets constraints and compares releases by ecosystem.
 
-See the [catalog of supported technologies](./src/rules) and the [detection benchmarks](./benchmarks/README.md).
-
----
-
-The library dives into any folders, read package.json, docker-compose.yml, go.mod, etc. Determines relationship between folders and services, and output a comprehensive list of dependencies, services and the link between them. The set of rules inside this repos allows the detection of specific technology or saas used.
-
-It is directly used by [getstack.dev](https://getstack.dev) to create an exhaustive map of all technologies used in the open-source world.
-It can be helpful for other to get all dependencies or SaaS used in a given git repository.
+For changes, see [Contributing](./CONTRIBUTING.md) and
+[Updating the stack recognizer from Specfy](../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
 
 ## Python UI toolkits, frameworks and component libraries
 
-The Daodan fork recognises 42 Python UI technologies from imports in `.py` and `.pyw` files
-as of release `1.27.6-daodan.10`. They include Tkinter from the Python standard
-library, third-party toolkits and frameworks such as PyQt, wxPython and Kivy, and libraries of
+The recognizer identifies Python UI technologies from imports in `.py` and `.pyw` files.
+They include Tkinter from the Python standard library, third-party toolkits and frameworks
+such as PyQt, wxPython and Kivy, and libraries of
 individual widgets such as tkcalendar. The catalogue also covers web and terminal UIs, including
 Streamlit and Textual.
 
@@ -48,55 +49,27 @@ The second line identifies the widget library `tkcalendar`. The output records w
 is used. Daodan passes desktop toolkit evidence to its configured `commands` delegate together
 with entry points, project files and documentation. For example, the delegate can identify
 `python launcher.py` as the start command when `launcher.py` opens the UI defined in `viewer.py`.
-[Daodan command discovery](https://github.com/acaprino/daodan/blob/develop/daodan/core/delegated_tasks/README.md#il-compito-commands)
+See [Daodan command discovery](../daodan/core/delegated_tasks/README.md#il-compito-commands).
 
 ## CLI
 
-The CLI and the library need Node.js 20 or later.
+The CLI and library require Node.js 20 or later. These are the two forms of the packaged CLI.
 
-The package is not on the npm registry: each version is a `.tgz` attached to a
-[GitHub Release](https://github.com/acaprino/stack-analyzer-daodan/releases). Install the CLI from it, replacing
-`<version>` (for example `1.27.6-daodan.5`):
-
-```sh
-npm install -g https://github.com/acaprino/stack-analyzer-daodan/releases/download/v<version>/stack-analyzer-daodan-<version>.tgz
+```text
+cli.mjs <path> [--output <file>] [--flat] [--evidence-only] [--declarations <file>] [--skip-dirs <names>] [--ignore <paths>] [--perimeter <file>]
+cli.mjs --catalogue <file>
 ```
 
-The `.tgz` holds every dependency, so it installs without reaching the npm registry. Once installed:
-
-```bash
-npx stack-analyzer-daodan <PATH> [--output=<filename>] [--flat] [--evidence-only] [--declarations=<file>] [--skip-dirs=<names>] [--ignore=<paths>] [--perimeter=<file>]
-npx stack-analyzer-daodan --catalogue=<file>
-```
-
-```sh
-npx stack-analyzer-daodan /my/folder
-```
-
-To run the rules from this checkout, build the package and invoke its CLI directly.
-
-```sh
-npm ci
-npm run build
-node dist/cli.js /my/project --flat --output=stack.json
-```
-
-`npm run build` also writes `dist/cli.mjs`, the same CLI with every rule and every dependency bundled into one file.
-Node reads one file instead of more than a thousand, so it starts several times faster (see
-[Startup](./benchmarks/README.md#startup)), and the output is the same. Run it the same way:
-
-```sh
-node dist/cli.mjs /my/project --flat --output=stack.json
-```
-
-Only `@cdktf/hcl2json` stays outside the bundle, because it loads a WebAssembly file by a path relative to its own
-module: it has to stay installed in a `node_modules` folder that Node finds from `dist`.
+Daodan supplies `--output`, `--evidence-only` and `--perimeter` for a scan. The CLI bundle at
+`package/dist/cli.mjs` includes the rules to reduce [startup time](./benchmarks/README.md#startup).
+Keep the archive layout intact. The [bundler](./src/scripts/bundle.ts) leaves `@cdktf/hcl2json` and
+`web-tree-sitter` in `node_modules` so they can locate their WebAssembly files.
 
 The CLI reads Maven, Gradle, NuGet, Pub, Hex and SwiftPM manifests alongside the existing package readers.
 For example, a Maven module declaring `org.springframework.boot:spring-boot-starter-web` or a Gradle module
 applying the Spring Boot plugin gets the technology ID `spring-boot`. A version listed only in Maven dependency
 management or a Gradle plugin declared with `apply false` does not establish module use. The scanner reads static
-declarations without invoking project builds. In the JSON, `techs` contains detected technologies and an optional
+declarations without invoking project builds. In the full JSON, `techs` contains detected technologies and an optional
 `mentions` array records known service endpoints with the source file and line.
 A mention's `path` is relative to the analysed root with no leading slash (`src/a.ts`), while an evidence `path`
 starts with one (`/src/a.ts`), as in the upstream format.
@@ -131,10 +104,6 @@ Lockfile pins stay in `dependencies`. The library exposes the same output throug
 Another tool may already have read packages, images or actions from the project. `--declarations <FILE>` takes
 a JSON array of them, and they are recognised with the same rules as the manifests the analyser reads itself.
 
-```sh
-node dist/cli.js /my/project --declarations declarations.json
-```
-
 ```json
 [
   { "type": "python", "name": "requests", "version": ">=2", "path": "setup.cfg", "line": 4, "source": "python-build" },
@@ -148,7 +117,7 @@ node dist/cli.js /my/project --declarations declarations.json
 | `name`    | yes      | The package, image repository or action, as the rules of that `type` expect it               |
 | `path`    | yes      | The file that declares it, relative to the analysed folder and inside it                     |
 | `source`  | yes      | Who read it. It is reported as is in the `source` of the evidence                            |
-| `version` | no       | Checked, and it must be a string. It is not used and not reported: the output holds no version of a declaration |
+| `version` | no       | Must be a string when supplied. External declarations match by name. Their evidence omits this field. |
 | `line`    | no       | A positive line number in `path`                                                             |
 
 The technologies and their evidence go on the root component, with the `path`, `line` and `source` of the declaration.
@@ -160,6 +129,18 @@ The CLI exits with code 1 and writes no output when the file is not a JSON array
 is absolute or leaves the analysed folder. For an entry the message starts with `declaration <index>`, the position
 of the entry in the array counted from 0. It also exits with code 1 and writes no output when the value of
 `--declarations` is empty. A UTF-8 byte order mark at the start of the file is ignored.
+
+### Evidence for Daodan
+
+`--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`)
+and `childs` at every level. The root also includes `hostGaps` with `{path, reason}` where the reason is
+`invalid`, `unreadable`, `too-large` or `parser`. Full output can include private Git URLs in legacy
+dependency tuples. Keep those tuples out of storage.
+
+Optional root `hostHints` contains only `{tech, host, path, line, basis}`. A simple identifier in a Tree-sitter
+interpolation can suggest a single catalogue pair through the fixed DNS suffix (`domain`) or the existing
+environment rules (`variable`). The identifier and the rest of the URL stay local. The host is a possible
+completion only. It never enters `mentions`, technologies or evidence.
 
 ### Choosing which folders are skipped
 
@@ -175,8 +156,6 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
   a trailing `/` are dropped, so `/gen`, `./gen`, `gen/` and `gen` mean the same folder. An entry that is absolute
   with a drive letter, such as `C:/gen`, or that has a `..` in it, is not inside the analysed folder: the CLI names
   it, exits with code 1 and analyses nothing.
-
-- `--evidence-only` writes `evidence`, optional `declarations`, `mentions` (an array of `{tech, host, path, line}`) and `childs` at every level. Root `hostGaps` contains only `{path, reason}` with `invalid`, `unreadable`, `too-large` or `parser`. Optional root `hostHints` contains only `{tech, host, path, line, basis}`. A simple identifier in a Tree-sitter interpolation can suggest a single catalogue pair through the fixed DNS suffix (`domain`) or the existing environment rules (`variable`). The identifier and the rest of the URL stay local. The host is a possible completion only. It never enters `mentions`, technologies or evidence. Use this projection for storage. Full output can include private Git URLs in legacy dependency tuples.
 - `--perimeter <FILE>` takes both lists from a JSON file, for lists too long for a command line:
   `{"skipDirs": ["name", "name"], "ignore": ["path", "path"]}`. A key left out means what the option left out means, and the
   entries follow the same rules as the options, taken as written. It cannot be used with `--skip-dirs` or `--ignore`.
@@ -185,19 +164,8 @@ such as `tests`, `public`, `bin`, `vendor` and `migrations`, at any depth. The c
 
 Spaces around an entry and empty entries are dropped from the two options, not from the file.
 
-```sh
-# enter every folder, including tests and vendor
-node dist/cli.js /my/project --skip-dirs ""
-
-# skip only these two names, wherever they are
-node dist/cli.js /my/project --skip-dirs "node_modules,dist"
-
-# leave out two paths of the analysed folder
-node dist/cli.js /my/project --ignore "docs/examples,packages/legacy"
-
-# the same two lists from a file, perimeter.json
-node dist/cli.js /my/project --perimeter perimeter.json
-```
+For example, `--perimeter perimeter.json` with the following content skips `node_modules` and `dist` at
+any depth and excludes the two project-relative paths.
 
 ```json
 { "skipDirs": ["node_modules", "dist"], "ignore": ["docs/examples", "packages/legacy"] }
@@ -208,10 +176,6 @@ node dist/cli.js /my/project --perimeter perimeter.json
 `--catalogue <FILE>` writes the rules the analyser knows, without analysing anything: no project is given and no file
 of any project is read. It stands alone, so with a project path or with `--output`, `--flat`, `--evidence-only`, `--declarations`,
 `--perimeter`, `--skip-dirs` or `--ignore` the CLI exits with code 1 and writes nothing.
-
-```sh
-node dist/cli.mjs --catalogue catalogue.json
-```
 
 The file is a JSON array in UTF-8 without a byte order mark, one object per rule, sorted by `tech` in code unit order.
 It is written to a temporary name in the same folder and then renamed, so a reader never finds half of it; if the
@@ -248,28 +212,15 @@ A program gets the same list from `catalogue(rules.list)`, both exported from th
 
 ## Programmatic Usage
 
-```sh
-npm install -E https://github.com/acaprino/stack-analyzer-daodan/releases/download/v<version>/stack-analyzer-daodan-<version>.tgz
-```
+Inside `src/`, import [autoload](./src/autoload.ts) once to register the default rules before analysis.
 
 ```ts
-import { analyser, FSProvider, flatten, rules } from "stack-analyzer-daodan"
+import './autoload.js';
+import { analyser, FSProvider, flatten } from './index.js';
 
-// /!\ Load default rules
-// without this no rules will be enabled by default
-import 'stack-analyzer-daodan/dist/autoload';
-
-// Analyze a folder
-const result = await analyser({
-  provider: new FSProvider({
-    path: '/my/repository/path/',
-  }),
-});
-
-// Output to JSON
-const json = result.toJson();
-
-// De-nest the output and deduplicate childs
+const provider = new FSProvider({ path: '/my/repository/path/' });
+const result = await analyser({ provider });
+const json = result.toJson(provider.basePath, true);
 const flat = flatten(result);
 ```
 
@@ -281,7 +232,8 @@ Its root keeps what `result` itself holds, including the technologies of `declar
 project (see [Declarations read by other tools](#declarations-read-by-other-tools)). The `Declaration` type is exported.
 
 ```ts
-import { analyser, FSProvider, type Declaration } from "stack-analyzer-daodan"
+import './autoload.js';
+import { analyser, FSProvider, type Declaration } from './index.js';
 
 const declarations: Declaration[] = [
   { type: 'npm', name: 'react', path: 'package.json', line: 12, source: 'renovate' },
@@ -345,18 +297,10 @@ for a repository with an unusually large lockfile.
 - **Files.** Rules match regular files and, where a rule names one, directories. A symbolic link never counts
   as evidence, and neither does a directory whose name looks like a file extension.
 
-## GitHub Actions
-
-```yaml
-- name: Stack Analyser
-  uses: acaprino/stack-analyzer-daodan@v__VERSION__
-```
-
 ## Output
 
-> Example of output when running the CLI against ./tests/**fixtures**
-
-The exact types `AnalyserJson` can be found [here](./src/types/index.ts)
+The fixture example below shows the full [`AnalyserJson` format](./src/types/index.ts).
+Daodan requests the [evidence fields](#evidence-for-daodan) with `--evidence-only`.
 
 Every technology of a component has at least one `evidence` item: the `kind` of what was found (`package`,
 `image`, `action`, `terraform`, `file`, `extension`, `env` or `source`), its `value`, the `path` where it was found
@@ -601,24 +545,3 @@ and its `value` is the repository as written, without the tag or digest (`docker
 ```
 
 </details>
-
-## Contributing
-
-Every contribution is welcome. Check our [Contributing](./CONTRIBUTING.md) guide.
-
-## Versioning
-
-There are 2 things versioned in this package:
-
-- the API
-- the Data extraction.
-
-The **API is following semver**:
-
-- Breaking changes in the API will result in a new MAJOR.
-- Anything else will result in a MINOR `feat`, or a PATCH `fix`
-
-The **Data is following semver without MAJOR**:
-
-- Breaking changes in the Data will result in a new MINOR. A breaking change can be: removal of a tech, change in the tech category, removal of pattern for a tech, new data sources. `feat(rules)`
-- Anything else will result in a PATCH `fix(rules)`

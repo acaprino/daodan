@@ -861,13 +861,12 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     alone whether a naive start runs it: that is a fact about this release, not the claim, but for one control: the
     `node-options` trap must fire there, or a green would prove nothing. The claim, which passes or fails the test:
     Daodan installs the release (`stack_analyser.cli`, with `shared_engine_dir` in a folder of the test: the real
-    download from github.com, the sha256 check, the unpack and the publish) and its own Node (`stack_analyser.node`,
+    bundled archive, the sha256 check, the unpack and the publish) and its own Node (`stack_analyser.node`,
     `indexers.runtime.node`: nodejs.org, checked against the release's SHASUMS256); then, in the project holding every
     vector with their variables set, it passes the perimeter `stack_recognition.perimeter` makes and starts the release
     through `stack_analyser.run`. None of the traps runs, and the release did read the project.
-    What is replaced: nothing of the product's path. The image's copy of the release (`DAODAN_STACK_ANALYSER`, kept
-    with its archive) and its Node serve only the naive starts of the report and the check of the archive. The test needs
-    github.com and nodejs.org. What it does not prove: Windows (the perimeter file, the start without a shell, the
+    The container's first install (`DAODAN_STACK_ANALYSER`) and its Node serve the naive starts. The proof
+    needs nodejs.org for Node. What it does not prove: Windows (the perimeter file, the start without a shell, the
     paths), where the release is not run here; the other kind of start, the release run by a Node that is not the one
     Daodan installs; a release other than the pinned one."""
     import subprocess
@@ -876,7 +875,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     from daodan.core import stack_recognition
     project, mark, node = stack_trapped
     image_cli = Path(os.environ["DAODAN_STACK_ANALYSER"]).resolve()
-    assert hashlib.sha256((image_cli.parents[2] / "release.tgz").read_bytes()).hexdigest() == stack_analyser.SHA256
+    assert hashlib.sha256(stack_analyser.ARCHIVE.read_bytes()).hexdigest() == stack_analyser.SHA256
     assert node, "no `node` on the image's PATH"
     naive = {name: _stack_naive(image_cli, tmp_path, name, vector) for name, vector in STACK_VECTORS.items()}
     warnings.warn("stack-analyser naive starts:\n" + "\n".join(line for _fired, line in naive.values()), stacklevel=1)
@@ -887,6 +886,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     stack_analyser.cli.cache_clear()
     release, program = stack_analyser.cli(), stack_analyser.node(project)
+    assert release.read_bytes() == image_cli.read_bytes()
     assert release != image_cli and (tmp_path / "shared") in release.parents and (tmp_path / "shared") in program.parents
     assert (release.parents[2] / ".installed").is_file(), release
     from daodan.core.indexers import runtime

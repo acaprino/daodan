@@ -1,0 +1,61 @@
+name: Stack Analyzer
+
+on:
+  push:
+    branches: [develop]
+    paths: &inputs
+      - stack-analyzer/**
+      - daodan/data/stack-analyzer.tgz
+      - daodan/core/stack_analyser.py
+      - .github/workflows/stack-analyzer.yml
+  pull_request:
+    branches: [develop]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: stack-analyzer
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: stack-analyzer/.nvmrc
+          cache: npm
+          cache-dependency-path: stack-analyzer/package-lock.json
+      - run: npm ci
+      - run: node benchmarks/host-trees.mjs --memory
+      - run: npm run prebuild
+      - run: npm run lint
+      - run: npm run build
+      - run: npx vitest run --coverage.enabled=false
+      - name: Verify the packed CLI outside the checkout
+        run: |
+          node benchmarks/verify-package.mjs | tee "$RUNNER_TEMP/verify.txt"
+          cp "$(awk '$1 == "package" { print $2 }' "$RUNNER_TEMP/verify.txt")" "$RUNNER_TEMP/stack-analyzer.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stack-analyzer
+          path: ${{ runner.temp }}/stack-analyzer.tgz
+          if-no-files-found: error
+      # Upload first so a maintainer can refresh the bundled runtime when this comparison fails.
+      - name: Check that Daodan ships this CLI and its runtime dependencies
+        run: |
+          mkdir "$RUNNER_TEMP/shipped" "$RUNNER_TEMP/built"
+          tar -xzf ../daodan/data/stack-analyzer.tgz -C "$RUNNER_TEMP/shipped"
+          tar -xzf "$RUNNER_TEMP/stack-analyzer.tgz" -C "$RUNNER_TEMP/built"
+          cd "$RUNNER_TEMP"
+          cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
+          diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
+          test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"

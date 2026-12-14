@@ -1,5 +1,6 @@
 {
   "name": "stack-analyzer-daodan",
+  "private": true,
   "version": "1.27.6-daodan.17",
   "description": "Static detection of the technologies a repository uses, with evidence for each one. Fork of @specfy/stack-analyser.",
   "main": "./dist/index.js",
@@ -8,13 +9,14 @@
   },
   "typings": "./dist/index.d.ts",
   "type": "module",
-  "homepage": "https://github.com/acaprino/stack-analyzer-daodan#readme",
+  "homepage": "https://github.com/acaprino/daodan/tree/develop/stack-analyzer",
   "repository": {
     "type": "git",
-    "url": "https://github.com/acaprino/stack-analyzer-daodan.git"
+    "url": "https://github.com/acaprino/daodan.git",
+    "directory": "stack-analyzer"
   },
   "bugs": {
-    "url": "https://github.com/acaprino/stack-analyzer-daodan/issues"
+    "url": "https://github.com/acaprino/daodan/issues"
   },
   "scripts": {
     "prebuild": "tsx src/scripts/prebuild.ts",
@@ -31,9 +33,6 @@
   "license": "MIT",
   "engines": {
     "node": ">=20"
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "devDependencies": {
     "@h1fra/eslint-config": "1.0.12",

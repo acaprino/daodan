@@ -1,7 +1,7 @@
-"""The pinned release of stack-analyser, installed on first use and started outside the analysed project.
+"""Daodan's bundled stack recognizer, installed on first use and started outside the analysed project.
 
 The release is a Node program (`package/dist/cli.mjs` of its `.tgz`): the recogniser of the project's technologies,
-a fork of Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
+based on Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
 Daodan's own pinned Node, with the project named only by its argument and without the caller's `NODE_` variables
 (`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The declarations Daodan already read go
 in files of that folder, not on the command line. Nothing of the folder outlives the run.
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import contextlib
 import functools
-import http.client
 import json
 import os
 import subprocess
@@ -24,7 +23,7 @@ from daodan.core import confinement
 from daodan.core.container import Gap
 
 VERSION = "1.27.6-daodan.17"
-URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
+ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
 SHA256 = "a55166ad7c1c9bcce8f7bcc5ae554f47cf9cdbab971206fd094b7ad9b4af9e10"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
@@ -71,23 +70,24 @@ def _remembered(function):
 @_remembered
 @functools.cache
 def cli() -> Path:
-    """The release's `cli.mjs`, downloaded on the first call into Daodan's shared tool folder, checked against the
-    release's sha256 and published whole. `Gap` when it cannot be had."""
+    """Unpack the verified CLI from Daodan's own package into the shared tool folder on first use."""
     from daodan.core import engine_tools
 
     def fill(partial: Path) -> None:
-        archive = engine_tools.download(URL, partial / "release.tgz", sha256=SHA256)
-        engine_tools.unpack(archive, partial)
-        archive.unlink()
+        if engine_tools._sha256(ARCHIVE) != SHA256:
+            raise ValueError(f"checksum mismatch for {ARCHIVE.name}")
+        engine_tools.unpack(ARCHIVE, partial)
+        if not (partial / PROGRAM).is_file():
+            raise ValueError(f"archive is missing {PROGRAM}")
 
     try:
-        home = engine_tools.shared_engine_dir("stack-analyser") / VERSION
+        home = engine_tools.shared_engine_dir("stack-analyser") / f"{VERSION}-{SHA256[:16]}"
         if not (home / ".installed").is_file():
             print(f"installing stack-analyser {VERSION} into {home} (first use)", file=sys.stderr, flush=True)
             engine_tools.publish(home, fill, VERSION)
-    except (OSError, ValueError, http.client.HTTPException, tarfile.TarError) as error:
-        raise Gap(f"stack-analyser {VERSION} could not be downloaded and verified: {error}",
-                  "check the connection to github.com, then analyze again") from error
+    except (OSError, ValueError, EOFError, tarfile.TarError) as error:
+        raise Gap(f"stack-analyser {VERSION} could not be installed: {error}",
+                  "check the shared folder permissions and free space, or reinstall Daodan") from error
     if not (home / PROGRAM).is_file():
         raise Gap(f"stack-analyser {VERSION} is installed without {PROGRAM}",
                   f"remove {home}, then analyze again")
