@@ -56,7 +56,7 @@ Il nome del lettore rimanda al modulo omonimo in [premap](../../../daodan/core/p
 | npm, lock, alias e albero installato | npm parziale | `npm_lock.locked` su `packages`, `npm_installed` con npm nel container | Il lock mantiene identità e posizione, il modello installato anche transitivi e istante. Il ramo storico `locked_version` legge mappe precedenti. Un lock incompleto non sostituisce un restore |
 | Angular, Nx, Lerna, Turbo e TypeScript | npm | `angular_workspace`, `nx`, `lerna`, `turbo`, `tsc --showConfig`, `_nx_project` per il solo progetto autonomo | Target, riferimenti, comandi e radici di configurazione. Il catalogo delle dipendenze npm non descrive il grafo dei progetti |
 | Deno, import map e membri | deno | `_deno`, JSON e JSONC. Candidato per la risoluzione completa `deno info --json` in Kiri | L'unità conserva iscrizioni e dati letterali. Pacchetti e versioni degli import calcolati restano parziali |
-| Cargo, crate, alias, target, dipendenze ereditate e locali | rust | `_cargo_requirements` con TOML e posizioni da Tree-sitter. [cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html) con `--no-deps` e `--locked` | `cargo`, Rust, indice e grafo. Il modello normalizza i vincoli. Il manifest mantiene la scrittura, i gruppi, le sostituzioni dev e l'alias. La risoluzione può fallire indipendentemente dai membri |
+| Cargo, crate, alias, target, dipendenze ereditate e locali | rust | Le dichiarazioni del fork .16: tabella, target, alias, eredità e riga dalla grammatica TOML. [cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html) con `--no-deps` e `--locked` | `cargo`, Rust, indice e grafo. Il modello normalizza i vincoli. Il manifest mantiene la scrittura, i gruppi, le sostituzioni dev e l'alias. La risoluzione può fallire indipendentemente dai membri |
 | Go, moduli, replace e workspace | golang | `go`, Go modules e workspace nel container | `preparation/go` e `go_modules`. Le dichiarazioni già disponibili servono alla scansione rapida. Solo il tool determina membri e sostituzioni effettive |
 
 ### JVM, .NET e build native
@@ -121,14 +121,79 @@ Per una procedura CI, `compose.Reader` ricava gli script dal manifest inventaria
 
 ## Fork e aggiornamenti
 
-L'upstream `@specfy/stack-analyser` era a 1.27.6. I tre tarball scaricati dalle release del proprietario hanno la versione indicata nel `package.json` interno e questi SHA256.
+L'upstream `@specfy/stack-analyser` era a 1.27.6. I tarball scaricati dalle release del proprietario hanno la versione indicata nel `package.json` interno e questi SHA256.
 
 | Release | Commit di pubblicazione | SHA256 |
 |---|---|---|
 | [1.27.6-daodan.12](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.12) | [cddcda6f](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49106767499) | `f53a02387ed900eb631cb2d582b7426dc0752913e2a6c7a338949f37a1937666` |
 | [1.27.6-daodan.13](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.13) | [b3f169e8](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49126098762) | `4f2051e3d4ce37dcbb5d70625019ae5e0b5860d0916d71e634a42fe43f736e90` |
 | [1.27.6-daodan.14](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.14) | [fb86dc0c](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49128893475) | `3b1bca0ab9bc5bae56c2ecd73194114329e7226d269356264a1d865380d146f6` |
+| [1.27.6-daodan.15](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.15) | [3a950867](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49149076907) | `eec4a33c335e321b4645840533a3131301650e234283ed1824d46fb71292227d` |
+| [1.27.6-daodan.16](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.16) | [df00a290](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49150862271) | `6d74eb0d4444059cb683a18599e29d8f67db6483c1519335149f9f1819254f32` |
+| [1.27.6-daodan.17](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.17) | [4b78036b](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49154897153) | `a55166ad7c1c9bcce8f7bcc5ae554f47cf9cdbab971206fd094b7ad9b4af9e10` |
 
-La base di Build Units usa .12. La .13 appartiene all'intervento parallelo sugli host e include anche Ant. La .14 limita i contenuti dei diagnostici YAML. I test nel checkout condiviso ne verificano la compatibilità. La transizione del pin resta nel suo commit separato. Build Units non ha pubblicato un rilascio proprio. Il fork già condivide i documenti tra letture tramite `oncePerRun` e produce dichiarazioni puntuali. Duplicare nel fork le priorità della mappa, gli archi fra moduli e i risultati del container legherebbe il rilevatore alla semantica di Daodan. Un'estensione generale utile resta l'esportazione di tutte le occorrenze con il gruppo di origine, inclusi più gruppi per nome. La sola mappa nome → versione di `packageComponent` non può farlo. Prima di togliere il lettore servono anche risultati quando il rilevatore è indisponibile.
+La base di Build Units usa .12. La .13 appartiene all'intervento parallelo sugli host e include anche Ant. La .14 limita i contenuti dei diagnostici YAML. I test nel checkout condiviso ne verificano la compatibilità. La transizione del pin resta nel suo commit separato. La .15 aggiunge i suggerimenti degli host dell'altra attività. La .16 è il primo rilascio di Build Units: parte dalla .15 e aggiunge le tabelle Cargo e le piattaforme Composer (sezione sotto). La .17 porta le correzioni della seconda revisione. Il fork già condivide i documenti tra letture tramite `oncePerRun` e produce dichiarazioni puntuali. Duplicare nel fork le priorità della mappa, gli archi fra moduli e i risultati del container legherebbe il rilevatore alla semantica di Daodan. Un'estensione generale utile resta l'esportazione di tutte le occorrenze con il gruppo di origine, inclusi più gruppi per nome. La sola mappa nome → versione di `packageComponent` non può farlo. Per Cargo la .16 lo fa, e il lettore di Daodan è stato tolto: con il rilevatore indisponibile resta la lacuna dello Step 3 e nessun crate statico, finché il modello di Cargo non risponde in Kiri.
 
 Nel controllo dei registri del 13 dicembre 2026 risultavano allineati [packaging 26.4](https://pypi.org/project/packaging/), [poetry-core 2.5.0](https://pypi.org/project/poetry-core/), [pip-requirements-parser 32.0.1](https://pypi.org/project/pip-requirements-parser/) e [node-semver 0.9.2](https://pypi.org/project/node-semver/). Sono candidati a verifica separata [tree-sitter](https://pypi.org/project/tree-sitter/) 0.26.0 → 0.27.0 e [language-pack](https://pypi.org/project/tree-sitter-language-pack/) 1.13.5 → 2.2.0 per ABI e hash delle grammatiche, [semver](https://pypi.org/project/semver/) 3.0.4 → 3.2.1 per la compatibilità dei pin, [uv](https://pypi.org/project/uv/) 0.11.28 → 0.13.15, [npm](https://www.npmjs.com/package/npm) 11.19.1 → 12.2.3 e [Renovate](https://www.npmjs.com/package/renovate) 44.239.1 → 45.32.2 per i contratti CLI. Non sono stati promossi senza prova sul corpus. Il launcher per la prova VM ha usato il client Modal 1.7.0. Le dipendenze inline di MCP includono ora `cryptography>=43`, già richiesta dal nucleo.
+
+## Seconda passata del 13 dicembre 2026
+
+Base: `develop` a `ca66dcc4`, fork .14. Dopo: il ramo `claude/project-thread-urynl4` di [PR 38](https://github.com/acaprino/daodan/pull/38), fork .16 per le misure e .17 dopo la seconda revisione. Nessuna compilazione locale: misure e test su Modal e GitHub Actions.
+
+### Che cosa cambia
+
+| Oggetto | Prima | Dopo | Prova |
+|---|---|---|---|
+| Lettore Cargo di Daodan (`module_graph._cargo_requirements`, TOML con posizioni e ripiego `tomllib`) | 25 righe | 0 | Il fork dichiara ogni tabella Cargo con `group`, `target`, `alias`, `inherited` e la riga data dalla grammatica TOML inclusa nel pacchetto, anche un crate ereditato la cui tabella condivisa è fuori portata. `stack_recognition._package` le valida come gli altri campi testuali. Perdita accettata: senza il fork nessun crate statico, solo la lacuna dello Step 3. Un `Cargo.toml` malformato non ha più `manifest_unreadable`: resta `model_unit_missing` e, in Kiri, il fallimento di `cargo metadata` |
+| Scambio alias per i crate ereditati in `premap.join` | 8 righe | 0 | Il fork risolve l'alias dalla tabella `[workspace.dependencies]` della radice, come Cargo |
+| Filtro delle piattaforme Composer in `stack_packages` | 4 righe | 0 | Il fork non dichiara `php`, `ext-*`, `lib-*`, `composer-*-api`. Resta la tabella in `renovate.py` per i dati di Renovate |
+| `COMPOSER_PLATFORM`, pattern di Composer | Backtracking esponenziale su un nome lungo | Lineare | Stessi nomi accettati. Test con 5.000 caratteri in Daodan e nel fork |
+| Picco di memoria dello Step 4 | Una stringa JSON dell'intero registro (0,7 MB) in `stack_recognition._inputs` | Hash a blocchi di 64 voci (voce per voce raddoppiava il tempo) | Il digest segue ancora una modifica in memoria. Test sul picco sotto un quarto del registro |
+| Cargo senza lockfile | `model_partial` con il solo stderr | Con `cause` e `remedy` | Daodan non risolve mai i crate senza `Cargo.lock`: `--locked` resta |
+
+Le misure prima e dopo, il confronto statico, la suite e la copertura sono nel [README](README.md#seconda-passata--fork-16). In `daodan/core` il saldo di questa passata è **+35 / −62, −27 righe**. Il fork, che non conta come codice di Daodan, cresce di +119 / −15 righe di sorgente, più i test.
+
+### Causa della regressione di memoria
+
+Il [profilo per fase](https://modal.com/apps/alfio-caprino/main/ap-N31NxwvAtSbZbBHiP9fM34) (`build_units.py --phases`) mostrava `stack_recognition._inputs` circa 1.100 KiB sopra l'ingresso in ogni progetto: `json.dumps` dell'intero registro in una sola stringa. Era il picco dello Step 4 dappertutto, anche nelle fixture da 4 pacchetti. Dopo la correzione `_inputs` sta fra 47 e 182 KiB. La varianza residua di python-semver viene dal primo import di poetry-core e lark dentro `premap.derive` (1.261 KiB al primo snapshot, circa 311 KiB nei successivi).
+
+### Le tre anomalie residue
+
+| Caso | Verdetto | Prova |
+|---|---|---|
+| .NET SDK 8 in mix-dotnet-central | Non è un difetto. Con `--mode native` Renovate è escluso, ed è Renovate a dare la toolchain di `global.json`. In `--mode combined` mise installa l'SDK richiesto e il modello dotnet dà 2 unità e il workspace della soluzione | [Kiri combined](https://modal.com/apps/alfio-caprino/main/ap-u9VpIhut7FBrjhKeVcB3Al), host approvati una volta per l'analisi |
+| Cargo senza lockfile in sys-rust-workspace | Corretto il messaggio. `crates/experimental` è escluso dal workspace e non ha lock: resta il modello `--no-deps` con `model_partial`, ora con causa e rimedio | Stessa prova, `test_a_crate_without_a_lockfile_keeps_the_declared_model_and_says_how_to_resolve_it` |
+| Maven `cli/pom.xml` in jvm-maven-multi-bom-profile | Non è un difetto. Il modulo è dichiarato solo in un profilo inattivo: `model_unit_missing` è la semantica di Maven | Stessa prova |
+
+### I 18 lettori di `build_units`
+
+Nessuno dei 18 si toglie senza perdere dati in questa passata. Il fork non esporta l'identità di un'unità (nome, membri, dipendenze locali), quindi non può sostituire un lettore di unità come ha sostituito il lettore dei pacchetti Cargo. Un tool ufficiale che esegue il manifest (Swift, Mix, Ruby, `setup.py`) gira solo in Kiri e serve un modello nuovo, con le sue prove. Il lettore statico resta perché una dichiarazione statica deve sopravvivere al fallimento o all'assenza del modello.
+
+| Lettori | Strumento ufficiale valutato | Perché resta, e quando si toglie |
+|---|---|---|
+| `_pyproject`, `_setup_cfg`, `_setup_py` | uv e Poetry in Kiri (solo con lock), backend PEP 517 | Senza lock nessun modello dà nome e dipendenze senza eseguire il backend. Il parsing è già di `packaging`, poetry-core e Tree-sitter |
+| `_yaml_workspace` (pnpm, Melos, Stack) | `pnpm ls -r --json`, `melos list --json`, `stack ide targets` in Kiri | Legge solo i glob dei membri con il parser YAML. Si toglie con un modello Kiri per ciascuno |
+| `_composer`, `_ruby`, `_pubspec`, `_deno` | Fork (pacchetti), `bundle list`, `dart pub workspace list`, `deno info --json` | Il fork ha già i pacchetti di questi formati, non l'unità e le dipendenze locali. Si toglie con un contratto del fork che esporti l'identità dell'unità |
+| `_package_swift`, `_mix` | `swift package dump-package`, `mix deps.tree` in Kiri | Il manifest è codice: il tool ufficiale gira solo in Kiri. Si toglie con quei modelli |
+| `_terraform` | `terraform-config-inspect --json` di HashiCorp | Il candidato più forte: statico, ufficiale, non esegue il progetto. Serve un binario fissato per versione e hash, da valutare in una passata dedicata |
+| `_zig`, `_julia`, `_buf`, `_nx_project`, `_vcxproj` | `zig build` (già modello dei passi), `Pkg`, `buf config ls-modules`, il modello Nx (solo con `nx.json`), MSBuild C++ (non valuta su Linux) | Pochi campi letti con parser esistenti (ZON con Tree-sitter, TOML, YAML, JSON, XML) |
+| `_registration` (Cabal, `dune-project`) | `cabal-plan`, `dune describe` in Kiri | Crea un'unità dal solo nome del file, contro il principio di `MODEL_MANIFESTS`. È una scelta del proprietario: spostarli in `MODEL_MANIFESTS` toglie 12 righe e lascia una lacuna finché non c'è un modello |
+| `_daodan_plugin` | — | Lo schema è di Daodan |
+
+### Seconda revisione
+
+Quattro revisori indipendenti (fork Cargo, fork PHP e tipi, consumatori in Daodan, digest, test e documenti), poi una verifica avversaria per ciascuno. Confermati e corretti:
+
+| Difetto | Correzione | Prova |
+|---|---|---|
+| Un crate `workspace = true` la cui tabella condivisa è fuori portata (radice fuori dall'analisi, `package.workspace` che non è un antenato, radice malformata) non aveva dichiarazione: Daodan lo perdeva dopo lo spostamento | Il fork lo dichiara con la chiave come nome, gruppo, target, riga e `inherited`, senza versione. `package.workspace` si legge direttamente, come Cargo | Test del fork con radice sorella e membro isolato, fork .17 |
+| `tomlKeyLines` copiava ogni prefisso di ogni chiave: quadratico su un nome di tabella di migliaia di parti, su un repository ostile | Tiene le prime parti che il lettore cerca (quattro) | Test ostile: 5.000 parti e 10.000 coppie sotto 5 s, riga di `serde` corretta |
+| `cause: no usable Cargo.lock` su ogni fallimento di `--locked`, anche un registro o una credenziale | Solo quando Cargo scrive «--locked was passed». Gli altri fallimenti tengono lo stderr | Test con un errore di rete |
+| `COMPOSER_PLATFORM` in Python piegava le maiuscole Unicode (`ext-ſ`) e accettava un a capo finale: diverso da Composer e dal fork | `re.ASCII` e `\Z`, i flag `iD` di PHP | Test |
+| Documenti che nominavano ancora il lettore Cargo tolto (tipi di lacuna, matrice, README) | Aggiornati, con la perdita accettata scritta | Lettura |
+
+Respinti dalla verifica: `config.dependency_names` dei crate senza lettore (resta un fatto di Cargo sull'unità) e il `manifest_unreadable` di un `Cargo.toml` malformato (resta `model_unit_missing`, e in Kiri il fallimento di `cargo metadata`).
+
+### Aggiornamenti
+
+Nessun aggiornamento promosso. Nel fork è disponibile yaml 2.8.0 → 2.9.1. Gli altri candidati sono quelli della sezione precedente, invariati.

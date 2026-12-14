@@ -86,9 +86,16 @@ def read(context, commands, results):
                 f"cargo metadata {m}: {(a['stderr'] or '').strip()[-300:]}" for m, a in answers.items())})
             continue
         if chosen is plain and locked is not None:
+            stderr = (locked["stderr"] or "").strip()
+            # Without --locked Cargo would write a lockfile of the day's registry: no answer of the project's own. Cargo
+            # says so in its own words ("... because --locked was passed"): a log line, no grammar. Any other failure
+            # (a registry, a credential) keeps its stderr alone.
+            lockfile = "--locked was passed" in stderr
             gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": "package resolution and registries unknown: cargo metadata --locked: "
-                                   f"{(locked['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"package resolution and registries unknown: cargo metadata --locked: {stderr[-300:]}",
+                         **({"cause": "no usable Cargo.lock",
+                             "remedy": "Commit an up-to-date Cargo.lock for this workspace: Daodan never resolves "
+                                       "crates without one."} if lockfile else {})})
         data = json.loads(chosen["stdout"])
         packages = {p["id"]: p for p in data["packages"]}
         members = [packages[i] for i in data["workspace_members"] if i in packages]

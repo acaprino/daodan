@@ -103,9 +103,11 @@ ROLES = {("maven", "import"): "bom", ("maven", "parent"): "parent", ("maven", "p
 # Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
 # PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
 # own definition, `PlatformRepository::PLATFORM_PACKAGE_REGEX` (src/Composer/Repository/PlatformRepository.php), on a
-# package name: an identifier, no grammar.
-COMPOSER_PLATFORM = re.compile(r"^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9](?:[_.-]?[a-z0-9]+)*"
-                               r"|composer(?:-(?:plugin|runtime)-api)?)$", re.IGNORECASE)
+# package name: an identifier, no grammar. `[a-z0-9](?:[_.-]?[a-z0-9]+)*` is written `[a-z0-9]+(?:[_.-][a-z0-9]+)*`: the
+# same names, without the backtracking that made a long name in a project's composer.json take minutes. `re.ASCII` and
+# `\Z` are PHP's `iD` flags: no Unicode case folding (`ext-ſ`), no match before a final newline.
+COMPOSER_PLATFORM = re.compile(r"^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9]+(?:[_.-][a-z0-9]+)*"
+                               r"|composer(?:-(?:plugin|runtime)-api)?)\Z", re.IGNORECASE | re.ASCII)
 # A dependency's `currentValue` the file does not write at it: a variable's (a property, a catalog's version), one
 # read out of other text (a Git reference, an alias: `currentRawValue` holds it), one Renovate skips (a path, a URL)
 WRITTEN_ELSEWHERE = ("sharedVariableName", "currentRawValue", "skipReason")

@@ -10,8 +10,5 @@ def declarations(stack: dict) -> list:
 
 
 def run(context):
-    from daodan.core.premap.renovate import COMPOSER_PLATFORM
-    if packages := declarations(context.stack):
-        return {"version": context.stack["package_source"],
-                "facts": {"packages": [p for p in packages if p["ecosystem"] != "composer"
-                                       or not COMPOSER_PLATFORM.match(p["name"])]}}
+    if packages := declarations(context.stack):  # the fork declares no Composer platform package
+        return {"version": context.stack["package_source"], "facts": {"packages": packages}}

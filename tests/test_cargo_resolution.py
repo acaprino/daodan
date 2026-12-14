@@ -135,3 +135,18 @@ def test_a_workspace_s_tests_are_cargo_test_in_its_root_with_workspace_for_sever
     command = {"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", "--no-deps"], "cwd": "tool"}
     facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(headers={})), [command], [answer])["facts"]
     assert facts["tests"] == [{"root": "tool", "runner": "cargo test", "declared_in": "tool/Cargo.toml", "args": []}]
+
+
+def test_a_crate_without_a_lockfile_keeps_the_declared_model_and_says_how_to_resolve_it():
+    """Cargo refuses `--locked` where no lockfile exists; the `--no-deps` model stays, with the cause and remedy."""
+    plain = next(r for r in workspace_answers() if r["command"]["cwd"] == "." and "--no-deps" in r["command"]["argv"])
+    locked = {"command": {**plain["command"], "argv": [*plain["command"]["argv"][:-1], "--locked"]},
+              "result": {**plain["result"], "returncode": 101, "stdout": "",
+                         "stderr": "error: cannot create the lock file /work/Cargo.lock because --locked was passed"}}
+    result = read([locked, plain])
+    gap, = result["gaps"]
+    assert gap["kind"] == "model_partial" and gap["cause"] == "no usable Cargo.lock"
+    assert "Cargo.lock" in gap["remedy"] and result["facts"]["units"]
+    offline = {**locked, "result": {**locked["result"], "stderr": "error: failed to get `serde` as a dependency"}}
+    gap, = read([offline, plain])["gaps"]
+    assert gap["kind"] == "model_partial" and "cause" not in gap and "serde" in gap["detail"]

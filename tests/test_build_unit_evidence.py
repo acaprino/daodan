@@ -91,24 +91,34 @@ def test_changed_premap_before_pipeline_sync_replaces_stale_structure(tmp_path):
     assert [m["kind"] for m in graph["modules"]] == ["go-module"]
 
 
-def test_cargo_preserves_table_alias_and_target_without_claiming_a_resolution(tmp_path):
-    manifest = project(tmp_path, {"Cargo.toml": """
-[dependencies]
-serde = "1"
-[dev-dependencies]
-old = { package = "serde", version = "=1.0.200" }
-[target.'cfg(unix)'.build-dependencies]
-serde = { version = ">=1.0.210" }
-[workspace.dependencies]
-member = { path = "member" }
-"""})
-    record = premap.write(manifest, (premap.module_graph, premap.cargo))
-    assert not record["units"] and not record.get("package_graphs")
-    assert {(p["name"], p["version"], p.get("group"), p.get("target"), p.get("alias"))
-            for p in record["packages"]} == {
-        ("serde", "1", "dependencies", None, None),
-        ("serde", "=1.0.200", "dev-dependencies", None, "old"),
-        ("serde", ">=1.0.210", "build-dependencies", "cfg(unix)", None),
+def _fork_packages(*declarations):
+    """The packages the stack step keeps from the fork's sited declarations (`stack_recognition._package`)."""
+    from daodan.core import stack_recognition
+
+    packages = []
+    files = {item["path"] for item in declarations}
+    stack_recognition.found({"childs": [], "declarations": [{"source": "stack-analyser", **item} for item in declarations]},
+                            {"entries": []}, files, (), packages=packages)
+    return packages
+
+
+def test_cargo_tables_target_alias_and_inheritance_come_from_the_fork_with_their_lines():
+    rows = _fork_packages(
+        {"type": "rust", "name": "serde", "path": "Cargo.toml", "version": "1", "group": "dependencies", "line": 2},
+        {"type": "rust", "name": "serde", "path": "Cargo.toml", "version": "=1.0.200", "group": "dev-dependencies",
+         "alias": "old", "line": 4},
+        {"type": "rust", "name": "serde", "path": "Cargo.toml", "version": ">=1.0.210", "group": "build-dependencies",
+         "target": "cfg(unix)", "line": 6},
+        {"type": "rust", "name": "serde", "path": "app/Cargo.toml", "group": "dependencies", "inherited": True, "line": 3},
+        {"type": "rust", "name": "bad", "path": "Cargo.toml", "inherited": "yes"},
+        {"type": "rust", "name": "bad", "path": "Cargo.toml", "group": ["dependencies"]},
+    )
+    assert {(p["declared_in"], p.get("version"), p.get("group"), p.get("target"), p.get("alias"), p.get("inherited"))
+            for p in rows} == {
+        ("Cargo.toml#L2", "1", "dependencies", None, None, None),
+        ("Cargo.toml#L4", "=1.0.200", "dev-dependencies", None, "old", None),
+        ("Cargo.toml#L6", ">=1.0.210", "build-dependencies", "cfg(unix)", None, None),
+        ("app/Cargo.toml#L3", None, "dependencies", None, None, True),
     }
 
 
@@ -203,17 +213,18 @@ def test_alias_resolves_to_the_package_named_by_npm_with_its_source(tmp_path):
     assert row["sources"] == [premap.label(premap.npm_lock)]
 
 
-def test_cargo_central_use_does_not_erase_a_member_override(tmp_path):
-    manifest = project(tmp_path, {
-        "Cargo.toml": '[workspace.dependencies]\nserde = "1"\n',
-        "app/Cargo.toml": '[dependencies]\nserde.workspace = true\n[dev-dependencies]\nserde = "=1.0.200"\n',
-    })
-    facts = premap.write(manifest, (premap.module_graph,))
+def test_cargo_central_use_does_not_erase_a_member_override():
+    fork = _fork_packages(
+        {"type": "rust", "name": "serde", "path": "Cargo.toml", "version": "1", "group": "workspace.dependencies",
+         "line": 2},
+        {"type": "rust", "name": "serde", "path": "app/Cargo.toml", "group": "dependencies", "inherited": True, "line": 2},
+        {"type": "rust", "name": "serde", "path": "app/Cargo.toml", "version": "=1.0.200", "group": "dev-dependencies",
+         "line": 4},
+    )
     central = {"ecosystem": "crates", "name": "serde", "version": "1", "declared_in": "Cargo.toml",
                "used_in": ["app/Cargo.toml"]}
     joined = premap.join([
-        {"rank": "reader", "source": "modules.py@1", "facts": {
-            "packages": [{k: v for k, v in p.items() if k != "sources"} for p in facts["packages"]]}},
+        {"rank": "scanner", "source": "stack-analyser@1", "facts": {"packages": fork}},
         {"rank": "reader", "source": "renovate@1", "facts": {"packages": [central]}},
     ])["packages"]
     assert any(p.get("version") == "=1.0.200" and p["group"] == "dev-dependencies" for p in joined)
@@ -299,3 +310,21 @@ def test_package_script_reader_stays_inside_the_project(tmp_path):
         assert read("../outside") is None
         assert read(str(outside)) is None
         assert read(r"..\outside") is None
+
+
+def test_the_registry_digest_follows_an_edit_without_one_string_of_the_whole_registry(tmp_path):
+    import copy
+    import tracemalloc
+
+    from daodan.core import service_registry, stack_recognition
+
+    manifest = project(tmp_path, {"main.py": "pass\n"})
+    registry = copy.deepcopy(service_registry.load())
+    size = len(json.dumps(registry, sort_keys=True))
+    tracemalloc.start()
+    before, _ = stack_recognition._inputs(manifest, registry)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < size // 4, (peak, size)
+    registry["entries"][-1] = {**registry["entries"][-1], "name": "edited in memory"}
+    assert stack_recognition._inputs(manifest, registry)[0] != before

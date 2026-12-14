@@ -13,7 +13,6 @@ from __future__ import annotations
 from collections import Counter
 from importlib import metadata
 from pathlib import Path, PurePosixPath
-import tomllib
 
 from daodan.core import ecosystems, modules, python_manifests
 from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
@@ -185,34 +184,6 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
             (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
 
 
-def _cargo_requirements(rel: str, text: str):
-    """Cargo metadata normalizes constraints. Its declarations also have a table, target and alias."""
-    from daodan.core.premap import command_nodes
-    try:
-        data, lines, _ = command_nodes._toml(text)
-    except (ValueError, LookupError):
-        data, lines = tomllib.loads(text), {}  # no grammar for positions
-    tables = [((), data), (("workspace",), data.get("workspace", {}))]
-    tables.extend((("target", target), table) for target, table in data.get("target", {}).items())
-    for prefix, holder in tables:
-        for key in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for alias, spec in holder.get(key, {}).items():
-                if isinstance(spec, str):
-                    spec = {"version": spec}
-                if not isinstance(spec, dict) or "path" in spec:
-                    continue
-                name, version = spec.get("package", alias), spec.get("version")
-                if not isinstance(name, str) or not name:
-                    continue
-                line = lines.get((*prefix, key, alias))
-                yield {"ecosystem": "crates", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
-                       "group": "workspace.dependencies" if prefix == ("workspace",) else key,
-                       **({"target": prefix[1]} if len(prefix) == 2 else {}),
-                       **({"alias": alias} if alias != name else {}),
-                       **({"inherited": True} if spec.get("workspace") is True else {}),
-                       **({"version": version} if isinstance(version, str) and version else {})}
-
-
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:
     """Declared package and container image signs from manifests, pubspec SDKs and Compose files; a
     manifest's package has the `version` its reader read there (`build_units`), none where it gives none."""
@@ -244,14 +215,7 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     configured, gaps = [], []
     for rel in inventory.files:
         base = PurePosixPath(rel).name
-        if base == "Cargo.toml":
-            text = inventory.text(rel)
-            try:
-                packages.extend(_cargo_requirements(rel, text))
-            except (ValueError, AttributeError, TypeError) as error:
-                gaps.append({"kind": "manifest_unreadable", "path": rel, "detail": str(error),
-                             "remedy": "Check the Cargo dependency tables and retry the scan."})
-        elif compose.is_compose_file(base):
+        if compose.is_compose_file(base):
             try:
                 declared, unread = compose.file_services(rel, inventory.text(rel))
             except (KeyError, OSError, ValueError) as error:

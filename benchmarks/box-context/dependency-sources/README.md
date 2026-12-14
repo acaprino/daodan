@@ -6,6 +6,25 @@
 
 **Risultato sul codice integrato `867059ace`** · [32 gruppi su Modal](https://github.com/acaprino/daodan/actions/runs/49132602355) in 174 s, **6.093 superati, 0 falliti, 235 saltati, 1.613 sottotest superati, 9 avvisi**. La [selezione con Kiri](https://github.com/acaprino/daodan/actions/runs/49132605295) ha superato 84 test mirati e tutti e 6 i casi in VM, con 121 casi fuori dalla selezione. Le selezioni si sovrappongono. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49132950517) è passato con gli stessi sorgenti.
 
+### Seconda passata · fork .16
+
+**Codice `42577ff5` di [PR 38](https://github.com/acaprino/daodan/pull/38) contro `develop`**, nella stessa finestra su Modal: [develop](https://modal.com/apps/alfio-caprino/main/ap-pGX64h3tvQkMcInkDFVOhj) e [dopo](https://modal.com/apps/alfio-caprino/main/ap-Sufpc3Q1T4RuynCco9DaeI). Stesso metodo dello Step 4 a freddo qui sotto. Dettagli e verdetti nella [matrice](build-units-audit.md#seconda-passata-del-13-dicembre-2026).
+
+| Caso | ms develop → dopo | KiB develop → dopo | packages | libraries |
+|---|---:|---:|---:|---:|
+| Express `43fca52` | 537 → 540 | 1.413 → 1.112 | 63 → 63 | 63 → 63 |
+| python-semver `b6e83e3` | 505 → 420 | 1.981 → 1.471 | 25 → 25 | 22 → 22 |
+| js-npm-workspaces | 178 → 164 | 1.159 → 136 | 4 → 4 | 4 → 4 |
+| py-uv-workspace | 185 → 171 | 1.163 → 137 | 5 → 5 | 5 → 5 |
+| sys-rust-workspace | 205 → 167 | 1.161 → 140 | 6 → 4 | 6 → 4 |
+
+- **Memoria**: python-semver torna sotto la baseline originale (1.606 KiB). Le fixture scendono di circa 1 MB: il picco era la stringa JSON dell'intero registro in `stack_recognition._inputs`.
+- **sys-rust-workspace 6 → 4 è una correzione.** Il vecchio lettore di Daodan dichiarava come crate esterni `ledger-core` e `ledger-macros`, ereditati da voci `path` del workspace. Il fork risolve l'eredità come Cargo: restano `cfg-if` e `itoa`, nella tabella condivisa e nell'uso di `crates/core`, come in `expected.json`.
+- **Confronto statico** ([prima](https://modal.com/apps/alfio-caprino/main/ap-9RtpcpRVPpi5UIDUD4P7nC), [dopo](https://modal.com/apps/alfio-caprino/main/ap-ushLEVvPBTwMOKJ6qEMmHb), 13 progetti con `--mode stack`): l'unica differenza oltre a sys-rust-workspace è la fonte. In ripgrep i 57 crate con riga e gruppo che venivano da `modules.py` ora vengono dal fork, con lo stesso sito e la stessa versione.
+- **Suite** [su `813b8bb4`, fork .17](https://github.com/acaprino/daodan/actions/runs/49155221893): 32 gruppi, **6.190 superati, 0 falliti, 240 saltati, 1.620 sottotest superati, 9 avvisi**. Prima, [su `b80eb944` con la .16](https://github.com/acaprino/daodan/actions/runs/49151992226): 6.169 superati, 0 falliti. [Verify](https://github.com/acaprino/daodan/actions/runs/49155215104) verde. Il [confronto statico con la .17](https://modal.com/apps/alfio-caprino/main/ap-JcHPY18dvZHqQAHcxEgYUE) è identico a quello con la .16 sui 13 progetti.
+- **Kiri**: i build reali di `test_real_compiled_build_tools.py` e `test_real_monorepo_build_tools.py` danno 22 superati, 2 saltati, 2 falliti. I due falliti sono `test_real_nx_resolves_inferred_targets` (nx-recipes, il modulo che possiede il bersaglio inferito manca nel grafo) e falliscono identici su `develop` `57bb46f0`: difetto preesistente, fuori da questo intervento. La [selezione Kiri del workflow](https://github.com/acaprino/daodan/actions/runs/49152549874) ha dato 91 superati e 9 prove in VM.
+- **Copertura** ([stessa selezione](https://modal.com/apps/alfio-caprino/main/ap-slxqkLkXq3k5Zg4TYRD6WU), con le variabili del launcher): 2.900 / 3.178 · 91,25% sui dodici file, **2.908 / 3.178 · 91,50%** con le regressioni (prima 91,46%). `build_units.py` 617 / 665 · 92,78%, invariato.
+
 ### Step 4 a freddo
 
 Prima della misura si fissa il criterio di accettazione. A parità di progetto il numero di chiamate a `_read_units` deve scendere senza perdere dichiarazioni, moduli o archi. Il tempo e la memoria si riportano anche quando crescono. Il test usa tre snapshot nuovi per caso, Step 3 già registrato, `fast_scan=True`, nessun modello nativo, `tracemalloc` attivo. Verifica che i conteggi siano stabili nelle tre ripetizioni. I tempi sono mediane, la memoria è la mediana dei picchi Python. Restano esclusi l'RSS di Node, i processi esterni e il costo del container di build.
@@ -22,7 +41,7 @@ In ogni caso le letture passano da **3 a 1**. I cinque progetti hanno un solo mo
 
 La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa `eb8711e66` e il fork .12. La [prova integrata](https://modal.com/apps/alfio-caprino/main/ap-PSYACBkSLxBdMrYs6tjULW) usa `867059ace` e il fork .14. La mediana dei cinque tempi scende da 373 a 134 ms, quella dei picchi da 1.216 a 1.163 KiB. La durata dipende anche dal worker e dalle modifiche parallele. Il calo delle letture si ripete nelle prove intermedie con [.13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) e [.14](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP).
 
-**Eccezione di memoria** · Su python-semver la mediana dei picchi resta 376 KiB sopra la baseline. Era 2.055 KiB nella [prima misura](https://modal.com/apps/alfio-caprino/main/ap-yWxMarkST3whxcK5IjMUjI) e nella [ripetizione](https://modal.com/apps/alfio-caprino/main/ap-S1lkoPnuqASOP3xUUW2XwG) prima di eliminare la seconda serializzazione del registro. Il [profilo intermedio](https://modal.com/apps/alfio-caprino/main/ap-7UyxQfvBIScGBbEbWQdFYw) mostra picchi diversi nei tre snapshot. La verifica del registro nel passo 3 resta necessaria per rilevare modifiche in memoria. I campioni non isolano la causa di tutta la differenza.
+**Eccezione di memoria** · Su python-semver la mediana dei picchi resta 376 KiB sopra la baseline. Era 2.055 KiB nella [prima misura](https://modal.com/apps/alfio-caprino/main/ap-yWxMarkST3whxcK5IjMUjI) e nella [ripetizione](https://modal.com/apps/alfio-caprino/main/ap-S1lkoPnuqASOP3xUUW2XwG) prima di eliminare la seconda serializzazione del registro. Il [profilo intermedio](https://modal.com/apps/alfio-caprino/main/ap-7UyxQfvBIScGBbEbWQdFYw) mostra picchi diversi nei tre snapshot. La verifica del registro nel passo 3 resta necessaria per rilevare modifiche in memoria. I campioni non isolano la causa di tutta la differenza. **Risolta nella seconda passata**: la causa era la stringa JSON del registro in `stack_recognition._inputs` (sezione sopra).
 
 ### Confronto statico su dieci progetti
 
@@ -237,7 +256,7 @@ Il perimetro comprende le fonti di `premap.SOURCES` che emettono `packages` o `p
 
 | File | Che cosa fornisce oggi | Decisione e possibile riuso |
 |---|---|---|
-| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Cargo e Compose e filtra dipendenze interne | Conservare il grafo e il filtro. Confrontare separatamente le regole per Cargo, Ruby, Mix e Swift con manifest del fork e strumenti nativi. Cargo normalizza i vincoli e serve anche il testo originale. |
+| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Compose e filtra dipendenze interne. Le tabelle Cargo vengono dal fork dalla .16 | Conservare il grafo e il filtro. Confrontare separatamente le regole per Ruby, Mix e Swift con manifest del fork e strumenti nativi. |
 | `python_build.py` | Dichiarazioni nei progetti gestiti da uv, cartelle sorgenti, registri e comandi di avvio | Riusa già `build_units.python_dependencies`. Prima di accorpare verificare la divisione di lavoro su `uv.lock`, i gruppi opzionali e i progetti senza lock. |
 | `requirements.py` | `pip-requirements-parser`, inclusioni, vincoli, percorsi locali, indici, righe e input per uv | Conservare il parser mantenuto. Ridurre la trasformazione che scarta informazioni già lette da pip. |
 | `npm_lock.py` | Manifest npm, righe JSON via Tree-sitter, registri, link locali e avvisi sugli script | Primo candidato al riuso dei nomi e delle versioni del fork. Tenere le posizioni e i controlli finché manca una fonte equivalente. Anche `npm.py` usa il lettore. |
