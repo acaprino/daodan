@@ -6,12 +6,12 @@
 For each case of `corpus.json`: whether the pre-map found a desktop start the reference states (`avvio_locale`) and
 gave it the desktop surface (`superficie_locale`), the same for the model's commands when the run had the discovery
 (`avvio_modello`, `superficie_modello`; `non_misurato`, with `causa_modello`, where the model did not answer),
-whether an app was ready with the window the case names (`finestra`: `sua`, `altra` for a ready app whose window
-is not the case's, `no`), the cause when it was not, and the desktop surface given to a start the reference states as no window, or to any start of a case without one (`falsi_desktop`), and the
-calls the recorder gave of the start of the ready windows (`chiamate_avvio`, the apps' `startup`). With `--base`, the
-cases ready with their window in the base run and not in this one, measured in both (`regressioni`). A case blocked
-before Daodan acted on it (its checkout, the sandbox, the model) is not measured. It reads JSON only: nothing of a
-project runs here.
+whether an app was ready with the window the case names (`finestra`: `sua`, `altra` for a ready app whose window is
+not the case's, `no`), the cause when it was not, and the desktop surface given to a start the reference states as no
+window, or to any start of a case without one (`falsi_desktop`), and the calls the recorder gave of the start of the
+ready windows (`chiamate_avvio`, the apps' `startup`). With `--base`, the cases ready with their window in the base
+run and not in this one, measured in both (`regressioni`). A case blocked before Daodan acted on it (its checkout,
+the sandbox, the model) is not measured. It reads JSON only: nothing of a project runs here.
 """
 from __future__ import annotations
 
