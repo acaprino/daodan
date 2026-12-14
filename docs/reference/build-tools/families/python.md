@@ -43,7 +43,7 @@ Readers run on the host and only read files:
 
 | Source | Module | What it states |
 | --- | --- | --- |
-| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)`; a start whose module reaches a desktop toolkit through the project's imports is on the `desktop` surface, with the chain in `reaches` |
+| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)` where setuptools reads them (no other build backend; beside `[project]`, only a table `dynamic` names). Which of them opens a window is `script_discovery/launchers.py`'s |
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
 | `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 

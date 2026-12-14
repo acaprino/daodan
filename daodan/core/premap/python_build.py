@@ -14,20 +14,15 @@ and URL sources of either. Each script of `[project.scripts]` (PEP 621, read wit
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
 So are the `console_scripts` and `gui_scripts` of a `setup.cfg`'s `[options.entry_points]` and of a literal
-`entry_points=` of `setup()`, read by `importlib.metadata`'s own parser of `entry_points.txt`, the file the build
-backend writes from them: the first file that names a program, in this order, declares it. An `options.entry_points`
-that points to a file, or a computed `entry_points=`, is a `manifest_partial` gap, so a missing start is never a silence.
-
-A start no file puts on a surface is on the `desktop` one when its module, or a package the import runs first, reaches
-through the project's imports (`code_graph.file_dependencies`, the snapshot's) a file that imports a toolkit the
-registry puts on that surface (`stack_recognition.surface_imports`, the stack-analyser's signs): `reaches` holds the
-chain of files, the toolkit, the import and its line. An import inside a function counts as one at the top.
-Evaluated and not used: `modulefinder`, a second import resolver beside the snapshot's; the metadata a build backend
-or pip prepares in the container (`build --metadata`, `pip install --report`), which runs `setup.py` and holds no
-entry points before the install; `importlib.metadata.entry_points()` after the container's editable install, which
-comes after the plan that chooses the starts. No version rule: the format of `entry_points.txt` is stable and
-`EntryPoints.select` is in every Python Daodan supports. No process, so no CPU or memory of its own; the programs it
-finds are no dependency, so the dependency check does not change.
+`entry_points=` of `setup()`, read by `importlib.metadata`'s own parser of `entry_points.txt`, the file setuptools writes
+from them, where setuptools reads them: with no build backend or setuptools' own, and, beside a `[project]` table, only
+for a table `project.dynamic` names (setuptools' rule for `pyproject.toml`). An `options.entry_points` that points to a
+file, or a computed `entry_points=`, is a `manifest_partial` gap, so a missing start is never a silence. Evaluated and
+not used: setuptools' own `prepare_metadata_for_build_wheel` (PEP 517), which writes `entry_points.txt` without an
+install and would read a computed `entry_points=` too, but runs `setup.py`, so only in the container with the backend
+installed from the network: the upgrade when computed entry points are measured on several projects. `pip install
+--report` and `build`'s metadata hold no entry points. No version rule: the `dynamic` rule holds from setuptools 61,
+the first that reads `[project]`. Which of these starts opens a window is `script_discovery.launchers`'s.
 """
 from __future__ import annotations
 
@@ -35,11 +30,12 @@ import configparser
 from importlib import metadata
 from pathlib import PurePosixPath
 
-from daodan.core import build_units, code_graph, graph_algorithms, python_manifests
+from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
 NAME, VERSION, RANK = "python-build", "daodan/premap/v12", "reader"
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
+SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
 
 class _Declared(metadata.Distribution):
@@ -64,7 +60,10 @@ def _entry_points(declared) -> dict[str, dict[str, str]] | None:
                            for group, lines in declared.items() if group in GROUPS)
     if not isinstance(declared, str):
         return None
-    points = _Declared(declared).entry_points
+    try:
+        points = _Declared(declared).entry_points
+    except TypeError as error:  # a line without `=`: the file's own gap, never the reader's failure
+        raise ValueError(f"entry points: {error}") from error
     found = {GROUPS[group]: {point.name: point.value for point in points.select(group=group)} for group in GROUPS}
     return {table: programs for table, programs in found.items() if programs}
 
@@ -101,32 +100,22 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     return found, package_dir
 
 
+def _setup_tables(data: dict) -> set[str]:
+    """The tables setuptools takes from setup.cfg and setup() beside this `pyproject.toml`: none under another build
+    backend; beside a `[project]` table, only those its `dynamic` names; otherwise both."""
+    backend = python_manifests.table(data.get("build-system")).get("build-backend")
+    if backend is not None and backend not in SETUPTOOLS:
+        return set()
+    if "project" not in data:
+        return set(GROUPS.values())
+    dynamic = python_manifests.table(data["project"]).get("dynamic")
+    return {table for table in GROUPS.values() if isinstance(dynamic, list) and table in dynamic}
+
+
 def _entry_points_unread(rel: str, why: str) -> dict:
     return {"kind": "manifest_partial", "path": rel, "cause": "entry points not read",
             "detail": f"The entry points {rel} declares are not read ({why}): their programs are no start and no entry.",
             "remedy": "Declare the programs literally, or in pyproject.toml ([project.scripts], [project.gui-scripts])."}
-
-
-def _reaches(store, unit: dict, target, deps: dict, signs: dict) -> dict | None:
-    """The nearest file importing a toolkit of `signs` that the module of `target` (`module:attr`) reaches through
-    `deps`, by breadth-first search: its chain from the module, its toolkit, import and line; None if none."""
-    from daodan.core.entry_points.flow_entries import _python_paths  # flow_entries imports this reader
-    if not isinstance(target, str):  # Poetry's table form names no module of its own
-        return None
-    if not (match := metadata.EntryPoint.pattern.match(target)):  # not `module:attr`
-        return None
-    parts = match["module"].split(".")
-    # importing a.b runs a/__init__.py first (the language reference, 5.4.2)
-    starts = [path for count in range(1, len(parts) + 1) for path in _python_paths(unit, parts[:count])
-              if store.has_file(path)]
-    found = graph_algorithms.breadth_first_search(starts, lambda file: sorted(deps.get(file, ())))
-    hit = next((file for file in found if file in signs), None)  # in the order of discovery: the nearest first
-    if hit is None:
-        return None
-    chain = [hit]
-    while (parent := found[chain[-1]][1]) is not None:
-        chain.append(parent)
-    return {"chain": chain[::-1], **signs[hit][0]}
 
 
 def _strings(value) -> list[str]:
@@ -153,23 +142,9 @@ def _origins(data: dict) -> set:
     return found - {None}
 
 
-def _surfaces(context, units: dict, starts: list[dict]) -> None:
-    """Put on the `desktop` surface each start without one whose module reaches a desktop toolkit (`_reaches`)."""
-    from daodan.core import stack_recognition  # it imports the container, which imports the pre-map
-    open_ = [start for start in starts if "surface" not in start]
-    signs = stack_recognition.surface_imports(context.stack, "desktop") if open_ else {}
-    if not signs or context.store.format != "sqlite":  # a JSON snapshot has no import graph
-        return
-    deps = code_graph.file_dependencies(context.store.connection)
-    for start in open_:
-        unit = units.get(start["root"])  # a folder whose configuration failed to read later has no unit
-        target = unit and unit["config"]["entry_points"].get("scripts", {}).get(start["runner"])
-        if target and (reach := _reaches(context.store, unit, target, deps, signs)):
-            start.update(surface="desktop", reaches=reach)
-
-
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
+    setup_tables = {}  # root -> the tables setuptools takes from setup.cfg and setup() there (`_setup_tables`)
     configs, gaps, starts, packages = {}, [], [], []
     locked = python_manifests.uv_manifests(inventory)
 
@@ -209,6 +184,7 @@ def run(context):
                 if mapping:
                     config["package_dir"] = mapping
                 project = python_manifests.table(data.get("project"))
+                setup_tables[root] = _setup_tables(data)
                 for table in ("scripts", "gui-scripts"):
                     if isinstance(project.get(table), dict):
                         declare(root, rel, f"project.{table}", table, project[table])
@@ -222,7 +198,8 @@ def run(context):
                 parser, groups = python_manifests.document(inventory, rel, text)
                 if parser.has_section("options.entry_points"):
                     for table, programs in _entry_points(dict(parser.items("options.entry_points"))).items():
-                        declare(root, rel, f"options.entry_points.{table}", table, programs)
+                        if table in setup_tables.get(root, GROUPS.values()):
+                            declare(root, rel, f"options.entry_points.{table}", table, programs)
                 if parser.has_option("options", "entry_points"):
                     gaps.append(_entry_points_unread(rel, "a file it points to"))
                 if _join(root, "pyproject.toml") in locked:
@@ -245,7 +222,8 @@ def run(context):
                     if declared is None:
                         gaps.append(_entry_points_unread(rel, "computed by setup.py"))
                     for table, programs in (declared or {}).items():
-                        declare(root, rel, f"setup.entry_points.{table}", table, programs)
+                        if table in setup_tables.get(root, GROUPS.values()):
+                            declare(root, rel, f"setup.entry_points.{table}", table, programs)
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
@@ -270,7 +248,6 @@ def run(context):
               **({"config": configs[root]} if configs[root] else {}),
               **({"registries": sorted(registries[root])} if registries[root] else {})}
              for root, found in sorted(roots.items()) if found or registries[root] or configs[root]]
-    _surfaces(context, {unit["root"]: unit for unit in units}, starts)
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
     facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages)) if items}
     return {"facts": facts, "gaps": gaps} if facts or gaps else None

@@ -86,7 +86,8 @@ The record is not the last word on the entries. When the links are made (`flows.
 - `entries.compiled` puts the rows of Angular's compiler in place of the tree reader's at the same events and binds
   them (`angular.bind`). Astro's rows are added as they are: each carries a gap and is bound to no function.
 - `flow_entries.evidence` adds the starts the manifests declare, read from the pre-map: Cargo binaries,
-  `[project.scripts]` entries, workflow triggers and Compose services.
+  the programs of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]`, `setup.cfg` and a literal
+  `setup()` (each citing the file that declares it), workflow triggers and Compose services.
 - `observed_entries.rows` adds the controls Step 7 pressed in the browser that no static candidate stands for.
 
 ### Route sources

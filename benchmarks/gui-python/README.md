@@ -21,8 +21,10 @@ giving a window to a start that opens none?
 
 ## Component
 
-- The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`; those
-  of `setup.cfg` and `setup()` are a `manifest_partial` gap today).
+- The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
+  `setup.cfg` and a literal `setup()`, where setuptools reads them).
+- The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program reaches a
+  desktop toolkit's import through the snapshot's imports, with the chain in `reaches`).
 - The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
 - The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
   detector (`daodan.ui`).
@@ -106,7 +108,8 @@ without the recorder: their F3 measure is the calls alone.
 Every threshold counts the cases of the corpus at the time of the run; a case that a run could not measure (the
 gateway down, a failed checkout) leaves both sides of the comparison.
 
-- **F1, entry points to a toolkit.** A start of `[project.scripts]` or `[tool.poetry.scripts]` gets the desktop
+- **F1, entry points to a toolkit.** A start of `[project.scripts]` or `[tool.poetry.scripts]` (and, since 14
+  December 2026 and before any F1 run, a `console_scripts` the second part reads) gets the desktop
   surface when the module of its function reaches the import of a desktop toolkit of `service-registry.json`
   through the import graph Daodan already resolves. It stays if, against B, it gives the desktop surface to the
   reference's start in at least 2 cases, gives none to a `negative` case or a CLI start of a `mixed` one, and no case

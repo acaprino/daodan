@@ -88,7 +88,8 @@ SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 EXPLORE = 900
 ACTIVE = ("web", "webview", "desktop")
 # Run only where a start or the UI detector states it: a toolkit among a module's technologies says that its files use
-# it (an import too, `stack_recognition.imports`), not that the module's start opens a window.
+# it (an import too, `stack_recognition.imports`), not that the module's start opens a window. A start whose program
+# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's no-UI.
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
@@ -374,7 +375,8 @@ def plan(
     zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
-        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
+        stated = entry.get("surface") and not entry.get("reaches")  # a surface a file or a person states
+        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not stated
         if is_no_ui:
             no_ui_roots.append(norm_root)
             if explore and not verify:
