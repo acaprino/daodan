@@ -378,13 +378,15 @@ def _inside(rel: str, root: str) -> bool:
 
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
     """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
-    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`cause`)."""
-    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt"]
+    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`packages`, and
+    `cause` when its source gave none of its own). An installation only offered (`optional`) is no job's for the folder."""
+    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
     out = []
     for gap in gaps:
         lacking = sorted({p["name"] for p in apt if _inside(gap.get("path") or ".", p["root"])}) if (
             gap.get("kind") == "model_failed" and gap.get("source") in models) else []
-        out.append({**gap, "cause": "system prerequisites not applied", "packages": lacking,
+        cause = gap["cause"] if gap.get("cause") not in (None, gap.get("detail")) else "system prerequisites not applied"
+        out.append({**gap, "cause": cause, "packages": lacking,
                     "detail": f"{gap.get('detail') or ''} It ran without the system packages the CI installs for "
                               f"this folder ({', '.join(lacking)}): the pre-map installs none.".strip()}
                    if lacking else gap)

@@ -354,6 +354,18 @@ def test_a_model_that_failed_where_the_ci_installs_system_packages_names_them():
     assert found[1:] == gaps[1:], found
 
 
+def test_an_offered_installation_and_a_source_s_own_cause_stay_as_they_are():
+    """An APT install only offered (`optional`, the folder's choice) is no job's for the folder, and a cause the
+    source gave stays: the packages are added beside it."""
+    record = {"packages": [{"ecosystem": "apt", "name": "lcov", "root": ".", "declared_in": f"{CI}#jobs.w",
+                            "optional": True},
+                           {"ecosystem": "apt", "name": "libgtk-3-dev", "root": "gtk", "declared_in": f"{CI}#jobs.g"}]}
+    gaps = [{"kind": "model_failed", "path": "gtk", "source": "cmake@4.4.5", "detail": "configure failed.",
+             "cause": "out of memory"}]
+    found = premap._prerequisites(record, gaps, {"cmake@4.4.5"})
+    assert (found[0]["cause"], found[0]["packages"]) == ("out of memory", ["libgtk-3-dev"]), found
+
+
 @NEEDS_KIRI
 def test_real_kiri_the_package_the_ci_declares_is_what_the_cmake_configure_lacks(pre, tmp_path):
     """Control of the test above: the same CI step of gtk given to a container run as step 7 gives it, then
@@ -466,6 +478,25 @@ def test_an_apt_install_of_a_job_whose_tests_a_wrapper_runs_is_told():
     facts, gaps = workflows((CI, {"jobs": {"check": ubuntu("sudo apt-get install -y libpq-dev", "make test")}}),
                             tests=[PYTEST])
     told = [gap for gap in gaps if gap["path"] == f"{CI}#jobs.check" and "libpq-dev" in gap["detail"]]
+    assert told and told[0]["kind"] == "model_partial", gaps
+
+
+def test_an_apt_install_another_job_binds_to_the_suite_is_not_told_as_lost():
+    """Job `check` installs `libpq-dev` and runs `pytest`; job `lint` installs it too and runs `make lint`. The suite
+    runs with the package, so no gap says the tests run without it; one `lint` installs alone is still told."""
+    facts, gaps = workflows((CI, {"jobs": {"check": ubuntu("sudo apt-get install -y libpq-dev", "pytest"),
+                                           "lint": ubuntu("sudo apt-get install -y libpq-dev graphviz", "make lint")}}),
+                            tests=[PYTEST])
+    told = [gap["detail"] for gap in gaps if gap["path"] == f"{CI}#jobs.lint"]
+    assert len(told) == 1 and "graphviz" in told[0] and "libpq-dev" not in told[0], gaps
+
+
+def test_a_gitlab_apt_install_of_a_job_whose_tests_a_wrapper_runs_is_told():
+    """The same job in GitLab's pipeline: `apt-get install -y libpq-dev`, then `make test`. A gap names the package
+    and the job, as for a workflow's."""
+    doc = {"check": {"script": ["apt-get install -y libpq-dev", "make test"]}}
+    facts, gaps = workflows((renovate.GITLAB, doc), tests=[PYTEST])
+    told = [gap for gap in gaps if gap["path"] == f"{renovate.GITLAB}#check" and "libpq-dev" in gap["detail"]]
     assert told and told[0]["kind"] == "model_partial", gaps
 
 
@@ -814,3 +845,14 @@ def test_a_python_version_given_to_setup_python_is_a_toolchain(tmp_path):
         "packageFile": CI, "deps": [{"depName": "python", "currentValue": "3.9", "depType": "uses-with"}]}]})
     toolchains = out["facts"].get("toolchains") or []
     assert ("python", "3.9") in [(one.get("tool"), one.get("version")) for one in toolchains], out["facts"]
+
+
+def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
+    """A `model_partial` of a CI file (a job's services or tests, an installation) says what the job runs, and hides no
+    dependency: the security report stays whole. The same kind on a manifest still makes it partial."""
+    from daodan.security.coverage import coverage_gaps
+    source = f"{renovate.NAME}@{renovate.VERSION}"
+    gaps = [{"kind": "model_partial", "source": source, "path": f"{renovate.WORKFLOWS}/ci.yml#jobs.test.services.db"},
+            {"kind": "model_partial", "source": source, "path": f"{renovate.GITLAB}#test.services.0"},
+            {"kind": "model_partial", "source": source, "path": "package.json"}]
+    assert list(coverage_gaps({}, {"gaps": gaps})) == [{"kind": "model_partial", "path": "package.json", "source": source}]
