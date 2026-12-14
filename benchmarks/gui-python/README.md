@@ -24,7 +24,7 @@ giving a window to a start that opens none?
 - The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
   `setup.cfg` and a literal `setup()`, where setuptools reads them).
 - The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program reaches a
-  desktop toolkit's import through the snapshot's imports, with the chain in `reaches`).
+  desktop toolkit's import through the snapshot's imports at module scope, with the chain in `reaches`).
 - The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
 - The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
   detector (`daodan.ui`).

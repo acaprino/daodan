@@ -106,7 +106,7 @@ PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.s
                            'tool = "tools.cli:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
          "porcu/_ui.py": "import tkinter\n", "porcu/main.py": "def run():\n    pass\n",
-         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    pass\n"}
+         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n"}
 
 
 def _porcu(tmp_path, read=True):
@@ -118,15 +118,17 @@ def _porcu(tmp_path, read=True):
     manifest = tmp_path / "scan" / "manifest.sqlite"
     (snapshot.read_project if read else file_inventory.write)(project, manifest)
     record = premap.write(manifest, sources=(premap.python_build,))
-    sign = {"sign": "source", "source": "stack-analyser", "path": "porcu/_ui.py", "value": "tkinter", "line": 1}
-    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter", "signs": [sign]}],
+    signs = [{"sign": "source", "source": "stack-analyser", "path": path, "value": "tkinter", "line": line}
+             for path, line in (("porcu/_ui.py", 1), ("tools/cli.py", 3))]
+    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter", "signs": signs}],
                                           "inventory_digest": record["binding"]["inventory_digest"]})
     return manifest, record
 
 
 def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_its_chain(tmp_path):
-    """Through the snapshot's imports, from the package the import runs first; a start reaching no toolkit, or one
-    Poetry names by a table, stays as the pre-map wrote it, and so does every start before the files are read."""
+    """Through the snapshot's imports at module scope, from the package the import runs first; a start whose toolkit
+    is imported inside a function, or one Poetry names by a table, stays as the pre-map wrote it, and so does every
+    start before the files are read."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     starts = {start["runner"]: start for start in launchers.desktop(manifest, record)["starts"]}

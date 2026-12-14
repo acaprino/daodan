@@ -2,11 +2,12 @@
 
 A start of the pre-map's `python-build` (a program of `[project.scripts]`, `[tool.poetry.scripts]` or setup.cfg and
 setup()'s `console_scripts`) is on the `desktop` surface when the module of its program (`module:attr`), or a package
-its import runs first, reaches through the snapshot's imports (`code_graph.file_dependencies`) a file that imports a
-toolkit the registry puts on that surface (`stack_recognition.imports`, the stack-analyser's signs of this inventory).
-`reaches` holds the chain of files from the module, the toolkit, the import and its line: a surface found, never one a
-file states, so `ui.json`'s no-UI verdict still holds over it (`dynamic.app.plan`). An import inside a function counts
-as one at the top, so a command whose package imports a toolkit only for an option is on the desktop too.
+its import runs first, reaches a file that imports a toolkit the registry puts on that surface (`stack_recognition.imports`,
+the stack-analyser's signs of this inventory) through what importing a file runs: its imports at module scope (the
+snapshot's `sem_bindings` and the files `sem_modules` resolves them to), never one inside a function, which runs only
+when it is called. `reaches` holds the chain of files from the module, the toolkit, the import and its line: a surface
+found, never one a file states, so `ui.json`'s no-UI verdict still holds over it (`dynamic.app.plan`). A module the
+snapshot does not resolve (one reached through `sys.path` at run time) ends the chain.
 
 It reads the files read (`snapshot.read_project`): on a store that holds only its inventory, or with no stack record of
 this inventory, every start stays as the pre-map wrote it. It runs nothing of the project. Evaluated and not used:
@@ -17,8 +18,36 @@ no dependency, so the dependency check does not change.
 from __future__ import annotations
 
 from importlib import metadata
+from pathlib import PurePosixPath
 
-from daodan.core import code_graph, graph_algorithms
+from daodan.core import graph_algorithms
+
+
+def _named(path: str) -> str:
+    """The module name a file stands for: its stem, or its package's for an `__init__.py`."""
+    path = PurePosixPath(path)
+    return path.parent.name if path.name == "__init__.py" else path.stem
+
+
+def _module_scope(connection) -> tuple[dict[str, set[str]], dict[str, set[int]]]:
+    """What importing each file runs: the project files its imports at module scope resolve to (the module, or the
+    submodule a `from ... import` names), and the lines of those imports."""
+    from daodan.core.snapshot_store import _unpack
+    scopes = dict(connection.execute("SELECT file, module_scope FROM sem_coverage"))
+    resolved: dict[tuple[str, str], list[str]] = {}
+    for file, module, target in connection.execute("SELECT file, module, target FROM sem_modules"):
+        resolved.setdefault((file, module), []).append(target)
+    deps: dict[str, set[str]] = {}
+    lines: dict[str, set[int]] = {}
+    for file, scope, blob in connection.execute("SELECT file, scope, payload FROM sem_bindings WHERE kind='import'"):
+        binding = _unpack(blob) or {}
+        if scope != scopes.get(file) or not binding.get("module"):
+            continue
+        lines.setdefault(file, set()).update(binding["span"][:1])
+        names = {binding["module"].rsplit(".", 1)[-1], binding.get("imported")}
+        deps.setdefault(file, set()).update(target for target in resolved.get((file, binding["module"]), ())
+                                            if _named(target) in names)
+    return deps, lines
 
 
 def _reaches(store, unit: dict, target, deps: dict, signs: dict) -> dict | None:
@@ -62,9 +91,12 @@ def desktop(manifest, record: dict) -> dict:
         if store.format != "sqlite" or store.metadata.get("reading") == "not-started":  # no import graph yet
             return record
         signs = stack_recognition.imports(manifest, inventory_digest(store), "desktop")
+        deps, lines = _module_scope(store.connection) if signs else ({}, {})
+        signs = {file: [one for one in found if one.get("line") in lines.get(file, ())]
+                 for file, found in signs.items()}  # a toolkit imported inside a function opens no window on import
+        signs = {file: found for file, found in signs.items() if found}
         if not signs:
             return record
-        deps = code_graph.file_dependencies(store.connection)
         starts = []
         for start in record["starts"]:
             target = program(start)
