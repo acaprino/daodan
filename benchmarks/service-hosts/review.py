@@ -32,15 +32,10 @@ def test_scoring_distinguishes_mixed_wrong_and_missing():
     report("unfiltered", offered)
 
 
-def review(monkeypatch, engine, metrics):
-    from daodan.core import delegated_tasks, engines, stack_analyser
-    from daodan.core.delegated_tasks import hosts
+def guard_batch(monkeypatch, expected, metrics):
+    """Allow one no-tools request with exactly the prepared rows. Mukade alone reports token usage."""
+    from daodan.core import engines
 
-    assert stack_analyser.VERSION == PIN
-    # Order independently of truth. Keep the original case numbers and labels local.
-    offered = {i: {key: c[key] for key in FIELDS}
-               for i, c in sorted(enumerate(CASES, 1), key=lambda pair: pair[1]["repo"]) if i not in MISSED}
-    expected = [{"site": i, **row} for i, row in enumerate(offered.values(), 1)]
     assert 0 < len(expected) <= 60
     send = engines._run_tool_json
     metrics.update(calls=0, rows=len(expected))
@@ -53,7 +48,10 @@ def review(monkeypatch, engine, metrics):
         metrics["calls"] += 1
         metrics["bytes"] = len(text.encode())
         result = send(argv, **kwargs)
-        metrics["timed_out"] = result[0] == "timeout"
+        cause = engines._remote_retry_cause(result[0], result[2], transient=True)
+        metrics["timed_out"] = cause == "timeout"
+        if cause:
+            metrics["cause"] = cause
         usage = (result[2] or {}).get("usage") or {}
         metrics.update({k: usage[k] for k in ("input_tokens", "output_tokens", "cache_read_tokens",
                                              "cache_write_tokens", "reasoning_tokens", "cost_usd")
@@ -61,6 +59,17 @@ def review(monkeypatch, engine, metrics):
         return result
 
     monkeypatch.setattr(engines, "_run_tool_json", counted)
+
+
+def review(monkeypatch, engine, metrics):
+    from daodan.core import delegated_tasks, stack_analyser
+    from daodan.core.delegated_tasks import hosts
+
+    assert stack_analyser.VERSION == PIN
+    # Order independently of truth. Keep the original case numbers and labels local.
+    offered = {i: {key: c[key] for key in FIELDS}
+               for i, c in sorted(enumerate(CASES, 1), key=lambda pair: pair[1]["repo"]) if i not in MISSED}
+    guard_batch(monkeypatch, [{"site": i, **row} for i, row in enumerate(offered.values(), 1)], metrics)
     result = delegated_tasks.run(hosts.TASK, {"sites": list(offered.values())}, engine)
     assert metrics.get("bytes") and result["state"] == "ran" and not result["gaps"], result["gaps"]
     decisions = dict.fromkeys(offered, "unclear")
