@@ -9,11 +9,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import takewhile
+from pathlib import PurePosixPath
 from string import ascii_letters, digits
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
 from semver import Version as SemVer
+
+from daodan.core import ecosystems
 
 NODE_TOOLS = {"node", "deno", "bun", "pnpm", "npm"}
 MAX_LENGTH = 512
@@ -238,6 +241,72 @@ def admits(eco, stated, release, *, dist_tags=None) -> bool | None:
         return requirement(eco, stated).accepts(release)
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+def library_request(eco: str, stated: str) -> str:
+    """Use the same PEP 440 spelling as the manifest reader. Preserve Poetry and other native syntax."""
+    if eco == "pypi":
+        try:
+            return str(SpecifierSet(stated))
+        except InvalidSpecifier:
+            pass
+    return stated
+
+
+def library_key(item: dict) -> tuple:
+    """Identity within a module. npm installs an alias at the requested name."""
+    eco = ecosystems.canonical(item["ecosystem"])
+    name = item.get("alias", item["name"]) if eco == "npm" else item["name"]
+    return eco, ecosystems.key(eco, name), item.get("marker"), item.get("target")
+
+
+def same_environment(path: str | None, selected: dict, environment_root: str | None = None) -> bool:
+    """Older observations may lack a root. Never pair two known, different environments."""
+    root = selected.get("root")
+    if not root or not path:
+        return True
+    expected = PurePosixPath(environment_root) if environment_root else PurePosixPath(path).parent
+    return expected == PurePosixPath(root)
+
+
+def library_match(declared: dict, selected: dict) -> bool | None:
+    """For a candidate indexed by library_key, reject unrelated sites and incompatible releases.
+
+    An unknown range can be displayed beside a unique direct selection. Only a confirmed
+    match settles the request for the dependency check.
+    """
+    if not selected.get("direct", True) or ("ecosystem" in selected and library_key(declared) != library_key(selected)):
+        return False
+    eco = ecosystems.canonical(declared["ecosystem"])
+    path, owner = declared.get("path"), selected.get("declared_in")
+    if eco == "npm" and not owner and selected.get("path"):
+        owner = (PurePosixPath(selected["path"]).parent / "package.json").as_posix()
+    owners = selected.get("requested_in", (owner,) if owner else None)
+    if path and owners is not None and path not in owners:
+        return False
+    if not same_environment(path, selected, declared.get("environment_root")):
+        return False
+    stated, release = declared.get("version"), selected.get("version")
+    if not release:
+        return None
+    # Arborist records the tag on the direct edge. Its registry value can change after installation.
+    if not stated or (eco == "npm" and selected.get("tag") == stated):
+        return True
+    return admits(eco, stated, release)
+
+
+def library_resolutions(module: dict) -> list[dict]:
+    """Older snapshots stored direct npm locks on the declaration itself."""
+    resolved = module.get("resolved_libraries") or []
+    legacy = {(item["lock_path"], item["name"], item["locked_version"]): item
+              for item in module.get("libraries", ()) if item.get("locked_version") and item.get("lock_path")}
+    if not legacy:
+        return resolved
+    for row in resolved:
+        legacy.pop((row.get("path"), row.get("alias", row["name"]), row.get("version")), None)
+    return resolved + [{"ecosystem": item["ecosystem"], "name": name, "version": release, "direct": True,
+                        "path": lock, "declared_in": item["path"], "location": "node_modules/" + name}
+                       for (lock, name, release), item in legacy.items()]
 
 
 def npm_major(stated: str, *, locked: str = "") -> int | None:

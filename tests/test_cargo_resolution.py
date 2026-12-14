@@ -107,6 +107,39 @@ def test_edges_keep_build_development_targets_and_distinct_package_identities():
     assert local_id not in json.dumps(graph)
 
 
+def test_direct_targets_keep_their_release_without_leaking_to_another_member():
+    from collections import Counter
+
+    from daodan.core import app_view, technologies
+    from daodan.security.inventory import inventory
+
+    run = next(r for r in workspace_answers() if r["command"]["cwd"] == "." and "--locked" in r["command"]["argv"])
+    data = json.loads(run["result"]["stdout"])
+    core = next(n for n in data["resolve"]["nodes"] if n["id"] in data["workspace_members"] and len(n["deps"]) == 3)
+    release = next(p for p in data["packages"] if p["name"] == "itoa")
+    edge = next(d for d in core["deps"] if d["pkg"] == release["id"])
+    edge["dep_kinds"] = [{"kind": None, "target": None}, {"kind": "build", "target": "cfg(unix)"},
+                         {"kind": "dev", "target": "cfg(unix)"}, {"kind": None, "target": "cfg(windows)"}]
+    run["result"]["stdout"] = json.dumps(data)
+    graph, = read([run])["facts"]["package_graphs"]
+
+    def selections(path):
+        member = next(i for i, node in enumerate(graph["nodes"]) if node.get("manifest") == path)
+        return [r for r in technologies._resolved_libraries(graph, member) if r["name"] == "itoa"]
+
+    path = "crates/core/Cargo.toml"
+    variants = [{}, {"target": "cfg(unix)"}, {"target": "cfg(windows)"}]
+    module = {"id": "core", "libraries": [
+        {"ecosystem": "crates", "name": "itoa", "version": "^1", "path": path, **variant} for variant in variants],
+        "resolved_libraries": selections(path)}
+    assert [(r.get("target"), r["resolved_version"]) for r in app_view._dependencies(module)] == [
+        (v.get("target"), release["version"]) for v in variants]
+    assert [(site["kind"], site.get("target")) for _, _, _, site in inventory({"modules": [module]}, {}, None, Counter())] == [
+        ("resolved", v.get("target")) for v in variants]
+    transitive, = selections("crates/cli/Cargo.toml")
+    assert not transitive["direct"] and "target" not in transitive
+
+
 def test_dangling_edges_leave_a_gap_without_discarding_the_workspace_model():
     run = next(r for r in workspace_answers() if r["command"]["cwd"] == "." and "--locked" in r["command"]["argv"])
     data = json.loads(run["result"]["stdout"])

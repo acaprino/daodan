@@ -112,8 +112,8 @@ beside the snapshot ([Pipeline orchestration](../architecture/services/pipeline-
 2. **One owner per fact.** A step reads the record an earlier step wrote instead of finding the fact again.
 3. **Official tools first.** A step uses the language's, framework's or build tool's own parser, command or compiler,
    behind a thin adapter. Step 2 reads most languages with tree-sitter grammars and SQL and PL/SQL with declared regex
-   readers ([ADR](../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). Step 3 runs a fork of
-   Specfy's `stack-analyser` ([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
+   readers ([ADR](../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). Step 3 runs Daodan's
+   [internal stack recognizer](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md), based on Specfy's `stack-analyser`.
    Step 5 reads backend routes with OWASP Noir, and step 6 resolves calls with the compilers' own indexers.
 4. **Project code runs only in Daodan's container.** Build scripts, macros, framework CLIs, tests and the app never
    run on the host. Without a container, the step that needs one records a gap instead
@@ -223,12 +223,12 @@ In `shop/`:
 
 The files are read, while the ecosystems `shop/` uses are still unknown. Steps 4 and 5 need to know which build tools
 and frameworks exist before they start any tool. Step 3 reads only the inventory
-([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
+([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
 - **Input:** the step 1 inventory and its perimeter.
-- **Where:** host only. The pinned `stack-analyser` fork runs on Daodan's own pinned Node, in a folder of its own,
-  and executes nothing of the project.
-- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, `registry_hosts.py`,
+- **Where:** host only. The bundled recognizer runs on Daodan's pinned Node in its own folder and executes
+  nothing of the project.
+- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`stack-analyzer/`](../../stack-analyzer/README.md),
   `daodan/data/service-registry.json`).
 - **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), and `tools`, the build
   tools.
@@ -236,7 +236,7 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
 
 | Substep | What it does |
 |---|---|
-| **3.1 · Check freshness** | Skips the step when `stack.json` was derived from the same inventory, registry and tool release. |
+| **3.1 · Check freshness** | Reuses a verified `stack.json` for the same inventory, registry, recognizer version and archive hash. |
 | **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. |
 | **3.3 · Scan service hosts** | Looks in the syntax trees, and in JSON and YAML values, for the hosts of known external services and records them as `mentioned`, never `declared`. |
 | **3.4 · Name and save** | Maps each id through the service registry (name, category, type, site, mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |

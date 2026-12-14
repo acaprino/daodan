@@ -508,7 +508,7 @@ def python_runs(record: dict) -> list[dict]:
         manifests |= {rel for u in held for rel in (u.get("config") or {}).get("requirements", [])}
         wheels = {rel: lines for u in held for rel, lines in (u.get("config") or {}).get("wheel_requirements", {}).items()}
         locked = [w["root"] for w in workspaces if _inside(w["root"], root)]
-        locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u["sources"])
+        locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u.get("sources", ()))
                    and not any(_inside(u["root"], w) for w in locked)]
         for folder in locked:  # the lock is read with the pyproject beside it
             manifests |= {name if folder == "." else f"{folder}/{name}" for name in ("pyproject.toml", "uv.lock")}
@@ -568,7 +568,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
     if uv in sources or tox in sources:
         value.append("locked-uv-and-tox-models-v4")
     if uv_pip in sources:
-        value.append("uv-pip-markers-v1")
+        value.append("uv-pip-markers-and-requirement-sites-v2")
     if cargo in sources:
         value.append("cargo-descriptions-v1")
         value.append("cargo-package-graph-v1")

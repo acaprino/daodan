@@ -2,9 +2,9 @@
 
 `service-registry.json` is built by `daodan/core/registry_build.py` from the sources below, at the versions recorded in the file's `versions` field.
 
-## stack-analyser (the fork Daodan runs)
+## stack-analyser (Daodan's bundled recognizer)
 
-The ids, names, types and hosts of the entries made from a rule come from the catalogue of the release of [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of [specfy/stack-analyser](https://github.com/specfy/stack-analyser) (release recorded in the `versions` field). The registry carries no detection rule: the fork recognizes.
+The ids, names, types and hosts of entries made from a rule come from [Daodan's Stack Analyzer](../../stack-analyzer/), derived from [specfy/stack-analyser](https://github.com/specfy/stack-analyser). The registry records the bundled version in `versions`. The module holds the detection rules.
 
 ```
 The MIT License

@@ -46,7 +46,7 @@ def commands(context):
             for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [], text)] or None
 
 
-def _graph(text: str, manifest: str) -> list[dict]:
+def _graph(text: str, manifest: str, *, cwd=".", root=None, members=()) -> list[dict]:
     """The nodes of uv's compiled output: the file first, then each named package, with the edges its `via` lines
     give: from the parent to the package (`-r file`: the file); a `-c file` constrains and requires nothing."""
     every = requirements.read(text).requirements  # an unnamed line (`-e .`, a path) bounds the `via` lines too
@@ -70,8 +70,17 @@ def _graph(text: str, manifest: str) -> list[dict]:
             for parent in filter(None, (part.strip() for part in said.split(","))):
                 if parent.startswith("-c "):
                     continue
-                parents = [0] if parent.startswith("-r ") else index.get(
-                    normalize_pypi_name(parent.split()[0].split("[")[0]), [])
+                if parent.startswith("-r "):
+                    # The graph belongs to the compiled file. The request can live in an include.
+                    site = posixpath.normpath(posixpath.join(cwd, parent[3:].strip()))
+                    if root and posixpath.isabs(site):
+                        site = posixpath.relpath(site, root)
+                    sites = nodes[number].setdefault("requested_in", [])
+                    if (site == manifest or site in members) and site not in sites:
+                        sites.append(site)
+                    parents = [0]
+                else:
+                    parents = index.get(normalize_pypi_name(parent.split()[0].split("[")[0]), [])
                 if len(parents) > 1:
                     # A universal resolution can split a package by platform. The via annotation gives only its
                     # name. Use pip's marker when it identifies a single variant, never the last one by file order.
@@ -85,11 +94,16 @@ def _graph(text: str, manifest: str) -> list[dict]:
 
 def read(context, commands, results):
     graphs, gaps = [], []
+    members = {}
+    for unit in (getattr(context, "stated", None) or {}).get("units", ()):
+        members.setdefault(unit["root"], set()).update((unit.get("config") or {}).get("requirements", ()))
     for command, result in zip(commands, results):
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": "uv pip compile: "
                          + (result.get("stderr") or "").strip()[-400:]})
             continue
         rel = posixpath.normpath(posixpath.join(command["cwd"], command["argv"][-1]))
-        graphs.append({"ecosystem": "pypi", "path": rel, "nodes": _graph(result["stdout"], rel)})
+        nodes = _graph(result["stdout"], rel, cwd=command["cwd"], root=result.get("root"),
+                       members=members.get(command["cwd"], ()))
+        graphs.append({"ecosystem": "pypi", "path": rel, "nodes": nodes})
     return {"facts": {"package_graphs": graphs} if graphs else {}, "gaps": gaps}

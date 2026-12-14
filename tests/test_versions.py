@@ -32,6 +32,18 @@ def test_unknown_does_not_mean_safe_or_incompatible(ecosystem, spec):
     assert versions.admits(ecosystem, spec, "20.1.7") is None
 
 
+@pytest.mark.parametrize("spec, tag, expected", [
+    ("^2", None, True), ("^3", None, False), ("latest", None, None), ("latest", "latest", True),
+])
+def test_only_the_observed_installation_can_confirm_a_tag(spec, tag, expected):
+    request = {"ecosystem": "npm", "name": "chosen", "version": spec, "path": "web/package.json"}
+    selection = {"ecosystem": "npm", "name": "real", "alias": "chosen", "version": "2.1.0", "tag": tag,
+                 "path": "web/package.json", "direct": True}
+    assert versions.library_key(request) == versions.library_key(selection)
+    assert versions.library_match(request, selection) is expected
+    assert versions.library_match(request, {**selection, "path": "other/package.json"}) is False
+
+
 @pytest.mark.parametrize("eco,spec,lo,hi,inclusive,overlap", [
     ("npm", "^20.1.0", "20.1.7", "20.1.8", False, True),
     ("npm", "20.1.8", "20.1.7", "20.1.8", False, False),

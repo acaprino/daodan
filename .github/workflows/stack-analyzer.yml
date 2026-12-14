@@ -1,0 +1,82 @@
+name: Stack Analyzer
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - stack-analyzer/**
+      - daodan/data/stack-analyzer.tgz
+      - daodan/core/stack_analyser.py
+      - .github/workflows/stack-analyzer.yml
+  pull_request:
+    branches: [develop]
+    paths:
+      - stack-analyzer/**
+      - daodan/data/stack-analyzer.tgz
+      - daodan/core/stack_analyser.py
+      - .github/workflows/stack-analyzer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: stack-analyzer
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: stack-analyzer/.nvmrc
+          cache: npm
+          cache-dependency-path: stack-analyzer/package-lock.json
+      - run: npm ci
+      - run: node benchmarks/host-trees.mjs --memory
+      - run: npm run prebuild
+      - run: npm run lint
+      - run: npm run build
+      - run: npx vitest run --coverage.enabled=false
+      - name: Verify the packed CLI outside the checkout
+        run: |
+          node benchmarks/verify-package.mjs | tee "$RUNNER_TEMP/verify.txt"
+          cp "$(awk '$1 == "package" { print $2 }' "$RUNNER_TEMP/verify.txt")" "$RUNNER_TEMP/stack-analyzer.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stack-analyzer
+          path: ${{ runner.temp }}/stack-analyzer.tgz
+          if-no-files-found: error
+      # Upload first so a maintainer can refresh the bundled runtime when this comparison fails.
+      - name: Check Daodan's version and checksum against the shipped package
+        run: |
+          sha256sum "$RUNNER_TEMP/stack-analyzer.tgz"
+          python3 - <<'PY'
+          import ast, hashlib, json
+          from pathlib import Path
+
+          # Read the two constants without importing Daodan's analysis dependencies.
+          module = ast.parse(Path("../daodan/core/stack_analyser.py").read_text(encoding="utf-8"))
+          pins = {target.id: ast.literal_eval(node.value) for node in module.body if isinstance(node, ast.Assign)
+                  for target in node.targets if isinstance(target, ast.Name) and target.id in {"VERSION", "SHA256"}}
+          archive = Path("../daodan/data/stack-analyzer.tgz")
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != pins["SHA256"]:
+              raise SystemExit("Update SHA256 in stack_analyser.py for the shipped archive")
+          if json.loads(Path("package.json").read_text())["version"] != pins["VERSION"]:
+              raise SystemExit("The analyzer and stack_analyser.py must name the same version")
+          PY
+      - name: Check that Daodan ships this CLI and its runtime dependencies
+        run: |
+          mkdir "$RUNNER_TEMP/shipped" "$RUNNER_TEMP/built"
+          tar -xzf ../daodan/data/stack-analyzer.tgz -C "$RUNNER_TEMP/shipped"
+          tar -xzf "$RUNNER_TEMP/stack-analyzer.tgz" -C "$RUNNER_TEMP/built"
+          cd "$RUNNER_TEMP"
+          cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
+          diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
+          test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"

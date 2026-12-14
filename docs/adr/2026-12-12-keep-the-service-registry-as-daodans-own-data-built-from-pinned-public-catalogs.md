@@ -23,7 +23,7 @@ own. Where its content comes from is Daodan's business, and a person or a model 
 - `daodan/data/service-registry.json` is Daodan's own data: Daodan answers for each entry, whoever wrote it.
   `daodan/core/registry_build.py`, a development tool, builds it (`build`) from the sources of supply named in
   `registry_build.SOURCES`, each catalog at a fixed version recorded in the file's `versions` field:
-  - the rule catalogue of the stack-analyser fork release Daodan runs (`stack_analyser.catalogue`, at
+  - the rule catalogue of Daodan's bundled stack recognizer (`stack_analyser.catalogue`, at
     `stack_analyser.VERSION`), the base: the id, name, type and hosts of each rule (`_from_rule`), no sign;
   - the CNCF Landscape at a pinned commit (`CNCF_COMMIT`, `cncf_items`), which widens the infrastructure entries: a
     new entry with its name, its site, and a kind and type read from its subcategory (`CNCF_HOSTED`, `CNCF_TYPES`), or
@@ -43,8 +43,8 @@ own. Where its content comes from is Daodan's business, and a person or a model 
   [cloud-service pictograms](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md)); else
   the Rune one ([Rune marks](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md)).
 - No machine verifier stands between an addition and the registry. `registry_build.check` holds the shape of the file
-  and of the marks beside it, and refuses `signs` in an entry and `signs` or `wrong_signs` in an addition: recognition
-  is the fork's ([Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)).
+  and of the marks beside it, and refuses `signs` in an entry and `signs` or `wrong_signs` in an addition.
+  Recognition belongs to [Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
   The content is reviewed by reading the change.
 - The licences are honoured in `daodan/data/REGISTRY-NOTICES.md`: the MIT notice of stack-analyser, the CC BY 4.0
   attribution of the CNCF Landscape and the terms of each mark's source.
@@ -66,8 +66,8 @@ own. Where its content comes from is Daodan's business, and a person or a model 
 
 ## Consequences
 
-- The registry keeps the names, types and hosts of the fork's rules and no sign; a missing technology becomes a rule
-  of the fork.
+- The registry keeps names, types and hosts from the recognizer. A missing technology becomes a rule
+  in `stack-analyzer/`.
 - A wrong type or site in the registry is Daodan's defect, mended in `registry-additions.json`.
 - A source's new release never changes an entry by itself: raising a pin means rebuilding the registry and its marks
   (`registry_build.py build`, `marks`, `check`) and reading the change.
@@ -88,7 +88,7 @@ own. Where its content comes from is Daodan's business, and a person or a model 
 
 ## Related
 
-- [Recognize the stack only with the pinned stack-analyser fork, first, from the inventory alone](2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)
+- [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
 - [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md)
 - [Use Rune Icons Brands marks as published until Daodan redraws them](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md)
 - [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)

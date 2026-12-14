@@ -74,6 +74,37 @@ def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path)
     assert gap["path"] == "." and "No solution" in gap["detail"]
 
 
+def test_included_requirements_keep_their_site_and_share_the_indexers_environment(tmp_path):
+    from daodan.core import app_view, technologies
+    from daodan.security import scan
+
+    manifest = project(tmp_path, {"api/requirements.txt": "-r requirements/base.txt\n",
+                                  "api/requirements/base.txt": "idna>=3\n"})
+    facts = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
+        {"returncode": 0, "stdout": "idna==3.10\n    # via -r requirements/base.txt\n", "root": "/work"}
+        for _ in commands])
+    unit = {"id": "api", "name": "api", "kind": "python-project", "provenance": "build",
+            "paths": ["api"], "ecosystems": ["python"], "manifests": ["api/requirements.txt"]}
+    record = technologies.derive(manifest, {"entries": []}, facts,
+                                 recognized={"found": [], "ran": ["stack-analyser"], "inputs_digest": "stack",
+                                             "gaps": [], "checkers": []},
+                                 inputs=("digest", "project", ".", {"modules": [unit]}))
+    [module] = record["units"]
+    [resolution] = module["resolved_libraries"]
+    assert resolution["declared_in"] == "api/requirements.txt"
+    assert resolution["requested_in"] == ["api/requirements/base.txt"]
+    [row] = app_view._dependencies(module)
+    assert (row["source"], row["resolved_version"]) == ("api/requirements/base.txt:1", "3.10")
+    assert not scan.report(None, record, facts)["unresolved"]
+
+    environment = {"source": "indexer", "packages": {"api": {"idna": "3.11"}}}
+    module["installed_libraries"] = technologies.python_installed(unit, environment)
+    [row] = app_view._dependencies(module)
+    assert (row["version"], row["resolved_version"], row["installed_version"]) == (">=3", "3.10", "3.11")
+    module.pop("resolved_libraries")
+    assert not scan.report(None, record, {**facts, "package_graphs": []}, environment)["unresolved"]
+
+
 def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the_index(tmp_path, monkeypatch):
     """Replay uv and SCIP. A second package first appears in the index, outside the requirements graph."""
     from contextlib import nullcontext

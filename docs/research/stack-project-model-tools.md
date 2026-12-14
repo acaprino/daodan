@@ -50,7 +50,7 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 | Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
 | Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
 | Dependencies | Step 4 keeps the original requirements and each available native graph. Step 6 resolves the build inputs and records references to external packages. | `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/code_graph.py` |
-| Frameworks and services | The pinned stack-analyser fork, in step 3 ([ADR](../adr/2026-11-27-recognize-the-stack-only-with-the-stack-analyser-fork-from-the-inventory-alone.md)) | `daodan/core/stack_analyser.py` |
+| Frameworks and services | Daodan's internal stack recognizer in step 3 ([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)) | `stack-analyzer/`, `daodan/core/stack_analyser.py` |
 | Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
 
 Of the tools surveyed in section 2, Daodan uses Renovate, mise, the native model commands, `tsc --showConfig`,

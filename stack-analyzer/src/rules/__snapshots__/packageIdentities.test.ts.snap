@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`package identities > should not let one package identify two technologies 1`] = `
+[
+  "php:socialiteproviders/okta → okta, okta.oauth",
+  "npm:@netlify/plugin-nextjs → netlify, nextjs",
+  "maven:org.springframework.boot:spring-boot-starter-data-elasticsearch → elasticsearch, spring-data-elasticsearch",
+  "npm:mongoose → mongodb, mongoose",
+  "maven:org.springframework.boot:spring-boot-starter-data-mongodb → mongodb, spring-data-mongodb",
+  "nuget:aspire.npgsql.entityframeworkcore.postgresql → entity-framework-core, postgresql",
+  "nuget:npgsql.entityframeworkcore.postgresql → entity-framework-core, postgresql",
+  "maven:org.springframework.boot:spring-boot-starter-data-redis → redis, spring-data-redis",
+  "nuget:mudblazor → blazor, mudblazor",
+  "maven:io.quarkus:quarkus-rest-qute → quarkus-rest, qute",
+  "maven:org.springframework.boot:spring-boot-starter-amqp → rabbitmq, spring-amqp",
+  "maven:org.springframework.boot:spring-boot-starter-data-jpa → hibernate, spring-data-jpa",
+  "maven:io.quarkus:quarkus-hibernate-orm-panache → hibernate, panache",
+  "maven:io.quarkus:quarkus-hibernate-orm-panache-kotlin → hibernate, panache",
+  "maven:io.quarkus:quarkus-hibernate-reactive-panache → hibernate-reactive, panache",
+  "maven:org.jetbrains.kotlin:kotlin-test-junit → junit, kotlin-test",
+  "maven:org.jetbrains.kotlin:kotlin-test-junit5 → junit-jupiter, kotlin-test",
+  "maven:org.mockito:mockito-junit-jupiter → junit-jupiter, mockito",
+  "maven:org.testcontainers:junit-jupiter → junit-jupiter, testcontainers",
+  "maven:org.testcontainers:testcontainers-junit-jupiter → junit-jupiter, testcontainers",
+  "maven:org.jetbrains.kotlin:kotlin-test-testng → kotlin-test, testng",
+  "npm:@ng-bootstrap/ng-bootstrap → bootstrap, ng-bootstrap",
+  "npm:react-bootstrap → bootstrap, react-bootstrap",
+  "npm:reactstrap → bootstrap, reactstrap",
+]
+`;

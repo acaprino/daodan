@@ -91,19 +91,6 @@ SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.0.
               "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98", "/opt/secretlint")
 FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                     "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT)
-# The stack-analyser release (`daodan/core/stack_analyser.py`: its URL and SHA256, repeated here because this launcher
-# does not import daodan/core; tests/test_codebase_map_stack_analyser.py compares them) in /opt/stack-analyser, the
-# archive kept beside what it unpacks to: `real_stack` (conftest.py) and the naive starts of the proof on a trap project
-# (test_codebase_map_host_programs.py) find it through DAODAN_STACK_ANALYSER, and the proof checks the archive's sha256
-# again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
-# folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
-# serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.17/"
-                  "stack-analyzer-daodan-1.27.6-daodan.17.tgz",
-                  "a55166ad7c1c9bcce8f7bcc5ae554f47cf9cdbab971206fd094b7ad9b4af9e10", "/opt/stack-analyser")
-FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-                        "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
-                        % STACK_ANALYSER)
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);
 # its package wants the manual folder the slim image leaves out.
 image = (modal.Image.debian_slim(python_version="3.13")
@@ -127,9 +114,7 @@ image = (modal.Image.debian_slim(python_version="3.13")
                       "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
                       "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0",
                       "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43")
-         .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
-         .run_commands(f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
-                       f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
+         .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}"))
 if LOCAL:
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
@@ -164,8 +149,11 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     if storing:
         command.append("--clean-durations")
     print("$", shlex.join(command), flush=True)
+    # Use the product's archive, digest and installer once for all workers in this container.
+    cli = subprocess.check_output([sys.executable, "-B", "-c", "from daodan.core.stack_analyser import cli; print(cli())"],
+                                  cwd=REMOTE, text=True, timeout=120).strip()
     environment = {**os.environ, "PYTHONUTF8": "1", "DAODAN_TEST_BABEL": BABEL[1], "DAODAN_SECRETLINT": SECRETLINT[2],
-                   "DAODAN_STACK_ANALYSER": "/opt/stack-analyser/package/dist/cli.mjs"}
+                   "DAODAN_STACK_ANALYSER": cli}
     started = time.monotonic()
     done = subprocess.run(command, cwd=REMOTE, env=environment, **(CAPTURE if capture else {}))
     if capture:

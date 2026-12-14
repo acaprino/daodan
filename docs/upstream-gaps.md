@@ -15,10 +15,10 @@ of the tool and at least once a month; whoever checks updates the date.
 | Tool | What is missing | What Daodan does | Upstream | Last checked | Removed when |
 | --- | --- | --- | --- | --- | --- |
 | CPython through 3.12 | In Kiri, `os.cpu_count()` reports all 20 host CPUs even when affinity allows four. A pool sized from that count can exhaust the container's memory. | Keep affinity and set the native worker limits for uv builds and pytest-xdist auto mode. Pass `PYTHON_CPU_COUNT` to interpreters that support it. Arbitrary pools on older Python can still count the host. | [CPython added the override in 3.13](https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_CPU_COUNT) | 13 December 2026 on CPython 3.12.3, Kiri [module tests](../tests/test_codebase_map_dynamic_app.py) | When all supported project interpreters accept the override |
-| Specfy stack-analyser | Declared dependencies do not cover the imports of Python GUI libraries, among them Tkinter of the standard library | Runs the owner's fork (`VERSION`, `URL`, `SHA256` in `daodan/core/stack_analyser.py`), which reads imports from the syntax tree and gives file and line. Checked on IDLE, CustomTkinter and Fluent-M3U8 | [Fork release 1.27.6-daodan.10](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.10) | 13 December 2026 | An upstream release recognizes these imports without a manifest and gives their position |
-| Specfy stack-analyser 1.27.6 | The [dependency tuple](https://github.com/specfy/stack-analyser/blob/main/src/types/index.ts) loses the declaring file and environment marker when components merge and can retain private Git URLs | The fork records constraints at their source before lock resolution. Daodan reads declarations from the safe projection with `--evidence-only` and reuses them in the [pre-map](../benchmarks/box-context/dependency-sources/README.md) | [Fork release 1.27.6-daodan.12](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.12) | 13 December 2026 | Upstream can omit raw tuples and preserve file, constraint and condition for declarations including packages outside the catalogue |
-| Specfy stack-analyser [1.27.6 Rust and PHP readers](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/rules/spec/rust/component.ts) | A Cargo declaration has no table, target, alias, inheritance or line, the workspace's shared table is not declared, and Composer's platform packages (`php`, `ext-*`) come out as packages | [Fork .17](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.17) declares each Cargo table with `group`, `target`, `alias`, `inherited` and the line of the bundled TOML grammar (an inherited crate whose shared table is out of reach keeps its key as the name), and leaves out Composer's platform packages with Composer's own pattern. Daodan takes them from the stack step and no longer reads Cargo.toml for packages | [Fork PR 1](https://github.com/acaprino/stack-analyzer-daodan/pull/1), [audit](../benchmarks/box-context/dependency-sources/build-units-audit.md) | 13 December 2026 | Retire when an upstream release declares Cargo tables with these fields and omits platform packages |
-| Specfy stack-analyser [1.27.6 CLI](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/cli.ts) | The public CLI has no sited host projection. The prior fork's CLI omitted the mentions computed in its payload | [Fork .15](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.15) supplies parsed HTTP(S) sites, isolated dynamic candidates and bounded reasons in the same scan. Only a simple interpolation with a unique catalogue match qualifies. Unknown hosts remain unresolved. Daodan verifies the catalogue pair, inventory and line. Ruby and Dart are inventoried for the fork without symbol extraction | [Fork change](https://github.com/acaprino/stack-analyzer-daodan/compare/cddcda6f...3a950867), [replay](../benchmarks/service-hosts/README.md) | 13 December 2026 | Retire the fork change when upstream provides equivalent structured, offline sites without exposing URLs. |
+| Specfy stack-analyser 1.27.6 | The manifest alone cannot identify Python GUI libraries such as Tkinter | The [Python reader](../stack-analyzer/src/rules/spec/python/imports.ts) records syntax tree locations. Measured on IDLE, CustomTkinter and Fluent-M3U8 | [Specfy readers](https://github.com/specfy/stack-analyser/tree/v1.27.6/src/rules/spec/python) | 13 December 2026 | An upstream release recognizes these imports without a manifest and gives their position |
+| Specfy stack-analyser 1.27.6 | The [dependency tuple](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/types/index.ts) loses the declaring file and environment marker on merge and can retain private Git URLs | The [payload](../stack-analyzer/src/payload/index.ts) records each constraint before resolution. The [pre-map](../benchmarks/box-context/dependency-sources/README.md) consumes the safe `--evidence-only` projection | [Specfy CLI](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/cli.ts) | 13 December 2026 | Upstream preserves file, constraint and condition for declarations outside the catalogue and can omit raw tuples |
+| Specfy stack-analyser 1.27.6 | Cargo table, target, alias, inheritance and line are missing. Composer platform packages appear as dependencies | The [Cargo reader](../stack-analyzer/src/rules/spec/rust/component.ts) records table and workspace details with TOML locations. The [Composer reader](../stack-analyzer/src/rules/spec/php/component.ts) excludes platform packages using Composer's pattern. See the [audit](../benchmarks/box-context/dependency-sources/build-units-audit.md) | [Specfy readers](https://github.com/specfy/stack-analyser/tree/v1.27.6/src/rules/spec) | 13 December 2026 | Upstream exports the same Cargo fields and omits platform packages |
+| Specfy stack-analyser 1.27.6 | The CLI has no host projection with source locations | The [host reader](../stack-analyzer/src/rules/spec/hosts/) reports parsed HTTP(S) sites, isolated dynamic candidates with unique catalogue matches and bounded reasons. Daodan verifies the catalogue pair, inventory and line. See the [replay](../benchmarks/service-hosts/README.md) | [Specfy CLI](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/cli.ts) | 13 December 2026 | Upstream provides equivalent structured offline sites without exposing URLs |
 | [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
 | scip-clang v0.4.1 | The kind of a symbol: `SymbolInformation.kind` is always 0 | Worked around: the kind is read from the suffix of the SCIP descriptor (`code_graph.node_kind`), and a type defined only in C files is a value (`classify` in `daodan/core/indexers/clang.py`). A C++ `typedef` used in a cast stays callable | No issue and no PR found (searches "kind SymbolInformation", "symbol kind", "UnspecifiedKind"); no issue of ours opened | 9 December 2026: on `main` neither `indexer/Indexer.cc` nor `SymbolFormatter.cc` writes the `kind`; the latest release is v0.4.3 | A release writes the `kind`: Daodan reads that |
 | [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `35d118a0e6d3` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with a comment of ours | 9 December 2026: not merged, no review; `main` lacks `VisitGenericName` and `CandidateSymbols` | A release contains #138 and #140 |
@@ -39,6 +39,54 @@ remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the ad
 `csharp.py` to the official release (`sourcegraph/scip-dotnet`) and delete the fork's branch; if the release holds only
 one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
 measurement on Modal named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix.
+
+## Updating the stack recognizer from Specfy
+
+Daodan owns the [Node package](../stack-analyzer/), its [tests](../stack-analyzer/src/cli.test.ts) and its
+[MIT licence](../stack-analyzer/LICENSE). The first import preserves the full history through
+[`4b78036b`](https://github.com/acaprino/daodan/commit/4b78036b1189604d7572662242ae41774a66ff9e)
+(`1.27.6-daodan.17`). Work in Daodan alone. The [launcher](../daodan/core/stack_analyser.py) and
+[Modal](../tests/modal_pytest.py) install the same archive from `daodan/data/stack-analyzer.tgz`.
+
+**Last upstream review, 14 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
+(`14b97f27855679ec02bfae28ed8aa2af03704547`) was the base of the import and still the latest release.
+There were no newer changes to port.
+
+1. **Compare Specfy releases** on each [new release](https://github.com/specfy/stack-analyser/releases) and
+   at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed
+   upstream tag as the base and the new upstream tag as the target. Review the rules, manifest readers, CLI,
+   dependencies, tests and licence. Record the date, tag, commit and changes taken or skipped here.
+2. **Port the relevant changes and their tests** under `stack-analyzer/`. Keep the [Step 3 contract](architecture/steps/03-recognize-stack.md)
+   and the [source notices](../daodan/data/REGISTRY-NOTICES.md). The module reports declarations with their
+   sites. [Daodan's version engine](../daodan/core/versions.py) interprets them. Retire a local rule only
+   when the corresponding case above passes without it. For a runtime change, increment the module version
+   in `package.json` and `package-lock.json` together.
+3. **Build in GitHub Actions** on a short branch from `develop` with a pull request into `develop`.
+   [Stack Analyzer](../.github/workflows/stack-analyzer.yml) runs Vitest and checks the packed CLI offline.
+   It uploads the `stack-analyzer` artifact before comparing it with the shipped runtime. If the CLI changed,
+   expect the comparison to fail until the next step. Use only a reviewed build with all prior checks green.
+4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
+   verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
+   `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
+   the Daodan root in CI or on Modal. Review the resulting catalogue and commit both files.
+
+   ```sh
+   python -m daodan.core.registry_build build --out daodan/data/service-registry.json
+   python -m daodan.core.registry_build check daodan/data/service-registry.json
+   python -m daodan.core.pipeline_tree build
+   ```
+
+5. **Verify the final revision.** Require the runtime comparison to pass. In [Modal](../.github/workflows/modal.yml),
+   choose `run=proof` for a fresh install and isolation check. Use `run=tests` with the following files separated
+   by spaces. Record the runs and update the affected rows above. Roll back the module, archive, pins and
+   generated files together if needed.
+
+   ```text
+   tests/test_daodan_package.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py
+   ```
+
+Older distributions such as [Daodan v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py#L25-L26)
+still need the original download URLs. Preserve those assets while supporting these releases.
 
 ## Manifest coverage
 
