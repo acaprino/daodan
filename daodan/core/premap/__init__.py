@@ -376,6 +376,21 @@ def _inside(rel: str, root: str) -> bool:
     return root == "." or rel == root or rel.startswith(root + "/")
 
 
+def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
+    """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
+    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`cause`)."""
+    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt"]
+    out = []
+    for gap in gaps:
+        lacking = sorted({p["name"] for p in apt if _inside(gap.get("path") or ".", p["root"])}) if (
+            gap.get("kind") == "model_failed" and gap.get("source") in models) else []
+        out.append({**gap, "cause": "system prerequisites not applied", "packages": lacking,
+                    "detail": f"{gap.get('detail') or ''} It ran without the system packages the CI installs for "
+                              f"this folder ({', '.join(lacking)}): the pre-map installs none.".strip()}
+                   if lacking else gap)
+    return out
+
+
 def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dict]:
     """Each unit's `run`: whether its model or index runs project code, and why; and the gap of what Daodan
     reads without running it."""
@@ -541,7 +556,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v7",
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3"]
     if module_graph in sources:
         value.append("package-ecosystems-v2")
@@ -778,6 +793,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     if module_graph in sources:
         gaps.extend(module_graph.missing_units(record, context.inventory, gaps))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
+    gaps = _prerequisites(record, gaps, {s["source"] for s in statuses if s.get("rank") == "model"})
     record["gaps"] = (gaps + _run_facts(record, context, gaps) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))
     return record

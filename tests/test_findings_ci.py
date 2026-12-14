@@ -326,20 +326,32 @@ def test_real_kiri_one_module_s_ci_package_does_not_stop_another_module(two_modu
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The pre-map's CMake configure runs without the system packages the CI installs for that folder "
-    "(`libgtk-3-dev`), fails, and leaves no `cmake-target` unit and no gap saying the declared requirements were not "
-    "applied (F2, R3-8)"))
 def test_real_kiri_ci_system_packages_reach_the_cmake_configure_of_the_pre_map(pre):
     """gtk/CMakeLists.txt with `pkg_check_modules(GTK3 REQUIRED gtk+-3.0)`; the CI installs `libgtk-3-dev` before the
     build and ctest. Correct: the pre-map's configure runs with that package and gives the `cmake-target` units, or a
-    gap says the declared requirements were not applied (and the configure does not fail silently)."""
+    gap says the declared requirements were not applied (and the configure does not fail silently) (F2, R3-8)."""
     record = pre["record"]
     targets = [u for u in record.get("units") or () if u.get("kind") == "cmake-target" and u.get("root") == "gtk"]
     failed = [g for g in record.get("gaps") or () if g.get("kind") == "model_failed" and "gtk" in str(g.get("path"))]
     told = [g for g in record.get("gaps") or () if "libgtk-3-dev" in json.dumps(g)]
+    silent = [g for g in failed if g not in told]
     declared = [s for s in record.get("ci_steps") or () if "libgtk-3-dev" in (s.get("packages") or ())]
-    assert targets or (told and not failed), {"model_failed": failed, "declared": declared, "told": told}
+    assert targets or (told and not silent), {"model_failed": failed, "declared": declared, "told": told}
+
+
+def test_a_model_that_failed_where_the_ci_installs_system_packages_names_them():
+    """A model source's failure inside the root of a suite whose job installs APT packages keeps its kind and names
+    them; a reader's failure, and one outside that root, stay as they are (R3-8)."""
+    record = {"packages": [{"ecosystem": "apt", "name": "libgtk-3-dev", "root": "gtk", "declared_in": f"{CI}#jobs.g"},
+                           {"ecosystem": "apt", "name": "lcov", "root": "web", "declared_in": f"{CI}#jobs.w"},
+                           {"ecosystem": "npm", "name": "left-pad", "root": "gtk", "declared_in": "gtk/package.json"}]}
+    gaps = [{"kind": "model_failed", "path": "gtk", "source": "cmake@4.4.5", "detail": "configure failed."},
+            {"kind": "model_failed", "path": "api", "source": "cmake@4.4.5", "detail": "configure failed."},
+            {"kind": "model_failed", "path": "gtk", "source": "renovate@44.239.1", "detail": "extract failed."}]
+    found = premap._prerequisites(record, gaps, {"cmake@4.4.5"})
+    assert found[0]["kind"] == "model_failed" and found[0]["packages"] == ["libgtk-3-dev"], found
+    assert found[0]["cause"] == "system prerequisites not applied" and "libgtk-3-dev" in found[0]["detail"], found
+    assert found[1:] == gaps[1:], found
 
 
 @NEEDS_KIRI
