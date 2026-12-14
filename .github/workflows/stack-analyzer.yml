@@ -3,14 +3,18 @@ name: Stack Analyzer
 on:
   push:
     branches: [develop]
-    paths: &inputs
+    paths:
       - stack-analyzer/**
       - daodan/data/stack-analyzer.tgz
       - daodan/core/stack_analyser.py
       - .github/workflows/stack-analyzer.yml
   pull_request:
     branches: [develop]
-    paths: *inputs
+    paths:
+      - stack-analyzer/**
+      - daodan/data/stack-analyzer.tgz
+      - daodan/core/stack_analyser.py
+      - .github/workflows/stack-analyzer.yml
   workflow_dispatch:
 
 permissions:
@@ -56,6 +60,8 @@ jobs:
           tar -xzf ../daodan/data/stack-analyzer.tgz -C "$RUNNER_TEMP/shipped"
           tar -xzf "$RUNNER_TEMP/stack-analyzer.tgz" -C "$RUNNER_TEMP/built"
           cd "$RUNNER_TEMP"
+          echo "To refresh the bundled runtime use this artifact and SHA-256:"
+          sha256sum stack-analyzer.tgz
           cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
           diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
