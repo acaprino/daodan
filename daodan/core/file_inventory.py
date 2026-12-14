@@ -15,21 +15,19 @@ Git cannot read the attributes the project declares, or tell binary files apart,
 from __future__ import annotations
 
 import collections
-import functools
 import hashlib
-import json
 import os
-import re
+import stat
 import tempfile
 from pathlib import Path
 
 from daodan.core import confinement
 from daodan.core.languages import detect_language
 from daodan.core.snapshot_store import SnapshotWriter, _plain
-from daodan.formats import catalog as format_catalog, linguist_name, linguist_type
-from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
-                          relative_to_root, repo_root, scope_record)
-from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter
+from daodan.formats import detection, linguist_name, linguist_type
+from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_files, iter_walked,
+                                      MAX_FILE_BYTES, relative_to_root, repo_root, scope_record, shown)
+from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
 WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason
@@ -38,27 +36,14 @@ ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated"
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason
 
 
-@functools.cache
-def _expressions() -> dict[str, re.Pattern]:
-    """Linguist's expressions of each reason, joined as Linguist joins them (`Regexp.union`). A path is text with no
-    grammar, so an expression is allowed on it (`AGENTS.md`); `format_catalog.check` proves each compiles with `re`.
-    An expression that holds for a dot directory the perimeter enters (`READ_DOT_DIRECTORIES`) is left out: Linguist's
-    `(^|/)\\.github/` keeps CI configuration out of its language statistics, and that configuration is the project's own,
-    the stack tool's evidence (`.gitattributes` still decides)."""
-    catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
-    return {why: re.compile("|".join(expression for expression in catalogue[table]
-                                     if not any(re.search(expression, name + "/") for name in READ_DOT_DIRECTORIES)))
-            for why, table in EXPRESSIONS.items()}
-
-
 def _holds(why: str, rel: str, value: str | None) -> bool:
     """Whether `rel` is `why`: as `.gitattributes` says when it sets or unsets the attribute, else by Linguist's
-    expressions (a generated file has none)."""
+    expressions (`detection.linguist_expressions`; a generated file has none)."""
     if value in ("set", "true"):
         return True
     if value in ("unset", "false"):
         return False
-    return why in EXPRESSIONS and _expressions()[why].search(rel) is not None
+    return why in EXPRESSIONS and detection.linguist_expressions()[EXPRESSIONS[why]].search(rel) is not None
 
 
 def grouped(reasons: dict[str, str | None]) -> list[dict]:
@@ -116,12 +101,6 @@ def _read_source(root: Path, path: Path, supplied: dict, metrics: dict):
     return st, data, parsed
 
 
-def _shown(rel: str) -> str:
-    """`rel` as text a store and a report can hold: itself, unless its name is not UTF-8. Such a name reaches Python
-    with surrogates, which SQLite does not bind and UTF-8 does not write: each is spelled as its escape."""
-    return rel.encode("utf-8", "backslashreplace").decode("utf-8")
-
-
 def _temporary_beside(out: Path) -> Path:
     """A fresh, absent path beside `out` to write into before replacing it."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -151,6 +130,34 @@ def _count(counts: dict[str, list], path: Path) -> None:
     counts.setdefault(key, [names, 0])[1] += 1
 
 
+def inventoried_paths(target: Path, root: Path, gaps=(), perimeter: Perimeter | None = None) -> dict[str, Path]:
+    """The files of the perimeter of `target` that `write` records, by their path relative to `root`, in walk order:
+    the one rule of every reader that holds an inventory against the tree (`snapshot.compare_files`, the lexical index,
+    scope selection, the semantic map, the scope confirmation). `iter_files` walks them, less what `write` leaves out as
+    a gap: a file over the size limit, one that is not regular, one whose name is not UTF-8, and a `file_unreadable` of
+    `gaps` (the inventory's header) for as long as it still cannot be read. Only that last one is opened."""
+    unread = {gap.get("path") for gap in gaps or () if gap.get("kind") == "file_unreadable"}
+    found: dict[str, Path] = {}
+    for path in iter_files(target, perimeter):
+        try:
+            status = path.lstat()
+        except OSError:
+            continue
+        if status.st_size > MAX_FILE_BYTES or not stat.S_ISREG(status.st_mode):
+            continue
+        rel = relative_to_root(path, root)
+        if shown(rel) != rel:
+            continue
+        if rel in unread:
+            try:
+                if confinement.read_source(root, path, MAX_FILE_BYTES) is None:
+                    continue
+            except (OSError, ValueError):
+                continue
+        found[rel] = path
+    return found
+
+
 def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None, capture=None) -> dict:
     """Walk the perimeter of `target` once and publish its inventory at `out`; returns the header."""
     target = Path(target).resolve()
@@ -171,15 +178,15 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             gaps: list[dict] = []
             for path in iter_walked(target, perimeter):
                 rel = relative_to_root(path, root)
-                named = _shown(rel) == rel
+                named = shown(rel) == rel
                 if named:
                     walked.append(rel)
                 if not is_inventory_path(path):
                     _count(counts, path)  # nothing of it is read
                     continue
                 if not named:
-                    gaps.append({"kind": "file_name_not_utf8", "path": _shown(rel),
-                                 "detail": f"{_shown(rel)} is not named in UTF-8 and was not inventoried"})
+                    gaps.append({"kind": "file_name_not_utf8", "path": shown(rel),
+                                 "detail": f"{shown(rel)} is not named in UTF-8 and was not inventoried"})
                     continue
                 try:
                     read = _read_source(root, path, supplied, metrics)
@@ -206,7 +213,7 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                     _count(counts, path)
                 del data
             for path in perimeter.unlisted_directories:
-                rel = _shown(relative_to_root(path, root))
+                rel = shown(relative_to_root(path, root))
                 gaps.append({"kind": "directory_unreadable", "path": rel,
                              "detail": f"{rel} could not be listed: its files were not inventoried"})
             left_out, unknown = excluded(root, walked, [relative_to_root(path, root)
@@ -215,7 +222,7 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             header = {"schema": SCHEMA, "target": relative_to_root(target, root) or ".", "root": root.as_posix(),
                       "scope": scope_record(perimeter, root), "git": git_info(root), "metrics": metrics,
                       "unread": _unread(counts),
-                      "excluded": [{**entry, "path": _shown(entry["path"])} for entry in left_out],
+                      "excluded": [{**entry, "path": shown(entry["path"])} for entry in left_out],
                       **({"gaps": gaps} if gaps else {}),
                       **({"excluded_unknown": unknown} if unknown else {}), "reading": "not-started"}
             writer.finish(header)

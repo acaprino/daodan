@@ -377,6 +377,23 @@ def _inside(rel: str, root: str) -> bool:
     return root == "." or rel == root or rel.startswith(root + "/")
 
 
+def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
+    """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
+    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`packages`, and
+    `cause` when its source gave none of its own). An installation only offered (`optional`) is no job's for the folder."""
+    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
+    out = []
+    for gap in gaps:
+        lacking = sorted({p["name"] for p in apt if _inside(gap.get("path") or ".", p["root"])}) if (
+            gap.get("kind") == "model_failed" and gap.get("source") in models) else []
+        cause = gap["cause"] if gap.get("cause") not in (None, gap.get("detail")) else "system prerequisites not applied"
+        out.append({**gap, "cause": cause, "packages": lacking,
+                    "detail": f"{gap.get('detail') or ''} It ran without the system packages the CI installs for "
+                              f"this folder ({', '.join(lacking)}): the pre-map installs none.".strip()}
+                   if lacking else gap)
+    return out
+
+
 def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dict]:
     """Each unit's `run`: whether its model or index runs project code, and why; and the gap of what Daodan
     reads without running it."""
@@ -542,7 +559,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v7",
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3"]
     if module_graph in sources:
         value.append("package-ecosystems-v2")
@@ -572,6 +589,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
         value.append("make-command-files-v5")
     if npm in sources:
         value.append("npm-command-files-v2")
+        value.append("npm-manager-gaps-v1")
     if compose in sources:
         value.append("compose-command-files-v6")
     if dockerfile in sources:
@@ -587,6 +605,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
         value.append("renovate-ended-v1")
         value.append("renovate-preset-hosts-v1")
         value.append("gitlab-computed-services-v1")
+        value.append("ci-unstarted-services-v1")
     if maven in sources:
         value.append("maven-managed-versions-v1")
         value.append("maven-starts-v1")
@@ -777,6 +796,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     if module_graph in sources:
         gaps.extend(module_graph.missing_units(record, context.inventory, gaps))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
+    gaps = _prerequisites(record, gaps, {s["source"] for s in statuses if s.get("rank") == "model"})
     record["gaps"] = (gaps + _run_facts(record, context, gaps) + _coverage(record, context)
                       + _unlisted(store.get("unread") or {}))
     return record

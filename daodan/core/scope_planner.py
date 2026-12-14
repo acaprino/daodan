@@ -16,6 +16,7 @@ import time
 
 from daodan.core import edge_view
 from daodan.core import confinement
+from daodan.core import file_inventory
 from daodan.core import premap
 from daodan.core import resolve_edges
 from daodan.core import retrieval
@@ -148,8 +149,8 @@ def _stamp(path):
 
 def _verify_source(store, boundaries):
     root, target, perimeter = source_reader._binding(store)
-    actual = {p.relative_to(root).as_posix() for p in snapshot.iter_files(target, perimeter)
-              if _inside(p.relative_to(root).as_posix(), boundaries)}
+    actual = {rel for rel in file_inventory.inventoried_paths(target, root, store.get("gaps"), perimeter)
+              if _inside(rel, boundaries)}
     expected = {p for p in store.iter_paths() if _inside(p, boundaries)}
     if actual != expected:
         raise ValueError("stale source inventory; refresh the snapshot")

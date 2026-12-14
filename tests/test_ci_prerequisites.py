@@ -44,7 +44,9 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
                        {"daodanUbuntu": None, "run": "apt install unknown"},
                        {"run": "uv run poe cicd-check"}])
     fact, unknown = record["ci_steps"]
-    assert [gap["path"] for gap in record["gaps"]] == [WORKFLOW + "#jobs.check.steps.2"]
+    # the wrapper (`poe`) runs the tests out of Daodan's sight: the job says the install is offered, not chosen
+    assert [gap["path"] for gap in record["gaps"]] == [WORKFLOW + "#jobs.check.steps.2", WORKFLOW + "#jobs.check"]
+    assert "tesseract-ocr, tesseract-ocr-eng" in record["gaps"][1]["detail"]
     assert fact["packages"] == ["tesseract-ocr", "tesseract-ocr-eng"] and "run" not in fact
     # An unresolved condition is not an absence (C01.3): its literal installation is offered, never selected.
     assert unknown["packages"] == ["unknown"] and unknown["optional"]

@@ -273,7 +273,7 @@ def find_importing_modules(symbol: str, source_module: str, search_paths: list[P
             exports = {}
             for rel, entry in store.iter_file_headers_only():
                 path = root / rel
-                if source_module not in entry.get("imports", ()) or is_excluded(path, DEFAULT_EXCLUDES):
+                if source_module not in entry.get("imports", ()):
                     continue
                 targets = _module_targets(store.connection, rel).get(source_module, ())
                 if targets:
@@ -443,8 +443,7 @@ def find_all_usages_batch(
     coverage = semantic_index["coverage"]
     lines = {rel: content.splitlines() for rel, content in text.items()}
     searched = {rel for rel in text if Path(rel).suffix.lower() in SEARCH_EXTENSIONS
-                and not _is_same_file(str(root / rel), source_file)
-                and not is_excluded(root / rel, DEFAULT_EXCLUDES)}
+                and not _is_same_file(str(root / rel), source_file)}
     by_symbol: dict[str, list[UsageLocation]] = {s: [] for s in valid_symbols}
     declarations = semantic_index["declarations"]
     target_ids = {symbol: {identity for identity, item in declarations.items()

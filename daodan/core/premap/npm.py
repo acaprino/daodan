@@ -5,7 +5,8 @@
 installs, runs a script or reaches a registry. `read` keeps the lockfile's answer, else the other, and gives
 the units (the root and the workspaces npm resolves), from the lockfile only the workspace with its members
 and the edges between units, also to a package a `file:` dependency links to a folder of the project
-(`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap), and each unit's
+(`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap, which names the manager when
+the folder's is pnpm, Yarn or Bun, whose lockfile and `workspace:` links npm does not read), and each unit's
 `config.entry_files`: the files its `main`, `module`, `browser`, `bin` and `exports` name, relative to the
 project's root, as written (a build output the snapshot does not hold stays as declared).
 The same answer confirms scripts, with their declaration lines from the manifest.
@@ -177,17 +178,24 @@ def read(context, commands, results):
         if locked and linked is None:
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": "npm query :link did not answer. Check the lockfile and retry to get local links."})
-        if not locked and any(spec.startswith(("file:", "link:")) for _, _, spec in
-                              npm_lock.dependencies(manifests.get(folder, {}))):
-            gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": "npm query could not resolve local links. Supply the package lockfile and retry."})
+        manager = npm_start.runner(folder, context.inventory, managers)
+        specs = [spec for _, _, spec in npm_lock.dependencies(manifests.get(folder, {}))]
+        # `workspace:` is no npm protocol: with no lockfile or packageManager naming it, the manager is another one
+        if manager == "npm" and any(spec.startswith("workspace:") for spec in specs):
+            manager = "another package manager (pnpm, Yarn or Bun), as its workspace: links say,"
+        other = f"{manager} manages this folder, and npm query reads neither its lockfile nor its workspace"
+        if not locked and any(spec.startswith(("file:", "link:", "workspace:")) for spec in specs):
+            gaps.append({"kind": "model_partial", "path": folder, "detail": (
+                f"{other}: the local links (file:, link:, workspace:) between units are not read." if manager != "npm"
+                else "npm query could not resolve local links. Supply the package lockfile and retry.")})
         root_node = next((n for n in local if not n.get("location")), None)
         if root_node is None or not root_node.get("workspaces"):
             continue
         top = place(root_node)
         if not locked:
-            gaps.append({"kind": "model_partial", "path": top,
-                         "detail": "npm query answered without the lockfile. Supply it to resolve workspace members."})
+            gaps.append({"kind": "model_partial", "path": top, "detail": (
+                f"{other}: its members and the links between them are not read." if manager != "npm"
+                else "npm query answered without the lockfile. Supply it to resolve workspace members.")})
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location"))})

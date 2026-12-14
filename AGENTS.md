@@ -8,14 +8,6 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
-## Strumenti ufficiali con un difetto (la regola del proprietario, 2026-12-10)
-
-Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un difetto misurato, la correzione vive in un fork del proprietario (`acaprino/<strumento>`, come `acaprino/stack-analyzer-daodan`): un ramo che parte dal rilascio ufficiale e porta solo la correzione, da cui Daodan prende il sorgente o il rilascio a commit e hash fissati. Mai una patch nel repository di Daodan: una patch poggia su codice che cambia sotto di noi. Dove nemmeno un fork si presta, Daodan dichiara il buco con la causa.
-
-- Ogni fork e ogni buco ha una riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
-- Chi aggiunge un fork o un buco aggiunge la riga e propone la correzione a monte, dal ramo del fork, così la differenza ha una scadenza.
-- Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si torna al rilascio ufficiale e si toglie il fork o il buco, come dice il registro.
-
 ## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
 
 «Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.
@@ -23,6 +15,30 @@ Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un dif
 - Una riga entra solo con tutte e quattro: la versione letta dallo strumento ufficiale (la risoluzione dei moduli di Node, il semver di npm), mai dedotta a mano; un parametro che lo strumento stesso legge, documentato o letto nel suo sorgente pubblicato, con il file scritto accanto; il comportamento misurato su un progetto reale, con il log nel benchmark; un test.
 - Ogni riga ha la sua riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md), che porta anche il protocollo («Regole per versione: come si mantengono»): chi aggiorna uno strumento, e comunque una volta al mese, lo segue e aggiorna la data.
 - «La necessità di gestire dimensionamento e visibilità della memoria è fondamentale nella creazione, aggiornamento e manutenzione di un expert/launcher.» Chi crea, aggiorna o mantiene un esperto o un launcher (uno specialista di `daodan/core/preparation/`, un osservatore di `daodan/core/dynamic/`, un analizzatore di `daodan/core/indexers/`) scrive nel suo file tre cose: con che cosa il suo strumento conta CPU e memoria nel container (quelle date al passo o quelle della macchina), quale parametro dello strumento riceve la forma del container (`container.shape`) o perché non serve, e come un processo chiuso per memoria arriva alla persona come causa. Uno strumento che conta quelle della macchina e non ha un parametro è una riga del registro.
+
+## Evoluzione coordinata del controllo delle dipendenze (la regola del proprietario, 2026-12-13)
+
+Il controllo di sicurezza delle dipendenze (passo 9, `daodan/security/`) consuma l'inventario che i passi precedenti
+producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere. Vedi
+[l'ADR](docs/adr/2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md).
+
+- Il passo 9 non scansiona il repository, non legge manifesti o lockfile, non installa, non risolve di nuovo le versioni,
+  non esegue strumenti di build e non avvia il progetto: usa solo i fatti già registrati da Daodan (lettori e modelli
+  dei passi 3–4, preparazione e installazione in Kiri, indici del passo 6, osservazioni del passo 7) e il catalogo.
+  Un fatto che manca si aggiunge al passo che ne è proprietario, mai in `daodan/security/`.
+- Le versioni si confrontano solo con il motore condiviso `daodan/core/versions.py`, lo stesso di installazione,
+  preparazione e riconoscimento. Un confronto scritto altrove è un difetto.
+- Chi introduce o estende un linguaggio, un framework, un gestore di pacchetti, uno strumento di build, un runtime,
+  un indicizzatore SCIP, un osservatore dinamico, un programma esterno, una libreria nativa, un sistema operativo o un
+  formato di distribuzione scrive nella stessa modifica la sua copertura di sicurezza, che è un criterio di
+  completamento: (1) quali dipendenze diventano identificabili; (2) quali campi entrano nell'inventario e con quale
+  prova; (3) se l'identità (ecosistema, nome, PURL) è già nel registro `daodan/core/ecosystems.py`; (4) se
+  `versions.py` conosce lo schema di versione; (5) quale fonte di avvisi la copre, con licenza verificata;
+  (6) se il registro va esteso; (7) se serve un adattatore del catalogo; (8) test, App e documentazione da aggiornare.
+- Un ecosistema già coperto si riusa senza toccare il passo 9 (un nuovo framework su npm non cambia nulla). Dove manca
+  il supporto, la modifica dichiara la lacuna (un componente `unsupported_ecosystem` resta visibile nell'inventario) e
+  aggiunge la sua riga in [`docs/plans/copertura-dipendenze.md`](docs/plans/copertura-dipendenze.md) con il lavoro da
+  fare.
 
 ## Principi di lavoro
 

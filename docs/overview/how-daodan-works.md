@@ -166,7 +166,7 @@ Nothing is indexed yet. Every later step needs one file list with known language
 
 | Substep | What it does |
 |---|---|
-| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …), dot folders except `.config`, `.github`, `.maestro` and `.mise` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
+| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …) but those Git tracks a file in and Linguist does not call vendored, dot folders except `.config`, `.github`, `.maestro` and `.mise` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
 | **1.2 · Name environment files** | No file is left out because its name suggests a secret. `daodan.secrets` says by name alone which files are environment files (such as `.env`, `.env.*` and `*.env`), so that one with no known extension, such as `.env.local`, still gets its row, with no language ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). |
 | **1.3 · Detect languages** | Maps extensions to languages and settles ambiguous ones by content (`.ts`, `.sql`, `.h`). |
 | **1.4 · Mark exclusions and unread files** | Lists vendored, generated, documentation and binary files under `excluded`, a note for later steps (step 2 still reads them). Counts under `unread` the files no reader reads. |

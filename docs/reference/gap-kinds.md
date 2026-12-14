@@ -54,7 +54,7 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 | --- | --- | --- | --- |
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py`, `daodan/core/module_derive.py` | a unit's folder is not in the inventory | include the unit's folder and rescan |
-| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, or a `setup.cfg` option takes its requirements from another file | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry |
+| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, or the entry points of a `setup.cfg` or a `setup()` call are not read (cause `entry points not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs in `pyproject.toml` (`[project.scripts]`) |
 | `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool | check the member path and the build tool's output |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
@@ -76,9 +76,9 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped; a failure the source named at that file or its folder is the gap instead, and so, while the source has not run, is a `manifest_unreadable` of any source at that very file | by the source's state: read its output (it ran), check that the file is in the snapshot (nothing to run), complete the scan in the container (not run), complete it and check the build tool's diagnostics (failed or unavailable), check the stack record (not selected) |
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
-| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others) | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
+| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others) | a build tool's or framework's model command failed; inside the root of a suite whose CI job installs system packages (an installation only offered does not count), `__init__.py` adds the `packages` the pre-map ran without, and cause `system prerequisites not applied` when the source gave none | check the pre-map tool diagnostics and rerun the model in the container |
 | `image_build_unstated` | `dockerfile.py` | no Compose service or CI step builds a Dockerfile, and its folder as the context lacks a source of its COPY or ADD: no start | state the build (context and arguments) in a Compose file or a CI step |
-| `model_partial` | `angular_workspace.py`, `autotools.py`, `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `go.py`, `gradle.py`, `lerna.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `renovate.py`, `zig.py` | the model command answered in part | check the missing model inputs and rerun the tool in the container, or follow the source's own remedy |
+| `model_partial` | `angular_workspace.py`, `autotools.py`, `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `go.py`, `gradle.py`, `lerna.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `renovate.py`, `zig.py` | the model command answered in part; for `renovate.py`, also a service of a CI job it does not place on an Ubuntu runner (a `container:` job, an unresolved condition or runner, a GitLab job with `rules`, `only`, `except` or `when`), which does not start, and a job that installs APT packages no installation bound to a suite chooses and runs no command Daodan reads as a test runner; a CI file's `model_partial` does not make the security report partial | check the missing model inputs and rerun the tool in the container, or follow the source's own remedy |
 | `not_executed` | `__init__.py`, `make.py`, `npm_lock.py`, `autotools.py`, `python_build.py`, `daodan/core/build_units.py` | a build script, install script, makefile or build backend is not run or read: what it generates is unknown | where the source states one: declare the metadata, name or package folders statically (`pyproject.toml`, `setup.cfg`, a literal `setup()` argument), or include the Autoconf input and run Autotools in the container |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
@@ -221,6 +221,7 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
 | `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
+| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
 | `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
@@ -301,7 +302,7 @@ saved map never starts a scan.
 
 ## `assemble_graph`
 
-Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marked *runtime* are
+Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marked *runtime* are
 `pipeline.RUNTIME_GAPS`.
 
 | Kind | Cause | Remedy |
@@ -317,6 +318,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marke
 | `routes-not-joined` | HTTP calls that no route answers | |
 | `tests-not-run` (runtime) | a test command did not run | |
 | `not-observed` (runtime) | no edge of the language was observed in a run | |
+| `observed-earlier` (runtime) | the observed calls of the language are of a run before this analysis, whose dynamic step did not observe it (unavailable, failed, off, or ran none of its commands): the graph is not `ready` | |
 | `files-not-executed` (runtime) | files of the language that no run executed | |
 | `observed-conflict` (runtime) | observed calls that contradict the static graph | |
 

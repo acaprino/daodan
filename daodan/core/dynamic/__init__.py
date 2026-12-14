@@ -359,6 +359,17 @@ def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:
     return list(found.values())
 
 
+def unplanned(picks: list[dict], planned: dict) -> list[dict]:
+    """A `not_planned` gap for each pick the observer's combined plan holds no run of and says nothing about: it does
+    not run (two suites planned together, one absorbed by the other)."""
+    held = {(slot(run), run.get("declared_in")) for run in planned["runs"]}
+    said = {gap.get("path") for gap in planned["gaps"]} - {None}
+    return [{"kind": "not_planned", "path": one.get("declared_in"), "root": slot(one)[0], "runner": slot(one)[1],
+             "detail": f"{slot(one)[0]} ({slot(one)[1]}, {one.get('declared_in') or 'the convention'}): chosen to run, "
+                       "and the observer's plan of the chosen commands together holds no run of it: it does not run"}
+            for one in picks if (slot(one), one.get("declared_in")) not in held and one.get("declared_in") not in said]
+
+
 def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
     """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay."""
     alternatives = [one for group in offered.values() for one in group]
@@ -1375,6 +1386,11 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 continue
             picks = picked(alternatives, choices)
             planned = dict(plan(_planned(record, alternatives, picks), files, read))
+            absorbed = unplanned(picks, planned)
+            for gap in absorbed:  # a receipt and a gap: a choice never vanishes
+                work.append({"analyzer": entry, "root": gap["root"], "runner": gap["runner"],
+                             "declared_in": gap["path"], "state": "not_planned", "outcome": "none"})
+                say(gap["detail"], gap, entry)
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
             egress.declare(project, planned["declared"]["where"])  # the requests name the files
             suites = {(slot(one), one["declared_in"]): key[-1] for key, one in command_slots(alternatives)}
@@ -1410,10 +1426,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 bus.emit("analyzer.finished", f"{entry}: test execution reused", step=STEP, analyzer=entry,
                          languages=wanted, fresh=True)
                 continue
-            if planned["runs"] and not retry:  # nothing of it was asked: no gap, nothing starts
-                left(wanted, "not-run", "none of its commands was chosen to run")
-                bus.emit("log", f"{entry}: none of its commands was chosen to run", step=STEP, analyzer=entry,
-                         level="debug", languages=wanted)
+            if planned["runs"] and not retry:  # nothing of it was asked, or what was is absorbed: nothing starts
+                why = "; ".join(gap["detail"] for gap in absorbed) or "none of its commands was chosen to run"
+                left(wanted, "not-run", why)
+                bus.emit("log", f"{entry}: {why}", step=STEP, analyzer=entry, level="debug", languages=wanted)
                 continue
             bus.emit("analyzer.started", f"{entry} for {', '.join(wanted)}", step=STEP, analyzer=entry,
                      languages=wanted)

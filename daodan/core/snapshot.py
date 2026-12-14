@@ -58,7 +58,6 @@ import json
 import os
 import re
 import shutil
-from stat import S_ISREG
 import sys
 import tempfile
 import time
@@ -622,28 +621,8 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
     )
     old = file_headers(manifest)
     structural_refresh = manifest.get("parser_fingerprint") != parser_fingerprint()
-    # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added:
-    # a file too large, one that is not regular, one whose name is not UTF-8, and one the snapshot could not read
-    # (its header's `gaps`) for as long as it still cannot be opened.
-    unread = {gap.get("path") for gap in manifest.get("gaps") or () if gap.get("kind") == "file_unreadable"}
-    current: dict[str, Path] = {}
-    for path in iter_files(target):
-        try:
-            status = path.lstat()
-            if status.st_size > MAX_FILE_BYTES or not S_ISREG(status.st_mode):
-                continue
-        except OSError:
-            continue
-        rel = relative_to_root(path, root)
-        if file_inventory._shown(rel) != rel:
-            continue
-        if rel in unread and rel not in old:
-            try:
-                if confinement.read_source(root, path, MAX_FILE_BYTES) is None:
-                    continue
-            except (OSError, ValueError):
-                continue
-        current[rel] = path
+    # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added.
+    current = file_inventory.inventoried_paths(target, root, manifest.get("gaps"))
 
     added, removed, modified, unchanged = [], [], [], []
     for rel, entry in old.items():
@@ -1669,12 +1648,7 @@ def cmd_scope(args: argparse.Namespace) -> int:
     sets = {"parsed_source": 0, "configuration_and_documentation": 0, "presentation": 0}
     languages: dict[str, int] = {}
     files = 0
-    for path in iter_files(target, perimeter):
-        try:
-            if path.stat().st_size > MAX_FILE_BYTES:
-                continue
-        except OSError:
-            continue
+    for path in file_inventory.inventoried_paths(target, root, perimeter=perimeter).values():
         files += 1
         suffix = path.suffix.lower()
         # By extension alone: this runs before the user has confirmed anything,

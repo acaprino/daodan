@@ -13,6 +13,8 @@ and URL sources of either. Each script of `[project.scripts]` (PEP 621, read wit
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
+The entry points of a `setup.cfg` (`[options.entry_points]`, `options.entry_points`) or of a `setup()` call
+(`entry_points=`) are not read: a `manifest_partial` gap names them, so a missing start is never a silence.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from pathlib import PurePosixPath
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v10", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v11", "reader"
 
 
 def _join(root: str, folder: str) -> str:
@@ -55,6 +57,12 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     if isinstance(backend.get("module-root"), str):
         found.append(backend["module-root"])
     return found, package_dir
+
+
+def _entry_points_unread(rel: str) -> dict:
+    return {"kind": "manifest_partial", "path": rel, "cause": "entry points not read",
+            "detail": f"The entry points {rel} declares are not read: their programs are no start and no entry.",
+            "remedy": "Declare the programs in pyproject.toml ([project.scripts], [project.gui-scripts])."}
 
 
 def _strings(value) -> list[str]:
@@ -128,6 +136,8 @@ def run(context):
                                 "needs_build": False} for script in sorted(poetry)]
             elif name == "setup.cfg":
                 parser, groups = python_manifests.document(inventory, rel, text)
+                if parser.has_section("options.entry_points") or parser.has_option("options", "entry_points"):
+                    gaps.append(_entry_points_unread(rel))
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 value = parser.get("options", "package_dir", fallback="")
@@ -143,6 +153,8 @@ def run(context):
             else:
                 values = python_manifests.document(inventory, rel, text)
                 groups = list(python_manifests.setup_groups(values))
+                if "entry_points" in values:
+                    gaps.append(_entry_points_unread(rel))
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}

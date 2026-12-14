@@ -39,6 +39,6 @@ source. The technology specialist targets the restored environment. Measure star
 
 ## Related
 
-- [Run project commands for observation only when the person asks](2026-12-12-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
 - [Restore dependencies before execution](2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)

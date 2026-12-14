@@ -1,6 +1,7 @@
 """Which producer gaps can hide a dependency. Unrelated gaps in the graph have no bearing on coverage."""
 
 from daodan.core.ecosystems import REGISTRY
+from daodan.core.premap import renovate
 
 PACKAGE_READERS = {"modules.py", "renovate", "stack-analyser"} | {
     reader for spec in REGISTRY.values() for reader in spec.readers
@@ -11,6 +12,14 @@ INVENTORY_GAPS = {"manifest_unreadable", "compose_not_read", "malicious_dependen
                   "local_dependency_refused", "restore_failed", "dependency_unresolved"}
 
 
+def _ci_partial(reader: str, kind: str, path: str) -> bool:
+    """A part of a CI file Renovate's reader leaves unread (`model_partial`: a job's services, its tests, an
+    installation): what the jobs run, never a dependency it hides."""
+    file = path.partition("#")[0]
+    return reader == renovate.NAME and kind == "model_partial" and (
+        file == renovate.GITLAB or file == renovate.WORKFLOWS or file.startswith(renovate.WORKFLOWS + "/"))
+
+
 def coverage_gaps(stack, facts):
     for owner in (facts, stack):
         for gap in owner.get("gaps", ()):
@@ -18,7 +27,7 @@ def coverage_gaps(stack, facts):
             reader = (gap.get("source") or "").partition("@")[0]
             if kind in INVENTORY_GAPS:
                 reason = kind
-            elif reader in PACKAGE_READERS and kind in FAILURES:
+            elif reader in PACKAGE_READERS and kind in FAILURES and not _ci_partial(reader, kind, gap.get("path") or ""):
                 reason = "node_installation_unavailable" if reader == "npm-installed" else kind
             else:
                 continue

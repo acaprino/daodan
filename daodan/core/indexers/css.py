@@ -179,13 +179,12 @@ def structure(record: dict) -> dict:
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
           paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> dict:
-    """The analyzer's run: the graph over `files` outside dependency directories, all Node parsers and project tools
-    exclusively inside Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
+    """The analyzer's run: the graph over `files`, the snapshot's (its perimeter already left dependency directories
+    out), all Node parsers and project tools exclusively inside Daodan's container (`SandboxSession`,
+    `egress.preflight`), never on the host."""
     from daodan.core import sandbox_factory
     from . import runtime
     project_dir = Path(project_dir).resolve()
-    files = [rel for rel in files
-             if not any(part in DEPENDENCY_DIRS or part.startswith(".") for part in rel.split("/"))]
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     try:
         runtime.memory(NAME, MIN_FREE)

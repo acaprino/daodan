@@ -33,7 +33,10 @@ a second command reads each workflow in the container's
 copy (Git tracks it; the snapshot leaves dot folders out) with Renovate's own YAML library (`YAML`, the `yaml`
 package Renovate pins, beside the Renovate that runs): `services`, each service a job declares (`jobs.<id>.services`)
 as the file writes it, with `host`, where the job's steps reach it (GitHub's rule: localhost on the runner, its name
-from a job that runs in a container), and `job_env`, the variables the workflow and the job give the steps;
+from a job that runs in a container), and `job_env`, the variables the workflow and the job give the steps. The service
+of a job the evaluator does not place on an Ubuntu runner (one in a `container:`, or whose condition or runner it
+cannot resolve) is reported all the same, as one of a GitLab job with `rules`, `only`, `except`, a `when` or `tags`:
+only a job proven foreign (`_foreign`) is left out, and the job's verdict is the `ci_jobs` facet's;
 `compose`, each `docker compose up` a step runs (`_steps`) or an npm test script does (`compose.scripts`), itself or
 in the shell scripts it runs (`compose.started`), which `premap/compose.py` reads with Compose itself. A service whose image is empty does not start, and is none.
 
@@ -656,7 +659,9 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's and those the
-    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes."""
+    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job that
+    installs APT packages and runs no entry offers them by folder (`_unlinked`), and, while the project has tests, is a
+    fact with the packages (`wrapped`, `_wrapped`): a wrapper may run the tests without them."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     facts, top, where, default = [], _env(doc), _directory(doc), _shell(doc)
@@ -673,9 +678,14 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
-        # A wrapper may hide the test command. Offer the installation by folder, without selecting it.
+        # A wrapper may hide the test command. Offer the installation by folder, without selecting it, and say so.
         unlinked = not any(tested) and not any(inside)
         offered = set()  # (step, suite): an unresolved condition left the step's installations as that suite's offer
+        wanted = sorted({name for step, (names, _) in zip(steps, installs)
+                         if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
+            unlinked and tests) else []
+        if wanted:
+            facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
@@ -966,6 +976,10 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
         tested = [_tests_of(line, ".", tests, read) for _, line in lines]
         unlinked = not any(tested)
         offered = set()
+        # A wrapper may hide the test command, as in a workflow's job (`_ci_steps`)
+        if wanted := sorted({name for _, line in lines for name in system_packages.extract(line)[0]}) if (
+                unlinked and tests and not guarded) else []:
+            facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": wanted})
         for number, (here, line) in enumerate(lines):
             if unlinked:
                 reason = GITLAB_UNRESOLVED if guarded else None
@@ -1056,6 +1070,18 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
     return found, gaps
 
 
+def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
+    """The gap of each job that installs APT packages and runs no command Daodan reads as a test runner, for the
+    packages no installation bound to a suite chooses (`system_packages.installations`): a wrapper may run the tests,
+    and then they run without them."""
+    chosen = {name for one in prepares if not one.get("optional") for name in system_packages.requested(one["argv"]) or ()}
+    return [{"kind": "model_partial", "path": job["declared_in"], "detail": (
+                f"the job installs {', '.join(names)} with APT and runs no command Daodan reads as a test runner: if a "
+                "wrapper (make, tox, a script) runs the tests, the installation is offered, not chosen, and the tests "
+                "run without it")}
+            for job in jobs if (names := [name for name in job["wrapped"] if name not in chosen])]
+
+
 def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[dict]]:
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
     verdict on it (`ci_jobs`), as facets, and a gap for a workflow the library could not read."""
@@ -1095,8 +1121,10 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
                 for item in before if "cause" in item and not item.get("tests"))
-    before = [item for item in before if "cause" not in item or item.get("tests")]
+    wrapped = [item for item in before if "wrapped" in item]
+    before = [item for item in before if ("cause" not in item or item.get("tests")) and "wrapped" not in item]
     before, prepares = system_packages.installations(before, [*tests, *declared])
+    gaps.extend(_wrapped(wrapped, prepares))
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),
