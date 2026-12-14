@@ -130,9 +130,6 @@ def test_project_scripts_give_a_start_and_an_entry(tmp_path):
     assert any(r.get("label") == "mytool" and r.get("symbol") == "pkg/cli.py::main" for r in rows), seen
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A setuptools project whose only declared command is a `setup.cfg` `console_scripts` entry point gets no start, "
-    "no entry row and no gap saying the entry points were not read (F13, R3-16)"))
 def test_setup_cfg_console_scripts_give_a_start_and_an_entry_or_a_gap(tmp_path):
     """`setup.cfg` `[options.entry_points] console_scripts = mytool = pkg.cli:main`, with `pkg/cli.py` `def main()`.
     Correct: a start `mytool` and an entry row on `pkg/cli.py::main`, or a gap naming the unread entry points."""
