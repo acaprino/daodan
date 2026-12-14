@@ -135,17 +135,15 @@ def _module_targets(db, rel):
 
 def find_usages(store, db, symbols, source_file, project_root, *, limit=None, observations=None):
     """Count complete matches on disk, then decode only the requested sample."""
-    from daodan.core.usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, DEFAULT_EXCLUDES,
-                                          is_excluded, _is_same_file, _importing_symbols, _text_matches,
-                                          _exported_names, _import_matches)
+    from daodan.core.usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, _is_same_file,
+                                          _importing_symbols, _text_matches, _exported_names, _import_matches)
     root = Path(store["root"])
     source_key = next((rel for rel in store.iter_paths() if _is_same_file(str(root / rel), source_file)), None)
     # Paths/coverage are small inventory metadata; semantic records stay in SQLite.
     coverage = {rel: _unpack(payload) for rel, payload in db.execute("SELECT file,payload FROM q_cover ORDER BY file")}
     searched = {rel for rel, entry in coverage.items() if entry.get("verified_source")
                 and Path(rel).suffix.lower() in SEARCH_EXTENSIONS
-                and not _is_same_file(str(root / rel), source_file)
-                and not is_excluded(root / rel, DEFAULT_EXCLUDES)}
+                and not _is_same_file(str(root / rel), source_file)}
     db.execute("CREATE TEMP TABLE usage_searched(file TEXT PRIMARY KEY)")
     db.executemany("INSERT INTO usage_searched VALUES(?)", ((rel,) for rel in searched))
     db.execute("""CREATE TEMP TABLE usage_matches(seq INTEGER PRIMARY KEY,symbol TEXT,file TEXT,

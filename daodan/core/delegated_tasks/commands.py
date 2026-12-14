@@ -268,16 +268,22 @@ def _modules(graph: dict) -> list[dict]:
 
 def _tracked(inventory) -> tuple[dict, str | None]:
     """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
-    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never one in a dependency folder, a link, one longer
-    than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
+    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never one in a dependency
+    folder the snapshot's perimeter leaves out (`tree_scope.Perimeter`), a link, one longer than the snapshot reads;
+    binary files are told apart as Git does (`source_files.git_binary`)."""
     from daodan.core import source_files
-    from daodan.core.tree_scope import DEPENDENCY_DIRS
+    from daodan.core.tree_scope import DEPENDENCY_DIRS, Perimeter
     names, why = source_files.git_tracked(inventory.root)
-    sizes = {}
+    perimeter, sizes = None, {}
     for rel in names:
         parts = rel.split("/")
-        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts):
+        if rel in inventory.headers:
             continue
+        depth = max((at for at, part in enumerate(parts[:-1], 1) if part in DEPENDENCY_DIRS), default=0)
+        if depth:
+            perimeter = perimeter or Perimeter(inventory.root)
+            if not perimeter.covers(inventory.root.joinpath(*parts[:depth], "probe")):
+                continue
         path = inventory.root.joinpath(*parts)
         try:
             status = os.lstat(path)
@@ -658,7 +664,10 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
         why = grounds.command(one, trusted=trusted)
         if why is None and one["kind"] == "prepares":
-            if project is None:
+            if system_packages.invocation(one["argv"]) is None:
+                why = ("Daodan runs installations only in the forms it lists (APT and the package installers of "
+                       "system_packages.INSTALLERS): this command is not one of them")
+            elif project is None:
                 why = "an installation needs checked project evidence"
             elif one.get("status") == "confirmed":
                 if (one["root"], tuple(one["argv"]), place) not in installs:

@@ -286,6 +286,12 @@ def relative_to_root(path: Path, root: Path) -> str:
         return path.as_posix()
 
 
+def shown(rel: str) -> str:
+    """`rel` as text a store and a report can hold: itself, unless its name is not UTF-8. Such a name reaches Python
+    with surrogates, which SQLite does not bind and UTF-8 does not write: each is spelled as its escape."""
+    return rel.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def scope_record(perimeter: Perimeter, root: Path) -> dict:
     """
     What a perimeter left out, in the one shape the manifest and the scope
@@ -296,8 +302,9 @@ def scope_record(perimeter: Perimeter, root: Path) -> dict:
     return {
         "git_ignore": perimeter.git_ignore,
         "skipped": {
-            "dot_directories": [relative_to_root(path, root) for path in perimeter.dot_directories],
-            "links": [relative_to_root(path, root) for path in perimeter.links],
+            "dot_directories": [shown(relative_to_root(path, root)) for path in perimeter.dot_directories],
+            "dependency_directories": [shown(relative_to_root(path, root)) for path in perimeter.dependency_directories],
+            "links": [shown(relative_to_root(path, root)) for path in perimeter.links],
             "git_ignored": perimeter.git_ignored,
         },
     }

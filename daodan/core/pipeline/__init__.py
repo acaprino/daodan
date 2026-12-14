@@ -365,8 +365,15 @@ class AssembleGraph:
                              **({"install": left["install"], "remedy": left["install"]} if left.get("install") else {})}, language)
                 continue
             try:
+                earlier = (entry.get("coverage") or {}).get("observed") or {}
+                outcome = outcomes.get(language) or {}
+                # the rows of a run before this one, whose dynamic step did not observe the language
+                if dynamic is not None and earlier.get("edges") and outcome.get("state") != "observed":
+                    why = outcome.get("reason") or absent or "the dynamic step did not observe this language"
+                    detail = (f"{language}: the {earlier['edges']} observed calls are of an earlier run "
+                              f"({earlier.get('at') or 'time unknown'}), not of this analysis: {why}")
+                    say(detail, {"kind": "observed-earlier", "at": earlier.get("at"), "detail": detail}, language)
                 if not (dynamic or {}).get("skipped"):
-                    outcome = outcomes.get(language) or {}
                     AssembleGraph.observed(language, entry.get("coverage") or {}, outcome.get("reason") or absent,
                                            context.bus, say, outcome.get("remedy") or (dynamic or {}).get("remedy"))
                 files = (entry.get("coverage") or {}).get("files") or {}
@@ -675,7 +682,7 @@ def follow(manifest: Path, after: int = 0, limit: int | None = None) -> tuple[li
 
 
 # The gaps of `assemble_graph` that say what a run did not observe (`AssembleGraph.observed`).
-RUNTIME_GAPS = ("tests-not-run", "not-observed", "files-not-executed", "observed-conflict")
+RUNTIME_GAPS = ("tests-not-run", "not-observed", "observed-earlier", "files-not-executed", "observed-conflict")
 
 
 def runtime(manifest: Path) -> dict:
