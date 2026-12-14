@@ -1,0 +1,161 @@
+"""How a run's outcome reaches the person: the state of a start (`app.cjs`, `runner.outcome`), the screens of the map,
+the surface of a start, the image a preparation commits, and a suite that ran no test. A test marked `xfail` asserts
+the correct behaviour of a defect still open (its reason says which); once the defect is fixed it passes, the strict
+marker fails the run, and the marker goes. A test whose name says `documents` pins today's behaviour where the correct
+one waits for an owner's decision, named beside it.
+
+The driver's tests run `app.cjs` with Node on a server written here (Linux only: the driver reads /proc); the commit's
+test runs on the fake engine of `tests/test_codebase_map_container.py`."""
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core.dynamic import app, module_runtime, runner  # noqa: E402
+from daodan.core.dynamic import python as observer  # noqa: E402
+
+START = {"root": ".", "mode": "start", "declared_in": "package.json#scripts.start", "argv": ["npm", "run", "start"]}
+
+
+# ---------------------------------------------------------------------------------------- a start's state
+
+def drive(tmp_path: Path, name: str, limit: str, **more) -> dict:
+    """`app.cjs` run on a silent Node server listening on a port the system picks, with no declared port (`-`): the
+    driver's `app-0.json`."""
+    node = shutil.which("node") or "/usr/local/bin/node"
+    if sys.platform != "linux" or not Path(node).exists():
+        pytest.skip("app.cjs reads /proc and needs node: Modal's Linux image")
+    server = tmp_path / "server.js"
+    server.write_text("require('node:http').createServer((q, s) => s.end('ok')).listen(0);\n", encoding="utf-8")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("DAODAN_VERIFY_HTTP", "DAODAN_READY_WINDOW", "DAODAN_APP_ENV", "DAODAN_SERVE")}
+    out = tmp_path / name
+    command = f"{shlex.quote(node)} {shlex.quote(str(server))}"
+    subprocess.run([node, str(Path(runner.__file__).with_name("app.cjs")), str(out), "0", str(tmp_path), "-", limit,
+                    command], env={**env, **more}, capture_output=True, text=True, timeout=120, check=False)
+    path = out / "app-0.json"
+    if not path.is_file():
+        pytest.fail(f"setup: the driver wrote no app-0.json in {out}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_the_driver_finds_the_port_of_a_silent_server_when_it_verifies_http(tmp_path):
+    """With `DAODAN_VERIFY_HTTP=1` the silent server is `ready`, its port read from the process."""
+    verified = drive(tmp_path, "verified", "20", DAODAN_VERIFY_HTTP="1")
+    assert verified["state"] == "ready" and verified.get("port_source") == "process", verified
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "The driver looks for the port a start listens on only when it verifies HTTP, so a live backend that prints "
+    "nothing and declares no port is `no_address` and reported as not started (C10.3, R3-E.3)"))
+def test_the_driver_finds_the_port_of_a_silent_server(tmp_path):
+    """The same server without `DAODAN_VERIFY_HTTP`. Correct: `ready`, with the port found."""
+    plain = drive(tmp_path, "plain", "10")
+    assert plain["state"] == "ready" and plain.get("port") is not None, plain
+
+
+def outcome_of(tmp_path: Path, state: str) -> tuple[dict, list[dict]]:
+    """`runner.outcome` of a start whose driver wrote `state` (exit 0, port 8080)."""
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": state, "exit": 0, "port": 8080, "tail": ""}),
+                                         encoding="utf-8")
+    return runner.outcome(START, 0, None, "ended", tmp_path)
+
+
+def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
+    """A start the driver could not launch (`not_launched`): `not_started`, with `app_not_started`."""
+    entry, gaps = outcome_of(tmp_path, "not_launched")
+    assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == ["app_not_started"]
+
+
+@pytest.mark.parametrize("state,kind", [("no_address", "port_not_declared"), ("not_ready", "not_ready"),
+                                        ("exited", "app_not_started")])
+def test_documents_that_a_live_or_ended_start_is_not_started(tmp_path, state, kind):
+    """A start alive with no address, alive and not ready, or ended with exit 0: all `not_started`, each with its
+    gap."""
+    # Open decisions D2 (whether «ready» means the process serves or the app is healthy) and D6 (whether CLIs and
+    # workers are starts with a state of their own, `completed` or `running`): the states a start can end in follow.
+    entry, gaps = outcome_of(tmp_path, state)
+    assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == [kind]
+
+
+# ------------------------------------------------------------------------------- what the map shows of it
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "An observed page that answered HTTP 500 becomes a screen of the map like any other, and no field keeps its "
+    "status (C10.9, R3-E.9)"))
+def test_an_error_page_is_not_an_ordinary_screen():
+    """The exploration saw `/broken` answer 500 («500 Internal Server Error»). Correct: no screen for it, or the
+    screen keeps the status 500."""
+    from daodan.core import visual
+    observed = [{"root": ".", "pages": [{"url": "/broken", "title": "500 Internal Server Error", "status": 500,
+                                         "controls": []}]}]
+    screens = visual._collect_screens(".", {}, [], [], observed, {"/broken": "route:/broken"})
+    screen = screens.get("route:/broken")
+    assert screen is None or 500 in screen.values(), screen
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A start with no declared surface and no UI target is planned as `web`, and nothing says the surface is a "
+    "default (C10.10, R3-E.10)"))
+def test_a_start_with_no_declared_surface_says_so():
+    """`npm run start` with no surface stated. Correct: the planned start is not `web`, or it says the surface is a
+    default."""
+    start = {**START, "runner": "npm", "port": None, "needs_build": False}
+    [planned] = app.plan({"starts": [start]})["apps"]
+    assert planned["surface"] != app.WEB or "surface_defaulted" in planned, planned
+
+
+# ---------------------------------------------------------------------------- the image a preparation commits
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A preparation with both a generation step and CI steps with packages commits two containers under the same tag "
+    "`daodan-prepared-<token>`, so the first image loses its name (R1-F.5)"))
+def test_a_preparation_commits_each_image_under_its_own_name():
+    """The fake engine; a run with `generate` and one CI step installing `file`. Correct: one commit, or one name
+    per commit."""
+    import test_codebase_map_container as kit
+    from daodan.core import container, preparation
+    case = kit.FakeEngineTest("test_project_is_never_mounted_or_written_and_outputs_come_back")
+    case.setUp()
+    try:
+        step = {"declared_in": "w#s.0", "cwd": ".", "packages": ["file"]}
+        with container.beside([], {}, [step]):
+            case.run_operation(["exit", "0"], image=preparation.IMAGE, prepare=["exit", "0"], generate="true")
+        commits = [call for call in case.calls() if call[0] == "commit"]
+    finally:
+        case.doCleanups()
+    assert len(commits) <= 1 or len({call[2] for call in commits}) == len(commits), commits
+
+
+# ------------------------------------------------------------------------------------- a suite with no test
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A pytest run whose twelve tests were all skipped is `ran` with no gap, so a suite that tested nothing counts as "
+    "passed (C10.2, S7.5, R4-H3.1)"))
+def test_a_suite_whose_tests_were_all_skipped_is_told():
+    """`collected 12 items`, `12 skipped`, exit 0. Correct: a gap says no test ran, or the state is not `ran`."""
+    run = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "argv": ["-m", "pytest"]}
+    log = "collected 12 items\n\ntests/test_api.py ssssssssssss\n\n============ 12 skipped in 0.31s ============\n"
+    entry, gaps = observer._outcome(run, {"python": "3.12.3 1", "exit": "0 1"}, log, 1, "exited")
+    assert gaps or entry["state"] != "ran", (entry, gaps)
+
+
+def test_documents_that_a_gate_suite_with_no_test_found_fails():
+    """In the gate before a start, a command that exits 0 passes, and pytest's exit 5 (no test collected) fails."""
+    # Open decision D3: whether the modules' verification keeps a gate on the tests, and whether a red test blocks the
+    # start; what a suite with no test does to the start follows it.
+    verified = [{"path": "package.json#scripts.test"}, {"path": "pyproject.toml"}]
+    log = ("DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 0\n"
+           "DAODAN-MODULE 0 test 1\nDAODAN-MODULE 0 test 1 5\n")
+    checked = module_runtime.results(log, 0, verified)
+    assert checked[0] == {"path": "package.json#scripts.test", "state": "passed", "exit": 0}
+    assert checked[1] == {"path": "pyproject.toml", "state": "failed", "exit": 5}
