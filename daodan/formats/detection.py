@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import functools
 import json
 from pathlib import Path, PurePath
+import re
 import tomllib
 
 from . import register
@@ -105,7 +106,21 @@ def _catalogue() -> dict:
 def clear_catalogue_cache() -> None:
     """Drop the cached `linguist-catalog.json` contents after rebuilding the file."""
     _single_names.cache_clear()
+    linguist_expressions.cache_clear()
     _catalogue.cache_clear()
+
+
+@functools.cache
+def linguist_expressions() -> dict[str, re.Pattern]:
+    """Linguist's expressions of each list of paths (`vendor`, `documentation`), joined as Linguist joins them
+    (`Regexp.union`). A path is text with no grammar, so an expression is allowed on it (`AGENTS.md`); `catalog.check`
+    proves each compiles with `re`. An expression that holds for a dot directory the perimeter enters
+    (`register.READ_DOT_DIRECTORIES`) is left out: Linguist's `(^|/)\\.github/` keeps CI configuration out of its
+    language statistics, and that configuration is the project's own, the stack tool's evidence."""
+    return {table: re.compile("|".join(expression for expression in _catalogue()[table]
+                                       if not any(re.search(expression, name + "/")
+                                                  for name in register.READ_DOT_DIRECTORIES)))
+            for table in ("vendor", "documentation")}
 
 
 @functools.cache

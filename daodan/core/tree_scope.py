@@ -8,7 +8,11 @@ One rule, owned here, for every script that walks a tree:
   ignore it and git answers;
 - every directory whose name starts with a dot, but those whose files the
   stack tool reads (`file_formats.READ_DOT_DIRECTORIES`: `.github`, `.maestro`);
-- dependency and build directories, by name;
+- dependency and build directories, by name, but those Git tracks a file in and
+  Linguist does not call vendored: pypa/build keeps its own code in `src/build/`,
+  a Go project its packaging in `build/package/`, and the name is no reason to
+  drop what the project commits. A committed `node_modules/`, `vendor/` or
+  `dist/` is other people's code or a build, as Linguist says (`vendor.yml`);
 - every link, to a file or to a directory, whether or not its target exists.
 
 All four apply below the target. The target itself is analyzed as given, so
@@ -31,7 +35,8 @@ could not have its snapshot written.
 A script may read less than the perimeter. None reads more: a usage found in a
 file the snapshot never recorded is a citation no phase file can carry.
 
-Standard library only, and Daodan's register of file formats (`daodan.formats.register`).
+Standard library only, Daodan's register of file formats (`daodan.formats.register`) and Linguist's expressions
+of vendored paths (`daodan.formats.detection.linguist_expressions`).
 """
 
 from __future__ import annotations
@@ -43,7 +48,7 @@ import subprocess
 from pathlib import Path
 from typing import Iterator
 
-from daodan.formats import register as file_formats
+from daodan.formats import detection, register as file_formats
 
 __all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "work_tree", "workspace_glob"]
 
@@ -85,7 +90,8 @@ def program(name: str) -> str | None:
     return None
 
 # Dependency and build output. Git usually ignores these too. They are named
-# here because a project with no repository has no ignore rule to consult.
+# here because a project with no repository has no ignore rule to consult, and
+# because a build left untracked where no rule ignores it is not the project's.
 DEPENDENCY_DIRS = file_formats.DEPENDENCY_DIRECTORIES
 # The dot directories that are the project's own configuration, read by the stack tool: a CI workflow once never
 # reached the stack, and with it 31 of 88 technologies of the corpus.
@@ -179,6 +185,7 @@ class Perimeter:
         self._links: set[Path] = set()
         self._ignored_seen: set[Path] = set()
         self._unlisted: set[Path] = set()
+        self._tracked_dirs: frozenset[str] | None = None
 
     def _ask_git(self) -> tuple[frozenset[str], frozenset[str], str]:
         """
@@ -218,7 +225,7 @@ class Perimeter:
             if record and name not in _UNREPORTED:
                 self._dot.add(path)
             return True
-        if name in DEPENDENCY_DIRS:
+        if name in DEPENDENCY_DIRS and not self._committed(relative):
             if record and _key(relative) not in self._ignored_dirs:
                 self._dependency.add(path)
             return True
@@ -227,6 +234,32 @@ class Perimeter:
                 self._ignored_seen.add(path)
             return True
         return False
+
+    def _committed(self, relative: str) -> bool:
+        """Whether a dependency or build directory by name is the project's own: Git answered, tracks a file in it,
+        and Linguist does not call it vendored. Without Git nothing says so, and the name prunes it."""
+        if self.git_ignore != "applied" or _key(relative) in self._ignored_dirs:
+            return False
+        if detection.linguist_expressions()["vendor"].search(relative + "/"):
+            return False
+        return _key(relative) in self._tracked()
+
+    def _tracked(self) -> frozenset[str]:
+        """The directories below the base that hold a file Git tracks, asked once and only when a walk meets a
+        dependency or build directory Git does not ignore. Empty when Git does not answer: the name prunes then."""
+        if self._tracked_dirs is None:
+            dirs: set[str] = set()
+            git = git_executable()
+            try:
+                proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(self.base), "ls-files", "-z"],
+                                      capture_output=True, timeout=GIT_TIMEOUT_SECONDS) if git else None
+            except (OSError, subprocess.SubprocessError):
+                proc = None
+            for raw in proc.stdout.split(b"\0") if proc is not None and proc.returncode == 0 else ():
+                parts = raw.decode("utf-8", errors="surrogateescape").split("/")[:-1]
+                dirs.update(_key("/".join(parts[:depth])) for depth in range(1, len(parts) + 1))
+            self._tracked_dirs = frozenset(dirs)
+        return self._tracked_dirs
 
     def _ignores_file(self, path: Path, relative: str, record: bool) -> bool:
         if _key(relative) not in self._ignored_files:
@@ -298,7 +331,8 @@ class Perimeter:
     @property
     def dependency_directories(self) -> list[Path]:
         """The dependency and build directories the walk pruned by name and Git does not ignore, in a stable order:
-        what the project keeps of other people's code or of its builds (`vendor/`, a committed `dist/`)."""
+        what the project keeps of other people's code or of its builds (`vendor/`, a committed `dist/`, a `build/`
+        Git tracks nothing in)."""
         return sorted(self._dependency)
 
     @property

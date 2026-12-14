@@ -12,6 +12,7 @@ import tempfile
 
 from daodan.core import card_store
 from daodan.core import confinement
+from daodan.core import file_inventory
 from daodan.core import premap
 from daodan.core import semantic_store
 from daodan.core import snapshot
@@ -75,8 +76,7 @@ def _destination(manifest, out):
 
 def _inventory(store):
     root, target, perimeter = source_reader._binding(store)
-    current = {path.relative_to(root).as_posix() for path in snapshot.iter_files(target, perimeter)
-               if path.stat().st_size <= snapshot.MAX_FILE_BYTES}
+    current = set(file_inventory.inventoried_paths(target, root, store.get("gaps"), perimeter))
     if current != set(store.iter_paths()):
         raise ValueError("source inventory changed; refresh the snapshot before rendering")
     return current

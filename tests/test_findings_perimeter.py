@@ -42,9 +42,6 @@ def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
     assert state["state"] == "fresh", state
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A file over the snapshot's size limit (a `file_too_large` gap) makes the lexical index `failed` with «source "
-    "inventory changed», so every search of the project fails (F1, R3-1)"))
 def test_a_file_over_the_size_limit_leaves_the_index_fresh(tmp_path):
     """`app.py` and `data/big.sql` of 21 MB, over the limit. Correct: the index is `fresh`, the inventory's gap says
     the file was left out. Otherwise each search, and `refresh_working` at every change, fails."""
@@ -54,9 +51,6 @@ def test_a_file_over_the_size_limit_leaves_the_index_fresh(tmp_path):
                                        "snapshot_gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A file over the snapshot's size limit makes scope selection over the whole project refuse with «stale source "
-    "inventory» (F1, R3-1)"))
 def test_a_file_over_the_size_limit_leaves_scope_selection_working(tmp_path):
     """The second copy of the rule, `scope_planner._verify_source` over the boundary `.`, on the same project. Correct:
     it accepts the inventory, where the large file is a `file_too_large` gap."""
@@ -70,9 +64,6 @@ def test_a_file_over_the_size_limit_leaves_scope_selection_working(tmp_path):
     assert refused is None, {"refused": refused, "snapshot_gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Folders named `build` that Git tracks (pypa/build's `src/build`, Go's `build/package`) are dropped from the "
-    "inventory by name, with no trace in the snapshot's exclusions or scope (F1, R3-2 = R1-2)"))
 def test_tracked_build_folders_are_inventoried_or_named(tmp_path):
     """A Git repository that tracks `src/build/__main__.py` and `build/package/Dockerfile` beside `src/app/__main__.py`.
     Correct: each tracked file is inventoried, or its folder is named with a reason in `excluded` or `scope`."""
@@ -92,3 +83,22 @@ def test_tracked_build_folders_are_inventoried_or_named(tmp_path):
     dropped = [rel for rel, folder in (("src/build/__main__.py", "src/build"), ("build/package/Dockerfile", "build"))
                if rel not in paths and folder not in trace]
     assert not dropped, {"dropped": dropped, "paths": sorted(paths), "header": trace}
+
+
+def test_build_output_git_tracks_nothing_in_and_committed_dependencies_stay_out_and_are_named(tmp_path):
+    """The other side of the rule. In a Git repository, a `target/` Git tracks nothing in and a committed
+    `node_modules/` (other people's code, as Linguist says) stay out of the inventory; without Git a `build/` stays out
+    by its name. Each is named in the scope."""
+    project = files(tmp_path / "proj", {"main.go": "package main\n\nfunc main() {}\n",
+                                        "node_modules/a/index.js": "var a;\n"})
+    for argv in (["git", "init", "-q"], ["git", "add", "-A"]):
+        subprocess.run(argv, cwd=project, check=True, timeout=60)
+    files(project, {"target/debug/out.json": "{}\n"})
+    plain = files(tmp_path / "plain", {"app.py": "x = 1\n", "build/lib/app.py": "x = 1\n"})
+    found = {}
+    for name, folder in (("git", project), ("plain", plain)):
+        manifest = tmp_path / "out" / name / "manifest.sqlite"
+        snapshot.read_project(folder, manifest)
+        with open_snapshot(manifest) as store:
+            found[name] = (sorted(store.iter_paths()), store.get("scope")["skipped"]["dependency_directories"])
+    assert found == {"git": (["main.go"], ["node_modules", "target"]), "plain": (["app.py"], ["build"])}

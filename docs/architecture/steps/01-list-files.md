@@ -47,11 +47,14 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
      `.maestro`, `.mise`);
    - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
-     `vendor`, `venv`). Both lists are data of `daodan/formats/data/file-formats.json`;
+     `vendor`, `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
+     (`Perimeter._committed`): a `src/build/` or `build/package/` the project commits is walked, a committed
+     `node_modules/`, `vendor/` or `dist/` is not. Without Git the name prunes. Both lists are data of
+     `daodan/formats/data/file-formats.json`;
    - a symbolic link or a Windows junction, whether or not its target exists.
 
-   `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the links and the
-   count of ignored paths.
+   `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
+   and build folders Git does not ignore, the links and the count of ignored paths.
 3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
    folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
@@ -82,6 +85,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
 
 `excluded` is metadata for later steps and the map: Step 2 reads every inventoried file, excluded or not.
+
+Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
+the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves
+out as a gap. A file over the size limit is a gap, never a change of the tree.
 
 ## Gaps
 
