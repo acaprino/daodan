@@ -51,6 +51,7 @@ The layout worker has a separate time limit.
 
 ## Evidence
 
+- [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md)
 - [Literature and derivation](../research/graph-construction-literature.md#projecting-edges-through-hidden-nodes)
 - [Reference graphs and stress cases](../../benchmarks/codebase-explorer/README.md#hidden-node-projection)
 - [Executable checks](../../tests/test_map_contraction.py)

@@ -56,7 +56,7 @@ the contract. Every step and service page has the same sections: responsibility,
 | [5 Find entry points](architecture/steps/05-find-entry-points.md) | [Views and project file](architecture/services/views-and-project-file.md) |
 | [6 Link calls](architecture/steps/06-link-calls.md) | [Review](architecture/services/review.md) |
 | [7 Run and observe](architecture/steps/07-run-and-observe.md) | [Algorithms and tree walks](architecture/algorithms.md) |
-| [8 Assemble graph](architecture/steps/08-assemble-graph.md) | |
+| [8 Assemble graph](architecture/steps/08-assemble-graph.md) | [Arrows through hidden nodes](architecture/services/hidden-node-projection.md) |
 | [9 Check dependencies](architecture/steps/09-check-dependencies.md) | [Dependency security](architecture/services/security.md) |
 
 ## L4 · Reference
