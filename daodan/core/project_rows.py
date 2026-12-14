@@ -12,6 +12,7 @@ import json
 import uuid
 from pathlib import Path
 
+from daodan.core import node_model
 from daodan.core.module_taxonomy import from_legacy_type
 from daodan.core.project_file import PRODUCER_FIELDS, REFERENCES
 
@@ -69,11 +70,15 @@ def _field_sources(item: dict) -> dict:
             for field, info in (item.get("field_provenance") or {}).items() if info.get("origin") != "manual"}
 
 
+def _site_meta_key(item: dict) -> str:
+    return f"{item['path']}:{item.get('line') or ''}"
+
+
 def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[dict]:
     """The rows of one revision from an envelope built with `symbols=False`: a node per entity, an edge per
-    relation, per logical membership (`member`) and per step of a flow, a flow with one variant without profile per
-    envelope flow, and a gap per entity a gap of the envelope names. `hashes` (path -> SHA-256 of the inventory)
-    puts each file's digest in its identity, which recognises it after a rename."""
+    relation, per logical membership (`member`) and per step of a flow, a flow with its profile variants (or one
+    default variant when unprofiled), and a gap per entity a gap of the envelope names. `hashes` (path -> SHA-256 of
+    the inventory) puts each file's digest in its identity, which recognises it after a rename."""
     hashes = hashes or {}
     entities = {item["ref"]: item for item in envelope["entities"]}
     rows: list[dict] = []
@@ -114,8 +119,14 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     for relation in envelope["relations"]:
         if relation["kind"] == "contains" and parents.get(relation["target"]) == relation["source"]:
             continue  # the parent says it
+        site_meta = {
+            _site_meta_key(ev): {k: ev[k] for k in ("resolver", "conflict") if k in ev}
+            for ev in relation.get("evidence", ())
+            if ev.get("path") and ("resolver" in ev or "conflict" in ev)
+        }
         attributes = {"identity": _identity(relation["ref"]),
-                      **{key: relation[key] for key in RELATION_ATTRS if key in relation}}
+                      **{key: relation[key] for key in RELATION_ATTRS if key in relation},
+                      **({"site_meta": site_meta} if site_meta else {})}
         rows.append({"key": relation["ref"], "kind": "edge", "provenance": relation.get("provenance") or "analysis",
                      "evidence": _evidence(relation.get("evidence", ())), "sources": _field_sources(relation),
                      "fields": {"source_id": relation["source"], "target_id": relation["target"], "kind": relation["kind"],
@@ -149,7 +160,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             for order, step in enumerate(v_steps):
                 if step["type"] == "stessa informazione":  # an arrow of the map, never the verb of a step
                     raise ValueError(f"{ref}: a step does not walk a stessa informazione arrow")
-                grade = step.get("confidence") or ("declared" if step.get("origin") == "dichiarato" else "confirmed")
+                grade = node_model.step_status(step)
                 s_profile = step.get("profile")
                 edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
                         + (f"#{s_profile}" if s_profile else ""))
@@ -657,6 +668,10 @@ def to_envelope(db) -> dict:
         if edge_key.startswith("step:"):
             continue
         attrs = f.get("attributes") or {}
+        ev_list = _evidence_back(row.get("evidence", ()), records)
+        site_meta = attrs.get("site_meta") if isinstance(attrs.get("site_meta"), dict) else None
+        if site_meta:
+            ev_list = [{**ev, **site_meta.get(_site_meta_key(ev), {})} if ev.get("path") else ev for ev in ev_list]
         rel: dict = {
             "ref": edge_key,
             "kind": f["kind"],
@@ -664,7 +679,7 @@ def to_envelope(db) -> dict:
             "source": src,
             "target": dst,
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
-            "evidence": _evidence_back(row.get("evidence", ()), records),
+            "evidence": ev_list,
         }
         if f.get("profile") is not None:
             rel["profile"] = f["profile"]

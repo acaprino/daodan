@@ -55,6 +55,43 @@ def test_many_diamonds_keep_every_proof_and_leave_other_subgraphs_independent():
     assert [len(a["proof"]) for a in arrows] == [160, 2]
 
 
+def test_optional_conditions_do_not_multiply_states_on_rejoining_paths(monkeypatch):
+    steps = []
+    for i in range(40):
+        steps.extend([{**step(i, f"a{i}"), "condition": f"flag{i}"}, step(f"a{i}", i + 1),
+                      step(i, f"b{i}"), step(f"b{i}", i + 1)])
+    search = graph_algorithms.breadth_first_search
+
+    def bounded(starts, successors, **kwargs):
+        # Stop a regression before allocating all 2**40 combinations of flags.
+        expanded = 0
+
+        def count(node):
+            nonlocal expanded
+            expanded += 1
+            assert expanded <= len(steps)
+            return successors(node)
+
+        return search(starts, count, **kwargs)
+
+    monkeypatch.setattr(graph_algorithms, "breadth_first_search", bounded)
+    [arrow], gaps = system_levels._contract({0, 40}, steps, set())
+    assert not gaps and "condition" not in arrow and len(arrow["proof"]) == 160
+
+
+def test_conditions_can_rejoin_on_a_later_step_and_ignore_cyclic_detours():
+    steps = [{**step("s", "a"), "condition": "X"}, step("s", "b"), step("b", "a"),
+             {**step("a", "t"), "condition": "X"}, step("a", "c"), step("c", "a", "declared")]
+    [arrow], gaps = system_levels._contract({"s", "t"}, steps, set())
+    assert not gaps and arrow["condition"] == "X"
+    # Avoiding X on a declared path would require visiting a twice.
+    steps = [step("s", "a"), {**step("s", "b"), "condition": "X"}, step("a", "b"),
+             step("b", "c"), step("c", "a", "declared"), step("a", "t"), step("c", "t")]
+    arrows, gaps = system_levels._contract({"s", "t"}, steps, set())
+    assert not gaps
+    assert {a["status"]: a.get("condition") for a in arrows} == {"declared": "X", "proved": None}
+
+
 def test_deep_graph_requires_neither_a_recursion_limit_nor_a_step_limit():
     steps = [step(str(i), str(i+1)) for i in range(10000)]
     arrows, gaps = measure("chain", {"0", "10000"}, steps)
@@ -282,3 +319,185 @@ def test_a_shared_chain_stays_compact_only_for_compatible_profiles():
     for edge in outgoing:
         del edge["profile"]
     assert set(app_view._junctions(incoming + common + outgoing, frames)) == {"x", "y"}
+
+
+def _bottlenecked_diamond_scc(k: int) -> tuple[set[str], list[dict]]:
+    steps = [step("s", "x"), step("x", "u0"), step("s2", "q"), step("u0", "t2")]
+    for i in range(k):
+        a, b = f"a{i}", f"b{i}"
+        steps.extend([step(f"u{i}", a), step(f"u{i}", b), step(a, f"u{i+1}"), step(b, f"u{i+1}")])
+    steps.append(step(f"u{k}", "q"))
+    cur = "q"
+    for i in range(k):
+        a, b, nxt = f"a{i}", f"b{i}", f"w{i+1}"
+        steps.extend([step(cur, a), step(cur, b), step(a, nxt), step(b, nxt)])
+        cur = nxt
+    steps.extend([step(cur, "x"), step("x", "t")])
+    return {"s", "s2", "t", "t2"}, steps
+
+
+@pytest.mark.parametrize("k", [6, 12])
+def test_bottlenecked_diamond_scc_terminates_fast_via_menger_disjoint_paths(k):
+    visible, steps = _bottlenecked_diamond_scc(k)
+    started = perf_counter()
+    arrows, gaps = system_levels._contract(visible, steps, set())
+    elapsed_ms = (perf_counter() - started) * 1000
+    assert not gaps
+    assert elapsed_ms < 5000
+    s_to_t = [a for a in arrows if (a["from"], a["to"]) == ("s", "t")]
+    assert len(s_to_t) == 1 and s_to_t[0]["through"] == ["x"]
+
+
+def test_witness_budget_exhaustion_emits_explicit_gap_instead_of_hanging(monkeypatch):
+    # With no budget, every transition the two BFS trees cannot certify alone stops at once with a gap.
+    visible, steps = _bottlenecked_diamond_scc(2)
+    monkeypatch.setattr(system_levels, "WITNESS_BUDGET", 0)
+    _, gaps = system_levels._contract(visible, steps, set())
+    assert any("exceeded 0 expansions" in g["reason"] for g in gaps)
+
+
+def test_flow_can_certify_a_detour_when_the_two_shortest_halves_overlap(monkeypatch):
+    # The shortest paths to q and from q both visit x. The edge q -> x needs the longer prefix.
+    steps = [step(a, b) for a, b in ("sx", "xp", "pq", "qx", "xt", "sa", "ab", "bp", "qu", "uv", "vt")]
+    monkeypatch.setattr(system_levels, "CBS_BEFORE_FLOW", 0)
+    monkeypatch.setattr(system_levels, "WITNESS_BUDGET", 1)
+    assert_exact(steps, {"s", "t"}, set())
+
+
+def test_a_refusal_with_a_clean_suffix_keeps_its_own_witness():
+    steps = [step("s", "a", "refused"), step("a", "t", "refused"), step("a", "b"), step("b", "t")]
+    arrows, gaps = system_levels._contract({"s", "t"}, steps, set())
+    assert not arrows
+    assert [(g["reason"], tuple(g["through"])) for g in gaps] == [
+        ("step s -> a is refused", ("a", "b")),
+        ("step s -> a is refused; step a -> t is refused", ("a",)),
+    ]
+
+
+def test_contraction_arrows_and_gaps_are_independent_of_step_order_and_deduplicated():
+    # CE1a: minimal 1-refusal gap is never suppressed by a 2-refusal upstream branch regardless of edge order.
+    dag_steps = [
+        step("s", "a", "proved"),
+        step("a", "b", "refused"),
+        step("s", "c", "proved"),
+        step("c", "b", "proved"),
+        step("b", "t", "refused"),
+    ]
+    _, gaps_1 = system_levels._contract({"s", "t"}, [dag_steps[2], dag_steps[3], dag_steps[0], dag_steps[1], dag_steps[4]], set())
+    _, gaps_2 = system_levels._contract({"s", "t"}, dag_steps, set())
+    assert gaps_1 == gaps_2
+    assert len(gaps_1) == 2
+    assert any(g["reason"] == "step b -> t is refused" and g["through"] == ["c", "b"] for g in gaps_1)
+
+    # CE1b: parallel refused steps differing only by conflict/profile do not emit duplicate identical gap dicts.
+    dup_steps = [
+        {**step("s", "a", "refused"), "conflict": False},
+        {**step("s", "a", "refused"), "conflict": True},
+        step("a", "t", "proved"),
+    ]
+    _, deduped_gaps = system_levels._contract({"s", "t"}, dup_steps, set())
+    assert deduped_gaps == [{"from": "s", "to": "t", "reason": "step s -> a is refused", "through": ["a"]}]
+
+    # CE2a & CE2b: arrow `through`, `data`, and `proof` are invariant under step reversal on diamonds and cycles.
+    diamond = [
+        {**step("s", "a"), "data": "alpha"},
+        {**step("a", "t"), "data": "end"},
+        {**step("s", "b"), "data": "beta"},
+        {**step("b", "t"), "data": "end"},
+    ]
+    assert system_levels._contract({"s", "t"}, diamond, set()) == system_levels._contract({"s", "t"}, diamond[::-1], set())
+    cyclic = [step("s", "a"), step("a", "b"), step("b", "c"), step("c", "a"), step("s", "c"), step("c", "t"), step("b", "t")]
+    assert system_levels._contract({"s", "t"}, cyclic, set()) == system_levels._contract({"s", "t"}, cyclic[::-1], set())
+
+
+def test_exhaustive_simple_path_oracle_and_permutations_match_on_random_multigraphs():
+    from daodan.core import node_model
+    rng = Random(20261214)
+    labels = Random(613)
+    grades = node_model.STATUSES
+    profiles = (None, "dev", "prod")
+    for case_id in range(150):
+        nodes = [f"n{i}" for i in range(rng.randint(4, 8))]
+        visible = set(rng.sample(nodes, rng.randint(2, min(4, len(nodes) - 1))))
+        hidden = [x for x in nodes if x not in visible]
+        use_ent = (case_id % 3 == 0) and bool(hidden)
+        entities = set(rng.sample(hidden, rng.randint(1, len(hidden)))) if use_ent else set()
+        steps = []
+        for idx in range(rng.randint(5, 18)):
+            a, b = rng.choice(nodes), rng.choice(nodes)
+            st = "refused" if (use_ent and rng.random() < 0.2) else rng.choice(grades)
+            via = [rng.choice(["s1", "s2"])] if (use_ent and rng.random() < 0.5) else []
+            prof = rng.choice(profiles) if rng.random() < 0.4 else None
+            conf = rng.random() < 0.2
+            steps.append({
+                "from": a, "to": b, "status": st, "via": via, "through": [],
+                "data": f"d{idx}", "asserts": [], "proof": [{"idx": idx}],
+                **({"profile": prof} if prof else {}),
+                **({"conflict": True} if conf else {}),
+            })
+            if labels.random() < .5:
+                steps[-1]["condition"] = labels.choice(("X", "Y"))
+        outgoing = defaultdict(list)
+        for idx, edge in enumerate(steps):
+            if edge["from"] != edge["to"]:
+                outgoing[edge["from"]].append((idx, edge))
+        expected = defaultdict(set)
+        conditions = defaultdict(set)
+
+        def dfs(path, g_idx, idxs, prev_via, prof, conf):
+            u = path[-1]
+            for idx, e in outgoing[u]:
+                v = e["to"]
+                if v in path or e["status"] == "refused":
+                    continue
+                if prof and e.get("profile") and prof != e["profile"]:
+                    continue
+                if u in entities and u not in visible and prev_via and e["via"] and set(prev_via).isdisjoint(e["via"]):
+                    continue
+                n_prof = prof or e.get("profile")
+                n_conf = conf or bool(e.get("conflict"))
+                n_grade = min(g_idx, grades.index(e["status"]))
+                if v in visible:
+                    key = (path[0], v, grades[n_grade], n_prof, n_conf)
+                    route = [*idxs, idx]
+                    expected[key].update(route)
+                    conditions[key].add(frozenset(steps[i]["condition"] for i in route if "condition" in steps[i]))
+                else:
+                    dfs([*path, v], n_grade, [*idxs, idx], tuple(e["via"]) if v in entities else (), n_prof, n_conf)
+
+        for start in sorted(visible):
+            dfs([start], len(grades) - 1, [], (), None, False)
+
+        arrows, gaps = system_levels._contract(visible, steps, entities, grades)
+        got = {
+            (a["from"], a["to"], a["status"], a.get("profile"), a.get("conflict", False)):
+            {p["idx"] for p in a["proof"]}
+            for a in arrows
+        }
+        assert got == expected
+        for arrow in arrows:
+            key = (arrow["from"], arrow["to"], arrow["status"], arrow.get("profile"), arrow.get("conflict", False))
+            variants = conditions[key]
+            shared = " && ".join(sorted(next(iter(variants)))) if len(variants) == 1 else ""
+            assert arrow.get("condition") == (shared or None)
+        arrows_rev, gaps_rev = system_levels._contract(visible, list(reversed(steps)), entities, grades)
+        assert arrows == arrows_rev and gaps == gaps_rev
+
+
+def test_multi_hop_hidden_adapter_hub_is_retained_as_dim_junction():
+    m = 150
+    frames = {f"in_{i}" for i in range(m)} | {f"out_{i}" for i in range(m)}
+    nodes = (
+        {"hub": {"kind": "file", "location": "internal"}}
+        | {f"u_{i}": {"kind": "file", "location": "internal"} for i in range(m)}
+        | {f"w_{i}": {"kind": "file", "location": "internal"} for i in range(m)}
+    )
+    edges = []
+    for i in range(m):
+        for s, t in ((f"in_{i}", f"u_{i}"), (f"u_{i}", "hub"), ("hub", f"w_{i}"), (f"w_{i}", f"out_{i}")):
+            edges.append({"source": s, "target": t, "id": f"{s}->{t}", "relations": [f"{s}->{t}"],
+                          "counts": {"calls": 1}, "status": "confirmed", "evidence": []})
+    assert set(app_view._junctions(edges, frames)) == {"hub"}
+    shown, projected, _, lost = app_view._filter(nodes, edges, frames, {}, ["logico"], "hide")
+    assert shown["hub"]["dim"] and not lost
+    assert len(projected) == 2 * m

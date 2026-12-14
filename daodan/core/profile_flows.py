@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from daodan.core import premap
+from daodan.core import node_model, premap
 
 FULL_STACK_TOOLS = frozenset({"compose", "skaffold", "kustomize", "helm"})
 
@@ -401,7 +401,7 @@ def divergences(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "code_site": site,
                 **({"config_site": item["profile_site"]} if item.get("profile_site") else {}),
                 **({"condition": item["condition"]} if item.get("condition") else {}),
-                "grade": item.get("confidence") or ("declared" if item.get("origin") == "dichiarato" else "confirmed"),
+                "grade": node_model.step_status(item),
             }
             for item in sorted(items, key=lambda s: (s["profile"], s["target"]))
         ]

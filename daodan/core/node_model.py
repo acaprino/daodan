@@ -57,6 +57,18 @@ def certainty(status: str | None) -> int:
     return STATUSES.index(status) if status in STATUSES else len(STATUSES) - 1
 
 
+def step_status(step: dict) -> str:
+    """The certainty status of a flow step from its `confidence` or `origin`."""
+    if step.get("confidence"):
+        return step["confidence"]
+    origin = step.get("origin")
+    if origin == "osservato":
+        return "observed"
+    if origin == "dichiarato":
+        return "declared"
+    return "confirmed"
+
+
 def relation_status(status: str | None, *ends: str | None) -> str:
     """The status a relation asked as `status` has between two nodes of statuses `ends`: its own, or the weaker end's
     where that is weaker. A relation is never more certain than the weaker of its two nodes."""

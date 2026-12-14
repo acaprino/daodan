@@ -137,6 +137,66 @@ class LevelTests(unittest.TestCase):
         self.assertEqual((checkout["detail"], [r["id"] for r in checkout["members"]]), ("available", ["web/checkout.ts"]))
         self.assertTrue(checkout["relations"])
 
+    def test_declared_citations_cohosted_refusals_entity_splits_and_transitive_on_at_fisico(self):
+        doc = {
+            "nodes": [
+                {"name": "Browser", "type": "dispositivo", "position": "external", "members": [], "on": [], "files": []},
+                {"name": "GatewaySvc", "type": "gateway", "position": "internal", "members": ["g.py"], "on": ["AppPod"], "files": ["g.py"]},
+                {"name": "PaySvc", "type": "servizio o API", "position": "internal", "members": ["p.py"], "on": ["AppPod"], "files": ["p.py"]},
+                {"name": "AppPod", "type": "container", "position": "internal", "members": ["Dockerfile"], "on": ["NodeVM"], "files": ["Dockerfile"]},
+                {"name": "NodeVM", "type": "dispositivo", "position": "external", "members": [], "on": [], "files": []},
+                {"name": "Ordine", "type": "entità", "position": "internal", "members": ["store:s1", "store:s2"], "on": ["PgDB"], "files": []},
+                {"name": "PgDB", "type": "database", "position": "external", "members": [], "on": [], "files": []},
+                {"name": "Stripe", "type": "servizio o API", "position": "external", "members": [], "on": [], "files": []},
+            ],
+            "flows": [
+                {
+                    "id": "f-refused", "name": "Pagare", "status": "incomplete", "fresh": True,
+                    "nodes": ["Browser", "GatewaySvc", "PaySvc", "AppPod", "Stripe"],
+                    "arrows": [
+                        {"from": "Browser", "to": "GatewaySvc", "data": "req", "status": "declared",
+                         "asserts": ["chiama"], "via": [], "proof": [], "cite": "g.py:1"},
+                        {"from": "GatewaySvc", "to": "PaySvc", "data": "call", "status": "refused", "reason": "no link"},
+                        {"from": "PaySvc", "to": "Stripe", "data": "charge", "status": "declared",
+                         "asserts": ["chiama"], "via": [], "proof": [], "cite": "p.py:2"},
+                    ],
+                },
+                {
+                    "id": "f-entity", "name": "Salvare", "status": "accepted", "fresh": True,
+                    "nodes": ["Browser", "GatewaySvc", "Ordine", "PaySvc", "Stripe"],
+                    "arrows": [
+                        {"from": "Browser", "to": "GatewaySvc", "data": "req", "status": "declared",
+                         "asserts": ["chiama"], "via": [], "proof": [], "cite": "g.py:1"},
+                        {"from": "GatewaySvc", "to": "Ordine", "data": "w", "status": "proved",
+                         "asserts": ["scrive"], "via": ["s1"], "proof": [{"site": "g.py:3"}]},
+                        {"from": "Ordine", "to": "PaySvc", "data": "r", "status": "proved",
+                         "asserts": ["legge"], "via": ["s2"], "proof": [{"site": "p.py:4"}]},
+                    ],
+                },
+            ],
+        }
+        full = system_levels.view(doc, "Pagare", ["persone", "logico", "fisico"])
+        self.assertEqual(full["arrows"][0].get("cite"), "g.py:1")
+
+        fisico_refused = system_levels.view(doc, "Pagare", ["fisico"])
+        self.assertTrue(any("GatewaySvc -> PaySvc is refused" in g["reason"] for g in fisico_refused["gaps"]))
+
+        fisico_entity = system_levels.view(doc, "Salvare", ["fisico"])
+        self.assertTrue(any("s1 is written and s2 is read" in g["reason"] for g in fisico_entity["gaps"]))
+
+        two_hop = copy.deepcopy(doc)
+        for node in two_hop["nodes"]:
+            if node["name"] == "AppPod":
+                node["type"] = "servizio o API"
+        two_hop["flows"][0]["arrows"][1].update(status="proved", proof=[{"site": "g.py:2"}])
+        two_hop["flows"][0]["nodes"] = ["Browser", "GatewaySvc", "PaySvc", "AppPod", "NodeVM", "Stripe"]
+        order_a = system_levels.view(two_hop, "Pagare", ["fisico"])
+        two_hop["flows"][0]["nodes"] = ["Browser", "AppPod", "GatewaySvc", "PaySvc", "NodeVM", "Stripe"]
+        order_b = system_levels.view(two_hop, "Pagare", ["fisico"])
+        self.assertEqual(order_a, order_b)
+        self.assertIn(("Browser", "NodeVM", "declared"), arrow_states(order_a))
+        self.assertIn(("NodeVM", "Stripe", "declared"), arrow_states(order_a))
+
 
 if __name__ == "__main__":
     unittest.main()

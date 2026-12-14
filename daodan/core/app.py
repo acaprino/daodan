@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0"]
+# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 
@@ -539,15 +539,17 @@ class App:
 
     def flow(self, query: dict) -> dict:
         """The run's flow `id` (a `flow:` ref of the envelope) step by step with the groups of `open` open in place,
-        and optional `profile` (`app_view.flow`); without `id`, returns the summary list of flows (`app_view.flows_list`)."""
-        ref, groups = query.get("id"), _opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        and optional `natures`, `mode` and `profile` (`app_view.flow`); without `id`, returns the summary list of flows
+        (`app_view.flows_list`)."""
+        ref = query.get("id")
+        groups, natures, mode, profile = view_cache.flow_params(query)
         if ref is None or ref == "":
             return self._kept(("flows", profile), lambda envelope, _symbols_of: app_view.flows_list(envelope, profile=profile))
         if not isinstance(ref, str):
             raise ValueError("id is the ref of a flow")
-        return self._kept(("flow", ref, groups, profile), lambda envelope, symbols_of: app_view.flow(
-            envelope, ref, groups, symbols_of, profile=profile))
+        return self._kept(("flow", ref, groups, natures, mode, profile), lambda envelope, symbols_of: app_view.flow(
+            envelope, ref, groups, symbols_of, profile=profile,
+            natures=None if natures is None else list(natures), mode=mode))
 
     def symbols(self, query: dict) -> dict:
         """The inspector's data of the run's `file` (a node id), open or not: its symbols and their calls, with lines

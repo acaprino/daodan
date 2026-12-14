@@ -64,6 +64,31 @@ the chain required 108.09 MiB of traced allocations at peak. The shared junction
 cycles can require exponential search and other graph shapes can produce quadratic output.
 Timings are diagnostics. Rendering and layout are measured separately below.
 
+### Bounded cycle checks on Modal, 14 December 2026
+
+Run the same two batches of 2,500 graphs, the traced bidirectional chain, a chain of 3,000
+refusals and the shared bottleneck with 12 diamonds on each side. The bottleneck must finish
+within five seconds without a gap. The refused chain must retain all causes in one gap.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_map_contraction.py tests/test_graph_algorithms.py tests/test_projection_semantics.py -q -n 4 --durations=15"
+```
+
+| Test duration in seconds | [develop at 231013c03](https://modal.com/apps/alfio-caprino/main/ap-FGf9tgTgf5vMWSeWGvi9dc) | [Before search pruning](https://modal.com/apps/alfio-caprino/main/ap-c9UqipZ2KIhudnwIWpGowW) | [After pruning](https://modal.com/apps/alfio-caprino/main/ap-ypG39VKtiyHbqZmDj1d5hR) |
+|---|---:|---:|---:|
+| Cycles with refusals and representations | 2.09 | 9.64 | 4.36 |
+| Cycles without representations | 5.57 | 8.62 | 8.50 |
+| Bidirectional chain | 2.58 | 7.90 | 4.61 |
+| Refused chain | 0.03 | 0.09 | 0.09 |
+| Shared bottleneck | No test | 0.05 | 0.08 |
+
+These are individual pytest call times with four workers. The baseline predates the projection
+semantics suite. All four cases with a baseline remain slower. The cyclic tests include
+the independent exhaustive comparison, which accounts for most of the time in the batch without
+representations in the [profile](https://modal.com/apps/alfio-caprino/main/ap-nKlB6IFcygircoOxcLOlbv).
+All 48 reference views matched. Forty diamonds with independent optional conditions kept all 160
+proofs and no common condition. The test stops any one search that expands more than 160 states.
+
 ### Grouping before projection
 
 The exhaustive comparison starts at `system_levels._contract`. The

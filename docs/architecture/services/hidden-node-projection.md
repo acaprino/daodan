@@ -25,7 +25,10 @@ Checkout ────┤            ├─→ Payments    Checkout ──→ Pay
 If both routes have the same status, profile and conflict flag, the arrow cites all four steps.
 Its `through` list names both modules. Each route uses just one of them. The arrow shows connectivity
 at the current grouping. To establish whether a flow connects the entry and exit **inside** a closed
-module, read the [flow view](../../concepts/map-model.md#following-a-flow-across-groups).
+module, read the [flow view](../../concepts/map-model.md#following-a-flow-across-groups). Asked with the
+same opening, profile, `natures` and `mode` as the graph, `app_view.flow` identifies the projected
+arrow in `edge` when the match is unique. If several arrows share the step and the labels do
+not distinguish them, `edge_reason` explains the ambiguity.
 
 ## Contract
 
@@ -37,7 +40,7 @@ at the module, so the view shows the four original edges.
 
 | Caller | What enters the projection | What the caller returns |
 |---|---|---|
-| [`app_view._filter`](../../../daodan/core/app_view.py) in `hide` mode | Edges with at least one hidden end, after grouping. Open group frames count as visible. | Projected arrows alongside the original edges between visible nodes. Each projected arrow lists contributing edges in `steps`, relation references in `relations` and up to 20 sites in `evidence`. |
+| [`app_view._filter`](../../../daodan/core/app_view.py) in `hide` mode | Edges with at least one hidden end, after grouping. Open group frames count as visible. A hidden member of an open frame whose steps no visible pair certifies is anchored to that frame, so the frame keeps its own arrows and two unrelated members never join through it. | Projected arrows alongside the original edges between visible nodes. Each projected arrow lists contributing edges in `steps`, relation references in `relations`, up to 20 sites in `evidence`, and the `generators` and single `provenance` of its steps. Projection gaps go to the view's `gaps`. |
 | [`system_levels.view`](../../../daodan/core/system_levels.py) | The named flow's arrows at the requested natures. The code view also projects links between files. | Arrows with `proof`, `through` and storage keys in `via`, plus gaps for unsupported paths. |
 
 Projection groups compatible paths by source, destination, weakest status, profile and conflict flag.
@@ -47,25 +50,31 @@ in that group contribute their weakest status and only a condition they all shar
 
 - **Status and conflict.** An `observed` step in conflict followed by an `uncertain` step gives an
   `uncertain` arrow with `conflict: true`. The [map model](../../concepts/map-model.md) gives the order
-  of statuses. On the system map a `declared` step makes the path `declared` even if all others are `proved`.
+  of statuses. The graph combines `confirmed` and `inferred` paths into one `inferred` arrow unless
+  they are in conflict. On the system map a `declared` step makes the path `declared` even if all others are `proved`.
 - **Profiles.** A common step can join any profile. If the step into API belongs to `dev` and the step
   out belongs to `prod`, only the Web route remains. If the API route belongs to `dev` and the Web route
-  to `prod`, the view shows two arrows when no profile is selected. A projected arrow carries a condition
-  only when its grouped steps have exactly one distinct nonempty condition. For example, a step
-  restricted to `dev` followed by a common step keeps the condition of the first step.
+  to `prod`, the view shows two arrows when no profile is selected.
+- **Conditions.** The conditions along one path all hold together: a path carries the conjunction of its
+  steps' conditions (`A && B`, sorted). Parallel paths are alternatives: the arrow keeps a condition only
+  when every contributing path carries the same one. One unconditional path makes the arrow unconditional.
+  A path through `BACKEND=stripe` then `BACKEND=adyen` keeps `BACKEND=adyen && BACKEND=stripe`, never
+  an empty condition. Conditions are opaque strings: whether two of them can hold together is not decided.
 
 ## Mechanics
 
 ### Choosing visible junctions
 
 Hiding one connector with 200 distinct inputs and 200 other outputs would turn 400 edges into 40,000.
-Before projection, `app_view._junctions` checks each profile together with common edges. It finds a hidden
-entrance with visible predecessors **L** and a hidden exit with visible successors **R**. They can be the
-same node or connected through hidden nodes.
+Before projection, `app_view._junctions` checks each profile together with common edges. It condenses the
+hidden subgraph (`nx.condensation`) and propagates, in topological order, the visible nodes that reach each
+hidden node (**L**) and those it reaches (**R**), across any number of hidden layers.
 
 The number of possible ordered pairs is `|L| × |R| − |L ∩ R|`. The subtraction excludes returns to the
-source. When this count exceeds both `app_view.BLOCK` (300) and `|L| + |R|`, the graph keeps the entrance
-and exit visible with `dim: true`. In the example the original connector and all 400 edges remain.
+source. When this count exceeds both `app_view.BLOCK` (300) and `|L| + |R|`, and the node is where branches
+meet or split, the graph keeps it visible with `dim: true`. In the example the original connector and all
+400 edges remain. With one adapter file between each input and the hub and one between the hub and each
+output, 600 edges stay 300 plus the hub instead of 22,500 projected arrows.
 This rule applies to the graph's `hide` mode. In `highlight` mode every node stays visible.
 
 ### Finding the supporting steps
@@ -85,6 +94,10 @@ This rule applies to the graph's `hide` mode. In `highlight` mode every node sta
 4. **Check each result.** A reverse BFS from each destination and combination of labels finds the
    steps that can contribute to that arrow. Where cycles remain, `_witness` checks that each contributing
    step lies on at least one simple path. One successful path certifies all its steps.
+5. **Compare conditions.** For each distinct condition among the supporting steps, `_common_condition`
+   checks whether a simple path to the same result can avoid all steps carrying it. One such path
+   suffices to omit the condition field. This keeps independent optional conditions out of the BFS
+   state and avoids listing every combination when branches rejoin.
 
 ### Why a cycle needs a witness
 
@@ -93,12 +106,21 @@ after that detour, but both added steps require visiting API twice. Neither supp
 projected arrow. An independent exit `Retry → Payments` would make `API → Retry` eligible.
 
 The **witness** for a step is one simple path between the visible endpoints that includes that step.
-`_witness` joins a path to the step's source and a path from its target. If both halves visit the
-same node, every simple solution must avoid that node in at least one half. The search tries
-each possible exclusion. If a node repeats within one half under different labels, the alternatives
-exclude one labelled occurrence at a time. Each branch adds a constraint and runs BFS again where
-needed. This [conflict-based search](../../research/graph-construction-literature.md#projecting-edges-through-hidden-nodes)
-checks repeated nodes independently of the `conflict` flag on a relation.
+`_witness` decides it in three stages:
+
+1. It joins the BFS path to the step's source and the BFS path from its target. Without a repeated node
+   that is the witness, and nothing else is computed.
+2. A best-first
+   [conflict-based search](../../research/graph-construction-literature.md#projecting-edges-through-hidden-nodes)
+   branches on each repeated node, fewest constraints first. Each constrained search starts at
+   the required step and stops when it reaches the corresponding endpoint.
+3. After `CBS_BEFORE_FLOW` (16) expansions the search checks physical vertices. A common dominator
+   (`nx.immediate_dominators`) rules out disjoint halves. Otherwise a 2-unit flow on split vertices
+   (`nx.node_disjoint_paths`) can rule out a pair or supply one. A crossed pairing or a pair
+   incompatible with the labels leaves the question open. The search continues up to
+   `WITNESS_BUDGET` (512) expansions. Beyond that the step contributes no proof and the pair gets a gap.
+
+The search checks repeated nodes independently of the `conflict` flag on a relation.
 
 ### Cost and limits
 
@@ -112,10 +134,17 @@ On [48 reference views](../../../benchmarks/codebase-explorer/README.md#hidden-n
 approach missed 139 of 1,153 expected pairs. The current algorithm has no step budget. It returned
 all 1,153 pairs in the same comparison, with no extras.
 
-Reverse searches repeat for each result. Difficult directed cycles can still take exponential time
-and space, and the number of visible pairs can grow quadratically. The separate
+Reverse searches repeat for each result. The witness budget bounds the cost of a difficult directed
+cycle: a component whose two halves share a bottleneck behind 12 shared two-way branches took more than
+240 s before the dominator check and the budget, and now resolves in under a second without a gap. The
+number of visible pairs can still grow quadratically. The separate
 [layout time limit](../../../benchmarks/codebase-explorer/README.md#component) applies after the
-service has computed the view.
+service has computed the view. Identical requests share one computation and different requests run in
+parallel ([`view_cache`](../../../daodan/core/view_cache.py)): a slow view no longer holds the others.
+
+The search visits outgoing steps in canonical order and breaks ties in evidence depth by discovery
+order. Only parallel steps need a comparison of labels and proof details. Gaps of one pair are
+selected with the fewest causes first.
 
 ## Gaps
 
@@ -123,7 +152,11 @@ In the system map a simple path between visible nodes produces a gap if a step i
 the steps into and out of a hidden entity both list storage keys and have none in common. For example,
 writing only `orders` and reading only `invoices` at the same entity leaves the connection unproved.
 The gap gives `from`, `to`, `through` and `reason`. A different valid route can still produce an arrow
-between those endpoints.
+between those endpoints. At `fisico` both checks run before a hidden node is put on what it runs on:
+a refused step between two services on the same host, or an entity stored on a database with two
+unjoined representations, stays a gap instead of disappearing into the host. A node runs on its host
+through any chain of hidden hosts, whatever the order of the flow's nodes. A `declared` arrow keeps its
+`cite`. Both callers also record a gap when the witness budget runs out.
 
 An incompatible profile simply excludes that route. A missing link **inside a closed group** is a
 separate question that [`app_view.flow`](views-and-project-file.md#gaps) records in `to_prove`.

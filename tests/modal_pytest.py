@@ -123,7 +123,7 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("npm install --prefix /opt/components-vue2 --no-audit --no-fund --ignore-scripts "
                        + " ".join(COMPONENTS_VUE2))
          .pip_install("pytest", "pytest-xdist", "pytest-split==0.11.0", "uv==0.11.28", "mcp>=2.0.0,<3",
-                      "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
+                      "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
                       "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
                       "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0",
                       "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43")
@@ -138,7 +138,7 @@ if LOCAL:
     for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
-    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
+    for file in ("AGENTS.md", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
                  ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)

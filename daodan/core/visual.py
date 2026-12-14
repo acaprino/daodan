@@ -118,6 +118,7 @@ def _finish_relations(entities: dict, relations: dict) -> None:
     facts, unless its producer said it) and its status: the one asked, or its weaker node's where that is weaker
     (`node_model.relation_status`). Here and not where a relation is added: a node's status can come after."""
     for found in relations.values():
+        found.pop("_confirmed_targets", None)
         found.setdefault("generators", edge_view.generators(found))
         found["status"] = node_model.relation_status(
             found.get("status"), *(entities[end].get("status") for end in (found["source"], found["target"]) if end in entities))
@@ -148,12 +149,21 @@ def incoherent_relations(envelope: dict) -> list[dict]:
 def _call(relations: dict, source: str, target: str, call: dict) -> None:
     """A resolved call from `source` to `target`, counted, with its site among the 20 a relation keeps."""
     status = call.get("confidence") or "confirmed"
-    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     conflict = bool(call.get("conflict"))
+    site_key = (call["file"], call["span"][0], call.get("target_id"))
+    if status == edge_view.OBSERVED and not conflict and call.get("target_id"):
+        confirmed = relations.get(f"calls:{source}->{target}")
+        if confirmed is not None and site_key in confirmed.get("_confirmed_targets", ()):
+            grades = list(dict.fromkeys([*(confirmed.get("grades") or ["confirmed"]), edge_view.OBSERVED]))
+            confirmed["grades"] = grades
+            return
+    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     if conflict:
         ref += " conflict"
     found = relations.setdefault(ref, {"ref": ref, "kind": "calls", "source": source, "target": target,
                                        "status": status, "evidence": [], **({"conflict": True} if conflict else {})})
+    if status == "confirmed" and not conflict and call.get("target_id"):
+        found.setdefault("_confirmed_targets", set()).add(site_key)
     found["counts"] = {"calls": found.get("counts", {}).get("calls", 0) + 1}
     evidence = {"path": call["file"], "line": call["span"][0]}
     if conflict or status == edge_view.OBSERVED:
@@ -473,6 +483,16 @@ def _site(site: str) -> dict:
     return {"path": path, "line": int(line)} if line.isdigit() else {"path": site, "line": None}
 
 
+def _link_status(edge: dict) -> tuple[str, str]:
+    if edge_view.uncertainty(edge):
+        return "uncertain", edge.get("origin") or "dedotto"
+    if edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
+        return edge_view.OBSERVED, edge.get("origin") or "osservato"
+    if edge.get("confidence") == "declared" or edge.get("origin") == "dichiarato":
+        return "declared", edge.get("origin") or "dichiarato"
+    return "confirmed", edge.get("origin") or "dedotto"
+
+
 def _link_relations(links: dict) -> list[dict]:
     """The deduced links between two files, one relation per kind, files, key, profile and certainty: a route call
     `calls` the file whose route it reaches (`uncertain` when several do), a reader `reads` the file that writes
@@ -480,7 +500,7 @@ def _link_relations(links: dict) -> list[dict]:
     A single side is no relation. A relation's `generators` are those of the links it sums (`edge_view.generators`)."""
     found: dict[tuple, dict] = {}
 
-    def add(kind, link_type, key, status, asking, offering, *links, origin="dedotto", grades=None, observed=None,
+    def add(kind, link_type, key, status, asking, offering, *link_items, origin="dedotto", grades=None, observed=None,
             profile=None, profile_site=None, condition=None):
         source, target = _site(asking)["path"], _site(offering[0])["path"]
         if source == target:
@@ -491,18 +511,21 @@ def _link_relations(links: dict) -> list[dict]:
         item = found.setdefault(ref, {"ref": ref, "kind": kind, "source": f"file:{source}", "target": f"file:{target}",
                                       "status": status, "origin": origin, "link_type": link_type, "key": key,
                                       "counts": {kind: 0}, "asking": [], "offering": [], "profile_sites": [],
-                                      "generators": [],
+                                      "generators": [], "_seen": False,
                                       **({"profile": profile} if profile else {}),
                                       **({"condition": condition} if condition else {})})
-        if grades and "grades" not in item:
-            item["grades"] = list(grades)
+        if item["_seen"] and item.get("condition") != condition:
+            item.pop("condition", None)
+        item["_seen"] = True
+        if grades:
+            item["grades"] = list(dict.fromkeys([*(item.get("grades") or ()), *grades]))
         if observed and "observed" not in item:
             item["observed"] = observed
         if profile_site and "profile_site" not in item:
             item["profile_site"] = profile_site
         if profile_site and profile_site not in item["profile_sites"]:
             item["profile_sites"].append(profile_site)
-        made = {name for link in links for name in edge_view.generators(link)} | set(item["generators"])
+        made = {name for link in link_items for name in edge_view.generators(link)} | set(item["generators"])
         item["generators"] = [name for name in edge_view.GENERATORS if name in made]
         item["counts"][kind] += 1
         item["asking"] += [asking] if asking not in item["asking"] else []
@@ -510,14 +533,7 @@ def _link_relations(links: dict) -> list[dict]:
 
     for edge in links["edges"]:
         if edge.get("route") and edge.get("offered"):
-            if edge_view.uncertainty(edge):
-                status, origin = "uncertain", edge.get("origin") or "dedotto"
-            elif edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
-                status, origin = edge_view.OBSERVED, edge.get("origin") or "osservato"
-            elif edge.get("confidence") == "declared" or edge.get("origin") == "dichiarato":
-                status, origin = "declared", edge.get("origin") or "dichiarato"
-            else:
-                status, origin = "confirmed", edge.get("origin") or "dedotto"
+            status, origin = _link_status(edge)
             add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]], edge,
                 origin=origin, grades=edge.get("grades"), observed=edge.get("observed"),
                 profile=edge.get("profile"), profile_site=edge.get("profile_site"),
@@ -534,18 +550,29 @@ def _link_relations(links: dict) -> list[dict]:
             writers[edge["to"]].append(edge)
     for edge in links["edges"]:
         if edge["type"] == "legge":
-            by_file = defaultdict(list)
+            read_status, _ = _link_status(edge)
+            by_file: dict[tuple, list[tuple[dict, str | None, str | None]]] = defaultdict(list)
             for write in writers.get(edge["from"], []):
                 if edge.get("profile") and write.get("profile") and edge["profile"] != write["profile"]:
                     continue
                 prof = edge.get("profile") or write.get("profile")
-                status = "uncertain" if edge_view.uncertainty(edge) or edge_view.uncertainty(write) else "confirmed"
-                by_file[_site(write["site"])["path"], status, prof].append(write)
-            for (_, status, prof), writes in by_file.items():
-                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], [write["site"] for write in writes],
-                    edge, *writes, profile=prof)
+                write_status, _ = _link_status(write)
+                status = min(read_status, write_status, key=node_model.certainty)
+                conds = sorted({c for c in (write.get("condition"), edge.get("condition")) if c})
+                pair_cond = " && ".join(conds) if conds else None
+                psite = edge.get("profile_site") or write.get("profile_site")
+                by_file[_site(write["site"])["path"], status, prof].append((write, pair_cond, psite))
+            for (_, status, prof), write_entries in by_file.items():
+                writes = [entry[0] for entry in write_entries]
+                pair_conds = {entry[1] for entry in write_entries}
+                shared_cond = next(iter(pair_conds)) if len(pair_conds) == 1 and None not in pair_conds else None
+                psite = next((entry[2] for entry in write_entries if entry[2]), None)
+                add("reads", "store", edge["from"][len("store:"):], status, edge["site"],
+                    [write["site"] for write in writes], edge, *writes,
+                    profile=prof, profile_site=psite, condition=shared_cond)
     out = []
     for item in found.values():  # both sides (and any profile config site) in the 20 sites a relation keeps
+        item.pop("_seen", None)
         asking = item.pop("asking")[:10]
         offering = item.pop("offering")[:10]
         config_sites = item.pop("profile_sites")
@@ -1020,16 +1047,17 @@ def live_routes(service, cache=None) -> dict:
                 env, groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile))
 
     def flow_route(query: dict) -> dict:
-        groups = view_cache.opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        groups, natures, mode, profile = view_cache.flow_params(query)
         ref = query.get("id")
         if ref is None or ref == "":
             return views.for_run(
                 run_dir(query), ("flows", profile),
                 lambda env, _symbols_of: app_view.flows_list(env, profile=profile))
         return views.for_run(
-            run_dir(query), ("flow", ref, groups, profile),
-            lambda env, symbols_of: app_view.flow(env, ref, groups, symbols_of, profile=profile))
+            run_dir(query), ("flow", ref, groups, natures, mode, profile),
+            lambda env, symbols_of: app_view.flow(
+                env, ref, groups, symbols_of, profile=profile,
+                natures=None if natures is None else list(natures), mode=mode))
 
     def symbols_route(query: dict) -> dict:
         file = query.get("file")
@@ -1078,12 +1106,13 @@ def export_routes(export_dir: Path) -> dict:
             envelope(), groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile)
 
     def flow_route(query: dict) -> dict:
-        groups = view_cache.opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        groups, natures, mode, profile = view_cache.flow_params(query)
         ref = query.get("id")
         if ref is None or ref == "":
             return app_view.flows_list(envelope(), profile=profile)
-        return app_view.flow(envelope(), ref, groups, symbols_of, profile=profile)
+        return app_view.flow(
+            envelope(), ref, groups, symbols_of, profile=profile,
+            natures=None if natures is None else list(natures), mode=mode)
 
     return {"/api/view": view_route, "/api/flow": flow_route}
 

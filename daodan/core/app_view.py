@@ -12,11 +12,12 @@ file's symbols and their calls are also the inspector's, open or not (`symbols`)
 from __future__ import annotations
 
 import json
+import posixpath
 from collections import Counter, defaultdict
 from itertools import chain, islice
 from pathlib import PurePosixPath
 
-from daodan.core import graph_algorithms, versions
+from daodan.core import edge_view, graph_algorithms, versions
 from daodan.core import node_model
 from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
@@ -376,7 +377,9 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     gaps = [*envelope.get("gaps", []), *(gap for found in read.values() for gap in found["gaps"])]
     filtered = {}
     if asked is not None:
-        nodes, edges, absent, lost = _filter(nodes, edges, {group["id"] for group in opened}, entities, asked, mode)
+        frame_parents = {group["id"]: group["parent"] for group in opened}
+        nodes, edges, absent, lost = _filter(nodes, edges, set(frame_parents), entities, asked, mode,
+                                             frame_parents=frame_parents)
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
     profs = _envelope_profiles(envelope)
@@ -410,10 +413,10 @@ def _held(node: dict, entities: dict) -> list[list[str]]:
 
 
 def _junctions(edges, visible):
-    """Keep the original connector when its visible neighbours would expand into a dense bipartite graph.
+    """Keep the original connector when its visible ancestors and descendants would expand into a dense bipartite graph.
 
-    The page can already dim a real node. Retaining its incident edges preserves profiles, grades and
-    sites without materialising a copy for every pair or introducing a synthetic node type.
+    Uses condensation-DAG reachability (`graph_algorithms.condensation_reachability`) so multi-hop hidden adapter layers
+    around a central hub cannot bypass bipartite fan-in × fan-out detection.
     """
     profiles = defaultdict(list)
     for edge in edges:
@@ -421,29 +424,129 @@ def _junctions(edges, visible):
             profiles[edge.get("profile")].append(edge)
     common = profiles.pop(None, [])
     for specific in profiles.values() or [()]:
-        incoming, outgoing, hidden = defaultdict(set), defaultdict(set), defaultdict(set)
+        incoming, outgoing = defaultdict(set), defaultdict(set)
+        hidden_out, hidden_in = defaultdict(set), defaultdict(set)
+        hidden_nodes: set[str] = set()
+        hidden_edges: list[tuple[str, str]] = []
         for edge in chain(common, specific):
             source, target = edge["source"], edge["target"]
+            if source in visible and target in visible:
+                continue
             if source in visible:
                 incoming[target].add(source)
+                hidden_nodes.add(target)
             elif target in visible:
                 outgoing[source].add(target)
+                hidden_nodes.add(source)
             else:
-                hidden[source].add(target)
-        # A fan-in and a fan-out can be separated by a whole hidden subgraph.
-        largest = max(map(len, outgoing.values()), default=0)
-        for node, left in incoming.items():
-            if len(left) < 2 or len(left) * largest <= BLOCK:
+                hidden_nodes.add(source)
+                hidden_nodes.add(target)
+                hidden_out[source].add(target)
+                hidden_in[target].add(source)
+                hidden_edges.append((source, target))
+        if not hidden_nodes:
+            continue
+        vis_in, vis_out = graph_algorithms.condensation_reachability(
+            hidden_nodes, hidden_edges, incoming, outgoing
+        )
+        for node in hidden_nodes:
+            left = vis_in.get(node, set())
+            right = vis_out.get(node, set())
+            if len(left) < 2 or len(right) < 2:
                 continue
-            for exit_node in graph_algorithms.reachable([node], lambda n: hidden.get(n, ())) & outgoing.keys():
-                right = outgoing[exit_node]
-                pairs = len(left) * len(right) - len(left & right)
-                if pairs > max(BLOCK, len(left) + len(right)):
-                    yield node
-                    yield exit_node
+            pairs = len(left) * len(right) - len(left & right)
+            if pairs <= max(BLOCK, len(left) + len(right)):
+                continue
+            in_branches = len(incoming[node]) + sum(1 for pred in hidden_in[node] if vis_in.get(pred))
+            out_branches = len(outgoing[node]) + sum(1 for succ in hidden_out[node] if vis_out.get(succ))
+            if in_branches >= 2 or out_branches >= 2:
+                yield node
 
 
-def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, mode: str) -> tuple:
+def _enclosing_frame(ref: str, nodes: dict, frames: set, frame_parents: dict) -> str | None:
+    cur = nodes.get(ref, {}).get("group")
+    while cur is not None:
+        if cur in frames:
+            return cur
+        cur = frame_parents.get(cur)
+    return None
+
+
+def _anchor_steps(steps: list[dict], holder: dict) -> list[dict]:
+    """Anchor the first and last components of each open frame, including internal cycles."""
+    internal = defaultdict(set)
+    for step in steps:
+        src, dst = step["from"], step["to"]
+        if holder.get(src) and holder[src] == holder.get(dst):
+            internal[src].add(dst)
+    members = set(internal).union(*internal.values())
+    components = graph_algorithms.strongly_connected_components(members, internal.__getitem__)
+    component = {ref: group[0] for group in components for ref in group}
+    incoming, outgoing = set(), set()
+    for src, targets in internal.items():
+        for dst in targets:
+            if component[src] != component[dst]:
+                outgoing.add(component[src])
+                incoming.add(component[dst])
+
+    anchored = []
+    for step in steps:
+        src, dst = step["from"], step["to"]
+        through = list(step["through"])
+        if holder.get(src) and component.get(src) not in incoming:
+            through.append(src)
+            src = holder[src]
+        if holder.get(dst) and component.get(dst) not in outgoing:
+            through.append(dst)
+            dst = holder[dst]
+        if src != dst:
+            anchored.append({**step, "from": src, "to": dst, "through": through})
+    return anchored
+
+
+def _projected_edge(arrow: dict, by_id: dict) -> dict:
+    parts = [by_id[item["edge"]] for item in arrow["proof"]]
+    status, profile, conflict = arrow["status"], arrow.get("profile"), arrow.get("conflict")
+    condition = arrow.get("condition")
+    suffix = (f" {status}" if status != "confirmed" or conflict else "") + (" conflict" if conflict else "")
+    counts: Counter = Counter()
+    for part in parts:
+        counts.update(part["counts"])
+    gens = {g for part in parts for g in part.get("generators", ())}
+    provs = {part["provenance"] for part in parts if part.get("provenance")}
+    return {"id": f"{arrow['from']}->{arrow['to']} via{suffix}" + (f" @{profile}" if profile else ""),
+            "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
+            **({"profile": profile} if profile else {}),
+            **({"condition": condition} if condition else {}),
+            **({"generators": [g for g in edge_view.GENERATORS if g in gens]} if gens else {}),
+            **({"provenance": next(iter(provs))} if len(provs) == 1 else {}),
+            "evidence": list(islice((site for part in parts for site in part["evidence"]), EVIDENCE)),
+            "relations": list(dict.fromkeys(ref for part in parts for ref in part["relations"])),
+            "through": arrow["through"], "steps": parts, **({"conflict": True} if conflict else {})}
+
+
+def _merge_grades(arrows: list[dict]) -> list[dict]:
+    """Projected arrows grouped as `_edge_key` groups relations: `confirmed` and `inferred` share one arrow with the
+    weaker status; `uncertain`, `observed`, `declared` and each status in conflict stay apart."""
+    merged: dict[tuple, dict] = {}
+    for arrow in arrows:
+        status, conflict = arrow["status"], bool(arrow.get("conflict"))
+        family = status if conflict or status in ("uncertain", "observed", "declared") else ""
+        key = (arrow["from"], arrow["to"], family, arrow.get("profile"), conflict)
+        found = merged.get(key)
+        if found is None:
+            merged[key] = {**arrow, "proof": list(arrow["proof"]), "through": list(arrow["through"])}
+            continue
+        found["status"] = min(found["status"], status, key=node_model.certainty)
+        found["proof"] = list({item["edge"]: item for item in found["proof"] + arrow["proof"]}.values())
+        found["through"] = list(dict.fromkeys(found["through"] + arrow["through"]))
+        if found.get("condition") != arrow.get("condition"):
+            found.pop("condition", None)
+    return list(merged.values())
+
+
+def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, mode: str,
+            *, frame_parents: dict | None = None) -> tuple:
     """The view filtered by the natures `asked`, never opening a group: a node is admitted when it has one of them,
     and a closed node holding admitted ones says how many (`lit`). `highlight` keeps every node and dims (`dim`)
     those neither admitted nor lit. `hide` keeps admitted or lit nodes and draws an arrow between two of them
@@ -463,32 +566,42 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     visible = admitted | frames
     junctions = set(_junctions(edges, visible))
     for ref in sorted(junctions):
-        shown[ref] = {**nodes[ref], "dim": True}
+        if ref in nodes:
+            shown[ref] = {**nodes[ref], "dim": True}
     visible.update(junctions)
     kept = [edge for edge in edges if edge["source"] in visible and edge["target"] in visible]
     by_id = {edge["id"]: edge for edge in edges}
     steps = [{"from": edge["source"], "to": edge["target"], "data": "", "asserts": [], "via": [], "through": [],
               "status": edge["status"], "conflict": edge.get("conflict"), "profile": edge.get("profile"),
-              "proof": [{"edge": edge["id"]}]}
+              "condition": edge.get("condition"), "proof": [{"edge": edge["id"]}]}
              for edge in edges if edge["source"] not in visible or edge["target"] not in visible]
     arrows, gaps = _contract(visible, steps, set(), GRADES)
-    for arrow in arrows:
-        parts = [by_id[item["edge"]] for item in arrow["proof"]]
-        status, profile, conflict = arrow["status"], arrow.get("profile"), arrow.get("conflict")
-        suffix = (f" {status}" if status != "confirmed" or conflict else "") + (" conflict" if conflict else "")
-        conditions = {p["condition"] for p in parts if p.get("condition")}
-        counts = Counter()
-        for part in parts:
-            counts.update(part["counts"])
-        kept.append({"id": f"{arrow['from']}->{arrow['to']} via{suffix}" + (f" @{profile}" if profile else ""),
-                     "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
-                     **({"profile": profile} if profile else {}),
-                     **({"condition": next(iter(conditions))} if len(conditions) == 1 else {}),
-                     "evidence": list(islice((site for part in parts for site in part["evidence"]), EVIDENCE)),
-                     "relations": list(dict.fromkeys(ref for part in parts for ref in part["relations"])),
-                     "through": arrow["through"], "steps": parts, **({"conflict": True} if conflict else {})})
+    if frames:
+        holder_of = {ref: _enclosing_frame(ref, nodes, frames, frame_parents or {})
+                     for ref in nodes if ref not in visible}
+        certified = {item["edge"] for arrow in arrows for item in arrow["proof"]}
+        residual = [step for step in steps if step["proof"][0]["edge"] not in certified]
+        if residual and any(holder_of.values()):
+            frame_arrows, frame_gaps = _contract(visible, _anchor_steps(residual, holder_of), set(), GRADES)
+            arrows.extend(frame_arrows)
+            gaps.extend(frame_gaps)
+    seen_ids = {edge["id"] for edge in kept}
+    for arrow in _merge_grades(arrows):
+        proj = _projected_edge(arrow, by_id)
+        if proj["id"] not in seen_ids:
+            seen_ids.add(proj["id"])
+            kept.append(proj)
     lost = [{"refs": [end for end in (gap["from"], gap["to"]) if end], "reason": gap["reason"]} for gap in gaps]
     return shown, sorted(kept, key=lambda edge: edge["id"]), absent, lost
+
+
+def _flow_display(item: dict, entities: dict) -> tuple[str, str, str | None]:
+    entry = item.get("entry") or ""
+    entry_name = entities.get(entry, {}).get("name") or entry
+    site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
+    head = item.get("event") or item.get("shape") or entry_name
+    name = item.get("label") or " · ".join(part for part in (head, site) if part)
+    return entry, name, site
 
 
 def flows_list(envelope: dict, profile: str | None = None) -> dict:
@@ -498,11 +611,7 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
     entities = {item["ref"]: item for item in envelope.get("entities", [])}
     rows = []
     for item in envelope.get("flows", []):
-        entry = item["entry"]
-        entry_name = entities.get(entry, {}).get("name") or entry
-        site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
-        head = item.get("event") or item.get("shape") or entry_name
-        name = item.get("label") or " · ".join(part for part in (head, site) if part)
+        entry, name, site = _flow_display(item, entities)
         variants = item.get("variants") or []
         selected_variant = (
             next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
@@ -534,7 +643,15 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
             **({"profiles": profs} if profs else {})}
 
 
-def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile: str | None = None) -> dict:
+def flow(
+    envelope: dict,
+    ref: str,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+) -> dict:
     """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
 
     Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
@@ -543,21 +660,43 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
     site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
     where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
     variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
-    `variants` and `divergences`. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
+    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
     leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
     enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
     the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
-    rule of `system_levels._close`; with one such arc the flow follows it and the path is its steps."""
+    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
     from daodan.core.visual import _site
     profile = _check_profile(profile)
+    if mode not in MODES:
+        raise ValueError(f"mode is one of {', '.join(MODES)}")
+    asked = None if natures is None else natures_asked(natures)
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
-    _, _, _, nodes, owner, _, opened, read = _open(
-        envelope, groups, symbols_of, include_ui=_has_persone(envelope)
+    include_ui = _has_persone(envelope)
+    _, entities, _, nodes, owner, holder, opened, read = _open(
+        envelope, groups, symbols_of, include_ui=include_ui
     )
     ends = {**nodes, **{group["id"]: group for group in opened}}
-    by_ends = _index_step_edges(_view_relations(envelope, read, profile), ends, owner)
+    relations = _view_relations(envelope, read, profile)
+    by_ends = _index_step_edges(relations, ends, owner)
+    projected_map: dict[str, list[dict]] = defaultdict(list)
+    visible_edge_ids: set[str] | None = None
+    if asked is not None and mode == "hide":
+        effective_shown = ("persone", "codice", "fisico") if include_ui else BUILT
+        view_nodes = {r: {**item, "level": _node_level(item), "group": holder[r]} for r, item in nodes.items()}
+        view_nodes = {r: item for r, item in view_nodes.items() if item["level"] in effective_shown}
+        view_ends = {**view_nodes, **{group["id"]: group for group in opened}}
+        pre_edges = _edges(relations, view_ends, owner)
+        frame_parents = {group["id"]: group["parent"] for group in opened}
+        _, hide_edges, _, _ = _filter(
+            view_nodes, pre_edges, set(frame_parents), entities, asked, "hide", frame_parents=frame_parents
+        )
+        visible_edge_ids = {e["id"] for e in hide_edges}
+        for h_edge in hide_edges:
+            for part in h_edge.get("steps") or ():
+                projected_map[part["id"]].append(h_edge)
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -591,6 +730,18 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
             if cfg_site not in proof:
                 proof.append(cfg_site)
         edge_id, edge_reason = _match_step_edge(step, source, target, proof, ends, by_ends)
+        if edge_id is not None and visible_edge_ids is not None and edge_id not in visible_edge_ids:
+            cands = projected_map.get(edge_id, ())
+            if step.get("profile"):
+                cands = [c for c in cands if c.get("profile") == step["profile"]] or cands
+            if len(cands) > 1:
+                cands = [c for c in cands if bool(c.get("conflict")) == bool(step.get("conflict"))] or cands
+            if len(cands) == 1:
+                edge_id, edge_reason = cands[0]["id"], None
+            elif cands:
+                edge_id, edge_reason = None, "più frecce proiettate portano lo stesso passo"
+            else:
+                edge_id, edge_reason = None, "nascosto dal filtro per natura"
         steps.append({"n": n, "parent": reached.get(step["source"]), "source": source, "target": target,
                       "edge": edge_id,
                       **({"edge_reason": edge_reason} if edge_id is None and edge_reason else {}),
@@ -678,11 +829,7 @@ def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> 
         if fl is None:
             rows.append({"ref": ref, "name": ref, "entry": "", "entry_kind": "", "complete": False, "steps": 0})
             continue
-        entry = fl.get("entry") or ""
-        entry_name = entities.get(entry, {}).get("name") or entry
-        site = f"{fl['site']}:{fl['column']}" if fl.get("site") and fl.get("column") is not None else fl.get("site")
-        head = fl.get("event") or fl.get("shape") or entry_name
-        name = fl.get("label") or " · ".join(part for part in (head, site) if part)
+        entry, name, site = _flow_display(fl, entities)
         rows.append({
             "ref": ref,
             "name": name,
@@ -780,23 +927,25 @@ def _lift_system_nodes(envelope: dict, entities: dict, nodes: dict, owner: dict)
         elif member in hidden:
             children_of[group].append(member)
 
-    sorted_hidden = sorted(hidden)
     lifted: dict[str, str] = {}
-    for _ in range(8):
-        next_lifted: dict[str, str] = {}
-        for ref in sorted_hidden:
-            counts = Counter(votes.get(ref, ()))
-            for child in children_of.get(ref, ()):
-                if child in lifted:
-                    counts[lifted[child]] += 1
-            if counts:
-                next_lifted[ref] = min(counts, key=lambda target: (-counts[target], target))
-        if next_lifted == lifted:
-            break
-        lifted = next_lifted
+    for component in graph_algorithms.strongly_connected_components(hidden, lambda ref: children_of.get(ref, ())):
+        while True:
+            changed = False
+            for ref in component:
+                counts = Counter(votes.get(ref, ()))
+                for child in children_of.get(ref, ()):
+                    if child in lifted:
+                        counts[lifted[child]] += 1
+                if counts:
+                    chosen_owner = min(counts, key=lambda target: (-counts[target], target))
+                    if lifted.get(ref) != chosen_owner:
+                        lifted[ref] = chosen_owner
+                        changed = True
+            if not changed or len(component) == 1:
+                break
 
     # Fallback for internal system nodes with root `.` membership (no direct file member edge): lift via proof files.
-    for ref in sorted_hidden:
+    for ref in sorted(hidden):
         if ref in lifted or entities[ref].get("location") != "internal":
             continue
         ev_counts: Counter = Counter()
@@ -1077,15 +1226,7 @@ def _index_step_edges(relations: list[dict], ends: dict, owner: dict) -> dict[tu
     return by_ends
 
 
-def _step_status(step: dict) -> str:
-    if step.get("confidence"):
-        return step["confidence"]
-    origin = step.get("origin")
-    if origin == "osservato":
-        return "observed"
-    if origin == "dichiarato":
-        return "declared"
-    return "confirmed"
+_step_status = node_model.step_status
 
 
 def _site_matches(evidence: list[dict], site: dict | None, exact_line: bool) -> bool:
@@ -1185,12 +1326,18 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
         edge = edges.setdefault((source, target, separate, rel_profile), {
             "id": edge_id, "source": source, "target": target,
             "counts": {}, "status": relation["status"], "evidence": [], "relations": [],
+            "_seen": False, "_gens": set(), "_provs": set(),
             **({"profile": rel_profile} if rel_profile else {}),
             **({"condition": relation["condition"]} if relation.get("condition") else {}),
             **({"conflict": True} if conflict else {})})
         edge["status"] = min(edge["status"], relation["status"], key=node_model.certainty)
-        if edge.get("condition") != relation.get("condition"):
+        if edge["_seen"] and edge.get("condition") != relation.get("condition"):
             edge.pop("condition", None)
+        edge["_seen"] = True
+        if relation.get("generators"):
+            edge["_gens"].update(relation["generators"])
+        if relation.get("provenance"):
+            edge["_provs"].add(relation["provenance"])
         # Equal refs are adjacent, even when several call sites share the same ref.
         ref = relation.get("ref")
         if ref and (not edge["relations"] or edge["relations"][-1] != ref):
@@ -1199,19 +1346,22 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
             edge["counts"][kind] = edge["counts"].get(kind, 0) + count
         sites = relation.get("evidence", []) if site is None else [site]
         edge["evidence"].extend([{"kind": relation["kind"], **item, **key} for item in sites][:EVIDENCE - len(edge["evidence"])])
-    return sorted(edges.values(), key=lambda edge: edge["id"])
+    out = []
+    for edge in edges.values():
+        edge.pop("_seen", None)
+        gens = edge.pop("_gens", set())
+        provs = edge.pop("_provs", set())
+        if gens:
+            edge["generators"] = [g for g in edge_view.GENERATORS if g in gens]
+        if len(provs) == 1:
+            edge["provenance"] = next(iter(provs))
+        out.append(edge)
+    return sorted(out, key=lambda edge: edge["id"])
 
 
 def _base(files: list) -> str:
     """The deepest directory that holds all `files`; '' is the root of the checkout."""
-    common = PurePosixPath(files[0]).parent.parts
-    for path in files[1:]:
-        parts = PurePosixPath(path).parent.parts
-        size = 0
-        while size < min(len(common), len(parts)) and common[size] == parts[size]:
-            size += 1
-        common = common[:size]
-    return "/".join(common)
+    return posixpath.commonpath([posixpath.dirname(path) for path in files])
 
 
 def _contents(top: str, files: list, entities: dict) -> dict:

@@ -143,7 +143,8 @@ part, and the limits of a view, are in [Depth](../../concepts/map-model.md#depth
    by path, line and resolver. The graph and the flow use the same arrow identifier (`_edge_key`).
 6. `_filter` applies the nature filter. `highlight` dims the other nodes. `hide` retains dense junctions
    as dim nodes and calls `system_levels._contract` to [project arrows through hidden nodes](hidden-node-projection.md).
-   Each path uses at most one named profile.
+   Each path uses at most one named profile. Within an open group, hidden steps left outside
+   the projected paths can connect to the group's frame. The frame ends the path.
 
 `flows_list` answers the summary of every flow and `flow` one flow step by step with the same opening; a closed
 group the flow crosses lists in `to_prove` the paths no arc inside it joins
@@ -151,10 +152,12 @@ group the flow crosses lists in `to_prove` the paths no arc inside it joins
 file's symbols and calls for the inspector. `premap`, `entries` and `unlinked` shape the pre-map, the entry points
 and the unlinked calls for the App.
 
-`ViewCache` keeps, for one run or one `.daodan` file, the envelope without symbols and up to `LEVELS` (64) answers,
-least recently asked dropped first, under one lock. The envelope is rebuilt when `inputs_stamp` or a verified
-source changes. `view_params` and `opened` parse and validate the query (`levels`, `open`, `natures`, `mode`,
-`profile`).
+`ViewCache` keeps the envelope without symbols and up to `LEVELS` (64) answers for one run or one
+`.daodan` file. It evicts the least recently used answer first. Concurrent requests for the same
+view share a computation. Different views can run in parallel. The envelope is rebuilt when
+`inputs_stamp` or a verified source changes. `view_params` and `flow_params` parse `open`, `natures`,
+`mode` and `profile`. Only the graph accepts `levels`. When both requests use the same filters,
+the flow can identify a step's projected `via` arrow while preserving its original proof.
 
 ### System map (`system_map.py`, `system_levels.py`, `system_brief.py`)
 
@@ -271,13 +274,14 @@ The service reports [gaps](../../concepts/gaps.md) in the answer where they aris
 | Answer | Where to look |
 |---|---|
 | Graph (`app_view.view`) | `gaps` carries the [envelope gaps](../../specs/visual-envelope.md#gaps) and any gaps from reading opened files, including the call limit in `file_symbols`. The graph uses `refs` and `reason` for a projection gap. |
-| Flow (`app_view.flow`) | `gaps` comes from the flow or its selected variant. A path through a closed group whose entry and exit lack an internal connection appears separately in [`to_prove`](../../concepts/map-model.md#following-a-flow-across-groups). |
+| Flow (`app_view.flow`) | `gaps` comes from the flow or its selected variant. [`to_prove`](../../concepts/map-model.md#following-a-flow-across-groups) lists unconnected entries and exits inside closed groups. A step's `edge_reason` explains why it has no unique visible arrow. |
 | System map (`system_levels.view`) | A refused step or incompatible storage keys on a path appear in [projection gaps](hidden-node-projection.md#gaps) with endpoints, intermediate nodes and cause. |
 
-Limits that are not gaps in the data:
+Both the graph and the system map report a projection gap if a cyclic witness search exceeds
+`WITNESS_BUDGET`. The following limits apply independently of data gaps.
 
-- The views build three natures. `logico` and `dati` are refused by `app_view.levels`; they are shown only for a
-  flow of the system map (`system_levels.view`).
+- The graph builds three levels (`persone`, `codice`, `fisico`). The `natures` filter and the system
+  map flow accept all five natures, including `logico` and `dati`.
 - An envelope read from a project file has no symbols and no calls between them.
 - The explorer's HTTP answers and the `.daodan` file are not masked by Secretlint
   ([Secrets and masking](secrets-and-masking.md)).

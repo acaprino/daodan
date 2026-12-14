@@ -61,5 +61,9 @@ semver==3.0.4
 node-semver==0.9.2
 poetry-core==2.5.0
 
+# Graph algorithms in memory (Tarjan SCC, condensation, topological sort, BFS, Menger node-disjoint paths):
+# BSD-3-Clause, pure Python with no transitive dependencies (`graph_algorithms.py`).
+networkx>=3.4,<4
+
 # Authenticate signed security catalogs.
 cryptography>=43

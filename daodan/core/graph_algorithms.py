@@ -1,123 +1,286 @@
-"""The graph algorithms of Daodan, each under its own name, on the standard library.
+"""The graph algorithms of Daodan, each under its own name, backed by NetworkX (`networkx`).
 
-One implementation per algorithm, for graphs held in memory. Nodes are any hashable
-values and `successors(node)` returns the nodes an edge leads to; the caller decides
-which edges count, and sorts them when the order of discovery must be deterministic.
+One entry point per algorithm for graphs held in memory. Nodes are any hashable values
+and `successors(node)` returns the nodes an edge leads to; the caller decides which edges
+count, and sorts them when the order of discovery must be deterministic.
 
-Ready libraries evaluated: NetworkX and rustworkx provide all four. They are not used
-because these functions are about a hundred lines with no dependency, and the two
-searches that would gain most from a library decide edge by edge (a barrier, an
-effect, a gap: `flows._bfs_trace`, `flow_paths._bfs_steps`), which neither library's
-search expresses. `store_graph_metrics.py` runs PageRank and the cycles on SQLite
-tables instead, so that memory stays bounded on a graph of any size.
+Ready libraries evaluated:
+- `networkx` (BSD-3-Clause, pure Python, zero transitive dependencies): used here for BFS
+  (`generic_bfs_edges`), Tarjan SCC (`strongly_connected_components`), condensation DAG and
+  topological ordering (`condensation`, `topological_sort`, `lexicographical_topological_sort`),
+  and Menger's split-vertex node-disjoint paths (`node_disjoint_paths`, `shortest_path`).
+- `rustworkx` (Apache-2.0): evaluated and not chosen because it lacks `max_flow` and
+  `node_disjoint_paths` (which cyclic simple-path projection requires) and pulls `numpy`
+  into every lightweight check and portable runtime.
+- `pagerank` below stays on `math.fsum` power iteration (24 lines) because `networkx.pagerank`
+  requires `scipy` and raises `PowerIterationFailedConvergence` when `max_iter` is reached
+  instead of returning `(ranks, False, max_iterations)` with the total-vector L1 tolerance
+  verified against `store_graph_metrics.py`'s SQLite PageRank.
 """
 from __future__ import annotations
 
-from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Mapping
 import math
+import sys
 
-__all__ = ["breadth_first_search", "pagerank", "reachable", "strongly_connected_components"]
+import networkx as nx
 
-
-def reachable(starts: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> set:
-    """Every node that a path leads to from `starts`, the starts included: graph search.
-
-    The order of the visit is not part of the answer, so none is promised.
-    """
-    reached = set(starts)
-    pending = list(reached)
-    while pending:
-        for target in successors(pending.pop()):
-            if target not in reached:
-                reached.add(target)
-                pending.append(target)
-    return reached
+__all__ = [
+    "breadth_first_search",
+    "condensation_reachability",
+    "disjoint_paths_checker",
+    "disjoint_step_paths",
+    "lexicographical_topological_sort",
+    "pagerank",
+    "reachable",
+    "strongly_connected_components",
+]
 
 
-def breadth_first_search(starts: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]],
-                         *, limit: int | None = None) -> dict:
-    """Breadth-first search (BFS, Moore 1959) from several starts at once.
+class _LazyDiGraph(nx.DiGraph):
+    """Sentinel `nx.DiGraph` for `nx.generic_bfs_edges` over callback-defined graphs of unknown size."""
+
+    def __len__(self) -> int:
+        return sys.maxsize
+
+
+_LAZY_GRAPH = _LazyDiGraph()
+_NO_GOAL = object()
+
+
+def _sort_nodes(items: Iterable[Hashable]) -> list:
+    """Deterministic ordering over homogeneous or heterogeneous hashable nodes."""
+    listed = list(items)
+    try:
+        return sorted(listed)
+    except TypeError:
+        return sorted(listed, key=lambda item: (type(item).__qualname__, repr(item)))
+
+
+def breadth_first_search(
+    starts: Iterable[Hashable],
+    successors: Callable[[Hashable], Iterable[Hashable]],
+    *,
+    limit: int | None = None,
+    goal: Hashable = _NO_GOAL,
+) -> dict:
+    """Breadth-first search (BFS, Moore 1959) from several starts at once via `nx.generic_bfs_edges`.
 
     Returns `{node: (depth, parent)}` in the order of discovery: `depth` is the length
     of a shortest path from a start and `parent` the node it was reached through
     (`None` for a start), so a parent always comes before its children. A node at
-    depth `limit` is returned and not expanded.
+    depth `limit` is returned and not expanded. Stop at discovery of `goal` when supplied.
     """
-    found = {node: (0, None) for node in starts}
-    pending = deque(found)
-    while pending:
-        node = pending.popleft()
-        depth = found[node][0]
-        if depth == limit:
+    found = dict.fromkeys(starts, (0, None))
+    if not found or limit == 0 or goal in found:
+        return found
+
+    # NetworkX requests the iterator at discovery, one level before expanding the node.
+    def deferred(node: Hashable):
+        yield from successors(node)
+
+    neighbors = successors if limit is None and goal is _NO_GOAL else deferred
+    root = next(iter(found))
+    if len(found) > 1:
+        root = object()
+        sources = tuple(found)
+        neighbors = lambda node: iter(sources) if node is root else deferred(node)
+        if limit is not None:
+            limit += 1
+    for parent, target in nx.generic_bfs_edges(_LAZY_GRAPH, root, neighbors=neighbors, depth_limit=limit):
+        if target in found:
             continue
-        for target in successors(node):
-            if target not in found:
-                found[target] = (depth + 1, node)
-                pending.append(target)
+        found[target] = (found[parent][0] + 1, parent)
+        if target == goal:
+            break
     return found
 
 
-def strongly_connected_components(nodes: Iterable[Hashable],
-                                  successors: Callable[[Hashable], Iterable[Hashable]]) -> list[list]:
-    """Strongly connected components by Tarjan's algorithm (Tarjan 1972), without recursion.
+def reachable(starts: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> set:
+    """Every node that a path leads to from `starts`, the starts included (`breadth_first_search`)."""
+    return set(breadth_first_search(starts, successors))
 
-    Only edges between `nodes` count. Each component is sorted. The list is in the order
-    the algorithm closes them, a reverse topological order: a component comes after every
-    component it leads to. Roots and edges are taken in sorted order, so the answer does
-    not depend on the order of the input.
+
+def strongly_connected_components(
+    nodes: Iterable[Hashable],
+    successors: Callable[[Hashable], Iterable[Hashable]],
+) -> list[list]:
+    """Strongly connected components by Tarjan's algorithm (`nx.strongly_connected_components`).
+
+    Only edges between `nodes` count. Each component is sorted. The list is in reverse
+    topological order: a component comes after every component it leads to. Roots and
+    edges are added in sorted order so the answer is independent of input order.
     """
     inside = set(nodes)
-    index: dict = {}
-    lowlink: dict = {}
-    stack: list = []
-    on_stack: set = set()
-    components: list[list] = []
-    for root in sorted(inside):
-        if root in index:
-            continue
-        work = [(root, iter(sorted(item for item in successors(root) if item in inside)))]
-        index[root] = lowlink[root] = len(index)
-        stack.append(root)
-        on_stack.add(root)
-        while work:
-            node, children = work[-1]
-            for child in children:
-                if child not in index:
-                    index[child] = lowlink[child] = len(index)
-                    stack.append(child)
-                    on_stack.add(child)
-                    work.append((child, iter(sorted(item for item in successors(child) if item in inside))))
-                    break
-                if child in on_stack:
-                    lowlink[node] = min(lowlink[node], index[child])
-            else:
-                work.pop()
-                if work:
-                    parent = work[-1][0]
-                    lowlink[parent] = min(lowlink[parent], lowlink[node])
-                if lowlink[node] == index[node]:
-                    component = []
-                    while True:
-                        item = stack.pop()
-                        on_stack.remove(item)
-                        component.append(item)
-                        if item == node:
-                            break
-                    components.append(sorted(component))
-    return components
+    if not inside:
+        return []
+    ordered = _sort_nodes(inside)
+    graph = nx.DiGraph()
+    graph.add_nodes_from(ordered)
+    graph.add_edges_from((node, target) for node in ordered
+                         for target in _sort_nodes({item for item in successors(node) if item in inside}))
+    return [_sort_nodes(component) for component in nx.strongly_connected_components(graph)]
 
 
-def pagerank(adjacency: Mapping[Hashable, list], *, damping: float, tolerance: float, max_iterations: int,
-             weights: Mapping[Hashable, float] | None = None) -> tuple[dict, bool, int]:
+def lexicographical_topological_sort(
+    nodes: Iterable[Hashable],
+    successors: Callable[[Hashable], Iterable[Hashable]],
+    *,
+    key: Callable | None = None,
+) -> list:
+    """Topological ordering of a DAG with deterministic tie-breaking (`nx.lexicographical_topological_sort`)."""
+    inside = set(nodes)
+    graph = nx.DiGraph()
+    graph.add_nodes_from(_sort_nodes(inside))
+    for node in list(graph.nodes):
+        for target in successors(node):
+            if target in inside and target != node:
+                graph.add_edge(node, target)
+    return list(nx.lexicographical_topological_sort(graph, key=key))
+
+
+def condensation_reachability(
+    hidden_nodes: Iterable[Hashable],
+    hidden_edges: Iterable[tuple[Hashable, Hashable]],
+    incoming_visible: Mapping[Hashable, set],
+    outgoing_visible: Mapping[Hashable, set],
+) -> tuple[dict[Hashable, set], dict[Hashable, set]]:
+    """Multi-hop visible ancestors and descendants for every hidden node via `nx.condensation`."""
+    graph = nx.DiGraph()
+    graph.add_nodes_from(hidden_nodes)
+    graph.add_edges_from((u, v) for u, v in hidden_edges if u != v)
+    if len(graph) == 0:
+        return {}, {}
+    condensed = nx.condensation(graph)
+    topo = list(nx.topological_sort(condensed))
+    scc_in: dict[int, set] = {}
+    for scc_id in topo:
+        members = condensed.nodes[scc_id]["members"]
+        merged = set()
+        for member in members:
+            merged.update(incoming_visible.get(member, ()))
+        for pred in condensed.predecessors(scc_id):
+            merged.update(scc_in[pred])
+        scc_in[scc_id] = merged
+    scc_out: dict[int, set] = {}
+    for scc_id in reversed(topo):
+        members = condensed.nodes[scc_id]["members"]
+        merged = set()
+        for member in members:
+            merged.update(outgoing_visible.get(member, ()))
+        for succ in condensed.successors(scc_id):
+            merged.update(scc_out[succ])
+        scc_out[scc_id] = merged
+    mapping = condensed.graph["mapping"]
+    vis_in = {node: scc_in[mapping[node]] for node in graph.nodes}
+    vis_out = {node: scc_out[mapping[node]] for node in graph.nodes}
+    return vis_in, vis_out
+
+
+def disjoint_step_paths(
+    edges: Iterable[tuple[Hashable, Hashable]],
+    start: Hashable,
+    prev: Hashable,
+    target: Hashable,
+    end: Hashable,
+) -> tuple[bool, tuple[list, list] | None]:
+    """One question of `disjoint_paths_checker`: the same answer for a graph asked once."""
+    return disjoint_paths_checker(edges, start, end)(prev, target)
+
+
+def disjoint_paths_checker(
+    edges: Iterable[tuple[Hashable, Hashable]],
+    start: Hashable,
+    end: Hashable,
+) -> Callable[[Hashable, Hashable], tuple[bool, tuple[list, list] | None]]:
+    """Menger vertex-disjointness test and witness via `nx.immediate_dominators` and `nx.node_disjoint_paths`.
+
+    The answer to `check(prev, target)`: whether two vertex-disjoint directed paths exist in `edges`,
+    `start ~> prev` and `target ~> end`. `(False, None)` when impossible, `(True, (left, right))` when
+    Menger's 2-flow pairs the ends as asked, `(True, None)` when the only disjoint pair found is crossed
+    (`start ~> end`, `target ~> prev`), which leaves the question open (NP-complete in general).
+    Before the flow, a vertex that dominates `prev` from `start` (Lengauer-Tarjan; Cooper, Harvey &
+    Kennedy in NetworkX) and dominates `end` from `target` lies on both halves: no pair exists.
+    The graph and the two dominator trees are built once, for all the questions on one graph.
+    """
+    full = nx.DiGraph()
+    full.add_nodes_from((start, end))
+    full.add_edges_from(sorted({(u, v) for u, v in edges if u != v},
+                               key=lambda pair: (_sort_key(pair[0]), _sort_key(pair[1]))))
+    reverse = full.reverse(copy=False)
+    from_start = nx.immediate_dominators(full, start)
+    to_end = nx.immediate_dominators(reverse, end)
+
+    def check(prev: Hashable, target: Hashable) -> tuple[bool, tuple[list, list] | None]:
+        if start == end or prev == target or start == target or prev == end:
+            return False, None
+        if prev not in from_start or target not in to_end:
+            return False, None
+        if start == prev and target == end:
+            return True, ([start], [end])
+        if start == prev:
+            return _shortest(nx.restricted_view(full, [start], []), target, end, ([start], None))
+        if target == end:
+            return _shortest(nx.restricted_view(full, [end], []), start, prev, (None, [end]))
+        if _chain(from_start, start, prev) & _chain(to_end, end, target):
+            return False, None
+        src_root, sink_root = object(), object()
+        graph = nx.DiGraph(list(edge for edge in full.edges if edge[0] not in (prev, end) and edge[1] not in (start, target)))
+        graph.add_edges_from(((src_root, start), (src_root, target), (prev, sink_root), (end, sink_root)))
+        try:
+            paths = [path[1:-1] for path in nx.node_disjoint_paths(graph, src_root, sink_root, cutoff=2)]
+        except nx.NetworkXNoPath:
+            return False, None
+        if len(paths) < 2:
+            return False, None
+        first, second = paths
+        if first[0] == start and first[-1] == prev:
+            return True, (first, second)
+        if second[0] == start and second[-1] == prev:
+            return True, (second, first)
+        return True, None
+
+    return check
+
+
+def _sort_key(node: Hashable) -> tuple:
+    return (type(node).__qualname__, node) if isinstance(node, (str, int, float)) else (type(node).__qualname__, repr(node))
+
+
+def _shortest(graph, source, sink, halves):
+    """The shortest path in `graph` as the missing half of `halves`, or no pair."""
+    if source not in graph or sink not in graph:
+        return False, None
+    try:
+        path = nx.shortest_path(graph, source, sink)
+    except nx.NetworkXNoPath:
+        return False, None
+    left, right = halves
+    return True, (left or path, right or path)
+
+
+def _chain(idom: dict, root: Hashable, node: Hashable) -> set:
+    """Every vertex on all paths between `root` and `node`: the dominator chain of `nx.immediate_dominators`."""
+    found = {node}
+    while node != root:
+        node = idom[node]
+        found.add(node)
+    return found
+
+
+def pagerank(
+    adjacency: Mapping[Hashable, list],
+    *,
+    damping: float,
+    tolerance: float,
+    max_iterations: int,
+    weights: Mapping[Hashable, float] | None = None,
+) -> tuple[dict, bool, int]:
     """PageRank (Brin & Page 1998) by power iteration; Personalized PageRank with `weights`.
 
-    `adjacency` has a row for every node, with the nodes its edges lead to. A step
-    follows an edge with probability `damping` and otherwise restarts, uniformly or,
-    with `weights` (a distribution over the nodes), on the weighted nodes; the rank
-    of a node without edges is redistributed the same way. The iteration stops when
-    the L1 change of the ranks is at most `tolerance`, or after `max_iterations`.
-    Returns the ranks, whether they converged, and the iterations run.
+    Kept on `math.fsum` instead of `nx.pagerank` (which requires `scipy` and raises on
+    non-convergence) so the non-throwing `(ranks, converged, iterations)` contract and
+    total-vector L1 norm match `store_graph_metrics.py`'s SQLite PageRank without SciPy.
     """
     nodes = list(adjacency)
     ranks = dict(weights) if weights is not None else {node: 1 / len(nodes) for node in nodes}

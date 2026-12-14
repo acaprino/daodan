@@ -2242,28 +2242,15 @@ def _tarjan_scc(nodes, forward):
 
 
 def _component_order(components, forward, component_of):
-    """Component positions in callees-before-callers order."""
+    """Component positions in callees-before-callers order (`graph_algorithms.lexicographical_topological_sort`)."""
+    from daodan.core import graph_algorithms
     precedence: dict[int, set[int]] = {position: set() for position in range(len(components))}
-    indegree: dict[int, int] = {position: 0 for position in range(len(components))}
     for caller, callees in forward.items():
         if caller not in component_of:
             continue
         for callee in callees:
-            if callee not in component_of:
-                continue
-            before, after = component_of[callee], component_of[caller]
-            if before != after and after not in precedence[before]:
-                precedence[before].add(after)
-                indegree[after] += 1
-    ready = sorted((position for position, degree in indegree.items() if degree == 0),
-                   key=lambda position: components[position]["symbols"])
-    order = []
-    while ready:
-        position = ready.pop(0)
-        order.append(position)
-        for nxt in sorted(precedence[position], key=lambda item: components[item]["symbols"]):
-            indegree[nxt] -= 1
-            if indegree[nxt] == 0:
-                ready.append(nxt)
-        ready.sort(key=lambda item: components[item]["symbols"])
-    return order
+            if callee in component_of and component_of[callee] != component_of[caller]:
+                precedence[component_of[callee]].add(component_of[caller])
+    return graph_algorithms.lexicographical_topological_sort(
+        precedence, precedence.__getitem__, key=lambda position: components[position]["symbols"]
+    )

@@ -266,10 +266,11 @@ group by itself. An asked nature that no node of the view has or holds is report
   visible node. A shared junction can stay dim when hiding it would multiply the number of arrows.
 
 A projected arrow can combine several paths. It lists their intermediate nodes and supporting edges, with
-their sites. Each path takes the weakest status among its [grouped edges](#summarised-arrows). Paths with
-different resulting statuses, profiles or conflict flags give separate arrows. A path can include common
-steps and steps of one profile. A step available only in `dev` cannot continue along a step available
-only in `prod`.
+their sites. Each path takes the weakest status among its [grouped edges](#summarised-arrows). The
+same grouping applies to the paths. For example, a confirmed path and an inferred path give one
+inferred arrow unless they are in conflict. Profiles and conflict flags stay separate. A path can
+include common steps and steps of one profile. It combines conditions with `&&`. An arrow shows a
+condition only when every path carries the same nonempty combination.
 
 See [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) for a checkout example
 and the rules for cycles and shared junctions.
@@ -301,11 +302,11 @@ When a group is closed, the edges of what it holds rise to it.
 
 ## Following a flow across groups
 
-A view of a flow gives its steps in order beside the graph. Each step names the two nodes that show its ends in the
-current view (a symbol's file, a file's closed group), the step that reached its source, its proof and the exact
-drawn edge that carries it. A step whose two ends fall in the same closed group is a step inside it. Selecting a
-step selects its edge, and selecting an edge selects its steps. Where no single edge can be told apart, the step
-names no edge and says why.
+A view of a flow gives its steps in order beside the graph. Each step keeps its endpoints at the
+current grouping (a symbol's file, a file's closed group), the step that reached its source and its
+proof. With the same `open`, `profile`, `natures` and `mode=hide` as the graph, the service can identify
+the projected arrow carrying a hidden step in `edge`. When the step belongs inside a closed group or
+no single arrow can be identified, `edge` is null and `edge_reason` explains why.
 
 A closed group that the flow crosses lists where the flow enters it and where it leaves it. Arrows summed up on a
 group do not prove a path through it: if a step enters the group at one end and an arrow leaves it from another,
@@ -323,7 +324,8 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
 - A limit of computation is a [gap](gaps.md) that says what was left out. The envelope reads its inputs in lists of
   1,000 (`visual.LIMIT`): a longer list of paths is split, and a file with more symbols or calls than that records
   a gap. [Projection through hidden nodes](../architecture/services/hidden-node-projection.md#cost-and-limits)
-  has no fixed step limit.
+  has no global step limit. A search for a simple path through a cycle that exceeds 512 expansions
+  records a gap for that pair of nodes. Other searches continue.
 - The service computes each view and sends only the nodes in view and their arrows; the page asks for the view
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node
