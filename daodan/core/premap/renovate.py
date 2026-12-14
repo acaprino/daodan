@@ -628,7 +628,9 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's and those the
-    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes."""
+    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job that
+    installs APT packages and runs no entry offers them by folder (`_unlinked`), and, while the project has tests, is a
+    fact with its `cause`: a wrapper may run the tests without them."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     facts, top, where, default = [], _env(doc), _directory(doc), _shell(doc)
@@ -645,8 +647,16 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
-        # A wrapper may hide the test command. Offer the installation by folder, without selecting it.
+        # A wrapper may hide the test command. Offer the installation by folder, without selecting it, and say so.
         unlinked = not any(tested) and not any(inside)
+        wanted = sorted({name for step, (names, _) in zip(steps, installs)
+                         if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
+            unlinked and tests) else []
+        if wanted:
+            facts.append({"declared_in": f"{rel}#jobs.{job_id}", "cause": (
+                f"the job installs {', '.join(wanted)} with APT and runs no command Daodan reads as a test runner: if "
+                "a wrapper (make, tox, a script) runs the tests, the installation is offered, not chosen, and the "
+                "tests run without it")})
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.

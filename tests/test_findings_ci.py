@@ -460,6 +460,15 @@ def test_the_installs_of_a_second_job_running_the_same_suite_are_offered_or_told
     assert "libpq-dev" in json.dumps([facts, gaps]), {"packages": facts.get("packages"), "gaps": gaps}
 
 
+def test_an_apt_install_of_a_job_whose_tests_a_wrapper_runs_is_told():
+    """Job `check` installs `libpq-dev`, then runs `make test`, which Daodan does not read as a test runner. The
+    install is offered by folder, not chosen, and a gap names the package and the job (F2, R4-GEN-2)."""
+    facts, gaps = workflows((CI, {"jobs": {"check": ubuntu("sudo apt-get install -y libpq-dev", "make test")}}),
+                            tests=[PYTEST])
+    told = [gap for gap in gaps if gap["path"] == f"{CI}#jobs.check" and "libpq-dev" in gap["detail"]]
+    assert told and told[0]["kind"] == "model_partial", gaps
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "A guarded job that reruns a suite another job already binds gives every run of the suite a `ci_step_not_run` "
     "gap saying its test step «does not run before the tests», which is false (R4-V1.N1)"))
