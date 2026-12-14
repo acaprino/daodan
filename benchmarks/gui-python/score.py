@@ -5,9 +5,9 @@
 
 For each case of `corpus.json`: whether the pre-map found a desktop start the reference states (`avvio_locale`) and
 gave it the desktop surface (`superficie_locale`), the same for the model's commands when the run had the discovery
-(`avvio_modello`, `superficie_modello`), whether an app was ready with the window the case names (`finestra`: `sua`,
-`altra` for a ready app whose window is not the case's, `no`), the cause when it was not, and the desktop surface
-given to a start the reference states as no window, or to any start of a case without one (`falsi_desktop`), and the
+(`avvio_modello`, `superficie_modello`; `non_misurato`, with `causa_modello`, where the model did not answer),
+whether an app was ready with the window the case names (`finestra`: `sua`, `altra` for a ready app whose window
+is not the case's, `no`), the cause when it was not, and the desktop surface given to a start the reference states as no window, or to any start of a case without one (`falsi_desktop`), and the
 calls the recorder gave of the start of the ready windows (`chiamate_avvio`, the apps' `startup`). With `--base`, the
 cases ready with their window in the base run and not in this one, measured in both (`regressioni`). A case blocked
 before Daodan acted on it (its checkout, the sandbox, the model) is not measured. It reads JSON only: nothing of a
@@ -31,6 +31,8 @@ NOT_READY = ("app_not_started", "not_ready", "display_failed", "build_failed", "
              "app_port_in_use", "port_not_declared", "module_test_unresolved")
 # A case blocked before Daodan acted on it (`modal_corpus`'s phases) is not measured: it leaves both sides of a comparison.
 UNMEASURED = ("checkout", "sandbox", "waiting_for_model", "inference")
+# The states of a delegated task (`delegated_tasks`) whose model gave no answer to measure.
+MODEL_UNANSWERED = ("failed", "missing")
 
 
 def rows(folder: Path) -> dict[str, dict]:
@@ -71,8 +73,11 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
 
     local, local_surface = found(row.get("starts") or [])
     model = _model_starts(row)
-    measured = "discovery" in row
-    model_found, model_surface = found(model) if measured else ("-", "-")
+    asked = row.get("discovery")
+    # a model that did not answer (`failed`, `missing`: the gateway down, a timeout) measured nothing of the case
+    unanswered = asked is not None and asked.get("state") in MODEL_UNANSWERED
+    measured = asked is not None and not unanswered
+    model_found, model_surface = found(model) if measured else ("non_misurato" if unanswered else "-", "-")
     false = sorted({" ".join(_words(one)[1]) for one in [*(row.get("starts") or ()), *(model if measured else ())]
                     if one.get("surface") == "desktop" and (negative or _words(one) in other)})
     ready = [app for app in row.get("apps") or () if app.get("state") == "ready" and app.get("window")]
@@ -90,6 +95,9 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
             "avvio_modello": model_found, "superficie_modello": model_surface, "finestra": shown,
             "chiamate_avvio": startup,
             **({"titoli": titles} if titles else {}), **({"causa": cause[:300]} if cause else {}),
+            **({"causa_modello": "; ".join(f"{gap['kind']}: {gap.get('detail') or ''}".strip(": ")
+                                           for gap in asked.get("gaps") or ())[:300] or asked.get("state")}
+               if unanswered else {}),
             **({"falsi_desktop": false} if false else {})}
 
 
@@ -117,6 +125,8 @@ def score(run: Path, base: Path | None = None, root: Path = ROOT) -> dict:
         "falsi_desktop": sum(len(one.get("falsi_desktop", ())) for one in cases.values()),
         "toolkit_con_chiamate": sorted({one["toolkit"] for one in gui if one.get("chiamate_avvio")}),
         "non_misurati": sorted(name for name, one in cases.items() if one["esito"] == "non_misurato"),
+        "modello_non_misurati": sorted(name for name, one in cases.items()
+                                       if one.get("avvio_modello") == "non_misurato"),
     }
     result = {"casi": cases, "totali": totals}
     if base is not None:

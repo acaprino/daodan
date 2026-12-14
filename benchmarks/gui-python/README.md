@@ -2,8 +2,9 @@
 
 ## Status
 
-Not measured. The decision rules below were written on 14 December 2026, before any run of the corpus; the plan
-is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
+B and B0 measured on 14 December 2026, natively and with the discovery: no case opened its window and the gateway
+did not answer (Result), so F3 is not decided yet. The decision rules below were written on 14 December 2026, before
+any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
 ## Question
 
@@ -86,7 +87,7 @@ python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
 | Column | Meaning |
 | --- | --- |
 | `avvio_locale`, `superficie_locale` | the pre-map has a start with the folder and words of a desktop start of the reference; that start has the desktop surface |
-| `avvio_modello`, `superficie_modello` | the same in the model's commands (a run with the discovery) |
+| `avvio_modello`, `superficie_modello` | the same in the model's commands (a run with the discovery); `non_misurato` where the model did not answer, with its gap in `causa_modello` and the case in `modello_non_misurati` |
 | `finestra` | `sua`: an app was ready with a window whose title holds the case's; `altra`: ready with another window; `no` |
 | `causa` | why there is no window of its own: the run's cause, the gap of the start, or the other window's title |
 | `falsi_desktop` | the starts given the desktop surface that open no window (a start the reference states on another surface, any start of a `negative` case) |
@@ -135,7 +136,29 @@ gateway down, a failed checkout) leaves both sides of the comparison.
 
 ## Result
 
-None yet.
+Runs of 14 December 2026 (`modal.yml`, run ids in brackets), scored with `score.py`:
+
+| Configuration | Cases measured | `avvio_locale` | `superficie_locale` | `avvio_modello` | `finestra_sua` | `regressioni` |
+| --- | --- | --- | --- | --- | --- | --- |
+| B0, native (49375710932) | 5 of `examples/` | 2 | 0 | - | 0 | - |
+| B, native (49375715503) | 15 (12 with a window) | 4 | 0 | - | 0 | none |
+| B0, discovery (49378299728) | 5 | 2 | 0 | not measured | 0 | - |
+| B, discovery (49378296003) | 15 | 4 | 0 | not measured | 0 | none |
+
+- **No case opened its window**, in any run. The causes, the same in B with and without the discovery:
+  no start command in 8 cases (dialect, fluent-m3u8, gtimelog, ibackep, pyfa, suncal, syncplay, tap-adql-sandbox);
+  a required test of the project that fails before the start in 4 (ctk-theme-builder exit 1, normcap and
+  porcupine exit 4, mitmproxy); katrain's start ends on a missing `xclip`; elia's restore does not find its
+  `file:///textual` source; frogmouth exits with code 0 before it is ready.
+- **The discovery measured nothing.** The gateway (`janura-bench`) did not answer any of the 20 projects:
+  two attempts of about 12 s each, both timeouts (`box_engine_failed`). `score.py` counts these cases as
+  `modello_non_misurati`, with the gap in `causa_modello`; F2 needs these runs again with the gateway up.
+- **F3 is not decided.** B has no regression against B0, but with no ready window the corpus gave no start calls
+  (`toolkit_con_chiamate` empty). Cases with no window measured nothing of the recorder, so the corpus leaves the
+  rule open; the rule does not count them as calls missing. Only the dynamic step's Modal tests prove the recorder,
+  on a Tk window and a Qt window: their first call (`Tk`, `QApplication`) is recorded, with Qt waiting in C
+  (49380219127).
+- **F1 has its base**: 4 of 12 desktop starts are found locally, none with the desktop surface.
 
 ## Limits
 

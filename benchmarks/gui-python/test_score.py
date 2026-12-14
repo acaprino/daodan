@@ -56,7 +56,19 @@ def test_local_and_model_starts_the_window_and_false_desktop_are_counted_apart(r
     assert result["casi"]["later"] == {"toolkit": "kivy", "ruolo": "gui", "esito": "non_misurato"}
     assert result["totali"] | {"non_misurati": None} == {
         "casi_gui": 1, "avvio_locale": 1, "superficie_locale": 0, "avvio_modello": 1, "superficie_modello": 1,
-        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "toolkit_con_chiamate": [], "non_misurati": None}
+        "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "toolkit_con_chiamate": [], "non_misurati": None,
+        "modello_non_misurati": []}
+
+
+def test_a_model_that_did_not_answer_measured_nothing_and_says_why(root):
+    gap = {"kind": "box_engine_failed", "detail": "the provider did not answer in time, twice"}
+    run = _run(root / "run", {"viewer": {"state": "ran", "starts": [{"root": ".", "argv": ["viewer"]}],
+                                         "discovery": {"state": "failed", "output": None, "gaps": [gap]}}})
+    result = score.score(run, root=root)
+    viewer = result["casi"]["viewer"]
+    assert (viewer["avvio_locale"], viewer["avvio_modello"], viewer["superficie_modello"]) == ("si", "non_misurato", "-")
+    assert viewer["causa_modello"] == "box_engine_failed: the provider did not answer in time, twice"
+    assert result["totali"]["avvio_modello"] == 0 and result["totali"]["modello_non_misurati"] == ["viewer"]
 
 
 def test_a_window_that_is_not_the_cases_is_named_and_a_lost_window_is_a_regression(root):
