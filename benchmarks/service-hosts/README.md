@@ -20,6 +20,53 @@ hardware-independent speed claim or pass/fail based on elapsed time.
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
 sites separately from literal controls. Only the optional second stage uses a model.
 
+### Judging the labelled sites with their proof, 14 December 2026
+
+**Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
+The [single live attempt](https://modal.com/apps/alfio-caprino/main/ap-s2POyMJUy71uJDhZ1MxQzb)
+at [ac1d33ab3](https://github.com/acaprino/daodan/commit/ac1d33ab3) failed before any judgement
+was available. The [protocol and decision rule](judgement.md) were committed at
+[38cd01a34](https://github.com/acaprino/daodan/commit/38cd01a34), before inference.
+
+| Sites | Correct | Wrong | Unanswered |
+|---|---:|---:|---:|
+| Dynamic, catalogue host (1–3, 9–15) | 0 | 0 | 10 |
+| Dynamic, other hosts (4–7) | 0 | 0 | 4 |
+| Mixed (8) | 0 | 0 | 1 |
+| Literal controls (16–20) | 0 | 0 | 5 |
+| **All** | **0** | **0** | **20** |
+
+[judgement.py](judgement.py) read the pinned public files as text on Modal. No project ran.
+The batch held each site, up to three lines on each side and all labelled proof lines, deduplicated
+by line number within each site. Secretlint checked the source before slicing and the task checked
+the final payload. The model was asked for all hostnames and the target class without the labels.
+The catalogue comparison uses `host` and `truth`. All 20 inspected targets are external, so even
+a complete result would leave internal routes untested. Proof retrieval was supplied for this experiment.
+
+At 10:11:47 UTC the guard recorded one Mukade invocation with 20 rows (8,695 masked bytes),
+`janura-bench` / `janura-qwen`, tools off. The task returned `box_engine_failed` in 639 ms
+with no timeout, retry, token count or provider price. The private task withholds provider messages.
+The cause upstream of that error is unknown. The 20 unanswered sites reflect one batch failure.
+There is no host, catalogue or target accuracy to report against the 20/20 threshold.
+
+Modal's billing report for the two app IDs showed **$0.00030111** for the live worker
+(four checks passed, the live test failed in a 5.70 s pytest run) and **$0.00058493** for
+the [earlier offline checks](https://modal.com/apps/alfio-caprino/main/ap-2LUjsEG8SzkL0jwH7rmyMc)
+(four passed, two live tests skipped). Total **$0.00088604** on Modal. For comparison, 5.70 s
+at two cores and 4 GiB gives about $0.00020 for pytest alone at [Modal rates](https://modal.com/pricing).
+The gateway charge cannot be estimated from this response.
+
+Run serially. The ordinary worker has no model key. The last command requires the isolated
+`daodan-llm` worker and spends one new inference attempt.
+
+```sh
+pip install 'modal[api-proxy-support]'
+modal run tests/modal_pytest.py --args "benchmarks/service-hosts/judgement.py benchmarks/service-hosts/review.py -s -q"
+modal run tests/modal_live_llm.py --args "benchmarks/service-hosts/judgement.py -s -q -x"
+```
+
+### Scanner controls
+
 Keep the static oracle and per-project digests unchanged. Separately require two distinct
 catalogue candidates, one based on a fixed DNS suffix and one based on a variable rule.
 Neither may create a literal site. Dynamic userinfo, malformed ports, appended domains
