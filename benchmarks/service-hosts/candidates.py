@@ -79,6 +79,7 @@ def test_candidates(tmp_path, case):
     size = dict.fromkeys(SETS, 0)
     hit = {name: {"site": False, "proof": False} for name in SETS}
     files = unreadable = 0
+    proofs = case["proof"] if isinstance(case["proof"], list) else [case["proof"]]  # a mixed site has several
     for path in sorted(project.rglob("*")):
         grammar = GRAMMARS.get(path.suffix.lower())
         if grammar is None or not path.is_file():
@@ -100,7 +101,7 @@ def test_candidates(tmp_path, case):
                 size[name] += sum(len(line) + 1 for line in lines[max(first - 1 - CONTEXT, 0):last + CONTEXT])
                 if labelled:
                     hit[name]["site"] |= first <= case["line"] <= last
-                    hit[name]["proof"] |= first <= case["proof"] <= last
+                    hit[name]["proof"] |= any(first <= line <= last for line in proofs)
     assert (project / case["path"]).is_file()
     print("CAND-CASE", json.dumps({
         "case": CASES.index(case) + 1, "repo": case["repo"], "files": files, "unreadable": unreadable,
