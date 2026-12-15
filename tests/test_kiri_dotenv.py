@@ -34,12 +34,15 @@ if case == "full-stack-fastapi":
 sys.path[:0] = ["/daodan/state/deps", os.getcwd()]
 from dotenv import dotenv_values
 from sqlalchemy import create_engine
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError, OperationalError
 
 file_url = dotenv_values("/work/.env")["DATABASE_URL"]
 placeholder = file_url.startswith("./daodan-dotenv-")
 assert ("DATABASE_URL" in os.environ) == (arm == "process")
+if arm == "process":
+    assert placeholder
+if arm == "reference":
+    assert not placeholder
 if case == "microblog":
     from config import Config
     url = Config.SQLALCHEMY_DATABASE_URI
@@ -55,22 +58,20 @@ else:
         sys.exit(20)
     url = str(settings.DATABASE_URL)
 
-try:
-    target = make_url(url)
-except ArgumentError:
-    sys.exit(11 if arm == "file" and placeholder and url == file_url else 21)
-assert target.host == "127.0.0.1" and target.port == 5432
-assert arm != "reference" or not placeholder
-
 def query(endpoint):
     engine = create_engine(endpoint, connect_args={"connect_timeout": 5})
     try:
+        assert engine.url.host == "127.0.0.1" and engine.url.port == 5432
         with engine.connect() as connection:
             assert connection.exec_driver_sql("SELECT 1").scalar_one() == 1
+        return engine.url
     finally:
         engine.dispose()
 
-query(target)
+try:
+    target = query(url)
+except ArgumentError:
+    sys.exit(11 if arm == "file" and placeholder and url == file_url else 21)
 try:
     query(target.set(password=secrets.token_hex(16)))
 except OperationalError as error:
