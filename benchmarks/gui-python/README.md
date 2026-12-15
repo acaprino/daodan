@@ -298,6 +298,9 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - Run 49544676994: gtimelog opens its own window, «Time Log», with 1156 start calls: the first GTK case.
   - Gaphor stops on the next cause, of the image and not of the preparation: «The libadwaita version should be at
     least 1.8 (found: 1.5)». Ubuntu 24.04 ships libadwaita 1.5. It is a gap with its cause.
+  - The whole corpus on `da05a20e` (run 49545916754, 16 cases, scored against run 49532469618): no regression, 7 own
+    windows (gtimelog joins the six), start calls for six toolkits (customtkinter, dearpygui, gtk3, pyqt6, pyside6,
+    tkinter), no false desktop.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
