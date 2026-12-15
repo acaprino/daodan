@@ -889,16 +889,18 @@ def placed(file: str, name: str) -> str:
 PLACED = json.loads(json.dumps(CONFIG).replace('"changethis"', f'"{placed(".env", "POSTGRES_PASSWORD")}"'))
 
 
-def test_env_placeholders_and_log_masking_agree_on_booleans_and_ascii_ports():
+def test_private_output_masks_even_values_kept_in_structural_placeholders():
     public = ("True", "FALSE", "yEs", "No", "ON", "Off", "0", "00001", "65535")
     private = ("123456", "１２３４", "true ", "on!", "-123", "1.25")
     for value in (*public, *private, ""):
         values = {".env": {"VAR": value}}
         kept = value if value in public or not value else placed(".env", "VAR")
         assert container.compose_env.placeholder(".env", values[".env"]) == f"VAR={kept}\n"
-        short, unmasked = container._short(values)
-        assert unmasked == ([".env:VAR"] if value in public else [])
-        assert (value in short or value in container._labels(values)) == (value in private)
+        hide = container.masker(values)
+        if value:
+            assert hide(value) == "[.env:VAR]"
+        else:
+            assert hide is None
 
 
 def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_and_its_file():
@@ -1261,11 +1263,8 @@ def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_c
     assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
-def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_short_one_as_a_whole_word():
-    """What a run keeps names the variable in place of its value wherever it stands, inside a longer word too
-    (`-DVERSION=1.28.0x`); a value shorter than four characters only as a whole word, as it would mask the text's
-    own words inside longer ones; a boolean word or a number of five digits at most stays, as the text's own words
-    and ports would be masked with it. `partial` says once which values a run may keep."""
+def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
+    """Exact literal matches, longest first, with no exception for the shape of the value."""
     values = {".env": {
         "SECRET_KEY": "changethis", "FIRST_SUPERUSER_PASSWORD": "changethis", "SMTP_TLS": "False", "SMTP_PORT": "1025",
         "DB": "app", "MAIL": "admin@example.com", "DATABASE_URL": "postgresql://postgres:changethis@db:5432/app",
@@ -1273,17 +1272,10 @@ def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_sho
     hide = container.masker(values)
     assert hide("url postgresql://postgres:changethis@db:5432/app, key changethis, admin@example.com; False 1025 app "
                 "notchangethis -DVERSION=1.28.0x application /app/") == (
-        "url [.env:DATABASE_URL], key [.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY], [.env:MAIL]; False 1025 "
-        "[.env:DB] not[.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY] -DVERSION=[.env:VERSION]x application "
+        "url [.env:DATABASE_URL], key [.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY], [.env:MAIL]; [.env:SMTP_TLS] [.env:SMTP_PORT] "
+        "[.env:DB] not[.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY] -DVERSION=[.env:VERSION]x [.env:DB]lication "
         "/[.env:DB]/")
-    assert container.masker({".env": {"TLS": "False", "PORT": "5432"}}) is None and container.masker({}) is None
-    [gap] = container.partial(values)
-    assert (gap["kind"], gap["variables"]) == ("mask_partial", [".env:DB", ".env:SMTP_PORT", ".env:SMTP_TLS"])
-    assert gap["detail"] == (
-        "Daodan masks the value of .env:DB, shorter than four characters, only where it stands as a whole word, and "
-        "does not mask those of .env:SMTP_PORT, .env:SMTP_TLS, a boolean word or a number of five digits at most: "
-        "what the run keeps may hold them")
-    assert container.partial({".env": {"KEY": "changethis", "EMPTY": ""}}) == []
+    assert container.masker({".env": {"EMPTY": ""}}) is None
 
 
 def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_path):
@@ -1312,8 +1304,8 @@ def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_p
     assert (out / "build/notes.txt").read_text(encoding="utf-8") == "v[.env:VERSION]\n"  # inside a longer word
     assert (out / "build/build.log").read_text(encoding="utf-8") == "-- VERSION [.env:VERSION]\n"
     [database] = json.loads((out / "build/compile_commands.json").read_text(encoding="utf-8"))
-    assert database["command"] == 'c++ -DVERSION=\\"[.env:VERSION]\\" -DDEBUG=true -c main.cpp'
-    assert (out / "build/clean.json").read_bytes() == files["build/clean.json"]  # nothing masked: as written
+    assert database["command"] == 'c++ -DVERSION=\\"[.env:VERSION]\\" -DDEBUG=[.env:DEBUG] -c main.cpp'
+    assert json.loads((out / "build/clean.json").read_bytes()) == {"ok": "[.env:DEBUG]"}
     assert json.loads((out / "build/count.json").read_text(encoding="utf-8")) == {"build": "[.env:BUILD]"}  # D-311
     assert [(gap["kind"], gap["path"], gap["variables"]) for gap in gaps] == [
         ("output_withheld", "build/index.scip", [".env:VERSION"])]
@@ -1323,7 +1315,7 @@ def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_p
         "build/build.log", "build/clean.json", "build/compile_commands.json", "build/count.json", "build/notes.txt"]
     assert not any(b"cl\xc3\xa9-1.28.0" in p.read_bytes() or b"20261116" in p.read_bytes()
                    for p in out.rglob("*") if p.is_file())
-    assert container.scrubbed(paths[:1], None, {}, out) == (paths[:1], [])  # no value: nothing read
+    assert container.scrubbed(paths[:1], None, {}, out) == (paths[:1], [])
 
 
 def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_never_withheld(tmp_path):
@@ -1914,6 +1906,13 @@ class PodTest(unittest.TestCase):
                 [service] = result["services"]
                 self.assertEqual((service["name"], service["outcome"]), ("postgres", "failed"))
 
+    def test_private_output_service_failure_masks_the_password_before_shortening_the_error(self):
+        self.states(PINNED, "exited ", logs="password=ordinary-secret-phrase " + "x" * 390)
+        result = self.run_operation([SPEC], secret_env={"PASSWORD": "ordinary-secret-phrase"})
+        for rows in (result["services"], self.said.services, self.rows()):
+            self.assertNotIn("phrase", rows[0]["cause"])
+            self.assertIn("it exited", rows[0]["cause"])
+
     def order(self, states: dict, codes: dict | None = None, **after) -> dict:
         """Four services `api`, `db`, `migrate`, `web` of images `example/<name>:1`, `after` each one's."""
         pinned = {name: f"example/{name}@sha256:" + letter * 64
@@ -2251,9 +2250,7 @@ class PodTest(unittest.TestCase):
         assert not any(b"changethis" in path.read_bytes() or b"sharedsecret" in path.read_bytes()
                        for path in self.out.rglob("*") if path.is_file())
 
-    def test_a_run_says_once_which_values_it_masks_only_as_whole_words_or_not_at_all(self):
-        """A short value is masked where it stands whole (`DB=app` in the log, `application` as it was); the result
-        says so once, as `partial` words it."""
+    def test_private_output_hides_short_values_even_when_they_match_part_of_a_word(self):
         project = git_project(self.scratch / "short", {".env": "DB=app\nDEBUG=true\nSECRET_KEY=changethis\n",
                                                        "main.js": "\n"}, [".env", "main.js"])  # no path holds `app`
         result = container.run_in_container(project, ["sh", "-c", "cat .env && echo application"],
@@ -2261,9 +2258,9 @@ class PodTest(unittest.TestCase):
                                             real_env=True)
         assert result["state"] == "done", result
         log = (self.out / "execute.log").read_text(encoding="utf-8")
-        assert "DB=[.env:DB]" in log and "application" in log and "SECRET_KEY=[.env:SECRET_KEY]" in log
-        assert [(gap["kind"], gap["variables"]) for gap in result["gaps"] if gap["kind"] == "mask_partial"] == [
-            ("mask_partial", [".env:DB", ".env:DEBUG"])]
+        assert "DB=[.env:DB]" in log and "[.env:DB]lication" in log and "SECRET_KEY=[.env:SECRET_KEY]" in log
+        assert "DEBUG=[.env:DEBUG]" in log
+        assert not any(g["kind"] == "mask_partial" for g in result.get("gaps", ()))
 
     def acme_project(self) -> Path:
         """A private project's words (D-311): its `.env.dev` and `.env.prod` hold values its files' names hold;

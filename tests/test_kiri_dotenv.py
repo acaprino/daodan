@@ -44,6 +44,7 @@ if arm == "process":
     assert placeholder
 if arm == "selected":
     assert set(values) == {"DATABASE_URL"} and "POSTGRES_PASSWORD" not in os.environ
+    print("database=" + file_url)
 if arm in ("reference", "selected"):
     assert not placeholder
 if case == "microblog":
@@ -84,7 +85,7 @@ sys.exit(22)
 """
 
 
-def _checkout(project: Path, case: str) -> None:
+def _checkout(project: Path, case: str) -> str:
     source = Path(__file__).parents[1] / "examples" / case / "source.json"
     checkout_source(project, json.loads(source.read_text(encoding="utf-8")))
     # The reference exposes only generated inputs. Remove the unrelated frontend settings from the experiment.
@@ -99,6 +100,7 @@ def _checkout(project: Path, case: str) -> None:
                                    cwd=project, text=True, timeout=30).strip()
     subprocess.run(["git", *GIT_OPTIONS, "update-index", "--add", "--cacheinfo", f"100644,{blob},.env"],
                    cwd=project, check=True, timeout=30)
+    return password
 
 
 def _measure(project: Path, case: str, arm: str, engine: container.Engine, uv: Path, settings: dict[str, str]) -> int:
@@ -123,13 +125,22 @@ def _measure(project: Path, case: str, arm: str, engine: container.Engine, uv: P
         pytest.fail(f"{case} {arm}: {stage} {result['state']}")
     if not result.get("services") or result["services"][0]["outcome"] != "ready":
         pytest.fail(f"{case} {arm}: PostgreSQL did not become ready")
+    if arm == "selected":
+        folder = project.parent / arm
+        if "database=[.env:DATABASE_URL]" not in (folder / "execute.log").read_text(encoding="utf-8"):
+            pytest.fail(f"{case}: missing database reference in the log")
+        if any(g["kind"] == "output_withheld" for g in result.get("gaps", ())):
+            pytest.fail(f"{case}: output check failed")
+        if "postgresql://postgres:" in json.dumps(result):
+            pytest.fail(f"{case}: private database URL in a result")
+        print("DOTENV_OUTPUT", case, "database reference only", flush=True)
     return result["exit_code"]
 
 
 @pytest.mark.parametrize("case", CASES)
 def test_kiri_dotenv(tmp_path: Path, case: str) -> None:
     project = tmp_path / "source"
-    _checkout(project, case)
+    password = _checkout(project, case)
     uv = engine_tools.uv_binary()
     assert uv is not None
     settings = {"PROJECT_NAME": "dotenv", "SECRET_KEY": secrets.token_hex(32),
@@ -140,6 +151,8 @@ def test_kiri_dotenv(tmp_path: Path, case: str) -> None:
     print("DOTENV_RESULT", case, json.dumps(outcomes), flush=True)
     assert outcomes["process"] == outcomes["reference"] == outcomes["selected"] == 0
     assert outcomes["file"] in (0, 10, 11)
+    if any(password.encode() in p.read_bytes() for arm in outcomes for p in (tmp_path / arm).rglob("*") if p.is_file()):
+        pytest.fail(f"{case}: private database setting in a saved file")
 
 
 def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) -> None:

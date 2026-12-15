@@ -28,6 +28,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
 
@@ -244,6 +245,124 @@ class FakeEngineTest(unittest.TestCase):
         options.setdefault("image", "fake/runtime:1")
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             return container.run_in_container(self.project, command, out_dir=self.out, engine=self.engine, **options)
+
+    def test_private_output_is_replaced_before_scanning_logs_json_progress_and_the_record(self):
+        private = {"PASSWORD": "some-ordinary-password", "PIN": "6732", "CODE": "zQ"}
+        message = "error some-ordinary-password id6732end (zQ) extra-token"
+        scans, progress = [], []
+
+        def scan(text, name):
+            scans.append(text)
+            return {"text": text.replace("extra-token", "***********"), "found": text.count("extra-token")}
+
+        attach = container.attached
+
+        def print_message(engine, box, handle, *args, **kwargs):
+            handle.write(message.encode())
+            if send := kwargs.get("output"):
+                send(message[:10].encode())
+                send(message[10:].encode())
+            return attach(engine, box, handle, *args, **kwargs)
+
+        with mock.patch.object(secret_mask, "masked", scan), mock.patch.object(container, "attached", print_message), \
+                container.phase_reporting(lambda _, chunk: progress.append(chunk or b"")):
+            result = self.run_operation(["emit", "/out/error.json", json.dumps({"message": message, "pin": 6732})],
+                                        outputs=["/out"], secret_env=private)
+        self.assertEqual(result["state"], "done")
+        self.assertTrue(scans)
+        output = json.loads((self.out / "out/error.json").read_text(encoding="utf-8"))
+        self.assertEqual(output["pin"], "[user:PIN]")
+        self.assertEqual(output["message"], "error [user:PASSWORD] id[user:PIN]end ([user:CODE]) ***********")
+        self.assertIn(output["message"], (self.out / "execute.log").read_text(encoding="utf-8"))
+        retained = b"".join(progress) + json.dumps(result).encode() + b"".join(
+            path.read_bytes() for path in self.out.rglob("*") if path.is_file())
+        self.assertNotIn(b"extra-token", retained)
+        self.assertIn(output["message"].encode(), b"".join(progress))
+        for value in ("some-ordinary-password", "id6732end", '"pin": 6732', "(zQ)"):
+            self.assertNotIn(value, "".join(scans))
+            self.assertNotIn(value.encode(), retained)
+
+    def test_private_output_timeout_withholds_text_instead_of_returning_the_unchecked_file(self):
+        with mock.patch.object(secret_mask, "masked", side_effect=TimeoutError("scanner quoted unverified-content")):
+            result = self.run_operation(["emit", "/out/result.txt", "unverified-content 6732"],
+                                        outputs=["/out"], secret_env={"PIN": "6732"})
+        self.assertFalse((self.out / "out/result.txt").exists())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+        kept = json.dumps(result).encode() + b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file())
+        self.assertNotIn(b"unverified-content", kept)
+        self.assertNotIn(b"scanner quoted", kept)
+
+    def test_private_output_in_an_app_error_stays_masked_in_the_graph_export_and_mcp(self):
+        import asyncio
+        from contextlib import closing
+        from daodan.core import mcp_server, project_file
+        from daodan.core.dynamic import runner
+
+        message = "login failed for ordinary-pass pin=6732"
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            self.run_operation(["emit", "/out/driver-0.log", message], outputs=["/out"],
+                               secret_env={"PASSWORD": "ordinary-pass", "PIN": "6732"})
+            _, gaps = runner.outcome({"root": ".", "mode": "start", "declared_in": "package.json",
+                                      "argv": ["npm", "start"]}, 0, None, "1", self.out / "out")
+            safe = "login failed for [user:PASSWORD] pin=[user:PIN]"
+            self.assertIn(safe, gaps[0]["detail"])
+            path, export = self.scratch / "graph.daodan", self.scratch / "export.daodan"
+            node = {"id": "app", "kind": "node", "fields": {
+                "name": "app", "species": "cartella", "position": "interno", "status": "confermato",
+                "abstraction": "concreto", "attributes": {"gaps": gaps}}}
+            project_file.create(path, name="app", source={"git_commit": "a" * 40},
+                                analysis={"daodan_version": "test", "config": {}}, rows=[node])
+            project_file.copy(path, export)
+
+            def graph():
+                with closing(project_file.open_project(export)) as db:
+                    return project_file.read(db, "app")
+
+            result = asyncio.run(mcp_server._invoke(types.SimpleNamespace(report_progress=mock.AsyncMock()), graph))
+        for data in (json.dumps(result).encode(), path.read_bytes(), export.read_bytes()):
+            self.assertIn(safe.encode(), data)
+            self.assertNotIn(b"ordinary-pass", data)
+            self.assertNotIn(b"pin=6732", data)
+
+    def test_private_output_interruption_cannot_leave_an_unchecked_log(self):
+        def interrupt(engine, box, handle, *_args, **_kwargs):
+            handle.write(b"unchecked-content 6732")
+            handle.flush()
+            raise KeyboardInterrupt
+
+        with mock.patch.object(container, "attached", interrupt), self.assertRaises(KeyboardInterrupt):
+            self.run_operation(["exit", "0"], secret_env={"PIN": "6732"})
+        self.assertFalse(any(b"unchecked-content" in p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
+
+    def test_private_output_does_not_publish_a_password_cut_at_the_log_limit(self):
+        def truncated(engine, box, handle, *_args, **_kwargs):
+            container.logged(io.BytesIO(b"password=ordinary-secret-phrase"), handle, cap=24)
+            return 0
+
+        with mock.patch.object(container, "attached", truncated), mock.patch.object(
+                secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["exit", "0"], secret_env={"PASSWORD": "ordinary-secret-phrase"})
+        self.assertNotIn(b"ordinary-secret", (self.out / "execute.log").read_bytes())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_never_exports_an_unchecked_text_in_an_unrecognised_format(self):
+        def scan(text, name):
+            return {"text": text.replace("extra-token", "***********"), "found": text.count("extra-token")}
+        with mock.patch.object(secret_mask, "masked", scan):
+            result = self.run_operation(["emit", "/out/failure.csv", "key,extra-token"],
+                                        outputs=["/out"], secret_env={"PIN": "6732"})
+        self.assertNotIn(str(self.out / "out/failure.csv"), result["outputs"])
+        self.assertFalse((self.out / "out/failure.csv").exists())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_does_not_publish_a_private_path(self):
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["emit", "/out/private-name.txt", "contents"],
+                                        outputs=["/out"], secret_env={"PASSWORD": "private-name"})
+        self.assertFalse(result["outputs"])
+        self.assertNotIn("private-name", json.dumps(result))
+        self.assertFalse(any("private-name" in p.name for p in self.out.rglob("*")))
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
 
     # Guarantee 2: a disposable copy, the project never written.
     def test_project_is_never_mounted_or_written_and_outputs_come_back(self):

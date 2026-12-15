@@ -153,7 +153,7 @@ def _split(copy, shared, extra, inputs):
                 tools.addfile(member, original.extractfile(member) if member.isfile() else None)
 
 
-def clone(engine, image, project, copy, request, visibility, mounts, limits, timeout, out_dir, hide):
+def clone(engine, image, project, copy, request, visibility, mounts, limits, timeout, out_dir):
     """Restore into separate engine-managed volumes, then copy them read-only into this consumer's volumes, with
     its helper files: the copy its own preparation still has to take in, none."""
     from daodan.core import container
@@ -169,7 +169,7 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     lock.mkdir(exist_ok=True)
     owner = int((folder / "owner").read_text(encoding="ascii"))
     with confinement.project_lock(lock, timeout=timeout):
-        names, gaps = _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, owner,
+        names, gaps = _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                             egress.name(project))
     # Copy work and package caches. Each consumer bootstraps its own adapter and tools at their pinned versions.
     # Its helper files go in with this phase: an engine fills a volume from what is copied in before the start
@@ -181,14 +181,13 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
                              env={}, limits=limits, timeout=timeout, copy=extra, outputs=[], out_dir=out_dir,
                               volumes=[*mounts, f"{names[0]}:/seed/work:ro", f"{names[1]}:/seed/state:ro"],
                               flags=(*container.OWN, "--cap-add", "DAC_OVERRIDE", "--cap-add", "FOWNER"))
-    container.mask_file(copied.get("log"), hide)
-    container.append_record(out_dir / container.RECORD_NAME, {**container.mask_row(copied, hide), "preparation": key})
+    container.append_record(out_dir / container.RECORD_NAME, {**copied, "preparation": key})
     if copied.get("outcome") != "exited" or copied.get("exit_code") != 0:
         raise container.Gap(copied.get("cause") or "cannot clone prepared Node volumes", "see clone-node.log")
     return None, gaps  # nothing is left for the consumer's preparation to copy in
 
 
-def _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, owner, project):
+def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner, project):
     from daodan.core import container
     from daodan.core import egress
     ready = lock / "ready"
@@ -240,18 +239,14 @@ def _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, 
                      lambda: container.tool_phase(engine, image, request["tools"], network, env, mounts[1], limits,
                                                   timeout, out_dir, log="node-restore")):
             made = step()
-            container.mask_file(made.get("log"), hide)
-            container.append_record(out_dir / container.RECORD_NAME,
-                                    {**container.mask_row(made, hide), "preparation": lock.name})
+            container.append_record(out_dir / container.RECORD_NAME, {**made, "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
                 raise container.Gap(made.get("cause") or f"the {made['phase']} phase of the Node restore failed",
                                      f"see {Path(made['log']).name}")
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
                               env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
                               volumes=mounts, flags=container.RESTORE, log="node-restore", paused=paused)
-        container.mask_file(row.get("log"), hide)
-        container.append_record(out_dir / container.RECORD_NAME,
-                                {**container.mask_row(row, hide), "preparation": lock.name})
+        container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
         began = row.get("log")
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 and request.get("generate"):
             # the packages' lifecycle scripts, behind the same proxy (`preparation.rebuild`, `T3.A.6d`)
@@ -259,9 +254,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, hide, shared, lock, 
                                   command=["sh", "-c", request["generate"]], env=env, limits=limits,
                                   timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
                                   flags=container.RESTORE, log="node-restore", paused=paused)
-            container.mask_file(row.get("log"), hide)
-            container.append_record(out_dir / container.RECORD_NAME,
-                                    {**container.mask_row(row, hide), "preparation": lock.name})
+            container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
         if asking:
             asking.pop().end()
         asked, denied = egress.collect(project, refusals())  # before the proxy goes

@@ -318,6 +318,19 @@ def test_a_check_that_did_not_end_is_run_again_and_a_project_s_lines_cost_at_mos
     assert len(phases.named("marks")) == passive_run.Visits.PROBES
 
 
+def test_private_output_is_protected_before_writing_a_passive_failure(tmp_path):
+    (tmp_path / "execute.log").write_text("DAODAN-PASSIVE 0\n", encoding="utf-8")
+    values = {"user": {"PIN": "6732"}}
+    run = container.RunOutput(tmp_path, values, container.masker(values), [])
+    token = container.RUN_OUTPUT.set(run)
+    try:
+        passive_run.Visits({0: {"port": 80}}, 30)({"out_dir": tmp_path, "cause": "rejected code 6732"})
+    finally:
+        container.RUN_OUTPUT.reset(token)
+    saved = (tmp_path / "out" / "passive-0.json").read_text(encoding="utf-8")
+    assert json.loads(saved)["detail"] == "rejected code [user:PIN]"
+
+
 def test_a_run_whose_pod_did_not_start_says_why_for_each_app_whose_turn_came(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
