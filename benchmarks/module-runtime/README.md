@@ -16,6 +16,7 @@ On that run the folder also measures the parameters of the containers the module
 | System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
 | Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
+| Environment files | Can the app connect to its database when the URL comes from Kiri's copy of `.env`? |
 
 ## Component
 
@@ -62,6 +63,26 @@ both controls load a valid URL and run `SELECT 1` against the service. Require r
 test password in the controls. Record only outcomes, causes and network decisions. A failed checkout, restore,
 service or control is inconclusive. Require two independent projects with this divergence before changing the
 shared handling of authorised file values. Keep a single occurrence as a documented gap.
+
+**15 December 2026.** The protocol was committed in `a6a71f3b6`. The
+[first run](https://modal.com/apps/alfio-caprino/main/ap-tFR7f6TSEE603EmuXcK4kR) of
+[`tests/test_kiri_dotenv.py`](../../tests/test_kiri_dotenv.py) at `2ecbf5021` parsed the URL with SQLAlchemy's
+`make_url`. The [repeat](https://modal.com/apps/alfio-caprino/main/ap-rDjHLEhsgr9CJqjjOBFf0N) at `486c01d4b`
+passed the setting directly to `create_engine`. Both runs gave the same results with Kiri 0.3.2, PostgreSQL 16
+and Modal client 1.7.0. Client 1.5.5 had rejected the VM option before any tests ran.
+
+| Project at its pin | File | Process | Reference |
+|---|---|---|---|
+| Microblog `a975ef648` | `Config` returned the placeholder unchanged. SQLAlchemy rejected the URL (11) | Pass (0) | Pass (0) |
+| Full Stack FastAPI `aabb90126` | Pydantic rejected the placeholder in `DATABASE_URL` as its only validation error (10) | Pass (0) | Pass (0) |
+
+Each pass means PostgreSQL returned 1 and refused the same connection with a different password. Both file
+failures occurred before a database connection. All 12 analyses recorded empty lists of one-time network
+answers. No hosts were added to the allowlists.
+
+**Decision.** Both projects meet the threshold for changing how Daodan copies authorised file values.
+Both loaders gave an exported URL precedence over the placeholder. The failure occurs when the file is the
+only source of the URL. This comparison used generated credentials and did not start either web server.
 
 ### Worker counts in Kiri
 

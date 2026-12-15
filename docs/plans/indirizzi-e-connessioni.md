@@ -1,8 +1,9 @@
 # Piano di implementazione di indirizzi e connessioni
 
 **Stato al 15 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
-**Implementazione da iniziare.** L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
-resta *Proposed*. Le misure fatte finora stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
+**Divergenza riprodotta su due progetti.** Il codice di produzione resta invariato. Il prossimo intervento è il
+controllo dei file di ambiente. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
+resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
 **Cosa si può usare oggi.** Gli host scritti per intero e gli indizi del riconoscitore
@@ -53,10 +54,11 @@ Attivare `real_env=True` per tutti consegnerebbe anche le chiavi non autorizzate
 privata fra riferimento e valore, distinta per modulo, fonte, chiave, destinatario e fase. Prima di eliminarla,
 il runner registra per I6 solo l'eventuale nome host divulgabile e la sua provenienza.
 
-- [ ] **Riprodurre prima della modifica.** In [`benchmarks/module-runtime/README.md`](../../benchmarks/module-runtime/README.md)
-  fissare e committare protocollo e regola di decisione prima della misura. Su almeno due progetti reali in Kiri
-  su Modal confrontare lettura diretta del file, ambiente del processo e servizio con credenziali di prova.
-  Registrare esiti e cause senza valori. Se la divergenza riguarda un solo progetto, documentare la lacuna.
+- [x] **Riprodurre prima della modifica.** [Protocollo e risultati](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+  su Modal. Regola fissata in `a6a71f3b6`, [prova confermata](https://modal.com/apps/alfio-caprino/main/ap-rDjHLEhsgr9CJqjjOBFf0N)
+  in `486c01d4b`. In Kiri, se il file è l'unica fonte di `DATABASE_URL`, il segnaposto blocca Microblog e Full Stack
+  FastAPI. Entrambi si autenticano su PostgreSQL con il valore di prova fornito dal processo o dal file integro.
+  L'avvio web resta da verificare.
 - [ ] **Controllare i file.** In `tests/test_codebase_map_secret_mask.py` provare un `.env`, un `service.env`,
   un `.env.example` con un segreto e un controllo fallito. Usare `daodan.secrets.filter_env_paths` sul perimetro
   esistente e `secret_mask.py` sul contenuto intero di ciascun file prima di esporne valori o proporre predefiniti.
