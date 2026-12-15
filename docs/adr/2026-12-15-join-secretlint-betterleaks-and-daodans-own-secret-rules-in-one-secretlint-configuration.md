@@ -30,7 +30,10 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
   which a test on Modal compares).
 - Betterleaks is data, never code: `config/betterleaks.toml` at a fixed version, checked by sha256. No Betterleaks
   executable runs beside Secretlint: one engine scans and one mask covers what all the rules find.
-- Every rule Betterleaks reports (not `skipReport`, a part of another rule) and `patterns.convert` writes is taken.
+- Every rule Betterleaks reports and `patterns.convert` writes is taken. A `skipReport` rule is a part of another
+  rule, reported only within some lines of it, which the pattern rule cannot say: the parts that are a secret
+  themselves, named in the register (`components`), are taken as rules of their own; the others (a client id, a
+  domain) are not.
   Betterleaks keeps the secret in a group of an RE2 expression and the pattern rule masks the whole match of a
   JavaScript one, so `daodan/secrets/translate.py` writes each expression with the context of the group as a
   lookbehind and a lookahead: the match, and so the mask, is the secret alone. Python's own parser of expressions
@@ -69,15 +72,17 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
 
 ## Consequences
 
-- Of Betterleaks 1.10.1's 466 rules, 44 are `skipReport`, one reads file paths, and `convert` writes 420 of the
-  other 421 (one keeps its group inside a repetition). Seven of the 420 stay out for a measured harm, each named with
-  it in the register, so the configuration holds 413. The same translator is to read Kingfisher's and Titus's
+- Of Betterleaks 1.10.1's 466 rules, 38 are parts of another rule that are no secret, one reads file paths, and
+  `convert` writes 426 of the other 427 (one keeps its group inside a repetition). Eight of the 426 stay out for a
+  measured harm, each named with it in the register, so the configuration holds 418. The same translator is to read Kingfisher's and Titus's
   catalogues, with their dialects.
-- The 413 rules cost time: on the corpus the masking takes 2.09 times what Secretlint's own rules take (0.10 s for
-  one text in place of 0.06 s, most of it Secretlint compiling the expressions at each start). That is over the
+- The 418 rules cost time: on the corpus the masking takes 2.24 times what Secretlint's own rules take (0.08 s for
+  a source file of 11 kB in place of 0.06 s, 1.08 s for a 3 MB bundle in place of 0.08 s). That is over the
   benchmark's rule 12, which leaves the choice to the owner.
 - The translator is code of Daodan's own, on a private module of Python's standard library (`re._parser`): its tests
   pin what it writes, and the measure compares each rule with Betterleaks on the corpus.
+- A rule with a path runs by the name a text comes under. A tool result and a batch go to Secretlint under one
+  name for several files, so `secret_mask` checks the source of such a file under its own name as well.
 - What a rule's filter checks is lost: entropy, placeholders and paths, so a rule masks more than Betterleaks
   reports, never less. A placeholder masked is no harm; a `not_secret` is, and keeps the
   rule out.

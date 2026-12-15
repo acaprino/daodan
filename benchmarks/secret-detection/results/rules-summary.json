@@ -1,9 +1,9 @@
 {
  "betterleaks": "1.10.1",
  "decisions": {
-  "out: masks a not_secret (9)": 4,
+  "out: masks a not_secret (9)": 5,
   "out: the engines differ (8)": 3,
-  "the owner chooses: time (12)": 413
+  "the owner chooses: time (12)": 418
  },
  "refused": 2,
  "rules": {
@@ -130,6 +130,14 @@
    "token_projects": []
   },
   "alibaba-sts-access-key-secret": {
+   "decision": "the owner chooses: time (12)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "alibaba-sts-security-token": {
    "decision": "the owner chooses: time (12)",
    "differs": 0,
    "differs_first": [],
@@ -273,6 +281,49 @@
    "differs_first": [],
    "findings": {},
    "not_secret": [],
+   "token_projects": []
+  },
+  "aws-secret-access-key": {
+   "decision": "out: masks a not_secret (9)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {
+    "chosen_secret": 1,
+    "not_secret": 6,
+    "placeholder": 3
+   },
+   "not_secret": [
+    [
+     "hoppscotch",
+     "packages/hoppscotch-sh-admin/src/components/tokens/index.vue",
+     11
+    ],
+    [
+     "ilspy",
+     "ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml",
+     10
+    ],
+    [
+     "ilspy",
+     "ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml",
+     28
+    ],
+    [
+     "ilspy",
+     "ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml",
+     31
+    ],
+    [
+     "owncast",
+     "auth/indieauth/client.go",
+     20
+    ],
+    [
+     "rn-template-obytes",
+     "docs/src/content/docs/recipes/sentry-setup.mdx",
+     228
+    ]
+   ],
    "token_projects": []
   },
   "azure-ad-client-secret": {
@@ -677,9 +728,8 @@
    "differs": 0,
    "differs_first": [],
    "findings": {
-    "chosen_secret": 2,
-    "not_secret": 3,
-    "unlabelled": 1
+    "chosen_secret": 3,
+    "not_secret": 3
    },
    "not_secret": [
     [
@@ -1052,6 +1102,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "exoscale-api-secret": {
+   "decision": "the owner chooses: time (12)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "facebook-access-token": {
    "decision": "the owner chooses: time (12)",
    "differs": 0,
@@ -1319,12 +1377,12 @@
    "findings": {
     "chosen_secret": 18,
     "chosen_secret+canary": 2,
-    "not_secret": 112,
-    "placeholder": 49,
+    "not_secret": 121,
+    "placeholder": 52,
     "placeholder+canary": 1,
-    "provider_token": 5,
+    "provider_token": 6,
     "provider_token+canary": 2,
-    "unlabelled": 13181
+    "unlabelled": 13168
    },
    "not_secret": [
     [
@@ -1380,6 +1438,7 @@
    ],
    "token_projects": [
     "atuin",
+    "bank-of-anthos",
     "hoppscotch",
     "kotlinconf",
     "plausible",
@@ -1528,12 +1587,12 @@
     ]
    ],
    "findings": {
-    "chosen_secret": 11,
+    "chosen_secret": 14,
     "chosen_secret+canary": 7,
-    "not_secret": 5,
+    "not_secret": 6,
     "placeholder": 8,
     "placeholder+canary": 5,
-    "unlabelled": 2705
+    "unlabelled": 2701
    },
    "not_secret": [
     [
@@ -1560,6 +1619,11 @@
      "harlequin",
      "packaging/hsql/README.md",
      148
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     813
     ]
    ],
    "token_projects": []
@@ -2111,10 +2175,66 @@
     ]
    ],
    "findings": {
-    "unlabelled": 18
+    "chosen_secret": 2,
+    "not_secret": 10,
+    "provider_token": 1,
+    "unlabelled": 5
    },
-   "not_secret": [],
-   "token_projects": []
+   "not_secret": [
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     16
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     29
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     30
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     346
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     359
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     360
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     567
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     580
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     581
+    ],
+    [
+     "quarkus-super-heroes",
+     "deploy/k8s/java25-knative.yml",
+     813
+    ]
+   ],
+   "token_projects": [
+    "bank-of-anthos"
+   ]
   },
   "kucoin-access-token": {
    "decision": "the owner chooses: time (12)",
@@ -2663,6 +2783,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "ovh-consumer-key": {
+   "decision": "the owner chooses: time (12)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "paddle-live-api-key": {
    "decision": "the owner chooses: time (12)",
    "differs": 0,
@@ -2808,6 +2936,22 @@
    "token_projects": []
   },
   "polymarket-api-key": {
+   "decision": "the owner chooses: time (12)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "polymarket-api-secret": {
+   "decision": "the owner chooses: time (12)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "polymarket-passphrase": {
    "decision": "the owner chooses: time (12)",
    "differs": 0,
    "differs_first": [],
@@ -3833,12 +3977,12 @@
   }
  },
  "seconds": {
-  "daodan": 94.51999999999998,
-  "own": 45.18999999999999,
-  "rules": 149.85000000000005
+  "daodan": 92.83000000000001,
+  "own": 41.49,
+  "rules": 155.47000000000003
  },
- "taken": 420,
- "time_ratio": 2.09,
+ "taken": 426,
+ "time_ratio": 2.24,
  "unlabelled": 0,
- "unreported": 44
+ "unreported": 38
 }

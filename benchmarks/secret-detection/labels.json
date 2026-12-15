@@ -77,6 +77,9 @@
  "atuin:crates/atuin-common/src/db/mod.rs:335:b927f6d363104ecf": {
   "label": "chosen_secret"
  },
+ "atuin:crates/atuin-common/src/secrets.rs:1090:78314b11be2e5815": {
+  "label": "placeholder"
+ },
  "atuin:crates/atuin-common/src/secrets.rs:1093:31871c6a94267ee2": {
   "label": "placeholder"
  },
@@ -419,6 +422,9 @@
  "documenso:apps/docs/content/docs/self-hosting/configuration/storage.mdx:151:1a5d44a2dca19669": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/self-hosting/configuration/storage.mdx:152:78314b11be2e5815": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/self-hosting/configuration/storage.mdx:315:0011cc25eb432071": {
   "label": "placeholder"
  },
@@ -640,6 +646,18 @@
  },
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:125:bddbc12e9b29fdb8": {
   "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-sh-admin/src/components/tokens/index.vue:11:949a11f626315b88": {
+  "label": "not_secret"
+ },
+ "ilspy:ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml:10:fe307cbfed635f76": {
+  "label": "not_secret"
+ },
+ "ilspy:ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml:28:1dd9f3d24b348da4": {
+  "label": "not_secret"
+ },
+ "ilspy:ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml:31:88b9c24386316c7f": {
+  "label": "not_secret"
  },
  "jhipster-sample:.yo-rc.json:31:b43fb623e2d8153e": {
   "label": "placeholder"
@@ -1112,6 +1130,9 @@
  "opengym:frontend/src/lib/sister-nutrition.js:28:645af24b9cc53d1e": {
   "label": "not_secret"
  },
+ "owncast:auth/indieauth/client.go:20:e10039a5fdef3ca4": {
+  "label": "not_secret"
+ },
  "owncast:services/plugins/engines/python/engine.wasm:25706:9d347290398da802": {
   "label": "not_secret"
  },
@@ -1177,6 +1198,9 @@
  },
  "plausible:test/plausible/audit_test.exs:225:e3117b2ad3ea7361": {
   "label": "chosen_secret"
+ },
+ "plausible:test/plausible/config_test.exs:298:78314b11be2e5815": {
+  "label": "placeholder"
  },
  "plausible:test/plausible/config_test.exs:468:c10192272954a2f0": {
   "label": "placeholder"
@@ -1266,6 +1290,9 @@
   "label": "not_secret"
  },
  "quarkus-super-heroes:ui-super-heroes/src/main/webui/package-lock.json:2533:26ad79c9eb003106": {
+  "label": "not_secret"
+ },
+ "rn-template-obytes:docs/src/content/docs/recipes/sentry-setup.mdx:228:70df087b9044791c": {
   "label": "not_secret"
  },
  "screentogif:ScreenToGif.Test/Facts/YandexUpload.cs:21:d8c99040da69ec3e": {

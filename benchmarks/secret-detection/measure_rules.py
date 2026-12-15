@@ -51,14 +51,17 @@ measure, report = _module("measure"), _module("report")
 
 def candidates(catalogue: dict) -> tuple[list[dict], dict, list[str]]:
     """The rules `entries` takes with nothing left out, the reason of each refused one, and those Betterleaks never
-    reports."""
-    taken = patterns.entries({patterns.SOURCE: {"except": {}}}, catalogue["rules"])
+    reports alone that the register does not name as secrets (`components`)."""
+    components = patterns.load()[patterns.SOURCE].get("components", [])
+    taken = patterns.entries({patterns.SOURCE: {"except": {}, "components": components}}, catalogue["rules"])
     names = {entry["name"] for entry in taken}
     refused, unreported = {}, []
     for rule in catalogue["rules"]:
+        if f"{patterns.SOURCE}:{rule['id']}" in names:
+            continue
         if rule.get("skipReport"):
             unreported.append(rule["id"])
-        elif f"{patterns.SOURCE}:{rule['id']}" not in names:
+        else:
             refused[rule["id"]] = patterns.convert(rule)
     return taken, refused, unreported
 

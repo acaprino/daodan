@@ -5,8 +5,11 @@ The register `data/secret-rules.json` (schema `daodan/secret-rules/v2`, kept by 
 - `betterleaks`: every rule of Betterleaks's catalogue (`config/betterleaks.toml` at `VERSION`, MIT) that `convert`
   writes, but those under `except`, each with the measured harm that keeps it out (the owner's decision of
   15 December 2026: every rule enters, since a project can be any project; a rule stays out only for a harm measured
-  in `benchmarks/secret-detection`, never because the corpus holds none of its secrets). A rule Betterleaks itself
-  never reports (`skipReport`: a part of another rule, such as a client id or a domain) is no secret and is not taken;
+  in `benchmarks/secret-detection`, never because the corpus holds none of its secrets). A rule Betterleaks never
+  reports alone (`skipReport`) is a part of another rule, reported only within some lines of it, which the pattern
+  rule cannot say: most are no secret (a client id, a domain, a user name) and are not taken; those that are one
+  (the secret beside an Exoscale key id), named under `components` by what the catalogue says of them, are taken as
+  rules of their own, wherever they stand;
 - `patterns`: Daodan's own, as entries of the options of Secretlint's `@secretlint/secretlint-rule-pattern`.
 `build` reads the catalogue at `VERSION`, checked by `SHA256` and read as data (nothing of Betterleaks is installed or
 run), writes each rule with `convert`, and writes `daodan/data/secretlintrc.json` (`CONFIG`), the configuration
@@ -102,14 +105,17 @@ def catalogue(toml: Path | None = None) -> dict:
 
 def entries(register: dict, rules: list[dict]) -> list[dict]:
     """The entries of the catalogue's `rules`, in its order: each one `convert` writes, but those the register leaves
-    out and those Betterleaks never reports (`skipReport`)."""
-    left_out = register[SOURCE]["except"]
+    out and those Betterleaks never reports alone (`skipReport`) that the register does not name as `components`."""
+    left_out, components = register[SOURCE]["except"], set(register[SOURCE].get("components", ()))
     unknown = sorted(set(left_out) - {rule.get("id") for rule in rules})
     if unknown:
         raise ValueError(f"Betterleaks {VERSION} has no rule {unknown[0]}")
+    alone = sorted(components - {rule.get("id") for rule in rules if rule.get("skipReport")})
+    if alone:
+        raise ValueError(f"Betterleaks {VERSION} has no rule {alone[0]} that it reports only beside another")
     written = []
     for rule in rules:
-        if rule.get("skipReport") or rule.get("id") in left_out:
+        if rule.get("id") in left_out or (rule.get("skipReport") and rule.get("id") not in components):
             continue
         entry = convert(rule)
         if isinstance(entry, dict):
@@ -187,6 +193,8 @@ def check() -> list[str]:
     left_out = register.get(SOURCE, {}).get("except") if isinstance(register.get(SOURCE), dict) else None
     if not isinstance(left_out, dict) or not all(isinstance(reason, str) and reason for reason in left_out.values()):
         problems.append(f"{PATH.name}: `{SOURCE}` must hold `except`, each rule id with the harm that keeps it out")
+    elif "components" in register[SOURCE] and not _strings(register[SOURCE]["components"]):
+        problems.append(f"{PATH.name}: `{SOURCE}.components` must be a list of rule ids")
     if problems:
         return problems
     if not register["secretlint"]:

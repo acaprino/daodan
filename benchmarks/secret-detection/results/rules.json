@@ -18,9 +18,9 @@
     }
    },
    "seconds": {
-    "daodan": 4.59,
-    "own": 2.36,
-    "rules": 5.26
+    "daodan": 3.9,
+    "own": 1.93,
+    "rules": 5.0
    }
   },
   "antennapod": {
@@ -36,9 +36,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.03,
-    "own": 0.61,
-    "rules": 1.41
+    "daodan": 0.8,
+    "own": 0.5,
+    "rules": 1.21
    }
   },
   "ardalis-cleanarchitecture": {
@@ -54,9 +54,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.78,
-    "own": 0.25,
-    "rules": 1.07
+    "daodan": 0.6,
+    "own": 0.2,
+    "rules": 1.0
    }
   },
   "atuin": {
@@ -64,6 +64,7 @@
    "findings": {
     "betterleaks_bare": {
      "aws-access-token": 1,
+     "aws-secret-access-key": 2,
      "curl-auth-user": 1,
      "generic-api-key": 273,
      "generic-credential-uri": 42,
@@ -85,6 +86,7 @@
     },
     "rules": {
      "aws-access-token": 1,
+     "aws-secret-access-key": 2,
      "curl-auth-user": 1,
      "generic-api-key": 274,
      "generic-credential-uri": 42,
@@ -106,9 +108,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.91,
-    "own": 0.42,
-    "rules": 3.0
+    "daodan": 0.71,
+    "own": 0.36,
+    "rules": 2.88
    }
   },
   "axum": {
@@ -134,9 +136,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.33,
-    "own": 0.19,
-    "rules": 0.4
+    "daodan": 0.29,
+    "own": 0.21,
+    "rules": 0.44
    }
   },
   "bank-of-anthos": {
@@ -158,9 +160,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.36,
-    "own": 0.25,
-    "rules": 0.78
+    "daodan": 0.35,
+    "own": 0.23,
+    "rules": 0.68
    }
   },
   "betterdiscord-installer": {
@@ -175,8 +177,8 @@
    },
    "seconds": {
     "daodan": 0.13,
-    "own": 0.08,
-    "rules": 0.18
+    "own": 0.07,
+    "rules": 0.15
    }
   },
   "bluesky-social-app": {
@@ -194,9 +196,9 @@
     }
    },
    "seconds": {
-    "daodan": 5.21,
-    "own": 2.06,
-    "rules": 7.83
+    "daodan": 5.48,
+    "own": 1.74,
+    "rules": 7.76
    }
   },
   "bottom": {
@@ -210,9 +212,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.26,
-    "own": 0.2,
-    "rules": 0.41
+    "daodan": 0.24,
+    "own": 0.17,
+    "rules": 0.45
    }
   },
   "bubbletea-lib": {
@@ -226,9 +228,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.18,
+    "daodan": 0.21,
     "own": 0.11,
-    "rules": 0.24
+    "rules": 0.27
    }
   },
   "chalk": {
@@ -242,7 +244,7 @@
     }
    },
    "seconds": {
-    "daodan": 0.13,
+    "daodan": 0.11,
     "own": 0.08,
     "rules": 0.13
    }
@@ -258,9 +260,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.31,
-    "own": 0.16,
-    "rules": 0.46
+    "daodan": 0.42,
+    "own": 0.2,
+    "rules": 0.6
    }
   },
   "codex-monitor": {
@@ -274,9 +276,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.73,
-    "own": 0.44,
-    "rules": 0.97
+    "daodan": 0.78,
+    "own": 0.45,
+    "rules": 1.08
    }
   },
   "ctk-theme-builder": {
@@ -290,9 +292,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.57,
-    "own": 0.28,
-    "rules": 0.63
+    "daodan": 0.5,
+    "own": 0.22,
+    "rules": 0.67
    }
   },
   "devtoys": {
@@ -306,9 +308,9 @@
     }
    },
    "seconds": {
-    "daodan": 2.95,
-    "own": 2.21,
-    "rules": 3.45
+    "daodan": 2.72,
+    "own": 2.07,
+    "rules": 3.94
    }
   },
   "documenso": {
@@ -316,6 +318,7 @@
    "findings": {
     "betterleaks_bare": {
      "aws-access-token": 1,
+     "aws-secret-access-key": 1,
      "azure-storage-account-key": 1,
      "curl-auth-header": 43,
      "generic-api-key": 992,
@@ -324,6 +327,7 @@
     },
     "rules": {
      "aws-access-token": 1,
+     "aws-secret-access-key": 1,
      "azure-storage-account-key": 1,
      "curl-auth-header": 43,
      "generic-api-key": 1002,
@@ -332,9 +336,9 @@
     }
    },
    "seconds": {
-    "daodan": 3.14,
-    "own": 1.75,
-    "rules": 6.05
+    "daodan": 2.78,
+    "own": 1.63,
+    "rules": 6.2
    }
   },
   "eartrumpet": {
@@ -349,8 +353,8 @@
    },
    "seconds": {
     "daodan": 0.39,
-    "own": 0.28,
-    "rules": 0.53
+    "own": 0.26,
+    "rules": 0.61
    }
   },
   "electron-fiddle": {
@@ -370,9 +374,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.37,
-    "own": 0.35,
-    "rules": 1.72
+    "daodan": 1.72,
+    "own": 0.3,
+    "rules": 2.01
    }
   },
   "epic-stack": {
@@ -388,9 +392,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.34,
-    "own": 0.19,
-    "rules": 0.47
+    "daodan": 0.51,
+    "own": 0.26,
+    "rules": 0.6
    }
   },
   "express": {
@@ -406,9 +410,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.11,
-    "own": 0.07,
-    "rules": 0.15
+    "daodan": 0.14,
+    "own": 0.09,
+    "rules": 0.16
    }
   },
   "fd": {
@@ -422,9 +426,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.11,
+    "daodan": 0.15,
     "own": 0.08,
-    "rules": 0.16
+    "rules": 0.18
    }
   },
   "flameshot": {
@@ -440,9 +444,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.57,
-    "own": 0.46,
-    "rules": 1.0
+    "daodan": 0.51,
+    "own": 0.4,
+    "rules": 1.21
    }
   },
   "fluent-m3u8": {
@@ -456,9 +460,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.22,
-    "own": 0.12,
-    "rules": 0.24
+    "daodan": 0.17,
+    "own": 0.1,
+    "rules": 0.22
    }
   },
   "full-stack-fastapi": {
@@ -476,9 +480,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.23,
-    "own": 0.13,
-    "rules": 0.34
+    "daodan": 0.18,
+    "own": 0.09,
+    "rules": 0.24
    }
   },
   "gh-dash": {
@@ -492,9 +496,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.13,
-    "own": 0.54,
-    "rules": 1.65
+    "daodan": 1.11,
+    "own": 0.49,
+    "rules": 1.62
    }
   },
   "git-tui": {
@@ -508,7 +512,7 @@
     }
    },
    "seconds": {
-    "daodan": 0.13,
+    "daodan": 0.12,
     "own": 0.09,
     "rules": 0.14
    }
@@ -524,9 +528,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.11,
-    "own": 0.07,
-    "rules": 0.14
+    "daodan": 0.15,
+    "own": 0.09,
+    "rules": 0.17
    }
   },
   "gotify": {
@@ -544,9 +548,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.17,
-    "own": 0.1,
-    "rules": 0.24
+    "daodan": 0.27,
+    "own": 0.12,
+    "rules": 0.3
    }
   },
   "gui-for-singbox": {
@@ -562,9 +566,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.15,
-    "own": 0.1,
-    "rules": 0.23
+    "daodan": 0.16,
+    "own": 0.11,
+    "rules": 0.28
    }
   },
   "harlequin": {
@@ -582,9 +586,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.79,
-    "own": 0.25,
-    "rules": 0.94
+    "daodan": 0.73,
+    "own": 0.29,
+    "rules": 1.01
    }
   },
   "hexapod-simulator": {
@@ -594,9 +598,9 @@
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.17,
-    "own": 0.1,
-    "rules": 0.17
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.1
    }
   },
   "hoppscotch": {
@@ -604,6 +608,7 @@
    "findings": {
     "betterleaks_bare": {
      "aws-access-token": 3,
+     "aws-secret-access-key": 1,
      "curl-auth-header": 4,
      "curl-auth-user": 2,
      "generic-api-key": 1838,
@@ -616,6 +621,7 @@
     },
     "rules": {
      "aws-access-token": 3,
+     "aws-secret-access-key": 1,
      "curl-auth-header": 4,
      "curl-auth-user": 2,
      "generic-api-key": 1878,
@@ -628,9 +634,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.89,
-    "own": 0.79,
-    "rules": 4.47
+    "daodan": 1.76,
+    "own": 0.87,
+    "rules": 4.41
    }
   },
   "ice-macos": {
@@ -644,25 +650,27 @@
     }
    },
    "seconds": {
-    "daodan": 0.4,
-    "own": 0.36,
-    "rules": 0.44
+    "daodan": 0.42,
+    "own": 0.37,
+    "rules": 0.47
    }
   },
   "ilspy": {
    "files": 2434,
    "findings": {
     "betterleaks_bare": {
+     "aws-secret-access-key": 3,
      "generic-api-key": 932
     },
     "rules": {
+     "aws-secret-access-key": 3,
      "generic-api-key": 932
     }
    },
    "seconds": {
-    "daodan": 1.27,
-    "own": 0.79,
-    "rules": 2.1
+    "daodan": 1.04,
+    "own": 0.6,
+    "rules": 1.86
    }
   },
   "ionic-conference": {
@@ -679,8 +687,8 @@
    },
    "seconds": {
     "daodan": 0.35,
-    "own": 0.26,
-    "rules": 0.38
+    "own": 0.24,
+    "rules": 0.42
    }
   },
   "javapoet": {
@@ -690,9 +698,9 @@
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.12,
-    "own": 0.07,
-    "rules": 0.15
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.12
    }
   },
   "jhipster-sample": {
@@ -710,9 +718,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.35,
-    "own": 0.19,
-    "rules": 0.45
+    "daodan": 0.38,
+    "own": 0.16,
+    "rules": 0.36
    }
   },
   "karakeep": {
@@ -728,9 +736,9 @@
     }
    },
    "seconds": {
-    "daodan": 2.97,
-    "own": 1.93,
-    "rules": 4.49
+    "daodan": 2.91,
+    "own": 2.08,
+    "rules": 4.64
    }
   },
   "koa": {
@@ -744,9 +752,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.14,
-    "own": 0.09,
-    "rules": 0.19
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.17
    }
   },
   "kotlinconf": {
@@ -764,9 +772,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.44,
+    "daodan": 0.43,
     "own": 0.24,
-    "rules": 0.54
+    "rules": 0.56
    }
   },
   "lapce": {
@@ -780,9 +788,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.25,
-    "own": 0.13,
-    "rules": 0.41
+    "daodan": 0.2,
+    "own": 0.14,
+    "rules": 0.31
    }
   },
   "leptos-start-axum": {
@@ -792,9 +800,9 @@
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.08,
+    "daodan": 0.1,
     "own": 0.06,
-    "rules": 0.09
+    "rules": 0.11
    }
   },
   "lipgloss-lib": {
@@ -808,9 +816,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.13,
+    "daodan": 0.12,
     "own": 0.08,
-    "rules": 0.16
+    "rules": 0.15
    }
   },
   "lively": {
@@ -826,9 +834,9 @@
     }
    },
    "seconds": {
-    "daodan": 2.14,
-    "own": 1.72,
-    "rules": 2.31
+    "daodan": 1.94,
+    "own": 1.56,
+    "rules": 2.38
    }
   },
   "localsend": {
@@ -847,8 +855,8 @@
    },
    "seconds": {
     "daodan": 0.57,
-    "own": 0.35,
-    "rules": 1.13
+    "own": 0.38,
+    "rules": 1.27
    }
   },
   "mantine": {
@@ -864,9 +872,9 @@
     }
    },
    "seconds": {
-    "daodan": 3.01,
-    "own": 1.9,
-    "rules": 4.07
+    "daodan": 3.51,
+    "own": 1.68,
+    "rules": 4.16
    }
   },
   "mediamtx": {
@@ -889,8 +897,8 @@
    },
    "seconds": {
     "daodan": 0.37,
-    "own": 0.18,
-    "rules": 0.84
+    "own": 0.19,
+    "rules": 0.85
    }
   },
   "microblog": {
@@ -906,9 +914,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.12,
-    "own": 0.08,
-    "rules": 0.13
+    "daodan": 0.1,
+    "own": 0.07,
+    "rules": 0.14
    }
   },
   "mremoteng": {
@@ -924,9 +932,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.4,
-    "own": 0.57,
-    "rules": 2.37
+    "daodan": 1.29,
+    "own": 0.62,
+    "rules": 3.02
    }
   },
   "nestjs-boilerplate": {
@@ -944,9 +952,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.38,
-    "own": 0.17,
-    "rules": 0.43
+    "daodan": 0.37,
+    "own": 0.15,
+    "rules": 0.42
    }
   },
   "next-subscriptions": {
@@ -964,8 +972,8 @@
     }
    },
    "seconds": {
-    "daodan": 0.15,
-    "own": 0.07,
+    "daodan": 0.14,
+    "own": 0.09,
     "rules": 0.17
    }
   },
@@ -980,9 +988,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.15,
-    "own": 0.57,
-    "rules": 1.79
+    "daodan": 1.11,
+    "own": 0.59,
+    "rules": 1.72
    }
   },
   "openbudgeteer": {
@@ -998,9 +1006,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.25,
-    "own": 0.18,
-    "rules": 0.35
+    "daodan": 0.22,
+    "own": 0.16,
+    "rules": 0.37
    }
   },
   "opengym": {
@@ -1018,21 +1026,23 @@
     }
    },
    "seconds": {
-    "daodan": 14.15,
-    "own": 8.72,
-    "rules": 18.07
+    "daodan": 13.93,
+    "own": 7.3,
+    "rules": 18.83
    }
   },
   "owncast": {
    "files": 2234,
    "findings": {
     "betterleaks_bare": {
+     "aws-secret-access-key": 1,
      "curl-auth-header": 9,
      "curl-auth-user": 5,
      "generic-api-key": 1841,
      "generic-password": 39
     },
     "rules": {
+     "aws-secret-access-key": 1,
      "curl-auth-header": 9,
      "curl-auth-user": 5,
      "generic-api-key": 1893,
@@ -1040,9 +1050,9 @@
     }
    },
    "seconds": {
-    "daodan": 4.96,
-    "own": 1.31,
-    "rules": 8.08
+    "daodan": 5.6,
+    "own": 1.22,
+    "rules": 9.11
    }
   },
   "pdfsam": {
@@ -1058,9 +1068,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.86,
-    "own": 0.56,
-    "rules": 1.03
+    "daodan": 0.82,
+    "own": 0.5,
+    "rules": 1.04
    }
   },
   "plausible": {
@@ -1068,21 +1078,23 @@
    "findings": {
     "betterleaks_bare": {
      "aws-access-token": 3,
+     "aws-secret-access-key": 2,
      "generic-api-key": 419,
      "generic-credential-uri": 29,
      "generic-password": 180
     },
     "rules": {
      "aws-access-token": 3,
+     "aws-secret-access-key": 2,
      "generic-api-key": 423,
      "generic-credential-uri": 29,
      "generic-password": 180
     }
    },
    "seconds": {
-    "daodan": 2.38,
-    "own": 0.68,
-    "rules": 3.93
+    "daodan": 2.05,
+    "own": 0.6,
+    "rules": 3.56
    }
   },
   "postal": {
@@ -1100,9 +1112,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.27,
-    "own": 0.2,
-    "rules": 0.46
+    "daodan": 0.34,
+    "own": 0.16,
+    "rules": 0.41
    }
   },
   "pot-desktop": {
@@ -1118,9 +1130,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.57,
-    "own": 0.26,
-    "rules": 0.92
+    "daodan": 0.7,
+    "own": 0.2,
+    "rules": 0.98
    }
   },
   "python-semver": {
@@ -1136,9 +1148,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.14,
-    "own": 0.08,
-    "rules": 0.15
+    "daodan": 0.12,
+    "own": 0.09,
+    "rules": 0.17
    }
   },
   "quarkus-super-heroes": {
@@ -1158,9 +1170,9 @@
     }
    },
    "seconds": {
-    "daodan": 2.01,
-    "own": 0.72,
-    "rules": 4.65
+    "daodan": 1.99,
+    "own": 0.67,
+    "rules": 4.73
    }
   },
   "radix-themes": {
@@ -1175,8 +1187,8 @@
    },
    "seconds": {
     "daodan": 0.6,
-    "own": 0.47,
-    "rules": 0.73
+    "own": 0.51,
+    "rules": 0.74
    }
   },
   "reflex-chat": {
@@ -1190,9 +1202,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.12,
+    "daodan": 0.09,
     "own": 0.06,
-    "rules": 0.12
+    "rules": 0.09
    }
   },
   "responsively-app": {
@@ -1208,27 +1220,29 @@
     }
    },
    "seconds": {
-    "daodan": 0.43,
-    "own": 0.19,
-    "rules": 0.54
+    "daodan": 0.57,
+    "own": 0.17,
+    "rules": 0.71
    }
   },
   "rn-template-obytes": {
    "files": 218,
    "findings": {
     "betterleaks_bare": {
+     "aws-secret-access-key": 1,
      "generic-api-key": 9,
      "generic-password": 5
     },
     "rules": {
+     "aws-secret-access-key": 1,
      "generic-api-key": 9,
      "generic-password": 5
     }
    },
    "seconds": {
-    "daodan": 0.19,
-    "own": 0.08,
-    "rules": 0.4
+    "daodan": 0.23,
+    "own": 0.1,
+    "rules": 0.43
    }
   },
   "screentogif": {
@@ -1244,9 +1258,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.01,
+    "daodan": 1.06,
     "own": 0.26,
-    "rules": 4.27
+    "rules": 4.45
    }
   },
   "seeded": {
@@ -1256,6 +1270,7 @@
      "1password-service-account-token": 12,
      "anthropic-api-key": 10,
      "aws-access-token": 12,
+     "aws-secret-access-key": 8,
      "cloudflare-api-key.2": 20,
      "digitalocean-access-token": 10,
      "digitalocean-pat": 10,
@@ -1288,6 +1303,7 @@
      "1password-service-account-token": 12,
      "anthropic-api-key": 10,
      "aws-access-token": 12,
+     "aws-secret-access-key": 8,
      "cloudflare-api-key.2": 20,
      "digitalocean-access-token": 10,
      "digitalocean-pat": 10,
@@ -1318,9 +1334,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.64,
+    "daodan": 0.61,
     "own": 0.32,
-    "rules": 0.62
+    "rules": 0.6
    }
   },
   "sharex": {
@@ -1336,9 +1352,9 @@
     }
    },
    "seconds": {
-    "daodan": 2.95,
-    "own": 1.24,
-    "rules": 4.19
+    "daodan": 2.82,
+    "own": 1.43,
+    "rules": 4.77
    }
   },
   "spotify-player": {
@@ -1352,9 +1368,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.13,
-    "own": 0.07,
-    "rules": 0.17
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.2
    }
   },
   "sqlmodel": {
@@ -1370,9 +1386,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.88,
-    "own": 0.29,
-    "rules": 1.06
+    "daodan": 0.92,
+    "own": 0.24,
+    "rules": 1.32
    }
   },
   "subtitleedit": {
@@ -1392,9 +1408,9 @@
     }
    },
    "seconds": {
-    "daodan": 8.9,
-    "own": 1.75,
-    "rules": 11.82
+    "daodan": 9.0,
+    "own": 1.55,
+    "rules": 12.28
    }
   },
   "sveltekit-realworld": {
@@ -1404,7 +1420,7 @@
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.12,
+    "daodan": 0.09,
     "own": 0.08,
     "rules": 0.15
    }
@@ -1424,9 +1440,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.08,
-    "own": 0.65,
-    "rules": 1.51
+    "daodan": 0.94,
+    "own": 0.57,
+    "rules": 1.47
    }
   },
   "tinyxml2": {
@@ -1436,9 +1452,9 @@
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.21,
+    "daodan": 0.2,
     "own": 0.09,
-    "rules": 0.28
+    "rules": 0.29
    }
   },
   "tududi": {
@@ -1460,15 +1476,16 @@
     }
    },
    "seconds": {
-    "daodan": 2.07,
+    "daodan": 1.78,
     "own": 0.85,
-    "rules": 3.18
+    "rules": 3.62
    }
   },
   "uptime-kuma": {
    "files": 958,
    "findings": {
     "betterleaks_bare": {
+     "aws-secret-access-key": 1,
      "generic-api-key": 854,
      "generic-credential-uri": 4,
      "generic-password": 755,
@@ -1476,6 +1493,7 @@
      "private-key": 2
     },
     "rules": {
+     "aws-secret-access-key": 1,
      "generic-api-key": 856,
      "generic-credential-uri": 4,
      "generic-password": 755,
@@ -1484,9 +1502,9 @@
     }
    },
    "seconds": {
-    "daodan": 1.1,
-    "own": 0.36,
-    "rules": 10.23
+    "daodan": 1.05,
+    "own": 0.32,
+    "rules": 9.61
    }
   },
   "voting-app": {
@@ -1504,9 +1522,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.12,
-    "own": 0.08,
-    "rules": 0.16
+    "daodan": 0.09,
+    "own": 0.06,
+    "rules": 0.12
    }
   },
   "whisper-webui": {
@@ -1522,9 +1540,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.12,
-    "own": 0.07,
-    "rules": 0.16
+    "daodan": 0.11,
+    "own": 0.06,
+    "rules": 0.14
    }
   },
   "workbench-gtk": {
@@ -1540,9 +1558,9 @@
     }
    },
    "seconds": {
-    "daodan": 3.34,
-    "own": 0.73,
-    "rules": 5.34
+    "daodan": 3.27,
+    "own": 0.66,
+    "rules": 6.47
    }
   },
   "youtube-downloader": {
@@ -1556,9 +1574,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.13,
-    "own": 0.08,
-    "rules": 0.16
+    "daodan": 0.15,
+    "own": 0.09,
+    "rules": 0.18
    }
   },
   "zustand": {
@@ -1574,9 +1592,9 @@
     }
    },
    "seconds": {
-    "daodan": 0.15,
+    "daodan": 0.2,
     "own": 0.1,
-    "rules": 0.24
+    "rules": 0.21
    }
   }
  },
@@ -1601,6 +1619,7 @@
   "algolia-api-key",
   "alibaba-secret-key",
   "alibaba-sts-access-key-secret",
+  "alibaba-sts-security-token",
   "amplitude-secret-key",
   "anthropic-admin-api-key",
   "anthropic-api-key",
@@ -1618,6 +1637,7 @@
   "aws-access-token",
   "aws-amazon-bedrock-api-key-long-lived",
   "aws-amazon-bedrock-api-key-short-lived",
+  "aws-secret-access-key",
   "azure-ad-client-secret",
   "azure-app-configuration-connection-string",
   "azure-servicebus-connection-string",
@@ -1712,6 +1732,7 @@
   "endorlabs-api-secret",
   "etsy-open-api-key",
   "exoscale-api-key",
+  "exoscale-api-secret",
   "facebook-access-token",
   "facebook-page-access-token",
   "facebook-secret",
@@ -1863,6 +1884,7 @@
   "openweather-api-key",
   "opsgenie-api-key.1",
   "ovh-application-secret",
+  "ovh-consumer-key",
   "paddle-live-api-key",
   "pagerduty-authorization-token.1",
   "paypal-client-secret.1",
@@ -1882,6 +1904,8 @@
   "polar-organization-access-token",
   "polar-personal-access-token",
   "polymarket-api-key",
+  "polymarket-api-secret",
+  "polymarket-passphrase",
   "polymarket-private-key",
   "posthog-personal-api-key",
   "posthog-project-api-key",
@@ -2011,11 +2035,9 @@
   "algolia-application-id",
   "alibaba-access-key-id",
   "alibaba-sts-access-key-id",
-  "alibaba-sts-security-token",
   "artifactory-jfrog-url",
   "auth0-client-id.1",
   "auth0-domain.1",
-  "aws-secret-access-key",
   "azure-client-id",
   "azure-storage-account-name",
   "azure-tenant-id",
@@ -2026,7 +2048,6 @@
   "cloudinary-api-key",
   "cloudinary-cloud-name",
   "ebay-client-id",
-  "exoscale-api-secret",
   "generic-username",
   "langfuse-public-key.1",
   "lark-app-id",
@@ -2034,13 +2055,10 @@
   "mongodb-atlas-service-account-id",
   "mux-access-token-id.1",
   "ovh-application-key",
-  "ovh-consumer-key",
   "paypal-client-id.1",
   "planetscale-id",
   "plivo-auth-id",
   "polymarket-address",
-  "polymarket-api-secret",
-  "polymarket-passphrase",
   "ramp-client-id",
   "razorpay-key-id.1",
   "salesforce-instance-url.1",

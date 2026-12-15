@@ -29,7 +29,8 @@ catalogue with Daodan's register:
 
 - **Secretlint**: its built-in presets and rules, by id (`secretlint` in `data/secret-rules.json`).
 - **Betterleaks**: every rule of its catalogue (`config/betterleaks.toml` at `patterns.VERSION`, MIT) that Betterleaks
-  reports and `convert` writes, but those under `except` in `betterleaks`, each with the harm
+  reports and `convert` writes, and the parts of another rule that are a secret themselves (`components`: the
+  secret beside an Exoscale key id), but those under `except` in `betterleaks`, each with the harm
   [the measure](../../benchmarks/secret-detection/README.md#betterleakss-rules-in-secretlints-engine) found (a
   `not_secret` masked, or a meaning the conversion changed). The owner's decision of 15 December 2026: a project can
   be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data at

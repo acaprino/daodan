@@ -392,6 +392,12 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
                                {"id": patterns.PATTERN_RULE, "options": {"patterns": [github, own]}}]}
     with pytest.raises(ValueError, match="absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), rules)
+    # a part of another rule that is a secret itself is taken when the register names it, and only such a rule
+    parts = {"except": {}, "components": ["sentry-org"]}
+    assert [entry["name"] for entry in patterns.entries(dict(register, betterleaks=parts), rules)] == [
+        "betterleaks:github-pat", "betterleaks:slack-legacy-token", "betterleaks:sentry-org"]
+    with pytest.raises(ValueError, match="github-pat that it reports only beside another"):
+        patterns.entries(dict(register, betterleaks={"except": {}, "components": ["github-pat"]}), rules)
     listed = tmp_path / "secret-rules.json"
     listed.write_text("[]", encoding="utf-8")
     with pytest.raises(ValueError, match="schema"):

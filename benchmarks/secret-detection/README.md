@@ -131,7 +131,7 @@ its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs
 ### With the configuration as it is built now
 
 A later run the same day, in a cloud container, with the configuration `daodan secrets build` writes now (the
-recommended preset, the ten canary rules and 413 rules of Betterleaks): 452 secrets to label
+recommended preset, the ten canary rules and Betterleaks's rules): 452 secrets to label
 ([`results/corpus.json`](results/corpus.json), [`results/summary.json`](results/summary.json),
 [`labels.json`](labels.json)); the contexts in [`results/seeded.json`](results/seeded.json).
 
@@ -181,8 +181,11 @@ only for a harm measured here. Which of Betterleaks's rules does a harm in Secre
 large; gitleaks 8.30.1, the source of the first version of this measure, is feature complete with security fixes
 only. Betterleaks's 2.0 line is still a release candidate and changes its schema; the monthly review moves to it
 once it is released ([`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#following-betterleaks-upstream)). 44
-rules are `skipReport`: parts of another rule (a client id, a domain) that Betterleaks never reports, which Daodan
-does not take.
+rules are `skipReport`: parts of another rule, which Betterleaks reports only within some lines of it. The pattern
+rule cannot say «within five lines of», so a part is either left out or a rule of its own. 38 are no secret (a client
+id, a domain, a user name) and are left out. Six are a secret themselves, by what the catalogue says of them (the
+secret beside an Exoscale key id, a Polymarket secret and its passphrase, an Alibaba STS token, an OVH consumer key,
+an AWS secret key): the register names them (`components`) and they are measured as the other rules.
 
 **Conversion.** Secretlint's pattern rule reads JavaScript expressions and masks the whole match, while Betterleaks
 keeps the secret in a group of an RE2 expression, inside a wider match (`key = "` secret `"`).
@@ -245,7 +248,8 @@ gitleaks, which let a rule in only for tokens seen in two projects: the owner's 
 
 7. Every rule of the catalogue that Betterleaks reports (not `skipReport`) and `patterns.convert` writes is taken,
    whether or not it finds anything on the corpus. A refused rule stays out with its reason, and is never rewritten
-   by hand.
+   by hand. So is every part of another rule that is a secret itself (`components` in the register: added the same
+   day after a review, which found the key id masked and its secret not, and before their measure).
 8. A taken rule goes under `except` in `secret-rules.json`, with its cases, when `rules` and `betterleaks_bare` find
    different values in a text file of the corpus or of the seeded values, or the same value a different number of
    times: the conversion changed what it means. The line is not compared, since Betterleaks reports the line where
@@ -262,17 +266,18 @@ gitleaks, which let a rule in only for tokens seen in two projects: the owner's 
 
 **Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
 ([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)). Of the
-catalogue's 466 rules, 44 are never reported, `pkcs12-file` reads only file paths, and `convert` writes 420 of the
-other 421: `microsoft-teams-webhook` keeps its group inside a repetition. The pinned Secretlint compiles the 420.
+catalogue's 466 rules, 38 are parts of another rule that are no secret, `pkcs12-file` reads only file paths, and
+`convert` writes 426 of the other 427: `microsoft-teams-webhook` keeps its group inside a repetition. The pinned
+Secretlint compiles the 426.
 
 | Rule | Rules of Betterleaks | What was measured |
 | --- | --- | --- |
-| 8 | 3 out: `generic-api-key`, `generic-password`, `kubernetes-secret-yaml` | 6,746, 303 and 292 values that one engine finds and the other does not. The two generic rules end where a value does, which the two engines read apart; the Kubernetes rule, as a lookbehind, finds every key after `data:` where Betterleaks finds the first. The other 417 find the same values in both engines, on the corpus and on the seeded values. |
-| 9 | 4 out: `private-key`, `generic-credential-uri`, `curl-auth-user`, `mongodb-connection-string` | 1, 12, 3 and 1 `not_secret`: a `-----BEGIN` joined to a later `KEY-----` of other text, and references to variables in place of a password (`${GITHUB_TOKEN}` in a workflow, `$MVNW_USERNAME:$MVNW_PASSWORD` in `mvnw`, `mongodb://${DATABASE_USERNAME}:${DATABASE_PASSWORD}@mongo` in a compose file). The two generic rules of rule 8 mask code as well: 112 and 5 `not_secret` among the labelled ones, such as the identifier `defaultItemKey`. |
-| 7, 10 | 413 in the configuration | 20 of them find something on the corpus: 11 provider tokens (6 that Secretlint's own rules miss: the Google API keys of `kotlinconf` and `subtitleedit`, the PostHog keys of `atuin` and `hoppscotch`, a Pulumi and a Vault token of `atuin`), 31 placeholders, 4 chosen secrets and no `not_secret`. The other 393 find nothing here, which says nothing against them. |
-| 12 | the owner chooses | `daodan` takes 2.09 times the time of `own` on the corpus (94.5 s and 45.2 s for 98,177 files: half a millisecond more a file; 19 of 80 projects stay under 1.5, the median is 1.73). One text at a time, as Daodan masks, a source file goes from 0.06 s to 0.10 s (the 413 expressions are compiled at each start) and a 3 MB bundle from 0.09 s to 0.97 s. |
+| 8 | 3 out: `generic-api-key`, `generic-password`, `kubernetes-secret-yaml` | 6,746, 303 and 292 values that one engine finds and the other does not. The two generic rules end where a value does, which the two engines read apart; the Kubernetes rule, as a lookbehind, finds every key after `data:` where Betterleaks finds the first. The other 423 find the same values in both engines, on the corpus and on the seeded values. |
+| 9 | 5 out: `private-key`, `generic-credential-uri`, `curl-auth-user`, `mongodb-connection-string`, `aws-secret-access-key` | 1, 12, 3, 1 and 6 `not_secret`: a `-----BEGIN` joined to a later `KEY-----` of other text, references to variables in place of a password (`${GITHUB_TOKEN}` in a workflow, `$MVNW_USERNAME:$MVNW_PASSWORD` in `mvnw`, `mongodb://${DATABASE_USERNAME}:${DATABASE_PASSWORD}@mongo` in a compose file), and identifiers after a word such as `token` (`displayDeleteInfraTokenConfirmationModal`: the part of the AWS rule, alone; Secretlint's own rule reads the AWS secret keys). The two generic rules of rule 8 mask code as well: 121 and 6 `not_secret` among the labelled ones, such as the identifier `defaultItemKey`. |
+| 7, 10 | 418 in the configuration | 20 of them find something on the corpus: 11 provider tokens (6 that Secretlint's own rules miss: the Google API keys of `kotlinconf` and `subtitleedit`, the PostHog keys of `atuin` and `hoppscotch`, a Pulumi and a Vault token of `atuin`), 31 placeholders, 4 chosen secrets and no `not_secret`. The other 398 find nothing here, the five parts taken among them, which says nothing against them. |
+| 12 | the owner chooses | `daodan` takes 2.24 times the time of `own` on the corpus (92.8 s and 41.5 s for 98,177 files: half a millisecond more a file; 23 of 80 projects stay under 1.5, the median is 1.81). One text at a time, as Daodan masks, a source file of 11 kB goes from 0.06 s to 0.08 s (Secretlint reads the 418 entries at each start) and a 3 MB bundle from 0.08 s to 1.08 s. |
 
-The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`. What the seven have in
+The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`. What the eight have in
 common is the filter Secretlint's pattern rule cannot run: Betterleaks itself drops a reference to a variable, an
 identifier or a low-entropy word after the expression matched.
 
