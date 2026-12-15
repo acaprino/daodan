@@ -55,6 +55,13 @@ test('matches the npm registry target of an alias, retaining local declarations 
     expect([...result.techs]).not.toContain(id);
 
   expect(result.dependencies).toContainEqual(['npm', 'vue', 'file:../vue']);
+  expect(result.toJson('', true).declarations).toStrictEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'preact', alias: 'react', version: '10' }),
+      expect.objectContaining({ name: 'vite', alias: 'renamed-vite', version: '^6' }),
+      expect.objectContaining({ name: '@playwright/test', alias: 'test-alias', version: '1' }),
+    ])
+  );
 });
 
 test('reads dependencies from an unnamed private npm project and tolerates non-object manifests', async () => {

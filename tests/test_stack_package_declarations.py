@@ -160,6 +160,35 @@ def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_
     scan.assert_not_called()
 
 
+@pytest.mark.parametrize("target,release,matched", [
+    ("@scope/real", "2.1.0", True), ("@scope/real", "1.5.0", False), ("other", "2.1.0", False)])
+def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path, target, release, matched):
+    from daodan.security import inventory
+    from collections import Counter
+
+    manifest = snapshot_of(tmp_path, {
+        "index.js": "export const app = 1",
+        "package.json": '{"name":"app","dependencies":{"pretty":"npm:@scope/real@^2"}}',
+        "package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {
+            "node_modules/pretty": {"name": target, "version": release}}}),
+    })
+    stack = stack_recognition.ensure(manifest)
+    [request] = stack["packages"]
+    assert request.get("version") == "^2"
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
+    [declaration] = facts["packages"]
+    assert not declaration.get("conflicts") and declaration["version"] == "^2"
+    [unit] = technologies.ensure(manifest, facts=facts)["units"]
+    rows = app_view._dependencies(unit)
+    assert (rows[0]["name"], rows[0]["version"]) == ("pretty", "^2")
+    assert [row["state"] for row in rows] == (["declared_resolved"] if matched else ["declared", "resolved"])
+    assert rows[-1]["resolved_version"] == release
+    for modules in ([], [unit]):
+        evidence = list(inventory.inventory({"modules": modules}, facts, None, Counter()))
+        assert [(name, version) for _, name, version, site in evidence if site["kind"] == "declared"] == (
+            [] if matched else [("@scope/real", "^2")])
+
+
 def test_an_unconditional_reader_can_confirm_only_the_matching_variant():
     site = {"ecosystem": "pypi", "name": "Demo_Lib", "version": "==2", "declared_in": "pyproject.toml#L3"}
     rows = premap.join([
