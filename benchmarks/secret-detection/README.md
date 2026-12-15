@@ -26,7 +26,8 @@ by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.
 - Secretlint 14.0.1 with Daodan's configuration: what Daodan masks today (`daodan`);
 - Secretlint 14.1.0 with the canary preset, which holds the recommended rules and the new ones (`canary`);
 - gitleaks 8.30.1 (`gitleaks dir`) and TruffleHog 3.100.1 (`trufflehog filesystem --no-verification`): second
-  opinions, never a source of rules for Daodan.
+  opinions in this measure. gitleaks's rules became a source of rules in the next one
+  ([gitleaks's rules in Secretlint's engine](#gitleakss-rules-in-secretlints-engine)).
 
 **Findings.** A finding is a file, a line, the scanner's rule and the sha256 of the matched value. Nothing of the
 value is written in the repository: the results hold the hash, its length and the rule. Two findings are the same
@@ -123,3 +124,63 @@ its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs
   file, line and hash, so it can be checked again.
 - This first run was made in a disposable cloud container, not on Modal: nothing of a project ran, but the measure
   that holds the result is to be run again on Modal with the command above.
+
+## gitleaks's rules in Secretlint's engine
+
+**Question.** The owner's decision of 15 December 2026: Daodan keeps a module of its own that joins Secretlint's
+rules with the others, as `daodan.formats` joins Linguist's catalogue with Daodan's own register. One engine runs
+them all, the pinned Secretlint, through its built-in `@secretlint/secretlint-rule-pattern`, which reads expressions
+from the configuration. The rules come from Secretlint, from gitleaks's catalogue taken as pinned data, and from
+Daodan. Which of gitleaks's rules can enter?
+
+**Component.** `daodan/secrets/patterns.py` (`convert`, `daodan secrets build`, `check`), the register
+`daodan/secrets/data/secret-rules.json` (which rules Daodan turns on) and `daodan/data/secretlintrc.json`, which
+`build` writes from it.
+
+**Conversion.** The source is gitleaks 8.30.1's `config/gitleaks.toml` (MIT), pinned by sha256, with 222 rules.
+Secretlint's pattern rule reads JavaScript expressions and masks the whole match, while gitleaks keeps the secret in
+a group of an RE2 expression. `patterns.convert` writes a rule only in the two forms where both engines read the
+same thing:
+
+- a token rule made by gitleaks's `GenerateUniqueTokenRegex` (`cmd/generate/config/utils/generate.go`:
+  `\b(` + token + `)(?:[\x60'"\s;]|\\[nr]|$)`). The group becomes `(?:`, and the closing alternatives become a
+  lookahead `(?=`, so the match is the token alone;
+- an expression without a capturing group, whose match is the secret.
+
+In both forms a leading `(?i)` becomes the flag `i`. Any other rule stays out with its reason: a capturing group
+inside a wider match, or a construct that RE2 and JavaScript read differently (a POSIX class `[[:`, `\p`, `\z`,
+`\A`, `\Q`, `\x{`, a flag group other than a leading `(?i)`, a named group). What Secretlint's pattern rule cannot
+express is dropped, and the corpus counts what that costs: the rule's `entropy`, its `allowlists` and `path`, and
+the global `[allowlist]`. `keywords` are not copied, because Secretlint finds them in the expression, as it does for
+every pattern.
+
+**Measure.** On the same 80 projects and on the seeded values (`measure_rules.py`):
+
+- `rules`: Secretlint 14.1.0 with Daodan's configuration plus every converted rule, each named `gitleaks:<id>`;
+- `gitleaks_bare`: gitleaks 8.30.1 with the same rules, without their entropy and allowlists, without the global
+  allowlist and without decoding (`--max-decode-depth 0`). It is the reference for «the same meaning».
+
+A finding of a converted rule gets a label, as above, when the canary preset (what Daodan's configuration finds
+since the move to 14.1.0) has no finding at the same place or with the same value. The time Secretlint takes on
+each project is recorded, with Daodan's configuration and with the converted rules.
+
+```sh
+python -I benchmarks/secret-detection/measure_rules.py <work> --out benchmarks/secret-detection/results/rules.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <work>/rules-queue.jsonl
+```
+
+**Decision rule**, written on 15 December 2026 before this measure:
+
+7. A gitleaks rule is a candidate only if `patterns.convert` writes it. A refused rule stays out with its reason, and
+   is never rewritten by hand.
+8. A candidate means the same in both engines when `rules` and `gitleaks_bare` find the same values on the same lines
+   of the text files, on the corpus and on the seeded values. One that differs stays out, with its cases.
+9. A candidate that means the same enters `secret-rules.json`, by its id, when on the corpus it finds at least one
+   `provider_token` that the canary preset misses, and no `not_secret`.
+10. A candidate with no `not_secret` that finds nothing the canary preset misses stays a candidate. It is listed with
+    the result, and enters when a later measure (the monthly review) finds it needed.
+11. A rule of Daodan's own (`patterns` in `secret-rules.json`) enters only for a documented shape seen in at least 2
+    projects that neither Secretlint nor gitleaks reads.
+12. If Secretlint with the converted rules takes more than 1.5 times its time with Daodan's configuration alone on the
+    corpus, the rules do not enter and the choice goes to the owner.
+
