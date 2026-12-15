@@ -850,35 +850,29 @@ def example_store(project: Path | str) -> str:
     return f"command-examples-{compose.VERSION}-{key}.json"
 
 
-def _example_text(base: Path, rel: str) -> tuple[str, str]:
-    from daodan.core import confinement, source_files
-    read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
-    if read is None:
-        raise ValueError
-    return hashlib.sha256(read[1]).hexdigest(), read[1].decode("utf-8-sig")
-
-
 def _resolved_example(values) -> bool:
     return isinstance(values, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
 
 
 def prepare_examples(project: str) -> None:
-    """Resolve published examples during analysis. Only plan display uses the per-user cache."""
+    """Scan all tracked environment files. Only checked examples can enter the display cache."""
     from daodan import secrets
-    from daodan.core import commands, compose_env, container
+    from daodan.core import commands, compose_env, container, secret_mask
     store = example_store(project)
     previous, current = commands._read_store(store), {}
-    for rel in container.tracked(Path(project)):
-        if not secrets.is_env_example(rel):
-            continue
+    base = Path(project)
+    for rel, example in secrets.filter_env_paths(container.tracked(base)):
         try:
-            digest, text = _example_text(Path(project), rel)
-        except (OSError, ValueError):
-            continue  # the plan reports the unreadable file
+            data, _ = secret_mask.read_env(base, rel)
+        except (container.Gap, OSError, ValueError):
+            continue  # the plan reports the unreadable example, the run checks its own copy
+        if not example:
+            continue
+        digest = hashlib.sha256(data).hexdigest()
         if digest not in current:
             cached = previous.get(digest)
             try:
-                current[digest] = cached if _resolved_example(cached) else container.parse_dotenv(text)
+                current[digest] = cached if _resolved_example(cached) else container.parse_dotenv(data.decode("utf-8-sig"))
             except compose_env.Rejected:
                 current[digest] = None  # syntax failure, no diagnostics
             except TimeoutError:
@@ -893,7 +887,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
     if project is None:
         return []
     from daodan import secrets
-    from daodan.core import container
+    from daodan.core import container, secret_mask
     base = Path(project)
     if tracked is None:
         try:
@@ -902,15 +896,16 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
             return []
     folder = "" if root == "." else root
     out = []
-    for rel in sorted(tracked):
-        if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
+    for rel, example in secrets.filter_env_paths(tracked):
+        if example and posixpath.dirname(rel) == folder:
             try:
-                digest, text = _example_text(base, rel)
+                data, _ = secret_mask.read_env(base, rel)
+                digest = hashlib.sha256(data).hexdigest()
                 if cached is not None and digest not in cached:
                     raise container.Gap("no current Compose result for this example",
                                         "run a full analysis to refresh the environment choices; if it logs "
                                         "«environment examples unavailable», follow that remedy first")
-                values = cached[digest] if cached is not None else container.parse_dotenv(text)
+                values = cached[digest] if cached is not None else container.parse_dotenv(data.decode("utf-8-sig"))
                 if not _resolved_example(values):
                     raise ValueError
                 out.append((rel, values))

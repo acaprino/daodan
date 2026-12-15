@@ -25,6 +25,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
+from daodan import secrets  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import SnapshotStore, file_headers, open_snapshot  # noqa: E402
 from daodan.core.tree_scope import Perimeter  # noqa: E402
@@ -318,6 +319,14 @@ def read_packet(manifest: dict, requests: list[dict]) -> dict:
         if raw_hash is None and snapshot.hash_text(text) != entry.get("hash"):
             raise ValueError(f"source changed for {rel}; refresh the manifest")
         _source_path(rel, root, target, perimeter)
+        if secrets.is_env_file(rel):
+            from daodan.core import container, secret_mask
+            try:
+                checked = secret_mask.scan_env(data, rel)
+            except container.Gap:
+                raise ValueError(secret_mask.UNAVAILABLE) from None
+            if checked["found"]:
+                text = checked["text"].replace("\r\n", "\n").replace("\r", "\n")
         lines = text.split("\n")
         total = len(lines)
         if total != entry["lines"]:

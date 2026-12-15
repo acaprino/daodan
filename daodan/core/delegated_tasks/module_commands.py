@@ -29,7 +29,7 @@ ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` ro
 PARTS = ("build", "prepare")  # what a command may need first, each grounded like a command
 CALL_CHARS = 60_000  # the safety limit of a call's text: what does not fit is left out and told as a gap
 SOURCE_LINES = 200  # the lines of a source file the requests of a call are given
-UNREAD = "not read: its values are read in Daodan's container alone"  # of an environment file that is no example
+UNREAD = "values withheld"
 CI_CHARS = commands.READ  # the CI files given whole, the same for every unit: past it a file is listed and may be asked
 VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job or step (`ci_jobs`)
 
@@ -285,27 +285,25 @@ def _prose(rel: str) -> bool:
 
 
 def _environment(root: Path) -> tuple[dict[str, list[tuple[str, str | None]]], str | None]:
-    """The environment files Git tracks (`source_files.git_tracked` filtered by `daodan.secrets.filter_env_paths`),
-    by folder: an example the project publishes with its
-    text, as the dynamic step reads it; any other with none, since Daodan opens a true one in its container alone
-    (`container.dotenv_values`), so its variable names are not known here (`prepared` says so). An example that is
-    a link is skipped: it may lead to a true one. And why Git did not name the files, if it did not."""
+    """Scan tracked environment files in full. Only a verified example contributes text to a prompt."""
     from daodan import secrets
-    from daodan.core import confinement, source_files
+    from daodan.core import container, secret_mask, source_files
 
     found: dict[str, list] = {}
     tracked, why = source_files.git_tracked(root)
-    files = secrets.filter_env_paths(tracked)
-    for rel, example in files:
+    missing = [f"environment files not found: {why}"] if why else []
+    for rel, example in secrets.filter_env_paths(tracked):
         body = None
-        if example:
-            try:
-                confinement.reject_link_chain(root / rel)
-                body = source_files.read_text(root / rel)
-            except (OSError, ValueError):
-                continue
+        try:
+            data, _ = secret_mask.read_env(root, rel)
+            if example:
+                body = data.decode("utf-8-sig")
+        except container.Gap as gap:
+            missing.append(gap.cause)
+        except (OSError, ValueError):
+            continue  # never follow links, even from a tracked example
         found.setdefault(posixpath.dirname(rel) or ".", []).append((rel, body))
-    return found, why and f"environment files not found: {why}"
+    return found, ". ".join(missing) or None
 
 
 def _around(folders: list[str], documents: dict, environment: dict, sizes: dict, text, room: int) -> dict:

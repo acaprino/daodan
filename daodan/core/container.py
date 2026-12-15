@@ -703,13 +703,13 @@ def _within(relative: str, target: str) -> bool:
     return not PureWindowsPath(target).anchor and resolved != ".." and not resolved.startswith("../")
 
 
-def secret(values: dict[str, dict[str, str]], public=()) -> dict[str, dict[str, str]]:
+def secret(values: dict[str, dict[str, str]], public=(), protected=()) -> dict[str, dict[str, str]]:
     """The values of the tracked `.env` files (`dotenv_values`) that are secret: what the masks hide and an output
     must not hold. Those of an `example` file are aside (D-291), and so is a value in `public`, which the project's
     other tracked files hold (`RESOLVE`): the project publishes it (`VERTEX_LOCATION=global` beside
     a tracked file whose name holds `global`, D-311). A value an example shares with a true file stays, by the true file's
-    variable."""
-    kept = {path: {name: value for name, value in found.items() if value not in public}
+    variable. A file flagged by Secretlint keeps its masks even for a value repeated elsewhere."""
+    kept = {path: {name: value for name, value in found.items() if path in protected or value not in public}
             for path, found in values.items() if not secrets.is_env_example(posixpath.basename(path))}
     return {path: found for path, found in kept.items() if found}
 
@@ -777,12 +777,15 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     What Git ignores stays out. A tracked file keeps the executable bit Git records, also where the disk has none.
     A link Git tracks whose target lies inside the project is that link in the copy, never followed; one whose
     target lies outside stays out, a `link_outside` gap of the returned `gaps`, which the run's result carries.
-    `dotenv` names its `.env` files, and `published` the other files Git tracks, where their values may stand
-    (`dotenv_values`).
+    `dotenv` names the environment files the isolated reader gets. A withheld example keeps its path and
+    has no assignments. `published` names only other files Git tracks, where values may stand (`dotenv_values`).
     """
+    from daodan.core import secret_mask
+
     walked, files, tracked_links, gaps = carried(project)
-    dotenv_files = [relative for relative, path, _ in files if secrets.is_env_file(path.name)]
-    published = [relative for relative, path, mode in files if mode is not None and not secrets.is_env_file(path.name)]
+    environment = dict(secrets.filter_env_paths(relative for relative, _, _ in files))
+    dotenv_files, protected = [], []
+    published = [relative for relative, _, mode in files if mode is not None and relative not in environment]
     folders = {"work", *(f"work/{folder}" for folder in walked if folder != ".")}
     kept = [(f"work/{relative}", path, mode) for relative, path, mode in files]
     links = [(f"work/{relative}", path, link) for relative, path, link in tracked_links]
@@ -802,6 +805,23 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
             entry.mode = (mode or 0o644) if os.name == "nt" else status.st_mode & 0o777
             if readable:
                 entry.mode |= 0o444
+            rel = name.removeprefix("work/")
+            if name.startswith("work/") and rel in environment:
+                try:
+                    data, flagged = secret_mask.read_env(project, rel)
+                except Gap as gap:
+                    if not environment[rel]:
+                        raise
+                    data = b""
+                    gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": gap.cause,
+                                 "detail": f"{gap.cause}. Example values withheld.", "remedy": gap.remedy})
+                else:
+                    dotenv_files.append(rel)
+                    if flagged:
+                        protected.append(rel)
+                entry.size = len(data)
+                bundle.addfile(entry, io.BytesIO(data))
+                continue
             with path.open("rb") as handle:
                 bundle.addfile(entry, handle)
         for name, path, link in links:  # last: no file of the copy is written through one
@@ -812,7 +832,8 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     with target.open("rb") as handle:
         return {"files": len(kept) - len(inputs or {}), "inputs": len(inputs or {}), "links": len(links),
                 "sha256": hashlib.file_digest(handle, "sha256").hexdigest(), "gaps": gaps,
-                **({"dotenv": dotenv_files, "published": published} if dotenv_files else {})}
+                **({"dotenv": dotenv_files, "published": published} if dotenv_files else {}),
+                **({"protected": protected} if protected else {})}
 
 
 def dotenv_args(files) -> list[str]:
@@ -2307,7 +2328,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                            blind=blind and not services and not dotenv_env) if files else ({}, set())
             copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
-            hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
+            hidden_values = secret(values, public, digest.get("protected", ()))
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
             hide = masker(hidden_values)
@@ -2850,7 +2871,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
                                            placeholders=named_texts) if digest.get("dotenv") else ({}, set())
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
-            hidden_values = secret(values, public)
+            hidden_values = secret(values, public, digest.get("protected", ()))
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):
                 result["gaps"] = [*result["gaps"], *said_partial]

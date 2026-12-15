@@ -593,12 +593,12 @@ def outcome(
 def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
     """Git-tracked example environment files (`secrets.is_env_example`) in the folders of `apps`, passed to
     `container.run_in_container`."""
-    from daodan import secrets
+    from daodan.core import secret_mask
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [
         ("*", path) for path in sorted(tracked)
-        if secrets.is_env_example(posixpath.basename(path)) and posixpath.dirname(path) in folders
+        if posixpath.dirname(path) in folders and secret_mask.example_text(project, path) is not None
     ]
 
 

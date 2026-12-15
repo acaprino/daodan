@@ -130,22 +130,22 @@ def _env_files(yaml, node) -> list[str]:
 def env_examples(context) -> list[dict]:
     """For each environment file a Compose file of the project requires (`env_file`) that the project does not hold,
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
-    (`secrets.is_env_example`, D-291: its values are no secret), as the command that copies it there before Compose reads
+    and Secretlint clears, as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
     the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
     four projects before this rule (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None
     where two examples are beside it: which one is the project's choice."""
     from daodan import secrets
+    from daodan.core import secret_mask
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
     store = getattr(context, "store", None)
     if not callable(read_text) or store is None:
         return []
-    held = sorted(rel for rel in getattr(inventory, "files", None) or ()
-                  if secrets.is_env_file(posixpath.basename(rel)))
-    present = set(held)
-    examples = [rel for rel in held if secrets.is_env_example(posixpath.basename(rel))]
+    held = secrets.filter_env_paths(getattr(inventory, "files", None) or ())
+    present = {rel for rel, _ in held}
+    examples = [rel for rel, example in held if example]
     pairs: dict[str, tuple[str, str]] = {}
     for rel in sorted(getattr(inventory, "files", None) or ()):
         if not is_compose_file(posixpath.basename(rel)):
@@ -156,7 +156,7 @@ def env_examples(context) -> list[dict]:
                 if path in present or path in pairs or posixpath.isabs(path) or path.split("/")[0] == "..":
                     continue
                 beside = [one for one in examples if posixpath.dirname(one) == posixpath.dirname(path)]
-                if len(beside) == 1:
+                if len(beside) == 1 and secret_mask.example_text(context.root, beside[0]) is not None:
                     pairs[path] = (rel, beside[0])
     return [{"tool": NAME, "argv": ["cp", example, path], "cwd": ".", "env": {}, "phase": "execute",
              "declared_in": rel} for path, (rel, example) in sorted(pairs.items())]

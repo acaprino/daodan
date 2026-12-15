@@ -228,6 +228,45 @@ def _neutralize_directives(text: str) -> str:
         start = pos + len(needle)
 
 
+def scan_env(data: bytes, name: str) -> dict:
+    """Scan one complete environment file before any selection, parsing or display."""
+    try:
+        return masked(_neutralize_directives(data.decode("utf-8")), name)
+    except (Gap, UnicodeError, OSError):
+        # A scanner diagnostic may quote its input.
+        raise Gap(f"Secretlint could not check {name}", "Check UTF-8 encoding and Secretlint availability.") from None
+
+
+def read_env(root: Path, rel: str) -> tuple[bytes, bool]:
+    """Return the checked bytes and detection flag. A suspect example cannot supply defaults."""
+    from daodan import secrets
+    from daodan.core import confinement, source_files
+
+    read = confinement.read_source(root.absolute(), root / rel, source_files.MAX_PARSE_BYTES)
+    if read is None:
+        raise Gap(f"Secretlint could not check all of {rel}", "The environment file exceeds the source size limit.")
+    data = read[1]
+    flagged = bool(scan_env(data, rel)["found"])
+    if flagged and secrets.is_env_example(rel):
+        raise Gap(f"Secretlint found a secret in {rel}", "Remove the secret before using this example.")
+    return data, flagged
+
+
+def example_text(root: Path, rel: str, expected: str | None = None) -> str | None:
+    """Only a clean example may be offered automatically or read by a delegated command task."""
+    from daodan import secrets
+
+    if not secrets.is_env_example(rel):
+        return None
+    try:
+        data, _ = read_env(root, rel)
+    except (Gap, OSError, ValueError):
+        return None
+    if expected is not None and hashlib.sha256(data).hexdigest() != expected:
+        return None
+    return data.decode("utf-8-sig")
+
+
 def tool_result(value: dict) -> dict:
     """Check the whole local response once. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
