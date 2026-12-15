@@ -1,8 +1,8 @@
 # Piano di implementazione di indirizzi e connessioni
 
 **Stato al 15 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
-**Divergenza riprodotta su due progetti.** Il codice di produzione resta invariato. Il prossimo intervento è il
-controllo dei file di ambiente. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
+**File di ambiente controllati.** La divergenza è riprodotta su due progetti. Ora Kiri deve ricevere
+solo i valori autorizzati per l'operazione. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
@@ -59,10 +59,12 @@ il runner registra per I6 solo l'eventuale nome host divulgabile e la sua proven
   in `486c01d4b`. In Kiri, se il file è l'unica fonte di `DATABASE_URL`, il segnaposto blocca Microblog e Full Stack
   FastAPI. Entrambi si autenticano su PostgreSQL con il valore di prova fornito dal processo o dal file integro.
   L'avvio web resta da verificare.
-- [ ] **Controllare i file.** In `tests/test_codebase_map_secret_mask.py` provare un `.env`, un `service.env`,
-  un `.env.example` con un segreto e un controllo fallito. Usare `daodan.secrets.filter_env_paths` sul perimetro
-  esistente e `secret_mask.py` sul contenuto intero di ciascun file prima di esporne valori o proporre predefiniti.
-  Un segreto in un esempio resta privato. Il controllo lascia intatti gli originali e non concede permessi.
+- [x] **Controllare i file.** In `eb440db27` e `5eeebabc5` [i test](../../tests/test_codebase_map_secret_mask.py)
+  coprono `.env`, `service.env`, un esempio con un segreto, la cache, i frammenti per il modello e un controllo
+  fallito. La verifica del file intero precede le proposte e la copia. Gli originali restano intatti. Su Modal
+  sono passati [200 test](https://modal.com/apps/alfio-caprino/main/ap-wYLGpfMswRfvqXAQoUhEe8) e
+  [il test di preparazione ed esecuzione in Kiri](https://modal.com/apps/alfio-caprino/main/ap-OpdmeEeSrmgRzhv6ALCiSM).
+  [Entrambi i progetti](https://modal.com/apps/alfio-caprino/main/ap-JVU5oFL0biPBJ3gNdk2mnF) riproducono ancora la divergenza.
 - [ ] **Consegnare i valori.** In `tests/test_codebase_map_dynamic_services.py` e `tests/test_codebase_map_dynamic_app.py`
   provare la stessa chiave in due moduli, un file con una seconda chiave non autorizzata e una precedenza esplicita
   fra file e processo. In `dynamic/runner.py` e `container.py` limitare `dotenv_copy`, `exported` e `filled` alla

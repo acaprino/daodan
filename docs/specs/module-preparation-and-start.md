@@ -146,8 +146,12 @@ For each module, in this order; each later step runs only while the module's sta
 `container.exported` can still give a selected value to the process and `container.filled` can give it to a
 Compose service. An app reading the file directly can therefore get a different password from its database.
 [The existing test](../../tests/test_codebase_map_dynamic_services.py) covers that difference.
-[Secretlint checks outgoing text](../architecture/services/secrets-and-masking.md#secretlint-boundary).
-There is no general Secretlint pass over all environment files.
+
+Daodan now [checks environment files with Secretlint](../architecture/services/secrets-and-masking.md#environment-files-by-name)
+before using their contents for prompts, defaults or the Kiri copy. If Secretlint finds a secret in an
+example or cannot check the whole example, Daodan withholds all its assignments, including any previously cached
+defaults. A clean scan grants no access to private values. Source requests retain the path and line numbers
+of a private environment file with the assignments withheld. The project files stay unchanged.
 
 ### Proposed rules for an authorised run
 
@@ -155,10 +159,8 @@ These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-
 The [current masking decision](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 remains in force until the change is verified.
 
-1. **Check every environment file in scope.** Use `daodan.secrets` to identify files within the existing project
-   perimeter. Run Secretlint on their full contents, including examples, before exposing values or suggesting
-   defaults. Private values stay private even if the scanner misses them. A secret detected in an example
-   cannot become a public default. Keep the original inputs intact.
+1. **Check every environment file in scope (implemented).** Apply the check above to the files identified
+   by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.
 2. **Resolve references privately.** Daodan keeps the binding from a variable and its selected source to the real
    value for this run, module, consumer and phase. A name alone is ambiguous across files and modules. A model
    may cite a reference. Only Daodan resolves it against the person's choices. An invented or expired reference

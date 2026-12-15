@@ -51,16 +51,26 @@ built.
 `filter_env_paths`, `find_env_shell`). `ENV_PATTERNS` is the list in `daodan/secrets/data/secret-files.json` (`.env`,
 `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`) plus the names and extensions of Linguist's `Dotenv` entry
 (`daodan.formats`), which adds `*.env`. A file is an example when the deciding segment of its name is `example`,
-`sample`, `template` or `dist`. The name decides that the snapshot records the file
-(`source_files.is_inventory_path`), what the container does with its values, and which example files are offered: one
-to copy before Compose reads it (`premap.compose.env_examples`) and those whose variables the dynamic step may export
-(`dynamic._example_files`).
+`sample`, `template` or `dist`. The snapshot records the file (`source_files.is_inventory_path`).
+
+`secret_mask.read_env` reads confined bytes once. `scan_env` neutralises inline disable directives and checks
+the whole file before parsing or selecting lines. Command discovery checks the Git-tracked files and Kiri
+checks the files in its copy perimeter. Only a verified example supplies text to command tasks, UI detection,
+a Compose fallback or defaults in the App. The display cache is checked against the current file before use.
+One finding withholds the whole example because another assignment can interpolate the flagged value.
+Invalid UTF-8 and files beyond the reader's size limit yield no defaults. The scanner's diagnostics stay
+private because they may quote the input.
+
+The source reader keeps the verified hash and numbered lines of a private, flagged or unchecked file but
+withholds the text and adds a note. This also applies to the CLI, MCP and source blocks for the model.
+Search rebuilds older indexes on refresh. A file that fails verification leaves other files searchable.
 
 ### Container environment protection and output masking
 
 1. **Copy.** `container.copy_perimeter` (`carried`) tars every file the perimeter walks and every file Git tracks,
-   whatever its name. What Git ignores stays out. The result names the environment files (`dotenv`) and the other
-   tracked files (`published`).
+   whatever its name. What Git ignores stays out. A failed check of a private environment file stops the copy.
+   A flagged or unchecked example keeps its path with an empty body and a gap. The result names the environment
+   files passed to the reader (`dotenv`) and other tracked files (`published`).
 2. **Reader.** `dotenv_values` runs `RESOLVE` in Daodan's `PROXY_IMAGE` with networking disabled, user
    `65532`, 256 MiB and a limit of 64 processes. `compose_env.read` passes one temporary service per file to
    the pinned Docker Compose binary. Its `config --format json` command resolves each `env_file` with
@@ -86,8 +96,9 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
    variables and the values found in other tracked files for masking and service configuration. Only
    `run_commands(values=True)` gives the Dockerfile helper a private file of values at
    `/daodan/state/dotenv-values.json` outside the checkout. The run discards its temporary archive on exit.
-5. **Masks.** `secret()` selects what to hide: values of non-example files that no other tracked file holds, plus the
-   values a person typed (`secret_env`). `masker` replaces each, as an exact string, with `[<file>:<name>]`: values of
+5. **Masks.** `secret()` selects values of private files that no other tracked file holds and the values a person
+   typed (`secret_env`). A private file flagged by Secretlint keeps its masks even when another tracked file
+   repeats a value. `masker` replaces each, as an exact string, with `[<file>:<name>]`: values of
    four characters or more anywhere, shorter ones only as whole words, `UNMASKED` values never. `mask_file` masks a
    phase's log once the phase returns; `scrubbed` masks `.log`, `.txt` and `.json` outputs and printed streams and
    deletes any other output whose bytes hold a value; `mask_row` masks the `cause` and `commit_failed` fields of a
@@ -108,7 +119,7 @@ to copy before Compose reads it (`premap.compose.env_examples`) and those whose 
 against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration with the recommended
 preset alone (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
-range with `*` and keeps line breaks. `tool_result` and `scan_texts` first neutralise `secretlint-disable` directives
+range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
 (`_neutralize_directives`), so project text cannot switch the scanner off.
 
 | Boundary | Guard | Where |
