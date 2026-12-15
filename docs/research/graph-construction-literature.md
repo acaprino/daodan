@@ -153,7 +153,7 @@ question: how far a static call graph, an observed one and their union can be tr
 - **PageRank on imports is a reading order, never proof of runtime behaviour**
   ([Graph algorithms](../architecture/algorithms.md#graph-algorithms)): it is the most the literature allows one to
   say of it (R2, R3).
-- **Name resolution belongs to the official indexer** ([step 6](../architecture/steps/06-link-calls.md)), and SCIP's
+- **Name resolution belongs to the official indexer** ([step 5](../architecture/steps/05-link-calls.md)), and SCIP's
   stable identifiers are what makes a per-commit update possible (S1, C11).
 - **A link between components joins only on a literal key; a computed key is a gap**
   ([Flows and links](../concepts/flows-and-links.md)): literals are almost always right, and computed strings are

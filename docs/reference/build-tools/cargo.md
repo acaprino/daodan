@@ -22,7 +22,7 @@ Every command of Cargo runs in Daodan's container
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target and one `builds` entry for each member that has one; one `tests` entry per workspace |
-| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
+| [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name>` for a start | Observed call sites; the start of a binary |
 
 The restore is `cargo fetch`, in the preparation of each run
@@ -54,7 +54,7 @@ Restore, in the preparation:
 if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi
 ```
 
-Step 6, in the execution, with `CARGO_NET_OFFLINE=true CARGO_TERM_COLOR=never
+Step 5, in the execution, with `CARGO_NET_OFFLINE=true CARGO_TERM_COLOR=never
 CARGO_TARGET_DIR=/tmp/daodan-rust-target`; each command stops after 3600 seconds (`timeout -k 30`):
 
 ```sh
@@ -90,7 +90,7 @@ cargo run --bin <name>                   # the start
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: the killed command is a `model_failed` gap with the end of its error output.
-  - Step 6: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
+  - Step 5: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
     that ends with an exit code and no message is a `build_scripts_not_run` gap with that code; a root with no index
     is a failed run with its exit code. An analyzer that runs out of memory stops the heavier ones after it
     ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
@@ -119,7 +119,7 @@ cargo run --bin <name>                   # the start
 - A missing or stale lockfile: `cargo metadata --locked` fails, the `--no-deps` answer is kept and the gap is
   `model_partial` (no package graph, registries unknown). Both failing is `model_failed`.
 - A crate with a build script gets a `not_executed` gap at step 4: `cargo metadata` does not run it.
-- Step 6: a build script that fails is `build_script_failed`, a procedural macro that does not build is
+- Step 5: a build script that fails is `build_script_failed`, a procedural macro that does not build is
   `proc_macro_not_built`, a sysroot without the proc-macro server is `proc_macros_not_expanded`. rust-analyzer then
   reads the crate as with build scripts or procedural macros off.
 - Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function

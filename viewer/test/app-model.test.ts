@@ -329,7 +329,8 @@ test('a run in view again, after none or chosen anew, is read again', async () =
 });
 
 test('what a step wrote is read when its page is on screen, and again when a step ends; what is in sight stays meanwhile', async () => {
-  const running = { ...ready, run: { pass: { state: 'running' }, plan: PLAN } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
+  const at = (done: string[]) => ({ ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (done.includes(step.id) ? { ...step, state: 'done' } : step)) });
+  const running = { ...ready, run: { pass: { state: 'running' }, plan: at(['link_calls', 'find_entry_points']) } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
   const entry = { kind: 'rotta', name: '/pay', method: 'POST', site: 'a.py:3', handler: 'pay' };
   const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph(), '/api/app/entries': () => ({ entries: [entry] }),
     '/api/app/unlinked': () => unlinked }, { ...DEFAULTS, analysisStage: 'find_entry_points', runId: 'r1' });
@@ -338,7 +339,7 @@ test('what a step wrote is read when its page is on screen, and again when a ste
   sources[0].send('app', running);
   await turn();
   assert.deepEqual([times(), now().entries], [[1, 1, 0], [entry]]);
-  sources[0].send('app', { ...running, run: { ...running.run, plan: { ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (step.id === 'link_calls' ? { ...step, state: 'done' } : step)) } } });
+  sources[0].send('app', { ...running, run: { ...running.run, plan: at(['link_calls', 'find_entry_points', 'run_and_observe']) } });
   assert.deepEqual([times(), now().entries, now().premap !== null], [[2, 2, 0], [entry], true]);
   await turn();
   model.selectStage('link_calls');  // its calls are there once they are joined

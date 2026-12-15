@@ -9,7 +9,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `turbo.json` and `turbo.jsonc`; model in the container (`turbo run --dry=json`); command nodes with `needs`; restore as the [Node family](families/node.md); step 6 index; step 7 recorded tests, builds and starts |
+| Capabilities | static read of `turbo.json` and `turbo.jsonc`; model in the container (`turbo run --dry=json`); command nodes with `needs`; restore as the [Node family](families/node.md); step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [turborepo.com](https://turborepo.com/), [`run --dry`](https://turborepo.dev/docs/reference/run#--dry--dry-run) |
 | Pinned version | none: the project's own `./node_modules/.bin/turbo` (`commands` in `daodan/core/premap/turbo.py`) |
 | Trigger files | `turbo.json`, `turbo.jsonc` (`command_nodes.TURBOFILES`); a package script that runs `turbo … test` (`premap/npm_tests.py`) |
@@ -25,7 +25,7 @@ A root configuration is a `turbo.json` or `turbo.jsonc` that does not extend `//
 | 4 `find_modules` | host | `command_nodes._turbo` reads the task names, lines and `dependsOn` of `tasks` (v2) or `pipeline` (v1) with the tree-sitter `json` grammar | static command nodes `npx --no turbo run <task>` |
 | 4 `find_modules` | host | `npm_tests.py` finds package scripts that run a `turbo … test` | `tests` with runner `turbo`; `turbo watch` counts as a run that never ends |
 | 4 `find_modules` | container | `premap/turbo.py` asks Turborepo to resolve the declared tasks without running them | `command_files`, `builds`, `starts`, `tests` |
-| 6 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
+| 5 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
 | 7 `run_and_observe` | container | recorded tests as the [family](families/js-monorepos.md#recorded-tests-run-live-never-from-the-cache); builds and starts with `TURBO_ENV` | observed call sites, run logs |
 
 What the model states from the dry run:

@@ -35,7 +35,7 @@ Terms used on the cards: a *model source* is a module of `daodan/core/premap/` t
 model in [step 4](../../architecture/steps/04-find-modules.md); a *command node* is one named command a file declares
 (`command_files` in `premap.json`); a *restore* downloads the project's dependencies in the preparation of a container
 run, the only phase that reaches the package registries; an *analyzer* is the indexer
-[step 6](../../architecture/steps/06-link-calls.md) runs for a language; an *observer* runs the project's tests in
+[step 5](../../architecture/steps/05-link-calls.md) runs for a language; an *observer* runs the project's tests in
 [step 7](../../architecture/steps/07-run-and-observe.md) under a *recorder*, which writes down the calls the tests
 make. The [glossary](../../concepts/glossary.md) has the rest, the pre-map (`premap.json`), the snapshot and the
 preparation among them.
@@ -48,7 +48,7 @@ No code holds the level: the card states it.
 
 | Level | Meaning |
 | --- | --- |
-| 5 | End to end: the model at step 4, the index at step 6, and at step 7 the restore, observed tests and a started app |
+| 5 | End to end: the model at step 4, the index at step 5, and at step 7 the restore, observed tests and a started app |
 | 4 | Up to step 7, with an outside limit on the step-6 index (Ant and sbt through scip-java; `.zig` and `.clj` with no SCIP indexer) |
 | 3 | The model, plus either the restore or the step-6 index |
 | 2 | The tool's own model in the container at step 4, or dedicated scripts only |
@@ -60,7 +60,7 @@ A tool whose role excludes some steps reaches 5 by the definition of its role.
 | --- | --- |
 | Container orchestrator | The model, the command nodes, and build and start in the pod |
 | Task runner | The native model at step 4, the static fallback, command nodes, and real runs of targets or recipes at step 7 |
-| C/C++ package manager | Manifest reading, `packages` and `package_graphs` at step 4, and an isolated restore carried to steps 4, 6 and 7 without breaking step 7's Debug build |
+| C/C++ package manager | Manifest reading, `packages` and `package_graphs` at step 4, and an isolated restore carried to steps 4, 5 and 7 without breaking step 7's Debug build |
 | Kubernetes profile tool | Full offline rendering at step 4; ports, workloads, images and artefacts extracted and linked to the graph's modules up to step 8 |
 
 ## Families
@@ -94,7 +94,7 @@ card is complete by itself.
 - *Index*: `partial` where only some targets are indexed.
 - *Run and test*: `partial` where builds and starts run and no observer records the calls of the tests.
 
-| Tool | Family | Level | Step-3 gate | Read on host | Model source (step 4) | Command nodes | Restore | Index (step 6) | Run and test (step 7) | Pinned version |
+| Tool | Family | Level | Step-3 gate | Read on host | Model source (step 4) | Command nodes | Restore | Index (step 5) | Run and test (step 7) | Pinned version |
 | --- | --- | :---: | --- | :---: | --- | :---: | :---: | :---: | :---: | --- |
 | [Angular CLI](angular-cli.md) | Node | 5 | - | yes | `angular-workspace` | yes | yes | yes | yes | The project's own `@angular/cli` |
 | [Ant](ant.md) | JVM | 4 | - | yes | `ant` | yes | - | - | yes | `1.10.18` |
@@ -109,13 +109,13 @@ card is complete by itself.
 | [Docker Compose](docker-compose.md) | Kubernetes profiles | 5 | - | yes | `compose` | yes | - | - | yes | `5.6.1` |
 | [.NET](dotnet.md) | none | 5 | - | yes | `dotnet` | partial | yes | yes | yes | SDK `10.0.404` |
 | [Go](go.md) | none | 5 | `golang` | yes | `go` | partial | yes | yes | yes | `1.27.3` |
-| [Gradle](gradle.md) | JVM | 5 | `gradle` | yes | `gradle` | partial | yes | yes | yes | `9.9.1`; the project's wrapper in steps 6 and 7 |
+| [Gradle](gradle.md) | JVM | 5 | `gradle` | yes | `gradle` | partial | yes | yes | yes | `9.9.1`; the project's wrapper in steps 5 and 7 |
 | [Helm](helm.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `4.3.2` |
 | [Just](just.md) | Task runners | 5 | - | yes | `just` | yes | - | - | yes | `1.59.0` |
 | [Kustomize](kustomize.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `5.8.3` |
 | [Lerna](lerna.md) | JavaScript monorepos | 5 | - | yes | `lerna` | yes | yes | yes | yes | The project's own |
 | [Make](make.md) | Task runners | 5 | - | yes | `make` | yes | - | yes | yes | `4.3`, the image's own |
-| [Maven](maven.md) | JVM | 5 | `maven` | yes | `maven` | partial | yes | yes | yes | `3.10.0`; the project's wrapper in steps 6 and 7 |
+| [Maven](maven.md) | JVM | 5 | `maven` | yes | `maven` | partial | yes | yes | yes | `3.10.0`; the project's wrapper in steps 5 and 7 |
 | [Meson](meson.md) | C and C++ | 5 | - | - | `meson` | yes | - | yes | yes | `1.12.1`, Ninja `1.13.2` |
 | [mise](mise.md) | Task runners | 5 | - | yes | `mise` | yes | partial | - | yes | `2026.11.8` |
 | [npm](npm.md) | Node | 5 | `nodejs`, `npm` | yes | `npm` | yes | yes | yes | yes | Bundled with Node `24.22.3` |

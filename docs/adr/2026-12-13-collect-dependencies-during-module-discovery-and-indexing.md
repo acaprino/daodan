@@ -36,7 +36,7 @@ the data that would be lost by removing the remaining readers.
   `package_graphs` are separate facets. `technologies.derive` associates declarations and reachable resolutions
   with modules as `libraries` and `resolved_libraries`. The npm reader also reports installations in Kiri
   and records a registry tag separately from the observed release.
-- **Indexing (step 6).** Start from the pre-map. Each analyzer prepares its environment and lets the native
+- **Indexing (step 5).** Start from the pre-map. Each analyzer prepares its environment and lets the native
   tools resolve the inputs of the actual build or index, including dependencies introduced by configuration,
   plugins or generated code. Collect the build tool's resolution where it exposes one, including packages
   absent from the pre-map. Keep the compiler's evidence of references separately.
@@ -76,7 +76,7 @@ the data that would be lost by removing the remaining readers.
 ## Consequences
 
 - Coverage depends on the tool. Cargo, Bazel, Poetry, uv and CMake with Conan or vcpkg can supply package graphs
-  during module discovery. Indexing can reveal additional external references. Step 6 has no common inventory
+  during module discovery. Indexing can reveal additional external references. Step 5 has no common inventory
   of everything a build restores. A plugin that no source file references requires evidence from the build
   tool itself. An absent reference leaves its use unknown.
 - With `fast_scan=True`, readers give an initial map. Without a runner a command is `not_run` with a
@@ -90,7 +90,7 @@ the data that would be lost by removing the remaining readers.
 ## Evidence
 
 - [Pre-map tools survey](../research/stack-project-model-tools.md)
-- [Module discovery](../architecture/steps/04-find-modules.md) and [call resolution](../architecture/steps/06-link-calls.md)
+- [Module discovery](../architecture/steps/04-find-modules.md) and [call resolution](../architecture/steps/05-link-calls.md)
 - [Cargo workspace resolution and fallback](../../tests/test_cargo_resolution.py)
 - [Reindexing after a changed uv resolution](../../tests/test_codebase_map_premap_uv_pip.py)
 - [Declared and resolved versions](../../tests/test_resolved_dependency_view.py)

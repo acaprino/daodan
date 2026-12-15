@@ -7,7 +7,7 @@ Ant is the Java build tool whose builds are XML files of targets (`build.xml`). 
 
 | Field | Value |
 | --- | --- |
-| Support level | 4/5 ([scale](README.md#support-scale)): no restore, no step 6 index |
+| Support level | 4/5 ([scale](README.md#support-scale)): no restore, no step 5 index |
 | Capabilities | static read (tree-sitter `xml` grammar), container model, command nodes, step 7 observed tests, builds and starts |
 | Official site | [ant.apache.org](https://ant.apache.org/) |
 | Pinned version | Ant `1.10.18`: `VERSION` and `ARCHIVE` in `daodan/core/preparation/ant.py` |
@@ -21,7 +21,7 @@ Ant is the Java build tool whose builds are XML files of targets (`build.xml`). 
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | nothing gates the source |
 | 4 `find_modules` | container (`ant`, phase `execute`) | `AntModel.java` calls Ant's own `ProjectHelper.configureProject` on each `build.xml`: imports resolved, no target requested | `units` of kind `ant-project`, `command_files` with one `ant <target>` node per callable target (file, line, dependencies), a `tests` entry for the first target, in Ant's order, whose own tasks include `junit` or `junitlauncher` |
 | 4, static reader | host (`command_nodes._ant`) | the `<target>` and `<extension-point>` elements of the file itself, from the syntax tree | command nodes with line, `depends` and the target's tasks |
-| 6 `link_calls` | none | scip-java builds only Gradle and Maven | Java under an Ant build alone is `unavailable`: "no Gradle or Maven build in the pre-map" |
+| 5 `link_calls` | none | scip-java builds only Gradle and Maven | Java under an Ant build alone is `unavailable`: "no Gradle or Maven build in the pre-map" |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `tests` entry's target as written, under the agent; builds and starts through the runner | observed call sites, test counts from `TEST-*.xml`, running apps |
 
 ## Commands Daodan runs

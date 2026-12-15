@@ -1,9 +1,9 @@
-# Step 06 · `link_calls` — Call resolution
+# Step 05 · `link_calls` — Call resolution
 
-[← Find entry points](05-find-entry-points.md) · [L3 · Pipeline 6 of 9](../../README.md#l3--architecture) · [Run and observe →](07-run-and-observe.md)
+[← Find modules](04-find-modules.md) · [L3 · Pipeline 5 of 9](../../README.md#l3--architecture) · [Find entry points →](06-find-entry-points.md)
 
-> **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-9--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Pipeline position:** Step 5 (`link_calls`, third step inside `pipeline.STEPS`)  
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-9--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -189,4 +189,4 @@ Step 8 reports it as `not-joined`.
 
 ---
 
-[Reading guide](../../README.md#l3--architecture) · [What can a run add to the map? →](07-run-and-observe.md)
+[Reading guide](../../README.md#l3--architecture) · [Where can a request enter the code? →](06-find-entry-points.md)

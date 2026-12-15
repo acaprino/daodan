@@ -18,7 +18,7 @@ You can start with the code alone. Running tests, starting the project's app and
 | The Windows window | Windows x64, WSL 2 (see [Platforms](#platforms)) and Git on the `PATH`. The zip carries its own Python. |
 | The Python package, on any system | Python 3.12 or later and [uv](https://docs.astral.sh/uv/); for the App, Git on the `PATH` |
 | Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, the stack-analyser fork, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
-| Call resolution (step 6) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
+| Call resolution (step 5) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
 
 The App clones with Git. For a local folder, Daodan asks Git, where it is installed, what the project ignores, with
 the repository's hooks turned off.
@@ -150,7 +150,7 @@ daodan snapshot plan OUT/manifest.sqlite
 ```
 
 - `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
-- `write` runs steps 1–5 and returns. Steps 6–8 go on in a background process. `--no-engine` skips them.
+- `write` runs steps 1–4 and 6 and returns. Steps 5, 7 and 8 go on in a background process. `--no-engine` skips them.
   `--run-commands preselected` also runs, in the container, the test and start command preselected for each folder.
 - For dependency alerts, run `daodan security update --watch` under the account running Daodan. Step 9 uses
   the resulting local catalog even on a static analysis. See [Dependency security](../architecture/services/security.md)

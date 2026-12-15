@@ -27,7 +27,7 @@ JOBS = [{"declared_in": f"{WORKFLOW}#jobs.test", "ubuntu": True, "steps": [True,
 
 
 def _snapshot(tmp_path: Path, files: dict) -> Path:
-    """The records of steps 3 to 5 of a two-module npm workspace with `files`, and its module graph."""
+    """The records of steps 3, 4 and 6 of a two-module npm workspace with `files`, and its module graph."""
     from model_answers import answered, npm_package
     root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
     project = write(tmp_path / "shop", {
@@ -39,7 +39,7 @@ def _snapshot(tmp_path: Path, files: dict) -> Path:
         manifest = resolve_run_snapshot(
             project / ".daodan/map/runs/r1",
             json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-        pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+        pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     modules.ensure_graph(manifest)
     return manifest
 

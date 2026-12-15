@@ -8,7 +8,7 @@ GNU Make builds the targets a `Makefile` declares, each from its prerequisites a
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, model in the container, command nodes, step 6 index for C and C++, run in step 7; no restore |
+| Capabilities | static read, model in the container, command nodes, step 5 index for C and C++, run in step 7; no restore |
 | Official site | [gnu.org/software/make](https://www.gnu.org/software/make/) |
 | Pinned version | `4.3`, the image's own (`premap/make.py`, `VERSION`; `container_runner.py`, `IMAGE` and `TOOLS["make"]`) |
 | Trigger files | `GNUmakefile`, `makefile`, `Makefile` (`premap/make.py`, `MAKEFILES`); a folder with `Makefile.in` and `configure` and no Autotools build (`own_configure`) |

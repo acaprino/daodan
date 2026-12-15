@@ -8,7 +8,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read of the manifest, restore for a CMake consumer in steps 4, 6 and 7, installed package graph; no command nodes |
+| Capabilities | static read of the manifest, restore for a CMake consumer in steps 4, 5 and 7, installed package graph; no command nodes |
 | Official site | [vcpkg.io](https://vcpkg.io/) |
 | Pinned version | the `vcpkg-glibc` binary of release `2026-10-29`, checked by SHA-256, with a clone of the `microsoft/vcpkg` registry (`VCPKG_NEED` in `daodan/core/preparation/cmake.py`) |
 | Trigger files | `vcpkg.json` anywhere for the read; beside a top `CMakeLists.txt` for the restore |
@@ -23,7 +23,7 @@ vcpkg restores only beside a `CMakeLists.txt`:
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`premap/vcpkg.py`, rank `reader`) | reads `vcpkg.json` as JSON: each `dependencies` entry with the version the manifest writes (its `overrides` entry, else its `version>=`) | `packages` of ecosystem `vcpkg` |
 | 4 `find_modules` | container, preparation of [CMake](cmake.md)'s model | installs the ports in manifest mode, then prints the installed tree | `init.cmake`; `package_graphs` (the project to its direct ports, each port to its dependencies, versions as `version#port-version`) |
-| 6 `link_calls` | container, preparation of the index | the same install before the configure | resolved headers for `scip-clang` |
+| 5 `link_calls` | container, preparation of the index | the same install before the configure | resolved headers for `scip-clang` |
 | 7 `run_and_observe` | container, preparation of the tests and of a start | the same install before the Debug configure | dependencies ready for CTest and for the started program |
 
 Renovate, which reads the other manifests, has no vcpkg manager: the reader is Daodan's (`premap/vcpkg.py`). The
@@ -41,7 +41,7 @@ git clone -q --filter=blob:none https://github.com/microsoft/vcpkg /daodan/state
   && ln -sf /daodan/state/tools/vcpkg/vcpkg /daodan/state/tools/bin/vcpkg
 ```
 
-Install, steps 4, 6 and 7 (`premap/cmake.py`, `VCPKG`; `$1` is the folder's key):
+Install, steps 4, 5 and 7 (`premap/cmake.py`, `VCPKG`; `$1` is the folder's key):
 
 ```sh
 vcpkg install --x-manifest-root=. --x-install-root="/daodan/state/prep/$1/vcpkg_installed" --triplet=x64-linux
@@ -63,7 +63,7 @@ vcpkg x-package-info --x-installed --x-json --x-manifest-root=. --x-install-root
 - [`daodan/core/premap/vcpkg.py`](../../../daodan/core/premap/vcpkg.py): the manifest reader.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `VCPKG`, `GRAPHS`, `_manager`, `_vcpkg`.
 - [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py): `VCPKG_NEED`, `managed_restores`.
-- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 6 and 7
+- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7
   share.
 
 ## Limits and known gaps

@@ -246,7 +246,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
         manifest = resolve_run_snapshot(
             project / ".daodan/map/runs/r1",
             json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-        pipeline.run(manifest, stop="link_calls", fast_scan=True)
+        pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
     asked = runnable.given(manifest)
     assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
     assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]

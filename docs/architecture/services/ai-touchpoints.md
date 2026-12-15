@@ -150,8 +150,8 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | <a id="senior-review-plugin"></a>`senior-review` | plugin skills with `review_guard`, `review_experience`, `review_roster`, `composition` | files the host assistant reads, flagged ones blocked | ledger rows, roster, `COVERAGE.json`, report | see [Review](review.md) | not applicable |
 
 Steps [01 · `list_files`](../steps/01-list-files.md), [02 · `read_code`](../steps/02-read-code.md),
-[03 · `recognize_stack`](../steps/03-recognize-stack.md), [05 · `find_entry_points`](../steps/05-find-entry-points.md)
-and [06 · `link_calls`](../steps/06-link-calls.md) call no model. Step 3 reads the shipped registry.
+[03 · `recognize_stack`](../steps/03-recognize-stack.md), [05 · `link_calls`](../steps/05-link-calls.md)
+and [06 · `find_entry_points`](../steps/06-find-entry-points.md) call no model. Step 3 reads the shipped registry.
 `secret_mask` is rule-based. `comment_rewriter.py`, `rewrite_comments.py`, `doc_review.py`, `semantic_map.py` and the
 `review_*.py` modules import no engine: the assistant that drives them is the model.
 

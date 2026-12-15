@@ -8,7 +8,7 @@ Family: [Task runners](families/task-runners.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 6 index |
+| Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 5 index |
 | Official site | [taskfile.dev](https://taskfile.dev/) · [github.com/go-task/task](https://github.com/go-task/task) |
 | Pinned version | `3.55.0`, the Linux amd64 archive with its SHA-256 (`preparation/task.py`, `VERSION` and `ARCHIVE`) |
 | Trigger files | `Taskfile.yml`, `taskfile.yml`, `Taskfile.yaml`, `taskfile.yaml`, `Taskfile.dist.yml`, `taskfile.dist.yml`, `Taskfile.dist.yaml`, `taskfile.dist.yaml`, in Task's order (`premap/command_nodes.py`, `TASKFILES`) |

@@ -38,12 +38,12 @@ test('a framework brings its languages and its build tools with it, and what is 
 
 test('framework and build-tools.json sources already wait for step 3 today, while ungated build sources still check manifests until the plan', () => {
   const next = DATA.rows.find(row => row.name === 'next')!;
-  assert.equal(stepOf(pathOf(DATA, 'today', choice('fw:next')), 'next').key, 's5');
+  assert.equal(stepOf(pathOf(DATA, 'today', choice('fw:next')), 'next').key, 's6');
   assert.deepEqual(lineOf(next, 'today'), {
     title: next.ver ? `next ${next.ver}` : 'next', tool: next.tool, contained: true,
     facts: [{ text: 'se il passo 3 ha trovato Next.js' }, { text: 'solo nel container' }],
   });
-  assert.equal(stepOf(pathOf(DATA, 'plan', choice('fw:next')), 'next').key, 'p5');
+  assert.equal(stepOf(pathOf(DATA, 'plan', choice('fw:next')), 'next').key, 'p6');
   assert.equal(lineOf(next, 'plan').facts[0].text, 'se il passo 3 ha trovato Next.js');
   const cmake = DATA.rows.find(row => row.name === 'cmake')!;
   assert.equal(stepOf(pathOf(DATA, 'today', choice('fam:native')), 'cmake').key, 's4');
@@ -75,6 +75,6 @@ test('the choices are in their groups, in the order of the data', () => {
 test('the numbered steps of the plan carry the ids of the pipeline, which the app reads from STEPS alone', () => {
   assert.equal(STEPS, DATA.steps);
   assert.deepEqual(pathOf(DATA, 'plan', null).steps.map(step => step.id), ['list_files', 'read_code', 'recognize_stack', 'find_modules',
-    'find_entry_points', 'link_calls', 'run_and_observe', 'assemble_graph', 'check_dependencies']);
+    'link_calls', 'find_entry_points', 'run_and_observe', 'assemble_graph', 'check_dependencies']);
   assert.ok(STEPS.today.every(step => step.id === undefined) && pathOf(DATA, 'plan', null).beside.every(step => step.id === undefined));
 });

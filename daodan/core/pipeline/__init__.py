@@ -20,13 +20,14 @@ its input; the seven others are its steps (`STEPS`):
    (`technologies.ensure`), and the interfaces `daodan.ui` sees in those records are cached (`ui_context.ensure`,
    `ui.json`: a stub with the gap `ui_model_unavailable` until a model is configured). It too reads only the inventory
    and the stack's record.
-5. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
-   the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
-   The analysis goes on without them: `link_calls` does not read them.
-6. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
-   It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
-   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
+5. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
+   It is the first step that needs the files read: a store that holds only its inventory stops it, and when it
+   fails `find_entry_points` still runs. The plan
+   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
+6. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
+   the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
+   It reads no edge of `link_calls`, and the analysis goes on without it.
 7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
    checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
@@ -45,9 +46,9 @@ its input; the seven others are its steps (`STEPS`):
 9. `check_dependencies`: compare recorded module and index evidence against the local catalog. No graph,
    HTTP links, project execution or dynamic observation required. Discovery-only runs end here too.
 
-Steps 3–5 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
+Steps 3, 4 and 6 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
 fresh (one `summary` per step, for both). `_run` asks it before `run` and, when it answers, says `step.skipped` and does
-not run the step. Steps 6 and 7 skip per analyzer. Steps 8 and 9 run whenever selected. A step whose result
+not run the step. Steps 5 and 7 skip per analyzer. Steps 8 and 9 run whenever selected. A step whose result
 says `skipped` ends with `step.skipped` too. A deliberate skip carries its cause and needs no remedy.
 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
@@ -185,7 +186,7 @@ class FindModules:
 class FindEntryPoints:
     NAME, INPUTS, OUTPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot"), ("entry_points",)
     EXECUTES = "container"  # Noir and the frameworks' own tools
-    WITHOUT = "the analysis goes on without routes; analyze again"  # `link_calls` does not read them
+    WITHOUT = "the analysis goes on without routes; analyze again"  # the steps after it go on without them
 
     @staticmethod
     def run(context: Context) -> dict:
@@ -509,7 +510,7 @@ class CheckDependencies:
         return summary
 
 
-STEPS = (RecognizeStack, FindModules, FindEntryPoints, LinkCalls, RunAndObserve, AssembleGraph, CheckDependencies)
+STEPS = (RecognizeStack, FindModules, LinkCalls, FindEntryPoints, RunAndObserve, AssembleGraph, CheckDependencies)
 # The nine ids in order: the first two run before the pipeline (`snapshot.read_project`), the others are `STEPS`.
 IDS = ("list_files", "read_code", *(step.NAME for step in STEPS))
 
@@ -527,7 +528,7 @@ class StepFailed(Exception):
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
         report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none",
         allow_all_hosts: bool = False, discovery_only: bool = False) -> dict:
-    """Discovery-only callers select 3–5 and 9. Explicit start/stop bounds still apply.
+    """Discovery-only callers select 3, 4, 6 and 9. Explicit start/stop bounds still apply.
     `_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
     from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
     "once" or "no" serves every step of the next analysis and ends with it. `allow_all_hosts` is the command line's
@@ -643,6 +644,8 @@ def _run_steps(context: Context, chosen: tuple) -> None:
             results[step.NAME] = {"failed": failure.cause, "remedy": failure.remedy}
             if step is AssembleGraph and CheckDependencies in chosen:
                 continue
+            if step is LinkCalls and FindEntryPoints in chosen:  # the routes need no edge: they are still found
+                _run_steps(context, (FindEntryPoints,))
             break
         except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
             cause = f"{type(error).__name__}: {error}"
@@ -652,6 +655,8 @@ def _run_steps(context: Context, chosen: tuple) -> None:
                 if step is AssembleGraph and CheckDependencies in chosen:
                     # Keep the original fatal graph error and still publish this pass's security result.
                     _run_steps(context, (CheckDependencies,))
+                if step is LinkCalls and FindEntryPoints in chosen:  # the routes need no edge: they are still found
+                    _run_steps(context, (FindEntryPoints,))
                 raise
             bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,
                      remedy=step.WITHOUT)

@@ -1,4 +1,4 @@
-"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_plan.py
 """
@@ -287,7 +287,7 @@ def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_lan
     assert (observed["go"]["state"], observed["go"]["need"]) == ("no-static-graph", "link_calls:scip-go")
     assert observed["python"]["state"] == "not-run"
     saved = _planning().current(tmp_path / "out" / "manifest.sqlite", recorded=seen, history=True)
-    link, observe = saved["steps"][5:7]
+    link, observe = (next(one for one in saved["steps"] if one["id"] == name) for name in ("link_calls", "run_and_observe"))
     assert link["outcome"] == "partial"
     assert {one["id"]: one["outcome"] for one in link["actions"]} == {
         "link_calls:scip-go": "none", "link_calls:scip-python": "total"}
@@ -413,7 +413,7 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     with mock.patch.object(egress, "project_file_of", return_value=tmp_path / "project.daodan"):  # the project's lists
         egress.respond("git.example.com", egress.project_of(manifest), "always")
         planned = planning.current(manifest)
@@ -463,7 +463,7 @@ def test_a_step_carries_its_times_from_the_journal_a_running_one_only_its_start(
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     recorded = events.read(manifest.with_name(events.JOURNAL))[0]
     steps = {step["id"]: step for step in planning.current(manifest)["steps"]}
     done = steps["find_modules"]
@@ -603,7 +603,7 @@ def test_the_command_line_prints_the_plan_the_app_and_mcp_show(tmp_path, shared,
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     capsys.readouterr()
     assert snapshot.main(["plan", str(manifest)]) == 0
     assert json.loads(capsys.readouterr().out) == planning.current(manifest)

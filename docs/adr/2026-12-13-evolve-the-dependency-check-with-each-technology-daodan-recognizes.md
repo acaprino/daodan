@@ -17,7 +17,7 @@ The dependency check is a consumer of the inventory recorded by the earlier step
 
 - It never scans the repository, reads manifests or lockfiles, installs packages, resolves versions again, runs a
   build tool or starts the project. Declarations and locks come from steps 3–4, restored and installed releases from
-  Kiri's preparation, package references from the step 6 indexes and observed use from step 7.
+  Kiri's preparation, package references from the step 5 indexes and observed use from step 7.
   [`scan.run`](../../daodan/security/scan.py) reads only the snapshot-bound records
   (`premap.load_record`, `technologies.recorded`, `engine_pass.indexed_dependencies`).
 - Versions are compared only through [`daodan/core/versions.py`](../../daodan/core/versions.py), the engine shared

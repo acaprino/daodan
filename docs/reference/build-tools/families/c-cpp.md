@@ -68,14 +68,14 @@ Ninja `1.13.2` is the wheel published on PyPI, checked by SHA-256 (`premap/meson
 
 - With Meson it is carried in every step, as Meson's backend.
 - With CMake it is carried in step 4 only, as a generator a preset may name (`container_runner.py`,
-  `TOOLS["cmake"]`). The configures of steps 6 and 7 name no preset and carry no Ninja.
+  `TOOLS["cmake"]`). The configures of steps 5 and 7 name no preset and carry no Ninja.
 
 ## Dependencies
 
 - Conan and vcpkg restore only beside a `CMakeLists.txt`
   ([Restore Conan and vcpkg dependencies only for CMake consumers](../../../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)).
   The restore writes an initial cache, `/daodan/state/prep/<key>/init.cmake`, that names the manager's toolchain
-  file; every configure of that folder in steps 4, 6 and 7 reads it with `-C`
+  file; every configure of that folder in steps 4, 5 and 7 reads it with `-C`
   (`preparation/cmake.py`, `managed_restores`).
 - A restore that fails is a `restore_failed` gap with the manager's name and its error, and the configure runs
   without it.
@@ -99,9 +99,9 @@ Ninja `1.13.2` is the wheel published on PyPI, checked by SHA-256 (`premap/meson
 - A library in no package, or in more than one, is a `DAODAN-LIBRARIES` line of `prepare.log`. An install that fails
   is the missing tool `libraries@ubuntu`.
 
-## The index in step 6
+## The index in step 5
 
-[Step 6](../../../architecture/steps/06-link-calls.md) indexes C and C++ with `scip-clang` `v0.4.1`
+[Step 5](../../../architecture/steps/05-link-calls.md) indexes C and C++ with `scip-clang` `v0.4.1`
 (`indexers/clang.py`: `VERSION`, `NEEDS_CONTAINER = True`). The versions in use are listed in
 [Languages and tools](../../languages.md).
 
@@ -163,11 +163,11 @@ least (`container.granted`).
 | Run | Least memory | CPUs | Parallelism |
 | --- | --- | --- | --- |
 | Step 4 model (`container_runner.py`) | 2 GiB | no limit | none: configures and a `make -pnk` dry run |
-| Step 6 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the caller's `cpus`, 1 by default | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
+| Step 5 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the caller's `cpus`, 1 by default | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
 | Step 7 tests (`dynamic/clang.py`) | 6 GiB (`MEMORY`) | no limit | `-j "$(nproc)"` for the CMake, Meson and Autotools builds, no `-j` for Make; Callgrind runs threads one at a time |
 | Step 7 start (`dynamic/runner.py`) | the run's shape | the run's shape | the build command as the pre-map states it |
 
-- **Step 6 counts the step's allowance.** `JOBS` is the container's share of the machine as the caller gives it,
+- **Step 5 counts the step's allowance.** `JOBS` is the container's share of the machine as the caller gives it,
   never the machine's processor count (`clang_run.py`). The same number is the container's CPU limit.
 - **Step 7 tests count what the container sees.** The observer sets no CPU limit and passes no shape:
   `cmake --build`, `meson compile` and the Autotools `make all` run with `-j "$(nproc)"`; a Make folder's `make all`
@@ -185,13 +185,13 @@ How a process killed for memory reaches the person:
 
 | Where | What the person reads |
 | --- | --- |
-| Step 6, before the stage | the analyzer is `failed`: the memory free and the 2 GiB `scip-clang` starts with, with the remedy to close programs |
-| Step 6, in the stage | the unit is `failed` with the step's exit code and output; a stage whose log says it ran out of memory stops the heavier analyzers ([ADR](../../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)) |
+| Step 5, before the stage | the analyzer is `failed`: the memory free and the 2 GiB `scip-clang` starts with, with the remedy to close programs |
+| Step 5, in the stage | the unit is `failed` with the step's exit code and output; a stage whose log says it ran out of memory stops the heavier analyzers ([ADR](../../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)) |
 | Step 7 tests | `tests_killed`: the command, the seconds it ran and the container's memory limit; a killed process writes no trace |
 | Step 7 start | `memory_limit_reached`: the step, the limit and, where the machine shows more CPUs than the step had, both numbers |
 | System libraries | an `apt-get` killed for memory is `libraries@ubuntu`; a scan killed for memory installs less, and `app_not_started` names the library the start lacked |
 
-The run of step 6 records the container's memory peak (`peak_mb`, from the cgroup's `memory.peak`).
+The run of step 5 records the container's memory peak (`peak_mb`, from the cgroup's `memory.peak`).
 
 ## Shared gaps
 
@@ -222,7 +222,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 - [`daodan/core/preparation/libraries.py`](../../../../daodan/core/preparation/libraries.py): the system-library
   table and its install lines.
 - [`daodan/core/indexers/clang.py`](../../../../daodan/core/indexers/clang.py),
-  [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 6.
+  [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 5.
 - [`daodan/core/dynamic/clang.py`](../../../../daodan/core/dynamic/clang.py),
   [`callgrind.py`](../../../../daodan/core/dynamic/callgrind.py),
   [`callgrind_sites.py`](../../../../daodan/core/dynamic/callgrind_sites.py): the observer of step 7.

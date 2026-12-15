@@ -9,7 +9,7 @@ Bazel is a multi-language build system that evaluates `BUILD` files into a graph
 
 | Field | Value |
 | --- | --- |
-| Support level | 5/5, with steps 6 and 7 for C and C++ targets ([scale](README.md#support-scale)) |
+| Support level | 5/5, with steps 5 and 7 for C and C++ targets ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: no. Model: yes. Command nodes: yes. Restore: yes (`bazel fetch`). Index: yes (C and C++). Run and test: yes (tests of C and C++ targets; `bazel build`, `run` and `test` commands) |
 | Official site | [bazel.build](https://bazel.build/) |
 | Pinned version | `9.3.1` (`VERSION` in `daodan/core/preparation/bazel.py`; the same binary and SHA-256 in `DOWNLOAD` of `daodan/core/premap/bazel.py`), scip-clang `v0.4.1` (`VERSION` in `daodan/core/indexers/clang.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
@@ -26,7 +26,7 @@ Daodan's container
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container, in the preparation (Bazel fetches the module graph and the rules its `BUILD` files load) | `bazel query` of every library, binary and test rule of `//...`; with a `MODULE.bazel`, `bazel mod graph` | `units` (`bazel-target` per rule, with its rule class, sources, defines and internal `deps`; `bazel-module` for the root module), `workspace`, `package_graphs` (ecosystem `bazel`), `command_files` (a `bazel run` and a `bazel build` node per binary, a `bazel test` node per test, a `bazel build` node per library, each with the line of its rule), `starts` and `builds` per binary, one `tests` entry per workspace with the count of test rules |
-| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-clang`) | In the preparation `bazel aquery` lists the `CppCompile` actions without building; they become a `compile_commands.json` for scip-clang. The rest is as the [C and C++ family](families/c-cpp.md) | A SCIP index of the workspace's C and C++ files |
+| [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-clang`) | In the preparation `bazel aquery` lists the `CppCompile` actions without building; they become a `compile_commands.json` for scip-clang. The rest is as the [C and C++ family](families/c-cpp.md) | A SCIP index of the workspace's C and C++ files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-clang`; `dynamic/runner.py` for builds, starts and module tests) | `bazel fetch` in the preparation, then `bazel test` offline with each test under Valgrind's Callgrind, in each workspace that owns a C or C++ target; the runner rewrites a `bazel build`, `run` or `test` command to share that cache and stay offline | Observed C and C++ call sites; built and started binaries |
 
 The restore is `bazel fetch` of the targets a command names
@@ -43,7 +43,7 @@ bazel --max_idle_secs=5 query 'kind(".*_(library|binary|test) rule", //...)' --o
 bazel --max_idle_secs=5 mod graph --output=json      # where the folder holds a MODULE.bazel
 ```
 
-Step 6, in the preparation:
+Step 5, in the preparation:
 
 ```sh
 bazel --max_idle_secs=5 aquery 'mnemonic("CppCompile", //...)' --output=jsonproto --include_artifacts=false --keep_going
@@ -87,7 +87,7 @@ bazel --output_user_root=/daodan/state/home/.cache/bazel-root --batch <build|run
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: a killed `bazel query` or `bazel mod graph` is a `model_failed` gap with the end of its error output.
-  - Step 6: a killed `bazel aquery` leaves the unit without a compilation database; the unit is `failed` with the
+  - Step 5: a killed `bazel aquery` leaves the unit without a compilation database; the unit is `failed` with the
     exit code of the aquery and keeps its static facts.
   - Step 7, tests: an exit code 137 before the time limit is the `tests_killed` gap, which states the container's
     memory limit in GB and that a killed process writes no trace.
@@ -109,7 +109,7 @@ bazel --output_user_root=/daodan/state/home/.cache/bazel-root --batch <build|run
 - Bazel reaches `bcr.bazel.build`, `mirror.bazel.build` and GitHub's hosts (`HOSTS`). They are not package
   registries, so the run waits for the person's approval before it starts
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
-- Steps 6 and 7 cover C and C++ targets only (`cc_*` rules, or C and C++ sources). Targets of other languages keep
+- Steps 5 and 7 cover C and C++ targets only (`cc_*` rules, or C and C++ sources). Targets of other languages keep
   their units, edges and command nodes from step 4.
 - A query that ends with exit code 3 under `--keep_going` keeps the targets that loaded, with a `model_partial` gap;
   any other failure is `model_failed`.

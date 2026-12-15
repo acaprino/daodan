@@ -27,8 +27,8 @@ test('no plan gives no graph, and an initial preview plan builds two clean paral
   };
   const g = planGraphOf(of(preview))!;
   assert.deepEqual(g.nodes.map(n => n.id), [
-    'step:list_files', 'step:read_code', 'recognize_stack', 'find_modules', 'find_entry_points',
-    'step:link_calls', 'step:run_and_observe', 'assemble_graph', 'step:check_dependencies',
+    'step:list_files', 'step:read_code', 'recognize_stack', 'find_modules', 'step:link_calls',
+    'find_entry_points', 'step:run_and_observe', 'assemble_graph', 'step:check_dependencies',
   ]);
   assert.ok(g.nodes.every(n => n.state === undefined));
   const edgeIds = new Set(g.edges.map(e => e.id));

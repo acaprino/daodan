@@ -24,7 +24,7 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 
 - Il passo 9 non scansiona il repository, non legge manifesti o lockfile, non installa, non risolve di nuovo le versioni,
   non esegue strumenti di build e non avvia il progetto: usa solo i fatti già registrati da Daodan (lettori e modelli
-  dei passi 3–4, preparazione e installazione in Kiri, indici del passo 6, osservazioni del passo 7) e il catalogo.
+  dei passi 3–4, preparazione e installazione in Kiri, indici del passo 5, osservazioni del passo 7) e il catalogo.
   Un fatto che manca si aggiunge al passo che ne è proprietario, mai in `daodan/security/`.
 - Le versioni si confrontano solo con il motore condiviso `daodan/core/versions.py`, lo stesso di installazione,
   preparazione e riconoscimento. Un confronto scritto altrove è un difetto.

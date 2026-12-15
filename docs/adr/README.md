@@ -115,6 +115,7 @@ reasons live here.
 | 2026-12-13 | [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md) | Accepted |
 | 2026-12-13 | [Find addresses and connections in Daodan, not in the stack recognizer](2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) | Proposed |
 | 2026-12-14 | [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md) | Accepted |
+| 2026-12-15 | [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md) | Accepted |
 
 ### Build tools
 

@@ -8,7 +8,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `project.json`; model in the container (`nx graph`, else `nx show`); command nodes with configurations and `needs`; restore as the [Node family](families/node.md); step 6 index; step 7 recorded tests, builds and starts |
+| Capabilities | static read of `project.json`; model in the container (`nx graph`, else `nx show`); command nodes with configurations and `needs`; restore as the [Node family](families/node.md); step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [nx.dev](https://nx.dev/), [`nx graph` and `nx show`](https://nx.dev/docs/reference/nx-commands) |
 | Pinned version | none: the project's own `./node_modules/.bin/nx` (`cli` in `daodan/core/premap/nx_model.mjs`) |
 | Trigger files | `nx.json` (model, `nx.WORKSPACE`); `project.json` (static reader) |
@@ -20,7 +20,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `build_units._nx_project` reads a named `project.json` only outside folders governed by `nx.json` | a standalone `nx-project` with its declared `implicitDependencies` |
 | 4 `find_modules` | container | `nx_model.mjs` asks the project's Nx for projects, targets and the project graph | `units` (`npm-package` where the project has a `package.json`, else `nx-project`, with `depends_on`), `workspace` (`tool: "nx"`), `command_files`, `builds`, `starts`, `tests` |
-| 6 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
+| 5 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
 | 7 `run_and_observe` | container | recorded tests as the [family](families/js-monorepos.md#recorded-tests-run-live-never-from-the-cache), with `CI=true` before the command; builds and starts with `NX_ENV` | observed call sites, run logs |
 
 What the model states from each project:

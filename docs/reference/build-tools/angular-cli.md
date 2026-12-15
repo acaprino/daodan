@@ -11,7 +11,7 @@ Family: [Node.js](families/node.md).
 | Capabilities | Workspace and target discovery with the project's own `@angular-devkit/core`, command nodes, restore, template events with `@angular/compiler`, indexing, builds, `ng serve` and recorded `ng test` |
 | Official site | [angular.dev](https://angular.dev/), [workspace configuration](https://angular.dev/reference/configs/workspace-config) |
 | Pinned version | The project installs `@angular/cli`, `@angular-devkit/core` and `@angular/compiler`. Daodan's source is `angular-workspace`, `daodan/premap/v3` (`VERSION` in `daodan/core/premap/angular_workspace.py`) |
-| Trigger files | `angular.json`, `.angular.json` (`FILES`); for step 5, the stack names `angular` and a `package.json` declares `@angular/core` or `@angular/compiler` |
+| Trigger files | `angular.json`, `.angular.json` (`FILES`); for step 6, the stack names `angular` and a `package.json` declares `@angular/core` or `@angular/compiler` |
 | `build-tools.json` gate | none: the source is offered on every project and runs where a workspace file exists |
 
 ## In the pipeline
@@ -19,8 +19,8 @@ Family: [Node.js](families/node.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | container | `angular_workspace.mjs` calls `workspaces.readWorkspace` of the project's `@angular-devkit/core` after the family's restore | `angular-project` units, workspace membership, `starts`, `builds`, `tests`, `command_files` |
-| 5 `find_entry_points` | container | `angular_templates.mjs` parses the templates with the project's `@angular/compiler` and asks its template type-checker which method a call reaches ([step 5](../../architecture/steps/05-find-entry-points.md)) | template events and what they call |
-| 6 `link_calls` | container | as the [family](families/node.md#index-step-6-scip-typescript) | |
+| 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript) | |
+| 6 `find_entry_points` | container | `angular_templates.mjs` parses the templates with the project's `@angular/compiler` and asks its template type-checker which method a call reaches ([step 6](../../architecture/steps/06-find-entry-points.md)) | template events and what they call |
 | 7 `run_and_observe` | container | the emitted commands run as Node commands (`npx`); `ng test` runs as written under the family's recorder | build and start outcomes, observed call sites |
 
 What the model states, per project of the workspace:
@@ -40,7 +40,7 @@ Step 4, one per workspace folder (container least memory 3 GB):
 daodan-angular-workspace        # exec node /daodan/state/tools/angular_workspace.mjs
 ```
 
-Step 5, per folder with templates:
+Step 6, per folder with templates:
 
 ```sh
 daodan-angular /daodan/state/in/angular-jobs-<n>.json
