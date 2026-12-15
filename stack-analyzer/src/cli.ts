@@ -16,6 +16,7 @@ import { writeAtomically } from './common/write.js';
 import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
 import { registeredRules } from './register.js';
+import { npmAlias } from './rules/spec/nodejs/component.js';
 
 import type { AnalyserJson, Declaration, HostGap, HostHint } from './types/index.js';
 
@@ -127,6 +128,7 @@ function fail(...message: string[]): never {
 
 /** The options an analysis takes, by the name commander gives them and the way a person types them. */
 const analysisOptions = {
+  npmAliases: '--npm-aliases',
   output: '--output',
   flat: '--flat',
   evidenceOnly: '--evidence-only',
@@ -139,7 +141,8 @@ const analysisOptions = {
 program
   .name(pkg.name)
   .description('CLI to extract metadata from repository')
-  .argument('[path]', 'repository to analyze, required unless --catalogue is given')
+  .argument('[path]', 'repository to analyze, omitted for --catalogue and --npm-aliases')
+  .option('--npm-aliases <FILE>', 'parse [name, spec] pairs without scanning a project')
   .option(
     '--catalogue <FILE>',
     'write the catalogue of the rules as JSON to a file and analyse nothing; stands alone, with no path and no other option'
@@ -169,6 +172,7 @@ program
       arg: string | undefined,
       options: {
         catalogue?: string;
+        npmAliases?: string;
         output?: string;
         flat: boolean;
         evidenceOnly: boolean;
@@ -204,6 +208,39 @@ program
           fail(`Catalogue "${file}":`, (err as Error).message);
         }
         l.log('Catalogue', kleur.green(file), `(${entries.length} rules)`);
+        return;
+      }
+
+      if (!options.output) fail('--output needs a file name');
+      const outputFile = path.resolve(pathAtExecution, options.output);
+      if (options.npmAliases !== undefined) {
+        if (
+          arg !== undefined ||
+          Object.keys(analysisOptions).some(
+            (key) =>
+              key !== 'output' &&
+              key !== 'npmAliases' &&
+              program.getOptionValueSource(key) === 'cli'
+          )
+        )
+          fail('--npm-aliases accepts only --output');
+        try {
+          const input: unknown = JSON.parse(await fs.readFile(options.npmAliases, 'utf8'));
+          if (!Array.isArray(input)) fail('Expected npm alias pairs');
+          const targets = input.map((pair: unknown) => {
+            if (
+              !Array.isArray(pair) ||
+              pair.length !== 2 ||
+              typeof pair[0] !== 'string' ||
+              typeof pair[1] !== 'string'
+            )
+              fail('Invalid npm alias pair');
+            return npmAlias(pair[0], pair[1]);
+          });
+          await writeAtomically(outputFile, JSON.stringify(targets));
+        } catch {
+          fail('Could not read npm aliases or write their targets');
+        }
         return;
       }
 
@@ -262,8 +299,6 @@ program
         fail(label + inputError(new Error(problem)));
       }
 
-      if (!options.output) fail('--output needs a file name');
-      const outputFile = path.resolve(pathAtExecution, options.output);
       // Checked now, so that a wrong folder does not cost a whole analysis.
       const outputFolder = await fs.stat(path.dirname(outputFile)).catch(() => null);
       if (!outputFolder?.isDirectory())

@@ -20,7 +20,7 @@ from test_codebase_map_container_runner import bound, container, container_runne
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/react-router-routes/fixture"
 ANSWERS = json.loads((Path(__file__).parent / "fixtures/premap/react-router/answers.json").read_text(encoding="utf-8"))
-SOURCE = "react-router@daodan/premap/v5"  # v5: the route's `schema`; v4: the module row with its `exports`, bound by the links; v3: the root's and a pathless layout's data functions are rows; v2: an absolute child, the root under `app/`: an older pre-map is stale
+SOURCE = "react-router@daodan/premap/v6"  # v6: select the CLI by its npm registry name
 LAST = "nessun ingresso"
 EXPORTS = ("default", "loader", "action", "clientLoader", "clientAction")
 LIMIT = ["timeout", "--kill-after=10", "300"]  # what ends a command that does not end: 10 seconds after the signal, the kill
@@ -711,6 +711,32 @@ def test_a_manifest_that_declares_the_command_has_no_library_gap_and_a_manifest_
     gaps, _ = library_gaps(tmp_path / "two", {"web/package.json": ("react-router-dom",), "admin/package.json": ("react-router",),
                                               "api/package.json": ("@react-router/dev",)})
     assert sorted(g["path"] for g in gaps) == ["admin/package.json", "web/package.json"]
+
+
+def test_aliases_identify_the_router_and_its_cli_by_registry_name():
+    package = {"ecosystem": "npm", "declared_in": "package.json"}
+    packages = [{**package, "name": "routes", "package_name": "react-router-dom"},
+                {**package, "name": "@react-router/dev", "package_name": "another"}]
+    [gap] = entry_points.react_router.stated_gaps({"packages": packages})
+    assert "react-router-dom" in gap["detail"]
+    packages.append({**package, "name": "cli", "package_name": "@react-router/dev"})
+    assert not entry_points.react_router.stated_gaps({"packages": packages})
+
+
+def test_aliases_select_only_the_registry_cli_in_its_own_folder(tmp_path, real_stack):
+    files = {
+        "web/package.json": {"dependencies": {"react-router-dom": "^7"}, "devDependencies": {"cli": "npm:@react-router/dev@^7"}},
+        "legacy/package.json": {"dependencies": {"cli": "npm:@remix-run/dev@^2"}},
+        "other/package.json": {"dependencies": {"routes": "npm:react-router-dom@^7", "@react-router/dev": "npm:other@1"},
+                               "peerDependencies": {"cli": "npm:@react-router/dev@^7"}},
+    }
+    _, manifest = manifest_of(tmp_path, {file: json.dumps(data) for file, data in files.items()})
+    stated = premap.write(manifest, sources=(premap.npm_lock,))
+    asked, run = runner_for({folder: {"returncode": 0, "stdout": "[]", "stderr": ""} for folder in ("web", "legacy")})
+    entry_points.write(manifest, sources=(entry_points.react_router,), runner=run, stated=stated)
+    assert sorted((c["cwd"], c["argv"][-3]) for c in asked) == [("legacy", "remix"), ("web", "react-router")]
+    [gap] = entry_points.react_router.stated_gaps(stated)
+    assert gap["path"] == "other/package.json"
 
 
 def test_the_library_gap_needs_no_container_and_no_command(tmp_path):

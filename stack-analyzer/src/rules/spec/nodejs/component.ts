@@ -1,3 +1,5 @@
+import { resolve } from 'npm-package-arg';
+
 import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
@@ -7,6 +9,20 @@ import type { Analyser } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 
 const FILES = new Set(['package.json']);
+const isAlias = (spec: string): boolean => spec.toLowerCase().startsWith('npm:');
+
+/** Only registry names and constraints can cross the evidence boundary. */
+export function npmAlias(key: string, spec: string): { name: string; version: string } | null {
+  try {
+    const request = resolve(key, spec);
+    if (request.type !== 'alias') return null;
+    const { name, fetchSpec } = request.subSpec;
+    return name && fetchSpec ? { name, version: fetchSpec } : null;
+  } catch {
+    // npm's error can include the original request, including credentials.
+    return null;
+  }
+}
 
 export const detectNodeComponent: ComponentMatcher = async (files, provider) => {
   for (const file of files) {
@@ -29,33 +45,38 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
 
     if (!isRecord(json)) continue;
     const deps = new Map<string, string>();
-    for (const table of [
-      json.peerDependencies,
-      json.devDependencies,
-      json.dependencies,
-      json.optionalDependencies,
-    ]) {
-      if (!isRecord(table)) continue;
-      for (const [key, version] of Object.entries(table)) {
-        if (typeof version === 'string') deps.set(key, version);
-      }
-    }
     const name = typeof json.name === 'string' && json.name ? json.name : 'virtual';
-    if (name === 'virtual' && deps.size === 0) continue;
     const declared: Analyser['dependencies'] = [];
     const pl = new Payload({ name, folderPath: file.fp, dependencies: declared });
     const external = new Set<string>();
+    for (const group of [
+      'peerDependencies',
+      'devDependencies',
+      'dependencies',
+      'optionalDependencies',
+    ]) {
+      const table = json[group];
+      if (!isRecord(table)) continue;
+      for (const [key, version] of Object.entries(table)) {
+        if (typeof version !== 'string') continue;
+        deps.set(key, version);
+        const spec = version.trim();
+        if (!isAlias(spec)) continue;
+        const target = npmAlias(key, spec);
+        if (target) {
+          external.add(target.name);
+          pl.declare({ type: 'npm', ...target, alias: key, path: file.fp, group });
+        }
+      }
+    }
+    if (name === 'virtual' && deps.size === 0) continue;
     for (const [key, version] of deps) {
       declared.push(['npm', key, version]);
       const spec = version.trim();
       if (/^(?:file:|link:|workspace:|portal:|\.{1,2}[/\\]|[/\\]|[A-Za-z]:[/\\]|~\/)/i.test(spec))
         continue;
-      if (spec.startsWith('npm:')) {
-        const target = /^npm:((?:@[\w.-]+\/)?[\w.-]+)(?:@[^\s]*)?$/.exec(spec)?.[1];
-        if (target) external.add(target);
-      } else {
-        external.add(key);
-      }
+      if (isAlias(spec)) continue;
+      external.add(key);
       pl.declare({ type: 'npm', name: key, path: file.fp, version: spec });
     }
 

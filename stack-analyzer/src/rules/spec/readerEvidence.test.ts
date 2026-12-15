@@ -55,6 +55,37 @@ test('matches the npm registry target of an alias, retaining local declarations 
     expect([...result.techs]).not.toContain(id);
 
   expect(result.dependencies).toContainEqual(['npm', 'vue', 'file:../vue']);
+  expect(result.toJson('', true).declarations).toStrictEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'preact', alias: 'react', version: '10' }),
+      expect.objectContaining({ name: 'vite', alias: 'renamed-vite', version: '^6' }),
+      expect.objectContaining({ name: '@playwright/test', alias: 'test-alias', version: '1' }),
+    ])
+  );
+});
+
+test('preserves npm alias groups and drops invalid or private registry targets', async () => {
+  const result = await scan({
+    'package.json': JSON.stringify({
+      dependencies: {
+        short: 'npm:@scope/name@next',
+        other: 'NPM:@scope/name@>=1 <3',
+        invalid: 'npm:x@npm:y',
+        private: 'npm:x@https://user:secret@example.invalid/x',
+      },
+      peerDependencies: { short: 'npm:@scope/name@^1' },
+    }),
+  });
+
+  const requests = result.toJson('', true).declarations ?? [];
+
+  expect(
+    requests.map(({ alias, name, version, group }) => [alias, name, version, group])
+  ).toStrictEqual([
+    ['short', '@scope/name', '^1', 'peerDependencies'],
+    ['short', '@scope/name', 'next', 'dependencies'],
+    ['other', '@scope/name', '>=1 <3', 'dependencies'],
+  ]);
 });
 
 test('reads dependencies from an unnamed private npm project and tolerates non-object manifests', async () => {

@@ -36,12 +36,32 @@ def test_unknown_does_not_mean_safe_or_incompatible(ecosystem, spec):
     ("^2", None, True), ("^3", None, False), ("latest", None, None), ("latest", "latest", True),
 ])
 def test_only_the_observed_installation_can_confirm_a_tag(spec, tag, expected):
-    request = {"ecosystem": "npm", "name": "chosen", "version": spec, "path": "web/package.json"}
+    request = {"ecosystem": "npm", "name": "chosen", "package_name": "real", "version": spec,
+               "path": "web/package.json"}
     selection = {"ecosystem": "npm", "name": "real", "alias": "chosen", "version": "2.1.0", "tag": tag,
                  "path": "web/package.json", "direct": True}
     assert versions.library_key(request) == versions.library_key(selection)
     assert versions.library_match(request, selection) is expected
     assert versions.library_match(request, {**selection, "path": "other/package.json"}) is False
+
+
+@pytest.mark.parametrize("spec,tag", [("^2", None), ("latest", "latest"), (None, None)])
+def test_an_explicit_npm_alias_requires_the_selected_registry_name(spec, tag):
+    request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/real", "version": spec}
+    raw = {"name": "@scope/real", "version": "2.1.0", "tag": tag}
+    for selected in (raw, {**raw, "ecosystem": "npm", "alias": "pretty"}):
+        assert versions.library_match(request, selected) is True
+        assert versions.library_match(request, {**selected, "name": "another"}) is False
+    assert versions.library_match(request, {**raw, "ecosystem": "npm", "alias": "other"}) is False
+
+
+def test_removing_an_alias_changes_the_identity_even_at_the_same_npm_location():
+    request = {"ecosystem": "npm", "name": "pretty", "version": "^2"}
+    pin = {"name": "real", "version": "2.1.0", "location": "node_modules/pretty"}
+    projected = {**pin, "ecosystem": "npm", "alias": "pretty"}
+    assert versions.library_key(request) != versions.library_key(projected)
+    assert versions.library_match(request, pin) is False
+    assert versions.library_match(request, projected) is False
 
 
 @pytest.mark.parametrize("eco,spec,lo,hi,inclusive,overlap", [

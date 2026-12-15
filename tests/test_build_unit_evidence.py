@@ -198,7 +198,7 @@ def test_npm_lock_cannot_settle_two_requests_by_name(tmp_path):
     assert [r["resolved_version"] for r in rows if r["state"] == "resolved"] == ["3.1.0"]
 
 
-def test_alias_resolves_to_the_package_named_by_npm_with_its_source(tmp_path):
+def test_alias_resolves_to_the_package_named_by_npm_with_its_source(tmp_path, real_stack):
     manifest = project(tmp_path, {
         "index.js": "export const app = 1",
         "package.json": '{"name":"app","dependencies":{"pretty":"npm:real@^2"}}',
@@ -209,8 +209,41 @@ def test_alias_resolves_to_the_package_named_by_npm_with_its_source(tmp_path):
     [resolved] = unit["resolved_libraries"]
     assert (resolved["name"], resolved["alias"]) == ("real", "pretty")
     [row] = app_view._dependencies(unit)
+    assert (row["version"], row["package_name"]) == ("^2", "real")
     assert (row["name"], row["resolved_name"], row["resolved_version"]) == ("pretty", "real", "2.1.0")
     assert row["sources"] == [premap.label(premap.npm_lock)]
+
+
+def test_standalone_alias_parser_batches_requests_and_never_exposes_a_private_spec(tmp_path, real_stack, monkeypatch):
+    from daodan.core import stack_analyser
+    from unittest.mock import Mock
+
+    parser = Mock(wraps=stack_analyser.npm_aliases)
+    monkeypatch.setattr(stack_analyser, "npm_aliases", parser)
+    manifest = project(tmp_path, {"package.json": json.dumps({"dependencies": {
+        "one": "npm:@scope/lib@latest", "bad": "npm:any@https://user:password@example.invalid/lib",
+        "two": "NpM:@scope/lib@>=1 <3", "nested": "npm:x@npm:y"}})})
+    facts = premap.write(manifest, (premap.npm_lock,))
+    parser.assert_called_once()
+    assert {(p["name"], p["package_name"], p["version"]) for p in facts["packages"]} == {
+        ("one", "@scope/lib", "latest"), ("two", "@scope/lib", ">=1 <3")}
+    assert any(g["kind"] == "dependency_unresolved" for g in facts["gaps"])
+    assert "password" not in json.dumps(facts)
+
+
+def test_missing_parser_does_not_turn_an_alias_into_an_unrestricted_dependency(tmp_path, monkeypatch):
+    from daodan.core import stack_analyser
+    from daodan.core.container import Gap
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(stack_analyser, "npm_aliases", Mock(side_effect=Gap("Node unavailable", "restore Node")))
+    manifest = project(tmp_path, {"package.json": '{"dependencies":{"pretty":"npm:real@^2","plain":"^1"}}',
+                                  "package-lock.json": '{"packages":{"node_modules/pretty":{"name":"real","version":"1.0.0"}}}'})
+    facts = premap.write(manifest, (premap.npm_lock,))
+    assert [p["name"] for p in facts["packages"]] == ["plain"]
+    assert facts["node_declarations"][0]["locked"][0]["name"] == "real"
+    assert any(g["kind"] == "dependency_unresolved" and g["path"] == "package.json"
+               and "Node unavailable" in g["detail"] for g in facts["gaps"])
 
 
 def test_cargo_central_use_does_not_erase_a_member_override():

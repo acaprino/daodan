@@ -13,11 +13,19 @@ CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
 
 def _declaration(row, path):
     return (row["ecosystem"], catalog.key(row["ecosystem"], row["name"]), path, row.get("version"),
-            *(row.get(field) for field in CONDITIONS))
+            versions.npm_alias_target(row), *(row.get(field) for field in CONDITIONS))
 
 
 def _site(row):
     return {k: row[k] for k in (*CONDITIONS, "sources", "optional", "version_from", "declared_in", "requested_in") if k in row}
+
+
+def _request(row, **site):
+    name = row["name"]
+    if target := versions.npm_alias_target(row):
+        site["alias"] = name
+        name = target
+    return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
 
 
 def _remaining(facts, projected, represented, observed):
@@ -60,8 +68,7 @@ def _remaining(facts, projected, represented, observed):
             continue
         if _declaration(row, path) in represented or observed(eco, name, path, row):
             continue
-        yield eco, name, row.get("version"), {
-            "kind": "declared", "path": path, "line": line, **_site(row)}
+        yield _request(row, path=path, line=line)
 
 
 def inventory(stack, facts, environment, gaps, references=()):
@@ -130,9 +137,7 @@ def inventory(stack, facts, environment, gaps, references=()):
             if observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
             if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
-                yield row["ecosystem"], row["name"], row.get("version"), {
-                    "kind": "declared", "module": module["id"],
-                    **{k: row[k] for k in ("path", "line") if k in row}, **_site(row)}
+                yield _request(row, module=module["id"], **{k: row[k] for k in ("path", "line") if k in row})
     # Fast scans may find a declaration before any native model assigns it to a build module.
     # These are the same external package facts and exclusion rules used by technologies.derive.
     if any(facts.get(key) for key in ("packages", "package_graphs", "services", "configured_services", "docker_builds")):
@@ -143,8 +148,10 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "toolchain", **{k: tool[k] for k in ("declared_in", "root", "sources") if k in tool}}
     for declaration in facts.get("node_declarations", ()):
         for row in declaration.get("locked", ()):
+            local = row["location"].rsplit("node_modules/", 1)[-1]
             yield "npm", row["name"], row.get("version"), {
-                "kind": "locked", "path": row["path"], "location": row["location"]}
+                "kind": "locked", "path": row["path"], "location": row["location"],
+                **({"alias": local} if local != row["name"] else {})}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
     for root, packages in python.items():
         for name, version in packages.items():

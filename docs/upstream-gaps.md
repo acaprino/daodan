@@ -85,8 +85,10 @@ There were no newer changes to port.
    tests/test_daodan_package.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py
    ```
 
-Older distributions such as [Daodan v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py#L25-L26)
-still need the original download URLs. Preserve those assets while supporting these releases.
+The separate fork and its releases were removed on 15 December 2026.
+[Daodan v0.0.1](https://github.com/acaprino/daodan/blob/v0.0.1/daodan/core/stack_analyser.py) and
+[v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py) can no longer download
+the recognizer on first use. For a fresh installation, use a Daodan build that includes `daodan/data/stack-analyzer.tgz`.
 
 ## Manifest coverage
 

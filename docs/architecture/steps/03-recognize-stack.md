@@ -54,6 +54,18 @@ The scanner sends declarations with their file and optional line through `--evid
 resolver and installation evidence by ecosystem, package, conditions and owning manifest. A declaration
 such as `^3` alone never proves that a release is installed. A conflicting lock entry stays separate.
 
+For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
+identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
+`package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the
+requested package and a compatible release. The [manifest reader](../../../daodan/core/premap/npm_lock.py)
+reuses the scan by file, section and import name. It sends remaining aliases together to the same parser
+with `--npm-aliases`, without scanning the project again. Renovate supplies aliases from shared pnpm
+and Yarn catalogs to that parser. Each use retains the member manifest and the catalog that supplied
+the range. An invalid or unreadable alias produces a
+`dependency_unresolved` gap. A lock entry remains independent evidence. The dependency check uses
+the registry name for the existing npm PURL and OSV lookup and keeps `pretty` as the alias in the
+evidence. The shared [version engine](../../../daodan/core/versions.py) compares the range.
+
 1. **Install.** `stack_analyser.cli` verifies the SHA-256 of `daodan/data/stack-analyzer.tgz` and unpacks it
    once into `engines/stack-analyser/<VERSION>-<digest prefix>/` in the shared folder. `stack_analyser.node` installs Daodan's
    pinned Node (`runtime.NODE_VERSION`, checked against `runtime.NODE_SHA256`; nothing is downloaded with less than

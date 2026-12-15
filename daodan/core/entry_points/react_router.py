@@ -28,9 +28,8 @@ import posixpath
 
 from daodan.core.entry_points import frameworks
 
-NAME, VERSION, RANK = "react-router", "daodan/premap/v5", "scanner"  # v5: the route's `schema`; v4: the module row with its `exports`, bound by the links; v3: the data functions of the root and of a layout with no path; v2: an absolute child, the root under `app/`, `timeout`
+NAME, VERSION, RANK = "react-router", "daodan/premap/v6", "scanner"  # v6: select the CLI by its npm registry name
 CLI = {"@react-router/dev": "react-router", "@remix-run/dev": "remix"}  # the package that installs the command -> the command
-PACKAGES = tuple(CLI)  # the packages a folder's `package.json` declares: the source runs there
 LIBRARY = ("react-router", "react-router-dom")  # the library: routes written in code, which no command lists
 APP = "app"  # the app directory the tool prints its files against, by default
 ENV = {"npm_config_offline": "true"}
@@ -46,15 +45,32 @@ def seconds(folders: int) -> int:
     return min(EACH, max(10, TOTAL // folders))
 
 
+def _declared(record: dict) -> dict[str, set[str]]:
+    """Use the same npm identities for command selection and library-only gaps."""
+    from daodan.core import service_registry
+
+    declared = {}
+    for eco, local, file, _, package in service_registry.package_declarations(record.get("packages")):
+        if eco != "npm" or not file or posixpath.basename(file) != "package.json":
+            continue
+        name = package.get("package_name") or local
+        if name in CLI and package.get("group") not in (None, "dependencies", "devDependencies"):
+            continue
+        declared.setdefault(file, set()).add(name)
+    return declared
+
+
 def commands(context):
     """`(folder, command)` for each folder whose `package.json` declares a package of `CLI`; one that is not valid JSON is
     skipped: `npm-files` reports it."""
     # shortcut: the command runs in each folder whose package.json declares the dev package, and in a workspace that is the root, where
     # the dev package may be hoisted and the app is a folder below (the run then fails with the tool's own "Route config file not
     # found" and is a gap), when a monorepo declares @react-router/dev in its root: take the folders that hold an app/routes.ts
-    found = []
-    for folder in frameworks.folders(context, PACKAGES):  # in the inventory's order, then the CLI's, as the manifest was read
-        found += [(folder, command) for package, command in CLI.items() if folder in frameworks.folders(context, (package,))]
+    from daodan.core.premap import npm_lock
+    stated = context.stated or (npm_lock.run(context) or {}).get("facts", {})
+    declared = _declared(stated)
+    found = [(posixpath.dirname(file) or ".", command) for file in context.inventory.files if file in declared
+             for package, command in CLI.items() if package in declared[file]]
     limit = ["timeout", "--kill-after=10", str(seconds(len(found) or 1))]
     return [{"tool": NAME, "argv": [*limit, "npx", "--no-install", command, "routes", "--json"], "cwd": folder, "env": ENV,
              "phase": "execute"} for folder, command in found] or None
@@ -172,16 +188,11 @@ def stated_gaps(premap_record) -> list[dict]:
     source = f"{NAME}@{VERSION}"
     # shortcut: a package of UI components in a monorepo that declares react-router(-dom) is told as a project whose routes are written in
     # code, though it has none, when a monorepo has such packages: tell only a manifest whose folder has a start or a build (`npm-start`)
-    declared = {}
-    for package in premap_record.get("packages", ()):
-        file = package["declared_in"].partition("#")[0]
-        if package["ecosystem"] == "npm" and file.rpartition("/")[2] == "package.json":
-            declared.setdefault(file, set()).add(package["name"])
     return [{"kind": "model_partial", "path": file, "source": source,
              "detail": f"{file} declares {', '.join(sorted(names.intersection(LIBRARY)))} and none of {', '.join(CLI)}: routes written in code "
                        "(createBrowserRouter, <Routes>), no official tool lists them: declare @react-router/dev or read them by running "
                        "the app (exploration)"}
-            for file, names in sorted(declared.items()) if names.intersection(LIBRARY) and not names.intersection(CLI)]
+            for file, names in sorted(_declared(premap_record).items()) if names.intersection(LIBRARY) and not names.intersection(CLI)]
 
 
 def from_record(report):
