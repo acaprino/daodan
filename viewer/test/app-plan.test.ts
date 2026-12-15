@@ -92,7 +92,7 @@ test('a step that ran nothing says why and what to do, not that it is up to date
   const row = planSteps(of(left)).find(step => step.id === 'run_and_observe')!;
   assert.deepEqual([row.status, row.said, row.tone, row.why], ['skipped', 'Saltata', undefined, `${cause} · Rimedio: ${remedy}`]);
   assert.equal(row.note, `Saltata · ${cause} · Rimedio: ${remedy}`);
-  assert.equal(planCount(of(left)), '6 di 9 passi completati');
+  assert.equal(planCount(of(left)), '5 di 9 passi completati');
 });
 
 test('an action says what it does, where it runs, and an action waiting names its hosts', () => {
@@ -149,7 +149,7 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
 });
 
 test('the status row follows the plan, and the policy is said before anything runs', () => {
-  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / PLAN.steps.length) });
+  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 4 / PLAN.steps.length) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
   assert.deepEqual(statusOf(over), { state: 'Analisi incompleta', tone: 'warning', text: 'Un passo non è riuscito', percent: null });
   const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));
