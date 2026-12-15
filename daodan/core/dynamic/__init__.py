@@ -320,16 +320,23 @@ def preselected(alternatives: list[dict]) -> list[dict]:
     return list(_defaults(command_slots(alternatives)).values())
 
 
+def private_choice(choice: dict) -> bool:
+    """Does the command request private file assignments or private process variables?"""
+    return bool(choice.get("file_env")) or any(
+        src == USER_ENV or (src or "").startswith("dotenv:") for src in (choice.get("env") or {}).values())
+
+
 def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
-    is its folder, with no runner. A proposal, a Dockerfile stage or a CI suite is named by its words too so a
-    replacement at the same location needs a new choice."""
+    is its folder, with no runner. A replacement at the same location cannot inherit private inputs."""
     from daodan.core.commands import GRADES
     from .runner import STAGE_RUNNER
 
     # A CI suite is named by its place in the file, which another suite can take when the file changes (C06.1).
     fixed_command = (alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
-                     or alternative.get("source") == "ci")
+                     or alternative.get("source") == "ci"
+                     or (private_choice(choice) and (choice.get("argv") is not None
+                         or alternative.get("kind") == "tests" or alternative.get("source") == "user")))
     keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
             *(("argv",) if fixed_command else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
@@ -1066,6 +1073,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # 5. User-written custom variables (local cache keys or chosen `"user"` source; never expose values in plan)
     chosen_map = (choice or {}).get("env") or {}
+    file_keys = {name for names in ((choice or {}).get("file_env") or {}).values() for name in names}
     # A person's explicit source can be absent from Compose. Only the isolated reader can confirm its key.
     for key, source_id in chosen_map.items():
         if source_id and source_id.startswith("dotenv:"):
@@ -1103,6 +1111,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         ci_id, ex_id = _ci_default(opts), _example_default(opts)
         pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
         prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
+        if name in file_keys:
+            prof_id = None  # Only an explicit process selection may shadow a file assignment.
         if name in chosen_map:
             want = chosen_map[name]
             valid = want is None or want == USER_ENV or any(o["id"] == want for o in opts)
@@ -1182,6 +1192,8 @@ def _test_context(record, project, run, choices, all_user_values, tracked, suite
 
     root, runner = slot(run)
     choice = _slot_choice(choices, "tests", root, runner, run.get("declared_in"))
+    if choice and private_choice(choice) and choice.get("argv") != run.get("argv"):
+        choice = None
     user_values = all_user_values.get(commands.env_slot_key("tests", root, runner, suite)) or {}
     bundle = variables_of(record, project, "tests", root, runner, choice=choice,
                           user_values=user_values, tracked=tracked, declared_in=run.get("declared_in"))

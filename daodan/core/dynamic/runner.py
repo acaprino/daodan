@@ -123,14 +123,20 @@ def beside(
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
     folders = {posixpath.normpath(one["root"] or ".") for one in apps}
-    private = [c for c in choices or () if c.get("kind") == "starts" and dynamic.slot(c)[0] in folders
-               and (c.get("file_env") or any(s == dynamic.USER_ENV or (s or "").startswith("dotenv:")
-                                             for s in (c.get("env") or {}).values()))]
-    if private and len(apps) > 1:
+    restricted = [c for c in choices or () if dynamic.slot(c)[0] in folders and dynamic.private_choice(c)]
+    private = [c for c in restricted if c.get("kind") == "starts"]
+    checks = {(dynamic.slot(suite), suite["path"]) for one in apps for suite in one.get("verify") or ()}
+    blocked = next((c for c in restricted if c.get("kind") == "tests" and c.get("source")
+                    and (dynamic.slot(c), c.get("declared_in") or dynamic.slot(c)[0]) in checks), None)
+    if (private or blocked) and len(apps) > 1:
         # A shell subscope cannot isolate a file or revoke access from a background process.
         separate = [beside(record, [one], project, choices) for one in apps]
         gaps = [gap for config in separate for gap in config.pop("gaps")]
         return {"per_app": separate, "gaps": gaps}
+    if blocked:
+        return {"gaps": [], "unavailable": f"{blocked['root']}: pre-start verification cannot isolate private "
+                f"settings for {blocked.get('declared_in') or blocked['runner']}",
+                "remedy": "run the selected suite separately and start without shared verification"}
     ran = {item.get("tests") for item in record.get("ci_steps") or ()}
     declared = services(record)
     stepped = ci_steps(
@@ -161,8 +167,7 @@ def beside(
         root = posixpath.normpath(one["root"] or ".")
         c = dynamic._slot_choice(choices, "starts", root)
         if private and (len(private) != 1 or c != private[0] or not dynamic._same(
-                c, {**one, "root": root, "kind": "starts", "source": dynamic.source(one)})
-                or c.get("argv") and c["argv"] != one.get("argv")):
+                c, {**one, "root": root, "kind": "starts", "source": dynamic.source(one)})):
             return {"gaps": [], "unavailable": f"{root}: the start no longer matches the private environment selection"}
         uvals = all_user.get(commands.env_slot_key("starts", root)) or {}
         bundle = dynamic.variables_of(record, project, "starts", root, choice=c, user_values=uvals, tracked=tracked)
@@ -869,7 +874,8 @@ def run_processes(
                               "detail": f"{one['root']}: {result['cause']}", "remedy": result["remedy"]})
         return {"state": "ran", "apps": entries, "gaps": unrun}
     if beside_cfg.get("unavailable"):
-        return {"state": "gap", "cause": beside_cfg["unavailable"], "remedy": "select the command again",
+        return {"state": "gap", "cause": beside_cfg["unavailable"],
+                "remedy": beside_cfg.get("remedy", "select the command again"),
                 "apps": [], "gaps": unrun}
     has_images = any(one.get("image") for one in planned["apps"])
     built_images: list[tuple[str, str | None]] = []

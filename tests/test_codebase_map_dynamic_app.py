@@ -2370,6 +2370,43 @@ def test_selected_file_only_survives_the_command_plan_without_a_process_default(
         assert app.observe(tmp_path, planned, tmp_path / "out")["state"] == "gap"
 
 
+def test_private_choice_for_a_suite_blocks_a_shared_pre_start_verification(tmp_path):
+    suite = {"runner": "jest", "root": ".", "argv": ["npm", "test"], "declared_in": "package.json#scripts.test"}
+    record = {"starts": [start(".", "start")], "tests": [suite]}
+    choice = {**suite, "kind": "tests", "source": "project", "file_env": {".env": ["DB"]}}
+    planned = app.plan(record, project=tmp_path, choices=[choice], verify=True)
+    assert planned["apps"][0]["verify"]
+    with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as run, \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(tmp_path, planned, tmp_path / "out")
+    assert seen["state"] == "gap" and "verification" in seen["cause"]
+    run.assert_not_called()
+    blocked, other = runner_module.beside(record, [*planned["apps"], start("web", "start")],
+                                          tmp_path, [choice])["per_app"]
+    assert "verification" in blocked["unavailable"] and "unavailable" not in other
+
+
+@pytest.mark.parametrize("profile", ["ci", "example"])
+def test_selected_file_suppresses_only_implicit_process_defaults_for_that_key(tmp_path, profile):
+    project = tracked_project(tmp_path, {".env.example": "URL=example-default\nLABEL=public-label\n",
+                                         ".env": "URL=private-url\n"})
+    record = {"services": [{**POSTGRES, "job_env": {"URL": "ci-default", "LABEL": "ci-label"}}]}
+    choice = {"file_env": {".env": ["URL"]}, "env_profile": profile}
+
+    def resolved(options):
+        return dynamic.resolve_env(dynamic.variables_of(record, project, "starts", ".", choice=options), record)
+
+    result = resolved(choice)
+    if profile == "example":
+        assert result["dotenv_env"] == [("LABEL", ".env.example")]
+    else:
+        assert result["env"] == {"LABEL": "ci-label"}
+    assert result["file_env"] == {".env": ["URL"]}
+    explicit = resolved({**choice, "env": {"URL": "example:.env.example"}})
+    assert explicit["dotenv_env"] == [("*" if profile == "example" else "URL", ".env.example")]
+
+
 def test_explored_node_and_python_apps_carry_their_interval_recorders_without_affecting_pilots():
     """`T3.B.17`: explored Node and Python web apps pass their recorder in `DAODAN_APP_ENV`, while desktop pilots and Bun do not."""
     py_start = {"root": "api", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "app.main:app"],

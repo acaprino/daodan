@@ -1414,6 +1414,32 @@ def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
                         second["declared_in"]: ({"PROFILE": "svc"}, {}, [steps[1]["declared_in"]])}
 
 
+@pytest.mark.parametrize("selection", [{"file_env": {".env": ["URL"]}}, {"env": {"URL": "user"}}])
+def test_private_choice_does_not_follow_a_replaced_test(tmp_path, selection):
+    from daodan.core import commands
+
+    approved = {"kind": "tests", "source": "user", "declared_in": "project.daodan", "runner": "npm",
+                "root": ".", "argv": ["npm", "test"], **selection}
+    changed = {**approved, "argv": ["npm", "run", "another"]}
+    values = {commands.env_slot_key("tests", ".", "npm"): {"URL": "private-url"}}
+
+    def receives_private(run):
+        context, _ = dynamic._test_context({}, tmp_path, run, [approved], values, {})
+        return bool(context.get("file_env") or context["secret_env"])
+
+    assert receives_private(approved)
+    assert not receives_private(changed)
+    assert dynamic.picked([changed], [approved]) == []
+
+
+@pytest.mark.parametrize("selection", [{"file_env": {".env": ["URL"]}}, {"env": {"URL": "dotenv:.env"}}])
+def test_private_choice_for_an_unsupported_test_stage_is_rejected(tmp_path, selection):
+    from daodan.core import commands
+
+    with pytest.raises(ValueError, match="BuildKit"):
+        commands._choice(str(tmp_path), {"kind": "tests", "runner": "buildkit", "source": "ci", **selection})
+
+
 def test_stage_builds_follow_saved_test_choices(tmp_path):
     from daodan.core import commands, premap
     from daodan.core.dynamic import runner

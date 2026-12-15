@@ -154,6 +154,7 @@ def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) 
         folder = project / root
         folder.mkdir(parents=True)
         (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\n", encoding="utf-8")
+        (folder / ".env.example").write_text("URL=example-default\n", encoding="utf-8")
         (folder / "package.json").write_text(json.dumps({"name": root, "scripts": {
             "start": "node probe.cjs start", "build": "node probe.cjs build", "test": "node probe.cjs test"}}))
         (folder / "probe.cjs").write_text(f"""
