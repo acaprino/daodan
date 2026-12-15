@@ -80,16 +80,19 @@ PIP_FILES = (
 )
 
 
-# Poetry installs no Python: on a project that admits none of the installed ones it stops and names `env use`
-# (measured on Gaphor, `>=3.13,<3.16` on the image's 3.12: `benchmarks/gui-python/README.md`). Where uv finds none for
-# the folder's request (`uv python find`: a version file, else `requires-python`, as `uv sync` reads them), uv
-# downloads one as it does for pip's environment above (`uv venv`, the command of uv 0.11 that follows the project's
-# request when it downloads; `uv python install` without a version installs the latest), and Poetry is given it.
+# Poetry installs no Python: on a project that admits none of those on the path it stops and names `env use`
+# (measured on Gaphor, `>=3.13,<3.16` on the image's 3.12: `benchmarks/gui-python/README.md`). Where uv finds none
+# there for the folder's request (`uv python find --no-managed-python`: a version file, else `requires-python`, as
+# `uv sync` reads them), Poetry is given the one uv finds among its own, or downloads as it does for pip's environment
+# above (`uv venv`, the command of uv 0.11 that follows the project's request when it downloads; `uv python install`
+# without a version installs the latest). A Python uv downloaded earlier is no Python Poetry finds (Modal run
+# 49527958091).
 # shortcut: `tool.poetry.dependencies.python` alone is no request uv reads, so such a project keeps Poetry's stop;
 # upgrade when a case has it.
 POETRY_PYTHON = (
-    '{ uv python find > /dev/null 2>&1 || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)"'
-    ' && poetry env use "$(uv python find)"; }; '
+    "{ uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null)"
+    ' || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
+    ' && poetry env use "$p"; }; '
 )
 
 

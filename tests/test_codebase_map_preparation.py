@@ -1466,7 +1466,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         own = runner.restored(tmp_path, planned)
         assert custom_log in preparation.restore("uv", ["svc"])
         # a start's Poetry restore is given the project's Python where no installed one is it; the tests' is as it was
-        given = 'uv python find > /dev/null 2>&1 || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && poetry env use'
+        given = ('uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null) || {'
+                 ' UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; } && poetry env use "$p"; };'
+                 ' poetry install')
         assert given in preparation.restore("poetry", ["svc"], project_python=True)
         assert "uv python" not in preparation.restore("poetry", ["svc"])
         assert custom_log in preparation.rebuild("pnpm", ["web"])
