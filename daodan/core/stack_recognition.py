@@ -506,14 +506,14 @@ def found_ids(manifest: Path, digest: str) -> list[str] | None:
     return ids(record) if record.get("inventory_digest") == digest else None
 
 
-def imports(manifest: Path, digest: str | None, surface: str) -> dict[str, list[dict]]:
-    """The imports the tool read in the sources (its signs `source`) of the technologies the registry puts on `surface`,
-    by file: each its technology, the name imported and its line, from the record beside `manifest` when it was derived
+def imports(manifest: Path, digest: str | None, surface: str | None = None) -> dict[str, list[dict]]:
+    """The imports the tool read in the sources (its signs `source`) of the technologies the registry puts on `surface`
+    (on any surface, with none), by file: each its technology, the name imported and its line, from the record beside `manifest` when it was derived
     from the inventory of `digest`; empty without one. They say what a file uses, never that it starts anything."""
     record = recorded(manifest)
     if not digest or record.get("inventory_digest") != digest:
         return {}
-    on = {ident for ident, held in service_registry.surfaces().items() if surface in held}
+    on = {ident for ident, held in service_registry.surfaces().items() if surface is None or surface in held}
     found: dict[str, list[dict]] = {}
     for entry in record.get("found") or ():
         for sign in entry.get("signs") or () if entry["id"] in on else ():

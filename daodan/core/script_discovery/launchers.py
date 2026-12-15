@@ -1,9 +1,13 @@
-"""The Python launchers that open a window: the desktop surface of a start no file puts on a surface.
+"""The surface of a Python launcher: where a start no file puts on a surface shows its interface.
 
 A start of the pre-map's `python-build` (a program of `[project.scripts]`, `[tool.poetry.scripts]` or setup.cfg and
-setup()'s `console_scripts`) is on the `desktop` surface when starting its program (`module:attr`) runs code that uses
-a toolkit the registry puts on that surface (`stack_recognition.imports`, the stack-analyser's signs of this
-inventory). What a start runs is walked on `link_calls`' graph of Python (scip-python, which resolves each name with
+setup()'s `console_scripts`) is on the surface of the nearest interface toolkit that starting its program
+(`module:attr`) runs code of: a toolkit the registry puts on a surface (`service_registry.surfaces`: `desktop` for
+Qt or tkinter, `tui` for Textual, `webview` for pywebview), by the stack-analyser's signs of this inventory
+(`stack_recognition.imports`). Of a toolkit's several surfaces, and of several toolkits at the same distance, the
+first one Daodan runs (`dynamic.app.ACTIVE`) is taken. A web framework has no surface in the registry: `web` is where
+a start with none runs (`dynamic.app.surface`), so this finds no start of a web server, it only keeps a window or a
+terminal interface from being waited for on a port. What a start runs is walked on `link_calls`' graph of Python (scip-python, which resolves each name with
 Pyright in the project's environment), from two kinds of node:
 - a file, for what importing it runs: the rows outside every definition (`code_graph.build`'s edge from the module
   node, the row's `from`; a call or read with no `caller`). The start imports the module's packages' `__init__.py`,
@@ -143,9 +147,17 @@ def _reaches(store, unit: dict, target, runs: dict, declared: dict, signs: dict)
     return None
 
 
-def desktop(manifest, record: dict) -> dict:
-    """`record` with each of its pre-map's Python starts that `_reaches` a desktop toolkit on the `desktop` surface."""
-    from daodan.core import stack_recognition
+def _on(held: list[str]) -> str:
+    """The surface a start shows a toolkit of surfaces `held` on: the first Daodan runs (`app.ACTIVE`), else the first."""
+    from daodan.core.dynamic.app import ACTIVE
+    return min(held, key=lambda one: (*ACTIVE, one).index(one))
+
+
+def surfaces(manifest, record: dict) -> dict:
+    """`record` with each of its pre-map's Python starts that `_reaches` an interface toolkit on that toolkit's
+    surface (`_on`)."""
+    from daodan.core import service_registry, stack_recognition
+    from daodan.core.dynamic.app import ACTIVE
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     units = {unit["root"]: unit for unit in record.get("units", ()) if unit.get("kind") == "python-project"}
 
@@ -159,14 +171,18 @@ def desktop(manifest, record: dict) -> dict:
 
     if not any(program(start) for start in record.get("starts", ())):
         return record
+    known = service_registry.surfaces()
     with open_snapshot(manifest) as store:
-        signs = stack_recognition.imports(manifest, inventory_digest(store), "desktop")
+        # each file's signs with their surface, the first Daodan runs first: `_reaches` takes the first that matches
+        signs = {file: sorted(({**sign, "surface": _on(known[sign["tech"]])} for sign in found),
+                              key=lambda sign: (*ACTIVE, sign["surface"]).index(sign["surface"]))
+                 for file, found in stack_recognition.imports(manifest, inventory_digest(store)).items()}
         graph = _runs(manifest, store) if signs else None
         if not graph or not graph[0]:
             return record
         starts = []
         for start in record["starts"]:
             target = program(start)
-            reach = target and _reaches(store, units[start["root"]], target, *graph, signs)
-            starts.append({**start, "surface": "desktop", "reaches": reach} if reach else start)
+            reach = dict(target and _reaches(store, units[start["root"]], target, *graph, signs) or {})
+            starts.append({**start, "surface": reach.pop("surface"), "reaches": reach} if reach else start)
     return {**record, "starts": starts}

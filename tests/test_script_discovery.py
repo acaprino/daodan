@@ -104,13 +104,14 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
 
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
                            'tool = "tools.cli:run"\nquiet = "tools.cli:quiet"\nouter = "tools.cli:outer"\n'
-                           'build = "tools.cli:build"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
+                           'build = "tools.cli:build"\nterm = "tools.term:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
          "porcu/_ui.py": "from tkinter import (\n    ttk,\n)\n", "porcu/main.py": "def run():\n    pass\n",
          "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"
                          "def quiet():\n    pass\ndef outer():\n    run()\n"
                          "class Panel:\n    def __init__(self):\n        import tkinter\n"
-                         "def build():\n    Panel()\n"}
+                         "def build():\n    Panel()\n",
+         "tools/term.py": "import textual\nimport tkinter\ndef run():\n    pass\n"}
 
 
 # The imports of PORCU as `link_calls`' Python graph holds them (the shape scip-python 0.6.8 gives, `code_graph.build`):
@@ -120,7 +121,8 @@ LINKED = [("porcu/__init__.py", 1, "porcu", None, None), ("porcu/__init__.py", 1
           ("porcu/_ui.py", 1, "tkinter", "python-stdlib", None), ("tools/cli.py", 1, "json", "python-stdlib", None),
           ("tools/cli.py", 3, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/run()."),
           ("tools/cli.py", 4, "porcu._ui", None, "scip-python python python _ `tools.cli`/run()."),
-          ("tools/cli.py", 11, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/Panel#__init__().")]
+          ("tools/cli.py", 11, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/Panel#__init__()."),
+          ("tools/term.py", 1, "textual", "textual", None), ("tools/term.py", 2, "tkinter", "python-stdlib", None)]
 CALLED = [("tools/cli.py", 8, "run"), ("tools/cli.py", 13, "Panel")]  # the calls it resolves: file, line, the callee
 
 
@@ -157,9 +159,12 @@ def _porcu(tmp_path, linked=True):
     if linked:
         _linked(manifest, LINKED)
     record = premap.write(manifest, sources=(premap.python_build,))
-    signs = [{"sign": "source", "source": "stack-analyser", "path": path, "value": "tkinter", "line": line}
-             for path, line in (("porcu/_ui.py", 1), ("tools/cli.py", 3))]
-    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter", "signs": signs}],
+    def signs(value, *places):
+        return [{"sign": "source", "source": "stack-analyser", "path": path, "value": value, "line": line}
+                for path, line in places]
+    found = [{"id": "textual", "signs": signs("textual", ("tools/term.py", 1))},
+             {"id": "tkinter", "signs": signs("tkinter", ("porcu/_ui.py", 1), ("tools/cli.py", 3), ("tools/term.py", 2))}]
+    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": found,
                                           "inventory_digest": record["binding"]["inventory_digest"]})
     return manifest, record
 
@@ -168,10 +173,11 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
     """Through what `link_calls`' Python graph says the start runs: the imports outside a definition, from the package
     the import runs first, and what its function holds, calls (a class's `__init__` too) and imports. A start whose
     function reaches no toolkit, though another function of its file imports one, or one Poetry names by a table,
-    stays as the pre-map wrote it, and so does every start without that graph."""
+    stays as the pre-map wrote it, and so does every start without that graph. The surface is the toolkit's: of two
+    at the same distance, the one Daodan runs."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
-    starts = {start["runner"]: start for start in launchers.desktop(manifest, record)["starts"]}
+    starts = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"]}
     assert starts["porcu"]["surface"] == "desktop"
     assert starts["porcu"]["reaches"] == {"chain": ["porcu/__init__.py", "porcu/_state.py", "porcu/_ui.py"],
                                           "tech": "tkinter", "import": "tkinter", "line": 1}
@@ -180,9 +186,15 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
     assert starts["outer"]["reaches"] == {"chain": ["tools/cli.py::outer", "tools/cli.py::run"], **tk}
     assert starts["build"]["reaches"]["chain"] == ["tools/cli.py::build", "tools/cli.py::Panel.__init__"]
     assert "surface" not in starts["quiet"] and "surface" not in starts["other"]
+    assert (starts["term"]["surface"], starts["term"]["reaches"]["line"]) == ("desktop", 2)
+    from daodan.core import stack_recognition as stack
+    held = stack.recorded(manifest)
+    stack._publish(manifest, {**held, "found": [one for one in held["found"] if one["id"] == "textual"]})
+    [term] = [start for start in launchers.surfaces(manifest, record)["starts"] if start.get("surface")]
+    assert (term["runner"], term["surface"], term["reaches"]["tech"]) == ("term", "tui", "textual")
     assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
     unlinked, alone = _porcu(tmp_path / "alone", linked=False)
-    assert launchers.desktop(unlinked, alone) == alone
+    assert launchers.surfaces(unlinked, alone) == alone
 
 
 def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_folder_and_a_stated_one_does_not(tmp_path):
@@ -192,7 +204,7 @@ def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_f
     from daodan.core.pipeline import plan
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
-    found = launchers.desktop(manifest, record)
+    found = launchers.surfaces(manifest, record)
     no_ui = {"state": "ran", "targets": [{"root": "elsewhere", "surface": "web"}]}
     web, desktop = ({"state": "ran", "targets": [{"root": ".", "surface": on}]} for on in ("web", "desktop"))
     [porcu] = [start for start in found["starts"] if start["runner"] == "porcu"]

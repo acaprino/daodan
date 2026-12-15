@@ -180,7 +180,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     enter("link_calls")
                     report = resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
                     linked = (report.get("languages") or {}).get("python")
-                record = launchers.desktop(manifest, record)  # as the planner reads the starts (`proposed`)
+                record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
