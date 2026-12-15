@@ -1,10 +1,9 @@
 {
  "converted": 81,
  "decisions": {
-  "candidate (10)": 77,
-  "enters (9)": 2,
-  "out: not_secret (9)": 1,
-  "out: the engines differ (8)": 1
+  "candidate (10)": 79,
+  "enters (9)": 1,
+  "out: not_secret (9)": 1
  },
  "gitleaks": "8.30.1",
  "refused": 141,
@@ -13,103 +12,120 @@
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "1password-service-account-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "age-secret-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "anthropic-admin-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "anthropic-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "artifactory-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "artifactory-reference-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "aws-amazon-bedrock-api-key-long-lived": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "aws-amazon-bedrock-api-key-short-lived": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "clojars-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "cloudflare-origin-ca-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "databricks-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "digitalocean-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "digitalocean-pat": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "digitalocean-refresh-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "facebook-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "flyio-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gcp-api-key": {
    "decision": "enters (9)",
@@ -117,7 +133,11 @@
    "differs_first": [],
    "findings": {
     "provider_token": 2
-   }
+   },
+   "token_projects": [
+    "kotlinconf",
+    "subtitleedit"
+   ]
   },
   "github-app-token": {
    "decision": "candidate (10)",
@@ -126,7 +146,8 @@
    "findings": {
     "placeholder": 1,
     "placeholder+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "github-fine-grained-pat": {
    "decision": "candidate (10)",
@@ -134,7 +155,8 @@
    "differs_first": [],
    "findings": {
     "provider_token+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "github-oauth": {
    "decision": "candidate (10)",
@@ -142,7 +164,8 @@
    "differs_first": [],
    "findings": {
     "placeholder+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "github-pat": {
    "decision": "candidate (10)",
@@ -150,7 +173,8 @@
    "differs_first": [],
    "findings": {
     "provider_token+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "github-refresh-token": {
    "decision": "candidate (10)",
@@ -158,49 +182,57 @@
    "differs_first": [],
    "findings": {
     "placeholder": 1
-   }
+   },
+   "token_projects": []
   },
   "gitlab-cicd-job-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-deploy-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-feature-flag-client-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-feed-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-incoming-mail-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-kubernetes-agent-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-oauth-app-secret": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-pat": {
    "decision": "candidate (10)",
@@ -208,85 +240,99 @@
    "differs_first": [],
    "findings": {
     "provider_token+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "gitlab-pat-routable": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-ptt": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-rrt": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-runner-authentication-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-runner-authentication-token-routable": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-scim-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "gitlab-session-cookie": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "grafana-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "grafana-cloud-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "grafana-service-account-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "harness-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "heroku-api-key-v2": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "infracost-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "jwt": {
    "decision": "candidate (10)",
@@ -294,19 +340,22 @@
    "differs_first": [],
    "findings": {
     "placeholder": 5
-   }
+   },
+   "token_projects": []
   },
   "maxmind-license-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "notion-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "npm-access-token": {
    "decision": "candidate (10)",
@@ -314,31 +363,36 @@
    "differs_first": [],
    "findings": {
     "provider_token+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "octopus-deploy-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "openai-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "planetscale-oauth-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "prefect-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "private-key": {
    "decision": "out: not_secret (9)",
@@ -348,99 +402,117 @@
     "not_secret": 1,
     "placeholder": 6,
     "provider_token+canary": 9
-   }
+   },
+   "token_projects": []
   },
   "pulumi-api-token": {
-   "decision": "enters (9)",
+   "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
-   }
+   },
+   "token_projects": [
+    "atuin"
+   ]
   },
   "pypi-upload-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "readme-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "rubygems-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "scalingo-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "sentry-user-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "settlemint-application-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "settlemint-personal-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "settlemint-service-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "shippo-api-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "shopify-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "shopify-custom-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "shopify-private-app-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "shopify-shared-secret": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-app-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-bot-token": {
    "decision": "candidate (10)",
@@ -448,43 +520,50 @@
    "differs_first": [],
    "findings": {
     "provider_token+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "slack-config-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-config-refresh-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-legacy-bot-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-legacy-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-legacy-workspace-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-user-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "slack-webhook-url": {
    "decision": "candidate (10)",
@@ -492,85 +571,22 @@
    "differs_first": [],
    "findings": {
     "placeholder+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "sourcegraph-access-token": {
-   "decision": "out: the engines differ (8)",
-   "differs": 5015,
-   "differs_first": [
-    [
-     "actual",
-     ".github/actions/release-notes/check/action.yml",
-     7,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/release-notes/generate/action.yml",
-     18,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/setup/action.yml",
-     22,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/setup/action.yml",
-     35,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/setup/action.yml",
-     42,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/setup/action.yml",
-     56,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/actions/setup/action.yml",
-     74,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/workflows/api-browser-test.yml",
-     28,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/workflows/api-browser-test.yml",
-     41,
-     "rules"
-    ],
-    [
-     "actual",
-     ".github/workflows/autofix.yml",
-     18,
-     "rules"
-    ]
-   ],
-   "findings": {
-    "chosen_secret": 1,
-    "not_secret": 1,
-    "provider_token": 1,
-    "unlabelled": 3415
-   }
+   "decision": "candidate (10)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "token_projects": []
   },
   "square-access-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "stripe-access-token": {
    "decision": "candidate (10)",
@@ -579,25 +595,28 @@
    "findings": {
     "placeholder": 4,
     "placeholder+canary": 1
-   }
+   },
+   "token_projects": []
   },
   "twilio-api-key": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   },
   "vault-batch-token": {
    "decision": "candidate (10)",
    "differs": 0,
    "differs_first": [],
-   "findings": {}
+   "findings": {},
+   "token_projects": []
   }
  },
  "seconds": {
-  "daodan": 42.640000000000015,
-  "rules": 55.67000000000002
+  "daodan": 46.160000000000025,
+  "rules": 52.68999999999999
  },
- "time_ratio": 1.31,
+ "time_ratio": 1.14,
  "unlabelled": 0
 }

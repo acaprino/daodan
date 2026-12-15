@@ -30,15 +30,19 @@ catalogue with Daodan's register:
 - **Secretlint**: its built-in presets and rules, by id (`secretlint` in `data/secret-rules.json`).
 - **gitleaks**: rules of its catalogue (`config/gitleaks.toml` at `patterns.VERSION`, MIT), by id (`gitleaks`), read
   as data at `patterns.SHA256`: nothing of gitleaks is installed or run. `convert` writes a rule for Secretlint's
-  built-in `@secretlint/secretlint-rule-pattern` only in the two forms both engines read the same way: a token rule
-  of gitleaks's `GenerateUniqueTokenRegex`, written so the match is the token alone, and an expression without a
-  capturing group. Its `entropy`, `allowlists`, `path` and the catalogue's global allowlist are dropped. A rule enters
-  by id only after [the measure](../../benchmarks/secret-detection/README.md#gitleakss-rules-in-secretlints-engine).
+  built-in `@secretlint/secretlint-rule-pattern` only in two forms: a token rule of gitleaks's
+  `GenerateUniqueTokenRegex`, written so the match is the token alone, and an expression without a capturing group,
+  each with the rule's `keywords`. Its `entropy`, `allowlists`, `path` and the catalogue's global allowlist are not
+  written: without an allowlist a rule masks more, never less. A rule enters by id only after
+  [the measure](../../benchmarks/secret-detection/README.md#gitleakss-rules-in-secretlints-engine), and the pinned
+  Secretlint, which compiles with the flag `u`, loads every rule `convert` writes (a test on Modal).
 - **Daodan's own** (`patterns`): entries in the options format of the pattern rule, for a documented shape seen in at
   least two projects that neither Secretlint nor gitleaks reads.
 
 `daodan secrets build` writes `daodan/data/secretlintrc.json`, the configuration `secret_mask` names, from the
-register and the catalogue; `check` says where they disagree, without the network.
+register and the catalogue, with the catalogue's version and sha256 under `gitleaks`. `check`, without the network,
+says where the file is not what `build` writes: all of it but the expressions and keywords of gitleaks's rules,
+which only the catalogue gives.
 
 ## Commands
 
@@ -49,11 +53,11 @@ daodan secrets classify <path> [<path> ...]
 python -m daodan.secrets check | build [--toml FILE] | classify <path> ...
 ```
 
-`check` validates the data files, a fixed set of sample names and that `secretlintrc.json` is what
-`secret-rules.json` names; it prints `daodan.secrets: ok (7 env patterns, <n> secret patterns)` and exits 0, or prints
+`check` validates the data files, a fixed set of sample names and that `secretlintrc.json` is what `build` writes
+(above); it prints `daodan.secrets: ok (7 env patterns, <n> secret patterns)` and exits 0, or prints
 the problems on standard error and exits 1. `build` downloads gitleaks's catalogue over HTTPS only (capped at 1 MiB),
 or reads `--toml FILE`; in both cases its SHA-256 must equal `patterns.SHA256`. It writes `secretlintrc.json`, then
-runs `check`. `classify` prints one JSON object keyed by each path as
+runs `check`; a download that fails is one line on standard error and exit 1. `classify` prints one JSON object keyed by each path as
 given, with `kind`, `pattern`, `env` and `example`, and exits 0. Without a subcommand the help is printed and the exit
 code is 2.
 
@@ -72,12 +76,16 @@ text are masked by Secretlint where the text leaves for a model (`daodan.core.se
 `env_patterns` and `env_examples`. A file with another schema is refused at import.
 
 `data/secret-rules.json`, schema `daodan/secret-rules/v1`, kept by hand: `secretlint`, `gitleaks` and `patterns`, as
-above. Updating gitleaks means changing `VERSION` and `SHA256` in `patterns.py`, running `daodan secrets build`, and
-measuring again ([Following gitleaks upstream](../../docs/upstream-gaps.md#following-gitleaks-upstream)).
+above. Updating gitleaks means changing `VERSION` and `SHA256` in `patterns.py`, running `daodan secrets build`,
+measuring again and running the real-tool tests on Modal
+([Following gitleaks upstream](../../docs/upstream-gaps.md#following-gitleaks-upstream)).
 
 ## Tests
 
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, the forms `convert` writes and the
-ones it refuses, the configuration it joins and `check` on a stale one.
+ones it refuses, the configuration it joins, `check` on a file `build` would not write and `build` when the download
+fails. On Modal, `test_the_real_secretlint_compiles_every_rule_convert_writes` (in
+`tests/test_codebase_map_host_programs.py`) loads every rule `convert` writes in the pinned Secretlint and compares
+`secretlintrc.json` with what `build` writes from the catalogue.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.

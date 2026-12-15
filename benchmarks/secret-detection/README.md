@@ -125,9 +125,9 @@ its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs
   file, line and hash, so it can be checked again.
 - This first run was made in a disposable cloud container, not on Modal: nothing of a project ran, but the measure
   that holds the result is to be run again on Modal with the command above.
-- In this first run `measure.py` read Secretlint's ranges one unit off in a file that starts with a byte order mark,
-  which Secretlint skips; the next measure found it and `measure.py` now skips it too. The hashes of those findings in
-  `results/corpus.json` carry the offset. A group joins on file and line as well as on the value, so the counts hold.
+- `measure.py` read Secretlint's ranges one unit off in a file that starts with a byte order mark, which Secretlint
+  skips; the measure of gitleaks's rules found it (a key in such a file) and `measure.py` now skips it too. No finding
+  of `daodan` or `canary` in `results/corpus.json` is in such a file, so the first measure is untouched.
 
 ## gitleaks's rules in Secretlint's engine
 
@@ -143,35 +143,45 @@ Daodan. Which of gitleaks's rules can enter?
 
 **Conversion.** The source is gitleaks 8.30.1's `config/gitleaks.toml` (MIT), pinned by sha256, with 222 rules.
 Secretlint's pattern rule reads JavaScript expressions and masks the whole match, while gitleaks keeps the secret in
-a group of an RE2 expression. `patterns.convert` writes a rule only in the two forms where both engines read the
-same thing:
+a group of an RE2 expression. `patterns.convert` writes a rule only in two forms:
 
 - a token rule made by gitleaks's `GenerateUniqueTokenRegex` (`cmd/generate/config/utils/generate.go`:
   `\b(` + token + `)(?:[\x60'"\s;]|\\[nr]|$)`). The group becomes `(?:`, and the closing alternatives become a
   lookahead `(?=`, so the match is the token alone;
 - an expression without a capturing group, whose match is the secret.
 
-In both forms a leading `(?i)` becomes the flag `i`. Any other rule stays out with its reason: a capturing group
-inside a wider match, or a construct that RE2 and JavaScript read differently (a POSIX class `[[:`, `\p`, `\z`,
-`\A`, `\Q`, `\x{`, a flag group other than a leading `(?i)`, a named group). What Secretlint's pattern rule cannot
-express is dropped, and the corpus counts what that costs: the rule's `entropy`, its `allowlists` and `path`, and
-the global `[allowlist]`. `keywords` are not copied, because Secretlint finds them in the expression, as it does for
-every pattern.
+In both forms a leading `(?i)` becomes the flag `i`, and the rule's `keywords` go with it: the pattern rule, like
+gitleaks, runs an entry only on a file that holds one of them. Any other rule stays out with its reason: a capturing
+group inside a wider match, or a construct that RE2 and JavaScript read differently (a POSIX class `[:…:]`, `\p`,
+`\z`, `\A`, `\Q`, `\x{`, a flag group other than a leading `(?i)`, a named group). Secretlint compiles every
+expression with the flags `ug`, stricter than RE2 and than Python, which `convert` uses to count groups: the pinned
+executable itself says that each rule `convert` writes compiles (`test_the_real_secretlint_compiles_every_rule_convert_writes`,
+on Modal). A written expression can still read otherwise in the two engines, and rule 8 measures it: JavaScript's
+`\s` also takes the vertical tab and the Unicode spaces, its `.` does not take `\r`, U+2028 or U+2029, and with `iu`
+U+017F and U+212A count as `s` and `k`. Not written, and counted by the corpus: the rule's `entropy`, its
+`allowlists` and `path`, and the global `[allowlist]`. An allowlist only takes findings away, so without it a rule
+masks more, never less; the pattern rule's `allows` could hold an allowlist's expressions on the secret, not its
+paths or its `condition`.
 
 **Measure.** On the same 80 projects and on the seeded values (`measure_rules.py`):
 
 - `rules`: Secretlint 14.1.0 with Daodan's configuration plus every converted rule, each named `gitleaks:<id>`;
-- `gitleaks_bare`: gitleaks 8.30.1 with the same rules, without their entropy and allowlists, without the global
-  allowlist and without decoding (`--max-decode-depth 0`). It is the reference for «the same meaning».
+- `gitleaks_bare`: gitleaks 8.30.1 with the same expressions and keywords, without their entropy and allowlists,
+  without the global allowlist and without decoding (`--max-decode-depth 0`). It is the reference for «the same
+  meaning».
 
 A finding of a converted rule gets a label, as above, when the canary preset (what Daodan's configuration finds
 since the move to 14.1.0) has no finding at the same place or with the same value. The time Secretlint takes on
 each project is recorded, with Daodan's configuration and with the converted rules.
 
 ```sh
-python -I benchmarks/secret-detection/measure_rules.py <work> --out benchmarks/secret-detection/results/rules.json
-python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <work>/rules-queue.jsonl
+python -I benchmarks/secret-detection/measure_rules.py <work> --seeded <work>/seeded --out benchmarks/secret-detection/results/rules.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <work>/rules-queue.jsonl --out benchmarks/secret-detection/results/rules-summary.json
 ```
+
+It reads what `measure.py` and `seeded.py` leave in `<work>`. The measure that holds the result runs on Modal, all
+four steps in one command, since the raw findings stay in the container:
+`modal run tests/modal_pytest.py --command "bash -c 'w=/tmp/work; python -I benchmarks/secret-detection/measure.py $w && python -I benchmarks/secret-detection/seeded.py $w && python -I benchmarks/secret-detection/measure_rules.py $w --seeded $w/seeded --out benchmarks/secret-detection/results/rules.json && python -I benchmarks/secret-detection/measure_rules.py $w --report --out benchmarks/secret-detection/results/rules-summary.json'" --fetch benchmarks/secret-detection/results/rules-summary.json`.
 
 **Decision rule**, written on 15 December 2026 before this measure:
 
@@ -179,39 +189,56 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <
    is never rewritten by hand.
 8. A candidate means the same in both engines when `rules` and `gitleaks_bare` find the same values on the same lines
    of the text files, on the corpus and on the seeded values. One that differs stays out, with its cases.
-9. A candidate that means the same enters `secret-rules.json`, by its id, when on the corpus it finds at least one
-   `provider_token` that the canary preset misses, and no `not_secret`.
-10. A candidate with no `not_secret` that finds nothing the canary preset misses stays a candidate. It is listed with
-    the result, and enters when a later measure (the monthly review) finds it needed.
+9. A candidate that means the same enters `secret-rules.json`, by its id, when on the corpus it finds a
+   `provider_token` that the canary preset misses in at least 2 projects, and no `not_secret`.
+10. Any other candidate with no `not_secret` stays a candidate. It is listed with the result, and enters when a later
+    measure (the monthly review) finds it needed.
+
+Rules 9 and 10 were corrected on 15 December 2026, after the measure and before anything was released: 9 asked for
+one `provider_token`, which lets in a rule for a token seen in one project, against «Niente overfitting» of
+`AGENTS.md` and rules 2 and 11 above; 10 named only the rules that find nothing the canary preset misses, and left
+out those that find placeholders only.
 11. A rule of Daodan's own (`patterns` in `secret-rules.json`) enters only for a documented shape seen in at least 2
     projects that neither Secretlint nor gitleaks reads.
 12. If Secretlint with the converted rules takes more than 1.5 times its time with Daodan's configuration alone on the
     corpus, the rules do not enter and the choice goes to the owner.
 
-**Result**, measured on 15 December 2026 on the same 80 projects and the 71 seeded values
-([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)).
+**Result**, measured on 15 December 2026 on the same 80 projects and the 71 seeded values, in a disposable cloud
+container and not on Modal, like the first measure: to be run again there with the command above
+([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)). An earlier
+run the same day wrote no `keywords` and timed the seeded values with the corpus; an independent review found both,
+and the rules 9 and 10 above.
 
-- **7.** `convert` writes 81 of gitleaks's 222 rules. It refuses 141: 98 keep the secret in a group inside a wider
-  match (mostly the `keyword = value` rules), 42 use a construct JavaScript reads otherwise (29 a `(?i` that does not
-  lead, 6 `(?-i`, 4 `\z`, one each `[[:`, `(?P<` and `(?s`), and one is a rule on file paths.
-- **8.** 80 of the 81 find the same values on the same lines in both engines, on the corpus and on the seeded values.
-  `sourcegraph-access-token` differs in 5,015 places: its third alternative, 40 hexadecimal characters, runs only
-  where gitleaks's `keywords` are in the file, and Secretlint finds no keyword in an alternative without a literal.
-  It stays out, and its 3,415 findings (mostly commit hashes) are not labelled.
-- **9.** Two rules enter `secret-rules.json`. `gcp-api-key` finds the Google API keys of `kotlinconf`
-  (`google-services.json`) and `subtitleedit` (a C# constant), and `pulumi-api-token` finds the Pulumi token of
-  `atuin`. `private-key` stays out: one `not_secret` in `localsend`, a test that asserts on a
-  `-----BEGIN PRIVATE KEY-----` line, which its expression joins to a later `KEY-----`.
-- **10.** 77 rules stay candidates. 66 find nothing on the corpus. 11 find only placeholders (`jwt`, `stripe-access-token`,
-  `github-refresh-token`, `github-app-token`) or tokens the canary preset already finds (GitHub, GitLab, npm, Slack).
-- **11.** No rule of Daodan's own: Google OAuth secrets (`GOCSPX-`), PostHog and Vault's legacy tokens are one project
-  each.
-- **12.** With all 81 converted rules, Secretlint took 55.7 s on the corpus, against 42.6 s with Daodan's
-  configuration (1.31 times, the faster of two alternating runs per project). The two rules that enter cost less.
+- **7.** `convert` writes 81 of gitleaks's 222 rules, and the pinned Secretlint loads all 81. It refuses 141: 98 keep
+  the secret in a group inside a wider match (mostly the `keyword = value` rules), 42 use a construct JavaScript
+  reads otherwise (29 a `(?i` that does not lead, 6 `(?-i`, 4 `\z`, one each `[:`, `(?P<` and `(?s`), and one is a
+  rule on file paths.
+- **8.** The 81 find the same values on the same lines in both engines. 27 find something on the corpus or the
+  seeded values; the other 54 find nothing in either engine, so for them rule 8 holds only on nothing, and each is
+  measured again before it can enter (rule 9 asks for findings). In the earlier run, without its keywords,
+  `sourcegraph-access-token` ran on every file and found 5,015 values gitleaks did not (mostly commit hashes, in
+  files without its keywords); with them it finds nothing in either engine.
+- **9.** One rule enters `secret-rules.json`: `gcp-api-key`, for the Google API keys of `kotlinconf`
+  (`google-services.json`) and `subtitleedit` (a C# constant). `pulumi-api-token` finds the Pulumi token of `atuin`
+  alone: one project, so it stays a candidate and the token a gap, as in the table of the first measure.
+  `private-key` stays out: one `not_secret` in `localsend`, a test that asserts on a `-----BEGIN PRIVATE KEY-----`
+  line, which its expression joins to a later `KEY-----`.
+- **10.** 79 rules stay candidates. 67 find nothing on the corpus. 11 find only placeholders (`jwt`,
+  `stripe-access-token`, `github-refresh-token`, `github-app-token`) or tokens the canary preset finds too (GitHub,
+  GitLab, npm, Slack), and `pulumi-api-token` one project. A group joins by value as well as by place, so a token the
+  canary preset finds elsewhere counts as found: the GitLab token of `atuin` right after an escaped `\n` is one the
+  canary preset misses there, a context miss of Secretlint's rule (rule 1: an issue upstream, and a row of
+  [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#register-of-forks-and-gaps)). One project, so `gitlab-pat`
+  stays a candidate either way.
+- **11.** No rule of Daodan's own: Google OAuth secrets (`GOCSPX-`), PostHog and Vault's legacy tokens are one
+  project each.
+- **12.** With all 81 converted rules, Secretlint took 52.7 s on the corpus, against 46.2 s with Daodan's
+  configuration (1.14 times, the faster of two alternating runs per project; the seeded values are not counted).
 
-Of the 12 `provider_token` values Daodan missed, these two rules find 3. Still missed: the three PKCS#12 files
-(binary), the base64 key block of `bank-of-anthos` (two places), `GOCSPX-`, PostHog and Vault (one project each),
-and the Google API key of `kotlinconf`'s `GoogleService-Info.plist`. gitleaks's own rule misses that one too:
+Of the 12 `provider_token` values Daodan missed, `gcp-api-key` finds 2. Still missed: the three PKCS#12 files
+(binary), the base64 key block of `bank-of-anthos` (two places), `GOCSPX-`, PostHog, Pulumi and Vault (one project
+each), and the Google API key of `kotlinconf`'s `GoogleService-Info.plist`. gitleaks's own rule misses that one too:
 its token must be followed by a quote, a space, `;`, an escaped line break or the end, and in a property list `<`
-follows it. That is a gap of gitleaks's rule, for an issue upstream; the rule proposed to Secretlint
-(`google-api-key`, which ends the key at any character that is not a letter, a digit, `_` or `-`) finds it.
+follows it. That is a gap of gitleaks's rule, for an issue upstream and a row of the same register; the rule
+proposed to Secretlint (`google-api-key`, which ends the key at any character that is not a letter, a digit, `_` or
+`-`) finds it.

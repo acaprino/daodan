@@ -118,7 +118,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ## gitleaks (rules in the secret masking configuration)
 
-`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/gitleaks.toml` of [gitleaks](https://github.com/gitleaks/gitleaks), at the version and sha256 of `patterns.VERSION` and `patterns.SHA256`. It holds, for each rule id `daodan/secrets/data/secret-rules.json` names, that rule's expression in the form Secretlint's pattern rule reads; no code of gitleaks is copied or executed.
+`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/gitleaks.toml` of [gitleaks](https://github.com/gitleaks/gitleaks), at the version and sha256 of `patterns.VERSION` and `patterns.SHA256`. It holds, for each rule id `daodan/secrets/data/secret-rules.json` names, that rule's expression in the form Secretlint's pattern rule reads and its keywords; no code of gitleaks is copied or executed.
 
 ```
 MIT License

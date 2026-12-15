@@ -1,6 +1,7 @@
 """Daodan's single module for environment configuration files and for the secret rules Secretlint runs (`daodan.secrets`).
 
-Zero dependencies on `daodan.core`: standard library plus the Linguist catalogue in `daodan.formats`. Used by
+Zero dependencies on `daodan.core`: standard library plus `daodan.formats` (the Linguist catalogue, and the pinned
+download `catalog._download` that fetches gitleaks's catalogue for `patterns.build`). Used by
 `daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
 environment file everywhere. Callers pass already-discovered names or paths and receive a typed `Classification`.
 
@@ -38,6 +39,7 @@ import argparse
 from collections.abc import Iterable
 from dataclasses import dataclass
 import fnmatch
+import http.client
 import json
 from pathlib import Path, PurePosixPath
 import shlex
@@ -221,7 +223,7 @@ def main(
 ) -> int:
     out = sys.stdout if stdout is None else stdout
     err = sys.stderr if stderr is None else stderr
-    parser = argparse.ArgumentParser(prog=prog, description="Daodan secret and environment file classifier.")
+    parser = argparse.ArgumentParser(prog=prog, description="Daodan's environment files and secret rules.")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("check", help="validate secret-files.json, classification invariants and the secret rules")
     build = sub.add_parser("build", help="write data/secretlintrc.json from secret-rules.json and gitleaks's catalogue")
@@ -234,7 +236,7 @@ def main(
     if args.command == "build":
         try:
             patterns.build(args.toml)
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:  # what the download raises after its retries
             print(f"daodan secrets build: {error}", file=err)
             return 1
     if args.command in ("check", "build"):

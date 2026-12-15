@@ -5,9 +5,9 @@
 
 Measure: on each case of `measure.CASES`, fetched as `measure.py` does, Secretlint 14.1.0 with Daodan's configuration
 (`daodan`, timed) and with that configuration plus every rule `daodan.secrets.patterns.convert` writes from gitleaks's
-catalogue (`rules`, timed), and gitleaks 8.30.1 with the same rules without their entropy and allowlists, without the
-global allowlist, a project's `.gitleaksignore` or `gitleaks:allow` and decoding (`gitleaks_bare`). Nothing of a
-project runs. The raw findings stay in `<work>/<case>/rules.json`; the results hold no value. `--seeded` adds the
+catalogue (`rules`, timed), and gitleaks 8.30.1 with the same expressions and keywords, without their entropy and
+allowlists, the global allowlist, a project's `.gitleaksignore` or `gitleaks:allow` and decoding (`gitleaks_bare`).
+Nothing of a project runs; it needs `measure.py`'s fetch and its `<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/rules.json`; the results hold no value. `--seeded` adds the
 folder `seeded.py` writes as the case `seeded`.
 
 Report: the findings of each converted rule, grouped with the canary preset's findings of `measure.py`
@@ -59,7 +59,8 @@ def configurations(work: Path, catalogue: dict, converted: dict) -> tuple[Path, 
     rules = {rule["id"]: rule for rule in catalogue["rules"]}
     register = dict(patterns.load(), gitleaks=sorted(converted), patterns=[])
     secretlintrc = work / "rules.secretlintrc.json"
-    secretlintrc.write_text(json.dumps(patterns.configuration(register, rules), indent=1), encoding="utf-8")
+    secretlintrc.write_text(json.dumps(patterns.configuration(register, patterns.entries(register, rules)), indent=1),
+                            encoding="utf-8")
     lines = []
     for rule_id in sorted(converted):
         expression = rules[rule_id]["regex"]
@@ -144,11 +145,13 @@ def report_all(arguments) -> int:
     results = json.loads((HERE / "results" / "rules.json").read_text(encoding="utf-8"))
     per_rule: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     differs: dict[str, list] = collections.defaultdict(list)
+    projects: dict[str, set] = collections.defaultdict(set)  # rule 9: the projects of its tokens the canary misses
     raws, queue, seconds = {}, [], collections.Counter()
     for case, row in results["cases"].items():
         if "error" in row:
             continue
-        seconds.update(row["seconds"])
+        if case != "seeded":  # rule 12 times the corpus
+            seconds.update(row["seconds"])
         raws[case] = raw = json.loads((work / case / "rules.json").read_text(encoding="utf-8"))
         bare = {(item["rule"], item["file"], item["line"], item["sha256"]) for item in raw["gitleaks_bare"]}
         ours = {(item["rule"].rsplit("gitleaks:", 1)[1], item["file"], item["line"], item["sha256"])
@@ -171,6 +174,8 @@ def report_all(arguments) -> int:
             missed = "canary" not in group["scanners"]
             for rule in rules:
                 per_rule[rule][(label or "unlabelled") + ("" if missed else "+canary")] += 1
+                if missed and label == "provider_token":
+                    projects[rule].add(case)
             if label is None and any(rule not in differs for rule in rules):  # rule 8 decides the others
                 project = work / case / "project"
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
@@ -185,11 +190,12 @@ def report_all(arguments) -> int:
             decision = "out: not_secret (9)"
         elif any(label.startswith("unlabelled") for label in counts):
             decision = "pending: unlabelled findings"
-        elif counts["provider_token"]:
+        elif len(projects[rule]) >= 2:
             decision = "enters (9)"
         else:
             decision = "candidate (10)"
         decisions[rule] = {"decision": decision, "findings": dict(sorted(counts.items())),
+                           "token_projects": sorted(projects[rule]),
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
     summary = {"gitleaks": results["gitleaks"], "refused": len(results["refused"]),
                "converted": len(results["converted"]), "seconds": dict(seconds),

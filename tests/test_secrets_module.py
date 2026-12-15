@@ -285,6 +285,7 @@ def test_a_gitleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_
 
     entry = patterns.convert({"id": "sample", "regex": regex})
     assert entry == {"name": "gitleaks:sample", "patterns": [pattern]}
+    assert patterns.convert({"id": "sample", "regex": regex, "keywords": ["k_"]})["keywords"] == ["k_"]
     body, flags = pattern[1:].rsplit("/", 1)
     match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)  # Python reads these forms as JavaScript does
     assert match and match.group(0) == secret
@@ -293,7 +294,8 @@ def test_a_gitleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_
 @pytest.mark.parametrize("rule, reason", [
     ({"id": "p", "path": r"\.p12$"}, "no expression"),
     ({"id": "g", "regex": r"(?i)password\s*=\s*([a-z]{8,})"}, "a group inside a wider match"),
-    ({"id": "u", "regex": r"\b(pat[[:alnum:]]{14})" + TOKEN_TAIL}, "`[[:`"),
+    ({"id": "u", "regex": r"\b(pat[[:alnum:]]{14})" + TOKEN_TAIL}, "`[:`"),
+    ({"id": "v", "regex": r"\b(tok_[a-f[:digit:]]{10})" + TOKEN_TAIL}, "`[:`"),
     ({"id": "f", "regex": r"dp\.pt\.(?i)[a-z0-9]{43}"}, "`(?i`"),
     ({"id": "z", "regex": r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)"}, r"`\z`"),
     ({"id": "n", "regex": r"\bZXlK(?P<alg>aGJHY2lPaU)"}, "`(?P`"),
@@ -305,27 +307,52 @@ def test_a_gitleaks_rule_both_engines_would_read_otherwise_is_refused_with_its_r
     assert reason in patterns.convert(rule)
 
 
-def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_stale(tmp_path, monkeypatch):
+def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not_what_build_writes(tmp_path,
+                                                                                                    monkeypatch):
     from daodan.secrets import patterns
 
     assert patterns.check() == []
     own = {"name": "daodan:sample", "patterns": ["/smp_[a-z]{20}/"]}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"], "gitleaks": ["github-pat"],
                 "patterns": [own]}
-    rules = {"github-pat": {"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}"}, "bad": {"id": "bad", "path": "x"}}
-    assert patterns.configuration(register, rules) == {"rules": [
-        {"id": "@secretlint/secretlint-rule-preset-recommend"},
-        {"id": patterns.PATTERN_RULE, "options": {"patterns": [
-            {"name": "gitleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"]}, own]}}]}
+    rules = {"github-pat": {"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"]},
+             "bad": {"id": "bad", "path": "x"}}
+    built = patterns.configuration(register, patterns.entries(register, rules))
+    assert built == {"gitleaks": {"version": patterns.VERSION, "url": patterns.URL, "sha256": patterns.SHA256},
+                     "rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"},
+                               {"id": patterns.PATTERN_RULE, "options": {"patterns": [
+                                   {"name": "gitleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"],
+                                    "keywords": ["ghp_"]}, own]}}]}
     for missing in ("absent", "bad"):
         with pytest.raises(ValueError, match=missing):
-            patterns.configuration(dict(register, gitleaks=[missing]), rules)
-    stale = tmp_path / "secretlintrc.json"
-    stale.write_text(json.dumps({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}), encoding="utf-8")
-    monkeypatch.setattr(patterns, "CONFIG", stale)
+            patterns.entries(dict(register, gitleaks=[missing]), rules)
+    written = tmp_path / "secretlintrc.json"
+    monkeypatch.setattr(patterns, "CONFIG", written)
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
-    assert patterns.check() == ["secretlintrc.json is not what secret-rules.json names: run `daodan secrets build`"]
+    written.write_text(json.dumps(built), encoding="utf-8")
+    assert patterns.check() == []
+    stale = "secretlintrc.json is not what `daodan secrets build` writes from secret-rules.json and gitleaks"
+    turned_off = json.loads(json.dumps(built))
+    turned_off["rules"][1]["disabled"] = True  # a key Secretlint honours, which the register never writes
+    older = dict(built, gitleaks=dict(built["gitleaks"], version="8.0.0"))
+    for changed in ({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}, turned_off, older,
+                    {"rules": ["@secretlint/secretlint-rule-preset-recommend"]}, [built]):
+        written.write_text(json.dumps(changed), encoding="utf-8")
+        assert patterns.check()[0].startswith(stale), changed
     other = tmp_path / "gitleaks.toml"
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):
         patterns.catalogue(other)
+
+
+def test_build_says_in_one_line_when_the_catalogue_cannot_be_fetched(monkeypatch):
+    import http.client
+    from daodan.formats import catalog
+
+    def cut_short(*_args, **_kwargs):
+        raise http.client.IncompleteRead(b"[[rules]]", 1000)  # what the download raises after its retries
+
+    monkeypatch.setattr(catalog, "_download", cut_short)
+    said = io.StringIO()
+    assert secrets.main(["build"], stderr=said) == 1
+    assert said.getvalue().startswith("daodan secrets build: IncompleteRead")

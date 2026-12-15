@@ -645,8 +645,7 @@ TWO_KINDS = ("# café \U0001F600 — two secrets\n"
              f"KEY = '''\n-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n"
              "-----END RSA PRIVATE KEY-----\n'''\nprint('è fine')\n")
 GOOGLE_KEY = "AIza" + "SyDaodan" + "x7" * 13 + "Q"  # joined here, so no scanner of this repository reads a key
-PULUMI_TOKEN = "pul-" + "0a1b2c3d4e" * 4
-GITLEAKS_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\nPULUMI_ACCESS_TOKEN={PULUMI_TOKEN};\n'
+GITLEAKS_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\n'
 
 
 def _masked_exactly(text: str, masked: str, secret: str) -> None:
@@ -665,7 +664,7 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     the claim. The claim, which passes or fails the test: started by Daodan in the project holding every vector,
     with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
     two secrets of different kinds after non-ASCII characters it masks each exactly where it stands. The rules taken
-    from gitleaks mask the token alone: the quote and the semicolon after it stay."""
+    from gitleaks mask the token alone: the quote after it stays."""
     import warnings
     from daodan.core import secret_mask
     project, mark, checked = trapped
@@ -688,11 +687,33 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     assert two["text"].startswith("# café \U0001F600 — two secrets\nTOKEN = \"\U0001F600 *")
     assert two["text"].endswith("print('è fine')\n")
     taken = secret_mask.masked(GITLEAKS_RULES, "settings.json")
-    assert taken["found"] == 2 and taken["kinds"] == ["@secretlint/secretlint-rule-pattern"], taken
-    for secret in (GOOGLE_KEY, PULUMI_TOKEN):
-        _masked_exactly(GITLEAKS_RULES, taken["text"], secret)
-        after = GITLEAKS_RULES.index(secret) + len(secret)
-        assert taken["text"][after] == GITLEAKS_RULES[after], taken["text"]
+    assert taken["found"] == 1 and taken["kinds"] == ["@secretlint/secretlint-rule-pattern"], taken
+    _masked_exactly(GITLEAKS_RULES, taken["text"], GOOGLE_KEY)
+    after = GITLEAKS_RULES.index(GOOGLE_KEY) + len(GOOGLE_KEY)
+    assert taken["text"][after] == GITLEAKS_RULES[after], taken["text"]
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_SECRETLINT"), reason="DAODAN_SECRETLINT names no real executable")
+def test_the_real_secretlint_compiles_every_rule_convert_writes(tmp_path, monkeypatch):
+    """Secretlint compiles each expression of its pattern rule with the flags `ug`, stricter than the Python reading
+    of `convert`: every rule `convert` writes from the pinned catalogue (downloaded, checked by sha256) loads in the
+    pinned executable, so a catalogue update cannot write a configuration that withholds every text. And
+    `secretlintrc.json` is what `daodan secrets build` writes from it: the expressions and keywords `check` cannot
+    read without the catalogue."""
+    from daodan.core import secret_mask
+    from daodan.secrets import patterns
+    rules = {rule["id"]: rule for rule in patterns.catalogue()["rules"]}
+    register = patterns.load()
+    assert json.loads(patterns.CONFIG.read_text(encoding="utf-8")) == patterns.configuration(
+        register, patterns.entries(register, rules))
+    written = [entry for rule in rules.values() if isinstance(entry := patterns.convert(rule), dict)]
+    every = tmp_path / "every.secretlintrc.json"
+    every.write_text(json.dumps({"rules": [{"id": patterns.PATTERN_RULE, "options": {"patterns": written}}]}),
+                     encoding="utf-8")
+    program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
+    monkeypatch.setattr(secret_mask, "executable", lambda: program)
+    monkeypatch.setattr(secret_mask, "CONFIG", every)
+    assert len(written) > 1 and secret_mask.masked("nothing to mask\n", "every.txt")["found"] == 0
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it

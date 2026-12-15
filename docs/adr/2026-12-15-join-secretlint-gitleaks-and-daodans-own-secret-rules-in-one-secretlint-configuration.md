@@ -9,7 +9,8 @@ Daodan masks the secrets of every text that leaves for a model with the pinned S
 ([Leave no project file out for its name and mask secrets](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 The measure of 15 December 2026 on 80 projects ([`benchmarks/secret-detection`](../../benchmarks/secret-detection/README.md))
 found no false positive of Secretlint and 12 provider tokens it missed. gitleaks, a second opinion there, found some of
-them (a Google API key in two projects, a Pulumi token), and keeps 222 rules as data in `config/gitleaks.toml` (MIT).
+them (a Google API key in two projects, a Pulumi token in one), and keeps 222 rules as data in `config/gitleaks.toml`
+(MIT).
 The owner's decision the same day: Daodan keeps a module of its own that joins Secretlint's rules with the others, as
 `daodan.formats` joins Linguist's catalogue with Daodan's register
 ([Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)), and
@@ -21,16 +22,20 @@ configuration, `@secretlint/secretlint-rule-pattern`.
 - `daodan.secrets` holds the rules Secretlint runs (`daodan/secrets/patterns.py`). Its register,
   `data/secret-rules.json`, kept by hand, names Secretlint's presets and rules by id (`secretlint`), gitleaks's rules
   by id (`gitleaks`) and Daodan's own expressions (`patterns`). `daodan secrets build`, a development tool, writes
-  `daodan/data/secretlintrc.json` from it, the configuration `secret_mask` names; `daodan secrets check` says where the
-  two disagree.
+  `daodan/data/secretlintrc.json` from it, the configuration `secret_mask` names, with the catalogue it was written
+  from; `daodan secrets check` says, without the network, where that file is not what `build` writes (all but the
+  expressions and keywords of gitleaks's rules, which a test on Modal compares).
 - gitleaks is data, never code: `config/gitleaks.toml` at a fixed version, checked by sha256. No gitleaks executable
   runs beside Secretlint: one engine scans and one mask covers what all the rules find.
-- `patterns.convert` writes a gitleaks rule for the pattern rule only in two forms both engines read the same way: a
-  token rule of gitleaks's `GenerateUniqueTokenRegex`, written with a lookahead so the match, and so the mask, is the
-  token alone; and an expression without a capturing group. Any other rule is refused with its reason, never rewritten
-  by hand. A rule's entropy and allowlists, which the pattern rule cannot express, are dropped.
+- `patterns.convert` writes a gitleaks rule for the pattern rule only in two forms: a token rule of gitleaks's
+  `GenerateUniqueTokenRegex`, written with a lookahead so the match, and so the mask, is the token alone; and an
+  expression without a capturing group; each with the rule's `keywords`, which the pattern rule reads as gitleaks
+  does. Any other rule is refused with its reason, never rewritten by hand. Secretlint compiles with the flag `u`, so
+  the pinned executable says that every rule `convert` writes compiles (a test on Modal). A rule's entropy, which
+  the pattern rule cannot express, and its allowlists are not written: without them a rule masks more, never less.
 - A gitleaks rule enters by id only after the measure (rules 7 to 12 of the benchmark): it means the same in both
-  engines on the corpus and the seeded values, finds a provider token the canary preset misses and no `not_secret`.
+  engines on the corpus and the seeded values, finds provider tokens the canary preset misses in at least two
+  projects, and no `not_secret`.
   A rule of Daodan's own enters only for a documented shape seen in at least two projects that neither tool reads.
 - Updates follow both upstreams ([Following gitleaks upstream](../upstream-gaps.md#following-gitleaks-upstream)).
 
@@ -47,16 +52,17 @@ configuration, `@secretlint/secretlint-rule-pattern`.
 
 ## Consequences
 
-- The first measure (15 December 2026) let in two of gitleaks's rules: `gcp-api-key` and `pulumi-api-token`, which
-  find 3 of the 12 provider tokens Daodan missed on 80 projects, with no false positive. Of the 222 rules, `convert`
-  writes 81 and both engines read 80 of them the same way; 77 stay candidates until a measure finds them needed.
-- What gitleaks checks besides the expression is lost: entropy and allowlists. The measure counts it for each rule
-  before it enters, and a rule that needs them to stay clean (as `sourcegraph-access-token` needs its keywords)
-  stays out.
+- The measure lets in one of gitleaks's rules, `gcp-api-key`, which finds 2 of the 12 provider tokens Daodan missed
+  on 80 projects, with no false positive. Of the 222 rules, `convert` writes 81 and both engines read all of them the
+  same way; 79 stay candidates until a measure finds them needed (`pulumi-api-token` finds a token in one project).
+- What gitleaks checks besides the expression and its keywords is lost: entropy and allowlists, so a rule masks more
+  than gitleaks reports, never less. The measure counts it for each rule before it enters.
 - `secret_mask` reports the rules taken from gitleaks as one kind, `@secretlint/secretlint-rule-pattern`: Secretlint
-  names the pattern only in the message, which quotes the secret.
-- A gap in a gitleaks rule is an issue upstream, as for Secretlint: its Google API key rule misses a key followed by
-  `<` (a property list), which the rule proposed to Secretlint finds.
+  names the pattern in `data.PATTERN_NAME`, which it masks with the secret unless `--no-maskSecrets` is given, and
+  Daodan keeps the masking on.
+- A gap in a gitleaks rule is an issue upstream and a row of [the register](../upstream-gaps.md#register-of-forks-and-gaps),
+  as for Secretlint: its Google API key rule misses a key followed by `<` (a property list), which the rule proposed
+  to Secretlint finds.
 - The masking now depends on two upstreams, each followed at every release and monthly.
 
 ## Evidence
