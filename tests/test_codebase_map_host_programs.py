@@ -897,6 +897,8 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     skip, ignore, gaps = stack_recognition.perimeter(project, sorted(_files(project)), ())
     assert gaps == []
     result = stack_analyser.run(project, skip_dirs=skip, ignore=ignore)
+    assert stack_analyser.npm_aliases([("app", "npm:@scope/lib@^2"), ("file", "npm:./trap.js")]) == [
+        {"name": "@scope/lib", "version": "^2"}, None]
     evidence = list(_all_evidence(result))
     warnings.warn(f"stack-analyser through stack_analyser.run: {len(evidence)} evidence rows, "
                   f"techs {result.get('techs')}", stacklevel=1)

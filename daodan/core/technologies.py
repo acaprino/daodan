@@ -37,10 +37,11 @@ from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
+from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 13  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 14  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -277,9 +278,10 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
-    for eco, pkg_name, pkg_path, pkg_line, _ in packages:
+    for eco, pkg_name, pkg_path, pkg_line, declaration in packages:
         if pkg_path and pkg_line:
-            declared.setdefault(pkg_path, []).append((eco, service_registry.package_key(eco, pkg_name), pkg_line))
+            name = versions.npm_alias_target(declaration) or pkg_name
+            declared.setdefault(pkg_path, []).append((eco, service_registry.package_key(eco, name), pkg_line))
     # The stack's perimeter is the snapshot's; what the pre-map leaves out besides (a submodule) is no sign of the project.
     found = [{**entry, "signs": [_placed(s, declared) for s in signs]} for entry in recognized["found"]
              if (signs := [s for s in entry["signs"] if not service_registry._is_excluded(s.get("path"), left_out)])]
@@ -362,6 +364,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             if not attached or _versions_only(pkg_path):
                 continue
             version = declaration.get("version")
+            package_name = versions.npm_alias_target(declaration)
             key = (eco, service_registry.package_key(eco, pkg_name), premap.package_variant(declaration),
                    pkg_path, declaration.get("group"), declaration.get("target"), declaration.get("alias"),
                    declaration.get("catalog"), version)
@@ -369,10 +372,12 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             scoped_package = targets[unit["id"]] if targets else {}
             if previous and not (previous.get("optional") and not scoped_package.get("optional")):
                 continue
-            reg_entry = (known_pkg.get((pkg_name.casefold(), pkg_path))
-                         or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
+            registry_name = package_name or pkg_name
+            reg_entry = (known_pkg.get((registry_name.casefold(), pkg_path))
+                         or known_pkg.get((service_registry.package_key(eco, registry_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
+                **({"package_name": package_name} if package_name else {}),
                 **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role",
                                               "catalog", "version_from", "conflicts") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},

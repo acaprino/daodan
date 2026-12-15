@@ -50,6 +50,34 @@ def test_runtime_preserves_requested_resolved_installed_and_registry_versions():
     assert transitive["installed_version"] == "17.0.2" and transitive["direct"] is False
 
 
+@pytest.mark.parametrize("name,release,matched", [("react", "18.3.1", True), ("react", "19.0.0", False),
+                                                  ("other", "18.3.1", False)])
+def test_alias_uses_the_registry_technology_and_only_its_matching_installation(tmp_path, name, release, matched):
+    from daodan.core import technologies
+
+    path = "web/package.json"
+    facts = {"packages": [{"ecosystem": "npm", "name": "pretty", "package_name": "react",
+                           "version": "^18", "declared_in": path + "#L4"}],
+             "node_installations": [{"root": "web", "observed_at": 123, "installed": [
+                 {"name": name, "alias": "pretty", "version": release, "direct": True, "location": "node_modules/pretty"}]}]}
+    unit = {"id": "web", "name": "web", "kind": "npm-package", "provenance": "build",
+            "paths": ["web"], "manifests": [path]}
+    sign = {"sign": "package", "strength": "declared", "value": "react", "path": path, "line": None}
+    recognized = {"found": [{"id": "react", "name": "React", "signs": [sign]}],
+                  "ran": ["stack-analyser"], "inputs_digest": "stack", "gaps": [], "checkers": []}
+    record = technologies.derive(tmp_path / "manifest.sqlite", {"entries": []}, facts, recognized=recognized,
+                                 inputs=("digest", "project", ".", {"modules": [unit]}))
+    view = app_view.premap(record, {}, {})
+    [technology] = view["technologies"]
+    assert technology["source"] == "web/package.json:4"
+    assert technology.get("version") == (release if matched else None)
+    request, *separate = view["units"][0]["dependencies"]
+    assert (request["name"], request["package_name"], request["version"]) == ("pretty", "react", "^18")
+    assert request.get("installed_version") == (release if matched else None)
+    assert [(row["name"], row["alias"], row["installed_version"]) for row in separate] == (
+        [] if matched else [(name, "pretty", release)])
+
+
 def test_python_transitive_uses_normalized_release_identity():
     module = {"resolved_libraries": [{"ecosystem": "pypi", "name": "other-lib", "version": "1.2", "direct": False,
                                       "path": "app/uv.lock"}],
@@ -92,6 +120,28 @@ def test_incompatible_lock_and_installation_cannot_satisfy_the_request(legacy):
     assert declared["state"] == "declared" and declared["version"] == "^3"
     assert resolved["state"] == "resolved" and resolved["resolved_version"] == "2.1.0"
     assert installed["state"] == "installed" and installed["installed_version"] == "1.0.0"
+
+
+def test_legacy_lock_has_no_evidence_for_an_explicit_alias_target():
+    declaration = {"ecosystem": "npm", "name": "pretty", "version": "^2", "path": "package.json",
+                   "locked_version": "2.1.0", "lock_path": "package-lock.json"}
+    [original] = app_view._dependencies({"libraries": [declaration]})
+    assert original["state"] == "declared_resolved"
+    requested, pin = app_view._dependencies({"libraries": [{**declaration, "package_name": "real"}]})
+    assert requested["state"] == "declared" and requested["package_name"] == "real"
+    assert pin["state"] == "resolved" and pin["name"] == "pretty"
+
+
+def test_the_same_alias_in_two_groups_joins_only_the_selected_target():
+    request = {"ecosystem": "npm", "name": "pretty", "version": "^2", "path": "package.json"}
+    selection = {"ecosystem": "npm", "name": "real", "alias": "pretty", "version": "2.1.0", "direct": True}
+    module = {"libraries": [{**request, "package_name": "other", "group": "peerDependencies"},
+                            {**request, "package_name": "real", "group": "devDependencies"}],
+              "resolved_libraries": [{**selection, "path": "package-lock.json"}],
+              "installed_libraries": [{**selection, "location": "node_modules/pretty"}]}
+    peer, dev = app_view._dependencies(module)
+    assert peer["state"] == "declared" and "installed_version" not in peer
+    assert (dev["resolved_name"], dev["resolved_version"], dev["installed_version"]) == ("real", "2.1.0", "2.1.0")
 
 
 @pytest.mark.parametrize("other", [{"target": "cfg(windows)"}, {"declared_in": "other/Cargo.toml"}])

@@ -1,5 +1,6 @@
 """The stack step supplies package facts, including declarations outside its technology catalogue."""
 import json
+from collections import Counter
 from unittest.mock import Mock
 
 import pytest
@@ -162,9 +163,8 @@ def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_
 
 @pytest.mark.parametrize("target,release,matched", [
     ("@scope/real", "2.1.0", True), ("@scope/real", "1.5.0", False), ("other", "2.1.0", False)])
-def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path, target, release, matched):
+def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path, monkeypatch, target, release, matched):
     from daodan.security import inventory
-    from collections import Counter
 
     manifest = snapshot_of(tmp_path, {
         "index.js": "export const app = 1",
@@ -175,7 +175,9 @@ def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path
     stack = stack_recognition.ensure(manifest)
     [request] = stack["packages"]
     assert request.get("version") == "^2"
+    monkeypatch.setattr(stack_analyser, "npm_aliases", Mock(side_effect=AssertionError("parsed an alias twice")))
     facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
+    stack_analyser.npm_aliases.assert_not_called()
     [declaration] = facts["packages"]
     assert not declaration.get("conflicts") and declaration["version"] == "^2"
     [unit] = technologies.ensure(manifest, facts=facts)["units"]
@@ -187,6 +189,46 @@ def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path
         evidence = list(inventory.inventory({"modules": modules}, facts, None, Counter()))
         assert [(name, version) for _, name, version, site in evidence if site["kind"] == "declared"] == (
             [] if matched else [("@scope/real", "^2")])
+
+
+def test_alias_groups_and_distinct_import_names_survive_the_merge(real_stack, tmp_path):
+    manifest = snapshot_of(tmp_path, {"package.json": json.dumps({
+        "dependencies": {"one": "npm:@scope/lib@^1", "two": "npm:@scope/lib@beta"},
+        "peerDependencies": {"one": "npm:another@^1"}})})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
+    assert sorted((p["name"], p["package_name"], p["group"], p["version"]) for p in facts["packages"]) == [
+        ("one", "@scope/lib", "dependencies", "^1"), ("one", "another", "peerDependencies", "^1"),
+        ("two", "@scope/lib", "dependencies", "beta")]
+    assert all(len(p["sources"]) == 2 and not p.get("conflicts") for p in facts["packages"])
+
+
+@pytest.mark.parametrize("manager,catalog", [("pnpm", "pnpm-workspace.yaml"), ("yarn", ".yarnrc.yml")])
+def test_catalog_alias_keeps_the_request_and_the_member_that_runs_the_cli(real_stack, tmp_path, manager, catalog):
+    from daodan.core.entry_points import react_router
+    from daodan.core.snapshot_store import open_snapshot
+
+    member = "web/package.json"
+    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}'})
+    stack_recognition.ensure(manifest)
+    report = {"repositories": {"local": {"packageFiles": {"npm": [
+        {"packageFile": catalog, "deps": [{"depName": "cli", "currentValue": "^7",
+            "currentRawValue": "npm:@react-router/dev@^7", "depType": f"{manager}.catalog.default"}]},
+        {"packageFile": member, "deps": [{"depName": "cli", "currentValue": "catalog:"}]},
+    ]}}}}
+
+    def replay(commands):
+        return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""} for _ in commands]
+
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages, premap.renovate), runner=replay)
+    [request] = facts["packages"]
+    assert (request["name"], request["package_name"], request["version"]) == ("cli", "@react-router/dev", "^7")
+    assert request["declared_in"] == catalog and request["used_in"] == [member + "#L1"]
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        context.stated = facts
+        [command] = react_router.commands(context)
+    assert (command["cwd"], command["argv"][-3]) == ("web", "react-router")
 
 
 def test_an_unconditional_reader_can_confirm_only_the_matching_variant():

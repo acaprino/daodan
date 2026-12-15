@@ -611,7 +611,8 @@ def test_declaration_only_scan_reaches_the_user_with_the_specific_release(local,
 @pytest.mark.parametrize("installed,available", [("2.1.0", "2.1.1"), ("2.1.1", "2.1.0"), ("2.1.0", "2.1.0"),
                                                   ("2.1.0", None)])
 def test_tag_moves_do_not_relabel_a_kiri_installation(local, installed, available):
-    declaration = {"ecosystem": "npm", "name": "chosen", "version": "latest", "path": "web/package.json"}
+    declaration = {"ecosystem": "npm", "name": "chosen", "package_name": "@scope/example",
+                   "version": "latest", "path": "web/package.json"}
     stack = {"modules": [{"id": "web", "libraries": [declaration]}]}
     package = {"name": "@scope/example", "alias": "chosen", "tag": "latest", "version": installed,
                "location": "node_modules/chosen", "direct": True, **({"available": available} if available else {})}
@@ -628,6 +629,53 @@ def test_tag_moves_do_not_relabel_a_kiri_installation(local, installed, availabl
     # A same-named dependency declared elsewhere remains independent.
     stack["modules"].append({"id": "other", "libraries": [{**declaration, "path": "other/package.json"}]})
     assert scan.report(local, stack, facts)["unresolved"][0]["evidence"]["module"] == "other"
+
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_alias_advisories_use_the_registry_name_and_keep_the_local_site(local, projected):
+    request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/example", "version": "^2"}
+    stack = {"modules": [{"id": "web", "libraries": [{**request, "path": "web/package.json"}]}] if projected else []}
+    pin = {"name": "another", "version": "2.1.0", "location": "node_modules/pretty", "path": "web/package-lock.json"}
+    facts = {"packages": [{**request, "declared_in": "web/package.json#L4"}],
+             "node_declarations": [{"locked": [pin]}]}
+
+    report = scan.report(local, stack, facts)
+    [missing] = report["unresolved"]
+    assert (missing["name"], missing["requirement"], missing["evidence"]["alias"]) == ("@scope/example", "^2", "pretty")
+    assert [candidate["id"] for candidate in missing["candidates"]] == ["MAL-a"]
+    assert not report["findings"]
+
+    pin["name"] = "@scope/example"
+    report = scan.report(local, stack, facts)
+    assert not report["unresolved"]
+    [finding] = report["findings"]
+    [site] = finding["evidence"]
+    assert (finding["name"], site["kind"], site["alias"]) == ("@scope/example", "locked", "pretty")
+
+
+def test_alias_installation_only_satisfies_the_tag_of_its_target(local):
+    request = {"ecosystem": "npm", "name": "pretty", "version": "latest"}
+    installed = {"name": "another", "alias": "pretty", "version": "2.1.0", "tag": "latest",
+                 "location": "node_modules/pretty", "direct": True}
+    facts = {"packages": [{**request, "package_name": "@scope/example", "declared_in": "web/package.json"}],
+             "node_installations": [{"root": "web", "observed_at": 123, "installed": [installed]}]}
+    stack = {"modules": [{"id": "web", "libraries": [{**request, "package_name": "another", "path": "web/package.json"}]}]}
+    [missing] = scan.report(local, stack, facts)["unresolved"]
+    assert missing["name"] == "@scope/example" and missing["evidence"]["alias"] == "pretty"
+
+
+def test_stale_lock_and_installation_cannot_hide_a_replacement_of_an_alias(local):
+    release = {"name": "@scope/example", "version": "2.1.0", "location": "node_modules/pretty"}
+    facts = {"packages": [{"ecosystem": "npm", "name": "pretty", "version": "^2", "declared_in": "package.json"}],
+             "node_declarations": [{"locked": [{**release, "path": "package-lock.json"}]}],
+             "node_installations": [{"root": ".", "observed_at": 123, "installed": [
+                 {**release, "alias": "pretty", "direct": True}]}]}
+    report = scan.report(local, {"modules": []}, facts)
+    [missing] = report["unresolved"]
+    assert (missing["name"], missing["requirement"]) == ("pretty", "^2")
+    [finding] = report["findings"]
+    assert finding["name"] == "@scope/example"
+    assert {site["kind"] for site in finding["evidence"]} == {"locked", "installed"}
 
 
 @pytest.mark.parametrize("other", [{"direct": False}, {"declared_in": "other/pyproject.toml"},

@@ -1216,6 +1216,7 @@ def read(context, commands, results):
         return {"facts": declared, "gaps": [*gaps, _ended(repository)]}
 
     toolchains, packages, seen_pkgs, central, uses = [], declared.pop("packages", []), set(), {}, []
+    aliases = {}
     graph = getattr(context, "graph", None) or {}  # pub's SDKs, as the module graph read them (`build_units`)
     sdks = {(rel, sdk) for module in graph.get("modules", ()) for rel, names in (module.get("sdks") or {}).items()
             for sdk in names}
@@ -1238,6 +1239,10 @@ def read(context, commands, results):
                 name, current = dep.get("depName") or dep.get("packageName"), dep.get("currentValue")
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
+                raw = dep.get("currentRawValue") or current
+                alias = manager == "npm" and npm_lock.is_alias(raw)
+                if alias and posixpath.basename(path) == "package.json" and dep.get("depType") in (*npm_lock.DECLARED, None):
+                    continue  # npm-files already owns these manifest sections, but not shared catalogs.
                 # a constraint the file states (Poetry's `python`, global.json's `dotnet-sdk`) is a toolchain
                 if eco and manager not in VERSION_MANAGERS and dep.get("depType") not in TOOL_DEPTYPES and (
                         name not in (package_file.get("extractedConstraints") or {})) and not (
@@ -1253,12 +1258,17 @@ def read(context, commands, results):
                         seen_pkgs.add((eco, table, pkg_name.casefold(), path))
                         entry = {"ecosystem": eco, "name": pkg_name, "declared_in": path,
                                  **({"version": current} if written else {}), **({"role": role} if role else {})}
-                        packages.append(entry)
+                        if alias:
+                            aliases.setdefault((pkg_name, raw.strip()), []).append(entry)
+                        else:
+                            packages.append(entry)
                         if table:
                             if manager == "npm":
                                 entry["catalog"] = table
                             central.setdefault((eco, table, PurePosixPath(path).parent), {})[pkg_name.casefold()] = entry
 
+                if alias:
+                    continue  # A local import name cannot establish a toolchain.
                 tool = _tool(name) if manager in VERSION_MANAGERS or dep.get("depType") in TOOL_DEPTYPES else (
                     DOCKER_RUNTIMES.get(declared_image(name), DEV_CONTAINERS.get(name)) if manager in IMAGE_MANAGERS
                     else _package_tool(manager, name, dep))
@@ -1282,6 +1292,8 @@ def read(context, commands, results):
                                  "detail": f"Cannot verify {', '.join(constraints)} in {path} because {why}.",
                                  "remedy": "Check the manifest and declare the tool versions in a supported field."})
     packages += _uses(central, uses, seen_pkgs)
+    if aliases:
+        npm_lock.read_aliases(aliases, packages, gaps)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {}), **declared}
     return {"facts": facts, **({"gaps": gaps} if gaps else {})}
 
