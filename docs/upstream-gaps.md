@@ -151,14 +151,14 @@ continues gitleaks (the first source, v8.30.1, which receives security fixes onl
 **Last upstream review, 15 December 2026.** The latest release is
 [v1.10.1](https://github.com/betterleaks/betterleaks/releases/tag/v1.10.1) (commit `39d5bdcf`). `main`, at
 `91147c08`, is the 2.0 line, tagged `v2.0.0-rc.23`: a release candidate with a stricter schema of the catalogue and a
-token suffix that also takes `)` (`[\s;)]` in `cmd/generate/config/utils/generate.go`), which `CLOSE` in
-`patterns.py` will have to follow. Not taken until 2.0 is released.
+token suffix that also takes `)` (`[\s;)]` in `cmd/generate/config/utils/generate.go`). Not taken until 2.0 is
+released.
 
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
    and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
    one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`. Also read
-   `cmd/generate/config/utils/generate.go`, whose token form `patterns.convert` relies on (`secretPrefixUnique`,
-   `secretSuffix`, which `TOKEN_HEAD` and `CLOSE` copy). Record the date, tag, commit and what was taken or skipped
+   `detect/detect.go`, whose choice of the secret among the groups `translate.py` follows (`secretGroup`, else the
+   first group that is not empty). Record the date, tag, commit and what was taken or skipped
    here.
 2. **Move to a release** by setting `VERSION` and `SHA256` (the sha256 of the raw `config/betterleaks.toml` at the
    tag) and running `daodan secrets build`, on a short branch from `develop`. Every new rule, and every rule whose

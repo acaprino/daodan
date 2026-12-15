@@ -15,6 +15,10 @@ last through Secretlint's built-in pattern rule), without the `BUN_`, `NODE_` an
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
+A rule can read only some files (`filePathGlobs`: Terraform's, `nuget.config`), and Secretlint tells by the name a
+text comes under. So a text of several files (a tool result, a batch) is not enough for those: the source of such a
+file is checked under its own name as well (`read_by_name`).
+
 One process per text with `--format=json`, and the ranges it reports masked here: `--format=mask-result`, its own
 masking, gives the text without the rules that matched, so it would cost a second process, and it masks line
 breaks too, which would move the lines of everything after a private key. The ranges are UTF-16 code units, as
@@ -22,6 +26,7 @@ JavaScript counts them.
 """
 from __future__ import annotations
 
+import fnmatch
 import functools
 import hashlib
 import http.client
@@ -138,6 +143,36 @@ def masked(text: str, name: str) -> dict:
         raise Gap(f"Secretlint failed on {name}: {error}; {said or 'no message'}",
                         "check the executable in Daodan's tool folder") from error
     return {"text": text, "found": len(messages), "kinds": sorted({str(message.get("ruleId")) for message in messages})}
+
+
+@functools.cache
+def _name_globs(config: Path) -> tuple[str, ...]:
+    """The globs of the rules of `config` that read only some files (`filePathGlobs` of the pattern rule)."""
+    rules = json.loads(config.read_text(encoding="utf-8"))["rules"]
+    return tuple(glob for rule in rules for entry in rule.get("options", {}).get("patterns", [])
+                 for glob in entry.get("filePathGlobs", []))
+
+
+def read_by_name(name: str) -> bool:
+    """Whether a rule reads `name` for what it is called (`hashicorp-tf-password` reads `.tf`). Secretlint tells by
+    the name a text is given under, so such a text is checked alone under its own: a batch and a tool result go
+    under one name for several files. The globs are `**/*ending`, the one shape `translate.globs` writes, which
+    `fnmatch` reads as picomatch does on a bare name; before any other shape every name answers yes."""
+    bare = PurePosixPath(name.replace("\\", "/")).name
+    return any(not glob.startswith("**/*") or fnmatch.fnmatchcase(bare, glob[3:]) for glob in _name_globs(CONFIG))
+
+
+def _merged(raw: str, scanned: str, checked: str) -> str:
+    """`raw` with the units masked in `checked`, the masked copy of `scanned`, which is `raw` with its directives
+    neutralized, unit for unit."""
+    raw_u16, scanned_u16, masked_u16 = (text.encode("utf-16-le") for text in (raw, scanned, checked))
+    if scanned_u16 == raw_u16:
+        return checked
+    merged = bytearray(raw_u16)
+    for pos in range(0, len(raw_u16), 2):
+        if masked_u16[pos:pos + 2] != scanned_u16[pos:pos + 2]:
+            merged[pos:pos + 2] = masked_u16[pos:pos + 2]
+    return merged.decode("utf-16-le")
 
 
 UNAVAILABLE = "Project content withheld: Secretlint could not verify the response."
@@ -271,17 +306,45 @@ def example_text(root: Path, rel: str, expected: str | None = None) -> str | Non
     return data.decode("utf-8-sig")
 
 
+def _sources_by_name(item, found: list):
+    """`item` with the numbered source blocks of each file a rule reads by its name (a `path` beside its `blocks`)
+    checked under that name, and how many secrets that found added to `found`."""
+    if isinstance(item, (list, tuple)):
+        return [_sources_by_name(child, found) for child in item]
+    if not isinstance(item, dict):
+        return item
+    path, blocks = item.get("path"), item.get("blocks")
+    if not (isinstance(path, str) and isinstance(blocks, list) and read_by_name(path)):
+        return {key: _sources_by_name(child, found) for key, child in item.items()}
+    checked_blocks = []
+    for block in blocks:
+        if isinstance(block, dict) and isinstance(block.get("source"), str) and "start" in block and "end" in block:
+            raw, serialize = _source_field(block)
+            scanned = _neutralize_directives(raw)
+            checked = masked(scanned, path)
+            if checked["found"]:
+                found.append(checked["found"])
+                block = {**block, "source": json.loads(serialize(_merged(raw, scanned, checked["text"])))}
+        checked_blocks.append(block)
+    return {**item, "blocks": checked_blocks}
+
+
 def tool_result(value: dict) -> dict:
-    """Check the whole local response once. Keep its JSON shape, or withhold it if redaction would change it."""
+    """Check the whole local response once, and before that the source of each file a rule reads by its name under
+    that name. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
+        by_name: list[int] = []
+        named = _sources_by_name(value, by_name) if _name_globs(CONFIG) else value
+        if by_name:
+            value = named
         parts = list(_tool_parts(value))
         scan_parts = [(_neutralize_directives(raw), raw, output) for raw, output in parts]
         source = "".join(scanned for scanned, _raw, _output in scan_parts)
         checked = masked(source, "tool-output.txt")
         if not checked["found"]:
-            if checked["text"] != source:
+            if checked["text"] != source or (by_name and "masked_secrets" in value):
                 raise ValueError("unexpected clean scan")
-            return value
+            return {**value, "masked_secrets": sum(by_name)} if by_name else value
         encoded = checked["text"].encode("utf-16-le")
         offset, redactions = 0, {}
         for scanned, raw, output in scan_parts:
@@ -289,15 +352,7 @@ def tool_result(value: dict) -> dict:
             end = offset + len(scanned_u16)
             masked_u16 = encoded[offset:end]
             if masked_u16 != scanned_u16:
-                raw_u16 = raw.encode("utf-16-le")
-                if scanned_u16 == raw_u16:
-                    replacement = masked_u16.decode("utf-16-le")
-                else:
-                    merged = bytearray(raw_u16)
-                    for pos in range(0, len(raw_u16), 2):
-                        if masked_u16[pos:pos + 2] != scanned_u16[pos:pos + 2]:
-                            merged[pos:pos + 2] = masked_u16[pos:pos + 2]
-                    replacement = merged.decode("utf-16-le")
+                replacement = _merged(raw, scanned, masked_u16.decode("utf-16-le"))
                 if not callable(output) or replacement != redactions.setdefault(raw, replacement):
                     raise ValueError("ambiguous redaction")
             offset = end
@@ -311,7 +366,7 @@ def tool_result(value: dict) -> dict:
                 raise ValueError("a protected JSON token also contains a redacted value")
             else:
                 wire.append(output)
-        return {**json.loads("".join(wire)), "masked_secrets": checked["found"]}
+        return {**json.loads("".join(wire)), "masked_secrets": checked["found"] + sum(by_name)}
     except Exception:
         # A diagnostic from the scanner can quote its input.
         return {"status": "withheld", "error": UNAVAILABLE}
@@ -375,6 +430,11 @@ def scan_texts(items: list[tuple[str, str]], *, chunk_chars: int = 256_000) -> d
             continue
         body = raw[1:] if raw.startswith("\ufeff") else raw
         neutralized = _neutralize_directives(body)
+        if read_by_name(label):  # a rule reads this file for its name, which a batch does not carry
+            checked = masked(neutralized, label)
+            if checked["found"]:
+                hits[label] = checked["kinds"]
+            continue
         if batch and batch_size + len(neutralized) > chunk_chars:
             flush()
             batch, batch_size = [], 0

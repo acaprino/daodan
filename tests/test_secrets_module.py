@@ -271,41 +271,99 @@ def test_filter_env_paths_and_find_env_shell():
 # ---------------------------------------------------------------------------
 
 TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffix`
-AHEAD = r"""(?=\\?['"\x60]|[\s;]|\\[nr]|$)"""
+AHEAD = r"""(?=\\?['"`]|[\t\n\f\r ;]|\\[nr]|$)"""  # the same, written for JavaScript after the secret
 
-
-@pytest.mark.parametrize("regex, pattern, text, secret", [
-    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"\b(?:AIza[\w-]{35})" + AHEAD,
+# RE2 expression, `secretGroup`, the JavaScript pattern, and a text with its secret where Python's `re` reads the
+# pattern as JavaScript does (not a lookbehind of free length, which the pinned Secretlint reads on Modal).
+WRITTEN = [
+    # a token rule of `GenerateUniqueTokenRegex`: the closing alternatives become a lookahead
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, None, r"/\bAIza[0-9A-Za-z_\-]{35}" + AHEAD + "/",
      '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
-    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, r"\b(?:pul-[a-f0-9]{40})" + AHEAD + "/i",
+    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, None, r"/\bpul-[a-f0-9]{40}" + AHEAD + "/i",
      "token: PUL-" + "a" * 40 + "\n", "PUL-" + "a" * 40),
-    (r"\b(lin_api_[a-z0-9]{40})" + TOKEN_TAIL, r"\b(?:lin_api_[a-z0-9]{40})" + AHEAD,
-     '"key": \\"lin_api_' + "d" * 40 + '\\"', "lin_api_" + "d" * 40),
-    (r"ghp_[0-9a-zA-Z]{36}", r"ghp_[0-9a-zA-Z]{36}", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
-])
-def test_a_betterleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_the_secret(regex, pattern, text,
-                                                                                                secret):
+    # no group: the match is the secret
+    (r"ghp_[0-9a-zA-Z]{36}", None, r"/ghp_[0-9a-zA-Z]{36}/", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
+    # a rule of `GenerateSemiGenericRegex`: the key and its operator become a lookbehind
+    (r"""(?i)(?:key)(?:[ \t\w.-]{0,20})[\s'"]{0,3}(?:=|>|:{1,3}=)[\x60'"\s=]{0,5}([a-f0-9]{32})""" + TOKEN_TAIL, None,
+     r"""/(?<=key[ \t0-9A-Za-z_.\-]{0,20}[\t\n\f\r '"]{0,3}(?:=|>|:{1,3}=)[`'"\t\n\f\r =]{0,5})[a-f0-9]{32}"""
+     + AHEAD + "/i", None, None),
+    # a flag group that does not lead holds to the end of its group, over each alternative
+    (r"dp\.pt\.(?i)[a-z0-9]{43}", None, r"/dp\.pt\.(?i:[a-z0-9]{43})/", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
+    (r"x(?i)a|b(c)", None, r"/(?:x(?i:a)|(?<=(?i:b))(?i:c))/", "BC", "C"),
+    # the context of a secret inside a flag group stays one lookbehind and one lookahead, each part under its flags
+    (r"a(?i:b(c)d)e", None, r"/(?<=a(?i:b))(?i:c)(?=(?i:d)e)/", "aBCDe", "C"),
+    (r"(?i)[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}", None,
+     r"/[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}/i", "A" * 14 + ".atlasv1." + "B" * 60, "A" * 14 + ".atlasv1." + "B" * 60),
+    # `\z`, a POSIX class, `\x{…}`, and the ASCII sets of RE2's `\w`, `\d`, `\s` and their negations
+    (r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)", None, r"/\bsha256~[0-9A-Za-z_\-]{43}(?=[^0-9A-Za-z_\-]|$)/",
+     "sha256~" + "q" * 43, "sha256~" + "q" * 43),
+    (r"\b(pat[[:alnum:]]{14})\b", None, r"/\bpat[0-9A-Za-z]{14}\b/", "(pat" + "7" * 14 + ")", "pat" + "7" * 14),
+    (r"tok_\x{41}\D[^\d\s]", None, r"/tok_A[^0-9][^0-9\t\n\f\r ]/", "tok_Axy", "tok_Axy"),
+    # `.` without and with `s`, `^` and `$` with `m`
+    (r"a.(?s:.)b(?m)^c$", None, r"/a[^\n](?:[\s\S])b(?:(?<![^\n])c(?![^\n]))/", None, None),
+    # a context that ends in any characters, up to a count: a lookahead for the secret stands before the lookbehind,
+    # so the engine tries the lookbehind only where a secret can start; not for a secret without an end
+    (r"(?i)\bkey\b(?:.{0,24}?)([a-z0-9]{86}==)", None, r"/(?=[a-z0-9]{86}==)(?<=\bkey\b[^\n]{0,24}?)[a-z0-9]{86}==/i",
+     None, None),
+    (r"\bkey\b.{0,24}?([a-z0-9]{86,})", None, r"/(?<=\bkey\b[^\n]{0,24}?)[a-z0-9]{86,}/", None, None),
+    # the group the rule names, after two named ones
+    (r"""(?i)Endpoint=(?P<endpoint>https://[a-z0-9-]+\.azconfig\.io);Id=(?<id>[^;\s'"]{4,80});Secret=([A-Za-z0-9+/]{43}=)""",
+     3, r"""/(?<=Endpoint=(?:https:\/\/[a-z0-9\-]+\.azconfig\.io);Id=(?:[^;\t\n\f\r '"]{4,80});Secret=)"""
+     r"""[A-Za-z0-9+\/]{43}=/i""", None, None),
+    # an alternation with a group in each alternative: each is narrowed to its own
+    (r"""pw=(?:"((?:\\.|[^"\\\r\n]){5,250})"|'([^'\r\n]{5,250})')""", None,
+     r"""/(?:(?<=pw=")(?:\\[^\n]|[^"\\\r\n]){5,250}(?=")|(?<=pw=')[^'\r\n]{5,250}(?='))/""",
+     "pw='hunter22' # x", "hunter22"),
+]
+
+
+@pytest.mark.parametrize("regex, group, pattern, text, secret", WRITTEN)
+def test_a_betterleaks_rule_is_written_so_the_match_is_the_secret(regex, group, pattern, text, secret):
     from daodan.secrets import patterns
 
-    body, _, flags = pattern.partition("/")
-    entry = patterns.convert({"id": "sample", "regex": regex})
-    assert entry == {"name": "betterleaks:sample", "patterns": [f"/{body}/{flags}"]}
-    assert patterns.convert({"id": "sample", "regex": regex, "keywords": ["k_"]})["keywords"] == ["k_"]
-    match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)  # Python reads these forms as JavaScript does
-    assert match and match.group(0) == secret
+    rule = {"id": "sample", "regex": regex, **({"secretGroup": group} if group else {})}
+    assert patterns.convert(rule) == {"name": "betterleaks:sample", "patterns": [pattern]}
+    assert patterns.convert(dict(rule, keywords=["k_"]))["keywords"] == ["k_"]
+    if text is not None:
+        body, flags = pattern[1:].rsplit("/", 1)
+        match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)
+        assert match and match.group(0) == secret
+
+
+@pytest.mark.parametrize("path, globs", [
+    (r"(?i)\.(?:tf|hcl)$", ["**/*.[tT][fF]", "**/*.[hH][cC][lL]"]),
+    (r"\.ya?ml$", ["**/*.yml", "**/*.yaml"]),
+    (r"(?i)nuget\.config$", ["**/*[nN][uU][gG][eE][tT].[cC][oO][nN][fF][iI][gG]"]),
+    (r"(?i)\.ks$", ["**/*.[kK\u212a][sS\u017f]"]),  # RE2 folds U+212A to `k` and U+017F to `s`
+])
+def test_the_path_of_a_betterleaks_rule_is_written_as_the_globs_of_how_a_path_ends(path, globs):
+    """Which files each glob selects is Secretlint's (picomatch): the pinned one says so in
+    `test_the_real_secretlint_loads_nothing_of_the_project`."""
+    from daodan.secrets import patterns
+
+    entry = patterns.convert({"id": "sample", "regex": "x{9}", "path": path, "keywords": ["x"]})
+    assert entry == {"name": "betterleaks:sample", "patterns": ["/x{9}/"], "filePathGlobs": globs, "keywords": ["x"]}
 
 
 @pytest.mark.parametrize("rule, reason", [
     ({"id": "p", "path": r"\.p12$"}, "no expression"),
-    ({"id": "g", "regex": r"(?i)password\s*=\s*([a-z]{8,})"}, "a group inside a wider match"),
-    ({"id": "u", "regex": r"\b(pat[[:alnum:]]{14})" + TOKEN_TAIL}, "`[:`"),
-    ({"id": "v", "regex": r"\b(tok_[a-f[:digit:]]{10})" + TOKEN_TAIL}, "`[:`"),
-    ({"id": "f", "regex": r"dp\.pt\.(?i)[a-z0-9]{43}"}, "`(?i`"),
-    ({"id": "z", "regex": r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)"}, r"`\z`"),
-    ({"id": "n", "regex": r"\bZXlK(?P<alg>aGJHY2lPaU)"}, "`(?P`"),
-    ({"id": "s", "regex": r"\b(a)|(b)" + TOKEN_TAIL}, "not one expression"),
+    ({"id": "r", "regex": r"(?:x(a))+"}, "a group inside a repetition or an assertion"),
+    ({"id": "a", "regex": r"(?=(a))b"}, "a group inside a repetition or an assertion"),
+    ({"id": "e", "regex": r"key=(\w*);"}, "a secret that can be empty"),
+    ({"id": "g", "regex": r"key=(\w+);", "secretGroup": 2}, "no such group"),
+    ({"id": "u", "regex": r"\p{L}{20}"}, r"`\p`"),
+    ({"id": "f", "regex": r"(?U)a+b"}, "the flag `U`"),
+    ({"id": "q", "regex": r"a{,5}"}, "`{,n}`"),
+    ({"id": "n", "regex": r"[[:^alpha:]]{9}"}, "the POSIX class `[:^alpha:]`"),
+    ({"id": "c", "regex": r"abc)"}, "a `)` that closes nothing"),
+    ({"id": "o", "regex": r"(abc"}, "not an expression Python's parser reads"),
+    ({"id": "b", "regex": r"(a)\1"}, "`groupref`"),
+    # a path that says more than how a path ends: the entry would read files the rule does not
+    ({"id": "d", "regex": "x{9}", "path": r"(?:^|/)[^/]+\.p12$"}, "not a finite set of file-name endings"),
+    ({"id": "s", "regex": "x{9}", "path": r"^secrets/"}, "does not say how a path ends"),
+    ({"id": "m", "regex": "x{9}", "path": r"\.[a-z]{1,40}$"}, "not a finite set of file-name endings"),
 ])
-def test_a_betterleaks_rule_both_engines_would_read_otherwise_is_refused_with_its_reason(rule, reason):
+def test_a_betterleaks_rule_the_translator_cannot_write_is_refused_with_its_reason(rule, reason):
     from daodan.secrets import patterns
 
     assert reason in patterns.convert(rule)
@@ -320,15 +378,16 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
                 "patterns": [own]}
-    rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"]},
+    rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"], "path": r"\.env$"},
              {"id": "slack-legacy-token", "regex": "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+"},
              {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},
              {"id": "bad", "path": "x"}]
     taken = patterns.entries(register, rules)
     built = patterns.configuration(register, taken)
-    github = {"name": "betterleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"], "keywords": ["ghp_"]}
+    github = {"name": "betterleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"], "filePathGlobs": ["**/*.env"],
+              "keywords": ["ghp_"]}
     assert built == {"betterleaks": {"version": patterns.VERSION, "url": patterns.URL, "sha256": patterns.SHA256,
-                                     "rules": 1},
+                                     "rules": 1, "entries": built["betterleaks"]["entries"]},
                      "rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"},
                                {"id": patterns.PATTERN_RULE, "options": {"patterns": [github, own]}}]}
     with pytest.raises(ValueError, match="absent"):
@@ -351,9 +410,11 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
                     {"rules": ["@secretlint/secretlint-rule-preset-recommend"]}, [built]):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
-    # a Betterleaks entry renamed, left out, widened, or one Secretlint refuses to load
+    # a Betterleaks entry renamed, left out, widened, one Secretlint refuses to load, or one changed after `build`
     for keys in ({"name": "gitleaks:github-pat"}, {"name": "betterleaks:slack-legacy-token"}, {"allows": ["/ghp_/"]},
-                 {"patterns": []}, {"keywords": "ghp_"}, {"keywords": [""]}, {"keywords": ["ghp\u00e9"]}):
+                 {"patterns": []}, {"keywords": "ghp_"}, {"keywords": [""]}, {"keywords": ["ghp\u00e9"]},
+                 {"filePathGlobs": "**/*.env"}, {"filePathGlobs": [""]}, {"patterns": ["/never/"]},
+                 {"filePathGlobs": ["**/*"]}, {"keywords": ["gh"]}):
         changed = json.loads(json.dumps(built))
         changed["rules"][1]["options"]["patterns"][0].update(keys)
         written.write_text(json.dumps(changed), encoding="utf-8")

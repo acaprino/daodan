@@ -34,18 +34,21 @@ catalogue with Daodan's register:
   `not_secret` masked, or a meaning the conversion changed). The owner's decision of 15 December 2026: a project can
   be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data at
   `patterns.SHA256`: nothing of Betterleaks is installed or run. `convert` writes a rule for Secretlint's built-in
-  `@secretlint/secretlint-rule-pattern` only in two forms: a token rule of Betterleaks's `GenerateUniqueTokenRegex`,
-  written so the match is the token alone, and an expression without a capturing group, each with the rule's
-  `keywords`. A rule's `filter`, `path`, `components` and `validate` and the catalogue's `prefilter` and `filter` are
-  not written: without a filter a rule masks more, never less. The pinned Secretlint, which compiles with the flag
-  `u`, loads every rule `convert` writes (a test on Modal).
+  `@secretlint/secretlint-rule-pattern` with `translate.javascript`: Betterleaks keeps the secret in a group of an
+  RE2 expression, the pattern rule masks the whole match of a JavaScript one, so the context before and after the
+  group becomes a lookbehind and a lookahead and the match is the secret alone (`translate.py`: Python's parser of
+  expressions reads the RE2, RE2's meaning of `\s`, `.`, `^` and `$` is kept). The rule's `keywords` go with it,
+  and its `path` as the globs of `filePathGlobs` (`translate.globs`: the Terraform rule reads `.tf` and `.hcl`
+  only). A rule's `filter`, `components` and `validate` and the catalogue's `prefilter` and `filter` are not
+  written: without a filter a rule masks more, never less. The pinned Secretlint, which compiles with the flag `u`,
+  loads every rule `convert` writes (a test on Modal).
 - **Daodan's own** (`patterns`): entries in the options format of the pattern rule, for a documented shape seen in at
   least two projects that neither Secretlint nor Betterleaks reads.
 
 `daodan secrets build` writes `daodan/data/secretlintrc.json`, the configuration `secret_mask` names, from the
 register and the catalogue, with the catalogue's version, sha256 and the number of rules taken under `betterleaks`.
 `check`, without the network, says where the file is not what `build` writes: all of it but which Betterleaks rules it
-holds and their expressions and keywords, which only the catalogue gives.
+holds and their expressions, globs and keywords, which only the catalogue gives.
 
 ## Commands
 
@@ -86,8 +89,8 @@ in `patterns.py`, running `daodan secrets build`, measuring again and running th
 ## Tests
 
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
-process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, the forms `convert` writes and the
-ones it refuses, the configuration it joins, `check` on a file `build` would not write and `build` when the download
+process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `convert` writes for each form of
+expression and what it refuses, the configuration it joins, `check` on a file `build` would not write and `build` when the download
 fails. On Modal, `test_the_real_secretlint_compiles_every_rule_convert_writes` (in
 `tests/test_codebase_map_host_programs.py`) loads every rule `convert` writes in the pinned Secretlint and compares
 `secretlintrc.json` with what `build` writes from the catalogue.

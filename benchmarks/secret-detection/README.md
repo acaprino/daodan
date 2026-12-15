@@ -28,10 +28,12 @@ by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.
   first run, before the move to 14.1.0, ran 14.0.1 with the recommended preset, Daodan's configuration then: since the
   move that configuration names the canary rules, which 14.0.1 does not load;
 - Secretlint 14.1.0 with the canary preset, which holds the recommended rules and the new ones (`canary`);
-- Betterleaks 1.10.1 (`betterleaks dir`, its own catalogue with its filters, without validation) and TruffleHog
-  3.100.1 (`trufflehog filesystem --no-verification`): second opinions in this measure. The first run took gitleaks
-  8.30.1, which Betterleaks continues; Betterleaks's rules are a source of rules in the next measure
-  ([Betterleaks's rules in Secretlint's engine](#betterleakss-rules-in-secretlints-engine)).
+- gitleaks 8.30.1 (`gitleaks dir`) and TruffleHog 3.100.1 (`trufflehog filesystem --no-verification`): second
+  opinions in this measure. Betterleaks 1.10.1, which continues gitleaks, is the source of rules of the next one
+  ([Betterleaks's rules in Secretlint's engine](#betterleakss-rules-in-secretlints-engine)). As a second opinion
+  here it was tried on 15 December 2026 and not kept: its `generic-password` rule alone reports 2,173 values, 1,865
+  of them in the translation files of ten projects (`"password": "Password"`), each one a label that no rule below
+  reads.
 
 **Findings.** A finding is a file, a line, the scanner's rule and the sha256 of the matched value. Nothing of the
 value is written in the repository: the results hold the hash, its length and the rule. Two findings are the same
@@ -95,9 +97,9 @@ Secretlint by the owner's rule of 10 December 2026 and outside these rules.
 
 ## Result
 
-Measured on 15 December 2026: 80 projects, 98,177 tracked files, 443 secrets to label
-([`results/corpus.json`](results/corpus.json), [`results/summary.json`](results/summary.json),
-[`labels.json`](labels.json)); the contexts in [`results/seeded.json`](results/seeded.json).
+Measured on 15 December 2026: 80 projects, 98,177 tracked files, 443 secrets to label. The table and the rules read
+on it are the first run, when `daodan` was the recommended preset; what Daodan's configuration finds now is
+[below](#with-the-configuration-as-it-is-built-now), with the files of `results/`.
 
 | Label | `daodan` | `canary` | gitleaks | TruffleHog | missed by `daodan` |
 | --- | --- | --- | --- | --- | --- |
@@ -125,6 +127,27 @@ in neither preset. `daodan` finds 43 (the recommended rules), gitleaks 14, Truff
 Daodan's texts. 3: the canary preset adds 2 findings (Telegram tokens of tests, `placeholder`) and no `not_secret`:
 its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs Secretlint's source: no subtree.
 6 does not apply.
+
+### With the configuration as it is built now
+
+A later run the same day, in a cloud container, with the configuration `daodan secrets build` writes now (the
+recommended preset, the ten canary rules and 413 rules of Betterleaks): 452 secrets to label
+([`results/corpus.json`](results/corpus.json), [`results/summary.json`](results/summary.json),
+[`labels.json`](labels.json)); the contexts in [`results/seeded.json`](results/seeded.json).
+
+| Label | `daodan` | `canary` | gitleaks | TruffleHog | missed by `daodan` |
+| --- | --- | --- | --- | --- | --- |
+| `provider_token` | 20 | 14 | 24 | 19 | 7 |
+| `chosen_secret` | 41 | 37 | 76 | 39 | 83 |
+| `placeholder` | 57 | 34 | 66 | 58 | 85 |
+| `not_secret` | 0 | 0 | 120 | 40 | 159 |
+
+`daodan` now finds the Google API keys of `kotlinconf` (`google-services.json`) and `subtitleedit`, the PostHog keys
+of `atuin` and `hoppscotch`, and the Pulumi and the Vault token of `atuin`. The 7 `provider_token` it still misses:
+the three PKCS#12 key stores (binary files), the base64 key of `bank-of-anthos` (two places), the Google API key of
+`GoogleService-Info.plist`, which a `<` follows (a gap of Betterleaks's rule, in
+[the register](../../docs/upstream-gaps.md#register-of-forks-and-gaps)), and the Google OAuth client secret of
+`plausible`, which no rule of Secretlint or of Betterleaks reads. On a bare line it finds 66 of the 71 seeded values.
 
 ## Limits
 
@@ -162,38 +185,48 @@ rules are `skipReport`: parts of another rule (a client id, a domain) that Bette
 does not take.
 
 **Conversion.** Secretlint's pattern rule reads JavaScript expressions and masks the whole match, while Betterleaks
-keeps the secret in a group of an RE2 expression. `patterns.convert` writes a rule only in two forms:
+keeps the secret in a group of an RE2 expression, inside a wider match (`key = "` secret `"`).
+`daodan/secrets/translate.py` writes the second as the first (the owner's choice of 15 December 2026, in place of
+taking only the 163 rules whose match was already the secret): Python's own parser of expressions reads the RE2
+expression into a tree, what stands before the group becomes a lookbehind and what stands after it a lookahead, and
+the tree is written in JavaScript's syntax with RE2's meaning (`\s`, `\d`, `\w` as ASCII sets, `.` as `[^\n]`, `^`
+and `$` as the ends of the text, a flag group that does not lead as a scoped one). The secret is the group the rule
+names (`secretGroup`), else the first group, and in an alternation the first group of each alternative, as
+Betterleaks takes it. The pinned Secretlint reads lookbehinds of any length and scoped flags, and compiles every
+expression with the flags `ug`: the executable itself says that each rule `convert` writes compiles
+(`test_the_real_secretlint_compiles_every_rule_convert_writes`, on Modal). Refused, with the reason: a group inside
+a repetition or an assertion, a secret that can be empty, `\p`, the flag `U`. The rule's `keywords` go with the
+entry: the pattern rule, like Betterleaks, runs an entry only where one of them is. A rule's `path` goes with it
+too, as the globs of the pattern rule's `filePathGlobs`: four rules read only their files (`.tf` and `.hcl`,
+`nuget.config`, `.php`, YAML), and a path that says more than how a path ends is refused. A written expression can still
+read otherwise in the two engines, and rule 8 measures it: a lookahead does not consume what a match would, so the
+next match can start earlier; with `iu`, JavaScript's `\b` counts U+017F and U+212A as word characters. The keywords
+too: Betterleaks looks for them in each fragment of up to 125 kB, folding the Unicode letters that fold to one,
+Secretlint in each file, folding only ASCII letters, so a keyword written with U+212A is found by Betterleaks alone.
+Secretlint's documentation of the pattern rule also says that each match must hold one of the keywords; 14.1.0 reads
+them only per file, and the monthly review checks that it still does
+([`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#following-secretlint-upstream)). Not written, and counted by
+the corpus: a rule's `filter` (entropy, placeholders and paths, as Expr programs), the catalogue's `prefilter` and
+`filter`, a rule's `components` and `validate` (a request that carries the secret to its provider). A filter only
+takes findings away, so without it a rule masks more, never less.
 
-- a token rule made by Betterleaks's `GenerateUniqueTokenRegex` (`cmd/generate/config/utils/generate.go`:
-  `\b(` + token + `)(?:\\?['"\x60]|[\s;]|\\[nr]|$)`). The group becomes `(?:`, and the closing alternatives become
-  a lookahead `(?=`, so the match is the token alone;
-- an expression without a capturing group, whose match is the secret.
-
-In both forms a leading `(?i)` becomes the flag `i`, and the rule's `keywords` go with it: the pattern rule, like
-Betterleaks, runs an entry only where one of them is. Any other rule stays out with its reason: a capturing group
-inside a wider match, or a construct that RE2 and JavaScript read differently (a POSIX class `[:…:]`, `\p`, `\z`,
-`\A`, `\Q`, `\x{`, a flag group other than a leading `(?i)`, a named group). Secretlint compiles every expression
-with the flags `ug`, stricter than RE2 and than Python, which `convert` uses to count groups: the pinned executable
-itself says that each rule `convert` writes compiles (`test_the_real_secretlint_compiles_every_rule_convert_writes`,
-on Modal). A written expression can still read otherwise in the two engines, and rule 8 measures it: JavaScript's
-`\s` also takes the vertical tab and the Unicode spaces, its `.` does not take `\r`, U+2028 or U+2029, and with `iu`
-U+017F and U+212A count as `s` and `k`. The keywords too: Betterleaks looks for them in each fragment of up to
-125 kB, folding the Unicode letters that fold to one, Secretlint in each file, folding only ASCII letters, so a
-keyword written with U+212A is found by Betterleaks alone. Secretlint's documentation of the pattern rule also says
-that each match must hold one of the keywords; 14.1.0 reads them only per file, and the monthly review checks that
-it still does ([`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#following-secretlint-upstream)). Not written,
-and counted by the corpus: a rule's `filter` (entropy, placeholders and paths, as Expr programs), the catalogue's
-`prefilter` and `filter`, a rule's `path`, `components` and `validate` (a request that carries the secret to its
-provider). A filter only takes findings away, so without it a rule masks more, never less.
+The form is also written for the time. JavaScriptCore tries a leading lookbehind at every character of a text, from
+its end backwards. One that ends in a class or a literal fails at once nearly everywhere. One that ends in any
+characters (`key.{0,24}?`, two rules) is tried through each time, so a lookahead for the secret stands before it,
+which changes no match: `azure-storage-account-key` on a 3 MB bundle took 0.53 s without it and 0.09 s with it.
+Before the other lookbehinds the same lookahead costs more than it saves, and before a secret without an end it is
+read to the end of a long run at every character, where a bundle with megabytes of base64 did not end in two
+minutes: those get none.
 
 **Measure.** On the same 80 projects and on the seeded values (`measure_rules.py`):
 
 - `own`: Secretlint 14.1.0 with Secretlint's own rules of the register, timed;
 - `rules`: Secretlint 14.1.0 with those rules plus every rule `entries` takes with nothing left out, each named
   `betterleaks:<id>`, timed;
-- `betterleaks_bare`: Betterleaks 1.10.1 with the same expressions and keywords, without their filters, without the
-  catalogue's prefilter and filter, without decoding and archives (`--max-decode-depth 0 --max-archive-depth 0`) and
-  without validation. It is the reference for «the same meaning».
+- `daodan`: Secretlint 14.1.0 with Daodan's configuration as built, the same without the rules left out, timed;
+- `betterleaks_bare`: Betterleaks 1.10.1 with the same expressions, keywords, secret groups and paths, without
+  their filters, without the catalogue's prefilter and filter, without decoding and archives
+  (`--max-decode-depth 0 --max-archive-depth 0`) and without validation. It is the reference for «the same meaning».
 
 A finding of a taken rule gets a label, as above, when the canary preset (Secretlint's own rules) has no finding at
 the same place or with the same value.
@@ -214,18 +247,34 @@ gitleaks, which let a rule in only for tokens seen in two projects: the owner's 
    whether or not it finds anything on the corpus. A refused rule stays out with its reason, and is never rewritten
    by hand.
 8. A taken rule goes under `except` in `secret-rules.json`, with its cases, when `rules` and `betterleaks_bare` find
-   different values or lines in the text files of the corpus or of the seeded values: the conversion changed what it
-   means.
+   different values in a text file of the corpus or of the seeded values, or the same value a different number of
+   times: the conversion changed what it means. The line is not compared, since Betterleaks reports the line where
+   the whole match starts and Secretlint the line of the secret, nor a line break at either end of a value, which
+   Betterleaks trims.
 9. A taken rule goes under `except`, with its cases, when on the corpus it finds a `not_secret`: it masks code a
    model reads. One project is enough, since the harm is measured, not supposed.
 10. A `placeholder` or a `chosen_secret` found is no harm: it stands for a secret or is one, and a model needs
     neither.
 11. A rule of Daodan's own (`patterns` in `secret-rules.json`) enters only for a documented shape seen in at least 2
     projects that neither Secretlint nor Betterleaks reads.
-12. If Secretlint with the taken rules (`rules`) takes more than 1.5 times its time with Secretlint's own rules
-    (`own`) on the corpus, the choice goes to the owner.
+12. If Secretlint with Daodan's configuration (`daodan`: the taken rules without those rules 8 and 9 leave out) takes
+    more than 1.5 times its time with Secretlint's own rules (`own`) on the corpus, the choice goes to the owner.
 
-**Result**: to be measured.
+**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)). Of the
+catalogue's 466 rules, 44 are never reported, `pkcs12-file` reads only file paths, and `convert` writes 420 of the
+other 421: `microsoft-teams-webhook` keeps its group inside a repetition. The pinned Secretlint compiles the 420.
+
+| Rule | Rules of Betterleaks | What was measured |
+| --- | --- | --- |
+| 8 | 3 out: `generic-api-key`, `generic-password`, `kubernetes-secret-yaml` | 6,746, 303 and 292 values that one engine finds and the other does not. The two generic rules end where a value does, which the two engines read apart; the Kubernetes rule, as a lookbehind, finds every key after `data:` where Betterleaks finds the first. The other 417 find the same values in both engines, on the corpus and on the seeded values. |
+| 9 | 4 out: `private-key`, `generic-credential-uri`, `curl-auth-user`, `mongodb-connection-string` | 1, 12, 3 and 1 `not_secret`: a `-----BEGIN` joined to a later `KEY-----` of other text, and references to variables in place of a password (`${GITHUB_TOKEN}` in a workflow, `$MVNW_USERNAME:$MVNW_PASSWORD` in `mvnw`, `mongodb://${DATABASE_USERNAME}:${DATABASE_PASSWORD}@mongo` in a compose file). The two generic rules of rule 8 mask code as well: 112 and 5 `not_secret` among the labelled ones, such as the identifier `defaultItemKey`. |
+| 7, 10 | 413 in the configuration | 20 of them find something on the corpus: 11 provider tokens (6 that Secretlint's own rules miss: the Google API keys of `kotlinconf` and `subtitleedit`, the PostHog keys of `atuin` and `hoppscotch`, a Pulumi and a Vault token of `atuin`), 31 placeholders, 4 chosen secrets and no `not_secret`. The other 393 find nothing here, which says nothing against them. |
+| 12 | the owner chooses | `daodan` takes 2.09 times the time of `own` on the corpus (94.5 s and 45.2 s for 98,177 files: half a millisecond more a file; 19 of 80 projects stay under 1.5, the median is 1.73). One text at a time, as Daodan masks, a source file goes from 0.06 s to 0.10 s (the 413 expressions are compiled at each start) and a 3 MB bundle from 0.09 s to 0.97 s. |
+
+The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`. What the seven have in
+common is the filter Secretlint's pattern rule cannot run: Betterleaks itself drops a reference to a variable, an
+identifier or a low-entropy word after the expression matched.
 
 **Before Betterleaks.** The first version of this measure, the same day, took gitleaks 8.30.1's catalogue (222
 rules) under rules that let a rule in only for a `provider_token` seen in at least 2 projects: `convert` wrote 81,

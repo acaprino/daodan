@@ -1,4394 +1,1744 @@
 {
+ "betterleaks": "1.10.1",
  "cases": {
   "actual": {
    "files": 4580,
    "findings": {
-    "gitleaks_bare": {
-     "private-key": [
-      [
-       "packages/sync-server/src/app-https-config.test.ts",
-       10,
-       "683b5529dd2942cf",
-       257
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 465,
+     "generic-credential-uri": 10,
+     "generic-password": 84,
+     "private-key": 1
     },
     "rules": {
-     "private-key": [
-      [
-       "packages/sync-server/src/app-https-config.test.ts",
-       10,
-       "683b5529dd2942cf",
-       257
-      ]
-     ]
+     "generic-api-key": 471,
+     "generic-credential-uri": 10,
+     "generic-password": 84,
+     "private-key": 1
     }
    },
    "seconds": {
-    "daodan": 2.06,
-    "rules": 2.43
+    "daodan": 4.59,
+    "own": 2.36,
+    "rules": 5.26
    }
   },
   "antennapod": {
    "files": 1275,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 297,
+     "generic-password": 26
+    },
+    "rules": {
+     "generic-api-key": 297,
+     "generic-password": 26
+    }
    },
    "seconds": {
-    "daodan": 0.55,
-    "rules": 0.58
+    "daodan": 1.03,
+    "own": 0.61,
+    "rules": 1.41
    }
   },
   "ardalis-cleanarchitecture": {
    "files": 574,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 223,
+     "generic-password": 4
+    },
+    "rules": {
+     "generic-api-key": 242,
+     "generic-password": 4
+    }
    },
    "seconds": {
-    "daodan": 0.25,
-    "rules": 0.24
+    "daodan": 0.78,
+    "own": 0.25,
+    "rules": 1.07
    }
   },
   "atuin": {
    "files": 1153,
    "findings": {
-    "gitleaks_bare": {
-     "github-app-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       264,
-       "cc528eae4abed7cb",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       276,
-       "cc40b2d7518db656",
-       40
-      ]
-     ],
-     "github-fine-grained-pat": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       241,
-       "f36187514dd5701b",
-       93
-      ]
-     ],
-     "github-oauth": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       253,
-       "1ea150ce861d7898",
-       40
-      ]
-     ],
-     "github-pat": [
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       669,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       681,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       784,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       1025,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       224,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1030,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1061,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1066,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1070,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1687,
-       "cfb3b0cf103052f8",
-       40
-      ]
-     ],
-     "github-refresh-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       293,
-       "a4284ec11d53be81",
-       40
-      ]
-     ],
-     "gitlab-pat": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       314,
-       "ae0e51a6c626cd35",
-       26
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1074,
-       "ae0e51a6c626cd35",
-       26
-      ]
-     ],
-     "npm-access-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       393,
-       "af801534c364784c",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1074,
-       "af801534c364784c",
-       40
-      ]
-     ],
-     "private-key": [
-      [
-       "crates/atuin-common/src/secrets/structural.rs",
-       72,
-       "826766b67a2a1367",
-       279
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       704,
-       "a4130a8bbeefa2da",
-       2111
-      ]
-     ],
-     "pulumi-api-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       403,
-       "4c13febcb0162271",
-       44
-      ]
-     ],
-     "slack-bot-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       324,
-       "2ddc147f3a3b5a17",
-       53
-      ]
-     ],
-     "slack-webhook-url": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       345,
-       "f5c388734d28087b",
-       77
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "crates/atuin-client/src/history.rs",
-       849,
-       "3c01bac8ca442743",
-       34
-      ],
-      [
-       "crates/atuin-client/src/history.rs",
-       977,
-       "3c01bac8ca442743",
-       34
-      ]
-     ]
+    "betterleaks_bare": {
+     "aws-access-token": 1,
+     "curl-auth-user": 1,
+     "generic-api-key": 273,
+     "generic-credential-uri": 42,
+     "generic-password": 93,
+     "github-app-token": 2,
+     "github-fine-grained-pat": 1,
+     "github-oauth": 1,
+     "github-pat": 10,
+     "github-refresh-token": 1,
+     "gitlab-pat": 2,
+     "npm-access-token": 2,
+     "posthog-project-api-key": 1,
+     "private-key": 2,
+     "pulumi-api-token": 1,
+     "slack-bot-token": 1,
+     "slack-webhook-url": 1,
+     "stripe-access-token": 2,
+     "vault-service-token": 2
     },
     "rules": {
-     "github-app-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       264,
-       "cc528eae4abed7cb",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       276,
-       "cc40b2d7518db656",
-       40
-      ]
-     ],
-     "github-fine-grained-pat": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       241,
-       "f36187514dd5701b",
-       93
-      ]
-     ],
-     "github-oauth": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       253,
-       "1ea150ce861d7898",
-       40
-      ]
-     ],
-     "github-pat": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       224,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1030,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1061,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1066,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1070,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1687,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       669,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       681,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       784,
-       "cfb3b0cf103052f8",
-       40
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       1025,
-       "cfb3b0cf103052f8",
-       40
-      ]
-     ],
-     "github-refresh-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       293,
-       "a4284ec11d53be81",
-       40
-      ]
-     ],
-     "gitlab-pat": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       314,
-       "ae0e51a6c626cd35",
-       26
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1074,
-       "ae0e51a6c626cd35",
-       26
-      ]
-     ],
-     "npm-access-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       393,
-       "af801534c364784c",
-       40
-      ],
-      [
-       "crates/atuin-common/src/secrets.rs",
-       1074,
-       "af801534c364784c",
-       40
-      ]
-     ],
-     "private-key": [
-      [
-       "crates/atuin-common/src/secrets/structural.rs",
-       72,
-       "826766b67a2a1367",
-       279
-      ],
-      [
-       "crates/atuin-daemon/src/session_capture/tools.rs",
-       704,
-       "a4130a8bbeefa2da",
-       2111
-      ]
-     ],
-     "pulumi-api-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       403,
-       "4c13febcb0162271",
-       44
-      ]
-     ],
-     "slack-bot-token": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       324,
-       "2ddc147f3a3b5a17",
-       53
-      ]
-     ],
-     "slack-webhook-url": [
-      [
-       "crates/atuin-common/src/secrets.rs",
-       345,
-       "f5c388734d28087b",
-       77
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "crates/atuin-client/src/history.rs",
-       849,
-       "3c01bac8ca442743",
-       34
-      ],
-      [
-       "crates/atuin-client/src/history.rs",
-       977,
-       "3c01bac8ca442743",
-       34
-      ]
-     ]
+     "aws-access-token": 1,
+     "curl-auth-user": 1,
+     "generic-api-key": 274,
+     "generic-credential-uri": 42,
+     "generic-password": 93,
+     "github-app-token": 2,
+     "github-fine-grained-pat": 1,
+     "github-oauth": 1,
+     "github-pat": 10,
+     "github-refresh-token": 1,
+     "gitlab-pat": 2,
+     "npm-access-token": 2,
+     "posthog-project-api-key": 1,
+     "private-key": 2,
+     "pulumi-api-token": 1,
+     "slack-bot-token": 1,
+     "slack-webhook-url": 1,
+     "stripe-access-token": 2,
+     "vault-service-token": 2
     }
    },
    "seconds": {
-    "daodan": 0.41,
-    "rules": 0.48
+    "daodan": 0.91,
+    "own": 0.42,
+    "rules": 3.0
    }
   },
   "axum": {
    "files": 510,
    "findings": {
-    "gitleaks_bare": {
-     "jwt": [
-      [
-       "examples/jwt/src/main.rs",
-       42,
-       "ab498e254f23dffc",
-       151
-      ]
-     ],
-     "private-key": [
-      [
-       "examples/low-level-native-tls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/low-level-rustls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/low-level-openssl/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/tls-graceful-shutdown/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/tls-rustls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/websockets-http2/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ]
-     ]
+    "betterleaks_bare": {
+     "curl-auth-header": 2,
+     "generic-api-key": 13,
+     "generic-credential-uri": 2,
+     "generic-password": 4,
+     "jwt": 1,
+     "mongodb-connection-string": 1,
+     "private-key": 6
     },
     "rules": {
-     "jwt": [
-      [
-       "examples/jwt/src/main.rs",
-       42,
-       "ab498e254f23dffc",
-       151
-      ]
-     ],
-     "private-key": [
-      [
-       "examples/low-level-native-tls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/low-level-openssl/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/low-level-rustls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/tls-graceful-shutdown/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/tls-rustls/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ],
-      [
-       "examples/websockets-http2/self_signed_certs/key.pem",
-       1,
-       "d8cd8da0586ef9de",
-       1703
-      ]
-     ]
+     "curl-auth-header": 2,
+     "generic-api-key": 13,
+     "generic-credential-uri": 2,
+     "generic-password": 4,
+     "jwt": 1,
+     "mongodb-connection-string": 1,
+     "private-key": 6
     }
    },
    "seconds": {
-    "daodan": 0.17,
-    "rules": 0.18
+    "daodan": 0.33,
+    "own": 0.19,
+    "rules": 0.4
    }
   },
   "bank-of-anthos": {
    "files": 449,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "curl-auth-user": 1,
+     "generic-api-key": 121,
+     "generic-credential-uri": 7,
+     "generic-password": 47,
+     "kubernetes-secret-yaml": 4
+    },
+    "rules": {
+     "curl-auth-user": 1,
+     "generic-api-key": 121,
+     "generic-credential-uri": 7,
+     "generic-password": 47,
+     "kubernetes-secret-yaml": 6
+    }
    },
    "seconds": {
-    "daodan": 0.23,
-    "rules": 0.25
+    "daodan": 0.36,
+    "own": 0.25,
+    "rules": 0.78
    }
   },
   "betterdiscord-installer": {
    "files": 132,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 9
+    },
+    "rules": {
+     "generic-api-key": 9
+    }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.09
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.18
    }
   },
   "bluesky-social-app": {
    "files": 5370,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 527,
+     "generic-credential-uri": 8,
+     "generic-password": 42
+    },
+    "rules": {
+     "generic-api-key": 528,
+     "generic-credential-uri": 8,
+     "generic-password": 42
+    }
    },
    "seconds": {
-    "daodan": 1.92,
-    "rules": 2.44
+    "daodan": 5.21,
+    "own": 2.06,
+    "rules": 7.83
    }
   },
   "bottom": {
    "files": 392,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 49
+    },
+    "rules": {
+     "generic-api-key": 49
+    }
    },
    "seconds": {
-    "daodan": 0.16,
-    "rules": 0.18
+    "daodan": 0.26,
+    "own": 0.2,
+    "rules": 0.41
    }
   },
   "bubbletea-lib": {
    "files": 245,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 80
+    },
+    "rules": {
+     "generic-api-key": 80
+    }
    },
    "seconds": {
-    "daodan": 0.1,
-    "rules": 0.12
+    "daodan": 0.18,
+    "own": 0.11,
+    "rules": 0.24
    }
   },
   "chalk": {
    "files": 35,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 2
+    },
+    "rules": {
+     "generic-api-key": 2
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.07
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.13
    }
   },
   "clap": {
    "files": 633,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
    },
    "seconds": {
-    "daodan": 0.18,
-    "rules": 0.22
+    "daodan": 0.31,
+    "own": 0.16,
+    "rules": 0.46
    }
   },
   "codex-monitor": {
    "files": 860,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 284
+    },
+    "rules": {
+     "generic-api-key": 287
+    }
    },
    "seconds": {
-    "daodan": 0.39,
-    "rules": 0.45
+    "daodan": 0.73,
+    "own": 0.44,
+    "rules": 0.97
    }
   },
   "ctk-theme-builder": {
    "files": 215,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
    },
    "seconds": {
-    "daodan": 0.24,
-    "rules": 0.31
+    "daodan": 0.57,
+    "own": 0.28,
+    "rules": 0.63
    }
   },
   "devtoys": {
    "files": 2013,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 70
+    },
+    "rules": {
+     "generic-api-key": 70
+    }
    },
    "seconds": {
-    "daodan": 2.37,
-    "rules": 2.32
+    "daodan": 2.95,
+    "own": 2.21,
+    "rules": 3.45
    }
   },
   "documenso": {
    "files": 3111,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "aws-access-token": 1,
+     "azure-storage-account-key": 1,
+     "curl-auth-header": 43,
+     "generic-api-key": 992,
+     "generic-credential-uri": 49,
+     "generic-password": 116
+    },
+    "rules": {
+     "aws-access-token": 1,
+     "azure-storage-account-key": 1,
+     "curl-auth-header": 43,
+     "generic-api-key": 1002,
+     "generic-credential-uri": 49,
+     "generic-password": 116
+    }
    },
    "seconds": {
-    "daodan": 1.79,
-    "rules": 2.2
+    "daodan": 3.14,
+    "own": 1.75,
+    "rules": 6.05
    }
   },
   "eartrumpet": {
    "files": 482,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 342
+    },
+    "rules": {
+     "generic-api-key": 342
+    }
    },
    "seconds": {
-    "daodan": 0.3,
-    "rules": 0.32
+    "daodan": 0.39,
+    "own": 0.28,
+    "rules": 0.53
    }
   },
   "electron-fiddle": {
    "files": 1142,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "algolia-api-key": 1,
+     "generic-api-key": 459,
+     "generic-credential-uri": 4,
+     "generic-password": 8
+    },
+    "rules": {
+     "algolia-api-key": 1,
+     "generic-api-key": 463,
+     "generic-credential-uri": 4,
+     "generic-password": 8
+    }
    },
    "seconds": {
-    "daodan": 0.41,
-    "rules": 0.45
+    "daodan": 1.37,
+    "own": 0.35,
+    "rules": 1.72
    }
   },
   "epic-stack": {
    "files": 377,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 51,
+     "generic-password": 51
+    },
+    "rules": {
+     "generic-api-key": 51,
+     "generic-password": 51
+    }
    },
    "seconds": {
-    "daodan": 0.21,
-    "rules": 0.26
+    "daodan": 0.34,
+    "own": 0.19,
+    "rules": 0.47
    }
   },
   "express": {
    "files": 216,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 2,
+     "generic-password": 3
+    },
+    "rules": {
+     "generic-api-key": 2,
+     "generic-password": 3
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.09
+    "daodan": 0.11,
+    "own": 0.07,
+    "rules": 0.15
    }
   },
   "fd": {
    "files": 61,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.07
+    "daodan": 0.11,
+    "own": 0.08,
+    "rules": 0.16
    }
   },
   "flameshot": {
    "files": 507,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 3,
+     "generic-credential-uri": 1
+    },
+    "rules": {
+     "generic-api-key": 3,
+     "generic-credential-uri": 1
+    }
    },
    "seconds": {
-    "daodan": 0.45,
-    "rules": 0.49
+    "daodan": 0.57,
+    "own": 0.46,
+    "rules": 1.0
    }
   },
   "fluent-m3u8": {
    "files": 145,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
    },
    "seconds": {
-    "daodan": 0.11,
-    "rules": 0.14
+    "daodan": 0.22,
+    "own": 0.12,
+    "rules": 0.24
    }
   },
   "full-stack-fastapi": {
    "files": 248,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 22,
+     "generic-credential-uri": 1,
+     "generic-password": 152
+    },
+    "rules": {
+     "generic-api-key": 22,
+     "generic-credential-uri": 1,
+     "generic-password": 152
+    }
    },
    "seconds": {
-    "daodan": 0.1,
-    "rules": 0.11
+    "daodan": 0.23,
+    "own": 0.13,
+    "rules": 0.34
    }
   },
   "gh-dash": {
    "files": 351,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 201
+    },
+    "rules": {
+     "generic-api-key": 201
+    }
    },
    "seconds": {
-    "daodan": 0.57,
-    "rules": 0.55
+    "daodan": 1.13,
+    "own": 0.54,
+    "rules": 1.65
    }
   },
   "git-tui": {
    "files": 32,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.11
+    "daodan": 0.13,
+    "own": 0.09,
+    "rules": 0.14
    }
   },
   "glow": {
    "files": 56,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.08
+    "daodan": 0.11,
+    "own": 0.07,
+    "rules": 0.14
    }
   },
   "gotify": {
    "files": 284,
    "findings": {
-    "gitleaks_bare": {
-     "private-key": [
-      [
-       "test/oidc/authelia/config/configuration.yml",
-       46,
-       "11ded48463e2c6f0",
-       3679
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 167,
+     "generic-password": 9,
+     "private-key": 1
     },
     "rules": {
-     "private-key": [
-      [
-       "test/oidc/authelia/config/configuration.yml",
-       46,
-       "11ded48463e2c6f0",
-       3679
-      ]
-     ]
+     "generic-api-key": 167,
+     "generic-password": 9,
+     "private-key": 1
     }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.1
+    "daodan": 0.17,
+    "own": 0.1,
+    "rules": 0.24
    }
   },
   "gui-for-singbox": {
    "files": 256,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 58,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 60,
+     "generic-password": 1
+    }
    },
    "seconds": {
-    "daodan": 0.08,
-    "rules": 0.11
+    "daodan": 0.15,
+    "own": 0.1,
+    "rules": 0.23
    }
   },
   "harlequin": {
    "files": 451,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 175,
+     "generic-credential-uri": 33,
+     "generic-password": 28
+    },
+    "rules": {
+     "generic-api-key": 176,
+     "generic-credential-uri": 33,
+     "generic-password": 28
+    }
    },
    "seconds": {
-    "daodan": 0.28,
-    "rules": 0.32
+    "daodan": 0.79,
+    "own": 0.25,
+    "rules": 0.94
    }
   },
   "hexapod-simulator": {
    "files": 67,
    "findings": {
-    "gitleaks_bare": {},
+    "betterleaks_bare": {},
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.08
+    "daodan": 0.17,
+    "own": 0.1,
+    "rules": 0.17
    }
   },
   "hoppscotch": {
    "files": 2523,
    "findings": {
-    "gitleaks_bare": {
-     "jwt": [
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       25,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       59,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       370,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       379,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       391,
-       "7f75367e78812551",
-       155
-      ]
-     ],
-     "private-key": [
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       129,
-       "d55f75b2e67c0912",
-       625
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       145,
-       "a4bbca34c7802c4f",
-       127
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       389,
-       "9dadced54cf79d1a",
-       167
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "packages/hoppscotch-common/src/components/http/authorization/ApiKey.vue",
-       20,
-       "f9242c6565fcd7ce",
-       20
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       253,
-       "66b314d31c72508f",
-       27
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       262,
-       "66b314d31c72508f",
-       27
-      ],
-      [
-       "packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts",
-       123,
-       "78966486407712e6",
-       24
-      ],
-      [
-       "packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts",
-       125,
-       "bddbc12e9b29fdb8",
-       24
-      ]
-     ]
+    "betterleaks_bare": {
+     "aws-access-token": 3,
+     "curl-auth-header": 4,
+     "curl-auth-user": 2,
+     "generic-api-key": 1838,
+     "generic-credential-uri": 20,
+     "generic-password": 279,
+     "jwt": 5,
+     "posthog-project-api-key": 1,
+     "private-key": 3,
+     "stripe-access-token": 5
     },
     "rules": {
-     "jwt": [
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       25,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       59,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       370,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       379,
-       "7f75367e78812551",
-       155
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js",
-       391,
-       "7f75367e78812551",
-       155
-      ]
-     ],
-     "private-key": [
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       145,
-       "a4bbca34c7802c4f",
-       127
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       389,
-       "9dadced54cf79d1a",
-       167
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts",
-       129,
-       "d55f75b2e67c0912",
-       625
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "packages/hoppscotch-common/src/components/http/authorization/ApiKey.vue",
-       20,
-       "f9242c6565fcd7ce",
-       20
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       253,
-       "66b314d31c72508f",
-       27
-      ],
-      [
-       "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
-       262,
-       "66b314d31c72508f",
-       27
-      ],
-      [
-       "packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts",
-       123,
-       "78966486407712e6",
-       24
-      ],
-      [
-       "packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts",
-       125,
-       "bddbc12e9b29fdb8",
-       24
-      ]
-     ]
+     "aws-access-token": 3,
+     "curl-auth-header": 4,
+     "curl-auth-user": 2,
+     "generic-api-key": 1878,
+     "generic-credential-uri": 20,
+     "generic-password": 279,
+     "jwt": 5,
+     "posthog-project-api-key": 1,
+     "private-key": 3,
+     "stripe-access-token": 5
     }
    },
    "seconds": {
-    "daodan": 0.83,
-    "rules": 0.97
+    "daodan": 1.89,
+    "own": 0.79,
+    "rules": 4.47
    }
   },
   "ice-macos": {
    "files": 173,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 40
+    },
+    "rules": {
+     "generic-api-key": 40
+    }
    },
    "seconds": {
-    "daodan": 0.36,
-    "rules": 0.37
+    "daodan": 0.4,
+    "own": 0.36,
+    "rules": 0.44
    }
   },
   "ilspy": {
    "files": 2434,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 932
+    },
+    "rules": {
+     "generic-api-key": 932
+    }
    },
    "seconds": {
-    "daodan": 0.69,
-    "rules": 0.88
+    "daodan": 1.27,
+    "own": 0.79,
+    "rules": 2.1
    }
   },
   "ionic-conference": {
    "files": 260,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 24,
+     "generic-password": 15
+    },
+    "rules": {
+     "generic-api-key": 24,
+     "generic-password": 15
+    }
    },
    "seconds": {
-    "daodan": 0.25,
-    "rules": 0.24
+    "daodan": 0.35,
+    "own": 0.26,
+    "rules": 0.38
    }
   },
   "javapoet": {
    "files": 50,
    "findings": {
-    "gitleaks_bare": {},
+    "betterleaks_bare": {},
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.09
+    "daodan": 0.12,
+    "own": 0.07,
+    "rules": 0.15
    }
   },
   "jhipster-sample": {
    "files": 618,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 81,
+     "generic-credential-uri": 1,
+     "generic-password": 92
+    },
+    "rules": {
+     "generic-api-key": 87,
+     "generic-credential-uri": 1,
+     "generic-password": 92
+    }
    },
    "seconds": {
-    "daodan": 0.2,
-    "rules": 0.22
+    "daodan": 0.35,
+    "own": 0.19,
+    "rules": 0.45
    }
   },
   "karakeep": {
    "files": 2472,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 734,
+     "generic-password": 752
+    },
+    "rules": {
+     "generic-api-key": 734,
+     "generic-password": 752
+    }
    },
    "seconds": {
-    "daodan": 1.96,
-    "rules": 2.23
+    "daodan": 2.97,
+    "own": 1.93,
+    "rules": 4.49
    }
   },
   "koa": {
    "files": 126,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 5
+    },
+    "rules": {
+     "generic-api-key": 5
+    }
    },
    "seconds": {
-    "daodan": 0.1,
-    "rules": 0.12
+    "daodan": 0.14,
+    "own": 0.09,
+    "rules": 0.19
    }
   },
   "kotlinconf": {
    "files": 772,
    "findings": {
-    "gitleaks_bare": {
-     "gcp-api-key": [
-      [
-       "app/androidApp/google-services.json",
-       18,
-       "181424cbdd120a85",
-       39
-      ]
-     ]
+    "betterleaks_bare": {
+     "gcp-api-key": 1,
+     "generic-api-key": 42,
+     "generic-password": 2
     },
     "rules": {
-     "gcp-api-key": [
-      [
-       "app/androidApp/google-services.json",
-       18,
-       "181424cbdd120a85",
-       39
-      ]
-     ]
+     "gcp-api-key": 1,
+     "generic-api-key": 42,
+     "generic-password": 2
     }
    },
    "seconds": {
-    "daodan": 0.28,
-    "rules": 0.3
+    "daodan": 0.44,
+    "own": 0.24,
+    "rules": 0.54
    }
   },
   "lapce": {
    "files": 383,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 91
+    },
+    "rules": {
+     "generic-api-key": 91
+    }
    },
    "seconds": {
-    "daodan": 0.14,
-    "rules": 0.16
+    "daodan": 0.25,
+    "own": 0.13,
+    "rules": 0.41
    }
   },
   "leptos-start-axum": {
    "files": 17,
    "findings": {
-    "gitleaks_bare": {},
+    "betterleaks_bare": {},
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.07
+    "daodan": 0.08,
+    "own": 0.06,
+    "rules": 0.09
    }
   },
   "lipgloss-lib": {
    "files": 309,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 30
+    },
+    "rules": {
+     "generic-api-key": 30
+    }
    },
    "seconds": {
-    "daodan": 0.1,
-    "rules": 0.1
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.16
    }
   },
   "lively": {
    "files": 794,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 139,
+     "generic-password": 3
+    },
+    "rules": {
+     "generic-api-key": 138,
+     "generic-password": 3
+    }
    },
    "seconds": {
-    "daodan": 2.09,
-    "rules": 1.92
+    "daodan": 2.14,
+    "own": 1.72,
+    "rules": 2.31
    }
   },
   "localsend": {
    "files": 1033,
    "findings": {
-    "gitleaks_bare": {
-     "private-key": [
-      [
-       "packages/core/src/crypto/cert.rs",
-       248,
-       "db669035c49bfeae",
-       138
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 179,
+     "generic-password": 4,
+     "private-key": 1
     },
     "rules": {
-     "private-key": [
-      [
-       "packages/core/src/crypto/cert.rs",
-       248,
-       "db669035c49bfeae",
-       138
-      ]
-     ]
+     "generic-api-key": 179,
+     "generic-password": 4,
+     "private-key": 1
     }
    },
    "seconds": {
-    "daodan": 0.34,
-    "rules": 0.47
+    "daodan": 0.57,
+    "own": 0.35,
+    "rules": 1.13
    }
   },
   "mantine": {
    "files": 7220,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 399,
+     "generic-password": 11
+    },
+    "rules": {
+     "generic-api-key": 400,
+     "generic-password": 11
+    }
    },
    "seconds": {
-    "daodan": 1.83,
-    "rules": 2.35
+    "daodan": 3.01,
+    "own": 1.9,
+    "rules": 4.07
    }
   },
   "mediamtx": {
    "files": 697,
    "findings": {
-    "gitleaks_bare": {
-     "jwt": [
-      [
-       "docs/2-features/05-authentication.md",
-       267,
-       "0fa5428d787eae08",
-       1373
-      ],
-      [
-       "docs/2-features/05-authentication.md",
-       270,
-       "4b3c9fe1e07bb36a",
-       658
-      ]
-     ],
-     "private-key": [
-      [
-       "internal/auth/manager_test.go",
-       48,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/protocols/tls/make_config_test.go",
-       36,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/test/tls_cert.go",
-       28,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/test/tls_cert.go",
-       80,
-       "07e1bf8a2db456a9",
-       1674
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 131,
+     "generic-credential-uri": 43,
+     "generic-password": 20,
+     "jwt": 2,
+     "private-key": 4
     },
     "rules": {
-     "jwt": [
-      [
-       "docs/2-features/05-authentication.md",
-       267,
-       "0fa5428d787eae08",
-       1373
-      ],
-      [
-       "docs/2-features/05-authentication.md",
-       270,
-       "4b3c9fe1e07bb36a",
-       658
-      ]
-     ],
-     "private-key": [
-      [
-       "internal/auth/manager_test.go",
-       48,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/protocols/tls/make_config_test.go",
-       36,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/test/tls_cert.go",
-       28,
-       "d1977d75fcfcd12b",
-       1674
-      ],
-      [
-       "internal/test/tls_cert.go",
-       80,
-       "07e1bf8a2db456a9",
-       1674
-      ]
-     ]
+     "generic-api-key": 132,
+     "generic-credential-uri": 43,
+     "generic-password": 20,
+     "jwt": 2,
+     "private-key": 4
     }
    },
    "seconds": {
-    "daodan": 0.2,
-    "rules": 0.22
+    "daodan": 0.37,
+    "own": 0.18,
+    "rules": 0.84
    }
   },
   "microblog": {
    "files": 73,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 8,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 8,
+     "generic-password": 1
+    }
    },
    "seconds": {
-    "daodan": 0.08,
-    "rules": 0.08
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.13
    }
   },
   "mremoteng": {
    "files": 1465,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 610,
+     "generic-password": 146
+    },
+    "rules": {
+     "generic-api-key": 612,
+     "generic-password": 146
+    }
    },
    "seconds": {
-    "daodan": 0.68,
-    "rules": 0.81
+    "daodan": 1.4,
+    "own": 0.57,
+    "rules": 2.37
    }
   },
   "nestjs-boilerplate": {
    "files": 489,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 32,
+     "generic-password": 90,
+     "mongodb-connection-string": 1
+    },
+    "rules": {
+     "generic-api-key": 34,
+     "generic-password": 90,
+     "mongodb-connection-string": 1
+    }
    },
    "seconds": {
-    "daodan": 0.19,
-    "rules": 0.22
+    "daodan": 0.38,
+    "own": 0.17,
+    "rules": 0.43
    }
   },
   "next-subscriptions": {
    "files": 90,
    "findings": {
-    "gitleaks_bare": {
-     "jwt": [
-      [
-       ".env.local.example",
-       4,
-       "bf1725a8f98bea37",
-       153
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 3,
+     "generic-password": 2,
+     "jwt": 1
     },
     "rules": {
-     "jwt": [
-      [
-       ".env.local.example",
-       4,
-       "bf1725a8f98bea37",
-       153
-      ]
-     ]
+     "generic-api-key": 4,
+     "generic-password": 2,
+     "jwt": 1
     }
    },
    "seconds": {
-    "daodan": 0.08,
-    "rules": 0.09
+    "daodan": 0.15,
+    "own": 0.07,
+    "rules": 0.17
    }
   },
   "notepad-next": {
    "files": 1931,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 190
+    },
+    "rules": {
+     "generic-api-key": 190
+    }
    },
    "seconds": {
-    "daodan": 0.7,
-    "rules": 0.78
+    "daodan": 1.15,
+    "own": 0.57,
+    "rules": 1.79
    }
   },
   "openbudgeteer": {
    "files": 403,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 17,
+     "generic-password": 31
+    },
+    "rules": {
+     "generic-api-key": 17,
+     "generic-password": 31
+    }
    },
    "seconds": {
-    "daodan": 0.17,
-    "rules": 0.2
+    "daodan": 0.25,
+    "own": 0.18,
+    "rules": 0.35
    }
   },
   "opengym": {
    "files": 22793,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 562,
+     "generic-credential-uri": 8,
+     "generic-password": 333
+    },
+    "rules": {
+     "generic-api-key": 573,
+     "generic-credential-uri": 8,
+     "generic-password": 333
+    }
    },
    "seconds": {
-    "daodan": 8.41,
-    "rules": 9.5
+    "daodan": 14.15,
+    "own": 8.72,
+    "rules": 18.07
    }
   },
   "owncast": {
    "files": 2234,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "curl-auth-header": 9,
+     "curl-auth-user": 5,
+     "generic-api-key": 1841,
+     "generic-password": 39
+    },
+    "rules": {
+     "curl-auth-header": 9,
+     "curl-auth-user": 5,
+     "generic-api-key": 1893,
+     "generic-password": 39
+    }
    },
    "seconds": {
-    "daodan": 1.45,
-    "rules": 1.8
+    "daodan": 4.96,
+    "own": 1.31,
+    "rules": 8.08
    }
   },
   "pdfsam": {
    "files": 959,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 10,
+     "generic-password": 2
+    },
+    "rules": {
+     "generic-api-key": 10,
+     "generic-password": 2
+    }
    },
    "seconds": {
-    "daodan": 0.6,
-    "rules": 0.63
+    "daodan": 0.86,
+    "own": 0.56,
+    "rules": 1.03
    }
   },
   "plausible": {
    "files": 2153,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "aws-access-token": 3,
+     "generic-api-key": 419,
+     "generic-credential-uri": 29,
+     "generic-password": 180
+    },
+    "rules": {
+     "aws-access-token": 3,
+     "generic-api-key": 423,
+     "generic-credential-uri": 29,
+     "generic-password": 180
+    }
    },
    "seconds": {
-    "daodan": 0.69,
-    "rules": 0.82
+    "daodan": 2.38,
+    "own": 0.68,
+    "rules": 3.93
    }
   },
   "postal": {
    "files": 602,
    "findings": {
-    "gitleaks_bare": {
-     "private-key": [
-      [
-       "docker/ci-config/signing.key",
-       1,
-       "f76c10575428b7db",
-       886
-      ],
-      [
-       "spec/examples/dkim_signing/email1.msg",
-       5,
-       "c67e8b5ae007e92e",
-       914
-      ],
-      [
-       "spec/examples/dkim_signing/email2.msg",
-       5,
-       "fa673b0ccc4e745e",
-       914
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 67,
+     "generic-password": 24,
+     "private-key": 3
     },
     "rules": {
-     "private-key": [
-      [
-       "docker/ci-config/signing.key",
-       1,
-       "f76c10575428b7db",
-       886
-      ],
-      [
-       "spec/examples/dkim_signing/email1.msg",
-       5,
-       "c67e8b5ae007e92e",
-       914
-      ],
-      [
-       "spec/examples/dkim_signing/email2.msg",
-       5,
-       "fa673b0ccc4e745e",
-       914
-      ]
-     ]
+     "generic-api-key": 67,
+     "generic-password": 24,
+     "private-key": 3
     }
    },
    "seconds": {
-    "daodan": 0.21,
-    "rules": 0.25
+    "daodan": 0.27,
+    "own": 0.2,
+    "rules": 0.46
    }
   },
   "pot-desktop": {
    "files": 350,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 31,
+     "generic-password": 34
+    },
+    "rules": {
+     "generic-api-key": 31,
+     "generic-password": 34
+    }
    },
    "seconds": {
-    "daodan": 0.24,
-    "rules": 0.31
+    "daodan": 0.57,
+    "own": 0.26,
+    "rules": 0.92
    }
   },
   "python-semver": {
    "files": 115,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 4,
+     "generic-password": 2
+    },
+    "rules": {
+     "generic-api-key": 4,
+     "generic-password": 2
+    }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.09
+    "daodan": 0.14,
+    "own": 0.08,
+    "rules": 0.15
    }
   },
   "quarkus-super-heroes": {
    "files": 1287,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "curl-auth-user": 1,
+     "generic-api-key": 247,
+     "generic-password": 339,
+     "kubernetes-secret-yaml": 215
+    },
+    "rules": {
+     "curl-auth-user": 1,
+     "generic-api-key": 247,
+     "generic-password": 339,
+     "kubernetes-secret-yaml": 505
+    }
    },
    "seconds": {
-    "daodan": 0.89,
-    "rules": 0.9
+    "daodan": 2.01,
+    "own": 0.72,
+    "rules": 4.65
    }
   },
   "radix-themes": {
    "files": 668,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 6
+    },
+    "rules": {
+     "generic-api-key": 7
+    }
    },
    "seconds": {
-    "daodan": 0.57,
-    "rules": 0.59
+    "daodan": 0.6,
+    "own": 0.47,
+    "rules": 0.73
    }
   },
   "reflex-chat": {
    "files": 14,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
    },
    "seconds": {
-    "daodan": 0.08,
-    "rules": 0.1
+    "daodan": 0.12,
+    "own": 0.06,
+    "rules": 0.12
    }
   },
   "responsively-app": {
    "files": 452,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 84,
+     "generic-password": 4
+    },
+    "rules": {
+     "generic-api-key": 84,
+     "generic-password": 4
+    }
    },
    "seconds": {
-    "daodan": 0.21,
-    "rules": 0.24
+    "daodan": 0.43,
+    "own": 0.19,
+    "rules": 0.54
    }
   },
   "rn-template-obytes": {
    "files": 218,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 9,
+     "generic-password": 5
+    },
+    "rules": {
+     "generic-api-key": 9,
+     "generic-password": 5
+    }
    },
    "seconds": {
-    "daodan": 0.11,
-    "rules": 0.16
+    "daodan": 0.19,
+    "own": 0.08,
+    "rules": 0.4
    }
   },
   "screentogif": {
    "files": 810,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 47679,
+     "generic-password": 10
+    },
+    "rules": {
+     "generic-api-key": 47762,
+     "generic-password": 10
+    }
    },
    "seconds": {
-    "daodan": 0.35,
-    "rules": 0.51
+    "daodan": 1.01,
+    "own": 0.26,
+    "rules": 4.27
    }
   },
   "seeded": {
    "files": 852,
    "findings": {
-    "gitleaks_bare": {
-     "1password-service-account-token": [
-      [
-       "bearer/000/request.http",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "bare/000/notes.txt",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "commas/000/data.csv",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "comment/000/main.go",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "env/000/.env",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "env_quoted/000/.env",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "inside/000/app.ts",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "javascript/000/client.js",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "json/000/settings.json",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "python/000/settings.py",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "url_query/000/links.md",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "yaml/000/config.yaml",
-       2,
-       "adc736cf20ecba28",
-       634
-      ]
-     ],
-     "anthropic-api-key": [
-      [
-       "bare/001/notes.txt",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "bearer/001/request.http",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "comment/001/main.go",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "env/001/.env",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "env_quoted/001/.env",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "inside/001/app.ts",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "javascript/001/client.js",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "json/001/settings.json",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "python/001/settings.py",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "yaml/001/config.yaml",
-       2,
-       "8acc7ad681fb2d46",
-       108
-      ]
-     ],
-     "digitalocean-access-token": [
-      [
-       "bare/017/notes.txt",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "bearer/017/request.http",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "comment/017/main.go",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "env/017/.env",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "env_quoted/017/.env",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "inside/017/app.ts",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "javascript/017/client.js",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "json/017/settings.json",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "python/017/settings.py",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "yaml/017/config.yaml",
-       2,
-       "da037e7241ec6162",
-       71
-      ]
-     ],
-     "digitalocean-pat": [
-      [
-       "bare/016/notes.txt",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "bearer/016/request.http",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "comment/016/main.go",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "env/016/.env",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "env_quoted/016/.env",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "inside/016/app.ts",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "javascript/016/client.js",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "json/016/settings.json",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "python/016/settings.py",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "yaml/016/config.yaml",
-       2,
-       "3d93da325e098396",
-       71
-      ]
-     ],
-     "digitalocean-refresh-token": [
-      [
-       "bare/018/notes.txt",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "bearer/018/request.http",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "comment/018/main.go",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "env/018/.env",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "env_quoted/018/.env",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "inside/018/app.ts",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "javascript/018/client.js",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "json/018/settings.json",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "python/018/settings.py",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "yaml/018/config.yaml",
-       2,
-       "1d28dfc0b25da265",
-       71
-      ]
-     ],
-     "github-pat": [
-      [
-       "bare/028/notes.txt",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "bearer/028/request.http",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "commas/028/data.csv",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "comment/028/main.go",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "env/028/.env",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "env_quoted/028/.env",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "inside/028/app.ts",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "javascript/028/client.js",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "json/028/settings.json",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "python/028/settings.py",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "url_query/028/links.md",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "yaml/028/config.yaml",
-       2,
-       "c38d66bafbcf98ef",
-       40
-      ]
-     ],
-     "gitlab-pat": [
-      [
-       "bare/029/notes.txt",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "bearer/029/request.http",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "commas/029/data.csv",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "comment/029/main.go",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "env/029/.env",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "env_quoted/029/.env",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "inside/029/app.ts",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "javascript/029/client.js",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "json/029/settings.json",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "python/029/settings.py",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "url_query/029/links.md",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "yaml/029/config.yaml",
-       2,
-       "64a9157f5434f104",
-       26
-      ]
-     ],
-     "grafana-cloud-api-token": [
-      [
-       "bearer/030/request.http",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "bare/030/notes.txt",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "comment/030/main.go",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "env/030/.env",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "env_quoted/030/.env",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "inside/030/app.ts",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "javascript/030/client.js",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "json/030/settings.json",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "python/030/settings.py",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "yaml/030/config.yaml",
-       2,
-       "28ae11e075cc6156",
-       52
-      ]
-     ],
-     "grafana-service-account-token": [
-      [
-       "bearer/031/request.http",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "bare/031/notes.txt",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "comment/031/main.go",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "env/031/.env",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "env_quoted/031/.env",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "inside/031/app.ts",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "javascript/031/client.js",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "json/031/settings.json",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "python/031/settings.py",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "yaml/031/config.yaml",
-       2,
-       "fedbb0eee6a734f6",
-       46
-      ]
-     ],
-     "notion-api-token": [
-      [
-       "bare/038/notes.txt",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "bearer/038/request.http",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "comment/038/main.go",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "env/038/.env",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "env_quoted/038/.env",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "inside/038/app.ts",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "javascript/038/client.js",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "json/038/settings.json",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "python/038/settings.py",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "yaml/038/config.yaml",
-       2,
-       "dbdd4495603f4531",
-       50
-      ]
-     ],
-     "openai-api-key": [
-      [
-       "bare/042/notes.txt",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "bearer/042/request.http",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "comment/042/main.go",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "env/042/.env",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "env_quoted/042/.env",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "inside/042/app.ts",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "javascript/042/client.js",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "json/042/settings.json",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "python/042/settings.py",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "yaml/042/config.yaml",
-       2,
-       "20aa2a12116ed60e",
-       51
-      ]
-     ],
-     "pypi-upload-token": [
-      [
-       "bearer/044/request.http",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "commas/044/data.csv",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "comment/044/main.go",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "env/044/.env",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "env_quoted/044/.env",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "inside/044/app.ts",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "javascript/044/client.js",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "json/044/settings.json",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "python/044/settings.py",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "url_query/044/links.md",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "yaml/044/config.yaml",
-       2,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "bare/044/notes.txt",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ]
-     ],
-     "rubygems-api-token": [
-      [
-       "bare/046/notes.txt",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "bearer/046/request.http",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "comment/046/main.go",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "env/046/.env",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "env_quoted/046/.env",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "inside/046/app.ts",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "javascript/046/client.js",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "json/046/settings.json",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "python/046/settings.py",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "yaml/046/config.yaml",
-       2,
-       "721d7c1b1f26ba31",
-       57
-      ]
-     ],
-     "sentry-user-token": [
-      [
-       "bare/049/notes.txt",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "bearer/049/request.http",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "comment/049/main.go",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "env/049/.env",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "env_quoted/049/.env",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "inside/049/app.ts",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "javascript/049/client.js",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "json/049/settings.json",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "python/049/settings.py",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "yaml/049/config.yaml",
-       2,
-       "4eaacbe03db18a15",
-       71
-      ]
-     ],
-     "slack-bot-token": [
-      [
-       "bare/053/notes.txt",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "bearer/053/request.http",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "commas/053/data.csv",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "comment/053/main.go",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "env/053/.env",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "env_quoted/053/.env",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "inside/053/app.ts",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "javascript/053/client.js",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "json/053/settings.json",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "python/053/settings.py",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "url_query/053/links.md",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "yaml/053/config.yaml",
-       2,
-       "fb3036b46bb7d167",
-       52
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "bare/056/notes.txt",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "bare/057/notes.txt",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "bare/054/notes.txt",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "bare/055/notes.txt",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "bearer/054/request.http",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "bearer/055/request.http",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "bearer/056/request.http",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "bearer/057/request.http",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "comment/055/main.go",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "comment/056/main.go",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "comment/057/main.go",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "comment/054/main.go",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "env/054/.env",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "env/055/.env",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "env/057/.env",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "env/056/.env",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "env_quoted/056/.env",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "env_quoted/055/.env",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "env_quoted/054/.env",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "env_quoted/057/.env",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "inside/054/app.ts",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "inside/055/app.ts",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "inside/056/app.ts",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "inside/057/app.ts",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "javascript/054/client.js",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "javascript/056/client.js",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "javascript/057/client.js",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "javascript/055/client.js",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "json/054/settings.json",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "json/055/settings.json",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "json/057/settings.json",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "json/056/settings.json",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "python/054/settings.py",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "python/055/settings.py",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "python/056/settings.py",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "python/057/settings.py",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "yaml/054/config.yaml",
-       2,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "yaml/055/config.yaml",
-       2,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "yaml/056/config.yaml",
-       2,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "yaml/057/config.yaml",
-       2,
-       "6731612323f019bc",
-       32
-      ]
-     ],
-     "vault-batch-token": [
-      [
-       "bare/034/notes.txt",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "bearer/034/request.http",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "comment/034/main.go",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "env/034/.env",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "env_quoted/034/.env",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "inside/034/app.ts",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "javascript/034/client.js",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "json/034/settings.json",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "python/034/settings.py",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "yaml/034/config.yaml",
-       2,
-       "ea0b1cbb30113fab",
-       154
-      ]
-     ]
+    "betterleaks_bare": {
+     "1password-service-account-token": 12,
+     "anthropic-api-key": 10,
+     "aws-access-token": 12,
+     "cloudflare-api-key.2": 20,
+     "digitalocean-access-token": 10,
+     "digitalocean-pat": 10,
+     "digitalocean-refresh-token": 10,
+     "dockerhub-personal-access-token": 10,
+     "generic-api-key": 494,
+     "generic-credential-uri": 47,
+     "github-pat": 12,
+     "gitlab-pat": 12,
+     "grafana-cloud-api-token": 10,
+     "grafana-service-account-token": 10,
+     "groq-api-key": 10,
+     "huggingface-access-token": 10,
+     "linear-api-key": 12,
+     "mongodb-connection-string": 12,
+     "notion-api-token": 10,
+     "openai-api-key": 10,
+     "postman-api-token": 10,
+     "pypi-upload-token": 12,
+     "rubygems-api-token": 10,
+     "sendgrid-api-token": 10,
+     "sentry-user-token": 10,
+     "slack-bot-token": 12,
+     "stripe-access-token": 40,
+     "vault-batch-token": 10,
+     "vault-service-token": 10,
+     "vercel-app-access-token": 10
     },
     "rules": {
-     "1password-service-account-token": [
-      [
-       "bare/000/notes.txt",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "bearer/000/request.http",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "commas/000/data.csv",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "comment/000/main.go",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "env/000/.env",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "env_quoted/000/.env",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "inside/000/app.ts",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "javascript/000/client.js",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "json/000/settings.json",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "python/000/settings.py",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "url_query/000/links.md",
-       1,
-       "adc736cf20ecba28",
-       634
-      ],
-      [
-       "yaml/000/config.yaml",
-       2,
-       "adc736cf20ecba28",
-       634
-      ]
-     ],
-     "anthropic-api-key": [
-      [
-       "bare/001/notes.txt",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "bearer/001/request.http",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "comment/001/main.go",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "env/001/.env",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "env_quoted/001/.env",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "inside/001/app.ts",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "javascript/001/client.js",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "json/001/settings.json",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "python/001/settings.py",
-       1,
-       "8acc7ad681fb2d46",
-       108
-      ],
-      [
-       "yaml/001/config.yaml",
-       2,
-       "8acc7ad681fb2d46",
-       108
-      ]
-     ],
-     "digitalocean-access-token": [
-      [
-       "bare/017/notes.txt",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "bearer/017/request.http",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "comment/017/main.go",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "env/017/.env",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "env_quoted/017/.env",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "inside/017/app.ts",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "javascript/017/client.js",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "json/017/settings.json",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "python/017/settings.py",
-       1,
-       "da037e7241ec6162",
-       71
-      ],
-      [
-       "yaml/017/config.yaml",
-       2,
-       "da037e7241ec6162",
-       71
-      ]
-     ],
-     "digitalocean-pat": [
-      [
-       "bare/016/notes.txt",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "bearer/016/request.http",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "comment/016/main.go",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "env/016/.env",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "env_quoted/016/.env",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "inside/016/app.ts",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "javascript/016/client.js",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "json/016/settings.json",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "python/016/settings.py",
-       1,
-       "3d93da325e098396",
-       71
-      ],
-      [
-       "yaml/016/config.yaml",
-       2,
-       "3d93da325e098396",
-       71
-      ]
-     ],
-     "digitalocean-refresh-token": [
-      [
-       "bare/018/notes.txt",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "bearer/018/request.http",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "comment/018/main.go",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "env/018/.env",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "env_quoted/018/.env",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "inside/018/app.ts",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "javascript/018/client.js",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "json/018/settings.json",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "python/018/settings.py",
-       1,
-       "1d28dfc0b25da265",
-       71
-      ],
-      [
-       "yaml/018/config.yaml",
-       2,
-       "1d28dfc0b25da265",
-       71
-      ]
-     ],
-     "github-pat": [
-      [
-       "bare/028/notes.txt",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "bearer/028/request.http",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "commas/028/data.csv",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "comment/028/main.go",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "env/028/.env",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "env_quoted/028/.env",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "inside/028/app.ts",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "javascript/028/client.js",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "json/028/settings.json",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "python/028/settings.py",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "url_query/028/links.md",
-       1,
-       "c38d66bafbcf98ef",
-       40
-      ],
-      [
-       "yaml/028/config.yaml",
-       2,
-       "c38d66bafbcf98ef",
-       40
-      ]
-     ],
-     "gitlab-pat": [
-      [
-       "bare/029/notes.txt",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "bearer/029/request.http",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "commas/029/data.csv",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "comment/029/main.go",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "env/029/.env",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "env_quoted/029/.env",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "inside/029/app.ts",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "javascript/029/client.js",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "json/029/settings.json",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "python/029/settings.py",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "url_query/029/links.md",
-       1,
-       "64a9157f5434f104",
-       26
-      ],
-      [
-       "yaml/029/config.yaml",
-       2,
-       "64a9157f5434f104",
-       26
-      ]
-     ],
-     "grafana-cloud-api-token": [
-      [
-       "bare/030/notes.txt",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "bearer/030/request.http",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "comment/030/main.go",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "env/030/.env",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "env_quoted/030/.env",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "inside/030/app.ts",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "javascript/030/client.js",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "json/030/settings.json",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "python/030/settings.py",
-       1,
-       "28ae11e075cc6156",
-       52
-      ],
-      [
-       "yaml/030/config.yaml",
-       2,
-       "28ae11e075cc6156",
-       52
-      ]
-     ],
-     "grafana-service-account-token": [
-      [
-       "bare/031/notes.txt",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "bearer/031/request.http",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "comment/031/main.go",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "env/031/.env",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "env_quoted/031/.env",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "inside/031/app.ts",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "javascript/031/client.js",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "json/031/settings.json",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "python/031/settings.py",
-       1,
-       "fedbb0eee6a734f6",
-       46
-      ],
-      [
-       "yaml/031/config.yaml",
-       2,
-       "fedbb0eee6a734f6",
-       46
-      ]
-     ],
-     "notion-api-token": [
-      [
-       "bare/038/notes.txt",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "bearer/038/request.http",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "comment/038/main.go",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "env/038/.env",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "env_quoted/038/.env",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "inside/038/app.ts",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "javascript/038/client.js",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "json/038/settings.json",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "python/038/settings.py",
-       1,
-       "dbdd4495603f4531",
-       50
-      ],
-      [
-       "yaml/038/config.yaml",
-       2,
-       "dbdd4495603f4531",
-       50
-      ]
-     ],
-     "openai-api-key": [
-      [
-       "bare/042/notes.txt",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "bearer/042/request.http",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "comment/042/main.go",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "env/042/.env",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "env_quoted/042/.env",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "inside/042/app.ts",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "javascript/042/client.js",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "json/042/settings.json",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "python/042/settings.py",
-       1,
-       "20aa2a12116ed60e",
-       51
-      ],
-      [
-       "yaml/042/config.yaml",
-       2,
-       "20aa2a12116ed60e",
-       51
-      ]
-     ],
-     "pypi-upload-token": [
-      [
-       "bare/044/notes.txt",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "bearer/044/request.http",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "commas/044/data.csv",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "comment/044/main.go",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "env/044/.env",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "env_quoted/044/.env",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "inside/044/app.ts",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "javascript/044/client.js",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "json/044/settings.json",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "python/044/settings.py",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "url_query/044/links.md",
-       1,
-       "2fcad2d03f5df355",
-       1020
-      ],
-      [
-       "yaml/044/config.yaml",
-       2,
-       "2fcad2d03f5df355",
-       1020
-      ]
-     ],
-     "rubygems-api-token": [
-      [
-       "bare/046/notes.txt",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "bearer/046/request.http",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "comment/046/main.go",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "env/046/.env",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "env_quoted/046/.env",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "inside/046/app.ts",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "javascript/046/client.js",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "json/046/settings.json",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "python/046/settings.py",
-       1,
-       "721d7c1b1f26ba31",
-       57
-      ],
-      [
-       "yaml/046/config.yaml",
-       2,
-       "721d7c1b1f26ba31",
-       57
-      ]
-     ],
-     "sentry-user-token": [
-      [
-       "bare/049/notes.txt",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "bearer/049/request.http",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "comment/049/main.go",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "env/049/.env",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "env_quoted/049/.env",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "inside/049/app.ts",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "javascript/049/client.js",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "json/049/settings.json",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "python/049/settings.py",
-       1,
-       "4eaacbe03db18a15",
-       71
-      ],
-      [
-       "yaml/049/config.yaml",
-       2,
-       "4eaacbe03db18a15",
-       71
-      ]
-     ],
-     "slack-bot-token": [
-      [
-       "bare/053/notes.txt",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "bearer/053/request.http",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "commas/053/data.csv",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "comment/053/main.go",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "env/053/.env",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "env_quoted/053/.env",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "inside/053/app.ts",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "javascript/053/client.js",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "json/053/settings.json",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "python/053/settings.py",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "url_query/053/links.md",
-       1,
-       "fb3036b46bb7d167",
-       52
-      ],
-      [
-       "yaml/053/config.yaml",
-       2,
-       "fb3036b46bb7d167",
-       52
-      ]
-     ],
-     "stripe-access-token": [
-      [
-       "bare/054/notes.txt",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "bare/055/notes.txt",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "bare/056/notes.txt",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "bare/057/notes.txt",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "bearer/054/request.http",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "bearer/055/request.http",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "bearer/056/request.http",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "bearer/057/request.http",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "comment/054/main.go",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "comment/055/main.go",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "comment/056/main.go",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "comment/057/main.go",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "env/054/.env",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "env/055/.env",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "env/056/.env",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "env/057/.env",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "env_quoted/054/.env",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "env_quoted/055/.env",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "env_quoted/056/.env",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "env_quoted/057/.env",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "inside/054/app.ts",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "inside/055/app.ts",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "inside/056/app.ts",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "inside/057/app.ts",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "javascript/054/client.js",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "javascript/055/client.js",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "javascript/056/client.js",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "javascript/057/client.js",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "json/054/settings.json",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "json/055/settings.json",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "json/056/settings.json",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "json/057/settings.json",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "python/054/settings.py",
-       1,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "python/055/settings.py",
-       1,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "python/056/settings.py",
-       1,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "python/057/settings.py",
-       1,
-       "6731612323f019bc",
-       32
-      ],
-      [
-       "yaml/054/config.yaml",
-       2,
-       "edef4a023b577ba1",
-       32
-      ],
-      [
-       "yaml/055/config.yaml",
-       2,
-       "ee94268a58093b91",
-       32
-      ],
-      [
-       "yaml/056/config.yaml",
-       2,
-       "1408dc5b3c5f539f",
-       32
-      ],
-      [
-       "yaml/057/config.yaml",
-       2,
-       "6731612323f019bc",
-       32
-      ]
-     ],
-     "vault-batch-token": [
-      [
-       "bare/034/notes.txt",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "bearer/034/request.http",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "comment/034/main.go",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "env/034/.env",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "env_quoted/034/.env",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "inside/034/app.ts",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "javascript/034/client.js",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "json/034/settings.json",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "python/034/settings.py",
-       1,
-       "ea0b1cbb30113fab",
-       154
-      ],
-      [
-       "yaml/034/config.yaml",
-       2,
-       "ea0b1cbb30113fab",
-       154
-      ]
-     ]
+     "1password-service-account-token": 12,
+     "anthropic-api-key": 10,
+     "aws-access-token": 12,
+     "cloudflare-api-key.2": 20,
+     "digitalocean-access-token": 10,
+     "digitalocean-pat": 10,
+     "digitalocean-refresh-token": 10,
+     "dockerhub-personal-access-token": 10,
+     "generic-api-key": 502,
+     "generic-credential-uri": 47,
+     "github-pat": 12,
+     "gitlab-pat": 12,
+     "grafana-cloud-api-token": 10,
+     "grafana-service-account-token": 10,
+     "groq-api-key": 10,
+     "huggingface-access-token": 10,
+     "linear-api-key": 12,
+     "mongodb-connection-string": 12,
+     "notion-api-token": 10,
+     "openai-api-key": 10,
+     "postman-api-token": 10,
+     "pypi-upload-token": 12,
+     "rubygems-api-token": 10,
+     "sendgrid-api-token": 10,
+     "sentry-user-token": 10,
+     "slack-bot-token": 12,
+     "stripe-access-token": 40,
+     "vault-batch-token": 10,
+     "vault-service-token": 10,
+     "vercel-app-access-token": 10
     }
    },
    "seconds": {
-    "daodan": 0.36,
-    "rules": 0.37
+    "daodan": 0.64,
+    "own": 0.32,
+    "rules": 0.62
    }
   },
   "sharex": {
    "files": 3115,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 858,
+     "generic-password": 24
+    },
+    "rules": {
+     "generic-api-key": 864,
+     "generic-password": 24
+    }
    },
    "seconds": {
-    "daodan": 1.37,
-    "rules": 1.86
+    "daodan": 2.95,
+    "own": 1.24,
+    "rules": 4.19
    }
   },
   "spotify-player": {
    "files": 80,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 11
+    },
+    "rules": {
+     "generic-api-key": 11
+    }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.1
+    "daodan": 0.13,
+    "own": 0.07,
+    "rules": 0.17
    }
   },
   "sqlmodel": {
    "files": 531,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 12,
+     "generic-password": 18
+    },
+    "rules": {
+     "generic-api-key": 12,
+     "generic-password": 18
+    }
    },
    "seconds": {
-    "daodan": 0.31,
-    "rules": 0.34
+    "daodan": 0.88,
+    "own": 0.29,
+    "rules": 1.06
    }
   },
   "subtitleedit": {
    "files": 5531,
    "findings": {
-    "gitleaks_bare": {
-     "gcp-api-key": [
-      [
-       "src/ui/Logic/Ocr/GoogleLens/Constants.cs",
-       8,
-       "53fe277c7b483940",
-       39
-      ]
-     ]
+    "betterleaks_bare": {
+     "gcp-api-key": 1,
+     "generic-api-key": 1119,
+     "generic-credential-uri": 2,
+     "generic-password": 50
     },
     "rules": {
-     "gcp-api-key": [
-      [
-       "src/ui/Logic/Ocr/GoogleLens/Constants.cs",
-       8,
-       "53fe277c7b483940",
-       39
-      ]
-     ]
+     "gcp-api-key": 1,
+     "generic-api-key": 1134,
+     "generic-credential-uri": 2,
+     "generic-password": 49
     }
    },
    "seconds": {
-    "daodan": 1.84,
-    "rules": 2.08
+    "daodan": 8.9,
+    "own": 1.75,
+    "rules": 11.82
    }
   },
   "sveltekit-realworld": {
    "files": 62,
    "findings": {
-    "gitleaks_bare": {},
+    "betterleaks_bare": {},
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.09
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.15
    }
   },
   "teslamate": {
    "files": 992,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 64,
+     "generic-credential-uri": 4,
+     "generic-password": 21
+    },
+    "rules": {
+     "generic-api-key": 67,
+     "generic-credential-uri": 4,
+     "generic-password": 21
+    }
    },
    "seconds": {
-    "daodan": 0.7,
-    "rules": 0.67
+    "daodan": 1.08,
+    "own": 0.65,
+    "rules": 1.51
    }
   },
   "tinyxml2": {
    "files": 273,
    "findings": {
-    "gitleaks_bare": {},
+    "betterleaks_bare": {},
     "rules": {}
    },
    "seconds": {
-    "daodan": 0.12,
-    "rules": 0.15
+    "daodan": 0.21,
+    "own": 0.09,
+    "rules": 0.28
    }
   },
   "tududi": {
    "files": 2028,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "curl-auth-header": 5,
+     "generic-api-key": 833,
+     "generic-credential-uri": 36,
+     "generic-password": 1023,
+     "telegram-bot-api-token": 2
+    },
+    "rules": {
+     "curl-auth-header": 5,
+     "generic-api-key": 841,
+     "generic-credential-uri": 36,
+     "generic-password": 1023,
+     "telegram-bot-api-token": 2
+    }
    },
    "seconds": {
-    "daodan": 0.99,
-    "rules": 1.01
+    "daodan": 2.07,
+    "own": 0.85,
+    "rules": 3.18
    }
   },
   "uptime-kuma": {
    "files": 958,
    "findings": {
-    "gitleaks_bare": {
-     "private-key": [
-      [
-       "test/manual-test-radius-tls/certs/redis.key",
-       1,
-       "0ed7a5d7406f3e39",
-       1703
-      ],
-      [
-       "test/backend-test/test-monitor-beat.ts",
-       34,
-       "3e6c6dc15a650c7a",
-       1703
-      ]
-     ]
+    "betterleaks_bare": {
+     "generic-api-key": 854,
+     "generic-credential-uri": 4,
+     "generic-password": 755,
+     "mongodb-connection-string": 1,
+     "private-key": 2
     },
     "rules": {
-     "private-key": [
-      [
-       "test/backend-test/test-monitor-beat.ts",
-       34,
-       "3e6c6dc15a650c7a",
-       1703
-      ],
-      [
-       "test/manual-test-radius-tls/certs/redis.key",
-       1,
-       "0ed7a5d7406f3e39",
-       1703
-      ]
-     ]
+     "generic-api-key": 856,
+     "generic-credential-uri": 4,
+     "generic-password": 755,
+     "mongodb-connection-string": 1,
+     "private-key": 2
     }
    },
    "seconds": {
-    "daodan": 0.4,
-    "rules": 0.44
+    "daodan": 1.1,
+    "own": 0.36,
+    "rules": 10.23
    }
   },
   "voting-app": {
    "files": 51,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 41,
+     "generic-credential-uri": 1,
+     "generic-password": 7
+    },
+    "rules": {
+     "generic-api-key": 41,
+     "generic-credential-uri": 1,
+     "generic-password": 7
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.08
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.16
    }
   },
   "whisper-webui": {
    "files": 111,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    }
    },
    "seconds": {
-    "daodan": 0.09,
-    "rules": 0.08
+    "daodan": 0.12,
+    "own": 0.07,
+    "rules": 0.16
    }
   },
   "workbench-gtk": {
    "files": 990,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 119,
+     "generic-password": 55
+    },
+    "rules": {
+     "generic-api-key": 119,
+     "generic-password": 55
+    }
    },
    "seconds": {
-    "daodan": 0.68,
-    "rules": 0.98
+    "daodan": 3.34,
+    "own": 0.73,
+    "rules": 5.34
    }
   },
   "youtube-downloader": {
    "files": 102,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 17
+    },
+    "rules": {
+     "generic-api-key": 17
+    }
    },
    "seconds": {
-    "daodan": 0.07,
-    "rules": 0.07
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.16
    }
   },
   "zustand": {
    "files": 144,
    "findings": {
-    "gitleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    }
    },
    "seconds": {
-    "daodan": 0.08,
-    "rules": 0.11
+    "daodan": 0.15,
+    "own": 0.1,
+    "rules": 0.24
    }
   }
  },
- "converted": [
+ "refused": {
+  "microsoft-teams-webhook": "a group inside a repetition or an assertion",
+  "pkcs12-file": "no expression: a rule on file paths"
+ },
+ "taken": [
   "1password-secret-key",
   "1password-service-account-token",
+  "abuseipdb-api-key.1",
+  "adafruit-api-key",
+  "adobe-client-id",
+  "adobe-client-secret",
   "age-secret-key",
+  "aikido-ci-token",
+  "aikido-client-secret",
+  "airtable-api-key",
+  "airtable-oauth-token",
+  "airtable-personnal-access-token",
+  "aiven-auth-token",
+  "algolia-api-key",
+  "alibaba-secret-key",
+  "alibaba-sts-access-key-secret",
+  "amplitude-secret-key",
   "anthropic-admin-api-key",
   "anthropic-api-key",
+  "apify-api-token",
+  "apollo-api-key.1",
   "artifactory-api-key",
   "artifactory-reference-token",
+  "asaas-api-token",
+  "asana-client-id",
+  "asana-client-secret",
+  "assemblyai-api-key",
+  "atlassian-api-token",
+  "auth0-client-secret.1",
+  "authress-service-client-access-key",
+  "aws-access-token",
   "aws-amazon-bedrock-api-key-long-lived",
   "aws-amazon-bedrock-api-key-short-lived",
+  "azure-ad-client-secret",
+  "azure-app-configuration-connection-string",
+  "azure-servicebus-connection-string",
+  "azure-storage-account-key",
+  "beamer-api-token",
+  "bitbucket-client-id",
+  "bitbucket-client-secret",
+  "bitbucket-data-center-token",
+  "bitly-access-token",
+  "bitrise-access-token",
+  "bittrex-access-key",
+  "bittrex-secret-key",
+  "box-api-access-token",
+  "brave-search-api-key",
+  "browserstack-access-key.1",
+  "buildkite-service-token",
+  "buildkite-user-access-token",
+  "canadian-digital-service-notify-api-key",
+  "canva-client-secret",
+  "cartesia-api-key.1",
+  "cerebras-api-key",
+  "checkout-secret-key",
+  "circleci-personal-token",
+  "circleci-project-token",
+  "cisco-meraki-api-key",
+  "civo-api-key",
+  "clerk-secret-key",
+  "clickhouse-cloud-api-secret-key",
+  "clickup-personal-api-token",
   "clojars-api-token",
+  "cloudflare-api-key",
+  "cloudflare-api-key.2",
+  "cloudflare-global-api-key",
   "cloudflare-origin-ca-key",
+  "cloudinary-api-secret",
+  "cloudsmith-api-key",
+  "cockroachlabs-cloud-api-key",
+  "codecov-access-token",
+  "cohere-api-token",
+  "coinbase-access-token",
+  "configcat-sdk-key",
+  "configcat-sdk-key-extended",
+  "confluent-access-token",
+  "confluent-secret-key",
+  "contentful-delivery-api-token",
+  "couchbase-capella-api-key",
+  "coveralls-personal-api-token",
+  "crates-io-api-key",
+  "curl-auth-header",
+  "curl-auth-user",
+  "cursor-api-key",
+  "databento-api-key",
   "databricks-api-token",
+  "datadog-api-key",
+  "datadog-application-key",
+  "datagov-api-key",
+  "datastax-astra-application-token",
+  "deepgram-api-key",
+  "deepseek-api-key",
+  "defined-networking-api-token",
+  "deno-account-token",
+  "devcycle-client-sdk-key",
+  "devcycle-mobile-sdk-key",
+  "devcycle-server-sdk-key",
+  "devin-personal-api-key",
+  "devin-service-api-key",
+  "devin-service-user-token",
   "digitalocean-access-token",
   "digitalocean-pat",
   "digitalocean-refresh-token",
+  "discord-api-token",
+  "discord-client-id",
+  "discord-client-secret",
+  "disqus-api-key",
+  "docker-swarm-join-token",
+  "docker-swarm-unlock-key",
+  "dockerhub-organization-access-token",
+  "dockerhub-personal-access-token",
+  "doppler-api-token",
+  "droneci-access-token",
+  "dropbox-api-token",
+  "dropbox-long-lived-api-token",
+  "dropbox-short-lived-api-token",
+  "duffel-api-token",
+  "dynatrace-api-token",
+  "easypost-api-token",
+  "easypost-test-api-token",
+  "ebay-client-secret",
+  "elastic-cloud-api-key",
+  "elevenlabs-api-key",
+  "endorlabs-api-key",
+  "endorlabs-api-secret",
+  "etsy-open-api-key",
+  "exoscale-api-key",
   "facebook-access-token",
+  "facebook-page-access-token",
+  "facebook-secret",
+  "fal-api-key.1",
+  "fastly-api-token",
+  "figma-personal-access-header-token",
+  "figma-personal-access-token",
+  "finicity-api-token",
+  "finicity-client-secret",
+  "finnhub-access-token",
+  "flickr-access-token",
+  "flutterwave-encryption-key",
+  "flutterwave-public-key",
+  "flutterwave-secret-key",
   "flyio-access-token",
+  "frameio-api-token",
+  "freemius-secret-key",
+  "freshbooks-access-token",
+  "fullstory-api-key",
   "gcp-api-key",
+  "gcp-application-default-credentials",
+  "gcp-gemini-api",
+  "gcp-service-account",
+  "generic-api-key",
+  "generic-credential-uri",
+  "generic-password",
+  "gitea-access-token",
   "github-app-token",
   "github-fine-grained-pat",
   "github-oauth",
@@ -4398,37 +1748,176 @@
   "gitlab-deploy-token",
   "gitlab-feature-flag-client-token",
   "gitlab-feed-token",
+  "gitlab-incoming-mail-address-token",
   "gitlab-incoming-mail-token",
   "gitlab-kubernetes-agent-token",
   "gitlab-oauth-app-secret",
   "gitlab-pat",
   "gitlab-pat-routable",
+  "gitlab-pat-routable-versioned",
   "gitlab-ptt",
   "gitlab-rrt",
   "gitlab-runner-authentication-token",
   "gitlab-runner-authentication-token-routable",
   "gitlab-scim-token",
   "gitlab-session-cookie",
+  "gitter-access-token",
+  "gocardless-api-token",
   "grafana-api-key",
   "grafana-cloud-api-token",
   "grafana-service-account-token",
+  "greptile-api-key",
+  "groq-api-key",
+  "gumroad-access-token",
   "harness-api-key",
+  "hashicorp-tf-api-token",
+  "hashicorp-tf-password",
+  "heroku-api-key",
   "heroku-api-key-v2",
+  "highnote-secret-live-key",
+  "honeycomb-api-key",
+  "hubspot-api-key",
+  "huggingface-access-token",
+  "huggingface-organization-api-token",
+  "hunter-api-key.1",
+  "ibm-cloud-user-api-key",
+  "influxdb-api-token",
+  "infomaniak-api-token",
   "infracost-api-token",
+  "instantly-api-key.1",
+  "intercom-api-key",
+  "intra42-client-secret",
+  "ionic-personal-access-token",
+  "jumpcloud-api-key",
   "jwt",
+  "jwt-base64",
+  "kagi-api-key",
+  "kimi-api-key",
+  "klaviyo-api-key",
+  "kraken-access-token",
+  "kubernetes-secret-yaml",
+  "kucoin-access-token",
+  "kucoin-secret-key",
+  "langchain-langsmith-personal-access-token",
+  "langchain-langsmith-service-key",
+  "langfuse-secret-key.1",
+  "lark-app-secret",
+  "launchdarkly-access-token",
+  "lichess-personal-access-token",
+  "lighton-paradigm-api-key",
+  "linear-api-key",
+  "linear-client-secret",
+  "linkedin-client-id",
+  "linkedin-client-secret",
+  "llama-cloud-api-key.1",
+  "lob-api-key",
+  "lob-pub-api-key",
+  "looker-client-id",
+  "looker-client-secret",
+  "mailchimp-api-key",
+  "mailersend-api-token",
+  "mailgun-private-api-token",
+  "mailgun-pub-key",
+  "mailgun-signing-key",
+  "mapbox-api-token",
+  "mattermost-access-token",
   "maxmind-license-key",
+  "mem0-api-key.1",
+  "mercury-production-api-token",
+  "mergify-application-key",
+  "messagebird-api-token",
+  "messagebird-client-id",
+  "midtrans-production-server-client-key",
+  "minimax-api-key",
+  "miro-access-token",
+  "miro-client-secret",
+  "mistral-api-key",
+  "monday-api-token.1",
+  "mongodb-atlas-service-account-secret",
+  "mongodb-connection-string",
+  "mux-access-token-secret.1",
+  "neon-api-key",
+  "netlify-access-token",
+  "new-relic-browser-api-token",
+  "new-relic-insert-key",
+  "new-relic-user-api-id",
+  "new-relic-user-api-key",
+  "ngrok-api-key.1",
   "notion-api-token",
   "npm-access-token",
+  "nuget-api-key",
+  "nuget-config-password",
+  "nvidia-api-key",
+  "nylas-api-key.1",
+  "nytimes-access-token",
   "octopus-deploy-api-key",
+  "okta-access-token",
+  "ollama-api-key",
+  "onesignal-rich-authentication-token",
+  "onfido-live-api-token-ca",
+  "onfido-live-api-token-eu",
+  "onfido-live-api-token-us",
   "openai-api-key",
+  "openrouter-api-key",
+  "openshift-user-token",
+  "openweather-api-key",
+  "opsgenie-api-key.1",
+  "ovh-application-secret",
+  "paddle-live-api-key",
+  "pagerduty-authorization-token.1",
+  "paypal-client-secret.1",
+  "perplexity-api-key",
+  "persona-production-api-key",
+  "pinecone-api-key.1",
+  "pinecone-api-key.2",
+  "pinterest-access-token",
+  "plaid-api-token",
+  "plaid-client-id",
+  "plaid-secret-key",
+  "planetscale-api-token",
   "planetscale-oauth-token",
+  "planetscale-password",
+  "plivo-auth-token",
+  "polar-oauth-access-token",
+  "polar-organization-access-token",
+  "polar-personal-access-token",
+  "polymarket-api-key",
+  "polymarket-private-key",
+  "posthog-personal-api-key",
+  "posthog-project-api-key",
+  "postman-api-token",
+  "postmark-api-token.1",
   "prefect-api-token",
   "private-key",
+  "privateai-api-token",
+  "proof-full-access-api-key",
   "pulumi-api-token",
   "pypi-upload-token",
+  "rainforest-pay-production-api-key",
+  "ramp-client-secret",
+  "rapidapi-access-token",
+  "razorpay-key-secret.1",
   "readme-api-token",
+  "redirect-pizza-api-token.1",
+  "render-api-key",
+  "replicate-api-token",
+  "resend-api-key.1",
+  "retell-api-key.1",
+  "rootly-api-key.1",
   "rubygems-api-token",
+  "runpod-api-key.1",
+  "salesforce-access-token.1",
+  "samsara-api-token.1",
+  "scaleway-secret-key",
   "scalingo-api-token",
+  "scalr-api-access-token.1",
+  "segment-public-api-token.1",
+  "sendbird-access-id",
+  "sendbird-access-token",
+  "sendgrid-api-token",
+  "sendinblue-api-token",
+  "sentry-access-token",
+  "sentry-org-token",
   "sentry-user-token",
   "settlemint-application-access-token",
   "settlemint-personal-access-token",
@@ -4438,6 +1927,8 @@
   "shopify-custom-access-token",
   "shopify-private-app-access-token",
   "shopify-shared-secret",
+  "sidekiq-secret",
+  "sidekiq-sensitive-url",
   "slack-app-token",
   "slack-bot-token",
   "slack-config-access-token",
@@ -4445,156 +1936,120 @@
   "slack-legacy-bot-token",
   "slack-legacy-token",
   "slack-legacy-workspace-token",
+  "slack-session-cookie",
+  "slack-session-token",
   "slack-user-token",
   "slack-webhook-url",
+  "snowflake-programmatic-access-token.1",
+  "snyk-api-token",
+  "sonar-api-token",
   "sourcegraph-access-token",
   "square-access-token",
+  "squarespace-access-token",
+  "sslmate-api-key.1",
+  "stability-ai-api-key",
   "stripe-access-token",
+  "sumologic-access-id",
+  "sumologic-access-token",
+  "supabase-management-token",
+  "supabase-project-api-key",
+  "tableau-personal-access-token.1",
+  "tailscale-api-key.1",
+  "telegram-bot-api-token",
+  "telnyx-api-v2-key.1",
+  "temporal-cloud-api-key.1",
+  "thunderstore-api-token.1",
+  "togetherai-api-key",
+  "travisci-access-token",
   "twilio-api-key",
-  "vault-batch-token"
+  "twitch-api-token",
+  "twitter-access-secret",
+  "twitter-access-token",
+  "twitter-api-key",
+  "twitter-api-secret",
+  "twitter-bearer-token",
+  "typeform-api-token",
+  "unkey-root-key.1",
+  "upcloud-api-token",
+  "upstage-api-key",
+  "upstash-redis-rest-token.1",
+  "val-town-api-token.1",
+  "vault-batch-token",
+  "vault-service-token",
+  "vercel-ai-gateway-key",
+  "vercel-api-token",
+  "vercel-app-access-token",
+  "vercel-app-refresh-token",
+  "vercel-integration-token",
+  "vercel-personal-access-token",
+  "virustotal-api-key.1",
+  "voyageai-api-key",
+  "vultr-api-key.1",
+  "wakatime-api-key.1",
+  "wakatime-api-key.2",
+  "weatherstack-api-key.1",
+  "weights-and-biases-api-key",
+  "weights-and-biases-api-key-v1",
+  "wiz-client-secret.1",
+  "woocommerce-consumer-secret.1",
+  "workato-developer-api-token.1",
+  "workos-production-api-key.1",
+  "xai-api-key",
+  "xendit-production-api-key.1",
+  "yandex-access-token",
+  "yandex-api-key",
+  "yandex-aws-access-token",
+  "zai-api-key",
+  "zendesk-secret-key",
+  "zoho-client-secret.1",
+  "zoho-oauth-token.1",
+  "zoho-zapi-key.1",
+  "zuplo-consumer-api-key.1"
  ],
- "gitleaks": "8.30.1",
- "refused": {
-  "adafruit-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "adobe-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "adobe-client-secret": "RE2 reads `(?i` otherwise than JavaScript",
-  "airtable-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "airtable-personnal-access-token": "RE2 reads `[:` otherwise than JavaScript",
-  "algolia-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "alibaba-access-key-id": "RE2 reads `(?i` otherwise than JavaScript",
-  "alibaba-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "asana-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "asana-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "atlassian-api-token": "RE2 reads `(?-` otherwise than JavaScript",
-  "authress-service-client-access-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "aws-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "azure-ad-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "beamer-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "bitbucket-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "bitbucket-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "bittrex-access-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "bittrex-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "cisco-meraki-api-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "clickhouse-cloud-api-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "cloudflare-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "cloudflare-global-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "codecov-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "cohere-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "coinbase-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "confluent-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "confluent-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "contentful-delivery-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "curl-auth-header": "RE2 reads `\\z` otherwise than JavaScript",
-  "curl-auth-user": "RE2 reads `\\z` otherwise than JavaScript",
-  "datadog-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "defined-networking-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "discord-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "discord-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "discord-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "doppler-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "droneci-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "dropbox-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "dropbox-long-lived-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "dropbox-short-lived-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "duffel-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "dynatrace-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "easypost-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "easypost-test-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "etsy-access-token": "RE2 reads `(?-` otherwise than JavaScript",
-  "facebook-page-access-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "facebook-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "fastly-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "finicity-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "finicity-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "finnhub-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "flickr-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "flutterwave-encryption-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "flutterwave-public-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "flutterwave-secret-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "frameio-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "freemius-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "freshbooks-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "generic-api-key": "RE2 reads `(?-` otherwise than JavaScript",
-  "gitter-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "gocardless-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "hashicorp-tf-api-token": "RE2 reads `(?-` otherwise than JavaScript",
-  "hashicorp-tf-password": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "heroku-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "hubspot-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "huggingface-access-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "huggingface-organization-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "intercom-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "intra42-client-secret": "RE2 reads `(?i` otherwise than JavaScript",
-  "jfrog-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "jfrog-identity-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "jwt-base64": "RE2 reads `(?P` otherwise than JavaScript",
-  "kraken-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "kubernetes-secret-yaml": "RE2 reads `(?s` otherwise than JavaScript",
-  "kucoin-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "kucoin-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "launchdarkly-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "linear-api-key": "RE2 reads `(?i` otherwise than JavaScript",
-  "linear-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "linkedin-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "linkedin-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "lob-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "lob-pub-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "looker-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "looker-client-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mailchimp-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mailgun-private-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mailgun-pub-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mailgun-signing-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mapbox-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "mattermost-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "messagebird-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "messagebird-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "microsoft-teams-webhook": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "netlify-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "new-relic-browser-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "new-relic-insert-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "new-relic-user-api-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "new-relic-user-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "nuget-config-password": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "nytimes-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "okta-access-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "openshift-user-token": "RE2 reads `\\z` otherwise than JavaScript",
-  "perplexity-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "pkcs12-file": "no expression: a rule on file paths",
-  "plaid-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "plaid-client-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "plaid-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "planetscale-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "planetscale-password": "RE2 reads `(?i` otherwise than JavaScript",
-  "postman-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "privateai-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "rapidapi-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sendbird-access-id": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sendbird-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sendgrid-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "sendinblue-api-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "sentry-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sentry-org-token": "RE2 reads `\\z` otherwise than JavaScript",
-  "sidekiq-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sidekiq-sensitive-url": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "snyk-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sonar-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "squarespace-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "sumologic-access-id": "RE2 reads `(?i` otherwise than JavaScript",
-  "sumologic-access-token": "RE2 reads `(?-` otherwise than JavaScript",
-  "telegram-bot-api-token": "RE2 reads `(?-` otherwise than JavaScript",
-  "travisci-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitch-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitter-access-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitter-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitter-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitter-api-secret": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "twitter-bearer-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "typeform-api-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "vault-service-token": "RE2 reads `(?i` otherwise than JavaScript",
-  "yandex-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "yandex-api-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "yandex-aws-access-token": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match",
-  "zendesk-secret-key": "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match"
- }
+ "unreported": [
+  "aikido-client-id",
+  "algolia-application-id",
+  "alibaba-access-key-id",
+  "alibaba-sts-access-key-id",
+  "alibaba-sts-security-token",
+  "artifactory-jfrog-url",
+  "auth0-client-id.1",
+  "auth0-domain.1",
+  "aws-secret-access-key",
+  "azure-client-id",
+  "azure-storage-account-name",
+  "azure-tenant-id",
+  "browserstack-username.1",
+  "canva-client-id",
+  "clickhouse-cloud-key-id",
+  "cloudflare-account-id.1",
+  "cloudinary-api-key",
+  "cloudinary-cloud-name",
+  "ebay-client-id",
+  "exoscale-api-secret",
+  "generic-username",
+  "langfuse-public-key.1",
+  "lark-app-id",
+  "miro-client-id",
+  "mongodb-atlas-service-account-id",
+  "mux-access-token-id.1",
+  "ovh-application-key",
+  "ovh-consumer-key",
+  "paypal-client-id.1",
+  "planetscale-id",
+  "plivo-auth-id",
+  "polymarket-address",
+  "polymarket-api-secret",
+  "polymarket-passphrase",
+  "ramp-client-id",
+  "razorpay-key-id.1",
+  "salesforce-instance-url.1",
+  "snowflake-account-host.1",
+  "supabase-project-url",
+  "tableau-personal-access-token-name.1",
+  "tableau-server-host.1",
+  "upstash-redis-rest-url.1",
+  "wiz-client-id.1",
+  "zoho-client-id.1"
+ ]
 }

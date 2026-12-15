@@ -1,4 +1,10 @@
 {
+ "actual:.github/workflows/vrt-update-apply.yml:137:f66c74f62d21e2cb": {
+  "label": "not_secret"
+ },
+ "actual:.yarn/releases/yarn-4.17.1.cjs:711:9c5fc45e36dc8a07": {
+  "label": "not_secret"
+ },
  "actual:.yarn/releases/yarn-4.17.1.cjs:711:d0fb3657f84d5923": {
   "label": "not_secret"
  },
@@ -50,6 +56,9 @@
  "atuin:.fossier.db:9:d2e6a38770661733": {
   "label": "not_secret"
  },
+ "atuin:.github/workflows/beta-release.yml:154:38d0e16fd9131015": {
+  "label": "not_secret"
+ },
  "atuin:crates/atuin-client/src/history.rs:849:3c01bac8ca442743": {
   "label": "placeholder"
  },
@@ -74,11 +83,17 @@
  "atuin:crates/atuin-common/src/secrets.rs:1104:da4ec3358a10c9b0": {
   "label": "placeholder"
  },
+ "atuin:crates/atuin-common/src/secrets.rs:135:1a5d44a2dca19669": {
+  "label": "placeholder"
+ },
  "atuin:crates/atuin-common/src/secrets.rs:1516:21d4c3a900dea4ea": {
   "label": "placeholder"
  },
  "atuin:crates/atuin-common/src/secrets.rs:1530:71fad2e92309771e": {
   "label": "chosen_secret"
+ },
+ "atuin:crates/atuin-common/src/secrets.rs:1541:133286ee32dfd639": {
+  "label": "provider_token"
  },
  "atuin:crates/atuin-common/src/secrets.rs:1563:133286ee32dfd639": {
   "label": "provider_token"
@@ -230,11 +245,17 @@
  "atuin:docs/docs/configuration/config.md:547:ef949e7fd2c07901": {
   "label": "placeholder"
  },
+ "atuin:docs/docs/self-hosting/docker.md:38:0fcdd310cd09a1f3": {
+  "label": "not_secret"
+ },
  "atuin:docs/docs/self-hosting/kubernetes.md:26:cf860adae154f66c": {
   "label": "chosen_secret"
  },
  "atuin:docs/docs/self-hosting/server-setup.md:39:31a0938bb33dbf34": {
   "label": "placeholder"
+ },
+ "atuin:docs/overrides/main.html:6:364604c5b3d60638": {
+  "label": "provider_token"
  },
  "atuin:k8s/secrets.yaml:12:4a8a5e17d0cb6906": {
   "label": "chosen_secret"
@@ -245,6 +266,12 @@
  "axum:examples/jwt/src/main.rs:39:ab498e254f23dffc": {
   "label": "placeholder"
  },
+ "axum:examples/jwt/src/main.rs:42:ab498e254f23dffc": {
+  "label": "placeholder"
+ },
+ "axum:examples/jwt/src/main.rs:50:6e80a5bf1f6e165f": {
+  "label": "placeholder"
+ },
  "axum:examples/low-level-native-tls/self_signed_certs/key.pem:1:d8cd8da0586ef9de": {
   "label": "provider_token"
  },
@@ -253,6 +280,9 @@
  },
  "axum:examples/sqlx-postgres/src/main.rs:39:087389c98f5b46d7": {
   "label": "placeholder"
+ },
+ "bank-of-anthos:docs/fleet-workload-identity.md:65:f91ac8334b930466": {
+  "label": "not_secret"
  },
  "bank-of-anthos:docs/fleet-workload-identity.md:83:dafdc23d4adaff87": {
   "label": "not_secret"
@@ -284,7 +314,16 @@
  "bank-of-anthos:kubernetes-manifests/ledger-db.yaml:21:ec15ef8a1efeefff": {
   "label": "not_secret"
  },
+ "bank-of-anthos:mvnw:247:c414fb047cff5380": {
+  "label": "not_secret"
+ },
  "bank-of-anthos:src/ledgermonolith/init/ledgermonolith.env:9:e15b2a418cce2ded": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:.github/workflows/sync-internal.yaml:49:6e8b996c0fa5c8d9": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:bskylink/src/cache/safelinkClient.ts:451:5e884898da280471": {
   "label": "not_secret"
  },
  "bluesky-social-app:bskylink/src/dbAwsIamAuth.test.ts:192:eed91bb49f326afb": {
@@ -305,13 +344,22 @@
  "documenso:.agents/skills/agent-browser/references/proxy-support.md:43:859c4b790fe3c97f": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/developers/api/documents.mdx:177:87ba88ba749243f3": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/developers/api/recipients.mdx:206:e861b2eab679927c": {
   "label": "placeholder"
  },
  "documenso:apps/docs/content/docs/developers/api/recipients.mdx:219:0206e604253b5f20": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/developers/examples/common-workflows.mdx:167:54a55d73d559e35e": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/developers/getting-started/first-api-call.mdx:46:54a55d73d559e35e": {
+  "label": "placeholder"
+ },
+ "documenso:apps/docs/content/docs/developers/getting-started/first-api-call.mdx:50:54a55d73d559e35e": {
   "label": "placeholder"
  },
  "documenso:apps/docs/content/docs/developers/webhooks/events.mdx:156:84e87bda5d412882": {
@@ -368,6 +416,9 @@
  "documenso:apps/docs/content/docs/self-hosting/configuration/signing-certificate/google-cloud-hsm.mdx:60:c70a7b12b6d3b70b": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/self-hosting/configuration/storage.mdx:151:1a5d44a2dca19669": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/self-hosting/configuration/storage.mdx:315:0011cc25eb432071": {
   "label": "placeholder"
  },
@@ -419,6 +470,12 @@
  "electron-fiddle:yarn.lock:3164:b0e02655290420d6": {
   "label": "not_secret"
  },
+ "flameshot:.github/workflows/deploy-dev-docs.yml:47:14ebf39560ac5b72": {
+  "label": "not_secret"
+ },
+ "full-stack-fastapi:.env:18:b3aeb218035898e0": {
+  "label": "not_secret"
+ },
  "full-stack-fastapi:uv.lock:1288:b8d79996516ffa3a": {
   "label": "not_secret"
  },
@@ -433,6 +490,9 @@
  },
  "harlequin:docs/plans/harlequin-for-agents.md:685:917a509a9d2a8dd6": {
   "label": "placeholder"
+ },
+ "harlequin:packaging/hsql/README.md:148:b588b78494d23eb7": {
+  "label": "not_secret"
  },
  "harlequin:tests/unit_tests/test_config.py:1208:39fd76dde1630acd": {
   "label": "chosen_secret"
@@ -493,6 +553,9 @@
  },
  "hoppscotch:packages/hoppscotch-cli/src/__tests__/e2e/fixtures/collections/collection-with-variables.json:320:df60bc429705561b": {
   "label": "not_secret"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/components/http/authorization/AWSSign.vue:9:1a5d44a2dca19669": {
+  "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-common/src/components/http/authorization/ApiKey.vue:20:f9242c6565fcd7ce": {
   "label": "placeholder"
@@ -556,6 +619,9 @@
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:1012:a1b60dff15fa4940": {
   "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:1014:a1b60dff15fa4940": {
+  "label": "chosen_secret"
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:306:0e9d220616f08345": {
   "label": "placeholder"
@@ -1019,6 +1085,9 @@
  "mremoteng:mRemoteNGTests/Security/PasswordCreation/PasswordStrengthMeterTests.cs:48:ea6ab82d4ccaae01": {
   "label": "chosen_secret"
  },
+ "nestjs-boilerplate:docker-compose.document.yaml:29:e021ef2b948d08a8": {
+  "label": "not_secret"
+ },
  "next-subscriptions:.env.local.example:4:bf1725a8f98bea37": {
   "label": "placeholder"
  },
@@ -1046,16 +1115,25 @@
  "owncast:services/plugins/engines/python/engine.wasm:25706:9d347290398da802": {
   "label": "not_secret"
  },
+ "owncast:test/automated/activitypub/test-fediverse-otp.sh:163:1228b98be435ef5c": {
+  "label": "not_secret"
+ },
  "owncast:test/automated/browser/run.sh:34:29eda1b7646a0d85": {
   "label": "chosen_secret"
  },
  "owncast:test/automated/tools.sh:138:7b0bfe23bbd715d9": {
   "label": "chosen_secret"
  },
+ "owncast:test/automated/tools.sh:139:7b0bfe23bbd715d9": {
+  "label": "chosen_secret"
+ },
  "owncast:test/automated/tools.sh:164:7dcf506dc43b2812": {
   "label": "chosen_secret"
  },
  "owncast:test/populateContent.sh:151:56e458792518f250": {
+  "label": "chosen_secret"
+ },
+ "owncast:test/populateContent.sh:154:56e458792518f250": {
   "label": "chosen_secret"
  },
  "plausible:.github/workflows/build-public-images-ghcr.yml:44:823d049ad5bf16c0": {
@@ -1084,6 +1162,9 @@
  },
  "plausible:config/runtime.exs:1000:72fe9cbb96bdba2a": {
   "label": "chosen_secret"
+ },
+ "plausible:config/runtime.exs:1086:1a5d44a2dca19669": {
+  "label": "placeholder"
  },
  "plausible:config/runtime.exs:520:5aca884cc9cd44ba": {
   "label": "chosen_secret"
@@ -1179,6 +1260,9 @@
   "label": "not_secret"
  },
  "quarkus-super-heroes:grpc-locations/src/test/resources/pacts/rest-fights-grpc-locations.json:19:f14af1d1c4edb673": {
+  "label": "not_secret"
+ },
+ "quarkus-super-heroes:scripts/jmeter/mvnw:254:397a4106f3ede6d3": {
   "label": "not_secret"
  },
  "quarkus-super-heroes:ui-super-heroes/src/main/webui/package-lock.json:2533:26ad79c9eb003106": {
@@ -1292,7 +1376,13 @@
  "tududi:docker-compose.dev.yml:38:83f1aab3140ffb51": {
   "label": "chosen_secret"
  },
+ "tududi:docker-compose.yml:32:0a84647ed7df83f5": {
+  "label": "not_secret"
+ },
  "tududi:docs/14-mcp-integration.md:1305:1e99ea978b4e2b57": {
+  "label": "placeholder"
+ },
+ "tududi:docs/14-mcp-integration.md:1306:1e99ea978b4e2b57": {
   "label": "placeholder"
  },
  "tududi:docs/database.md:596:4b8e5815c18e21b3": {
@@ -1300,6 +1390,12 @@
  },
  "tududi:docs/examples/kubernetes/secret.example.yaml:15:058bd0d6a4bfc0ac": {
   "label": "placeholder"
+ },
+ "uptime-kuma:.github/workflows/release-3.yml:64:f66c74f62d21e2cb": {
+  "label": "not_secret"
+ },
+ "uptime-kuma:extra/release/update-wiki.mjs:102:7f175e929889f55e": {
+  "label": "not_secret"
  },
  "uptime-kuma:src/pages/EditMonitor.vue:3412:29cb220d700293a7": {
   "label": "placeholder"

@@ -92,8 +92,9 @@ a whole repository is measured.
 
 - Private environment files remain in the inventory. Source and search retain references to them while
   withholding assignments. Other text can still enter local indexes without a general secret scan.
-- Secretlint's rules can miss an ordinary password. Literal substitution covers known values. Encoded
-  values and fragments printed separately can escape it.
+- A password a project chose, outside its environment files, goes as the project wrote it: it has no shape a
+  program can tell from a word, and the owner does not count it as a hole (15 December 2026). Literal substitution
+  covers the values of the environment files. Encoded values and fragments printed separately can escape it.
 - Empty values stay empty. Only the blind pre-map and the Dockerfile helper retain boolean words and numbers
   of up to five digits in placeholder files for ports and flags. Output masks include those private values
   even inside words. A short PIN can hide an unrelated port.

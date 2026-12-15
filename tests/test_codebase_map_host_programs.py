@@ -646,6 +646,7 @@ TWO_KINDS = ("# café \U0001F600 — two secrets\n"
              "-----END RSA PRIVATE KEY-----\n'''\nprint('è fine')\n")
 GOOGLE_KEY = "AIza" + "SyDaodan" + "x7" * 13 + "Q"  # joined here, so no scanner of this repository reads a key
 TAKEN_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\n'
+TERRAFORM = 'administrator_login_password = "' + "hunter2" * 2 + '"\n'
 
 
 def _masked_exactly(text: str, masked: str, secret: str) -> None:
@@ -664,7 +665,7 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     the claim. The claim, which passes or fails the test: started by Daodan in the project holding every vector,
     with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
     two secrets of different kinds after non-ASCII characters it masks each exactly where it stands. The rules taken
-    from Betterleaks mask the token alone: the quote after it stays."""
+    from Betterleaks mask the token alone: the quote after it stays; and one with a path reads only its files."""
     import warnings
     from daodan.core import secret_mask
     project, mark, checked = trapped
@@ -691,6 +692,19 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     _masked_exactly(TAKEN_RULES, taken["text"], GOOGLE_KEY)
     after = TAKEN_RULES.index(GOOGLE_KEY) + len(GOOGLE_KEY)
     assert taken["text"][after] == TAKEN_RULES[after], taken["text"]
+    # a rule with a path reads only its files: Terraform's, by their bare name, in whatever case
+    for name, found in (("main.tf", 1), ("Main.TF", 1), ("variables.hcl", 1), (".tf", 1), ("Main.java", 0),
+                        ("main.tf.md", 0), ("tf", 0)):
+        assert secret_mask.masked(TERRAFORM, name)["found"] == found, name
+        assert secret_mask.read_by_name(f"infra/{name}") is bool(found), name  # Daodan reads the globs as Secretlint
+    # so in a tool result and in a batch, which go under one name for several files, such a file is checked alone
+    block = {"start": 1, "end": 1, "source": "1: " + TERRAFORM}
+    packet = secret_mask.tool_result({"files": [{"path": "infra/main.tf", "blocks": [block]},
+                                                {"path": "src/Main.java", "blocks": [block]}]})
+    assert packet["masked_secrets"] == 1 and "hunter2" not in packet["files"][0]["blocks"][0]["source"], packet
+    assert packet["files"][1]["blocks"] == [block]
+    assert secret_mask.scan_texts([("src/Main.java", TERRAFORM), ("infra/main.tf", TERRAFORM), ("app.py", "x = 1\n")]) \
+        == {"infra/main.tf": ["@secretlint/secretlint-rule-pattern"]}
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_SECRETLINT"), reason="DAODAN_SECRETLINT names no real executable")
