@@ -18,7 +18,7 @@ from daodan.core import source_reader
 from daodan.core.snapshot_store import open_snapshot, logical_digest, artifact_digest
 
 SCHEMA = "daodan/retrieval-index/v1"
-DOCUMENT_VERSION = 1
+DOCUMENT_VERSION = 2  # Rebuild indexes whose source blocks could contain private environment assignments.
 TOKENIZER_VERSION = "subtokens-unicode-v1"
 RANKING_VERSION = "exact-fts5-bm25-v1"
 

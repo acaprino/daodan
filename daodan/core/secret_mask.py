@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import http.client
 import json
 import os
 import subprocess
@@ -69,7 +70,7 @@ def executable() -> Path:
             raise ValueError(f"{binary} is not the release's file (sha256 differs)")
         if os.name != "nt":
             binary.chmod(0o755)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, http.client.HTTPException) as error:
         raise Gap(f"Secretlint {VERSION} could not be downloaded and verified: {error}",
                   "check the connection to github.com, or remove the file and retry") from error
     return binary
@@ -228,10 +229,10 @@ def _neutralize_directives(text: str) -> str:
         start = pos + len(needle)
 
 
-def scan_env(data: bytes, name: str) -> dict:
+def scan_env(data: bytes, name: str) -> bool:
     """Scan one complete environment file before any selection, parsing or display."""
     try:
-        return masked(_neutralize_directives(data.decode("utf-8")), name)
+        return bool(masked(_neutralize_directives(data.decode("utf-8")), name)["found"])
     except (Gap, UnicodeError, OSError):
         # A scanner diagnostic may quote its input.
         raise Gap(f"Secretlint could not check {name}", "Check UTF-8 encoding and Secretlint availability.") from None
@@ -246,7 +247,7 @@ def read_env(root: Path, rel: str) -> tuple[bytes, bool]:
     if read is None:
         raise Gap(f"Secretlint could not check all of {rel}", "The environment file exceeds the source size limit.")
     data = read[1]
-    flagged = bool(scan_env(data, rel)["found"])
+    flagged = scan_env(data, rel)
     if flagged and secrets.is_env_example(rel):
         raise Gap(f"Secretlint found a secret in {rel}", "Remove the secret before using this example.")
     return data, flagged

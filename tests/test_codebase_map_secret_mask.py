@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import subprocess
 import sys
@@ -203,6 +204,13 @@ def test_the_executable_is_the_pinned_one_in_daodan_s_tool_folder(tmp_path, monk
         monkeypatch.setattr(engine_tools, "download", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
         with pytest.raises(container.Gap, match="could not be downloaded and verified: offline"):
             secret_mask.executable()
+
+        def truncated(*args, **kwargs):
+            raise http.client.IncompleteRead(b"partial")
+
+        monkeypatch.setattr(engine_tools, "download", truncated)
+        with pytest.raises(container.Gap, match="could not be downloaded and verified"):
+            secret_mask.executable()
     finally:
         secret_mask.executable.cache_clear()
 
@@ -323,8 +331,9 @@ def test_env_source_read_checks_the_whole_file_before_extracting_lines(tmp_path,
     assert "MIIB" not in json.dumps(packet)
     assert fake_secretlint.calls(fake)[-1]["stdin"] == text
     monkeypatch.setenv("FAKE_SECRETLINT", "fail")
-    with pytest.raises(ValueError, match="Secretlint"):
-        source_reader.read_packet(manifest, request)
+    held = source_reader.read_packet(manifest, request)
+    assert secret_mask.UNAVAILABLE in held["files"][0]["notes"]
+    assert "MIIB" not in json.dumps(held) and "MODE=demo" not in json.dumps(held)
 
 
 def test_env_detected_private_secret_stays_masked_even_if_repeated_in_another_tracked_file(
@@ -351,3 +360,43 @@ def test_env_files_requested_by_the_command_model_follow_the_same_rule(tmp_path,
             assert reader.text(".env.sample") == "PORT=8080\n"
         (root / ".env.sample").write_text("PORT=9090\n")
         assert project.text(".env.sample") != "PORT=9090\n"
+
+
+def test_env_source_blocks_keep_line_numbers_but_no_private_assignments(tmp_path, fake):
+    from daodan.core import source_reader
+    from read_manifest import read_manifest
+
+    root = _env_project(tmp_path, {".env": "DB=unrecognised\n", "app.env": f"PIN=9471\nKEY='{KEY}'\n",
+                                   ".env.sample": "PORT=8080\n", ".env.example": f"PIN=6322\nKEY='{KEY}'\n"})
+    requests = [{"path": rel, "full_file": True} for rel in (".env", "app.env", ".env.sample", ".env.example")]
+    packet = source_reader.read_packet(read_manifest(root), requests)
+    bodies = {file["path"]: file["blocks"][0]["source"] for file in packet["files"]}
+    assert bodies[".env"] == "1: \n2: \n"
+    assert bodies["app.env"] == bodies[".env.example"] == "".join(f"{n}: \n" for n in range(1, 6))
+    assert bodies[".env.sample"] == "1: PORT=8080\n2: \n"
+
+
+def test_env_search_invalidates_indexes_that_may_contain_private_values(tmp_path, fake, monkeypatch):
+    from daodan.core import retrieval, snapshot
+
+    root = _env_project(tmp_path, {".env": "DB=unrecognised\n"})
+    manifest, index = tmp_path / "manifest.sqlite", tmp_path / "retrieval.sqlite"
+    snapshot.read_project(root, manifest)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(retrieval, "DOCUMENT_VERSION", 1)
+        retrieval.refresh_index(manifest, index)
+    assert retrieval.index_state(manifest, index)["state"] == "stale"
+    assert retrieval.refresh_index(manifest, index)["mode"] == "rebuild"
+    assert b"unrecognised" not in index.read_bytes()
+
+
+def test_env_unreadable_example_does_not_break_other_search_results(tmp_path, fake):
+    from daodan.core import retrieval, snapshot
+
+    root = _env_project(tmp_path, {".env.example": "", "entry.py": "def searchable(): pass\n"})
+    (root / ".env.example").write_bytes(b"SECRET=invalid-utf8-\xff\n")
+    manifest, index = tmp_path / "manifest.sqlite", tmp_path / "retrieval.sqlite"
+    snapshot.read_project(root, manifest)
+    retrieval.refresh_index(manifest, index)
+    assert retrieval.search(index, "searchable", anchors=[], limit=5)["results"]
+    assert b"invalid-utf8" not in index.read_bytes()

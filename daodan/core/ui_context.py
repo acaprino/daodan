@@ -16,10 +16,11 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
 
-from daodan import ui
+from daodan import secrets, ui
 from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
+from daodan.core import secret_mask
 from daodan.core import stack_recognition
 from daodan.core import technologies
 from daodan.core.module_inventory import StaleSource, _Inventory
@@ -28,7 +29,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot
 FILE = "ui.json"
 SCHEMA = ui.SCHEMA
 PROPOSED_BY = "daodan.ui"
-PACKET_VERSION = 2
+PACKET_VERSION = 3
 ENV_ENGINE = "DAODAN_UI_ENGINE"
 
 MAX_FILES_CHARS = ui_packet.PROMPT_MAX_CHARS
@@ -217,6 +218,8 @@ def _select_paths_and_snippets(
     paths = tuple(sorted(ui_packet.select_budgeted_paths(ranked_rels, [rel for _, rel in non_tiered])))
 
     def _read_snapshot_text(rel: str) -> str | None:
+        if secrets.is_env_file(rel):
+            return secret_mask.example_text(inv.root, rel, inv.hash(rel) or "")
         try:
             return inv.text(rel)
         except (StaleSource, OSError, ValueError):

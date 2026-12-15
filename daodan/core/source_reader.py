@@ -319,20 +319,21 @@ def read_packet(manifest: dict, requests: list[dict]) -> dict:
         if raw_hash is None and snapshot.hash_text(text) != entry.get("hash"):
             raise ValueError(f"source changed for {rel}; refresh the manifest")
         _source_path(rel, root, target, perimeter)
-        if secrets.is_env_file(rel):
-            from daodan.core import container, secret_mask
-            try:
-                checked = secret_mask.scan_env(data, rel)
-            except container.Gap:
-                raise ValueError(secret_mask.UNAVAILABLE) from None
-            if checked["found"]:
-                text = checked["text"].replace("\r\n", "\n").replace("\r", "\n")
         lines = text.split("\n")
         total = len(lines)
         if total != entry["lines"]:
             raise ValueError(f"line metadata is inconsistent for {rel}; refresh the manifest")
         symbols = entry.get("symbols", {})
         notes = []
+        if secrets.is_env_file(rel):
+            from daodan.core import container, secret_mask
+            try:
+                if secret_mask.scan_env(data, rel) or not secrets.is_env_example(rel):
+                    notes.append("Environment values withheld.")
+            except container.Gap:
+                notes.append(secret_mask.UNAVAILABLE)
+            if notes:
+                lines = [""] * total  # Keep the verified anchors even when search cannot use the text.
         legacy = raw_hash is None or fingerprint is None or entry.get("parser_profile") is None
         uncertain = any(not isinstance(spec, dict) or spec.get("span_precision") != "exact"
                         for spec in symbols.values())
