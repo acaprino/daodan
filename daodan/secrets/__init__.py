@@ -8,7 +8,7 @@ The owner's rule of 10 December 2026: what is in the project is in the project. 
 the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
 in a text is masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), for what Secretlint
-knows: the shapes of tokens and keys of its recommended preset, not a password a project chose
+knows: the shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
 (`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second rule stands beside Secretlint: each
 one is code to maintain. The catalogue of secret file names, the entropy check on `*secret*` names, the content
 scanner and the `forbidden` mark that stood here are gone with that rule.
@@ -20,7 +20,7 @@ Measured on 46 fetched projects (`benchmarks/box-context/environment-files.md`, 
 Compose declares, whereas parsing arbitrary files as `KEY=VALUE` produced 10 false positives out of 13.
 
 Evaluated ready-made libraries/tools:
-- Secretlint 14.0.1 (MIT, already pinned in Daodan): masks the texts that leave for a model (`secret_mask`); does
+- Secretlint 14.1.0 (MIT, already pinned in Daodan): masks the texts that leave for a model (`secret_mask`); does
   not classify environment-file names or published examples.
 - python-dotenv (BSD-3-Clause): parses variables from a file rather than deciding which files are environment files.
 

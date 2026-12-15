@@ -159,9 +159,9 @@ project file without rescanning earlier analyses.
 
 ### Secretlint boundary
 
-`secret_mask.py` runs Secretlint `14.0.1` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
+`secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
 against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration with the recommended
-preset alone (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
+preset and, by id, the canary rules [measured](../../../benchmarks/secret-detection/README.md) (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
 range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
 (`_neutralize_directives`), so project text cannot switch the scanner off.

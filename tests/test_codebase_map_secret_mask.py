@@ -191,8 +191,8 @@ def test_the_executable_is_the_pinned_one_in_daodan_s_tool_folder(tmp_path, monk
     secret_mask.executable.cache_clear()
     try:
         binary = secret_mask.executable()
-        assert binary == tmp_path / "engines/secretlint/14.0.1" / engine_tools.executable_name("secretlint")
-        assert fetched == [("https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-x",
+        assert binary == tmp_path / "engines/secretlint/14.1.0" / engine_tools.executable_name("secretlint")
+        assert fetched == [("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-x",
                             binary, hashlib.sha256(content).hexdigest())]
         secret_mask.executable.cache_clear()
         assert secret_mask.executable() == binary and len(fetched) == 1  # kept, checked again, not fetched

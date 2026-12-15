@@ -106,16 +106,17 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 ## Following Secretlint upstream
 
 Daodan runs the official Secretlint executable at a pinned release (`VERSION` and the per-platform sha256 in
-`ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with only the recommended preset
-([`secretlintrc.json`](../daodan/data/secretlintrc.json)). It has no fork and no copy of the source. Since v14 the
+`ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with the recommended preset and, by id, the rules of the canary preset that
+[the measure](../benchmarks/secret-detection/README.md) let in ([`secretlintrc.json`](../daodan/data/secretlintrc.json)). It has no fork and no copy of the source. Since v14 the
 rules are built into `@secretlint/core` (`packages/@secretlint/core/src/builtin/`): a new rule enters the canary
 preset first and the recommended preset at a major release, and the executable carries both.
 
-**Last upstream review, 15 December 2026.** Daodan pins v14.0.1. The latest release is
+**Last upstream review, 15 December 2026.** Daodan pinned v14.0.1 and moves to v14.1.0. The latest release is
 [v14.1.0](https://github.com/secretlint/secretlint/releases/tag/v14.1.0) (commit `1ef7689b`), and `main` points at
 the same commit. Between the two releases the recommended preset is unchanged: ten rules entered the canary preset
 (DigitalOcean, Doppler, Nuntiq, Postman, PyPI, Replicate, RubyGems, Sentry, Supabase, Telegram), with tooling and
-dependency updates. Not taken yet: Daodan does not turn the canary preset on.
+dependency updates. Taken: the ten rules enter `secretlintrc.json` by id, after the measure found no `not_secret` among
+their findings on 80 projects.
 
 1. **Compare Secretlint releases and `main`** on each [new release](https://github.com/secretlint/secretlint/releases)
    and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after

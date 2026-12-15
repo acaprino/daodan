@@ -87,8 +87,8 @@ BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), 
          "/opt/babel/node_modules/@babel/core")
 # Secretlint's own executable (`secret_mask.ASSETS`, checked by its sha256): the test that starts the real tool on a
 # trap project (test_codebase_map_host_programs.py) finds it through DAODAN_SECRETLINT.
-SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-              "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98", "/opt/secretlint")
+SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
+              "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3", "/opt/secretlint")
 FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                     "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT)
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);

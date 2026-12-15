@@ -1,6 +1,6 @@
 """The secrets in a text that leaves this machine or goes to a model, found by Secretlint and masked.
 
-A project's configuration is the project's code. Each of these loads it when the pinned 14.0.1 executable is
+A project's configuration is the project's code. Each of these loads it when the pinned executable (measured with 14.0.1) is
 started the naive way, in the project or with the variable set (measured on Linux x64, 20 November 2026,
 `test_the_real_secretlint_loads_nothing_of_the_project`):
 - the project's `.secretlintrc.js`, found from the working directory up to the root, is run;
@@ -9,7 +9,8 @@ started the naive way, in the project or with the variable set (measured on Linu
 - `BUN_OPTIONS=--preload <script>` runs that script;
 - `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
 So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
-`daodan/data/secretlintrc.json`: only the built-in recommended preset), without the `BUN_`, `NODE_` and `DEBUG`
+`daodan/data/secretlintrc.json`: only built-in rules, the recommended preset and the canary rules measured in
+`benchmarks/secret-detection`), without the `BUN_`, `NODE_` and `DEBUG`
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
@@ -30,14 +31,14 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core.container import Gap
 
-VERSION = "14.0.1"
-# The release's own `secretlint-14.0.1-sha256sum.txt`, per platform key of `engine_tools._platform()`.
+VERSION = "14.1.0"
+# The release's own `secretlint-14.1.0-sha256sum.txt`, per platform key of `engine_tools._platform()`.
 ASSETS = {
-    "win-x64": ("windows-x64.exe", "e38bd0d066fd12e281942c052d4e56309de67b82d94252c2b6169e21cb720ad7"),
-    "linux-x64": ("linux-x64", "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98"),
-    "linux-arm64": ("linux-arm64", "2c7a8d6001aff8342895b35008f94f55bc49bb4cd9f6c3b8b637998a82558a2f"),
-    "osx-x64": ("darwin-x64", "2bab03da1a1da8589e7a5fdfa3c36983139c17e0fa5512a269eb197c26555c94"),
-    "osx-arm64": ("darwin-arm64", "533830b60fb38b7746b5a0d0949d74667479c58fc3fcc60951014de76fab7c42"),
+    "win-x64": ("windows-x64.exe", "2013fc776f5965d11e5ee7f03e2a2297bd7f287aa75ad1ed37d09ba0a7c3636a"),
+    "linux-x64": ("linux-x64", "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3"),
+    "linux-arm64": ("linux-arm64", "1f1badd2bae06277dd5350b0d5a61e24d02a69c428fcd59517201baf7ecd356e"),
+    "osx-x64": ("darwin-x64", "6f222855ac949ae692d519d50ebcab5c61d3591ae548f0518dc7ca9f60942722"),
+    "osx-arm64": ("darwin-arm64", "9cec68dff44486948e74691008167cbc08586b3862509d015c5dd76719f43293"),
 }
 CONFIG = Path(__file__).resolve().parents[1] / "data" / "secretlintrc.json"
 TIMEOUT = 120  # seconds for one text, start included; the real start and scan times are not measured yet
