@@ -183,7 +183,9 @@ When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
    copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
 5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
    the remaining text with Secretlint before publishing a log, diagnostic or file. Withhold unchecked
-   content and report `output_withheld`. Model input, App and MCP results, the graph, `.daodan` and exports
+   content and report `output_withheld`. If an approval would reveal a destination containing a private
+   value, keep the connection closed and omit the prompt. A hidden port must not turn a successful start
+   into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
    inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 
 ## Control during the preparation

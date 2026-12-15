@@ -140,12 +140,18 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
    `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log
-   and command streams, diagnostic fields, commands, image references, output names and decoded JSON.
-   A JSON number or boolean that matches a private value becomes a string. Very short values can also
-   hide unrelated text or an output path.
+   and command streams, diagnostic fields, commands, image references, names supplied by the program
+   and decoded JSON. A JSON number or boolean that matches a private value becomes a string.
+   The reader decodes UTF-8, UTF-16 and UTF-32 before substitution. It withholds malformed JSON.
 4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. It withholds
    files it cannot edit safely, including binary files containing a known value. A failed check leaves
-   `output_withheld` and suppresses the unchecked content, including scanner diagnostics.
+   `output_withheld` and suppresses the unchecked content, including scanner diagnostics. If a network
+   request would disclose a private value, Daodan keeps it out of the approval list and refuses a held
+   connection. It never grants access to a substituted address.
+
+The runner reads its own test and build markers before masking can hide an index. It can ask for a
+specific file such as `app-0.json` even if a private flag equals `0`. The archive must contain that
+exact file. A hidden port or duration can be missing from a successful start's report.
 
 An App error derived from these outputs therefore reaches the model, graph, MCP and exported project with
 the same references. Other data entering those destinations has its own checks. Export copies the current

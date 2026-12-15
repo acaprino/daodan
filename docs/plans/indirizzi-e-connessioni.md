@@ -85,9 +85,13 @@ dovrà registrare solo l'eventuale nome host divulgabile e la sua provenienza pr
   `output_withheld`. Le [prove su Modal](https://modal.com/apps/alfio-caprino/main/ap-gMIbLutZK3apEpnRnU4StB) coprono log,
   errori, interruzione, timeout e un errore dell'App salvato nel grafo, esportato e letto via MCP.
   Lo schema rifiuta le scelte di ambiente proposte dal modello, anche con riferimenti inventati o scaduti.
+  In `30ea01422` le [prove sui casi limite](https://modal.com/apps/alfio-caprino/main/ap-pIYqMjUdcRIXfztSqEWiSv)
+  coprono anche JSON UTF-16 e UTF-32 e le richieste di rete che esporrebbero un valore privato.
 - [x] **Ripetere le prove.** [Kiri su Modal](https://modal.com/apps/alfio-caprino/main/ap-tTUZT14FEdl7Zejpeq22dP) senza modello.
   Microblog e Full Stack FastAPI usano l'URL vero e ne stampano solo il riferimento nel log conservato.
-  I due moduli Node superano ancora build, test e avvio. [Risultati e limiti](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
+  Nella [ripetizione finale](https://modal.com/apps/alfio-caprino/main/ap-OcSzqUeOs9m91Hg8E8HeDS) entrambi i moduli
+  Node superano build, test e avvio anche con `DEBUG=0` e la porta privata. Un errore lungo conserva il
+  riferimento alla password. [Risultati e limiti](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
 
 **Criterio di accettazione.** L'app che legge il file si autentica sul servizio con il valore di prova autorizzato.
 Il processo rispetta la precedenza dichiarata. Una chiave riservata all'avvio resta assente da installazione,

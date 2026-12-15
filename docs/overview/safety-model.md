@@ -158,7 +158,8 @@ Daodan treats the two uses separately.
   arguments use their own declared references. The project's files on disk stay unchanged.
 - **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
   such as `[.env:DATABASE_URL]`. Secretlint checks the remaining text before Daodan publishes the log or
-  result. A failed check leaves an `output_withheld` gap.
+  result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
+  setting, Daodan refuses the request without displaying the destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when Secretlint finds nothing. Only checked examples can supply source text.
 - **When sending text.** Secretlint masks recognised secrets in pipeline and App prompts, MCP results and

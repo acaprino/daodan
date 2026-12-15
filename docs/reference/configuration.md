@@ -36,7 +36,8 @@ operation and explains why. See [delivery and limits](../architecture/services/s
 
 If a program prints the selected URL, the log shows `[api/.env:DATABASE_URL]`. A typed value appears as
 `[user:DATABASE_URL]`. These labels grant no access. Daodan checks the text before publishing it. If the
-check fails, the result reports `output_withheld`. The program can still have run successfully.
+check fails, the result reports `output_withheld`. The program can still have run successfully. If a
+network approval would display a private value, the connection stays closed and no prompt appears.
 
 ## Precedence
 

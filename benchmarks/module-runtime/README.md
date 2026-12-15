@@ -117,6 +117,17 @@ a short PIN, a scanner timeout and an interrupted phase. A synthetic App failure
 in a graph node, a copied `.daodan` file and an MCP response. The model tests used scripted responses.
 These checks cover literal values in new run outputs. They do not measure transformed secrets or older exports.
 
+**Boundary cases.** The [repeat at `30ea01422`](https://modal.com/apps/alfio-caprino/main/ap-OcSzqUeOs9m91Hg8E8HeDS)
+added `DEBUG=0` and `PORT=3811` to both Node modules' selected keys. Both still passed verification and
+served HTTP. A fourth test started a Node program that printed a generated failure message long enough to
+cut the password in the middle under the earlier limit. Its saved error contained `[user:PASSWORD]`
+and no trailing fragment. All four tests passed without a model. The database outcomes were unchanged
+and all ten network decision lists were empty.
+
+The [22 targeted tests](https://modal.com/apps/alfio-caprino/main/ap-pIYqMjUdcRIXfztSqEWiSv) also covered
+UTF-16 and UTF-32 JSON. With a simulated proxy, a refused private host stayed out of pending approvals,
+a held private host received a denial and a different host remained available for approval.
+
 ### Worker counts in Kiri
 
 Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.

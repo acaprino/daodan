@@ -145,6 +145,9 @@ Symbols are in `container.py` unless another module is named.
     For private runs, [output checks](secrets-and-masking.md#container-environment-protection-and-output-masking)
     cover the command, image, failure messages and staged files before publication. The phase starts reporting
     immediately. Its log text reaches progress listeners only after the check.
+    Before asking about a refused or held connection, Daodan checks the destination. If displaying it
+    would expose a private value, the connection stays closed and the run reports `output_withheld`.
+    No request for that destination enters the pending list.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
     App, `Asked.settle` waits for answers the tool did not wait for. A late approval
