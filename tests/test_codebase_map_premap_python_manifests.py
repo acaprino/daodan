@@ -331,6 +331,8 @@ def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptoo
         "eps/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    eps-cfg = eps.c:main\n",
         "empty/pyproject.toml": '[project]\nname = "empty"\nversion = "1"\n[project.scripts]\n',
         "empty/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    empty-cfg = empty.c:main\n",
+        "plugempty/pyproject.toml": '[project]\nname = "pe"\nversion = "1"\n[project.scripts]\n',
+        "plugempty/setup.cfg": "[options.entry_points]\npytest11 =\n    p = pe.p\n",
         "bad/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    bad-cfg = bad.c:main\n",
         "bad/setup.py": "setup(name='bad', entry_points={'console_scripts': ['broken']})\n",
         "lit/setup.py": f"open({str(flag)!r}, 'w')\nsetup(name='lit', entry_points={{\n"

@@ -1461,10 +1461,11 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     (tmp_path / "svc" / "window.py").write_text(
         'import gi\ngi.require_version("Gtk", "3.0")\ngi.require_version(r\'GtkSource\', "5")\n'
         'gi.require_version("Absent", "9")\ngi.require_version(name, "1")\ngi.require_version("Soup", f"{v}")\n'
+        'gi.require_version(b"BytesNs", "1")\ngi.require_version("""Bad\nDAODAN-MISSING x@y""", "1")\n'
         'other.require_version("Adw", "1")\nrequire_version("Rsvg", "2.0")\n', encoding="utf-8")
     (tmp_path / "elsewhere").mkdir()
     (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
-    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py"]) == [
+    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
         "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib", "Rsvg-2.0.typelib"]  # the bare name too
     asked = python.source_builds(declared)
     assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
@@ -1476,8 +1477,8 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         assert custom_log in preparation.restore("uv", ["svc"])
         # a start's Poetry restore is given the project's Python where no installed one is it; the tests' is as it was
         given = ('uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null) || {'
-                 ' UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; } && poetry env use "$p"; };'
-                 ' poetry install')
+                 ' UV_NO_PROGRESS=1 UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
+                 ' && poetry env use "$p"; }; } && poetry install')
         assert given in preparation.restore("poetry", ["svc"], project_python=True)
         assert "uv python" not in preparation.restore("poetry", ["svc"])
         # the interpreter is the environment's, not the tests': a start no test verifies takes the same line
@@ -1493,8 +1494,25 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     py_bin = python.python_interpreter("svc", "uv", "/work")
     assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
     assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
-    # the extras the start names (the one installing its toolkit), after the project, with their dependencies
+    # the extras the start names (the one installing its toolkit), after the project, with their dependencies and failure marker
     assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
+    assert f"touch {py_marker}" in own["lines"][-1] and f"--overrides {base.WITHOUT}" in own["lines"][-1]
+    # unverified Poetry start still exposes releases.astral.sh, sets UV_ENV on extras, and deduplicates pycairo+pygobject APT packages
+    (tmp_path / "po").mkdir()
+    (tmp_path / "po" / "pyproject.toml").write_text('[build-system]\nrequires = ["poetry-core"]\n', encoding="utf-8")
+    (tmp_path / "po" / "poetry.lock").write_text("", encoding="utf-8")
+    po_app = {"root": "po", "mode": "run", "runner": "po", "argv": ["po"], "family": "python",
+              "declared_in": "po/pyproject.toml", "extras": ["gui"]}
+    po_own = python.plan(tmp_path, {
+        "apps": [po_app],
+        "source_builds": [{"name": "pycairo", "declared_in": "po/pyproject.toml#L1"},
+                          {"name": "pygobject", "declared_in": "po/pyproject.toml#L2"}],
+    })
+    assert "releases.astral.sh" in po_own["hosts"]
+    assert any(l.startswith("UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 uv pip install -q ") and "-e '/work/po[gui]'" in l
+               for l in po_own["lines"])
+    po_setup = next(line for line in po_own["setup"] if "pycairo+pygobject@ubuntu" in line)
+    assert po_setup.count("libcairo2-dev") == 1 and po_setup.count("pkg-config") == 1 and po_setup.count("python3-dev") == 1
     # the system packages of a source build the environment's manifests declare (PyGObject's guide), from APT as root
     # before the restores; a distribution another folder declares brings none
     built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)

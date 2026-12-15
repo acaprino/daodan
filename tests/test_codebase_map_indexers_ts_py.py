@@ -816,6 +816,9 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     roots = python.tasks(result["configs"])
     assert python.missing(None, ["svc/lib/app/late.py", "tools/x.py"], roots) == {
         "tools/x.py": "outside every Python project the pre-map states"}
+    broken = _written(sandbox["root"] / "project" / "broken", {"setup.cfg": "not a section\n"})
+    _payload, broken_gaps = python._unit_manifests(broken, {"root": ""})
+    assert [(gap["kind"], gap["path"]) for gap in broken_gaps] == [("manifest_unreadable", "setup.cfg")]
 
 
 def test_python_preflights_declared_hosts_before_acquiring_engine_and_handles_missing_indexer(sandbox):

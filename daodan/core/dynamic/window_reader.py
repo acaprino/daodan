@@ -20,17 +20,21 @@ put none on the bus.
 It starts no workers and keeps one node at a time beside the rows it prints, at most `NODES` of them and `CONTROLS`
 controls, so it takes no shape of the container; killed for memory, the driver has no reading and says so.
 """
+from __future__ import annotations
+
+from collections.abc import Iterator
 import json
 import sys
 import time
+from typing import Any
 
 NODES = 3000  # accessibles read before the walk stops: each costs a few calls on the bus
 CONTROLS = 300  # controls printed
-LETTERS = 120  # of a name kept (`NAME` would make this file an observer of `dynamic._modules`)
+LETTERS = 120  # of a role, name or action kept (`NAME` would make this file an observer of `dynamic._modules`)
 DEPTH = 40  # of the walk
 
 
-def walk(node, path=()):
+def walk(node: Any, path: tuple[int, ...] = ()) -> Iterator[tuple[Any, tuple[int, ...]]]:
     """Depth-first walk (pre-order) of an accessible and its children, each with the child indexes that lead to it."""
     from gi.repository import GLib
 
@@ -50,23 +54,29 @@ def walk(node, path=()):
         stack.extend(reversed(children))
 
 
-def described(node):
+def described(node: Any) -> tuple[str, str, list[str]] | None:
     """`(role, name, actions)` of an accessible, or None for one that left the bus."""
     from gi.repository import GLib
 
     try:
         actions = [node.get_action_name(index) for index in range(node.get_n_actions())] if node.get_action_iface() else []
-        return node.get_role_name() or "", (node.get_name() or "")[:LETTERS], [one for one in actions if one]
+        return (
+            (node.get_role_name() or "")[:LETTERS],
+            (node.get_name() or "")[:LETTERS],
+            [one[:LETTERS] for one in actions if one],
+        )
     except GLib.Error:
         return None
 
 
-def read(desktop):
+def read(desktop: Any) -> dict[str, Any]:
     """What the bus holds now: `{apps, nodes, cut, roles, controls}`."""
     desktop.clear_cache()  # libatspi keeps the children it read first: an app that registers later is not among them
     apps = desktop.get_child_count()
     nodes, cut, roles, controls = 0, False, {}, []
     for index in range(apps):
+        if cut:
+            break
         for node, path in walk(desktop.get_child_at_index(index), (index,)):
             if nodes >= NODES:
                 cut = True
@@ -82,22 +92,44 @@ def read(desktop):
     return {"apps": apps, "nodes": nodes, "cut": cut, "roles": dict(sorted(roles.items())), "controls": controls}
 
 
-def main(seconds):
+def main(seconds: float) -> int:
     import gi
 
     gi.require_version("Atspi", "2.0")
-    from gi.repository import Atspi
+    from gi.repository import Atspi, GLib
 
-    desktop, deadline, found = Atspi.get_desktop(0), time.monotonic() + seconds, None
+    deadline = time.monotonic() + seconds
+    desktop, found, last_error = None, None, None
     while True:
-        found = read(desktop)
-        # an application alone is not its window yet: the toolkit adds its tree after it met the registry
-        if found["nodes"] > found["apps"] or time.monotonic() >= deadline:
-            break
+        try:
+            if desktop is None:
+                desktop = Atspi.get_desktop(0)
+            found = read(desktop)
+            last_error = None
+            # an application alone is not its window yet: the toolkit adds its tree after it met the registry
+            if found["nodes"] > found["apps"] or time.monotonic() >= deadline:
+                break
+        except GLib.Error as error:  # transient AT-SPI bus error while the session initializes
+            desktop = None
+            last_error = error
+            if time.monotonic() >= deadline:
+                print(json.dumps({"failed": str(error)[:400]}))
+                return 0
         time.sleep(0.3)
+    if found is None:
+        print(json.dumps({"failed": str(last_error or "no accessibility bus reading")[:400]}))
+        return 0
     print(json.dumps(found))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(float(sys.argv[1])))
+    if len(sys.argv) != 2:
+        sys.stderr.write("usage: window_reader.py SECONDS\n")
+        sys.exit(2)
+    try:
+        limit = float(sys.argv[1])
+    except ValueError:
+        sys.stderr.write(f"invalid seconds: {sys.argv[1]!r}\n")
+        sys.exit(2)
+    sys.exit(main(limit))

@@ -218,10 +218,11 @@ def surfaces(manifest, record: dict) -> dict:
         starts = []
         for start in record["starts"]:
             target = program(start)
-            reach = dict(target and _reaches(store, units[start["root"]], target, *graph, signs) or {})
+            unit = units.get(start.get("root"))
+            reach = dict(target and unit and _reaches(store, unit, target, *graph, signs) or {})
             package = canonicalize_name(reach.pop("package", None) or "")
-            extras = sorted(extra for extra, held in ((units[start["root"]].get("config") or {}).get("extras") or {}).items()
-                            if package in held)
+            extras = sorted(extra for extra, held in ((unit.get("config") or {}).get("extras") or {}).items()
+                            if package in held) if package and unit else []
             if reach and not start.get("surface"):
                 start = {**start, "surface": reach.pop("surface"), "reaches": reach}
             starts.append({**start, "extras": extras} if extras else start)

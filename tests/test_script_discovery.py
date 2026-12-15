@@ -262,3 +262,71 @@ def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_f
     for ui in (no_ui, web):
         [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=ui)["apps"]
         assert app_["surface"] == "desktop" and app_.get("ui_status") != "no_ui"
+
+
+def test_launchers_surfaces_handles_polyglot_starts_uncertain_reads_cross_file_calls_and_prefix_toolkits(tmp_path):
+    """Polyglot starts outside python units do not crash; uncertain calls and non-call reads are not followed;
+    cross-file calls import the callee's file and match dotted toolkit module prefixes."""
+    from daodan.core import edge_store
+    from daodan.core.script_discovery import launchers
+    from daodan.core.snapshot_store import open_snapshot
+
+    project = tmp_path / "project"
+    files = {
+        "pyproject.toml": (
+            '[project]\nname = "poly"\nversion = "1"\n'
+            '[project.scripts]\ngo = "a.main:run"\nunc = "a.main:unc"\ncb = "a.main:cb"\n'
+            '[project.optional-dependencies]\nTUI = ["Textual>=0.40"]\n'
+        ),
+        "a/__init__.py": "",
+        "a/main.py": "def run():\n    helper()\ndef unc():\n    helper()\ndef cb():\n    return helper\n",
+        "b/__init__.py": "",
+        "b/ui.py": "import textual.app\ndef helper():\n    pass\n",
+    }
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "scan" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    with open_snapshot(manifest) as store:
+        decls = {
+            (file, name): ident
+            for ident, file, name in store.connection.execute("SELECT id, file, name FROM sem_declarations")
+        }
+        edges = [
+            {"reference_id": None, "file": "b/ui.py", "language": "python", "kind": "unknown", "caller": None,
+             "l0": 1, "c0": 0, "verdict": "external", "target_id": None,
+             "symbol": "scip-python python textual 0.50 `textual.app`/__init__:",
+             "resolver": "scip", "confidence": "confirmed", "payload": {"from": "b/ui.py", "chain": [], "detail": ""},
+             "external": {"manager": "python", "package": "textual", "version": "0.50"}},
+            {"reference_id": "ref-call", "file": "a/main.py", "language": "python", "kind": "call",
+             "caller": decls[("a/main.py", "run")], "l0": 2, "c0": 4, "verdict": "project-callable",
+             "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
+             "resolver": "scip", "confidence": "confirmed", "payload": {"chain": []}},
+            {"reference_id": "ref-unc", "file": "a/main.py", "language": "python", "kind": "call",
+             "caller": decls[("a/main.py", "unc")], "l0": 4, "c0": 4, "verdict": "project-callable",
+             "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
+             "resolver": "scip", "confidence": "uncertain", "payload": {"chain": []}},
+            {"reference_id": "ref-read", "file": "a/main.py", "language": "python", "kind": "read",
+             "caller": decls[("a/main.py", "cb")], "l0": 6, "c0": 11, "verdict": "project-callable",
+             "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
+             "resolver": "scip", "confidence": "confirmed", "payload": {"chain": []}},
+        ]
+        binding = edge_store.store_binding(store, manifest, store.metadata.get("parser_fingerprint"),
+                                           {"python": {"engine": "scip"}}, {})
+    edge_store.write_edge_store(edge_store.default_edge_store(manifest), edges, binding)
+    record = premap.write(manifest, sources=(premap.python_build,))
+    stack_recognition._publish(manifest, {
+        "schema": stack_recognition.SCHEMA,
+        "found": [{"id": "textual", "signs": [{"sign": "source", "source": "stack-analyser", "path": "b/ui.py",
+                                               "value": "textual", "line": 1}]}],
+        "inventory_digest": record["binding"]["inventory_digest"],
+    })
+    node_start = {"root": "web", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],
+                  "declared_in": "web/package.json#scripts.dev", "port": 3000, "needs_build": False}
+    record = {**record, "starts": [*record["starts"], node_start]}
+    starts = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"]}
+    assert starts["npm"] == node_start
+    assert starts["go"]["surface"] == "tui" and starts["go"]["extras"] == ["tui"]
+    assert starts["go"]["reaches"]["chain"] == ["a/main.py::run", "b/ui.py"]
+    assert "surface" not in starts["unc"] and "surface" not in starts["cb"]

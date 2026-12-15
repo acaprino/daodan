@@ -1134,12 +1134,17 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
     # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
     # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
     save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
+    redacted = {**save, "name": "a" * 115 + "[redacted]"}
     for reading, counted, said in [
         ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
          {"read": 7, "controls": 1}, "7 elements of it, 1 with an action, and none is pressed yet"),
+        ({"apps": 2, "nodes": 2, "controls": [save]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed yet"),
+        ({"apps": 1, "nodes": 2, "controls": [redacted]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed yet"),
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0}, "put no element of it"),
         ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
-        ({"failed": "no display"}, {}, "gave no reading"),
+        ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
         ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
     ]:
         (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
@@ -1174,7 +1179,8 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
 
 @pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
                                        ({"sites": [], "answered": True, "waited": 1}, "no Python code"),
-                                       ('{"sites": [], "x": ' + "[" * 100_000 + "]" * 100_000 + "}", "no Python code")])
+                                       ('{"sites": [], "x": ' + "[" * 100_000 + "]" * 100_000 + "}", "no readable startup record"),
+                                       ('{"sites": [', "no readable startup record")])
 def test_a_python_window_whose_recorder_gave_no_call_is_said_with_why(tmp_path, said, why):
     """A recorder that answered with no call gives its folder empty `sites`, which replace the calls of an earlier
     start; one that did not answer, or a file no recorder wrote (nested past what the parser descends), gives none,
@@ -1210,6 +1216,135 @@ def test_each_window_s_start_calls_replace_only_those_the_same_start_gave(tmp_pa
     assert app.startup(tmp_path, "d", {"b": [other]}) == app.python_tests.merged([SITE, other])
     assert app.startup(tmp_path, "d", {".": []}) == [other]
     assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    # Corrupt JSON or malformed cached folder entries recover cleanly instead of raising TypeError.
+    (tmp_path / "startup.json").write_text("{bad", encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    (tmp_path / "startup.json").write_text(
+        json.dumps({"digest": "e", "starts": {"bad": "not-a-list", "x": [{"bad": 1}]}}), encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+
+
+def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypatch, capsys):
+    """`window_reader` caps role/name/actions at LETTERS, halts both loops at NODES, respects DEPTH,
+    validates against `app.WINDOW_READING`, and retries transient `GLib.Error` until deadline."""
+    import types
+    from daodan.core.dynamic import window_reader
+
+    class FakeGLibError(Exception):
+        pass
+
+    class FakeNode:
+        def __init__(self, role: str, name: str, actions=(), children=(), fail_desc=False):
+            self._role, self._name, self._actions, self._children, self._fail_desc = role, name, actions, children, fail_desc
+
+        def get_child_count(self):
+            return len(self._children)
+
+        def get_child_at_index(self, index):
+            return self._children[index]
+
+        def get_action_iface(self):
+            return bool(self._actions)
+
+        def get_n_actions(self):
+            return len(self._actions)
+
+        def get_action_name(self, index):
+            return self._actions[index]
+
+        def get_role_name(self):
+            if self._fail_desc:
+                raise FakeGLibError("gone")
+            return self._role
+
+        def get_name(self):
+            return self._name
+
+    class FakeDesktop:
+        def __init__(self, apps, fail_second=False):
+            self._apps, self._fail_second, self.cleared = apps, fail_second, 0
+
+        def clear_cache(self):
+            self.cleared += 1
+
+        def get_child_count(self):
+            return len(self._apps)
+
+        def get_child_at_index(self, index):
+            if self._fail_second and index > 0:
+                raise AssertionError("outer loop continued querying apps after NODES cut")
+            return self._apps[index]
+
+    fake_gi = types.ModuleType("gi")
+    fake_repo = types.ModuleType("gi.repository")
+    fake_repo.GLib = types.SimpleNamespace(Error=FakeGLibError)
+    fake_gi.repository = fake_repo
+    fake_gi.require_version = lambda *_args: None
+    monkeypatch.setitem(sys.modules, "gi", fake_gi)
+    monkeypatch.setitem(sys.modules, "gi.repository", fake_repo)
+
+    long_node = FakeNode("r" * 200, "n" * 200, actions=["a" * 200, ""])
+    assert window_reader.described(long_node) == ("r" * window_reader.LETTERS, "n" * window_reader.LETTERS, ["a" * window_reader.LETTERS])
+    assert window_reader.described(FakeNode("btn", "x", fail_desc=True)) is None
+
+    deep_leaf = FakeNode("label", "too-deep")
+    child_ok = FakeNode("push button", "Save", actions=["Press"], children=[deep_leaf])
+    app0 = FakeNode("application", "app", children=[child_ok, FakeNode("push button", "Extra", actions=["Press"]), FakeNode("label", "cut")])
+    desktop = FakeDesktop([app0, FakeNode("application", "second")], fail_second=True)
+    monkeypatch.setattr(window_reader, "NODES", 3)
+    monkeypatch.setattr(window_reader, "DEPTH", 2)
+    reading = window_reader.read(desktop)
+    assert reading["cut"] is True and reading["nodes"] == 3 and desktop.cleared == 1
+    assert [c["name"] for c in reading["controls"]] == ["Save", "Extra"]
+    out_file = tmp_path / "window-0.json"
+    out_file.write_text(json.dumps(reading), encoding="utf-8")
+    assert runner_module.checked_json(out_file, app.WINDOW_READING) == reading
+
+    monkeypatch.setattr(window_reader, "NODES", 3000)
+    monkeypatch.setattr(window_reader.time, "sleep", lambda _s: None)
+    ready_desktop = FakeDesktop([FakeNode("application", "app", children=[FakeNode("push button", "Save", actions=["Press"])])])
+    attempts = [0]
+
+    def get_desktop(_idx):
+        attempts[0] += 1
+        if attempts[0] == 1:
+            raise FakeGLibError("bus starting")
+        return ready_desktop
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=get_desktop)
+    assert window_reader.main(5.0) == 0
+    said = json.loads(capsys.readouterr().out)
+    assert attempts[0] == 2 and said["nodes"] == 2 and said["controls"][0]["name"] == "Save"
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=lambda _idx: (_ for _ in ()).throw(FakeGLibError("bus gone")))
+    assert window_reader.main(0.0) == 0
+    assert json.loads(capsys.readouterr().out) == {"failed": "bus gone"}
+
+
+def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_change(tmp_path, monkeypatch):
+    record = {
+        "starts": [PY_WINDOW],
+        "packages": [{"ecosystem": "pypi", "name": "PyGObject", "declared_in": "pyproject.toml#L4"}],
+    }
+    planned = app.plan(record)
+    assert planned["source_builds"] == [{"name": "pygobject", "declared_in": "pyproject.toml#L4"}]
+
+    reader = tmp_path / "window_reader.py"
+    reader.write_bytes(runner_module.WINDOW_READER.read_bytes())
+    monkeypatch.setattr(runner_module, "WINDOW_READER", reader)
+    calls = [0]
+
+    def fake_observe(*_args, **_kwargs):
+        calls[0] += 1
+        return {"state": "ran", "apps": [{"state": "ready"}], "gaps": []}
+
+    with mock.patch.object(app, "observe", fake_observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        second = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 1 and not first.get("reused") and second.get("reused") is True
+        reader.write_text("# changed window reader\n", encoding="utf-8")
+        third = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 2 and not third.get("reused")
 
 
 MARK = """const [driver, dir] = process.argv.slice(-2);

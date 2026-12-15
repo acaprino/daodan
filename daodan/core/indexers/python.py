@@ -537,7 +537,17 @@ def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
         rel_read = list(read)
     else:
         rel_read = [(Path(prefix) / name).as_posix() for name in read]
-    return engine_tools.python_inputs(project_dir, rel_read, parsed), gaps
+    failed: list[tuple[str, str]] = []
+    payload = engine_tools.python_inputs(project_dir, rel_read, parsed, unreadable=failed)
+    gaps.extend(
+        {
+            "kind": "manifest_unreadable",
+            "path": rel,
+            "detail": f"the environment could not read {rel}: {detail}",
+        }
+        for rel, detail in failed
+    )
+    return payload, gaps
 
 
 def _facts(

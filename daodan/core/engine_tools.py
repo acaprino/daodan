@@ -243,12 +243,18 @@ def python_manifests(project_root: Path, names) -> list[str]:
     return sorted(found)
 
 
-def python_inputs(project_root: Path, manifests: list[str], parsed: dict[str, list[str]] | None = None) -> dict:
+def python_inputs(
+    project_root: Path,
+    manifests: list[str],
+    parsed: dict[str, list[str]] | None = None,
+    *,
+    unreadable: list[tuple[str, str]] | None = None,
+) -> dict:
     """Pass the pre-map's pip requirements to the wheel installer. A run without a pre-map uses the same parser.
 
     setup.cfg and setup.py give the requirements setuptools reads there (`install_requires`, `extras_require`), by
     the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`): nothing of setup.py runs, and a computed
-    value gives nothing."""
+    value gives nothing. When `unreadable` is passed, files that fail to read or parse are recorded as `(rel, detail)`."""
     import configparser
     from daodan.core import confinement, python_manifests as declared
     from daodan.core.premap import requirements
@@ -270,7 +276,9 @@ def python_inputs(project_root: Path, manifests: list[str], parsed: dict[str, li
                 else:
                     lines.update(requirements.wheel_requirements(requirements.read(text).requirements))
                     continue
-            except (OSError, ValueError, configparser.Error, confinement.ConfinementError):
+            except (OSError, ValueError, configparser.Error, confinement.ConfinementError) as error:
+                if unreadable is not None:
+                    unreadable.append((rel, f"{type(error).__name__}: {error}"))
                 continue
             lines.update(item for items in groups if isinstance(items, list) for item in items if isinstance(item, str))
     return {"manifests": paths, "requirements": sorted(lines)}

@@ -155,7 +155,7 @@ def _setup_programs(data: dict | None, programs: dict) -> tuple[dict, str | None
     if any(table(project[key]) for key in own) or (table(table(table(data.get("tool")).get("setuptools")).get(
             "dynamic")).get("entry-points") and {"scripts", "gui-scripts", "entry-points"} & set(dynamic)):
         return {}, None  # [project]'s own, or those of the file `tool.setuptools.dynamic` names (`_obtain_entry_points`)
-    if own:  # an empty table: 61 to 68 skip it (`if ... and value`), 69 onward replace with it
+    if own and programs:  # an empty table: 61 to 68 skip it (`if ... and value`), 69 onward replace with it
         return {}, (f"beside an empty [project.{own[0]}], setuptools 69 and later ignore them, while 61 to 68 install "
                     "them")
     missing = sorted(set(programs) - set(dynamic))
@@ -335,7 +335,12 @@ def run(context):
                 configs[root].setdefault("wheel_requirements", {})[rel] = lines
             for parts, items in ((where.split(".", 2), items) for where, items in groups if "extras_require" in read):
                 if len(parts) == 3 and parts[1] == "extras_require":
-                    configs[root].setdefault("extras", {})[canonicalize_name(parts[2])] = _distributions(items)
+                    extra_name = parts[2].partition(":")[0].strip()  # strip setuptools `:marker` suffixes
+                    if not extra_name:
+                        continue
+                    extra_key = canonicalize_name(extra_name)
+                    extras_map = configs[root].setdefault("extras", {})
+                    extras_map[extra_key] = sorted({*extras_map.get(extra_key, ()), *_distributions(items)})
             if split := sorted({key for key, _items in keyed if key in differ}):
                 fields = ", ".join(REQUIREMENT_FIELDS[key] for key in split)
                 gaps.append({"kind": "manifest_partial", "path": rel, "cause": "requirements not read",

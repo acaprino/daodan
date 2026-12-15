@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 import posixpath
+import re
 import shlex
 import tomllib
 
@@ -91,8 +92,8 @@ PIP_FILES = (
 # upgrade when a case has it.
 POETRY_PYTHON = (
     "{ uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null)"
-    ' || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
-    ' && poetry env use "$p"; }; '
+    ' || { UV_NO_PROGRESS=1 UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
+    ' && poetry env use "$p"; }; } && '
 )
 
 
@@ -127,7 +128,7 @@ RESTORES = {
         "error": "poetry.lock|Error|error",
         "hosts": (),
         "line": "poetry install --no-root --no-interaction",
-        "project_line": POETRY_PYTHON + "poetry install --no-root --no-interaction; }",
+        "project_line": POETRY_PYTHON + "poetry install --no-root --no-interaction",
     },
     "pip": {
         "marks": PYTHON,
@@ -310,22 +311,29 @@ def source_builds(packages) -> list[dict]:
 # shortcut: two plain strings alone, not `require_versions` or a call through another name; read them when a case
 # has one.
 REQUIRE_VERSION = "require_version"
+TYPELIB_PART = re.compile(r"[A-Za-z0-9_.-]+")  # GI namespace / version identifier (no whitespace or newlines)
 
 
 def typelibs(project: Path, files) -> list[str]:
     """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
     `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
     parsed asks none here: the start then names the typelib it lacks."""
+    from daodan.core import confinement, source_files
     from daodan.core.languages._treesitter import get_parser, nodes_of_types
 
+    root = Path(project).resolve()
     asked: set[str] = set()
     for rel in files:
         if not rel.endswith(".py"):
             continue
         try:
-            source = (project / rel).read_bytes()
-        except OSError:
+            path = confinement.safe_subpath(root, rel)
+            read = confinement.read_source(root, path, source_files.MAX_PARSE_BYTES)
+        except (OSError, confinement.ConfinementError):
             continue
+        if read is None:
+            continue
+        source = read[1]
         if REQUIRE_VERSION.encode() not in source or (pair := get_parser("python")) is None:
             continue
         for call in nodes_of_types("python", pair[0].parse(source).root_node, ["call"]):
@@ -339,10 +347,16 @@ def typelibs(project: Path, files) -> list[str]:
                     continue
             if named is None or named.type != "identifier" or named.text != REQUIRE_VERSION.encode():
                 continue
-            texts = [
-                one.children[1].text.decode("utf-8", "replace") for one in arguments.named_children[:2]
-                if [child.type for child in one.children] == ["string_start", "string_content", "string_end"]
-            ]
+            texts = []
+            for one in arguments.named_children[:2]:
+                if [child.type for child in one.children] != ["string_start", "string_content", "string_end"]:
+                    continue
+                prefix = (one.children[0].text or b"").decode("ascii", "ignore").lower().rstrip("'\"")
+                if "b" in prefix:  # bytes literals are not GI namespace/version strings
+                    continue
+                value = one.children[1].text.decode("utf-8", "replace")
+                if TYPELIB_PART.fullmatch(value):
+                    texts.append(value)
             if len(texts) == 2:
                 asked.add(f"{texts[0]}-{texts[1]}.typelib")
     return sorted(asked)
@@ -482,11 +496,15 @@ def plan(
                     f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
                 )
     for env, names in sorted(extras.items()):
-        python_bin = python_interpreter(env, held[env], "/work")
+        manager = held[env]
+        python_bin = python_interpreter(env, manager, "/work")
         wanted = shlex.quote(f"{posixpath.normpath(posixpath.join('/work', env))}[{','.join(sorted(names))}]")
-        installs.append(f"uv pip install -q --python {python_bin} -e {wanted} > {target_log} 2>&1 || {{ printf"
-                        f" 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(env)}; tail -n 30 {target_log};"
-                        f" echo DAODAN-RESTORE-END; }} >&2")
+        mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
+        uv_env = "UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 " if manager == "poetry" else ""
+        overrides = f'$([ -s {WITHOUT} ] && printf -- "--overrides %s" {WITHOUT})'
+        installs.append(f"{uv_env}uv pip install -q --python {python_bin} -e {wanted} {overrides}"
+                        f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                        f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2")
     build_restore = restore_fn or _default_restore
     restore_lines: list[str] = []
     for manager, folders in restores.items():
@@ -497,7 +515,7 @@ def plan(
         needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
     hosts = (
-        *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager, _ in required) else ()),
+        *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
     declaring: dict[str, set[str]] = {}  # the environments that declare each distribution of SOURCE_BUILDS
@@ -509,7 +527,7 @@ def plan(
     system: dict = {}
     if built:
         from . import libraries, system_packages  # system_packages imports this module
-        names = [name for distribution in built for name in SOURCE_BUILDS[distribution]]
+        names = list(dict.fromkeys(name for distribution in built for name in SOURCE_BUILDS[distribution]))
         asked = libraries.packages(typelibs(project, [
             rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))]))
         names += sorted({owners[0] for owners in asked.values() if len(owners) == 1} - set(names))

@@ -97,7 +97,8 @@ WEB = "web"
 DEFERRED = "ui_execution_deferred"
 WINDOW_GAP = "window_not_explored"  # a native window that opened: its controls are read where its toolkit gives them, never pressed
 # What the window reader says of a start's windows (`window_reader.py`, through `app.cjs`: `window-<n>.json`). The
-# project's processes share the output folder, so the file is checked before use (`runner.checked_json`).
+# project's processes share the output folder, so the file is checked before use (`runner.checked_json`). maxLength
+# gives headroom above `window_reader.LETTERS` (120) so Kiri's `[redacted]` substitutions cannot invalidate the file.
 WINDOW_READING = {
     "type": "object", "required": ["apps", "nodes", "controls"],
     "properties": {
@@ -105,10 +106,14 @@ WINDOW_READING = {
         "cut": {"type": "boolean"},
         "controls": {"type": "array", "maxItems": 300, "items": {
             "type": "object", "required": ["role", "name", "actions"],
-            "properties": {"role": {"type": "string", "maxLength": 120}, "name": {"type": "string", "maxLength": 120},
-                           "actions": {"type": "array", "items": {"type": "string", "maxLength": 120}},
+            "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
+                           "actions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
                            "path": {"type": "array", "items": {"type": "integer"}}}}},
     },
+}
+WINDOW_FAILED = {
+    "type": "object", "required": ["failed"],
+    "properties": {"failed": {"type": "string", "maxLength": 4096}},
 }
 UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
@@ -529,16 +534,20 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
     answer, whose earlier calls then stay), the controls the accessibility bus gave of it (`controls`, those that
     offer an action; `read`, every accessible), and, where the exploration was asked, the gap that says none was
     pressed, or that its toolkit gave none."""
-    reading = runner.checked_json(back / f"window-{number}.json", WINDOW_READING)
+    window_file = back / f"window-{number}.json"
+    reading = runner.checked_json(window_file, WINDOW_READING)
     read = {"read": reading["nodes"], "controls": len(reading["controls"])} if reading else {}
-    if reading and reading["nodes"] > reading["apps"]:
+    if reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
         said = (f"the accessibility bus gave {reading['nodes']} elements of it, {len(reading['controls'])} with an "
                 "action, and none is pressed yet: the window is read, not explored")
     elif reading:
         said = ("its toolkit put no element of it on the accessibility bus (Tk, Kivy and Dear PyGui put none): "
                 "the window is not explored")
     else:
-        said = "the window reader gave no reading of it: the window is not explored"
+        failed = runner.checked_json(window_file, WINDOW_FAILED)
+        detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
+        why_no_reading = f" ({detail})" if detail else ""
+        said = f"the window reader gave no reading of it{why_no_reading}: the window is not explored"
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
@@ -562,10 +571,14 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
                                f"processes did not answer in {said.get('waited')} s: their calls are not recorded"})
     elif not sites:
         waited = said.get("waited") if said.get("answered") is False else None
-        why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
-               "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
-               "take longer to write" if isinstance(waited, int) else
-               "its call recorder gave no call of the start: a start that runs no Python code of the project")
+        if type(waited) is int:
+            why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
+                   "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
+                   "take longer to write")
+        elif said.get("answered") is True:
+            why = "its call recorder gave no call of the start: a start that runs no Python code of the project"
+        else:
+            why = "its call recorder left no readable startup record"
         gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
                      "detail": f"{_command(one)} in {one['root']} opened its window and {why}"})
     return {"startup": len(sites), **read}, gaps
@@ -846,8 +859,13 @@ def startup(folder: Path, digest: str, answered: dict[str, list[dict]]) -> list[
     from daodan.core.run_store import _write_json_atomic
     file = Path(folder) / "startup.json"
     try:
-        held = json.loads(file.read_text(encoding="utf-8"))
-        held = held["starts"] if held.get("digest") == digest and isinstance(held.get("starts"), dict) else {}
+        raw = json.loads(file.read_text(encoding="utf-8"))
+        entries = raw["starts"] if isinstance(raw, dict) and raw.get("digest") == digest and isinstance(raw.get("starts"), dict) else {}
+        held = {
+            key: [site for site in found if dynamic.well_formed(site)]
+            for key, found in entries.items()
+            if isinstance(key, str) and isinstance(found, list)
+        }
     except (OSError, ValueError, AttributeError):
         held = {}
     starts = {**held, **answered}

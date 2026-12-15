@@ -538,31 +538,38 @@ pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
-    extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
+    extras = (f"{setup}\n[options.extras_require]\ngui = PySide6\n"
+              "gui:sys_platform=='linux' = PyQt6\n:python_version<'3.11' = tomli\n")
     dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
     _, _, record = build(tmp_path, "python_nested", extra={
         "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": extras, "old/old.py": "Y = 2\n",
         "tap/pyproject.toml": backend, "tap/setup.cfg": setup, "tap/tap.py": "Z = 3\n",
         "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup,
         "dyn/pyproject.toml": dynamic.format("dyn"), "dyn/setup.cfg": extras,
+        "pydyn/pyproject.toml": dynamic.format("pydyn"),
+        "pydyn/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'], extras_require={'gui': ['PySide6']})\n",
+        "pybare/pyproject.toml": '[project]\nname = "pybare"\n',
+        "pybare/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'])\n",
         "filed/pyproject.toml": dynamic.format("filed") + '[tool.setuptools.dynamic]\ndependencies = {file = ["r.txt"]}\n',
         "filed/setup.cfg": setup, "hatch/pyproject.toml": '[build-system]\nbuild-backend = "hatchling.build"\n',
         "hatch/setup.cfg": setup, "bare/pyproject.toml": '[project]\nname = "bare"\n', "bare/setup.cfg": setup})
     units = by_root(record, "python-project")
-    # step 6's environment gets the setup.cfg setuptools reads: alone, or beside a pyproject.toml with no [project]
+    # step 6's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
     runs = {run["root"]: run for run in premap.python_runs(record)}
     assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
     old = "old @ git+https://hg.example.org/old"
-    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
-    # [project.optional-dependencies] replaces setup.cfg's extras; `dynamic` lets it give the dependencies alone
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6", "PyQt6", "tomli"])
+    # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
     assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
     for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
         assert f"{root}/setup.cfg" not in runs[root]["manifests"]
-    # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads
-    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"]) == ({"gui": ["pyside6"]}, {"dev": ["pytest"]})
+    assert "pybare/setup.py" not in runs["pybare"]["manifests"]
+    # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads (markers stripped)
+    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"]) == ({"gui": ["pyqt6", "pyside6"]}, {"dev": ["pytest"]})
     # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
-    assert [gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read"] == [
-        "bare/setup.cfg"]
+    assert sorted(gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read") == [
+        "bare/setup.cfg", "pybare/setup.py"]
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
