@@ -64,11 +64,14 @@ python -I benchmarks/secret-detection/report.py <work> --queue <work>/queue.json
 ```
 
 `<work>` is a folder outside the repository: the projects, the scanners and the raw findings with their lines stay
-there. The measure that holds a result runs on Modal, the three steps in one container, since the raw findings stay
-in it (single quotes outside, so that no shell on this side reads the command):
-`modal run tests/modal_pytest.py --command 'bash -c "python -I benchmarks/secret-detection/measure.py /tmp/work --out benchmarks/secret-detection/results/corpus.json && python -I benchmarks/secret-detection/seeded.py /tmp/work --out benchmarks/secret-detection/results/seeded.json && python -I benchmarks/secret-detection/report.py /tmp/work --out benchmarks/secret-detection/results/summary.json"' --fetch benchmarks/secret-detection/results/corpus.json,benchmarks/secret-detection/results/seeded.json,benchmarks/secret-detection/results/summary.json`.
-A finding with no label is counted as unlabelled in `summary.json`; its line stays in the container, so it is labelled
-from a local run of the same three steps.
+there. [`run.sh`](run.sh) runs every step of both measures in one go (this one and
+[gitleaks's rules](#gitleakss-rules-in-secretlints-engine)), since the later steps read the raw findings in `<work>`.
+The measure that holds a result runs it on Modal, in one container, through the workflow `modal.yml` with
+`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the five files of
+`results/` as the artifact `secret-detection`. With Modal's keys in the shell, the same run is
+`modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch` followed by the
+five paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
+so it is labelled from a local run.
 
 ## Decision rule
 
@@ -189,11 +192,9 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --seeded <work>/se
 python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <work>/rules-queue.jsonl --out benchmarks/secret-detection/results/rules-summary.json
 ```
 
-It reads what `measure.py` and `seeded.py` leave in `<work>`. The measure that holds the result runs on Modal, all
-four steps in one container, since the raw findings stay in it:
-`modal run tests/modal_pytest.py --command 'bash -c "python -I benchmarks/secret-detection/measure.py /tmp/work && python -I benchmarks/secret-detection/seeded.py /tmp/work && python -I benchmarks/secret-detection/measure_rules.py /tmp/work --seeded /tmp/work/seeded --out benchmarks/secret-detection/results/rules.json && python -I benchmarks/secret-detection/measure_rules.py /tmp/work --report --out benchmarks/secret-detection/results/rules-summary.json"' --fetch benchmarks/secret-detection/results/rules.json,benchmarks/secret-detection/results/rules-summary.json`.
-`measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud container; `run` in `tests/modal_pytest.py`
-allows 3,600 s on 2.
+It reads what `measure.py` and `seeded.py` leave in `<work>`. On Modal it runs with the first measure, through
+`run.sh` (above). `measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud container; `run` in
+`tests/modal_pytest.py` allows 3,600 s on 2.
 
 **Decision rule**, written on 15 December 2026 before this measure:
 

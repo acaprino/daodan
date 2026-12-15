@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
+        description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report]
+        options: [suite, proof, measure, tests, corpus, report, secrets]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -141,6 +141,21 @@ jobs:
         with:
           name: ui-flows-auth-measure
           path: benchmarks/ui-flows-auth/measure.json
+          if-no-files-found: warn
+
+      - name: The secret-detection measure (benchmarks/secret-detection/run.sh, in one container)
+        if: inputs.run == 'secrets'
+        run: |
+          r=benchmarks/secret-detection/results
+          modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" \
+            --fetch "$r/corpus.json,$r/seeded.json,$r/summary.json,$r/rules.json,$r/rules-summary.json"
+
+      - name: The secret-detection measure's results
+        if: inputs.run == 'secrets'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: secret-detection
+          path: benchmarks/secret-detection/results/
           if-no-files-found: warn
 
   corpus-plan:
