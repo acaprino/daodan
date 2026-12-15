@@ -1173,6 +1173,20 @@ def workflow_triggers(file, document):
     return found
 
 
+def _requires_python(context, path: str) -> list[dict]:
+    """PEP 621's `project.requires-python` of a file Renovate's poetry manager extracts, read with `tomllib`. That
+    manager supersedes pep621's extraction of the same file, which reads the field (`supersedesManagers` in
+    lib/modules/manager/poetry/index.ts, lib/workers/repository/extract/supersedes.ts), and takes the Python a
+    project asks from a dependency named `python` alone (lib/modules/manager/poetry/extract.ts): without a lockfile
+    of pep621's own, a `[project]` table's Python reaches no report (`docs/upstream-gaps.md`)."""
+    try:
+        stated = resolve_pointer(python_manifests.document(context.inventory, path, context.inventory.text(path)),
+                                 "/project/requires-python", None)
+    except (OSError, ValueError):  # the declaration reader reports a file TOML refuses
+        return []
+    return [{"tool": "python", "version": stated, "declared_in": path}] if isinstance(stated, str) and stated else []
+
+
 def _constraints(context, path: str, constraints: dict) -> list[dict]:
     """Keep Renovate constraints only at matching declaration fields in this file.
 
@@ -1298,6 +1312,8 @@ def read(context, commands, results):
             known = {(t["tool"], t["declared_in"]) for t in toolchains}
             constraints = {key: value for key, value in (package_file.get("extractedConstraints") or {}).items()
                            if not key.startswith("%") and (_tool(key), path) not in known and isinstance(value, str)}
+            if manager == "poetry" and "python" not in constraints and ("python", path) not in known:
+                toolchains.extend(_requires_python(context, path))
             if constraints:
                 try:
                     toolchains.extend(_constraints(context, path, constraints))

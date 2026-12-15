@@ -1000,12 +1000,20 @@ def _renovate(tmp_path, files: dict, package_files: dict) -> dict:
 
 def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_package(tmp_path):
     """Poetry's `python`, Composer's `php`, pub's `dart` and `flutter`, global.json's SDK: the same file states
-    them as constraints. Not packages a unit uses: `rich` is one."""
-    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n'}
-    facts = _renovate(tmp_path, files, {"poetry": [{"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
-                                                    "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
-                                                             {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]}]})
-    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"}],
+    them as constraints. Not packages a unit uses: `rich` is one. Renovate's poetry manager reports no constraint for
+    a `[project]` table's `requires-python` and supersedes the manager that does (as on Gaphor): the reader states it
+    from the file; a poetry file without the field states none."""
+    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n',
+             "gui/pyproject.toml": '[project]\nname = "gui"\nrequires-python = ">=3.13,<3.16"\ndependencies = ["rich"]\n',
+             "old/pyproject.toml": '[tool.poetry]\nname = "old"\n[tool.poetry.dependencies]\nrich = "^13"\n'}
+    facts = _renovate(tmp_path, files, {"poetry": [
+        {"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
+         "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
+                  {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]},
+        {"packageFile": "gui/pyproject.toml", "extractedConstraints": {}, "deps": []},
+        {"packageFile": "old/pyproject.toml", "extractedConstraints": {}, "deps": []}]})
+    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"},
+                                    {"tool": "python", "version": ">=3.13,<3.16", "declared_in": "gui/pyproject.toml"}],
                      "packages": [{"ecosystem": "pypi", "name": "rich", "declared_in": "pyproject.toml",
                                    "version": "^13"}]}
 
