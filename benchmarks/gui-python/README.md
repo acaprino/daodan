@@ -301,6 +301,25 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - The whole corpus on `da05a20e` (run 49545916754, 16 cases, scored against run 49532469618): no regression, 7 own
     windows (gtimelog joins the six), start calls for six toolkits (customtkinter, dearpygui, gtk3, pyqt6, pyside6,
     tkinter), no false desktop.
+- **F4, reading the window** (15 December 2026, `verify=false`, run 49548578752 on `d447d84f`, the 15 cases without
+  katrain, scored against run 49545916754). The rule holds: of the 7 cases that open their own window, 4 of 3
+  toolkits give controls, and none loses its window or its start calls.
+
+  | Case | Toolkit | Accessibles read | With an action |
+  | --- | --- | --- | --- |
+  | gtimelog | GTK 3 | 110 | 35 |
+  | normcap | PySide6 | 20 | 3 |
+  | suncal | PyQt6 | 81 | 53 |
+  | syncplay | PySide6 | 162 | 103 |
+  | ctk-theme-builder, porcupine | customtkinter, tkinter | 0 | 0 |
+  | tap-adql-sandbox | Dear PyGui | 0 | 0 |
+
+  - The three with no tree carry the gap `window_not_explored` with that cause; their start takes the 10 s the
+    reader waits for a tree (13 to 19 s against 1 to 5).
+  - The start calls move between two runs of the same commit as much as between these two (gtimelog 1156 and 1133,
+    suncal 1301 and 1585): no case has none.
+  - The session bus and Qt's switch now wrap every desktop start, and the system interpreter has PyGObject
+    (`python3-gi`) for the reader: a start that runs with the system interpreter finds `gi` there too.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
