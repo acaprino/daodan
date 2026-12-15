@@ -27,13 +27,19 @@ a gap, not a version rule: the pre-map reads files before any install, so it has
 (`build-system.requires` is a range), and the difference is no parameter of the tool. A setup.cfg or setup.py whose
 requirements setuptools reads beside the folder's `pyproject.toml` (`_setup_requirements`, by field) is in the unit's
 `setup_requirements`, with those requirements alone in its `wheel_requirements`, so that the environment of step 6
-installs them (`premap.python_runs`); where setuptools' versions differ, a `manifest_partial` gap, as for programs. Which of these starts opens a window is `script_discovery.launchers`'s.
+installs them (`premap.python_runs`); where setuptools' versions differ, a `manifest_partial` gap, as for programs.
+The unit's `extras` name, for each extra of `[project.optional-dependencies]` or of the `extras_require` setuptools
+reads, the distributions it adds (`packaging`'s names, canonical), so that a start that needs one installs it
+(`script_discovery.launchers`). Poetry's `[tool.poetry.extras]` is not read. Which of these starts opens a window is `script_discovery.launchers`'s.
 """
 from __future__ import annotations
 
 import configparser
 from importlib import metadata
 from pathlib import PurePosixPath
+
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
 
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
@@ -159,6 +165,17 @@ def _setup_programs(data: dict | None, programs: dict) -> tuple[dict, str | None
     return programs, None
 
 
+def _distributions(lines) -> list[str]:
+    """The canonical distribution names of the requirement `lines` (PEP 508, `packaging`), those it parses."""
+    names = set()
+    for line in lines if isinstance(lines, list) else ():
+        try:
+            names.add(canonicalize_name(Requirement(line).name))
+        except (InvalidRequirement, TypeError):
+            continue
+    return sorted(names)
+
+
 def _setup_list(value: str) -> list[str]:
     """A list value of setup.cfg as setuptools splits it: by line, else by comma. Its own `setupcfg._parse_list` is not
     imported: setuptools is no dependency of Daodan on the host."""
@@ -239,6 +256,9 @@ def run(context):
                     config["package_dir"] = mapping
                 project = python_manifests.table(data.get("project"))
                 projects[root] = data
+                extras = project.get("optional-dependencies")
+                for extra, lines in (extras if isinstance(extras, dict) else {}).items():
+                    config.setdefault("extras", {})[canonicalize_name(extra)] = _distributions(lines)
                 setuptools = python_manifests.table(python_manifests.table(data.get("tool")).get("setuptools"))
                 if python_manifests.table(setuptools.get("dynamic")).get("entry-points"):
                     gaps.append(_entry_points_unread(rel, "a file tool.setuptools.dynamic.entry-points points to"))
@@ -313,6 +333,9 @@ def run(context):
             if any(key in read for key, _items in keyed):
                 configs[root].setdefault("setup_requirements", []).append(rel)
                 configs[root].setdefault("wheel_requirements", {})[rel] = lines
+            for parts, items in ((where.split(".", 2), items) for where, items in groups if "extras_require" in read):
+                if len(parts) == 3 and parts[1] == "extras_require":
+                    configs[root].setdefault("extras", {})[canonicalize_name(parts[2])] = _distributions(items)
             if split := sorted({key for key, _items in keyed if key in differ}):
                 fields = ", ".join(REQUIREMENT_FIELDS[key] for key in split)
                 gaps.append({"kind": "manifest_partial", "path": rel, "cause": "requirements not read",

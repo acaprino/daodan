@@ -1435,7 +1435,7 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
 
     py_app = {
         "root": "svc", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "svc:app"],
-        "family": "python", "port": 8000, "declared_in": "svc/pyproject.toml",
+        "family": "python", "port": 8000, "declared_in": "svc/pyproject.toml", "extras": ["web", "gui"],
         "needs_build": True,
         "build": {"root": "svc", "runner": "python", "argv": ["python", "manage.py", "collectstatic"],
                   "declared_in": "svc/pyproject.toml"},
@@ -1465,6 +1465,8 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     py_bin = python.python_interpreter("svc", "uv", "/work")
     assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
     assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
+    # the extras the start names (the one installing its toolkit), after the project, with their dependencies
+    assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
     assert f'PATH="$(dirname {py_bin})":"$PATH" timeout -k 30 900 python manage.py collectstatic' in execute
     assert "step providers" in own["jvm"][0]
     assert node.NX_ENV in execute and "corepack enable" in prepare

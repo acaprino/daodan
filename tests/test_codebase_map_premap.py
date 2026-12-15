@@ -558,6 +558,8 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
     for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
         assert f"{root}/setup.cfg" not in runs[root]["manifests"]
+    # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads
+    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"]) == ({"gui": ["pyside6"]}, {"dev": ["pytest"]})
     # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
     assert [gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read"] == [
         "bare/setup.cfg"]

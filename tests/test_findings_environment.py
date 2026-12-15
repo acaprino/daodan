@@ -90,16 +90,17 @@ def test_documents_that_a_root_step_is_left_as_written_with_two_environments():
 
 
 def test_requirements_txt_gives_an_environment():
-    """`requirements.txt` at the root: the preparation restores a pip environment there."""
+    """`requirements.txt` at the root, or a `setup.py` alone (pip builds it): the preparation restores a pip
+    environment there."""
     assert preparation.python_environments(["requirements.txt"]) == {".": "pip"}
+    assert preparation.python_environments(["setup.py", "setup.cfg", "pkg/__init__.py"]) == {".": "pip"}
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The preparation recomputes Python environments from two file names only (pyproject.toml, requirements.txt), so a "
-    "project with `setup.py`, `requirements-dev.txt` or `requirements/base.txt` gets no environment (C09.8, R3-A.2)"))
-@pytest.mark.parametrize("files", [["setup.py", "pkg/__init__.py", "tests/test_x.py"],
-                                   ["requirements-dev.txt", "app.py"], ["requirements/base.txt", "app.py"]],
-                         ids=["setup-py", "requirements-dev", "requirements-folder"])
+    "The preparation recomputes Python environments from three file names only (pyproject.toml, requirements.txt, "
+    "setup.py), so a project with `requirements-dev.txt` or `requirements/base.txt` gets no environment (C09.8, R3-A.2)"))
+@pytest.mark.parametrize("files", [["requirements-dev.txt", "app.py"], ["requirements/base.txt", "app.py"]],
+                         ids=["requirements-dev", "requirements-folder"])
 def test_a_python_project_declared_another_way_gets_an_environment(files):
     """Correct: an environment for `.`."""
     assert "." in preparation.python_environments(files), preparation.python_environments(files)

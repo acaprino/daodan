@@ -105,7 +105,9 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
                            'tool = "tools.cli:run"\nquiet = "tools.cli:quiet"\nouter = "tools.cli:outer"\n'
                            'build = "tools.cli:build"\nterm = "tools.term:run"\npanel = "tools.cli:Panel"\n'
-                           'mixed = "tools.mixed:run"\nlazy = "tools.lazy:run"\nnamed = "tools.named:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
+                           'mixed = "tools.mixed:run"\nlazy = "tools.lazy:run"\nnamed = "tools.named:run"\n'
+                           '[project.gui-scripts]\nwin = "tools.mixed:run"\n'
+                           '[project.optional-dependencies]\nTUI = ["Textual>=0.40"]\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
          "porcu/_ui.py": "from tkinter import (\n    ttk,\n)\n", "porcu/main.py": "def run():\n    pass\n",
          "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"
@@ -189,7 +191,8 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
     the import runs first, and what its function holds, calls (a class's `__init__` too) and imports. A start whose
     function reaches no toolkit, though another function of its file imports one, or a function its file only
     imports, or one Poetry names by a table, stays as the pre-map wrote it, and so does every start without that graph.
-    The surface is the toolkit's: of two at the same distance, the one Daodan runs; the line, the node's own import."""
+    The surface is the toolkit's: of two at the same distance, the one Daodan runs; the line, the node's own import.
+    An extra of the unit that installs the toolkit is named, for a start whose surface a file states too."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     starts = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"]}
@@ -210,8 +213,12 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
     held = stack.recorded(manifest)
     stack._publish(manifest, {**held, "found": [one for one in held["found"] if one["id"] == "textual"]})
     alone = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"] if start.get("surface")}
-    assert {name: (start["surface"], start["reaches"]["tech"]) for name, start in alone.items()} == {
+    assert {name: (start["surface"], start["reaches"]["tech"]) for name, start in alone.items() if name != "win"} == {
         name: ("tui", "textual") for name in ("term", "mixed", "named")}
+    # the extra that installs the toolkit reached, by its distribution; a stated surface keeps its own, with no reach
+    assert {name: start.get("extras") for name, start in alone.items()} == {
+        name: ["tui"] for name in ("term", "mixed", "named", "win")}
+    assert (alone["win"]["surface"], "reaches" in alone["win"]) == ("desktop", False)
     assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
     unlinked, alone = _porcu(tmp_path / "alone", linked=False)
     assert launchers.surfaces(unlinked, alone) == alone

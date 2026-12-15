@@ -50,7 +50,9 @@ ENV = None
 # bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
 WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
-PYTHON = ("pyproject.toml", "requirements.txt")
+# a folder pip installs (a `setup.py` alone too: pip and uv build it with setuptools' legacy backend, PEP 517's
+# fallback) or whose requirements it reads
+PYTHON = ("pyproject.toml", "requirements.txt", "setup.py")
 PIP = (("pip", "install"), ("pip3", "install"), ("python", "-m", "pip", "install"),
        ("python3", "-m", "pip", "install"))
 VENVS = f"{STATE}/venvs"
@@ -59,7 +61,7 @@ UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 PIP_FILES = (
-    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"; for x in *requirements*.txt'
+    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; [ -f $r ] || [ ! -f setup.py ] || r=setup.py; a="-r $r"; for x in *requirements*.txt'
     ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done'
 )
 
@@ -333,7 +335,9 @@ def plan(
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
 ) -> dict:
-    """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks."""
+    """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks. A start
+    that names extras of its project (`extras`, `script_discovery.launchers`: the one that installs the toolkit it
+    shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`)."""
     py_apps = [one for one in planned.get("apps") or () if used(one)]
     if not py_apps:
         return {}
@@ -361,6 +365,7 @@ def plan(
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
     empty = set()
+    extras: dict[str, set[str]] = {}
     target_log = restore_log()
     for one, env, manager in resolved:
         python_bin = python_interpreter(env, manager or "pip", "/work")
@@ -373,6 +378,8 @@ def plan(
         if "verify" in one:
             marker = failure_marker(manager, env)
             checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
+        if one.get("extras") and packaged(project, env):
+            extras.setdefault(env, set()).update(one["extras"])
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
@@ -383,6 +390,12 @@ def plan(
                     f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                     f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
                 )
+    for env, names in sorted(extras.items()):
+        python_bin = python_interpreter(env, held[env], "/work")
+        wanted = shlex.quote(f"{posixpath.normpath(posixpath.join('/work', env))}[{','.join(sorted(names))}]")
+        installs.append(f"uv pip install -q --python {python_bin} -e {wanted} > {target_log} 2>&1 || {{ printf"
+                        f" 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(env)}; tail -n 30 {target_log};"
+                        f" echo DAODAN-RESTORE-END; }} >&2")
     build_restore = restore_fn or _default_restore
     restore_lines: list[str] = []
     for manager, folders in restores.items():

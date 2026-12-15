@@ -24,7 +24,10 @@ decorator's effect, an import of a module outside the start's unit (another unit
 counts as run, so the surface found there can be wrong. `reaches` holds the chain from the start (a file, or
 `file::function`), the toolkit, the import and its line (the node's own, where the file imports the toolkit twice): a surface found, never one a file states, so `ui.json`'s
 targets for its folder still hold over it (`dynamic.app.stated`). The walk is `graph_algorithms.breadth_first_search`;
-`flows.trace` walks the links' symbols, which hold no file's import and no external use.
+`flows.trace` walks the links' symbols, which hold no file's import and no external use. A start whose walk reaches a
+toolkit that only an extra of its unit installs (the toolkit's distribution, scip-python's package of the symbol, among
+the pre-map's `extras`) names that extra (`extras`), so that its environment installs it (`preparation.python`); so
+does a start whose surface a file states.
 
 With no edge store of this snapshot holding Python (`link_calls` did not run, as without a container), or no stack
 record of this inventory, every start stays as the pre-map wrote it. It runs nothing of the project. Evaluated and not
@@ -71,10 +74,10 @@ def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tu
     """What each holder of Python code runs, from `link_calls`' graph of this snapshot, `_declared` and the `__init__`
     of each class; None without that graph. A holder is a file (what importing it runs: the code outside every definition) or the id of a function,
     method or class (what calling it runs). Each holds `project`, the project modules it imports; `external`, the
-    modules of the external symbols it imports, calls or reads; `calls`, the ids of the project functions it calls
+    modules of the external symbols it imports, calls or reads, each to its distribution (scip-python's package); `calls`, the ids of the project functions it calls
     (a `call` row; an import or a read is no call), with the `__init__` of a class it calls (the language reference,
     3.3.1). An uncertain end is not followed."""
-    from daodan.core import edge_store
+    from daodan.core import code_graph, edge_store
     edges, binding, _why = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)
     if edges is None or "python" not in ((binding or {}).get("languages") or {}):
         return None
@@ -98,9 +101,11 @@ def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tu
         at = holder(edge)
         if at is None or edge.get("confidence") == "uncertain":
             continue
-        held = found.setdefault(at, {"project": set(), "external": set(), "calls": set()})
+        held = found.setdefault(at, {"project": set(), "external": {}, "calls": set()})
         if edge["verdict"] == "external":
-            held["external"] |= {_module(edge.get("symbol"), imported=False)} - {None}
+            module, parts = _module(edge.get("symbol"), imported=False), code_graph.split_symbol(edge.get("symbol") or "")
+            if module:
+                held["external"].setdefault(module, parts[2] if parts else None)
         elif edge["verdict"] == "project-callable" and edge.get("target_id") and edge.get("kind") == "call":
             held["calls"] |= {edge["target_id"], inits.get(edge["target_id"])} - {None}
         elif _module(edge.get("symbol")):
@@ -121,10 +126,15 @@ def _files(store, unit: dict, name: str) -> list[str]:
             if store.has_file(path)]
 
 
-def _toolkit(found, imported: set[str]) -> list[dict]:
-    """The signs of `found` whose toolkit is one of the modules `imported`, by name (`a` for `a.b`, `a.b` for `a`)."""
-    return [one for one in found if any(name == one.get("import") or name.startswith(f"{one.get('import')}.")
-                                        or str(one.get("import")).startswith(f"{name}.") for name in imported)]
+def _toolkit(found, imported: dict[str, str | None]) -> list[dict]:
+    """The signs of `found` whose toolkit is one of the modules `imported`, by name (`a` for `a.b`, `a.b` for `a`),
+    each once, with the distribution of the first module that matches (`package`)."""
+    hits = []
+    for one in found:
+        packages = [package for name, package in sorted(imported.items()) if name == one.get("import")
+                    or name.startswith(f"{one.get('import')}.") or str(one.get("import")).startswith(f"{name}.")]
+        hits += [{**one, "package": packages[0]}] if packages else []
+    return hits
 
 
 def _reaches(store, unit: dict, target, runs: dict, declared: dict, inits: dict, signs: dict) -> dict | None:
@@ -158,7 +168,7 @@ def _reaches(store, unit: dict, target, runs: dict, declared: dict, inits: dict,
         if hits and depth > hits[0][0]:
             break
         file = names[node][0] if node in names else node
-        for sign in _toolkit(signs.get(file, ()), (runs.get(node) or {}).get("external", set())):
+        for sign in _toolkit(signs.get(file, ()), (runs.get(node) or {}).get("external", {})):
             hits.append((depth, (*ACTIVE, sign["surface"]).index(sign["surface"]),
                          not own(node, file, sign.get("line") or 0), order, node, sign))
     if not hits:
@@ -178,7 +188,8 @@ def _on(held: list[str]) -> str:
 
 def surfaces(manifest, record: dict) -> dict:
     """`record` with each of its pre-map's Python starts that `_reaches` an interface toolkit on that toolkit's
-    surface (`_on`)."""
+    surface (`_on`), unless a file states one, and with the extras of its unit that install that toolkit."""
+    from packaging.utils import canonicalize_name
     from daodan.core import service_registry, stack_recognition
     from daodan.core.dynamic.app import ACTIVE
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
@@ -188,9 +199,10 @@ def surfaces(manifest, record: dict) -> dict:
         """The target of the entry point `start` runs, when the pre-map read it from a manifest's scripts."""
         config = (units.get(start.get("root")) or {}).get("config") or {}
         name = start.get("runner")
-        if start.get("surface") or (config.get("declared_in") or {}).get(name) != start.get("declared_in"):
+        if (config.get("declared_in") or {}).get(name) != start.get("declared_in"):
             return None
-        return (config.get("entry_points") or {}).get("scripts", {}).get(name)
+        held = config.get("entry_points") or {}
+        return (held.get("scripts") or {}).get(name) or (held.get("gui-scripts") or {}).get(name)
 
     if not any(program(start) for start in record.get("starts", ())):
         return record
@@ -207,5 +219,10 @@ def surfaces(manifest, record: dict) -> dict:
         for start in record["starts"]:
             target = program(start)
             reach = dict(target and _reaches(store, units[start["root"]], target, *graph, signs) or {})
-            starts.append({**start, "surface": reach.pop("surface"), "reaches": reach} if reach else start)
+            package = canonicalize_name(reach.pop("package", None) or "")
+            extras = sorted(extra for extra, held in ((units[start["root"]].get("config") or {}).get("extras") or {}).items()
+                            if package in held)
+            if reach and not start.get("surface"):
+                start = {**start, "surface": reach.pop("surface"), "reaches": reach}
+            starts.append({**start, "extras": extras} if extras else start)
     return {**record, "starts": starts}
