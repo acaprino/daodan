@@ -49,14 +49,26 @@ Daodan owns the [Node package](../stack-analyzer/), its [tests](../stack-analyze
 (`1.27.6-daodan.17`). Work in Daodan alone. The [launcher](../daodan/core/stack_analyser.py) and
 [Modal](../tests/modal_pytest.py) install the same archive from `daodan/data/stack-analyzer.tgz`.
 
-**Last upstream review, 14 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
-(`14b97f27855679ec02bfae28ed8aa2af03704547`) was the base of the import and still the latest release.
+The upstream stays Specfy's official repository: Daodan's copy is a branch of it, and Specfy's commits are
+ancestors of the import (`14b97f27` is in this repository's history), so a later Specfy commit merges into
+`stack-analyzer/` as a normal three-way merge.
+
+**Last upstream review, 15 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
+(`14b97f27855679ec02bfae28ed8aa2af03704547`) was the base of the import and still the latest release, and
+Specfy's `main` pointed at the same commit (`git ls-remote https://github.com/specfy/stack-analyser HEAD`).
 There were no newer changes to port.
 
-1. **Compare Specfy releases** on each [new release](https://github.com/specfy/stack-analyser/releases) and
+1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed
-   upstream tag as the base and the new upstream tag as the target. Review the rules, manifest readers, CLI,
-   dependencies, tests and licence. Record the date, tag, commit and changes taken or skipped here.
+   upstream commit as the base and the new upstream tag as the target, then `main` as the target: an unreleased
+   fix on `main` is read too, and taken only once a release contains it unless the register above says otherwise.
+   Review the rules, manifest readers, CLI, dependencies, tests and licence. Record the date, tag, commit of
+   `main` and changes taken or skipped here. From the Daodan root the same list is
+
+   ```sh
+   git fetch https://github.com/specfy/stack-analyser main
+   git log --oneline <last reviewed commit>..FETCH_HEAD
+   ```
 2. **Port the relevant changes and their tests** under `stack-analyzer/`. Keep the [Step 3 contract](architecture/steps/03-recognize-stack.md)
    and the [source notices](../daodan/data/REGISTRY-NOTICES.md). The module reports declarations with their
    sites. [Daodan's version engine](../daodan/core/versions.py) interprets them. Retire a local rule only
@@ -90,6 +102,32 @@ The separate fork and its releases were removed on 15 December 2026.
 [Daodan v0.0.1](https://github.com/acaprino/daodan/blob/v0.0.1/daodan/core/stack_analyser.py) and
 [v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py) can no longer download
 the recognizer on first use. For a fresh installation, use a Daodan build that includes `daodan/data/stack-analyzer.tgz`.
+
+## Following Secretlint upstream
+
+Daodan runs the official Secretlint executable at a pinned release (`VERSION` and the per-platform sha256 in
+`ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with only the recommended preset
+([`secretlintrc.json`](../daodan/data/secretlintrc.json)). It has no fork and no copy of the source. Since v14 the
+rules are built into `@secretlint/core` (`packages/@secretlint/core/src/builtin/`): a new rule enters the canary
+preset first and the recommended preset at a major release, and the executable carries both.
+
+**Last upstream review, 15 December 2026.** Daodan pins v14.0.1. The latest release is
+[v14.1.0](https://github.com/secretlint/secretlint/releases/tag/v14.1.0) (commit `1ef7689b`), and `main` points at
+the same commit. Between the two releases the recommended preset is unchanged: ten rules entered the canary preset
+(DigitalOcean, Doppler, Nuntiq, Postman, PyPI, Replicate, RubyGems, Sentry, Supabase, Telegram), with tooling and
+dependency updates. Not taken yet: Daodan does not turn the canary preset on.
+
+1. **Compare Secretlint releases and `main`** on each [new release](https://github.com/secretlint/secretlint/releases)
+   and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
+   `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
+   canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`)
+   and in what the executable loads from its folder and its environment. Record the date, tag, commit and what was
+   taken or skipped here.
+2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
+   `secretlint-<version>-sha256sum.txt`, on a short branch from `develop`. A rule moves from canary into
+   `secretlintrc.json` only by its id and only with a measurement on the benchmark projects behind it.
+3. **Verify** on Modal with `tests/test_codebase_map_secret_mask.py` and the test that the executable loads nothing of
+   the project (`test_the_real_secretlint_loads_nothing_of_the_project` in `tests/test_codebase_map_host_programs.py`), then update the date above.
 
 ## Manifest coverage
 
