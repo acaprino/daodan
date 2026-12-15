@@ -110,6 +110,25 @@ def _logs(folder: Path) -> dict:
     return found
 
 
+def _presses(folder: Path) -> list[dict]:
+    """Each press of a desktop window that was tried (`explore-<n>.json`, the page `window:/` of `pressWindow`): its
+    role, name, state, the action or the reason, and whether its interval held calls. The app's totals count the
+    presses, not by which action nor why one failed."""
+    found = []
+    for path in sorted(folder.rglob("explore-*.json")):
+        try:
+            pages = json.loads(path.read_text(encoding="utf-8"))["pages"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        for page in pages if isinstance(pages, list) else ():
+            if isinstance(page, dict) and page.get("url") == "window:/":
+                found += [{**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
+                           "recorded": bool(one.get("server_sites"))}
+                          for one in page.get("controls") or () if isinstance(one, dict)
+                          and one.get("state") in ("pressed", "failed")]
+    return found
+
+
 def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     """Use the ordinary app selector. The pinned references stand in for a person's selection only
     when a missing start's folder and complete argv exactly match a command the model identified, or
@@ -243,6 +262,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
+            **({"presses": tried} if (tried := _presses(output / "apps")) else {}),
         }
     except Exception as error:  # a failed checkout or planner still owns a row
         cause = f"{type(error).__name__}: {error}"

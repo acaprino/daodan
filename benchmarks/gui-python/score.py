@@ -12,7 +12,8 @@ window, or to any start of a case without one (`falsi_desktop`), and the calls t
 ready windows (`chiamate_avvio`, the apps' `startup`), and what the window reader gave of them where it ran
 (`elementi_letti`, `controlli`: the apps' `read` and `controls`), and what the presses of those controls gave
 (`premuti`, `con_chiamate`: the `pressed` and `recorded` of the apps' `explored`, the second being the presses whose
-interval held calls of the project). With `--base`, the cases ready with their window in the base
+interval held calls of the project; `per_azione`, the same two by the action the reader pressed with, and `falliti`,
+the failed presses by their reason, from the row's `presses`). With `--base`, the cases ready with their window in the base
 run and not in this one, measured in both (`regressioni`). A case blocked before Daodan acted on it (its checkout,
 the sandbox, the model) is not measured. It reads JSON only: nothing of a project runs here.
 """
@@ -96,6 +97,14 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
     startup = sum(app.get("startup") or 0 for app in ready)
     read = [app for app in ready if type(app.get("read")) is int]  # the window reader ran (`window_reader.py`)
     pressed = [app["explored"] for app in ready if isinstance(app.get("explored"), dict)]  # `pressWindow`, `app.cjs`
+    by_action, failed = {}, {}
+    for one in row.get("presses") or ():  # each press that was tried (`modal_corpus._presses`)
+        if one.get("state") == "pressed":
+            counted = by_action.setdefault(str(one.get("action")), {"premuti": 0, "con_chiamate": 0})
+            counted["premuti"] += 1
+            counted["con_chiamate"] += bool(one.get("recorded"))
+        else:
+            failed[str(one.get("reason"))] = failed.get(str(one.get("reason")), 0) + 1
     return {"esito": row.get("state"), "avvio_locale": local, "superficie_locale": local_surface,
             "avvio_modello": model_found, "superficie_modello": model_surface, "finestra": shown,
             "chiamate_avvio": startup,
@@ -103,6 +112,7 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
                 "controlli": sum(app.get("controls") or 0 for app in read)} if read else {}),
             **({"premuti": sum(one.get("pressed") or 0 for one in pressed),
                 "con_chiamate": sum(one.get("recorded") or 0 for one in pressed)} if pressed else {}),
+            **({"per_azione": by_action} if by_action else {}), **({"falliti": failed} if failed else {}),
             **({"titoli": titles} if titles else {}), **({"causa": cause[:300]} if cause else {}),
             **({"causa_modello": "; ".join(f"{gap['kind']}: {gap.get('detail') or ''}".strip(": ")
                                            for gap in asked.get("gaps") or ())[:300] or asked.get("state")}
