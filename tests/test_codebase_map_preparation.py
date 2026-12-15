@@ -1457,6 +1457,15 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
                 {"ecosystem": "pypi", "name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"},
                 {"ecosystem": "pypi", "name": "rich", "declared_in": "svc/pyproject.toml#L5"},
                 {"ecosystem": "npm", "name": "pycairo", "declared_in": "svc/package.json"}]
+    # the typelibs the sources of the environment that declares PyGObject ask, read from the syntax tree
+    (tmp_path / "svc" / "window.py").write_text(
+        'import gi\ngi.require_version("Gtk", "3.0")\ngi.require_version(r\'GtkSource\', "5")\n'
+        'gi.require_version("Absent", "9")\ngi.require_version(name, "1")\ngi.require_version("Soup", f"{v}")\n'
+        'other.require_version("Adw", "1")\n', encoding="utf-8")
+    (tmp_path / "elsewhere").mkdir()
+    (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
+    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py"]) == [
+        "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib"]
     asked = python.source_builds(declared)
     assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
                      {"name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"}]
@@ -1490,6 +1499,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     # before the restores; a distribution another folder declares brings none
     built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)
     assert " ".join(python.SOURCE_BUILDS["pygobject"]) in built and "pycairo@" not in built
+    # with the package of each typelib its sources ask; one the table does not hold is a line of the log
+    assert " gir1.2-gtk-3.0 gir1.2-gtksource-5 " in built and "gir1.2-secret-1" not in built
+    assert any("DAODAN-LIBRARIES Absent-9.typelib is in no single package" in line for line in own["setup"])
     assert own["keep_root"] and set(preparation.ARCHIVES) <= set(own["hosts"])
     assert prepare.index(built) < prepare.index(own["lines"][0])
     assert "setup" not in python.plan(tmp_path, {"apps": [py_app]})

@@ -1,10 +1,12 @@
-"""The Ubuntu package of each shared library the loader finds by its name (`TABLE`), and the preparation lines that
-install those a module's environment needs and the image lacks.
+"""The Ubuntu package of each shared library the loader finds by its name, and of each typelib GObject Introspection
+finds by its namespace (`TABLE`), and the preparation lines that install the libraries a module's environment needs
+and the image lacks.
 
 The table comes from official sources, read again at every build. The first is the Contents index of the Ubuntu
 archive (which package ships which file) for the release and architecture of `preparation.IMAGE`, with its three
 pockets, each taken by the digest its `Release` file gives (`Acquire-By-Hash`). The second is the system search path of
-that image's loader (`ld.so --help`). The table keeps the libraries a package puts in that path. For each one it keeps
+that image's loader (`ld.so --help`). The table keeps the libraries a package puts in that path, and the typelibs a
+package puts in the `girepository-1.0` folder of one of its folders (`TYPELIBS`). For each one it keeps
 the packages of the first component, in Ubuntu's order, that ships it; more than one is a choice Daodan does not make. A
 library package is named after its soname (Debian Policy 8.1), so the table holds on arm64 as well. A library that
 reaches the path only through a link `update-alternatives` makes when the package installs (`libblas.so.3`,
@@ -48,6 +50,11 @@ from pathlib import Path
 TABLE = Path(__file__).resolve().parents[2] / "data" / "system-libraries.tsv"
 POCKETS = ("", "-updates", "-security")
 COMPONENTS = ("main", "restricted", "universe", "multiverse")  # Ubuntu's components, from the one Canonical supports
+# Where GObject Introspection looks for a typelib: «a `girepository-1.0` directory under the library directory used
+# when compiling gobject-introspection» (GIRepository's reference, «Discovery of type libraries»:
+# https://docs.gtk.org/girepository/class.Repository.html). Its files are named `<Namespace>-<Version>.typelib`: the
+# reference does not say so, the index shows it (`Gtk-3.0.typelib` in `gir1.2-gtk-3.0`).
+TYPELIBS = "girepository-1.0"
 NEEDED, PACKAGES = '"${TMPDIR:-/tmp}/daodan-libraries"', '"${TMPDIR:-/tmp}/daodan-packages"'
 # What the image says of itself: its architecture, its release and its loader's search path.
 FACTS = 'dpkg --print-architecture; . /etc/os-release; echo "$VERSION_CODENAME"; ld.so --help'
@@ -63,13 +70,16 @@ def library(name: str) -> bool:
 
 def table(contents: Iterable[str], folders: Iterable[str]) -> list[str]:
     """The table's rows, from the lines of Contents indexes: each library file in `folders` (the loader's search path,
-    without the leading slash), with the packages of the first component that ships it."""
+    without the leading slash) and each typelib in the `TYPELIBS` folder of one, with the packages of the first
+    component that ships it."""
     folders = set(folders)
     owners: dict[str, set[tuple[int, str]]] = {}
     for line in contents:
         path, _, located = line.rstrip("\n").rpartition(" ")  # FILE, white space, LOCATION: no space in LOCATION
         folder, name = posixpath.split(path.rstrip())
-        if folder not in folders or not library(name):
+        above, last = posixpath.split(folder)
+        if not (folder in folders and library(name)
+                or last == TYPELIBS and above in folders and name.endswith(".typelib")):
             continue
         for qualified in located.split(","):  # [[AREA/]SECTION/]NAME; Ubuntu writes no area for main
             *area, package = qualified.split("/")
@@ -130,11 +140,24 @@ def build(image: str, said: str | None = None) -> list[str]:
         "# Each shared library a package puts in the loader's search path, a tab, the Ubuntu packages that ship it: those",
         f"# of the first component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not",
         "# make). A library that reaches the path only through update-alternatives is in no index, so not here.",
+        f"# The same for each typelib a package puts in the {TYPELIBS} folder of one of those folders.",
         f"# Sources: Contents-{arch}.gz of {', '.join(suites)} ({archive});",
         f"# the system search path of the loader of {image.split('@')[0]}: {' '.join('/' + folder for folder in folders)}.",
         "# Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.",
         *rows,
     ]
+
+
+def packages(names: Iterable[str], at: Path = TABLE) -> dict[str, list[str]]:
+    """The packages the table at `at` gives for each file name of `names` (a library, a typelib): none for a name
+    it does not hold. Read on the host, for a name the plan already knows."""
+    found: dict[str, list[str]] = {name: [] for name in names}
+    with at.open(encoding="utf-8") as rows:
+        for row in rows:
+            name, _, owners = row.rstrip("\n").partition("\t")
+            if name in found:
+                found[name] = owners.split()
+    return found
 
 
 def lines(folders: Sequence[str], install: str, at: str) -> list[str]:

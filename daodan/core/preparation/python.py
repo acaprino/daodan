@@ -301,6 +301,46 @@ def source_builds(packages) -> list[dict]:
             and (name := canonicalize_name(str(one.get("name") or ""))) in SOURCE_BUILDS]
 
 
+# A call `gi.require_version(<string>, <string>)`: PyGObject's «Ensures the namespace gets loaded with the given
+# version» (https://pygobject.gnome.org/guide/api/api.html). Evaluated: PyGObject resolves a namespace only when the
+# line runs, and no tool of PyGObject or of GObject Introspection was found that lists the namespaces a program
+# asks, so the calls are read from the syntax tree.
+# shortcut: `gi.require_version` with two plain strings alone, not `require_versions` or an imported name; read
+# them when a case has one.
+REQUIRE_VERSION = (
+    "(call function: (attribute object: (identifier) @module attribute: (identifier) @name)"
+    ' (#eq? @module "gi") (#eq? @name "require_version")) @call'
+)
+
+
+def typelibs(project: Path, files) -> list[str]:
+    """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
+    `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
+    parsed asks none here: the start then names the typelib it lacks."""
+    from daodan.core.languages._treesitter import get_parser, query_captures
+
+    asked: set[str] = set()
+    for rel in files:
+        if not rel.endswith(".py"):
+            continue
+        try:
+            source = (project / rel).read_bytes()
+        except OSError:
+            continue
+        if b"require_version" not in source or (pair := get_parser("python")) is None:
+            continue
+        for call in query_captures("python", REQUIRE_VERSION, pair[0].parse(source).root_node).get("call", ()):
+            arguments = call.child_by_field_name("arguments")
+            texts = [
+                one.children[1].text.decode("utf-8", "replace")
+                for one in (arguments.named_children[:2] if arguments is not None else ())
+                if [child.type for child in one.children] == ["string_start", "string_content", "string_end"]
+            ]
+            if len(texts) == 2:
+                asked.add(f"{texts[0]}-{texts[1]}.typelib")
+    return sorted(asked)
+
+
 def python_vcs(files, read) -> dict:
     """`{names, hosts}` of VCS requirements declared in Python manifests among `files`."""
     from urllib.parse import urlsplit
@@ -379,11 +419,13 @@ def plan(
     that names extras of its project (`extras`, `script_discovery.launchers`: the one that installs the toolkit it
     shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`). An environment whose manifests
     declare a distribution of `SOURCE_BUILDS` (`planned["source_builds"]`) gets that distribution's system packages
-    before the restores, from APT as root (`setup`, `keep_root`)."""
+    before the restores, from APT as root (`setup`, `keep_root`); one that declares PyGObject also gets the package
+    of each typelib its sources ask (`typelibs`, the table of `libraries`)."""
     py_apps = [one for one in planned.get("apps") or () if used(one)]
     if not py_apps:
         return {}
-    held = python_environments(perimeter_files(project))
+    files = perimeter_files(project)
+    held = python_environments(files)
     resolved: list[tuple[dict, str, str | None]] = []
     required: set[tuple[str, str]] = set()
     for one in py_apps:
@@ -451,13 +493,23 @@ def plan(
         *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager, _ in required) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
-    built = sorted({one["name"] for one in planned.get("source_builds") or ()
-                    if any(inside(folder_of(one["declared_in"].split("#", 1)[0]), env) for _, env, _ in resolved)})
+    declaring: dict[str, set[str]] = {}  # the environments that declare each distribution of SOURCE_BUILDS
+    for one in planned.get("source_builds") or ():
+        for _, env, _ in resolved:
+            if inside(folder_of(one["declared_in"].split("#", 1)[0]), env):
+                declaring.setdefault(one["name"], set()).add(env)
+    built = sorted(declaring)
     system: dict = {}
     if built:
-        from . import system_packages  # it imports this module
+        from . import libraries, system_packages  # system_packages imports this module
         names = [name for distribution in built for name in SOURCE_BUILDS[distribution]]
+        asked = libraries.packages(typelibs(project, [
+            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))]))
+        names += sorted({owners[0] for owners in asked.values() if len(owners) == 1} - set(names))
+        unknown = sorted(name for name, owners in asked.items() if len(owners) != 1)
         system = {"keep_root": True, "setup": [
+            *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
+              for name in unknown),
             f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.install(names)}"
             f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
             " not install (prepare.log)' >&2"]}
