@@ -166,6 +166,12 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
+    if ecosystem == "npm" and "alias" in fields:
+        # Manifest readers join on the local import name. Keep the requested registry identity separately.
+        if not fields.get("version"):
+            return None
+        fields["package_name"] = name
+        name = fields.pop("alias")
     if ecosystem == "pypi":
         name = service_registry.package_key(ecosystem, name)
         try:

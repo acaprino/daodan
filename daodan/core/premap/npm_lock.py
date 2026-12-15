@@ -14,11 +14,11 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v8", "reader"
 PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
-LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
+LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
 
 
 def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
@@ -67,9 +67,14 @@ def dependencies(manifest: dict):
                 yield field, name, spec.strip()
 
 
+def is_alias(spec: object) -> bool:
+    """Route npm's alias protocol to npm-package-arg, including mixed-case prefixes."""
+    return isinstance(spec, str) and spec.lstrip().lower().startswith("npm:")
+
+
 def needs_host_parser(manifest: dict) -> bool:
     """Ask npm about unresolved slash-containing specifications. Only its parser identifies a Git shorthand."""
-    return any("/" in spec and not spec.startswith(LOCAL) and not origin(spec)
+    return any("/" in spec and not spec.startswith(LOCAL) and not is_alias(spec) and not origin(spec)
                for _, _, spec in dependencies(manifest))
 
 
@@ -128,12 +133,40 @@ def locked(packages, path, *, public_only=False):
     return declaration
 
 
+def _read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], gaps: list[dict]) -> None:
+    """Only requests missing from the stack scan need npm's parser, once for the whole inventory."""
+    from daodan.core import stack_analyser, stack_recognition
+    from daodan.core.container import Gap
+
+    try:
+        targets = stack_analyser.npm_aliases(list(pending))
+    except Gap as error:
+        paths = {site["declared_in"].partition("#")[0] for sites in pending.values() for site in sites}
+        gaps.extend({"kind": "dependency_unresolved", "path": path, "detail": error.cause, "remedy": error.remedy}
+                    for path in sorted(paths))
+        return
+    for declarations, target in zip(pending.values(), targets, strict=True):
+        if isinstance(target, dict) and all(stack_recognition._identifier(target.get(k)) and target[k].strip()
+                                            for k in ("name", "version")):
+            signs.extend({**site, "package_name": target["name"], "version": target["version"]} for site in declarations)
+        else:
+            for site in declarations:
+                gaps.append({"kind": "dependency_unresolved", "path": site["declared_in"].partition("#")[0],
+                             "detail": "Invalid npm alias. Use a named registry package as the target."})
+
+
 def run(context):
+    from daodan.core.premap import stack_packages
+
     inventory = context.inventory
     documents, unread = package_documents(context)
     if not documents:
         return None
     locks = effective_locks(inventory.files)
+    aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
+               for row in stack_packages.declarations(getattr(context, "stack", {}))
+               if row["ecosystem"] == "npm" and row.get("package_name")}
+    pending = {}
     declarations, signs, gaps = [], [], list(unread)
     for root, manifest in documents.items():
         rel = _join(root, "package.json")
@@ -167,13 +200,21 @@ def run(context):
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
                     "declared_in": f"{rel}#L{line}" if line else rel}
-            if spec and ":" not in spec and "/" not in spec:
+            if is_alias(spec):
+                target = aliases.get((rel, field, name))
+                if not target:
+                    pending.setdefault((name, spec), []).append(sign)
+                    continue
+                sign.update(package_name=target["package_name"], version=target["version"])
+            elif spec and ":" not in spec and "/" not in spec:
                 sign["version"] = spec
             signs.append(sign)
         if origins:
             declaration["registries"] = sorted(origins)
         if declaration:
             declarations.append({"root": root, **declaration})
+    if pending:
+        _read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations)) if items},
             "gaps": gaps}
 

@@ -254,10 +254,20 @@ def library_request(eco: str, stated: str) -> str:
 
 
 def library_key(item: dict) -> tuple:
-    """Identity within a module. npm installs an alias at the requested name."""
+    """Within a module, npm must agree on both the local name and the registry package."""
     eco = ecosystems.canonical(item["ecosystem"])
-    name = item.get("alias", item["name"]) if eco == "npm" else item["name"]
-    return eco, ecosystems.key(eco, name), item.get("marker"), item.get("target")
+    if eco == "npm":
+        name = (item.get("alias", item["name"]), npm_alias_target(item) or item["name"])
+    else:
+        name = ecosystems.key(eco, item["name"])
+    return eco, name, item.get("marker"), item.get("target")
+
+
+def npm_alias_target(item: dict) -> str | None:
+    """Only explicit npm aliases identify a registry target independently of the local name."""
+    if item.get("package_name") and ecosystems.canonical(item["ecosystem"]) == "npm":
+        return item["package_name"]
+    return None
 
 
 def same_environment(path: str | None, selected: dict, environment_root: str | None = None) -> bool:
@@ -275,9 +285,15 @@ def library_match(declared: dict, selected: dict) -> bool | None:
     An unknown range can be displayed beside a unique direct selection. Only a confirmed
     match settles the request for the dependency check.
     """
-    if not selected.get("direct", True) or ("ecosystem" in selected and library_key(declared) != library_key(selected)):
+    if not selected.get("direct", True):
         return False
     eco = ecosystems.canonical(declared["ecosystem"])
+    if "ecosystem" in selected:
+        if library_key(declared) != library_key(selected):
+            return False
+    # Raw npm observations have already been indexed by location, but carry no ecosystem.
+    elif eco == "npm" and selected.get("name") != (npm_alias_target(declared) or declared["name"]):
+        return False
     path, owner = declared.get("path"), selected.get("declared_in")
     if eco == "npm" and not owner and selected.get("path"):
         owner = (PurePosixPath(selected["path"]).parent / "package.json").as_posix()

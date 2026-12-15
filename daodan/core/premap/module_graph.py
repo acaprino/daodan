@@ -181,6 +181,7 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
                 elif name not in external and PurePosixPath(rel).name == "pyproject.toml":
                     local.add(("pypi", rel, name))
     return [p for p in packages if not isinstance(p.get("name"), str) or
+            (p["ecosystem"] == "npm" and p.get("package_name")) or
             (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
 
 

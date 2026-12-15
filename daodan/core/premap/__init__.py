@@ -244,7 +244,9 @@ def _used(packages: list[dict]) -> list[dict]:
 
 
 def package_variant(item: dict):
-    """Multiple jobs can use the same action at different refs within one workflow."""
+    """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
+    if item.get("ecosystem") == "npm" and item.get("package_name"):
+        return item.get("group"), item["package_name"]
     return item.get("version") if item.get("ecosystem") == "github-actions" else item.get("marker")
 
 
@@ -579,6 +581,8 @@ def _inputs(digest, root, sources, stack=None) -> str:
         value.append("meson-cross-files-v3")
     if make in sources:
         value.append("make-command-files-v5")
+    if npm in sources or renovate in sources:
+        value.append("npm-registry-aliases-v1")
     if npm in sources:
         value.append("npm-command-files-v2")
         value.append("npm-manager-gaps-v1")

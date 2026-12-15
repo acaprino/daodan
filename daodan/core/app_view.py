@@ -74,7 +74,7 @@ def _dependencies(module: dict) -> list[dict]:
     libraries = module.get("libraries", [])
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
-             **{k: item[k] for k in ("marker", "group", "target", "alias", "role",
+             **{k: item[k] for k in ("marker", "group", "target", "alias", "package_name", "role",
                                      "catalog", "version_from", "conflicts") if item.get(k)},
              **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {})}
@@ -137,6 +137,7 @@ def _dependencies(module: dict) -> list[dict]:
         row.update({field: item[field] for field in ("direct", "tag", "observed_at", "marker", "target") if field in item})
         if "alias" in item:
             row["package_name"] = item["name"]
+            row["alias"] = item["alias"]
         if "available" in item:
             row["available_version"] = item["available"]
     return rows

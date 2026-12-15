@@ -70,6 +70,23 @@ def _project(tmp_path, files):
     return manifest
 
 
+def test_a_registry_alias_is_external_even_when_a_workspace_has_its_import_name(tmp_path, real_stack):
+    root = {"name": "root", "workspaces": ["packages/*"], "dependencies": {"member": "NPM:external@^2"}}
+    member = {"name": "member"}
+    manifest = _project(tmp_path, {"package.json": json.dumps(root), "packages/member/package.json": json.dumps(member)})
+
+    def run(commands, **_):
+        packages = [{**root, "location": ""}, {**member, "location": "packages/member"}]
+        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else
+                 json.dumps([] if command["argv"] == premap.npm.LINKS else packages), "stderr": ""}
+                for command in commands]
+
+    facts = premap.write(manifest, (premap.npm_lock, premap.npm), runner=run)
+    assert next(unit for unit in facts["units"] if unit["name"] == "root")["depends_on"] == []
+    [request] = facts["packages"]
+    assert (request["name"], request["package_name"], request["version"]) == ("member", "external", "^2")
+
+
 def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(tmp_path):
     package = {"name": "written", "description": "A package", "dependencies": {
         "tool": "acme/tool", "other": "gitlab:acme/other", "path": "link:../shared", "front": "^2.3.4"}}

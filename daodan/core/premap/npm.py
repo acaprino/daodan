@@ -164,9 +164,8 @@ def read(context, commands, results):
             unit = {"name": node.get("name"), "kind": "npm-package", "root": root,
                     "manifest": _join(root, "package.json")}
             if linked is not None:
-                unit["depends_on"] = sorted({dep for section in ("dependencies", "devDependencies",
-                                                                 "optionalDependencies", "peerDependencies")
-                                             for dep in (node.get(section) or {}) if dep in names})
+                unit["depends_on"] = sorted({dep for _, dep, spec in npm_lock.dependencies(node)
+                                             if dep in names and not npm_lock.is_alias(spec)})
             entries = _entries(node, root)
             if entries:
                 unit["config"] = {"entry_files": entries}

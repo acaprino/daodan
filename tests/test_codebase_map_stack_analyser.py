@@ -210,6 +210,8 @@ def test_item_budget_includes_every_nested_component_before_normalization(monkey
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 9)
     with pytest.raises(container.Gap, match="exceeds 9 items"):
         stack_analyser._check_size(answer)
+    with pytest.raises(container.Gap, match="exceeds 9 items"):
+        stack_analyser.npm_aliases([(f"alias{i}", "npm:real@^1") for i in range(10)])
 
 
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):

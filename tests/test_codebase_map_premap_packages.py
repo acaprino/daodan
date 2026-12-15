@@ -593,6 +593,7 @@ def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_no
             {"depName": "is-number", "currentValue": "7.0.0", "skipReason": "github-token-required",
              "currentRawValue": "git+https://github.com/jonschlinkert/is-number.git#7.0.0"},
             {"depName": "left", "currentValue": "^1.0.0", "currentRawValue": "npm:right@^1.0.0"},
+            {"depName": "short", "currentValue": "NPM:@scope/right@^1.0.0"},
             {"depName": "vitest"}]}],
         "gradle": [{"packageFile": "gradle/libs.versions.toml", "deps": [
             {"depName": "io.coil-kt.coil3:coil-compose", "currentValue": "3.6.3", "sharedVariableName": "coil"}]}],
@@ -603,7 +604,7 @@ def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_no
     }}}})
     got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
     assert {(p["name"], p.get("version")) for p in got["facts"]["packages"]} == {
-        ("react", "^18.2.0"), ("@acme/lib", None), ("is-number", None), ("left", None), ("vitest", None),
+        ("react", "^18.2.0"), ("@acme/lib", None), ("is-number", None), ("vitest", None),
         ("io.coil-kt.coil3:coil-compose", None), ("postgres", "16-alpine"),
         ("registry.internal:5000/library/postgres", "16"), ("redis", None)}
 

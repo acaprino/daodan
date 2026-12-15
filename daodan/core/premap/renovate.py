@@ -1236,6 +1236,9 @@ def read(context, commands, results):
             path = PurePosixPath(path).as_posix().removeprefix("./")
             for dep in package_file.get("deps") or []:
                 name, current = dep.get("depName") or dep.get("packageName"), dep.get("currentValue")
+                if manager == "npm" and npm_lock.is_alias(dep.get("currentRawValue") or current):
+                    # npm-files records the registry target. Renovate's depName is only the import name.
+                    continue
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 # a constraint the file states (Poetry's `python`, global.json's `dotnet-sdk`) is a toolchain

@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.17"
+VERSION = "1.27.6-daodan.18"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
-SHA256 = "6af74c827f01c3900116cabe9785fb0d3ef89bb8b4cdc5a2c08df1a5ba5c2fb6"  # of the `.tgz` above
+SHA256 = "0cbd6601de4ca9c6a16905a901930b5d3248eb57f8037b5bde0913c84bc5b5a7"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -233,6 +233,21 @@ def run(project: Path, *, declarations: list[dict] = (), skip_dirs: tuple[str, .
                       "remove the release in Daodan's tool folder to install it again")
         _check_size(answer)
         return answer
+
+
+def npm_aliases(requests: list[tuple[str, str]]) -> list[dict | None]:
+    """Parse a batch of aliases for the standalone manifest reader without opening a project."""
+    if len(requests) > MAX_ITEMS:
+        raise Gap(f"npm alias batch exceeds {MAX_ITEMS} items", "analyze a smaller project")
+    with _folder() as folder:
+        script, program = _installed(folder)
+        source = _write(folder / "requests.json", requests, "npm aliases")
+        output = folder / "targets.json"
+        argv = [str(program), HEAP_OPTION, str(script), "--npm-aliases", str(source), "--output", str(output)]
+        targets = _answer(_start(argv, folder), output)
+        if not isinstance(targets, list) or len(targets) != len(requests):
+            raise Gap("invalid npm alias results", "reinstall Daodan's stack-analyser")
+        return targets
 
 
 def catalogue() -> list[dict]:
