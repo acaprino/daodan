@@ -7,6 +7,8 @@ import posixpath
 import shlex
 import tomllib
 
+from packaging.utils import canonicalize_name
+
 from daodan.core import versions
 from daodan.core.test_runners import PYTHON_RUNNERS
 
@@ -288,9 +290,12 @@ def packaged(project: Path, rel_folder: str) -> bool:
 
 
 def source_builds(packages) -> list[dict]:
-    """The declared packages among `packages` (the pre-map's) whose source build asks system packages
-    (`SOURCE_BUILDS`): what `plan` reads as `planned["source_builds"]`."""
-    return [one for one in packages or () if one.get("ecosystem") == "pypi" and one.get("name") in SOURCE_BUILDS]
+    """`{name, declared_in}` of the declared packages among `packages` (the pre-map's, their names as written) whose
+    source build asks system packages (`SOURCE_BUILDS`), by PyPI's normalized name: what `plan` reads as
+    `planned["source_builds"]`."""
+    return [{"name": name, "declared_in": one["declared_in"]} for one in packages or ()
+            if one.get("ecosystem") == "pypi" and one.get("declared_in")
+            and (name := canonicalize_name(str(one.get("name") or ""))) in SOURCE_BUILDS]
 
 
 def python_vcs(files, read) -> dict:

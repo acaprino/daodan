@@ -1452,12 +1452,15 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         "family": "node", "port": 4200, "declared_in": "web/package.json#scripts.start",
         "verify": [{"root": "web", "runner": "pnpm", "argv": ["pnpm", "nx", "test", "web"], "path": "web/package.json"}],
     }
-    declared = [{"ecosystem": "pypi", "name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
+    # the pre-map keeps a package's name as its file writes it (Renovate's `PyGObject`)
+    declared = [{"ecosystem": "pypi", "name": "PyGObject", "declared_in": "svc/pyproject.toml#L4", "version": ">=3.50"},
                 {"ecosystem": "pypi", "name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"},
                 {"ecosystem": "pypi", "name": "rich", "declared_in": "svc/pyproject.toml#L5"},
                 {"ecosystem": "npm", "name": "pycairo", "declared_in": "svc/package.json"}]
-    assert python.source_builds(declared) == declared[:2]
-    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": [], "source_builds": declared[:2]}
+    asked = python.source_builds(declared)
+    assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
+                     {"name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"}]
+    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": [], "source_builds": asked}
     custom_log = "/tmp/custom-daodan-restore.log"
     with mock.patch.object(preparation, "LOG", custom_log):
         own = runner.restored(tmp_path, planned)
