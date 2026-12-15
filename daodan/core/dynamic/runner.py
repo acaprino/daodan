@@ -485,6 +485,12 @@ def checked_json(path: Path, schema: dict):
     from jsonschema import Draft202012Validator
     try:
         found = json.loads(path.read_text(encoding="utf-8"))
+        if schema is RECORD and isinstance(found, dict):
+            # A hidden port, duration or exit code is unavailable. The driver can still attest readiness.
+            for key in ("port", "seconds", "exit", "unverified_listener"):
+                value = found.get(key)
+                if isinstance(value, str) and "[" in value and ":" in value and "]" in value:
+                    del found[key]
         return found if Draft202012Validator(schema).is_valid(found) else None
     except (OSError, ValueError, RecursionError):
         return None
@@ -529,7 +535,8 @@ def marks(log: str) -> dict[tuple[int, str], str]:
     found: dict[tuple[int, str], str] = {}
     for line in log.splitlines():
         parts = line.split()
-        if len(parts) == 5 and parts[0] == "DAODAN-APP" and parts[1].isdigit() and parts[2] in ("build", "exit"):
+        if (len(parts) == 5 and parts[0] == "DAODAN-APP" and parts[1].isdigit() and parts[2] in ("build", "exit")
+                and parts[3].isdigit() and len(parts[3]) <= 3):
             found[(int(parts[1]), parts[2])] = parts[3]
     return found
 
@@ -567,6 +574,8 @@ def outcome(
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or ""
+    if len(log_tail) > 1000:
+        log_tail = log_tail[:400] + " | " + log_tail[-600:]
     if state == "not_launched":
         detail = " | ".join(filter(None, (found.get("detail"), log_tail)))
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}")
@@ -972,6 +981,7 @@ def run_processes(
         private = bool(file_env or secret_env or any(not secrets.is_env_example(p) for _, p in dotenv_env))
         before_start = None
         if private:
+            run_plan = {**run_plan, "_private": True}
             if len(runnable_apps) != 1:
                 return {"state": "gap", "cause": "private environment shared by multiple starts",
                         "remedy": "choose each start separately", "apps": [], "gaps": unrun}
@@ -1014,7 +1024,14 @@ def run_processes(
         cpus, limit = shape(project)
         experts = [expert for expert in preparation.TECHNOLOGIES.values()
                    if any(expert.used(one) for one in runnable_apps)]
-        with container.phase_reporting(progress), \
+        status = []
+
+        def read_status(log: str) -> None:
+            # Read only our bounded status markers before a private digit obscures a test or module index.
+            status.extend(line for line in log.splitlines() if module_runtime.module_mark(line)
+                          or module_runtime.environment_mark(line) or marks(line))
+
+        with container.phase_reporting(progress, read_status=read_status), \
                 container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
@@ -1078,9 +1095,10 @@ def run_processes(
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
         execute_log = (read_text(out_dir / "checks/execute.log") if before_start else "") + read_text(out_dir / "execute.log")
-        checked_environments = module_runtime.environments(execute_log)
+        status_log = "\n".join(status) if status else execute_log
+        checked_environments = module_runtime.environments(status_log)
         failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
-        exec_marks = marks(execute_log)
+        exec_marks = marks(status_log)
         killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
         checks_back = out_dir / "checks" / Path(OUT).name if before_start else back
@@ -1095,7 +1113,7 @@ def run_processes(
         for idx, one in enumerate(runnable_apps):
             number = one.get("_index", idx)
             svc_row = app_svc_rows.get(one.get("_service", ""))
-            checked = module_runtime.results(execute_log, number, one.get("verify", []),
+            checked = module_runtime.results(status_log, number, one.get("verify", []),
                                              lambda index: read_text(checks_back / f"verify-{number}-{index}.log"))
             failed = [test for test in checked if test["state"] == "failed"]
             if number in failed_environments:

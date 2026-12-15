@@ -166,7 +166,7 @@ def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) 
     for root, other in (("api", "web"), ("web", "api")):
         folder = project / root
         folder.mkdir(parents=True)
-        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\n", encoding="utf-8")
+        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\nPORT=3811\nDEBUG=0\n", encoding="utf-8")
         (folder / ".env.example").write_text("URL=example-default\n", encoding="utf-8")
         (folder / "package.json").write_text(json.dumps({"name": root, "scripts": {
             "start": "node probe.cjs start", "build": "node probe.cjs build", "test": "node probe.cjs test"}}))
@@ -191,7 +191,8 @@ if (process.argv[2] !== 'start') {{
                                          "argv": ["npm", "run", action], "needs_build": action == "start",
                                          "declared_in": f"{root}/package.json#scripts.{action}"})
         selections.append({**record["starts"][-1], "kind": "starts", "source": "project",
-                           "file_env": {f"{root}/.env": ["URL"]}, "env": {"URL": "user"} if root == "web" else {}})
+                           "file_env": {f"{root}/.env": ["URL", "PORT", "DEBUG"]},
+                           "env": {"URL": "user"} if root == "web" else {}})
     subprocess.run(["git", "init", "-q"], cwd=project, check=True)
     subprocess.run(["git", "add", "."], cwd=project, check=True)
     commands.set_env_values(str(project), [{"kind": "starts", "root": "web", "values": {"URL": "override-web"}}])
@@ -204,3 +205,25 @@ if (process.argv[2] !== 'start') {{
             print("DOTENV_NETWORK modules", json.dumps(egress.answered(str(project))), flush=True)
     assert [row["state"] for row in result["apps"]] == ["ready", "ready"], result.get("gaps")
     assert all(row["tests"][0]["state"] == "passed" for row in result["apps"])
+
+
+def test_failed_node_app_hides_the_full_password_before_shortening_the_tail(tmp_path: Path) -> None:
+    from daodan.core.dynamic import runner
+
+    project = tmp_path / "broken"
+    project.mkdir()
+    (project / "broken.cjs").write_text(
+        'console.error("password=" + process.env.PASSWORD + " " + "x".repeat(590)); process.exit(1);')
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking("dotenv"):
+        try:
+            result = container.run_in_container(
+                project, ["node", "/work/app.cjs", "/daodan/out", "0", "/work", "-", "10", "node broken.cjs"],
+                image="node:22-alpine", out_dir=tmp_path / "run", outputs=["/daodan/out"],
+                inputs={"/work/app.cjs": runner.DRIVER}, secret_env={"PASSWORD": "ordinary-secret-phrase"})
+        finally:
+            print("DOTENV_NETWORK failure", json.dumps(egress.answered(str(project))), flush=True)
+    assert result["state"] == "done" and result["exit_code"] == 0
+    failed = json.loads((tmp_path / "run/out/app-0.json").read_bytes())
+    assert failed["state"] == "exited"
+    assert "phrase" not in failed["tail"]
+    assert "[user:PASSWORD]" in failed["tail"]

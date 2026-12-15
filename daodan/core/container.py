@@ -193,9 +193,9 @@ PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
 
 @contextlib.contextmanager
-def phase_reporting(report):
-    """Observe phase boundaries and output of the current run without changing the container's logs."""
-    token = PHASE_REPORT.set(report)
+def phase_reporting(report, *, read_status=None):
+    """Keep the internal status reader separate from the public progress listener."""
+    token = PHASE_REPORT.set((report, read_status))
     try:
         yield
     finally:
@@ -1115,6 +1115,21 @@ def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[d
     return None
 
 
+def public_requests(rows: list[dict]) -> list[dict]:
+    """An approval names an actual destination. Never persist one containing a private value or approve a label."""
+    active = RUN_OUTPUT.get()
+    if not active or not rows:
+        return rows
+    checked = _checked_output(rows, active.hide, active.gaps)
+    if checked is None:
+        return []
+    safe = [row for row, shown in zip(rows, checked) if row == shown]
+    gap = {"kind": "output_withheld", "detail": "Network request withheld to protect private settings."}
+    if len(safe) != len(rows) and gap not in active.gaps:
+        active.gaps.append(gap)
+    return safe
+
+
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root) -> tuple[list[str], list[dict]]:
     """Check staged text and decoded JSON together. Never patch a binary that contains a private value."""
@@ -1156,17 +1171,14 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
                 continue
             if b"\0" in data:
                 continue
+        document = path.name.endswith(JSONS)
         try:
-            text = data.decode("utf-8-sig", "replace" if editable else "strict")
-        except UnicodeDecodeError:
+            text = json.loads(data) if document else data.decode("utf-8-sig", "replace" if editable else "strict")
+        except (ValueError, RecursionError):
+            if document:
+                path.unlink()
+                gaps.append({"kind": "output_withheld", "detail": "Cannot verify malformed JSON."})
             continue
-        document = False
-        if path.name.endswith(JSONS):
-            try:
-                text = json.loads(text)
-                document = True
-            except ValueError:
-                pass
         if pending and size + len(data) > LOG_CAP:
             flush()
             size = 0
@@ -1416,7 +1428,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
-    report = PHASE_REPORT.get()
+    report, read_status = PHASE_REPORT.get() or (None, None)
     active = RUN_OUTPUT.get()
     if report:
         report(name, None)
@@ -1458,6 +1470,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     if active:
         if row.get("log") and pending.is_file():
             row["log_text"] = _log_text(pending.read_bytes(), active.gaps)
+            if name == "execute" and read_status:
+                read_status(row["log_text"])
         mask_row(row, active.hide)
         if "log_text" in row:
             data = row.pop("log_text").encode()
@@ -1638,6 +1652,8 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
             lowered = message.lower()
             if path in message and ("could not find the file" in lowered or "no such file or directory" in lowered):
                 return [], 0
+            if active := RUN_OUTPUT.get():
+                message, = _checked_output([message], active.hide, active.gaps) or [""]
             raise RuntimeError(f"copy of {path} failed with code {code}: {message[-400:] or 'no message'}")
         archive.seek(0)
         try:
@@ -1659,7 +1675,8 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                     unpack(bundle, members, fresh, path)
                     if active:
                         names = [entry.name for entry in members]
-                        if _checked_output(names, active.hide, active.gaps) != names:
+                        # A single file has already matched the exact name Daodan requested.
+                        if not single_file and _checked_output(names, active.hide, active.gaps) != names:
                             active.gaps.append({"kind": "output_withheld", "detail": "Unsafe output path."})
                             return [], total
                         paths = [str(fresh / entry.name) for entry in members if entry.isfile()]
@@ -1764,8 +1781,13 @@ class Asked:
             log = cli(self.engine, "logs", self.box, timeout=60).stdout.decode("utf-8", "replace")
         except (OSError, subprocess.TimeoutExpired):
             return
+        pending = [row for row in egress.refused(log, egress.ASKED)
+                   if row["host"] not in self.rows and row["host"] not in self.said]
+        fresh = public_requests(pending)
+        for row in pending:
+            if row not in fresh:
+                self.answer(row["host"], "deny")
         with self.lock:
-            fresh = [row for row in egress.refused(log, egress.ASKED) if row["host"] not in self.rows]
             self.rows.update((row["host"], row) for row in fresh)
             self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
         if fresh:  # the requests, at once: the app shows them while the connection waits
@@ -2436,7 +2458,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     def read_refusals() -> None:
         while logged:
             log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
-            if turned := egress.refused(log):
+            if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
                 result["gaps"] = [*(result.get("gaps") or ()), *closed]
@@ -2753,14 +2775,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         interrupted = True
         raise
     finally:
-        if output_mark is not None:
-            RUN_OUTPUT.reset(output_mark)
-        if asking:  # its last read while the proxy is there
-            asking[0].end()
         try:  # a run stopped during its preparation still says what its proxy refused
+            if asking:
+                asking[0].end()
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
+        finally:
+            if output_mark is not None:
+                RUN_OUTPUT.reset(output_mark)
         HELD.reset(mark)
         clean_run(found, run)
         for tag, entry in service_images:
@@ -3014,6 +3037,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     run = running(found, token)  # `reg_entry`: the build's containers and network, then its image (`hold`)
     mark = HELD.set(run)
     hide: Callable[[str], str] | None = None
+    output_mark = None
+    withheld = []
     result: dict = {"state": "failed", "dockerfile": df_posix, "line": None, "engine": found.name,
                     "record": str(record), "gaps": []}
     started = time.monotonic()
@@ -3022,7 +3047,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     def read_refusals() -> None:
         while proxies:
             log = cli(found, "logs", proxies.pop()).stdout.decode("utf-8", "replace")
-            if turned := egress.refused(log):
+            if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
                 result["gaps"] = [*result["gaps"], *closed]
@@ -3045,6 +3070,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
             hidden_values = secret(values, () if spec.get("dotenv") else public, digest.get("protected", ()))
             hide = masker(hidden_values)
+            if hide:
+                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
 
             dotenv_map = spec.get("dotenv") or {}
 
@@ -3220,12 +3247,16 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
         interrupted = True
         raise
     finally:
-        if asking:
-            asking[0].end()
         try:
+            if asking:
+                asking[0].end()
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
+        finally:
+            if output_mark is not None:
+                RUN_OUTPUT.reset(output_mark)
+            result["gaps"].extend(withheld)
         HELD.reset(mark)
         clean_run(found, run, keep_images=[tag] if loaded_ok else ())
         if not keep_engine:

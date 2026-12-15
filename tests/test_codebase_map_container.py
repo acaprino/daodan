@@ -24,6 +24,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
@@ -1180,6 +1182,45 @@ class FakeEngineTest(unittest.TestCase):
                                             registries=("registry.npmjs.org", "git.example.com"))["state"], "done")
         [proxy] = [call for call in self.created() if "3128" in call]
         self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org"])
+
+    def test_private_output_network_request_never_publishes_a_private_host(self):
+        private = "git.example.com"
+        (self.state / "refused.log").write_text(
+            '@@daodan-refused {"host": "git.example.com", "port": "443"}\n'
+            '@@daodan-refused {"host": "other.example.com", "port": "443"}\n', encoding="utf-8")
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["exit", "0"], prepare=["exit", "3"], secret_env={"HOST": private})
+        self.assertNotIn(private, json.dumps(result))
+        self.assertEqual([r["host"] for r in egress.pending(str(self.project))], ["other.example.com"])
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_held_request_is_denied_without_showing_a_private_host(self):
+        (self.state / "refused.log").write_text(
+            '@@daodan-asked {"host": "git.example.com", "port": "443"}\n', encoding="utf-8")
+        values = {"user": {"HOST": "git.example.com"}}
+        active = container.RunOutput(self.scratch, values, container.masker(values), [])
+        token = container.RUN_OUTPUT.set(active)
+        try:
+            held = container.Asked(self.engine, "daodan-proxy-test", str(self.project))
+            with mock.patch.object(held, "answer") as reply, mock.patch.object(
+                    secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+                held.turn()
+            self.assertEqual(egress.pending(str(self.project)), [])
+            reply.assert_called_once_with("git.example.com", "deny")
+            self.assertFalse(held.waiting())
+        finally:
+            container.RUN_OUTPUT.reset(token)
+
+    def test_private_output_keeps_a_ready_state_when_the_port_or_index_matches_a_setting(self):
+        from daodan.core.dynamic import runner
+        one = {"root": ".", "mode": "start", "declared_in": "package.json", "argv": ["npm", "start"]}
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            self.run_operation(["emit", "/out/app-0.json", json.dumps({"state": "ready", "port": 3000, "seconds": 0})],
+                               outputs={"/out": ["app-0.json"]}, secret_env={"PORT": "3000", "DEBUG": "0"})
+        entry, gaps = runner.outcome(one, 0, None, "0", self.out / "out")
+        self.assertEqual(entry["state"], "ready", gaps)
+        self.assertNotIn("3000", json.dumps(entry))
+        self.assertNotIn(b"3000", (self.out / "out/app-0.json").read_bytes())
 
     def test_a_refused_host_is_a_request_and_a_step_that_fails_with_one_needs_approval(self):
         (self.state / "refused.log").write_text(
@@ -2733,6 +2774,7 @@ elif verb in ("rm", "kill", "pull"):
 '''
 
 
+@pytest.mark.usefixtures("secretlint_token")
 class BuildImageTest(unittest.TestCase):
     def setUp(self):
         self.scratch = Path(tempfile.mkdtemp(prefix="daodan-buildkit-test-"))

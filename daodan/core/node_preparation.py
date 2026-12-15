@@ -212,7 +212,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
     def refusals():
         log = container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace")
         closed.extend(egress.full(log, container.PROXY_PIDS))
-        return egress.refused(log)
+        return container.public_requests(egress.refused(log))
 
     asking: list[container.Asked] = []
     mark = container.HELD.set(run)

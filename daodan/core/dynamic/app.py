@@ -740,8 +740,9 @@ def _browser_run_options(run_plan: dict) -> dict:
         "registries": javascript.ARCHIVES if need_browser else (),
         "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0),
         "keep_root": need_browser,
-        **({"outputs": {OUT: _ordinary_outputs(run_plan)}, "replay_execution": False}
-           if run_plan.get("passive_requested") else {}),
+        **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
+           if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
+        **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
         **({"after_execute": passive_run.Visits({
             one.get("_index", idx): {"port": one.get("port"), "seeds": sorted({*(run_plan.get("seeds") or ()),
                                                                               *one.get("seeds", ())}),

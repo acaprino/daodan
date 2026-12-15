@@ -1278,6 +1278,16 @@ def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
     assert container.masker({".env": {"EMPTY": ""}}) is None
 
 
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
+def test_private_output_decodes_json_before_masking(tmp_path, encoding, secretlint_token):
+    path = tmp_path / "notice.json"
+    values = {"user": {"PASSWORD": "ordinary-pass"}}
+    path.write_bytes(json.dumps({"value": "ordinary-pass"}).encode(encoding))
+    kept, gaps = container.scrubbed([str(path)], container.masker(values), values, tmp_path)
+    assert kept and not gaps
+    assert json.loads(path.read_bytes()) == {"value": "[user:PASSWORD]"}
+
+
 def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_path):
     """A `-DVERSION=<value>` build: its log is masked as text; its compilation database as JSON, string by string,
     so it stays JSON whatever escapes the value takes there, a number that is a value too; an output that is not
