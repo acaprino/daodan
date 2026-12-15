@@ -4,7 +4,8 @@
 
 B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
 scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
-reaches one case fewer than the snapshot's imports did (tap-adql-sandbox, cause not yet read). The gateway did not
+reaches every case the snapshot's imports reached, once step 6 is given the `setup.cfg` setuptools reads
+(tap-adql-sandbox). The gateway did not
 answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
@@ -224,7 +225,16 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     Pyright resolved nothing. The pre-map gave step 6 only the unit's `pyproject.toml` (`premap.python_runs`), which
     has no `[project]`; the requirements setuptools reads from `setup.cfg` never reached the environment, and an
     environment with nothing to install says nothing. The pre-map now names that `setup.cfg` (`python_build`,
-    `setup_requirements`, v14), by setuptools' rule for it; to be measured again.
+    `setup_requirements`, v14), by setuptools' rule for it.
+  - Run 49510169752 (`88515d95`, the seven cases a local start reaches): tap-adql-sandbox is reached, on the desktop,
+    and opens its own window («TAP ADQL sandbox») with 634 start calls; nothing is lost against the earlier runs:
+
+    | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` |
+    | --- | --- | --- | --- | --- | --- |
+    | 7 | 7 | 4 | 0 | 0 | customtkinter, dearpygui, pyside6, tkinter |
+
+    gtimelog (command not on the path), normcap (tesseract) and suncal (its GUI module fails at import) are reached
+    and on the desktop but do not start: causes of the app, not of the recognition.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
