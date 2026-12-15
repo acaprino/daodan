@@ -1145,6 +1145,9 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         # Tk's own reading (`window_tk.py`): a control's path is the application, the widget and a menu's index
         ({"by": "tk", "apps": 1, "nodes": 4, "controls": [{**save, "actions": ["invoke"], "path": ["tk", ".m", 2]}]},
          {"read": 4, "controls": 1}, "Tk gave 4 elements of it, 1 with an action, and none is pressed"),
+        # a Tk window with nothing in it answered all the same: it is Tk that gave it, not a toolkit that gave none
+        ({"by": "tk", "apps": 1, "nodes": 1, "controls": []},
+         {"read": 1, "controls": 0}, "Tk gave 1 elements of it, 0 with an action, and none is pressed"),
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
          "no Tk application answered for it and its toolkit put no element of it"),
         ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
@@ -1601,7 +1604,8 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the pinned release in Modal")
 @pytest.mark.parametrize(("script", "title"), [
-    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\nroot.mainloop()\n", "Daodan Tk test"),
+    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\n\n\ndef note():\n    return 1\n\n\n"
+     "def save():\n    note()\n\n\ntk.Button(root, text='Save', command=save).pack()\nroot.mainloop()\n", "Daodan Tk test"),
     ("from PyQt5.QtWidgets import QApplication, QWidget\napp = QApplication([])\nwindow = QWidget()\n"
      "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
 ])
@@ -1646,19 +1650,35 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     recorder = {"PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
                     str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
-                   env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_APP_ENV": json.dumps(recorder)},
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_PRESS_WINDOW": "1",
+                        "DAODAN_APP_ENV": json.dumps(recorder)},
                    check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
-    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP] + ([] if recorded else [app.UNRECORDED]), gaps
+    by_tk, kinds = title == "Daodan Tk test", [gap["kind"] for gap in gaps]
+    # Tk answers for its own window and its button is pressed under the recorder: nothing is left to say of it.
+    # PyQt5's wheel puts no control on the accessibility bus: its window stays unexplored
+    if recorded:
+        assert kinds == ([] if by_tk else [app.WINDOW_GAP]), gaps
+    else:
+        assert app.UNRECORDED in kinds, gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
-    # the window reader ran on the start's own session bus: Tk puts nothing there, Qt's tree is the toolkit's to give
-    assert "read" in result and (title != "Daodan Tk test" or result["read"] == 0), result
+    # a reader ran: Tk's own `send` for the Tk window (the window and its button), the session bus for Qt's
+    assert "read" in result, result
+    if by_tk:
+        reading = json.loads((out / "window-0.json").read_text(encoding="utf-8"))
+        assert reading["by"] == "tk" and (result["read"], result["controls"]) == (2, 1), reading
+        assert [(c["role"], c["name"], c["actions"]) for c in reading["controls"]] == [("push button", "Save", ["invoke"])]
     if not recorded:  # said, not passed: the part below is what this test is for
         pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
     # Qt waits in C: the recorder's thread answers, not the signal's handler
     first = {"Daodan Tk test": "Tk", "Daodan Qt test": "QApplication"}[title]  # the script's first call
     assert first in {one["name"] for one in app._startup(out, 0)}, result
+    if by_tk:  # the press of «Save» ran the project's `save`, which calls `note`
+        [pressed] = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
+        assert (pressed["state"], pressed["action"]) == ("pressed", "invoke"), pressed
+        assert "note" in {site["name"] for site in pressed["server_sites"]}, pressed
+        assert result["explored"]["pressed"] == result["explored"]["recorded"] == 1, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")

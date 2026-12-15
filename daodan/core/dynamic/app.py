@@ -547,7 +547,7 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         read["explored"] = totals
     if totals and totals.get("pressed"):
         said = None  # the driver's own gaps say what the presses left out
-    elif reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
+    elif reading and (reading.get("by") == "tk" or reading["controls"] or reading["nodes"] > reading["apps"]):
         why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
                "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
                "none is pressed: a press runs only under the call recorder of a Python app")
