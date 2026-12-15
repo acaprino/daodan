@@ -2,8 +2,9 @@
 
 ## Status
 
-B, B0 and F1 measured on 14 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
-scip-python's graph holds the rule with two cases fewer than through the snapshot's imports. The gateway did not
+B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
+scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
+reaches one case fewer than the snapshot's imports did (tap-adql-sandbox, cause not yet read). The gateway did not
 answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
@@ -199,6 +200,23 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     `pyproject.toml`, `uv.lock`, `poetry.lock` and requirements files (`engine_tools.python_manifests`), so
     `dearpygui` is not installed and Pyright resolves no symbol for the import. Step 6 now reads the requirements of
     `setup.cfg` and `setup()` too (`engine_tools.python_inputs`); not yet measured.
+- **F1, what the start runs on scip-python's graph** (15 December 2026, run 49496841915 on `8409cc67`,
+  `verify=false`, scored against the last run above: no regression). The walk starts from the files importing the
+  start's module runs and from its function, and follows the calls the graph resolves, so an import inside a function
+  counts only when the start reaches that function (the owner: «the graph is already built, walk it»):
+
+  | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` |
+  | --- | --- | --- | --- | --- | --- |
+  | 7 | 6 | 3 | 0 | 0 | customtkinter, pyside6, tkinter |
+
+  - ctk-theme-builder is reached again, with its window and 1551 calls: its module calls
+    `patch_ctk_tooltip_destroy_binding` (`ctk_tb/utils/tooltip_compat.py`), which uses `customtkinter`.
+  - `syncplay-server` stays off the desktop: nothing its start runs reaches `getInitialLanguage()`.
+  - tap-adql-sandbox is still not reached, though step 6 now reads `setup.cfg`'s requirements. The shard did not
+    carry what step 6 said of its Python environment, so the cause is not read; the shard now carries the Python
+    analyzer's gaps and coverage (`link_calls`), and the case is to be run again alone.
+  - The surface of any toolkit the registry knows (`launchers.surfaces`, `36203741`: `tui`, `webview`) came after
+    this run and is not measured: elia and frogmouth, the two Textual cases, are to be run again with it.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 

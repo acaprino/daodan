@@ -180,6 +180,10 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     enter("link_calls")
                     report = resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
                     linked = (report.get("languages") or {}).get("python")
+                    if linked is not None:  # with what its analyzer said: why a launcher's reach found no symbol
+                        said = next((one for one in (report.get("engines") or {}).values()
+                                     if "python" in (one.get("languages") or {})), {})
+                        linked = {**linked, **{key: said[key] for key in ("gaps", "coverage") if key in said}}
                 record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
                 if mode == "discovery":
                     from daodan.core import modules
