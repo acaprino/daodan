@@ -273,7 +273,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `no_start_command` | `app.py` | no start command was found |
 | `start_runner_not_supported` | `app.py` | the start's runner cannot be prepared |
 | `ui_execution_deferred:<surface>` | `app.py` | a module on a surface the step does not run |
-| `window_not_explored` | `app.py` | a desktop window opened: its controls were read through AT-SPI and none is pressed, or its toolkit put none on the accessibility bus, or the reader gave no reading |
+| `window_not_explored` | `app.py`, `app.cjs` | a desktop window opened and none of its controls was pressed (its toolkit put none on the accessibility bus, the reader gave no reading, or no call recorder ran), or a press ended the app and the controls after it were not pressed |
 | `frontiers_not_observed` | `app.py` | the app was explored beside non-HTTP services that are not instrumented |
 | `passive_scan_not_piloted` | `app.py` | the selected start lacks a supported web pilot |
 | `passive_scan_not_started` | `app.py` | the launcher cannot verify isolation and a private reader for this request. A successful visit gives no scan result |

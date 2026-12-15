@@ -1137,11 +1137,11 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
     redacted = {**save, "name": "a" * 115 + "[redacted]"}
     for reading, counted, said in [
         ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
-         {"read": 7, "controls": 1}, "7 elements of it, 1 with an action, and none is pressed yet"),
+         {"read": 7, "controls": 1}, "1 with an action, and none is pressed: a press runs only under the call recorder"),
         ({"apps": 2, "nodes": 2, "controls": [save]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed yet"),
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
         ({"apps": 1, "nodes": 2, "controls": [redacted]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed yet"),
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0}, "put no element of it"),
         ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
         ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
@@ -1175,6 +1175,36 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
     seen = observe(tmp_path, played, planned["apps"])
     assert seen["sites"] == {".": [SITE]} and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
     assert f"{app.IN}/{app.python_tests.RECORDER.name}" in played.inputs
+    # where the exploration is asked the driver also presses what the window reader read, with the time for it, and
+    # writes a page's exploration: its totals are on the app, its gaps the run's, and no gap says nothing was pressed
+    asked = {**planned, "explore": True}
+    [line] = [line for line in app.scripts(asked, [])[1].splitlines() if "app.cjs" in line]
+    assert f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60} " in line
+    assert "explore-0.json" in app._ordinary_outputs(asked) and "explore-0.json" not in app._ordinary_outputs(planned)
+    save = {"role": "push button", "name": "Save", "actions": ["click"], "path": [0, 0, 1]}
+    pressed = {"role": "push button", "name": "Save", "occurrence": 0, "state": "pressed", "action": "click",
+               "server_sites": [SITE]}
+    totals = {"pages": 1, "controls": 1, "pressed": 1, "skipped": 0, "failed": 0, "recorded": 1}
+    closed = {"kind": app.WINDOW_GAP, "controls": 2, "detail": "the press of \"Quit\" (push button) ended the app"}
+    files = {"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+             "startup-0.json": json.dumps({"sites": [SITE], "answered": True}),
+             "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
+    for explored, fields, gaps in [
+        ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
+         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+        ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
+         {"explored": {**totals, "controls": 0, "pressed": 0}}, "none of the 0 a press is the use of was pressed"),
+        (None, {}, "none was pressed: the driver gave no result of the presses"),
+    ]:
+        played = Played({**files, **({"explore-0.json": json.dumps(explored)} if explored else {})},
+                        {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+        seen = observe(tmp_path, played, planned["apps"], explore=True)
+        assert {key: seen["apps"][0].get(key) for key in ("read", "controls", *fields)} == {"read": 7, "controls": 1, **fields}
+        if isinstance(gaps, str):
+            [gap] = seen["gaps"]
+            assert gap["kind"] == app.WINDOW_GAP and gaps in gap["detail"], gap
+        else:
+            assert seen["gaps"] == gaps
 
 
 @pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
@@ -1371,6 +1401,47 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
     assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
 
 
+PRESSES = """const { pressWindow } = require(process.argv.at(-1));
+const control = (role, name, path) => ({ role, name, actions: ['click'], path });
+const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
+  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('push button', 'Quit', [0, 0, 3]),
+  control('check box', 'Remember', [0, 0, 4])] };
+const app = { ended: null }, marks = [];
+const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }
+  : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
+const ask = async ([, asked]) => {
+  const { name, path } = JSON.parse(asked);
+  if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
+  if (name === 'Quit') app.ended = { code: 0, signal: null };
+  return { pressed: true, action: 'click', path };
+};
+pressWindow(reading, recorder, app, 'Shop', ask).then(found => console.log(JSON.stringify(found)));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_the_app():
+    """`pressWindow` (`app.cjs`), with a recorder and a reader of the test's: only the roles a press is the use of,
+    each between two marks, the same name twice told apart; a control that is gone is `failed`, the press that ends
+    the app says so and the controls after it are `skipped`. The result is a page of an exploration."""
+    import jsonschema
+    done = subprocess.run(["node", "-e", PRESSES, "--", str(app.DRIVER)], capture_output=True, text=True, timeout=30,
+                          check=True)
+    found = json.loads(done.stdout.strip().splitlines()[-1])
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid(found)
+    [page] = found["pages"]
+    assert (page["url"], page["title"]) == ("window:/", "Shop")
+    assert [(one["name"], one["occurrence"], one["state"], one.get("reason")) for one in page["controls"]] == [
+        ("Save", 0, "pressed", None), ("Save", 1, "pressed", None), ("Gone", 0, "failed", "not_found_again"),
+        ("Quit", 0, "pressed", None), ("Remember", 0, "skipped", "app_closed")]
+    first, _second, _gone, quit_, _last = page["controls"]
+    assert first["server_sites"] == [{"file": "main.py", "line": 1}] and first["server_python"] == "3.13"
+    assert quit_["closed_the_app"] is True and "server_sites" not in quit_
+    assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
+    [gap] = found["gaps"]
+    assert gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and 'the press of "Quit"' in gap["detail"]
+
+
 RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
 process.on('SIGUSR2', () => { if (process.env.ANSWER) fs.writeFileSync(path.join(dir,
   `interval-${fs.readFileSync(path.join(dir, 'seq'), 'utf8')}-${process.pid}.json`), '{"sites": []}'); });
@@ -1455,7 +1526,8 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
     prepare, execute = app.scripts(planned, [])
     assert "python3-tk" in prepare and "playwright" not in prepare
-    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + 60} {preparation.display.PRIVATE_SCREEN} " in execute
+    assert (f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60}"
+            f" {preparation.display.PRIVATE_SCREEN} ") in execute
     # a session bus of its own, and Qt told to put its windows on the accessibility bus
     assert preparation.display.PRIVATE_SCREEN.startswith(
         f"env {preparation.display.ACCESSIBLE} dbus-run-session -- xvfb-run ")

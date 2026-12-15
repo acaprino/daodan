@@ -95,7 +95,10 @@ ACTIVE = ("web", "webview", "desktop")
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
-WINDOW_GAP = "window_not_explored"  # a native window that opened: its controls are read where its toolkit gives them, never pressed
+# A native window that opened and of which no control was pressed (its toolkit gave none, or no recorder ran), or
+# whose presses stopped when one ended the app (`app.cjs`, `pressWindow`).
+WINDOW_GAP = "window_not_explored"
+WINDOW_PRESS = 300  # seconds a window's presses may add to its driver: above `WINDOW_LIMITS.seconds` of `app.cjs`
 # What the window reader says of a start's windows (`window_reader.py`, through `app.cjs`: `window-<n>.json`). The
 # project's processes share the output folder, so the file is checked before use (`runner.checked_json`). maxLength
 # gives headroom above `window_reader.LETTERS` (120) so Kiri's `[redacted]` substitutions cannot invalidate the file.
@@ -532,14 +535,23 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
     """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
     `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
     answer, whose earlier calls then stay), the controls the accessibility bus gave of it (`controls`, those that
-    offer an action; `read`, every accessible), and, where the exploration was asked, the gap that says none was
-    pressed, or that its toolkit gave none."""
+    offer an action; `read`, every accessible), and, where the exploration was asked, what its presses gave
+    (`explored`, the totals of `explore-<n>.json`, with the driver's gaps) or the gap that says why none was pressed."""
     window_file = back / f"window-{number}.json"
     reading = runner.checked_json(window_file, WINDOW_READING)
     read = {"read": reading["nodes"], "controls": len(reading["controls"])} if reading else {}
-    if reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
+    explored = _exploration(back, number) if asked and _window_recorded(one) else None
+    totals = explored["totals"] if explored and isinstance(explored.get("totals"), dict) else None
+    if totals:
+        read["explored"] = totals
+    if totals and totals.get("pressed"):
+        said = None  # the driver's own gaps say what the presses left out
+    elif reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
+        why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
+               "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
+               "none is pressed: a press runs only under the call recorder of a Python app")
         said = (f"the accessibility bus gave {reading['nodes']} elements of it, {len(reading['controls'])} with an "
-                "action, and none is pressed yet: the window is read, not explored")
+                f"action, and {why}")
     elif reading:
         said = ("its toolkit put no element of it on the accessibility bus (Tk, Kivy and Dear PyGui put none): "
                 "the window is not explored")
@@ -552,7 +564,8 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
         "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
-    }] if asked else []
+    }] if asked and said else []
+    gaps += [{"path": one["declared_in"], **item} for item in (explored or {}).get("gaps", ())]
     if not _window_recorded(one):
         return read, gaps
     sites = _startup(back, number)
@@ -588,6 +601,11 @@ def _window_recorded(one: dict) -> bool:
     """Whether `one` is a Python app ready on its window (`runner.by_window`), whose start runs under the call
     recorder: `app.cjs` asks it for the calls made until the window shows."""
     return runner.by_window(one) and _recorded(one) == "python"
+
+
+def _window_pressed(planned: dict, one: dict) -> bool:
+    """Whether the controls of `one`'s window are pressed: a recorded Python window whose exploration is asked."""
+    return _window_recorded(one) and _explore_asked(planned, one)
 
 
 def _startup(back: Path, number: int) -> list[dict]:
@@ -658,8 +676,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         )
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
         if not _app_explore(planned, one):  # a Python window's start runs under the recorder, with `app.cjs`
-            # its driver waits for the calls as long as for the window (`app.cjs`)
-            return {"pre_lines": pre_lines, "app_env": app_env, "extra_timeout": READY} if _window_recorded(one) else {}
+            # its driver waits for the calls as long as for the window, then presses what it read where that is asked
+            pressed = _window_pressed(planned, one)
+            return {"pre_lines": pre_lines, "app_env": app_env + ("DAODAN_PRESS_WINDOW=1 " if pressed else ""),
+                    "extra_timeout": READY + (WINDOW_PRESS if pressed else 0)} if _window_recorded(one) else {}
         seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
         more = f" {shlex.quote(json.dumps(seeds))}" + (f" {one['pilot']}" if one.get("pilot") else "")
         return {
@@ -763,6 +783,8 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
                 names.append(f"explore-{number}.json")
             elif _window_recorded(one):
                 names.append(f"startup-{number}.json")
+                if _window_pressed(run_plan, one):
+                    names.append(f"explore-{number}.json")
             if runner.by_window(one):
                 names.append(f"window-{number}.json")
         if one.get("build") and not one.get("image"):
@@ -793,7 +815,8 @@ def _browser_run_options(run_plan: dict) -> dict:
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
         "registries": javascript.ARCHIVES if need_browser else (),
-        "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0),
+        "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
+        + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
         "keep_root": need_browser,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
            if run_plan.get("passive_requested") or run_plan.get("_private") else {}),

@@ -139,6 +139,12 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   window or its start calls (`regressioni`, `chiamate_avvio`). A toolkit that gives no tree is the gap
   `window_not_explored` with that cause, never a press on a point of the screen. Pressing a control under the call
   recorder is measured after, with a rule of its own.
+- **F4, pressing a control** (written on 15 December 2026, before its first run on the corpus). The driver presses
+  the controls the reader gave, each between two marks of the call recorder (`pressWindow`, `app.cjs`). The presses
+  stay if, of the cases whose window gives `controlli`, at least 2 of 2 different toolkits have a press whose
+  interval holds calls of the project (`con_chiamate`), and none loses its window or its start calls. A press that
+  ends the app leaves the controls after it unpressed, with the gap that names it: starting the app again for them
+  is written only if that happens in 2 cases, and so is reading again what a press reveals.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
   to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither

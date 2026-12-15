@@ -5,7 +5,9 @@
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
 // With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers; under a
 // call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json,
-// and what the accessibility bus says of the window in window-<name>.json (`readWindow`).
+// and what the accessibility bus says of the window in window-<name>.json (`readWindow`). With DAODAN_PRESS_WINDOW=1
+// it presses the controls it read, each between two marks of the recorder, and writes explore-<name>.json
+// (`pressWindow`), the file the browser's exploration writes for a page.
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
 const http = require('node:http');
@@ -22,6 +24,12 @@ const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const WINDOW_READ = 10; // seconds the window reader waits for a toolkit to put its tree on the accessibility bus
+// The roles whose press is the control's use, the ones `explore.cjs` presses on a page (`PRESS`), in the names
+// libatspi gives them (`atspi_role_get_name`). A field that asks a value, a list's row and the window's frame are read
+// and not pressed.
+const WINDOW_ROLES = new Set(['push button', 'toggle button', 'check box', 'radio button', 'menu item', 'check menu item',
+  'radio menu item', 'page tab', 'link']);
+const WINDOW_LIMITS = { presses: 40, seconds: 240, settle: 400 }; // `seconds` is within `app.WINDOW_PRESS`, the launcher's
 
 // The driver and the app share a fresh X server, so a mapped top-level window belongs to this run.
 // The probe uses the system interpreter in isolated mode, independently of the project's venv.
@@ -44,16 +52,63 @@ function waitWindow(app, limit) {
   });
 }
 
-// What the app's windows show, as the accessibility bus gives it (`window_reader.py`, the system interpreter in
-// isolated mode as the probe): its one JSON object, or `{failed}` with why there is none.
-function readWindow(limit) {
+// One question to the window reader (`window_reader.py`, the system interpreter in isolated mode as the probe): its
+// one JSON object, or `{failed}` with why there is none.
+function askReader(args, limit) {
   return new Promise(resolve => {
-    execFile('/usr/bin/python3', ['-I', '-W', 'ignore', path.join(__dirname, 'window_reader.py'), String(limit)],
+    execFile('/usr/bin/python3', ['-I', '-W', 'ignore', path.join(__dirname, 'window_reader.py'), ...args],
       { timeout: (limit + 20) * 1000, maxBuffer: 4 * 1024 * 1024 }, (error, stdout, stderr) => {
         if (error) return resolve({ failed: failureDetail(stderr || error.message) });
         try { resolve(JSON.parse(stdout)); } catch (err) { resolve({ failed: err.message }); }
       });
   });
+}
+
+// What the app's windows show, as the accessibility bus gives it.
+const readWindow = limit => askReader([String(limit)], limit);
+
+// Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the
+// interval are what the press ran (`server_sites`, as a page's press has them). The result is one page of an
+// exploration (`app.EXPLORATION`), `window:/`, so the host places it as it places a page's.
+// shortcut: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
+// press reveals (a dialog, a second window) is not read again; restart and read again when a measure asks for it.
+async function pressWindow(reading, recorder, app, title, ask = askReader) {
+  const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
+  let presses = 0, closedBy = null, silent = 0;
+  for (const control of reading.controls) {
+    if (!WINDOW_ROLES.has(control.role)) continue;
+    const key = `${control.role}\0${control.name}`, occurrence = seen.get(key) || 0;
+    seen.set(key, occurrence + 1);
+    const entry = { role: control.role, name: control.name, occurrence };
+    controls.push(entry);
+    if (app.ended) { Object.assign(entry, { state: 'skipped', reason: 'app_closed' }); continue; }
+    const spent = presses >= WINDOW_LIMITS.presses;
+    if (spent || (Date.now() - started) / 1000 > WINDOW_LIMITS.seconds) {
+      hit.add(spent ? 'presses' : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); continue;
+    }
+    presses += 1;
+    await recorder.mark(); // what the app ran by itself since the last press is not this press's
+    const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10);
+    if (said.pressed !== true) { Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) }); continue; }
+    await sleep(WINDOW_LIMITS.settle);
+    const server = await recorder.mark();
+    Object.assign(entry, { state: 'pressed', action: said.action,
+      ...(server.sites.length ? { server_sites: server.sites, ...(server.python ? { server_python: server.python } : {}) } : {}) });
+    if (app.ended) { entry.closed_the_app = true; closedBy = entry; }
+    else if (!server.ok) silent += 1; // an app that ended with the press has no recorder left to answer
+  }
+  const count = state => controls.filter(c => c.state === state).length;
+  const unpressed = controls.filter(c => c.reason === 'app_closed').length;
+  if (closedBy && unpressed) gaps.push({ kind: 'window_not_explored', controls: unpressed,
+    detail: `the press of "${closedBy.name}" (${closedBy.role}) ended the app: the ${unpressed} controls after it were not pressed` });
+  if (hit.size) gaps.push({ kind: 'explore_cap', caps: [...hit], detail: `the presses stopped at their cap (${[...hit].join(', ')}): ` +
+    `${WINDOW_LIMITS.presses} presses, ${WINDOW_LIMITS.seconds} s` });
+  if (silent) gaps.push({ kind: 'call_tree_not_recorded', missed: silent,
+    detail: `the app recorder did not answer after ${silent} of the ${count('pressed')} presses: their calls were not recorded` });
+  return { pages: [{ url: 'window:/', ...(title ? { title } : {}), controls }],
+    totals: { pages: 1, controls: controls.length, pressed: count('pressed'), skipped: count('skipped'), failed: count('failed'),
+      recorded: controls.filter(c => c.server_sites).length },
+    limits: WINDOW_LIMITS, gaps };
 }
 
 function appEnv() {
@@ -404,7 +459,13 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
           unanswered: marked.unanswered || 0 }));
     }
     // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
-    fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(await readWindow(WINDOW_READ)));
+    const reading = await readWindow(WINDOW_READ);
+    fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
+    if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls) && reading.controls.length) {
+      fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
+        await pressWindow(reading, recorder, app, ready.window && ready.window.title),
+        (key, value) => typeof value === 'string' ? hide(value) : value));
+    }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
   Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
@@ -415,4 +476,4 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow };

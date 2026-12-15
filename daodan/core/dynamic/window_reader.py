@@ -1,6 +1,7 @@
 """Read the controls of the windows on the app's session bus through AT-SPI, inside its container.
 
     python3 -I window_reader.py SECONDS
+    python3 -I window_reader.py press CONTROL
 
 The accessibility bus (`at-spi2-core`) is the one Qt, GTK 3 and GTK 4 speak by themselves, so no code enters the app.
 The client is libatspi through PyGObject (`python3-gi`, `gir1.2-atspi-2.0`), the ready-made part, run by the system
@@ -16,6 +17,15 @@ It prints one JSON object: `apps` (the applications on the bus), `nodes` (how ma
 action, each with its `role`, `name`, `actions` and `path` (the child indexes from the desktop, which finds it again
 while the tree is the same). No tree in `SECONDS` is `apps` 0 or `nodes` equal to `apps`: Tk, Kivy and Dear PyGui
 put none on the bus.
+
+`press` runs the first action of one control of that reading, given back as JSON (`path`, `role`, `name`). The
+first is the control's own in both toolkits measured: ATK, «If there are more than one, the first one is considered
+the "default" action of the object» (`atk_action_get_n_actions`, https://docs.gtk.org/atk/iface.Action.html); Qt,
+«the action that the user most likely wants to trigger should be returned first» (`actionNames`,
+https://doc.qt.io/qt-6/qaccessibleactioninterface.html). libatspi's own page says nothing of the order. It is asked
+through the bus, as a screen reader asks it, so the app runs the handler it connected. A control that is no longer
+at its path with its role and name is not pressed (`not_found_again`): the tree changed under it. It prints
+`{"pressed": true, "action"}` or `{"pressed": false, "reason"}`.
 
 It starts no workers and keeps one node at a time beside the rows it prints, at most `NODES` of them and `CONTROLS`
 controls, so it takes no shape of the container; killed for memory, the driver has no reading and says so.
@@ -92,6 +102,39 @@ def read(desktop: Any) -> dict[str, Any]:
     return {"apps": apps, "nodes": nodes, "cut": cut, "roles": dict(sorted(roles.items())), "controls": controls}
 
 
+def press(desktop: Any, control: dict[str, Any]) -> dict[str, Any]:
+    """Run the first action of the accessible at `control["path"]`, if it is still the control that was read."""
+    from gi.repository import GLib
+
+    try:
+        node = desktop
+        for index in control["path"]:
+            # the count first: GTK 4 answers an index past its children with a child all the same (measured)
+            node = node.get_child_at_index(index) if 0 <= index < node.get_child_count() else None
+            if node is None:
+                return {"pressed": False, "reason": "not_found_again"}
+        said = described(node)
+        if said is None or said[:2] != (control["role"], control["name"]) or not said[2]:
+            return {"pressed": False, "reason": "not_found_again"}
+        action = (node.get_action_name(0) or "")[:LETTERS]
+        return {"pressed": True, "action": action} if node.do_action(0) else {"pressed": False, "reason": "refused"}
+    except GLib.Error as error:
+        return {"pressed": False, "reason": str(error)[:LETTERS]}
+
+
+def pressing(control: str) -> int:
+    import gi
+
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi, GLib
+
+    try:
+        print(json.dumps(press(Atspi.get_desktop(0), json.loads(control))))
+    except GLib.Error as error:  # no accessibility bus to ask
+        print(json.dumps({"pressed": False, "reason": str(error)[:LETTERS]}))
+    return 0
+
+
 def main(seconds: float) -> int:
     import gi
 
@@ -124,8 +167,10 @@ def main(seconds: float) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "press":
+        sys.exit(pressing(sys.argv[2]))
     if len(sys.argv) != 2:
-        sys.stderr.write("usage: window_reader.py SECONDS\n")
+        sys.stderr.write("usage: window_reader.py SECONDS | press CONTROL\n")
         sys.exit(2)
     try:
         limit = float(sys.argv[1])
