@@ -304,20 +304,19 @@ def source_builds(packages) -> list[dict]:
 # A call `gi.require_version(<string>, <string>)`: PyGObject's «Ensures the namespace gets loaded with the given
 # version» (https://pygobject.gnome.org/guide/api/api.html). Evaluated: PyGObject resolves a namespace only when the
 # line runs, and no tool of PyGObject or of GObject Introspection was found that lists the namespaces a program
-# asks, so the calls are read from the syntax tree.
-# shortcut: `gi.require_version` with two plain strings alone, not `require_versions` or an imported name; read
-# them when a case has one.
-REQUIRE_VERSION = (
-    "(call function: (attribute object: (identifier) @module attribute: (identifier) @name)"
-    ' (#eq? @module "gi") (#eq? @name "require_version")) @call'
-)
+# asks, so the calls are read from the syntax tree. The bare name counts too (`from gi import require_version`); it
+# is not resolved, so a project's own function of that name counts as well (gtimelog's wraps PyGObject's), and a
+# name that is no typelib ends as a line of the log.
+# shortcut: two plain strings alone, not `require_versions` or a call through another name; read them when a case
+# has one.
+REQUIRE_VERSION = "require_version"
 
 
 def typelibs(project: Path, files) -> list[str]:
     """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
     `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
     parsed asks none here: the start then names the typelib it lacks."""
-    from daodan.core.languages._treesitter import get_parser, query_captures
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
 
     asked: set[str] = set()
     for rel in files:
@@ -327,13 +326,21 @@ def typelibs(project: Path, files) -> list[str]:
             source = (project / rel).read_bytes()
         except OSError:
             continue
-        if b"require_version" not in source or (pair := get_parser("python")) is None:
+        if REQUIRE_VERSION.encode() not in source or (pair := get_parser("python")) is None:
             continue
-        for call in query_captures("python", REQUIRE_VERSION, pair[0].parse(source).root_node).get("call", ()):
-            arguments = call.child_by_field_name("arguments")
+        for call in nodes_of_types("python", pair[0].parse(source).root_node, ["call"]):
+            function, arguments = call.child_by_field_name("function"), call.child_by_field_name("arguments")
+            if function is None or arguments is None:
+                continue
+            named = function
+            if function.type == "attribute":  # gi.require_version
+                owner, named = function.child_by_field_name("object"), function.child_by_field_name("attribute")
+                if owner is None or owner.type != "identifier" or owner.text != b"gi":
+                    continue
+            if named is None or named.type != "identifier" or named.text != REQUIRE_VERSION.encode():
+                continue
             texts = [
-                one.children[1].text.decode("utf-8", "replace")
-                for one in (arguments.named_children[:2] if arguments is not None else ())
+                one.children[1].text.decode("utf-8", "replace") for one in arguments.named_children[:2]
                 if [child.type for child in one.children] == ["string_start", "string_content", "string_end"]
             ]
             if len(texts) == 2:

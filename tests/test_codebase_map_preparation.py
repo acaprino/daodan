@@ -1461,11 +1461,11 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     (tmp_path / "svc" / "window.py").write_text(
         'import gi\ngi.require_version("Gtk", "3.0")\ngi.require_version(r\'GtkSource\', "5")\n'
         'gi.require_version("Absent", "9")\ngi.require_version(name, "1")\ngi.require_version("Soup", f"{v}")\n'
-        'other.require_version("Adw", "1")\n', encoding="utf-8")
+        'other.require_version("Adw", "1")\nrequire_version("Rsvg", "2.0")\n', encoding="utf-8")
     (tmp_path / "elsewhere").mkdir()
     (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
     assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py"]) == [
-        "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib"]
+        "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib", "Rsvg-2.0.typelib"]  # the bare name too
     asked = python.source_builds(declared)
     assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
                      {"name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"}]
@@ -1500,7 +1500,8 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)
     assert " ".join(python.SOURCE_BUILDS["pygobject"]) in built and "pycairo@" not in built
     # with the package of each typelib its sources ask; one the table does not hold is a line of the log
-    assert " gir1.2-gtk-3.0 gir1.2-gtksource-5 " in built and "gir1.2-secret-1" not in built
+    assert " gir1.2-gtk-3.0 gir1.2-gtksource-5 gir1.2-rsvg-2.0 " in built
+    assert "gir1.2-secret-1" not in built and "gir1.2-adw-1" not in built
     assert any("DAODAN-LIBRARIES Absent-9.typelib is in no single package" in line for line in own["setup"])
     assert own["keep_root"] and set(preparation.ARCHIVES) <= set(own["hosts"])
     assert prepare.index(built) < prepare.index(own["lines"][0])
