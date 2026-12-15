@@ -513,7 +513,7 @@ def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_
 def test_the_indexes_and_the_url_dependencies_a_python_build_configuration_declares_are_registries(tmp_path):
     """pyproject.toml's direct references (dependencies, extras, groups), uv's and Poetry's indexes and their git
     and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out. The setup.cfg
-    whose requirements setuptools reads goes to step 6's environment, with the fields it reads there alone, and one
+    whose requirements setuptools reads goes to step 5's environment, with the fields it reads there alone, and one
     setuptools' versions read differently is a gap."""
     pyproject = """[project]
 name = "svc"
@@ -558,7 +558,7 @@ pkg = { git = "https://git.corp.example/pkg.git" }
         "filed/setup.cfg": setup, "hatch/pyproject.toml": '[build-system]\nbuild-backend = "hatchling.build"\n',
         "hatch/setup.cfg": setup, "bare/pyproject.toml": '[project]\nname = "bare"\n', "bare/setup.cfg": setup})
     units = by_root(record, "python-project")
-    # step 6's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
+    # step 5's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
     runs = {run["root"]: run for run in premap.python_runs(record)}
     assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
     old = "old @ git+https://hg.example.org/old"

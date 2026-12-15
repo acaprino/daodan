@@ -4,7 +4,7 @@
 
 B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
 scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
-reaches every case the snapshot's imports reached, once step 6 is given the `setup.cfg` setuptools reads
+reaches every case the snapshot's imports reached, once step 5 is given the `setup.cfg` setuptools reads
 (tap-adql-sandbox). The gateway did not
 answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
@@ -27,8 +27,8 @@ giving a window to a start that opens none?
 - The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
   `setup.cfg` and a literal `setup()`, where setuptools reads them).
 - The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program uses an
-  interface toolkit in what starting it runs is on that toolkit's surface, `desktop` here, walked on scip-python's graph (step 6, `link_calls`): what importing its
-  module runs and what its function calls, with the chain in `reaches`). The corpus runs step 6 before it (`resolve_edges.run_pass`), as the pipeline does.
+  interface toolkit in what starting it runs is on that toolkit's surface, `desktop` here, walked on scip-python's graph (step 5, `link_calls`): what importing its
+  module runs and what its function calls, with the chain in `reaches`). The corpus runs step 5 before it (`resolve_edges.run_pass`), as the pipeline does.
 - The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
 - The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
   detector (`daodan.ui`).
@@ -203,11 +203,11 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - ctk-theme-builder: its start imports `customtkinter` only inside functions. `main()` in
     `ctk_tb/controller/ctk_theme_builder.py` imports `ctk_tb.view.control_panel` at line 89, and that module imports
     `customtkinter` at module level. By the rule, an import inside a function does not count, so the start is not
-    reached. `pyperclip==1.8.2`, which has no wheel, only makes step 6 `partial`: the other packages install.
+    reached. `pyperclip==1.8.2`, which has no wheel, only makes step 5 `partial`: the other packages install.
   - tap-adql-sandbox: `src/tap_adql_sandbox/__main__.py:14` imports `dearpygui` at module level, but the project
-    declares its dependencies in `setup.cfg` (`options.install_requires`). Step 6's environment reads only
+    declares its dependencies in `setup.cfg` (`options.install_requires`). Step 5's environment reads only
     `pyproject.toml`, `uv.lock`, `poetry.lock` and requirements files (`engine_tools.python_manifests`), so
-    `dearpygui` is not installed and Pyright resolves no symbol for the import. Step 6 now reads the requirements of
+    `dearpygui` is not installed and Pyright resolves no symbol for the import. Step 5 now reads the requirements of
     `setup.cfg` and `setup()` too (`engine_tools.python_inputs`); not yet measured.
 - **F1, what the start runs on scip-python's graph** (15 December 2026, run 49496841915 on `8409cc67`,
   `verify=false`, scored against the last run above: no regression). The walk starts from the files importing the
@@ -221,16 +221,16 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - ctk-theme-builder is reached again, with its window and 1551 calls: its module calls
     `patch_ctk_tooltip_destroy_binding` (`ctk_tb/utils/tooltip_compat.py`), which uses `customtkinter`.
   - `syncplay-server` stays off the desktop: nothing its start runs reaches `getInitialLanguage()`.
-  - tap-adql-sandbox is still not reached, though step 6 now reads `setup.cfg`'s requirements. The shard did not
-    carry what step 6 said of its Python environment, so the cause is not read; the shard now carries the Python
+  - tap-adql-sandbox is still not reached, though step 5 now reads `setup.cfg`'s requirements. The shard did not
+    carry what step 5 said of its Python environment, so the cause is not read; the shard now carries the Python
     analyzer's gaps and coverage (`link_calls`), and the case is to be run again alone.
   - The surface of any toolkit the registry knows (`launchers.surfaces`, `36203741`: `tui`, `webview`), run
     49504948752 on `3f92c762`: elia and frogmouth, the two Textual cases, are on `tui` (reached through
     `elia_chat/app.py` and `frogmouth/app/app.py`) and are not started, the gap `ui_execution_deferred:tui`,
-    where before they were started as a web app that never answered. In the same run tap-adql-sandbox's step 6
+    where before they were started as a web app that never answered. In the same run tap-adql-sandbox's step 5
     is `fresh` with no gap. Run 49507579654 (`e50860af`, `toolkit_rows`) gives the cause: every `dearpygui` import is
     a `dead-end` the project's own package names (`scip-python python tap-adql-sandbox _ dearpygui/__init__:`), so
-    Pyright resolved nothing. The pre-map gave step 6 only the unit's `pyproject.toml` (`premap.python_runs`), which
+    Pyright resolved nothing. The pre-map gave step 5 only the unit's `pyproject.toml` (`premap.python_runs`), which
     has no `[project]`; the requirements setuptools reads from `setup.cfg` never reached the environment, and an
     environment with nothing to install says nothing. The pre-map now names that `setup.cfg` (`python_build`,
     `setup_requirements`, v14), by setuptools' rule for it.
@@ -277,13 +277,13 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     matched as PyPI normalizes it, `ffd1054d`). Run 49528209000: gtimelog's restore passes, both are built.
   - What the rule has: gtimelog stops on the build without the packages (run 49526504599) and passes it with them
     (49528209000, 49532469618). Gaphor builds both with them (49532469618); without them it never reached the
-    build, and its only stop there is step 6's, whose environment takes wheels alone («pygobject==3.58.1 has no
+    build, and its only stop there is step 5's, whose environment takes wheels alone («pygobject==3.58.1 has no
     usable wheels»).
   - Both now stop one step later, at the start, on a typelib: gtimelog on «Typelib files for Gtk-3.0 are not
     available», Gaphor on `gi.require_version("GtkSource", "5")` («Namespace GtkSource not available»). The
     package of a typelib (`gir1.2-*`) follows the namespaces a project asks, not PyGObject, so it is not in
     `SOURCE_BUILDS`: two cases stop there (next entry).
-  - Gaphor has no desktop surface: `gi` has no wheel, so step 6's environment holds none and the graph has no
+  - Gaphor has no desktop surface: `gi` has no wheel, so step 5's environment holds none and the graph has no
     `external` node to reach. It is open, with the typelibs.
   - The whole corpus on `e50176d7` (run 49532469618, 16 cases, scored against the last run above): no regression,
     6 own windows (ctk-theme-builder, normcap, porcupine, suncal, syncplay, tap-adql-sandbox), no false desktop.

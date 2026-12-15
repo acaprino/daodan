@@ -192,7 +192,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 record = premap.load_record(manifest) if mode == "resume" else premap.write(
                     manifest, runner=container_runner.runner(manifest))
                 linked = None
-                if mode != "resume":  # the pipeline's step 6: Python's graph is what a launcher's reach reads
+                if mode != "resume":  # the pipeline's step 5: Python's graph is what a launcher's reach reads
                     enter("link_calls")
                     report = resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
                     linked = (report.get("languages") or {}).get("python")

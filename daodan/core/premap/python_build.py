@@ -26,7 +26,7 @@ installed from the network: the upgrade when computed entry points are measured 
 a gap, not a version rule: the pre-map reads files before any install, so it has no resolved setuptools version
 (`build-system.requires` is a range), and the difference is no parameter of the tool. A setup.cfg or setup.py whose
 requirements setuptools reads beside the folder's `pyproject.toml` (`_setup_requirements`, by field) is in the unit's
-`setup_requirements`, with those requirements alone in its `wheel_requirements`, so that the environment of step 6
+`setup_requirements`, with those requirements alone in its `wheel_requirements`, so that the environment of step 5
 installs them (`premap.python_runs`); where setuptools' versions differ, a `manifest_partial` gap, as for programs.
 The unit's `extras` name, for each extra of `[project.optional-dependencies]` or of the `extras_require` setuptools
 reads, the distributions it adds (`packaging`'s names, canonical), so that a start that needs one installs it
