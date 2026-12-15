@@ -34,6 +34,35 @@ On that run the folder also measures the parameters of the containers the module
 
 ## Method
 
+### Does replacing the environment file change what the app can connect to?
+
+Run `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short"`.
+This is the [Kiri prerequisite](../../docs/plans/indirizzi-e-connessioni.md) for addresses and connections.
+Measure the actual settings object and a database connection. A successful query does not establish web readiness.
+
+Use the two pins in `examples/` with different readers of the same key. Microblog loads `.env` with
+`python-dotenv` in `config.Config`. Full Stack FastAPI reads `../.env` from `backend` with Pydantic Settings
+in `app.core.config.settings`. Keep their source unchanged. In a disposable checkout supply a tracked root
+`.env` with a generated test password and a `DATABASE_URL` using it. This models an in-scope file even where
+the upstream normally ignores it. Use no personal values. Give the other required settings independently.
+
+In Kiri on Modal run each project three times with the same inputs and a fresh PostgreSQL service in its pod.
+The service gets `POSTGRES_PASSWORD` through `container.filled`. Use the normal proxy policy and record one-time
+answers separately for each analysis. Only the settings loader's input changes.
+
+| Arm | File in Kiri | Process at entry |
+|---|---|---|
+| File | Normal Daodan copy | No exported URL |
+| Process | Normal Daodan copy | Same URL selected through `dotenv_env` |
+| Reference | Unmodified test file using the test-only `real_env=True` | No exported URL |
+
+**Decision rule, fixed before running.** Count one divergence per project only if the file arm reads a
+placeholder and the project's settings reject that URL or pass the placeholder to the database driver, while
+both controls load a valid URL and run `SELECT 1` against the service. Require rejection of an incorrect
+test password in the controls. Record only outcomes, causes and network decisions. A failed checkout, restore,
+service or control is inconclusive. Require two independent projects with this divergence before changing the
+shared handling of authorised file values. Keep a single occurrence as a documented gap.
+
 ### Worker counts in Kiri
 
 Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.

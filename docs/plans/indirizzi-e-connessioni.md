@@ -1,41 +1,94 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 15 dicembre 2026** · Proposta. **Nessuna fase è iniziata.**
-L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) motiva la scelta
-ed è ancora *Proposed*. Le misure fatte finora stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
+**Stato al 15 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
+**Implementazione da iniziare.** L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
+resta *Proposed*. Le misure fatte finora stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
 **Cosa si può usare oggi.** Gli host scritti per intero e gli indizi del riconoscitore
 (`stack-analyzer/src/rules/spec/hosts/`), letti da `stack_recognition._signs`. Un indirizzo configurato o calcolato
 a runtime non ha un lettore. Una connessione permessa dal proxy non lascia traccia.
 
-**L'idea in tre righe.** La scansione trova ogni sito che tiene un indirizzo e non decide nulla. Il modello dice che
-cosa chiama il sito e da dove viene ogni parte non scritta. Il codice unisce lo schema del sito a un fatto intero:
-una rotta dichiarata, un valore dato all'avvio, una connessione osservata con il sito che l'ha aperta.
+**Obiettivo.** Collegare la funzione all'indirizzo che chiama, distinguendo ciò che è scritto, dedotto e osservato.
+La scansione con Tree-sitter raccoglie i siti. Il modello indica la destinazione e la fonte delle parti mancanti.
+`flows` confronta lo schema con una rotta, un host ricavato dalla configurazione autorizzata o una connessione
+attribuita al sito.
+
+**Decisioni del proprietario**
+
+1. Il modello, anche remoto, può leggere la chiamata e le sole dichiarazioni necessarie, dopo la sostituzione
+   dei valori privati e il controllo di Secretlint. Frammenti di codice proprietario possono uscire.
+2. Il proxy registra le connessioni consentite in tutte le corse di Kiri, distinguendo le fasi. Le autorizzazioni
+   di rete restano quelle di Daodan.
 
 | Fase | Dipende da | Cosa deve restare nel repository |
 |---|---|---|
-| I0 · Misure e scelte | Nessuna dipendenza | Le tre misure nel benchmark, con la regola di decisione scritta prima |
+| Prerequisito Kiri | Nessuna dipendenza | Configurazione autorizzata fedele nei file, nei processi e nei servizi. Uscite protette |
+| I0 · Misure | Prerequisito Kiri | Le tre misure nel benchmark, con la regola di decisione scritta prima |
 | I1 · Siti candidati | I0 | Un record dei siti accanto allo snapshot, senza interpretazione |
 | I2 · Giudizio del modello | I1 | Un task delegato che sostituisce `delegated_tasks/hosts.py` |
 | I3 · Unione statica | I2 | Archi dalla funzione alla rotta o al servizio, con il loro grado di prova |
 | I4 · Riconoscitore senza host | I3 | `stack-analyzer/` e `stack_recognition` tornano alle sole dichiarazioni |
-| I5 · Connessioni osservate | I0, I3 | Per ogni connessione: host, porta e sito che l'ha aperta |
+| I5 · Connessioni osservate | I0, I3 | Host, porta e fase per ogni connessione. Sito di origine quando dimostrabile |
 | I6 · Correlazione e consegna | I5 | Lo stesso fatto in grafo, flussi, App e MCP. ADR accettato |
 
-**Due passi separati** (deciso dal proprietario il 15 dicembre 2026). La parte statica (I1–I4) è di
-`find_entry_points`: ha `snapshot` negli `INPUTS` e la scansione veloce lo esegue. La parte dinamica (I5) è di
-`run_and_observe`. L'unione (I3, I6) legge i due record in `flows`, come per le rotte.
-Le fasi statiche si costruiscono per prime e reggono da sole: la scansione veloce non esegue niente.
-I percorsi del motore sono relativi a `daodan/core/`. Spuntare un'attività dopo la verifica, indicando accanto il
-test o il risultato riproducibile e il commit. Le prove con gli strumenti reali girano su Modal secondo
+**Due passi separati.** `find_entry_points` legge lo snapshot e raccoglie i siti (I1–I4). Kiri registra le
+connessioni in ogni fase e `run_and_observe` raccoglie i siti che le aprono (I5). `flows` unisce i fatti
+disponibili (I3, I6), come per le rotte.
+Il prerequisito riguarda l'ordine di sviluppo. La scansione veloce resta autonoma e non avvia il progetto.
+I percorsi del motore sono relativi a `daodan/core/`. Per ogni modifica al codice, scrivere il test che riproduce il caso,
+osservarne il fallimento e ripeterlo dopo la correzione. Spuntare l'attività con la prova e il commit solo dopo
+la verifica. Le prove con gli strumenti reali girano su Modal secondo
 [AGENTS.md](../../AGENTS.md). Nessuna prova sulla macchina di sviluppo.
 
-## I0 · Misurare e scegliere prima di scrivere codice
+## Prima di I0 · Riprodurre la configurazione autorizzata in Kiri
+
+**Specifica.** [File di ambiente in Kiri](../specs/module-preparation-and-start.md#proposed-rules-for-an-authorised-run).
+Oggi l'app può leggere un segnaposto per `POSTGRES_PASSWORD` nel file mentre il servizio riceve la password vera.
+Il [test sul comportamento attuale](../../tests/test_codebase_map_dynamic_services.py) mostra la differenza.
+Attivare `real_env=True` per tutti consegnerebbe anche le chiavi non autorizzate.
+
+**Interfacce.** `dynamic.variables_of` e `dynamic.resolve_env` danno la scelta per comando e provenienza.
+`container.dotenv_values` usa il lettore Compose isolato. Daodan tiene per la durata della corsa la corrispondenza
+privata fra riferimento e valore, distinta per modulo, fonte, chiave, destinatario e fase. Prima di eliminarla,
+il runner registra per I6 solo l'eventuale nome host divulgabile e la sua provenienza.
+
+- [ ] **Riprodurre prima della modifica.** In [`benchmarks/module-runtime/README.md`](../../benchmarks/module-runtime/README.md)
+  fissare e committare protocollo e regola di decisione prima della misura. Su almeno due progetti reali in Kiri
+  su Modal confrontare lettura diretta del file, ambiente del processo e servizio con credenziali di prova.
+  Registrare esiti e cause senza valori. Se la divergenza riguarda un solo progetto, documentare la lacuna.
+- [ ] **Controllare i file.** In `tests/test_codebase_map_secret_mask.py` provare un `.env`, un `service.env`,
+  un `.env.example` con un segreto e un controllo fallito. Usare `daodan.secrets.filter_env_paths` sul perimetro
+  esistente e `secret_mask.py` sul contenuto intero di ciascun file prima di esporne valori o proporre predefiniti.
+  Un segreto in un esempio resta privato. Il controllo lascia intatti gli originali e non concede permessi.
+- [ ] **Consegnare i valori.** In `tests/test_codebase_map_dynamic_services.py` e `tests/test_codebase_map_dynamic_app.py`
+  provare la stessa chiave in due moduli, un file con una seconda chiave non autorizzata e una precedenza esplicita
+  fra file e processo. In `dynamic/runner.py` e `container.py` limitare `dotenv_copy`, `exported` e `filled` alla
+  scelta per fase e destinatario. Preservare percorsi, virgolette, interpolazione, valori vuoti e chiavi assenti.
+  Una chiave letta solo dal file non va esportata nel processo.
+  Se una chiave necessaria manca o non è isolabile, fermare l'operazione interessata con la causa. Rimuovere copie e
+  corrispondenza anche dopo errore o annullamento.
+- [ ] **Proteggere le uscite.** In `tests/test_boxes.py` e `tests/test_codebase_map_container.py` provare una
+  password generica, un PIN breve, un riferimento inventato o scaduto e un timeout del controllo. Coprire
+  anche le eccezioni di `container.masker` per i valori privati brevi. Sostituire i valori privati conosciuti
+  con riferimenti, poi controllare il testo con `secret_mask.tool_result`. Se il controllo fallisce, trattenere
+  il contenuto e indicare la lacuna. Verificare anche log, errori, App, MCP, grafo, `.daodan` ed esportazioni.
+  Il modello non può ampliare la scelta della persona.
+- [ ] **Ripetere le prove** su Modal con gli stessi ingressi, anche senza modello. Scrivere risultati e commit nel benchmark.
+  Aggiornare la regola sui segnaposto nell'[ADR sui segreti](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+  e la specifica di avvio solo per il comportamento verificato.
+
+**Criterio di accettazione.** L'app che legge il file si autentica sul servizio con il valore di prova autorizzato.
+Il processo rispetta la precedenza dichiarata. Una chiave riservata all'avvio resta assente da installazione,
+build, test e altri moduli. Nessun valore privato né corrispondenza inversa resta nelle uscite, nelle immagini
+o nelle cache riusabili. Una corsa senza modello funziona alle stesse condizioni.
+
+## I0 · Misurare prima di implementare la scansione
 
 - [ ] **Giudizio.** Ripetere [`judgement.py`](../../benchmarks/service-hosts/judgement.py) con il gateway attivo:
   l'unica corsa è fallita (`box_engine_failed`, 0 risposte su 20). Aggiungere al [corpus](../../benchmarks/service-hosts/corpus.md)
-  siti che chiamano una rotta del progetto: i 20 di oggi sono tutti esterni.
+  siti che chiamano una rotta del progetto. I 20 di oggi sono tutti esterni. Distinguere la misura originale
+  con il contesto circostante dalla prova con la sola chiamata e le dichiarazioni necessarie, mascherate.
 - [ ] **Binding.** La regola A offre la riga d'uso e, in 15 casi su 20, non la riga che lega la variabile.
   Misurare se bastano al modello le righe di dichiarazione dei nomi interpolati, prese dalla risoluzione dei nomi
   che lo snapshot ha già (`flows.Facts.constants`). Il codice porta le righe, non ricostruisce il valore.
@@ -43,10 +96,6 @@ test o il risultato riproducibile e il commit. Le prove con gli strumenti reali 
   (`sys.audit`) e Node (`diagnostics_channel`). Due domande per ogni chiamata: l'evento porta l'host chiesto dal
   codice o l'indirizzo del proxy? Sulla pila c'è un frame del progetto, anche quando la richiesta parte in una
   callback o dentro un pacchetto? I client HTTP provati sono casi della misura, mai righe di una tabella.
-- [ ] **Scelte del proprietario**, da scrivere nell'ADR prima di I1:
-  - che cosa vede il modello. Oggi il task degli host non riceve URL né valori del progetto. Dare righe di sorgente,
-    anche mascherate da Secretlint, sposta un confine di privacy;
-  - se il proxy registra le connessioni permesse in ogni corsa del container o solo in quella dell'app.
 
 **Criterio di accettazione.** Ogni misura ha nel README del benchmark il protocollo e la regola di decisione,
 committati prima della corsa, e il risultato con il commit. Una misura fallita o negativa resta scritta: decide se
@@ -82,8 +131,10 @@ restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del pro
 - [ ] Il codice tiene solo la forma (`delegated_tasks.commands._object`): lo schema del task, un sito che esiste
   nell'inventario, un nome o un testo citato che le righe citate contengono. Una risposta scartata è una lacuna con
   il motivo. Il codice non riscrive un giudizio.
-- [ ] Le righe passano da Secretlint prima di uscire, come nel benchmark. Senza motore il giudizio è la lacuna
-  `box_engine_unavailable`.
+- [ ] In `tests/test_box_hosts.py` catturare il testo dato al motore. Deve contenere solo la chiamata e le
+  dichiarazioni necessarie, con riferimenti al posto dei valori privati. Usare le protezioni del prerequisito
+  in `delegated_tasks/__init__.py`. Se il controllo fallisce, zero invii e `box_prompt_withheld`. Senza motore
+  il giudizio è la lacuna `box_engine_unavailable`.
 - [ ] Il grado di prova di un giudizio è `inferred`. Un letterale intero resta `mentioned` anche senza modello.
 
 **Criterio di accettazione.** La soglia scritta in [`judgement.md`](../../benchmarks/service-hosts/judgement.md)
@@ -97,8 +148,9 @@ nelle righe citate viene scartata.
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
 - [ ] Host scritto in parte (`${tenant}.api.example.com`): confronto con gli host del registro
   (`service_registry.load`, campo `hosts`). Un indirizzo che nessuna voce nomina resta un indirizzo.
-- [ ] Parte con fonte `configuration`: ricerca della chiave nei valori che Daodan dà all'avvio
-  (`commands.env_values`). Si tiene solo l'hostname.
+- [ ] Per `configuration`, conservare la chiave e la sua provenienza fino all'unione con la corsa in I6.
+  `commands.env_values` contiene solo i valori inseriti dalla persona. In `tests/test_codebase_map_flows_http_static.py`
+  provare che la scansione dei siti lascia la chiave irrisolta senza leggere file privati.
 - [ ] Un sito con l'host non scritto entra nel grafo come indirizzo non risolto, attaccato alla sua funzione.
 - [ ] `LINKS_SCHEMA` cambia: `flow-links.json` si ricalcola (`flows.cached_links`).
 - [ ] Decidere con una misura che cosa diventa `http-clients.json` e la prova dei wrapper (`http_wrappers.py`):
@@ -126,11 +178,18 @@ memoria di Node sulla fixture a grammatiche miste (3,26 GiB nella misura del 13 
 
 ## I5 · Osservare le connessioni e chi le apre
 
-È il lavoro di `run_and_observe`, che scrive il suo record (`observed`) senza leggere né rifare la scansione.
-Entra solo se la misura degli agganci in I0 passa. Altrimenti resta una lacuna con la causa.
+Il proxy registra le connessioni di tutte le corse di Kiri. `run_and_observe` scrive nel suo record (`observed`)
+le chiamate attribuibili al codice senza rifare la scansione. La misura di I0 decide per ciascun runtime se
+attivare il registratore. Se la misura fallisce, resta l'evento del proxy e una lacuna sull'origine.
 
-- [ ] `egress_proxy.py`: un marcatore per la connessione permessa, accanto a `MARK_REFUSED`, `MARK_ASKED`,
-  `MARK_GONE` e `MARK_FULL`, letto da `parse_events`. Il proxy resta senza import di Daodan e senza liste proprie.
+- [ ] In `tests/test_egress_proxy.py` provare due connessioni allo stesso host e porta, una richiesta di permesso
+  e un rifiuto. In `egress_proxy.py` aggiungere `MARK_ALLOWED` per ogni connessione consentita e stabilita.
+  Conservare le ripetizioni che oggi `parse_events` accorpa. Lasciare invariati i marcatori esistenti, le
+  autorizzazioni e l'indipendenza del proxy da Daodan.
+- [ ] In `container.py` e `dynamic/runner.py` associare a ogni evento la fase effettiva nella corsa, distinguendo
+  installazione, build, test, avvio ed esplorazione anche quando condividono il proxy. Conservare solo host,
+  porta e fase, con la mascheratura prevista. Niente URL completi, intestazioni o contenuti. Se l'attribuzione
+  è ambigua, dichiarare la lacuna senza indovinare la fase.
 - [ ] `dynamic/python_record.py`: un aggancio su `sys.audit` scrive `{site, host, port}`, dove il sito è il primo
   frame sotto `DYN_ROOT`, nella forma dei siti che il file scrive già. `VERSION` del registratore cambia.
 - [ ] `dynamic/javascript_record.js`: lo stesso con i canali di `diagnostics_channel`.
@@ -140,19 +199,24 @@ Entra solo se la misura degli agganci in I0 passa. Altrimenti resta una lacuna c
   processo chiuso per memoria arriva alla persona (regola degli esperti in AGENTS.md).
 - [ ] Gli altri runtime (Go, JVM, .NET, Rust) dichiarano la lacuna con la causa.
 
-**Criterio di accettazione.** Sulle fixture di `benchmarks/connection-sites/` ogni connessione osservata ha il suo
-sito, e il proxy e il registratore nominano lo stesso host. Una chiamata fatta dentro un pacchetto ha come sito
-la riga del progetto che chiama il pacchetto.
+**Criterio di accettazione.** In `benchmarks/connection-sites/` lo stesso host contattato durante build e avvio
+produce due eventi distinti anche senza registratore. Una sola autorizzazione senza contatto non ne produce.
+Per i runtime ammessi, proxy e registratore concordano sull'host e ogni chiamata di prova ha il suo sito.
+Per una chiamata dentro un pacchetto è la riga del progetto che chiama il pacchetto.
 
 ## I6 · Correlare e consegnare
 
-- [ ] Una connessione osservata verso l'host che un sito nomina conferma quel sito. Un indirizzo non risolto
-  riceve l'host dalla riga del registratore per lo stesso sito.
-- [ ] Una connessione senza sito non dà nessun arco: è una lacuna con host, porta e causa.
+- [ ] In `tests/test_codebase_map_flows_observed.py` provare due moduli con la stessa chiave e un URL con
+  credenziali. In `flows.link_facts` unire la chiave di I3 al solo host divulgabile della corsa, a parità di
+  modulo, destinatario e fase. Se l'host manca o è ambiguo, lasciare il sito irrisolto in assenza di altre prove.
+  Un valore configurato non prova una connessione.
+- [ ] Confermare una chiamata solo con la connessione attribuita allo stesso sito, nella stessa corsa e fase.
+  Un contatto di build o test non conferma una chiamata dell'app allo stesso host. Senza sito univoco restano
+  l'evento e la lacuna con la causa, senza arco. Un sito calcolato può ricevere l'host dal registratore.
 - [ ] I gradi restano distinti nel grafo e nei flussi: `mentioned`, `inferred`, osservato.
 - [ ] Lo stesso fatto in App, MCP e file `.daodan`, riapribile. Una fase fallita o assente è una lacuna: non prova
   mai che il progetto non contatta nulla.
-- [ ] Documentazione: `docs/specs/pipeline-contract.md`, `docs/architecture/README.md`, e l'ADR passa ad *Accepted*
+- [ ] Aggiornare `docs/specs/pipeline-contract.md`, `docs/architecture/README.md` e l'ADR, che passa ad *Accepted*
   con il solo testo in vigore.
 
 **Criterio di accettazione.** Su un progetto reale con un host configurato da variabile e uno calcolato a runtime,

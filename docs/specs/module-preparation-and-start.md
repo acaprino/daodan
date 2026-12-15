@@ -140,6 +140,44 @@ For each module, in this order; each later step runs only while the module's sta
   scheduled test logs. The app's own log, recorder directories and other files
   stay outside this list. Phase logs and image builds keep their separate paths.
 
+## Environment files in Kiri
+
+**Today.** `container.dotenv_copy` normally puts placeholders in the private copy of a non-example `.env` file.
+`container.exported` can still give a selected value to the process and `container.filled` can give it to a
+Compose service. An app reading the file directly can therefore get a different password from its database.
+[The existing test](../../tests/test_codebase_map_dynamic_services.py) covers that difference.
+[Secretlint checks outgoing text](../architecture/services/secrets-and-masking.md#secretlint-boundary).
+There is no general Secretlint pass over all environment files.
+
+### Proposed rules for an authorised run
+
+These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
+The [current masking decision](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+remains in force until the change is verified.
+
+1. **Check every environment file in scope.** Use `daodan.secrets` to identify files within the existing project
+   perimeter. Run Secretlint on their full contents, including examples, before exposing values or suggesting
+   defaults. Private values stay private even if the scanner misses them. A secret detected in an example
+   cannot become a public default. Keep the original inputs intact.
+2. **Resolve references privately.** Daodan keeps the binding from a variable and its selected source to the real
+   value for this run, module, consumer and phase. A name alone is ambiguous across files and modules. A model
+   may cite a reference. Only Daodan resolves it against the person's choices. An invented or expired reference
+   grants nothing. Permission to contact a host grants no access to credentials. A model's free text is never
+   a template for inserting private values.
+3. **Preserve how the project reads configuration.** In Kiri, give each authorised consumer the real inputs
+   through the channels the project uses. Keep file paths, quoting, interpolation, empty and missing values, and
+   the original precedence between files, process variables and Compose. A file-only key stays file-only.
+   Let the project's loader interpret the file in Kiri. Use the isolated Compose reader for Compose.
+   Never expose a whole private file to satisfy one approved key.
+4. **Limit access to the approved work.** A start's values do not automatically reach installers, builds, tests,
+   other modules or services. If a required input is missing, denied or cannot be isolated faithfully, report the
+   affected operation and cause without the value. Do not run that operation with a substitute. Remove private
+   copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
+5. **Protect what leaves the run.** Replace known private values with references even when Secretlint would miss
+   them. Check the resulting text with Secretlint before sending or saving it. Withhold unchecked content and
+   report a gap if the check fails. This applies to model input, logs, diagnostics, App and MCP results, the
+   graph, `.daodan` and exports. The reverse mapping stays private to Daodan.
+
 ## Control during the preparation
 
 - The interface shows the phase in progress from the events above.

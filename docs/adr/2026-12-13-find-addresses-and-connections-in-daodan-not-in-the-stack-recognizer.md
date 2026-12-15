@@ -33,6 +33,8 @@ logic of Daodan's; the model is limited upstream; a later phase's work is done e
   (`dynamic/javascript_record.js`, `dynamic/python_record.py`) write each call site with its callee and no value. An
   address whose host or path is configured or computed at run time therefore has no reader: the site names no host
   for a connection to confirm.
+- An app can read a placeholder from Kiri's copy of `.env` while a service receives the selected value. A failed
+  start or a connection to the wrong destination then describes the copy Daodan made.
 - `flows` already reads a path as a schema (`path_schema`, `REST`: «each parameter is `{}`, a template counts»). The
   most literal route wins and a tie is «an uncertain link, a gap with its candidates».
 
@@ -42,13 +44,30 @@ One owner in Daodan holds the fact «this code talks to this address», under th
 [code gathers the facts, the model judges and only a person confirms](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md).
 The stack recognizer returns to declarations.
 
+### Prerequisite and disclosure
+
+The [implementation plan](../plans/indirizzi-e-connessioni.md) starts with the
+[environment rules for Kiri](../specs/module-preparation-and-start.md#proposed-rules-for-an-authorised-run).
+Daodan checks every in-scope environment file with Secretlint, examples included. The private binding gives
+authorised consumers the real inputs through the project's files, process environment and services with their
+original precedence. The same rule protects inputs and reports across delegated tasks. Neither a model response
+nor a clean Secretlint result authorises a value.
+
+For each candidate the configured model, including a remote one, may read the expression and only the
+declarations needed to explain its missing parts. Daodan substitutes references for known private values,
+then checks the text with Secretlint. If either protection fails the text is withheld and the reason recorded.
+The model may still see proprietary source. The task sends neither whole files nor the private mapping.
+
+### Ownership and evidence
+
 | Phase | Owner | What it gives |
 |---|---|---|
 | Stack recognition | stack-analyser | Dependencies and technologies the files declare. No hostname, no interpolation |
-| Candidate sites | `find_entry_points`, from the syntax tree | Every expression that holds an address or a path, whole or with interpolated parts, with its file, line, enclosing function and the lines around it. No interpretation |
+| Candidate sites | `find_entry_points`, from the syntax tree | Each candidate expression, its file, line, enclosing function and available declarations for interpolated names. No interpretation |
 | Model judgement | a delegated task of `find_entry_points` | For each site: what it calls (host, method, path), the source of each part that is not written (a constant, a configuration key, a value computed at run time), whether the target is a route of the project or an address outside it, and whether the site is application, test or example |
-| Observed connections | `run_and_observe` | The host and port of each connection the proxy allowed, and of each one it refused or asked. From the recorder, the site that opened each connection |
-| Correlation | Daodan | The route or the service of each judged site, joined with a declared route, a value Daodan gave the start or a connection observed. An address no registry entry names stays an address |
+| Proxy events | Kiri's egress proxy and the runner | Host, port and phase of each connection made through the proxy in every run. Requests for approval and refusals stay distinct |
+| Observed calls | `run_and_observe` | The site that opened a connection, where the runtime recorder can identify it |
+| Correlation | `flows` | The route or service of each judged site, joined with a declared route, an authorised hostname from the run or a connection observed. An address no registry entry names stays an address |
 
 - The scan decides nothing. It has no rule per service, per library or per way of writing a call, and no table of
   functions that make requests: no table can name every way to make a call. It selects nodes by grammar
@@ -61,21 +80,27 @@ The stack recognizer returns to declarations.
   cited name or text that the cited lines hold. A dropped answer is a gap with its reason. Code never rewrites a
   judgement.
 - Evidence keeps its grade. A whole literal is `mentioned`, a model's reading is `inferred`, a connection the proxy
-  saw is observed. An observed connection to the host a site names confirms that site. Only the site gives the graph
-  an edge from a function to a route or a service.
+  saw is observed. A configured hostname alone proves no contact.
 - An address is an expression whose parts are written or not. Daodan needs the target of a site, not the value of
   each part: the written text is a schema in which a part that is not written meets anything, and resolving is
   meeting that schema with a whole fact. Code compares and never rebuilds a value. The rule is the one `flows` has
   for a path: the most literal target wins and a tie is an uncertain link with its candidates.
   - A path meets a route the project declares. For an address outside the project the host names the service and a
     computed path changes nothing.
-  - A configuration key the judgement names is looked up in the values Daodan itself gives the start
-    (`commands.env_values`). Only the hostname is kept.
+  - During the run Daodan resolves a cited configuration key privately against the source supplied to the
+    consumer. `commands.env_values` covers only values the person entered. Before discarding the binding, the
+    runner can give `flows` the hostname and its provenance if disclosure is allowed. A missing, ambiguous or
+    private destination stays unresolved unless a separate observation identifies a disclosable host.
   - A host written in part (`${tenant}.api.example.com`) meets a registry host or a connection the proxy saw.
-- An observed host with no site gives no edge. The graph and the flows need the place in the code that talks to an
-  address, also when the proxy alone can name the host. So the recorder of a run writes, for each connection the
-  runtime opens, the first frame of the project on the stack: `{site, host, port}`, a site shaped as the call sites
-  it already writes. It is one hook per runtime, on the runtime's own instrumentation (the audit events of Python's
+- Kiri records permitted connections in every phase, including installation, build, tests, start and exploration.
+  Keep only host, port and phase for each connection, subject to masking. Omit URLs, headers and payloads.
+  Preserve repeated contacts across phases and keep network approvals unchanged. A build download cannot prove
+  an application call, even when both use the same host. An approval alone proves no connection.
+- Only a connection matched to the originating site in the same run and phase can confirm a call. Missing or
+  ambiguous attribution leaves a gap with its cause and no inferred caller. Proxy events remain available even
+  when the runtime has no recorder. For each connection the recorder takes the first project frame on the stack
+  and writes `{site, host, port}` within that phase, using its existing call-site format.
+  It is one hook per runtime, on the runtime's own instrumentation (the audit events of Python's
   `sys.audit`, the channels of Node's `diagnostics_channel`), never one per client library. It covers a host that is
   wholly computed and a call made inside a package, where the project holds no string. A runtime with no hook is a
   gap with its cause.
@@ -84,11 +109,10 @@ The stack recognizer returns to declarations.
   dynamic part. Neither rediscovers the other's facts: the join reads the two records, as `flows` reads the routes.
 - In an analysis the static phases run first and stand alone: the fast scan runs nothing, and a run sees only the
   code it executes. A site whose host is not written enters the graph as an unresolved address on its function. The
-  run adds the host and confirms what the static phases found.
+  run can supply the host. Confirmation requires an attributed connection.
 - With no engine configured the judgement is the gap `box_engine_unavailable`, as for every delegated task. Whole
   literals and observed connections remain.
-- Built in the order it runs: candidate sites, then the judgement, then the observed connections and the site that
-  opens each one.
+- The environment prerequisite comes first in development. It adds no execution to the fast scan.
 - A failed or absent phase is a gap with its cause. It is never proof that the project contacts nothing.
 - The recognizer (`stack-analyzer/`) loses `src/rules/spec/hosts/`, the host fields of its CLI and the grammars bundled for them. `stack_recognition`
   stops reading `hostHints`, `hostGaps` and host `mentions`.
@@ -120,17 +144,10 @@ The stack recognizer returns to declarations.
 - [The service-hosts benchmark](../../benchmarks/service-hosts/README.md) and its challenge set stay as the measure:
   the new reader must keep the 23 fixture sites and the real-project digests, and is scored on the same 20 labelled
   sites, cases 14 and 15 included.
-- To settle before acceptance:
-  - what makes an expression a candidate, so that no site is lost and the count stays payable: the cost of the
-    judgement grows with the number of sites;
-  - what the model sees. The current host task withholds URLs and project values. Giving it source lines,
-    even masked by Secretlint, moves a privacy boundary. The public benchmark leaves that choice open.
-  - what becomes of `daodan/data/http-clients.json` and the wrapper proof once the judgement gives the route links;
-  - whether an allowed connection is logged by the proxy for every container run or only for the app's run, and how
-    a build's registry traffic is told from the app's;
-  - whether the hook of each runtime gives, in the container and behind the proxy, the host the code asked for (the
-    event may hold the proxy's address) and a frame of the project on the stack when the request starts in a callback:
-    measured on Python and Node before any recorder changes, and kept as a benchmark.
+- Before acceptance the benchmarks must show which candidate sites and declarations give the model sufficient
+  coverage within budget, and whether the route links preserve the wrapper evidence from
+  `daodan/data/http-clients.json`. Measure Python and Node behind the proxy before changing the recorders.
+  Check whether each hook reports the requested host and retains a project frame even in a callback.
 
 ## Evidence
 
@@ -146,6 +163,5 @@ The stack recognizer returns to declarations.
   supplied the annotated proof lines alongside the masked context. One `janura-bench` batch failed
   (`box_engine_failed`). All 20 sites went unanswered. Host and target accuracy remain unknown.
   The sample contains only external destinations and says nothing about finding the bindings automatically.
-- The owner's statements of 2026-12-13 to 2026-12-15 in the project threads: the resolution of addresses configured
-  or computed at run time was missing, the place in the code matters for the graph and the flows also when the proxy
-  names the host, the static phases come first, and the static and the dynamic part are two separate steps.
+- The owner's decisions of 13–15 December 2026 cover separate static and dynamic steps, faithful authorised
+  configuration in Kiri, minimal masked source for the model and phase attribution across all proxy runs.
