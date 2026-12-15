@@ -1394,7 +1394,7 @@ def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
     def inspect(project, planned, out_dir, engine):
         [run] = planned["runs"]
         _, env, before, _ = container.BESIDE.get()
-        _, secret = container.BESIDE_ENV.get()
+        _, secret, _ = container.BESIDE_ENV.get()
         received[run["declared_in"]] = (env, secret, [item["declared_in"] for item in before])
         return observe(project, planned, out_dir, engine)
 

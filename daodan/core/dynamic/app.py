@@ -943,7 +943,10 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
     kept = 0
     for number, one in enumerate(planned["apps"]):
         root = posixpath.normpath(one["root"] or ".")
-        explored = _exploration(Path(out_dir) / Path(OUT).name, number) if read else None
+        folder = Path(out_dir)
+        if (planned.get("beside") or {}).get("per_app"):
+            folder, number = folder / f"module-{number}", 0
+        explored = _exploration(folder / Path(OUT).name, number) if read else None
         if explored is not None:
             pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
             kept += 1
@@ -959,7 +962,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             "declared_in": one["declared_in"],
             "pages": pages,
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
-            **(_passive_verdict(Path(out_dir) / Path(OUT).name, number) if read and one.get("passive") else {}),
+            **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
     apps.sort(key=lambda one: one["root"])
     if apps == held:

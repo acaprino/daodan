@@ -2106,7 +2106,89 @@ class PodTest(unittest.TestCase):
         assert "changethis" not in json.dumps(result) and "changethis" not in json.dumps(said)
         assert result["state"] == "done" and "[.env:" in result["services"][0]["cause"]
 
-    def test_the_variables_a_caller_names_reach_both_phases_with_their_values_and_never_what_the_run_keeps(self):
+    def test_selected_file_is_private_to_the_start_and_the_process_keeps_its_own_override(self):
+        body = ("# private note\r\nBASE='from file' # private note\r\n"
+                'URL="${BASE}/path #1"\r\nEMPTY=\r\nPIN=1234\r\nSERVER=database-only\r\n')
+        project = git_project(self.scratch / "selected", {"api/.env": body}, ["api/.env"])
+        spec = {**SPEC, "proxied": True, "env": {"PASSWORD": "${SERVER}"}, "dotenv": {"SERVER": "api/.env"}}
+        check = 'test -z "${URL+x}${BASE+x}${TOKEN+x}" && ! grep -Eq "from file|database-only|1234" api/.env'
+        script = ('test "$URL" = process-only && test "$TOKEN" = start-only && test -z "${BASE+x}${EMPTY+x}${PIN+x}" '
+                  '&& test "$(wc -l < api/.env)" -eq 3 && ! grep -q "private note" api/.env '
+                  '&& grep -Fq "BASE=\x27from file\x27" api/.env && grep -Fq \x27URL="${BASE}/path #1"\x27 api/.env '
+                  '&& grep -q "^EMPTY=" api/.env')
+        with container.beside([spec], {}):
+            result = container.run_in_container(
+                project, ["sh", "-c", script], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+                prepare=["sh", "-c", check], before_start=["sh", "-c", check],
+                file_env={"api/.env": ["BASE", "URL", "EMPTY"]}, secret_env={"URL": "process-only", "TOKEN": "start-only"})
+        assert result["state"] == "done" and result["exit_code"] == 0, result
+        prepared, verified, started = [args for args in self.phases() if "fake/runtime:1" in args]
+        service, = self.created("daodan-svc-")
+        assert "PASSWORD=database-only" in service and "PASSWORD=database-only" not in started
+        for args in (prepared, verified, service):
+            assert "URL=process-only" not in args and "TOKEN=start-only" not in args
+        assert (project / "api/.env").read_bytes() == body.encode()
+        assert all(["rm", "-f", args[args.index("--name") + 1]] in self.calls() for args in self.phases())
+        assert not list((self.state / "volumes").iterdir())
+
+    def test_selected_file_fails_closed_for_an_unselected_dependency_or_a_missing_key(self):
+        project = git_project(self.scratch / "dependency", {".env": "BASE=quiet-secret\nURL=${BASE}/path\n"}, [".env"])
+        for options in ({"file_env": {".env": ["URL"]}}, {"file_env": {".env": ["MISSING"]}},
+                        {"file_env": {"absent.env": ["URL"]}}, {"dotenv_env": [("MISSING", ".env")]},
+                        {"dotenv_env": [("*", ".env")]}):
+            result = container.run_in_container(project, ["exit", "0"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, **options)
+            assert result["state"] == "gap" and ".env" in result["cause"], result
+            assert "quiet-secret" not in json.dumps(result)
+        assert not self.phases()
+        with pytest.raises(container.Gap, match="MISSING"):
+            container.filled({**SPEC, "dotenv": {"MISSING": ".env"}}, {})
+
+    def test_selected_file_stays_out_of_the_sibling_and_the_driver_when_the_start_is_an_image(self):
+        project = self.dotenv_project()
+        services = [{**SPEC, "files": [[".env", "/app/.env"]], "proxied": True, "name": name}
+                    for name in ("app", "sibling")]
+        with container.beside(services, {}):
+            result = container.run_in_container(
+                project, ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+                file_env={".env": ["SECRET_KEY"]}, app_service="app", secret_env={"MODE": "app-only"})
+        assert result["state"] == "done", result
+        app, sibling = self.created("daodan-svc-")
+        for args in (app, sibling):
+            path = self.state / "containers" / args[args.index("--name") + 1] / "fs/app/.env"
+            if args == app:
+                assert path.read_text() == "SECRET_KEY=changethis\n" and "MODE=app-only" in args
+            else:
+                assert "changethis" not in path.read_text() and "MODE=app-only" not in args
+        assert "MODE=app-only" not in self.phases()[-1]
+
+    def test_selected_file_is_cleaned_up_even_when_the_execution_is_cancelled(self):
+        project = self.dotenv_project()
+        copies = []
+        original = container.phase
+
+        def cancel(engine, phase, **kwargs):
+            if phase == "execute":
+                copies.append(kwargs["copy"])
+                assert copies[-1].is_file()
+                raise KeyboardInterrupt
+            return original(engine, phase, **kwargs)
+
+        with self.assertRaises(KeyboardInterrupt), mock.patch.object(container, "phase", cancel), \
+                container.beside([], {}, file_env={".env": ["SECRET_KEY"]}):
+            container.run_in_container(project, ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine)
+        assert not copies[0].exists() and container.BESIDE_ENV.get() == ((), {}, {})
+        assert container.HELD.get() is None
+        assert not list((self.scratch / "volumes").glob("*.json"))
+
+    def test_selected_file_is_not_delivered_after_a_failed_build(self):
+        result = container.run_in_container(
+            self.dotenv_project(), ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+            prepare=["exit", "0"], before_start=["exit", "17"], file_env={".env": ["SECRET_KEY"]})
+        assert result["exit_code"] == 17 and len(self.phases()) == 2
+        assert not list((self.state / "volumes").iterdir())
+
+    def test_build_args_explicitly_selected_for_both_phases_never_reach_what_the_run_keeps(self):
         """`dotenv_env`: a Dockerfile stage's ARG from the tracked .env is in the environment of every RUN after it,
         as BuildKit gives it: the preparation's (its `${NAME}` words) and the execution's (the stage's RUN the
         analyzer runs), which writes it into a file the test reads back with the variable in place of its value."""
@@ -2114,7 +2196,7 @@ class PodTest(unittest.TestCase):
         result = container.run_in_container(self.dotenv_project(), ["sh", "-c", script], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, prepare=["exit", "0"],
                                             outputs=["/daodan/out"],
-                                            dotenv_env=[("SECRET_KEY", ".env"), ("MISSING", ".env")])
+                                            dotenv_env=[("SECRET_KEY", ".env")], prepare_dotenv=[("SECRET_KEY", ".env")])
         [prepared, executed] = [call for call in self.created("daodan-") if "fake/runtime:1" in call]
         assert "SECRET_KEY=changethis" in prepared and "SECRET_KEY=changethis" in executed
         assert not any(word.startswith("MISSING=") for call in (prepared, executed) for word in call)
@@ -2281,7 +2363,8 @@ class PodTest(unittest.TestCase):
                                                 out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         assert result["state"] == "done" and result["exit_code"] == 0, result
         seen_env = (self.out / "out" / "seen-env.txt").read_text(encoding="utf-8")
-        assert seen_env == (f"DEBUG=true\nPORT=5432\nPOSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
+        assert seen_env == (f"DEBUG={placed('.env', 'DEBUG')}\nPORT={placed('.env', 'PORT')}\n"
+                            f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
                             f"SECRET_KEY={placed('.env', 'SECRET_KEY')}\n")
         assert (self.out / "out" / "seen-prod.txt").read_text(encoding="utf-8") == (
             f"PROD_TOKEN={placed('.env-prod', 'PROD_TOKEN')}\n"

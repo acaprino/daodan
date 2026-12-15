@@ -531,6 +531,7 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
         entrypoint="", prepare=["sh", "-c", "\n".join([*plan["lines"], *setup])],
         registries=tuple(dict.fromkeys((*container.REGISTRIES, *plan["hosts"]))),
         dotenv_env=sorted((plan.get("dotenv") or {}).items()),
+        prepare_dotenv=sorted((plan.get("dotenv") or {}).items()),
         inputs=lambda: {**{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                            for url, digest, name in files}, **(carried() if carried else {})}, **options)
 

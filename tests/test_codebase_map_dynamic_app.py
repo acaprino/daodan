@@ -2283,7 +2283,7 @@ def test_the_step_takes_the_modules_of_the_stack_record_beside_the_manifest(tmp_
 
 def test_a_star_exports_every_variable_of_an_example_file_and_a_name_only_its_own():
     values = {"web/.env.example": {"A": "1", "B": "2"}, "other/.env": {"C": "3", "D": "4"}}
-    assert container.exported([("*", "web/.env.example"), ("C", "other/.env"), ("Z", "other/.env")], values) == {
+    assert container.exported([("*", "web/.env.example"), ("C", "other/.env")], values) == {
         "A": "1", "B": "2", "C": "3"}
     assert container.exported([("*", "none/.env.example")], values) == {}
 
@@ -2315,6 +2315,59 @@ def test_a_project_outside_git_gets_none(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)
     assert played.given["dotenv_env"] == []
+
+
+def test_selected_file_and_user_values_are_separate_for_each_start_and_never_given_to_builds(tmp_path, monkeypatch):
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    roots = ("api", "web")
+    project = tracked_project(tmp_path, {f"{root}/.env": f"URL=private-{root}\n" for root in roots})
+    record = {"starts": [start(root, "start", needs_build=True) for root in roots],
+              "builds": [build(root) for root in roots]}
+    commands.set_env_values(str(project), [{"kind": "starts", "root": root, "values": {"URL": f"override-{root}"}}
+                                           for root in roots])
+    choices = commands.choose(str(project), [
+        {"kind": "starts", "root": one["root"], "source": "project", "declared_in": one["declared_in"],
+         "env": {"URL": "user"}, "file_env": {one["root"] + "/.env": ["URL"]}} for one in record["starts"]])
+    assert choices == commands.chosen(str(project))
+    planned = app.plan(record, project=project, choices=choices, verify=True)
+    assert "private-" not in json.dumps(planned) and "override-" not in json.dumps(planned)
+    with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as run, \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned, tmp_path / "runs")
+    assert run.call_count == 2
+    for call, root in zip(run.call_args_list, roots):
+        assert call.kwargs["file_env"] == {root + "/.env": ["URL"]}
+        assert call.kwargs["secret_env"] == {"URL": f"override-{root}"}
+        assert "npm run build" in call.kwargs["before_start"][-1]
+        assert "npm run build" not in call.args[1][-1] and "app.cjs" in call.args[1][-1]
+        assert "app.cjs" not in call.kwargs["before_start"][-1]
+
+
+def test_selected_file_choice_rejects_wildcards_and_non_environment_files(tmp_path):
+    from daodan.core import commands
+    for files in ({"../outside.env": ["URL"]}, {"package.json": ["URL"]}, {".env": ["*"]}, {".env": "URL"}):
+        with pytest.raises(ValueError):
+            commands._choice(str(tmp_path), {"kind": "starts", "root": ".", "file_env": files})
+
+
+def test_selected_file_only_survives_the_command_plan_without_a_process_default(tmp_path):
+    from daodan.core.pipeline import plan
+
+    choice = {"kind": "starts", "root": ".", "source": "project", "declared_in": "package.json#scripts.start",
+              "file_env": {".env": ["URL"]}}
+    shown = plan._listed([{**choice, "chosen": True}], [choice],
+                         {"record": {}, "user_values": {}, "project": None, "tracked": {}, "examples": {}, "gaps": []})
+    bundle, = shown["variables"]
+    context = dynamic.resolve_env(bundle, {})
+    assert context["file_env"] == {".env": ["URL"]}
+    assert not context["dotenv_env"] and not context["secret_env"] and not context["env"]
+    assert dynamic._env_cache_token(**context) != dynamic._env_cache_token(**{**context, "file_env": None})
+    wrong = {**choice, "argv": ["npm", "run", "another"]}
+    planned = app.plan({"starts": [start(".", "start")]}, project=tmp_path, choices=[wrong])
+    with mock.patch.object(container, "run_in_container", side_effect=AssertionError("not authorised")):
+        assert app.observe(tmp_path, planned, tmp_path / "out")["state"] == "gap"
 
 
 def test_explored_node_and_python_apps_carry_their_interval_recorders_without_affecting_pilots():

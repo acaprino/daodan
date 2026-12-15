@@ -22,6 +22,7 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan import secrets
 from daodan.core import container
 from daodan.core import preparation
 from daodan.core.preparation import node_runtime
@@ -122,6 +123,14 @@ def beside(
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
     folders = {posixpath.normpath(one["root"] or ".") for one in apps}
+    private = [c for c in choices or () if c.get("kind") == "starts" and dynamic.slot(c)[0] in folders
+               and (c.get("file_env") or any(s == dynamic.USER_ENV or (s or "").startswith("dotenv:")
+                                             for s in (c.get("env") or {}).values()))]
+    if private and len(apps) > 1:
+        # A shell subscope cannot isolate a file or revoke access from a background process.
+        separate = [beside(record, [one], project, choices) for one in apps]
+        gaps = [gap for config in separate for gap in config.pop("gaps")]
+        return {"per_app": separate, "gaps": gaps}
     ran = {item.get("tests") for item in record.get("ci_steps") or ()}
     declared = services(record)
     stepped = ci_steps(
@@ -144,17 +153,23 @@ def beside(
     all_user = commands.env_values(str(Path(project).resolve())) if project is not None else {}
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
+    file_env: dict[str, list[str]] = {}
     user_vars: list[tuple[str, str]] = []
     chosen_steps: list[dict] = []
     explicit_steps = False
     for one in apps:
         root = posixpath.normpath(one["root"] or ".")
         c = dynamic._slot_choice(choices, "starts", root)
+        if private and (len(private) != 1 or c != private[0] or not dynamic._same(
+                c, {**one, "root": root, "kind": "starts", "source": dynamic.source(one)})
+                or c.get("argv") and c["argv"] != one.get("argv")):
+            return {"gaps": [], "unavailable": f"{root}: the start no longer matches the private environment selection"}
         uvals = all_user.get(commands.env_slot_key("starts", root)) or {}
         bundle = dynamic.variables_of(record, project, "starts", root, choice=c, user_values=uvals, tracked=tracked)
         stepped["gaps"].extend(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])
         resolved = dynamic.resolve_env(bundle, record, uvals)
         env.update(resolved["env"])
+        file_env.update(resolved.get("file_env", {}))
         for pair in resolved["dotenv_env"]:
             if pair not in dotenv_env:
                 dotenv_env.append(pair)
@@ -183,6 +198,7 @@ def beside(
         "paths": _service_paths(record),
         "gaps": [*declared["gaps"], *stepped["gaps"]],
         "dotenv_env": dotenv_env,
+        **({"file_env": file_env} if file_env else {}),
     }
     if user_vars:
         out["user_vars"] = user_vars
@@ -340,7 +356,7 @@ def build_scripts(
         for technology in preparation.TECHNOLOGIES.values():
             execute.extend(preparation.base.module_lines(technology, one))
         execute.append("s=$(date +%s); c=0")
-        verify = "verify" in one
+        verify = "verify" in one and planned.get("_phase") != "start"
         requirements = [
             item
             for name, technology in (preparation.TECHNOLOGIES.items() if verify else ())
@@ -356,7 +372,7 @@ def build_scripts(
                 "fi",
             ]
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
-        if one.get("build") and not one.get("image"):
+        if one.get("build") and not one.get("image") and planned.get("_phase") != "start":
             command = f"{node_env}{path_prefix}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
@@ -374,10 +390,11 @@ def build_scripts(
         more = spec.get("more", "")
         app_env = spec.get("app_env", "")
         extra_timeout = int(spec.get("extra_timeout", 0))
-        execute.extend(spec.get("pre_lines") or ())
+        if planned.get("_phase") != "checks":
+            execute.extend(spec.get("pre_lines") or ())
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
-        http_probe = "DAODAN_VERIFY_HTTP=1 " if verify and one.get("surface") == "web" else ""
+        http_probe = "DAODAN_VERIFY_HTTP=1 " if "verify" in one and one.get("surface") == "web" else ""
         window_probe = "DAODAN_READY_WINDOW=1 " if by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
@@ -404,6 +421,12 @@ def build_scripts(
             execute += ['if [ "$c" = 0 ]' + (' && [ -z "${DAODAN_SERVE:-}" ]' if serving else "") + "; then",
                         *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
                         "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
+        if planned.get("_phase") == "checks":
+            # One selected module per private run. Its exit status gates delivery in the next container.
+            execute += ['exit "$c"', ")", "exit $?"]
+            if served_any:
+                execute.append("fi")
+            continue
         execute += [
             'if [ "$c" = 0 ]; then',
             f"  {started}",
@@ -812,12 +835,13 @@ def run_processes(
     service_label: str = "the app",
     report=None,
 ) -> dict:
-    """Run all planned container processes in one isolated container run and return `{state, apps, gaps}`."""
+    """Run processes together unless a private environment requires separate disposable copies."""
     from daodan.core import node_preparation
     from daodan.core.dynamic import APP, _service_gaps, _step_gaps
 
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)
+    shutil.rmtree(out_dir / "checks", ignore_errors=True)
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     for old in out_dir.glob("build-*.log"):
@@ -829,6 +853,24 @@ def run_processes(
         return {"state": "ran", "apps": [], "gaps": unrun}
 
     beside_cfg = planned.get("beside") or {}
+    if separate := beside_cfg.get("per_app"):
+        entries = []
+        for number, (one, config) in enumerate(zip(planned["apps"], separate, strict=True)):
+            part = {**planned, "apps": [one], "beside": config, "gaps": []}
+            result = run_processes(project, part, out_dir / f"module-{number}", engine, script_builder=script_builder,
+                                   run_options=run_options, extra_outcome=extra_outcome, service_label=service_label,
+                                   report=report)
+            unrun.extend(result["gaps"])
+            if result["state"] == "ran":
+                entries.extend(result["apps"])
+            else:
+                entries.append({key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"})
+                unrun.append({"kind": "app_not_started", "path": one["declared_in"],
+                              "detail": f"{one['root']}: {result['cause']}", "remedy": result["remedy"]})
+        return {"state": "ran", "apps": entries, "gaps": unrun}
+    if beside_cfg.get("unavailable"):
+        return {"state": "gap", "cause": beside_cfg["unavailable"], "remedy": "select the command again",
+                "apps": [], "gaps": unrun}
     has_images = any(one.get("image") for one in planned["apps"])
     built_images: list[tuple[str, str | None]] = []
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
@@ -886,8 +928,10 @@ def run_processes(
             all_user = commands.env_values(str(project))
             for root, var_name in beside_cfg["user_vars"]:
                 val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
-                if val is not None:
-                    secret_env[var_name] = val
+                if val is None:
+                    return {"state": "gap", "cause": f"{root}: missing selected value for {var_name}",
+                            "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
+                secret_env[var_name] = val
 
         node_roots = [one["root"] for one in runnable_apps if _node_app(one)]
         scoped = "node_toolchains" in run_plan and bool(node_roots)
@@ -918,6 +962,18 @@ def run_processes(
                        toolchains=requirements, services=[service["name"] for service in beside_cfg.get("services", ())],
                        dependency_manager=scope.get("manager"), tests=[test["path"] for test in one.get("verify", ())])
         make_scripts = script_builder or build_scripts
+        file_env = beside_cfg.get("file_env")
+        private = bool(file_env or secret_env or any(not secrets.is_env_example(p) for _, p in dotenv_env))
+        before_start = None
+        if private:
+            if len(runnable_apps) != 1:
+                return {"state": "gap", "cause": "private environment shared by multiple starts",
+                        "remedy": "choose each start separately", "apps": [], "gaps": unrun}
+            one = runnable_apps[0]
+            if not one.get("image") and (one.get("build") or "verify" in one):
+                _, checks = make_scripts({**run_plan, "_phase": "checks"}, restore_lines, others)
+                before_start = ["sh", "-c", checks]
+                run_plan = {**run_plan, "_phase": "start"}
         prepare, execute = make_scripts(run_plan, restore_lines, others)
         tc = chains(run_plan)
         opts = run_options(run_plan) if run_options else {}
@@ -969,6 +1025,9 @@ def run_processes(
                 inputs=inputs,
                 keep_root=keep_root,
                 dotenv_env=dotenv_env,
+                **({"file_env": file_env} if file_env else {}),
+                **({"before_start": before_start} if before_start else {}),
+                **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
                 **({"keep_engine": True} if has_images else {}),
                 **({"secret_env": secret_env} if secret_env else {}),
                 **shared,
@@ -1012,12 +1071,13 @@ def run_processes(
         if non_app_planned:
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
-        execute_log = read_text(out_dir / "execute.log")
+        execute_log = (read_text(out_dir / "checks/execute.log") if before_start else "") + read_text(out_dir / "execute.log")
         checked_environments = module_runtime.environments(execute_log)
         failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
         exec_marks = marks(execute_log)
         killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
+        checks_back = out_dir / "checks" / Path(OUT).name if before_start else back
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
         run_ctx = {**run_plan, "_ready_siblings": ready_siblings}
@@ -1030,7 +1090,7 @@ def run_processes(
             number = one.get("_index", idx)
             svc_row = app_svc_rows.get(one.get("_service", ""))
             checked = module_runtime.results(execute_log, number, one.get("verify", []),
-                                             lambda index: read_text(back / f"verify-{number}-{index}.log"))
+                                             lambda index: read_text(checks_back / f"verify-{number}-{index}.log"))
             failed = [test for test in checked if test["state"] == "failed"]
             if number in failed_environments:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
@@ -1073,7 +1133,8 @@ def run_processes(
                 }]
             else:
                 entry, own_gaps = outcome(
-                    one, number, exec_marks.get((number, "build")), result["state"], back,
+                    one, number, exec_marks.get((number, "build")), result["state"],
+                    checks_back if exec_marks.get((number, "build")) not in (None, "0") else back,
                     extra_outcome=bound_extra,
                 )
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"

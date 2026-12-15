@@ -1066,6 +1066,12 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # 5. User-written custom variables (local cache keys or chosen `"user"` source; never expose values in plan)
     chosen_map = (choice or {}).get("env") or {}
+    # A person's explicit source can be absent from Compose. Only the isolated reader can confirm its key.
+    for key, source_id in chosen_map.items():
+        if source_id and source_id.startswith("dotenv:"):
+            path = source_id.removeprefix("dotenv:")
+            add(key, {"id": source_id, "kind": "dotenv", "source": path, "value": None,
+                      "hidden": True, "other_folder": (posixpath.dirname(path) or ".") != norm})
     user_keys = set(user_values or ()) | {k for k, v in chosen_map.items() if v == USER_ENV}
     for key in sorted(user_keys):
         add(key, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
@@ -1107,6 +1113,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
 
     return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
+            **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),
             **({"declared_in": declared_in} if declared_in else {}),
             "default_profile": default_profile, "profile": active_profile,
             "items": items, "ci_steps": pre_steps, **({"gaps": gaps} if gaps else {})}
@@ -1116,7 +1123,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
-    secret_env: dict[str, str] = {}
+    secret_env: dict[str, str | None] = {}
     selected_example: dict[str, set[str]] = collections.defaultdict(set)
     example_map: dict[str, set[str]] = collections.defaultdict(set)
     for item in bundle.get("items") or ():
@@ -1138,8 +1145,8 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
             selected_example[opt["source"]].add(name)
         elif opt["kind"] == "dotenv":
             dotenv_env.append((name, opt["source"]))
-        elif opt["kind"] == USER_ENV and user_values and name in user_values:
-            secret_env[name] = user_values[name]
+        elif opt["kind"] == USER_ENV:
+            secret_env[name] = (user_values or {}).get(name)
 
     # Collapse a whole example file to `("*", rel)` when every variable in it is selected from it;
     # otherwise pass only the explicitly selected `(name, rel)` pairs so unselected placeholders never leak in.
@@ -1156,14 +1163,16 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     candidates = _slot_steps(record, bundle.get("root", "."), bundle.get("declared_in"), _test_roots(record))
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
-    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps}
+    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+            **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 
 def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
-                     secret_env: dict[str, str], steps: list[dict]) -> str:
+                     secret_env: dict[str, str | None], steps: list[dict], file_env: dict | None = None) -> str:
     """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
-    secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
-    payload = ["compose-dotenv-v3", env, dotenv_env, secret_hashes, steps]
+    secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() if v is not None else None
+                     for k, v in sorted(secret_env.items())}
+    payload = ["compose-dotenv-v4", env, dotenv_env, file_env, secret_hashes, steps]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 

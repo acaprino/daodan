@@ -290,6 +290,18 @@ def _choice(project: str, given: dict) -> dict:
             clean_env[var_name] = src_id
         if clean_env:
             out["env"] = clean_env
+    if given.get("file_env") is not None:
+        from daodan import secrets
+        from daodan.core.container import MARKER
+        files = given["file_env"]
+        if kind not in ("starts", "tests") or not isinstance(files, dict):
+            raise ValueError("file_env maps private environment files to selected keys for a start or test")
+        for path, names in files.items():
+            if (_root(project, path) != path or not secrets.is_env_file(path) or secrets.is_env_example(path)
+                    or not _words(names) or not all(MARKER.fullmatch("${" + name + "}") for name in names)):
+                raise ValueError("file_env requires a project-relative private environment file and explicit keys")
+        if files:
+            out["file_env"] = {path: list(dict.fromkeys(names)) for path, names in files.items()}
     if given.get("ci_steps") is not None:
         raw_steps = given["ci_steps"]
         if not isinstance(raw_steps, list) or not all(isinstance(s, str) and s for s in raw_steps):

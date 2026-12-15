@@ -36,12 +36,15 @@ from dotenv import dotenv_values
 from sqlalchemy import create_engine
 from sqlalchemy.exc import ArgumentError, OperationalError
 
-file_url = dotenv_values("/work/.env")["DATABASE_URL"]
+values = dotenv_values("/work/.env")
+file_url = values["DATABASE_URL"]
 placeholder = file_url.startswith("./daodan-dotenv-")
 assert ("DATABASE_URL" in os.environ) == (arm == "process")
 if arm == "process":
     assert placeholder
-if arm == "reference":
+if arm == "selected":
+    assert set(values) == {"DATABASE_URL"} and "POSTGRES_PASSWORD" not in os.environ
+if arm in ("reference", "selected"):
     assert not placeholder
 if case == "microblog":
     from config import Config
@@ -108,6 +111,7 @@ def _measure(project: Path, case: str, arm: str, engine: container.Engine, uv: P
                 prepare=["/daodan/state/uv", "--no-config", "--no-cache", "pip", "install", "--no-build",
                          "--python", "/usr/local/bin/python", "--target", "/daodan/state/deps", *packages],
                 dotenv_env=[("DATABASE_URL", ".env")] if arm == "process" else [],
+                **({"file_env": {".env": ["DATABASE_URL"]}} if arm == "selected" else {}),
                 real_env=arm == "reference", secret_env=settings, timeout=90, prepare_timeout=240)
         finally:
             print("DOTENV_NETWORK", case, arm, json.dumps(egress.answered(str(project))), flush=True)
@@ -132,7 +136,57 @@ def test_kiri_dotenv(tmp_path: Path, case: str) -> None:
                 "FIRST_SUPERUSER": "probe@example.org", "FIRST_SUPERUSER_PASSWORD": secrets.token_hex(16)}
     with container.lease() as engine:
         outcomes = {arm: _measure(project, case, arm, engine, uv, settings)
-                    for arm in ("file", "process", "reference")}
+                    for arm in ("file", "process", "reference", "selected")}
     print("DOTENV_RESULT", case, json.dumps(outcomes), flush=True)
-    assert outcomes["process"] == outcomes["reference"] == 0
+    assert outcomes["process"] == outcomes["reference"] == outcomes["selected"] == 0
     assert outcomes["file"] in (0, 10, 11)
+
+
+def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) -> None:
+    """Run the actual module scripts, including a build, a test and an HTTP readiness check."""
+    from daodan.core import commands
+    from daodan.core.dynamic import app
+
+    project = tmp_path / "modules"
+    record = {"starts": [], "tests": [], "builds": []}
+    selections = []
+    for root, other in (("api", "web"), ("web", "api")):
+        folder = project / root
+        folder.mkdir(parents=True)
+        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\n", encoding="utf-8")
+        (folder / "package.json").write_text(json.dumps({"name": root, "scripts": {
+            "start": "node probe.cjs start", "build": "node probe.cjs build", "test": "node probe.cjs test"}}))
+        (folder / "probe.cjs").write_text(f"""
+const fs = require('node:fs');
+const read = path => require('node:util').parseEnv(fs.readFileSync(path, 'utf8'));
+const own = read('.env'), sibling = read('../{other}/.env');
+if (!sibling.URL.startsWith('./daodan-dotenv-') || sibling.DENIED === '4567') process.exit(41);
+if (process.argv[2] !== 'start') {{
+  if (!own.URL.startsWith('./daodan-dotenv-') || own.DENIED === '4567' || 'URL' in process.env) process.exit(42);
+  fs.writeFileSync(process.argv[2] + '.ok', '');
+}} else {{
+  if (!fs.existsSync('build.ok') || !fs.existsSync('test.ok') || 'DENIED' in own) process.exit(43);
+  if (own.URL !== 'file-{root}' || ('URL' in process.env) !== ('{root}' === 'web')) process.exit(44);
+  process.loadEnvFile();
+  if (process.env.URL !== ('{root}' === 'web' ? 'override-web' : 'file-api')) process.exit(45);
+  require('node:http').createServer((req, res) => res.end('ok')).listen(3811);
+}}
+""", encoding="utf-8")
+        for action in ("build", "test", "start"):
+            record[action + "s"].append({"root": root, "runner": "npm", "mode": action, "port": 3811,
+                                         "argv": ["npm", "run", action], "needs_build": action == "start",
+                                         "declared_in": f"{root}/package.json#scripts.{action}"})
+        selections.append({**record["starts"][-1], "kind": "starts", "source": "project",
+                           "file_env": {f"{root}/.env": ["URL"]}, "env": {"URL": "user"} if root == "web" else {}})
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+    subprocess.run(["git", "add", "."], cwd=project, check=True)
+    commands.set_env_values(str(project), [{"kind": "starts", "root": "web", "values": {"URL": "override-web"}}])
+    choices = commands.choose(str(project), selections)
+    planned = app.plan(record, project=project, choices=choices, verify=True)
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking("dotenv"):
+        try:
+            result = app.observe(project, planned, tmp_path / "runs")
+        finally:
+            print("DOTENV_NETWORK modules", json.dumps(egress.answered(str(project))), flush=True)
+    assert [row["state"] for row in result["apps"]] == ["ready", "ready"], result.get("gaps")
+    assert all(row["tests"][0]["state"] == "passed" for row in result["apps"])

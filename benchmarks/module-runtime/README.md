@@ -80,6 +80,10 @@ Each pass means PostgreSQL returned 1 and refused the same connection with a dif
 failures occurred before a database connection. All 12 analyses recorded empty lists of one-time network
 answers. No hosts were added to the allowlists.
 
+**Follow-up rule.** Add a fourth arm, `selected`, with exactly `DATABASE_URL` authorised in the root file.
+Require both projects to pass the same two database checks. At entry neither the URL nor the service password
+may be exported. The file must contain only the URL. Keep the three original arms and the same project pins.
+
 **Decision.** Both projects meet the threshold for changing how Daodan copies authorised file values.
 Both loaders gave an exported URL precedence over the placeholder. The failure occurs when the file is the
 only source of the URL. This comparison used generated credentials and did not start either web server.
