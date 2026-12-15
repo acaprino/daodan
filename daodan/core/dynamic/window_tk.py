@@ -15,19 +15,19 @@ form of authorization such as that provide by xauth», the same page). Evaluated
 app's process (it enters the project's interpreter and must run on the loop's thread), `xdotool` and PyAutoGUI
 (they press a point of the screen and know no control).
 
-A control is one of three things Tk itself says:
+A control is one of two things Tk itself says:
 
 - a widget of a class with the `invoke` command (`INVOKED`: button, checkbutton and radiobutton of Tk and of ttk),
   pressed with it: «Invoke the Tcl command associated with the button» (TkCmd/button.htm);
 - an entry of a menu (`ENTRIES`: command, checkbutton, radiobutton), pressed with the menu's `invoke index`: «Invoke
   the action of the menu entry» (TkCmd/menu.htm). A menu that is a clone (`-type` menubar or tearoff: «For every menu
   set as a menubar, a clone menu is made») is not read, nor are its cascades, which Tk clones under it: the original
-  has the same entries;
-- a widget the app itself bound to the pointer's first button (`bind`: «a list whose elements are all the sequences
-  for which there exist bindings», TkCmd/bind.htm) and that has a text, the way a toolkit drawn on Tk makes a button
-  (customtkinter binds its labels). It is pressed with the events a click is, in their order (`CLICK`), each made by
-  `event generate`: «Generates a window event and arranges for it to be processed just as if it had come from the
-  window system» (TkCmd/event.htm). A bound widget with no text has no name to be told by and is not a control.
+  has the same entries.
+
+A widget the app itself bound to the pointer (`bind`), the way a toolkit drawn on Tk makes a button (customtkinter
+binds its labels), is not a control here: pressed with the events of a click (`event generate`), it gave no press
+with calls in its one case of the corpus and was removed under the rule of the measure (`benchmarks/gui-python`,
+«F4, a toolkit's own reader»). Such a button is read by no reader.
 
 Only a widget the window shows is a control (`winfo viewable`); a menu is none until posted, and its entries are
 read all the same. One Tk says is disabled is none (`-state` of a widget or an entry, `instate disabled` of a ttk
@@ -39,8 +39,8 @@ names for the same controls, so the driver presses the same ones (`WINDOW_ROLES`
 `actions` and `path` (the application, the widget's path name and, for a menu's entry, its index). No Tk application
 is `apps` 0. `press` presses one control of that reading, given back as JSON (`path`, `role`, `name`), if it is still
 there with that role and name (`not_found_again` otherwise) and no other window holds the application's grab
-(`grab current`: a modal dialog or a posted menu takes the pointer's events of the other windows, so a click there
-would be dropped by Tk and an `invoke` would run what a person cannot reach; `grabbed by` the window that holds it).
+(`grab current`: a modal dialog or a posted menu takes the pointer's events of the other windows, so an `invoke`
+there would run what a person cannot reach; `grabbed by` the window that holds it).
 The press is sent `-async` («the send command will complete immediately without waiting for cmd to complete») and as
 a script for the app's own loop (`after 0`), so the handler never runs inside the `send`: one that opens a modal
 dialog there returns only when it closes. Two questions follow it: the first carries the press to the app, the
@@ -70,9 +70,6 @@ DEPTH = 40  # of the walk
 INVOKED = {"Button": "push button", "TButton": "push button", "Checkbutton": "check box", "TCheckbutton": "check box",
            "Radiobutton": "radio button", "TRadiobutton": "radio button"}
 ENTRIES = {"command": "menu item", "checkbutton": "check menu item", "radiobutton": "radio menu item"}
-POINTER = {"<Button-1>", "<ButtonRelease-1>"}  # as `bind` names a press and a release of the first button
-CLICK = ("<Enter>", "<ButtonPress-1>", "<ButtonRelease-1>")  # a click, as the window system sends it
-BOUND = "push button"  # a widget the app bound to the pointer: what a click runs is the app's
 
 
 class Asker:
@@ -138,21 +135,14 @@ def seen(asker: Asker, app: str, widget: str) -> tuple[str, bool, list[dict[str,
                 name = str(asker.ask(app, widget, "entrycget", index, "-label"))[:LETTERS]
                 controls.append({"role": role, "name": name, "actions": ["invoke"], "path": [app, widget, index]})
         return cls, True, controls
-    if str(asker.ask(app, "winfo", "viewable", widget)) != "1":
+    if cls not in INVOKED or str(asker.ask(app, "winfo", "viewable", widget)) != "1":
         return cls, True, []
-    try:
-        name = str(asker.ask(app, widget, "cget", "-text"))[:LETTERS]
-    except asker.error:  # a class with no text
-        name = ""
-    if cls in INVOKED:
-        # a ttk widget keeps its states apart from its options (`instate`, ttk_widget.htm)
-        off = (str(asker.ask(app, widget, "instate", "disabled")) == "1" if cls.startswith("T") else
-               str(asker.ask(app, widget, "cget", "-state")) == "disabled")
-        return cls, True, [] if off else [
-            {"role": INVOKED[cls], "name": name, "actions": ["invoke"], "path": [app, widget]}]
-    if name and POINTER & set(asker.words(asker.ask(app, "bind", widget))):
-        return cls, True, [{"role": BOUND, "name": name, "actions": ["click"], "path": [app, widget]}]
-    return cls, True, []
+    # a ttk widget keeps its states apart from its options (`instate`, ttk_widget.htm)
+    if (str(asker.ask(app, widget, "instate", "disabled")) == "1" if cls.startswith("T") else
+            str(asker.ask(app, widget, "cget", "-state")) == "disabled"):
+        return cls, True, []
+    name = str(asker.ask(app, widget, "cget", "-text"))[:LETTERS]
+    return cls, True, [{"role": INVOKED[cls], "name": name, "actions": ["invoke"], "path": [app, widget]}]
 
 
 def read(asker: Asker) -> dict[str, Any]:
@@ -199,12 +189,7 @@ def press(asker: Asker, control: dict[str, Any]) -> dict[str, Any]:
         grab = str(asker.ask(app, "grab", "current", widget))
         if grab and widget != grab and not widget.startswith(grab.rstrip(".") + "."):
             return {"pressed": False, "reason": f"grabbed by {grab}"[:LETTERS]}
-        action = found["actions"][0]
-        if action == "invoke":
-            asker.tell(app, widget, "invoke", *path[2:])
-        else:
-            for event in CLICK:
-                asker.tell(app, "event", "generate", widget, event)
+        asker.tell(app, widget, "invoke", *path[2:])
     except asker.error as error:
         return {"pressed": False, "reason": str(error)[:LETTERS]}
     try:
@@ -214,7 +199,7 @@ def press(asker: Asker, control: dict[str, Any]) -> dict[str, Any]:
         asker.ask(app, "winfo", "exists", ".")
     except asker.error:
         pass  # the press ended the application: it was pressed all the same
-    return {"pressed": True, "action": action}
+    return {"pressed": True, "action": "invoke"}
 
 
 def main(arguments: list[str]) -> int:

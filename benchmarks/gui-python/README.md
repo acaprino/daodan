@@ -6,7 +6,8 @@ B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry 
 scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
 reaches every case the snapshot's imports reached, once step 5 is given the `setup.cfg` setuptools reads
 (tap-adql-sandbox). F4 measured on 15 December 2026: the window reader
-and the presses under the call recorder stay. The gateway did not
+and the presses under the call recorder stay, and so does Tk's own reader with `invoke`; its click on a widget
+the app bound is removed. The gateway did not
 answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
@@ -368,6 +369,44 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     the presses stop at their cap of 40 in suncal and syncplay.
   - The cases take as long as in the runs without presses (normcap 429 s against 632 and 359, suncal 954 against
     1081 and 744, syncplay 327 against 221 and 181): no start nears the box's limit.
+- **F4, a toolkit's own reader** (15 December 2026, `verify=false`, `explore=true`). Tk's `send` stays, with
+  `invoke`: both Tk cases give controls and presses whose interval holds calls of the project, and no case loses its
+  window or its start calls. The click on a widget the app bound is removed: its case has no press with calls.
+
+  | Run | Commit | Case | Read | Controls | Pressed | With calls | Failed |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 49606357175 | `3c008d61` | porcupine (tkinter) | 65 | 65 | 9 | 8 | 0 |
+  | | | ctk-theme-builder (customtkinter) | 156 | 81 | 25 | 21 | 15 |
+  | 49612571451 | `9272ca04` | porcupine | 65 | 42 | 5 | 5 | 35 |
+  | | | ctk-theme-builder | 156 | 68 | 6 | 6 | 34 |
+
+  - Run 49606357175 is of the 7 cases that open their own window, scored against run 49592238244: 7 own windows,
+    no regression, the other five as before (normcap 2 pressed and 2 with calls, suncal 4 and 2, syncplay 26 and 4;
+    gtimelog 3 and 1 against 3 and 2, the shard of that run keeping only the counts). The Tk cases no longer wait
+    the 10 s of the bus before their presses. tap-adql-sandbox (Dear PyGui) keeps the gap, which now says that no
+    Tk application answered either.
+  - By which way a press had its calls was not in the shard, which kept an app's totals: a row now carries each
+    press that was tried (`presses`; `per_azione` and `falliti` in the score, `10365f0f`). Run 49611591731 on it,
+    of the two Tk cases: every press with calls is an `invoke` (porcupine 8 menu entries; ctk-theme-builder 21
+    entries of customtkinter's option menus, which are Tk menus); the 4 clicks on ctk-theme-builder's bound
+    widgets gave no call, and its 15 failed presses were controls not found again.
+  - A review of the reader found, each on a real Tk, that it counted as pressed what Tk had not run: a disabled
+    button or entry, and a click outside the window that holds the grab once a press has opened a modal dialog
+    (an `invoke` there ran behind the dialog). Corrected in `9272ca04`, with the wait for a handler longer than the
+    driver's pause and the reading of a Qt or GTK app that keeps a hidden Tk root. Run 49612571451 is of that
+    commit: porcupine has 23 disabled controls fewer; after its fifth press, «Open», Tk's file dialog holds the
+    grab and the 34 presses after it are refused (`grabbed by .__tk_filedialog`); in ctk-theme-builder a message
+    box of the app holds it after 6 presses and 33 are refused, its 5 bound widgets among them.
+  - The click way is removed under the rule: no press with calls in its case, in either run (4 dropped by the
+    grab, then 5 refused). It gave calls on a toy app of customtkinter 6.0.0 outside the corpus, which is no
+    measure: customtkinter's own buttons are read by no reader, and their case is measured again when a modal
+    dialog no longer stops the presses after it.
+  - A press that opens a modal dialog stops the presses after it in 2 cases (porcupine, ctk-theme-builder): by the
+    rule of «pressing a control», reading again what a press reveals is now asked by two cases. It is not written
+    here.
+  - The proof on a real Tk that is run again is the Tk window of
+    `test_python_gui_from_import_to_selected_command_and_visible_window` (Modal): a button, a
+    menu's entry, a disabled button, a handler that opens a modal dialog and the press refused after it.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 

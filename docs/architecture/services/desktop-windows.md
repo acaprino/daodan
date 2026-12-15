@@ -62,9 +62,9 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
 
 | Reader | Asks through | Toolkits | A control is | A press is |
 |---|---|---|---|---|
-| `window_tk.py` | Tk's own `send` command, from the system's `tkinter` | Tk, ttk, customtkinter | a widget with `invoke`, a menu's entry, a widget the app bound to the pointer and that has a text; none that Tk says is disabled | `invoke`, or the events of a click (`event generate`), run from the app's own loop and waited for until the loop is free again |
+| `window_tk.py` | Tk's own `send` command, from the system's `tkinter` | Tk and ttk; of customtkinter the menus, which are Tk's | a widget with `invoke`, a menu's entry; none that Tk says is disabled | `invoke`, run from the app's own loop and waited for until the loop is free again |
 | `window_reader.py` | the accessibility bus (AT-SPI, libatspi through PyGObject) | Qt 6 (PyQt6, PySide6), GTK 3, GTK 4 | an accessible that offers an action | its first action (`do_action(0)`), the one the toolkit calls the default |
-| none | | Dear PyGui, Kivy; PyQt5 from its wheel | | the gap `window_not_explored` |
+| none | | Dear PyGui, Kivy; PyQt5 from its wheel; the buttons customtkinter draws on Tk | | the gap `window_not_explored`, or for customtkinter no control read |
 
 - **The order.** The driver asks Tk first (`readWindow`): a Tk application answers at once on its display, while
   the bus has to be waited for (`WINDOW_READ`, 10 s) before it is known to hold no tree. Tk's reading is the
