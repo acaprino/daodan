@@ -135,11 +135,27 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     return record, list(held.values()), approved
 
 
+
+def _toolkit_rows(manifest) -> dict:
+    """What `link_calls` holds of Python at the lines where the stack found an interface toolkit's import (40 rows at
+    most), and how many such imports there are: why a launcher's reach found a toolkit or not
+    (`script_discovery.launchers`)."""
+    from daodan.core import edge_store, stack_recognition
+    from daodan.core.snapshot_store import inventory_digest, open_snapshot
+    with open_snapshot(manifest) as store:
+        signs = stack_recognition.imports(manifest, inventory_digest(store))
+        edges = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)[0] or ()
+    lines = {(file, sign["line"]) for file, found in signs.items() for sign in found}
+    rows = [{"file": edge["file"], "line": edge["l0"], "kind": edge["kind"], "verdict": edge["verdict"],
+             "symbol": edge["symbol"], "from": edge.get("caller") or (edge.get("payload") or {}).get("from")}
+            for edge in edges if edge["language"] == "python" and (edge["file"], edge["l0"]) in lines]
+    return {"imports": sorted(f"{file}:{line}" for file, line in lines)[:40], "rows": rows[:40]}
+
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
     from daodan.core import commands as kept
-    from daodan.core import container_runner, egress, node_preparation, premap, snapshot, stack_recognition
+    from daodan.core import container_runner, egress, node_preparation, premap, resolve_edges, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
     from daodan.core.script_discovery import launchers
 
@@ -175,7 +191,18 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 enter("premap")
                 record = premap.load_record(manifest) if mode == "resume" else premap.write(
                     manifest, runner=container_runner.runner(manifest))
-                record = launchers.desktop(manifest, record)  # as the planner reads the starts (`proposed`)
+                linked = None
+                if mode != "resume":  # the pipeline's step 5: Python's graph is what a launcher's reach reads
+                    enter("link_calls")
+                    report = resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
+                    linked = (report.get("languages") or {}).get("python")
+                    if linked is not None:  # with what its analyzer said: why a launcher's reach found no symbol
+                        said = next((one for one in (report.get("engines") or {}).values()
+                                     if "python" in (one.get("languages") or {})), {})
+                        linked = {**linked, **{key: said[key] for key in ("gaps", "coverage") if key in said}}
+                record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
+                if linked is not None:
+                    linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
@@ -202,7 +229,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 enter(phase)  # before the analysis's answers end with it
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
-            "network_decisions": network,
+            "network_decisions": network, **({"link_calls": linked} if linked is not None else {}),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
             "starts": native.get("starts", []), "declared_toolchains": native.get("toolchains", []),
             **({"discovery": model, "selected_proposals": approved} if review else {}),

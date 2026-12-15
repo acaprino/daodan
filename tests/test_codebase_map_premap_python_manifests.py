@@ -304,18 +304,37 @@ def _starts(record) -> dict:
 
 def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptools_reads_them(tmp_path):
     """`importlib.metadata` reads them as the `entry_points.txt` setuptools writes: names keep their case, a
-    gui_script is on the desktop; beside `[project]` only a `dynamic` table, under another backend none; a file
-    reference, a computed value and a line without `=` are the file's gaps; the file is never run."""
+    gui_script is on the desktop, a one-line value splits at commas; setup()'s replace setup.cfg's; beside a `[project]`
+    with programs of its own none, beside one whose `dynamic` misses a table they fill a gap (setuptools 61 to 68 and
+    69 onward differ), under another backend none; a file reference, a computed value and a line without `=` are the
+    file's gaps; the file is never run."""
     flag = tmp_path / "executed"
     record = _scan(tmp_path, {
         "cfg/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    CalcF = cfg.f:main\n"
                          "gui_scripts =\n    Viewer = cfg.gui:main\npytest11 =\n    plug = cfg.plug\n",
+        "one/setup.cfg": "[options.entry_points]\nconsole_scripts = A = one.a:main, B = one.b:main\n",
+        "half/pyproject.toml": '[project]\nname = "half"\nversion = "1"\ndynamic = ["scripts"]\n',
+        "half/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    half-cli = half.a:main\n"
+                          "gui_scripts =\n    half-gui = half.gui:main\n",
+        "both/pyproject.toml": '[project]\nname = "both"\nversion = "1"\ndynamic = ["scripts", "gui-scripts"]\n',
+        "both/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    both-cli = both.a:main\n"
+                          "gui_scripts =\n    both-gui = both.gui:main\n",
         "dyn/pyproject.toml": '[project]\nname = "dyn"\nversion = "1"\ndynamic = ["gui-scripts"]\n'
                               '[project.scripts]\nShared = "dyn.a:main"\n',
         "dyn/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    Other = dyn.b:main\n"
                          "gui_scripts =\n    Window = dyn.gui:main\n",
         "hatch/pyproject.toml": '[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n',
         "hatch/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    stale = hatch.old:main\n",
+        "lit/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    cfg-only = lit.c:main\n",
+        "eps/pyproject.toml": '[project]\nname = "eps"\nversion = "1"\ndynamic = ["scripts"]\n'
+                              '[tool.setuptools.dynamic]\nentry-points = {file = ["eps.txt"]}\n',
+        "eps/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    eps-cfg = eps.c:main\n",
+        "empty/pyproject.toml": '[project]\nname = "empty"\nversion = "1"\n[project.scripts]\n',
+        "empty/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    empty-cfg = empty.c:main\n",
+        "plugempty/pyproject.toml": '[project]\nname = "pe"\nversion = "1"\n[project.scripts]\n',
+        "plugempty/setup.cfg": "[options.entry_points]\npytest11 =\n    p = pe.p\n",
+        "bad/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    bad-cfg = bad.c:main\n",
+        "bad/setup.py": "setup(name='bad', entry_points={'console_scripts': ['broken']})\n",
         "lit/setup.py": f"open({str(flag)!r}, 'w')\nsetup(name='lit', entry_points={{\n"
                         "    'console_scripts': ['lit-serve = lit.server:run'],\n"
                         "    'gui_scripts': 'lit = lit.client:main'})\n",
@@ -327,7 +346,12 @@ def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptoo
     assert not flag.exists()
     assert starts["CalcF"]["declared_in"] == "cfg/setup.cfg#options.entry_points.scripts.CalcF"
     assert "surface" not in starts["CalcF"] and starts["Viewer"]["surface"] == "desktop"
-    assert "Other" not in starts and starts["Window"]["declared_in"] == "dyn/setup.cfg#options.entry_points.gui-scripts.Window"
+    assert "Other" not in starts and "Window" not in starts and "Shared" in starts  # [project]'s own programs win
+    assert starts["A"]["declared_in"] == "one/setup.cfg#options.entry_points.scripts.A" and "B" in starts
+    assert "half-cli" not in starts and "half-gui" not in starts
+    assert "both-cli" in starts and starts["both-gui"]["surface"] == "desktop"
+    assert "cfg-only" not in starts and "bad-cfg" not in starts  # setup()'s replace setup.cfg's, even unreadable
+    assert "eps-cfg" not in starts and "empty-cfg" not in starts  # replaced by a file's; an empty table, a gap
     assert "stale" not in starts and "plug" not in starts  # another backend's leftover; a plugin's group
     assert starts["lit"] == {"root": "lit", "mode": "run", "runner": "lit", "argv": ["lit"], "surface": "desktop",
                              "declared_in": "lit/setup.py#setup.entry_points.gui-scripts.lit", "port": None,
@@ -337,7 +361,9 @@ def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptoo
     assert units["cfg"]["config"]["entry_points"] == {"scripts": {"CalcF": "cfg.f:main"},
                                                       "gui-scripts": {"Viewer": "cfg.gui:main"}}
     unread = {gap["path"]: gap["detail"] for gap in record["gaps"] if gap.get("cause") == "entry points not read"}
-    assert set(unread) == {"file/setup.cfg", "calc/setup.py"}
+    assert set(unread) == {"file/setup.cfg", "calc/setup.py", "half/setup.cfg", "eps/pyproject.toml", "empty/setup.cfg"}
+    assert "gui-scripts" in unread["half/setup.cfg"] and "69" in unread["half/setup.cfg"]
+    assert "tool.setuptools.dynamic" in unread["eps/pyproject.toml"] and "69" in unread["empty/setup.cfg"]
     assert "a file it points to" in unread["file/setup.cfg"] and "computed" in unread["calc/setup.py"]
     [typo] = [gap for gap in record["gaps"] if gap["path"] == "typo/setup.cfg"]
     assert typo["kind"] == "manifest_unreadable" and "pyproject.toml" not in typo["path"]

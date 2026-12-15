@@ -13,16 +13,24 @@ and URL sources of either. Each script of `[project.scripts]` (PEP 621, read wit
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
-So are the `console_scripts` and `gui_scripts` of a `setup.cfg`'s `[options.entry_points]` and of a literal
-`entry_points=` of `setup()`, read by `importlib.metadata`'s own parser of `entry_points.txt`, the file setuptools writes
-from them, where setuptools reads them: with no build backend or setuptools' own, and, beside a `[project]` table, only
-for a table `project.dynamic` names (setuptools' rule for `pyproject.toml`). An `options.entry_points` that points to a
-file, or a computed `entry_points=`, is a `manifest_partial` gap, so a missing start is never a silence. Evaluated and
+So are the `console_scripts` and `gui_scripts` of a `setup.cfg`'s `[options.entry_points]` (its values split as
+setuptools splits them) and of a literal `entry_points=` of `setup()`, read by `importlib.metadata`'s own parser of
+`entry_points.txt`, the file setuptools writes from them, where setuptools reads them (`_setup_programs`): with no build
+backend or setuptools' own; `setup()`'s, when it gives any, in place of `setup.cfg`'s; none beside a `[project]` that
+declares its own. An `options.entry_points` that points to a file, or a computed `entry_points=`, is a
+`manifest_partial` gap, so a missing start is never a silence. Evaluated and
 not used: setuptools' own `prepare_metadata_for_build_wheel` (PEP 517), which writes `entry_points.txt` without an
 install and would read a computed `entry_points=` too, but runs `setup.py`, so only in the container with the backend
 installed from the network: the upgrade when computed entry points are measured on several projects. `pip install
---report` and `build`'s metadata hold no entry points. No version rule: the `dynamic` rule holds from setuptools 61,
-the first that reads `[project]`. Which of these starts opens a window is `script_discovery.launchers`'s.
+--report` and `build`'s metadata hold no entry points. Where setuptools 61 to 68 and 69 onward differ, the programs are
+a gap, not a version rule: the pre-map reads files before any install, so it has no resolved setuptools version
+(`build-system.requires` is a range), and the difference is no parameter of the tool. A setup.cfg or setup.py whose
+requirements setuptools reads beside the folder's `pyproject.toml` (`_setup_requirements`, by field) is in the unit's
+`setup_requirements`, with those requirements alone in its `wheel_requirements`, so that the environment of step 5
+installs them (`premap.python_runs`); where setuptools' versions differ, a `manifest_partial` gap, as for programs.
+The unit's `extras` name, for each extra of `[project.optional-dependencies]` or of the `extras_require` setuptools
+reads, the distributions it adds (`packaging`'s names, canonical), so that a start that needs one installs it
+(`script_discovery.launchers`). Poetry's `[tool.poetry.extras]` is not read. Which of these starts opens a window is `script_discovery.launchers`'s.
 """
 from __future__ import annotations
 
@@ -30,10 +38,13 @@ import configparser
 from importlib import metadata
 from pathlib import PurePosixPath
 
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v15", "reader"
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -100,16 +111,75 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     return found, package_dir
 
 
-def _setup_tables(data: dict) -> set[str]:
-    """The tables setuptools takes from setup.cfg and setup() beside this `pyproject.toml`: none under another build
-    backend; beside a `[project]` table, only those its `dynamic` names; otherwise both."""
-    backend = python_manifests.table(data.get("build-system")).get("build-backend")
+# the fields of `[project]` that setup.cfg's and setup()'s requirement keys fill (setuptools' `_PREVIOUSLY_DEFINED`)
+REQUIREMENT_FIELDS = {"install_requires": "dependencies", "extras_require": "optional-dependencies"}
+
+
+def _setup_requirements(data: dict | None) -> tuple[set[str], set[str]]:
+    """The keys of setup.cfg and setup() (`REQUIREMENT_FIELDS`) whose requirements setuptools reads beside this
+    `pyproject.toml`, and those its versions read differently. With no build backend or setuptools' own: every key with
+    no `[project]`; beside one, a key whose field `project.dynamic` names with no `tool.setuptools.dynamic` file to read
+    it from. A field `[project]` declares replaces the key in every version from 61 (`_apply_project_table`); one it
+    neither declares nor names in `dynamic`, 69 onward empty (`_handle_missing_dynamic`) where 61 to 68 only warn
+    (`_WouldIgnoreField`), as for `_setup_programs`."""
+    data = data or {}
+    table = python_manifests.table
+    backend = table(data.get("build-system")).get("build-backend")
     if backend is not None and backend not in SETUPTOOLS:
-        return set()
-    if "project" not in data:
-        return set(GROUPS.values())
-    dynamic = python_manifests.table(data["project"]).get("dynamic")
-    return {table for table in GROUPS.values() if isinstance(dynamic, list) and table in dynamic}
+        return set(), set()
+    project = table(data.get("project"))
+    if not project:
+        return set(REQUIREMENT_FIELDS), set()
+    dynamic = project.get("dynamic") if isinstance(project.get("dynamic"), list) else []
+    files = table(table(table(data.get("tool")).get("setuptools")).get("dynamic"))
+    read = {key for key, field in REQUIREMENT_FIELDS.items()
+            if field not in project and field in dynamic and not files.get(field)}
+    return read, {key for key, field in REQUIREMENT_FIELDS.items() if field not in project and field not in dynamic}
+
+
+def _setup_programs(data: dict | None, programs: dict) -> tuple[dict, str | None]:
+    """The programs (`_entry_points`) of setup.cfg or setup() that setuptools installs beside this `pyproject.toml`,
+    and why none where its versions differ. setuptools' `_apply_pyprojecttoml` replaces them whole with `[project]`'s
+    own entry points (`_unify_entry_points`, from 61); from 69 `_handle_missing_dynamic` also empties them unless
+    `project.dynamic` names every table they fill, where 61 to 68 only warn (`_WouldIgnoreField`)."""
+    data = data or {}
+    table = python_manifests.table
+    backend = table(data.get("build-system")).get("build-backend")
+    if backend is not None and backend not in SETUPTOOLS:
+        return {}, None
+    project = table(data.get("project"))
+    if not project:  # no (or an empty) `[project]`: setuptools reads setup.cfg and setup() alone
+        return programs, None
+    dynamic = project.get("dynamic") if isinstance(project.get("dynamic"), list) else []
+    own = [key for key in ("scripts", "gui-scripts", "entry-points") if key in project]
+    if any(table(project[key]) for key in own) or (table(table(table(data.get("tool")).get("setuptools")).get(
+            "dynamic")).get("entry-points") and {"scripts", "gui-scripts", "entry-points"} & set(dynamic)):
+        return {}, None  # [project]'s own, or those of the file `tool.setuptools.dynamic` names (`_obtain_entry_points`)
+    if own and programs:  # an empty table: 61 to 68 skip it (`if ... and value`), 69 onward replace with it
+        return {}, (f"beside an empty [project.{own[0]}], setuptools 69 and later ignore them, while 61 to 68 install "
+                    "them")
+    missing = sorted(set(programs) - set(dynamic))
+    if missing:
+        return {}, (f"beside [project], setuptools 69 and later ignore them unless project.dynamic lists "
+                    f"{', '.join(missing)}, while 61 to 68 install them")
+    return programs, None
+
+
+def _distributions(lines) -> list[str]:
+    """The canonical distribution names of the requirement `lines` (PEP 508, `packaging`), those it parses."""
+    names = set()
+    for line in lines if isinstance(lines, list) else ():
+        try:
+            names.add(canonicalize_name(Requirement(line).name))
+        except (InvalidRequirement, TypeError):
+            continue
+    return sorted(names)
+
+
+def _setup_list(value: str) -> list[str]:
+    """A list value of setup.cfg as setuptools splits it: by line, else by comma. Its own `setupcfg._parse_list` is not
+    imported: setuptools is no dependency of Daodan on the host."""
+    return [chunk.strip() for chunk in (value.splitlines() if "\n" in value else value.split(",")) if chunk.strip()]
 
 
 def _entry_points_unread(rel: str, why: str) -> dict:
@@ -144,7 +214,8 @@ def _origins(data: dict) -> set:
 
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
-    setup_tables = {}  # root -> the tables setuptools takes from setup.cfg and setup() there (`_setup_tables`)
+    projects, setup_points = {}, {}  # root -> its pyproject.toml; root -> (file, where, programs) of setup.cfg or setup()
+    setup_files = {}  # root -> (file, its requirement groups) of each setup.cfg and setup.py that declares some
     configs, gaps, starts, packages = {}, [], [], []
     locked = python_manifests.uv_manifests(inventory)
 
@@ -184,7 +255,13 @@ def run(context):
                 if mapping:
                     config["package_dir"] = mapping
                 project = python_manifests.table(data.get("project"))
-                setup_tables[root] = _setup_tables(data)
+                projects[root] = data
+                extras = project.get("optional-dependencies")
+                for extra, lines in (extras if isinstance(extras, dict) else {}).items():
+                    config.setdefault("extras", {})[canonicalize_name(extra)] = _distributions(lines)
+                setuptools = python_manifests.table(python_manifests.table(data.get("tool")).get("setuptools"))
+                if python_manifests.table(setuptools.get("dynamic")).get("entry-points"):
+                    gaps.append(_entry_points_unread(rel, "a file tool.setuptools.dynamic.entry-points points to"))
                 for table in ("scripts", "gui-scripts"):
                     if isinstance(project.get(table), dict):
                         declare(root, rel, f"project.{table}", table, project[table])
@@ -197,36 +274,39 @@ def run(context):
             elif name == "setup.cfg":
                 parser, groups = python_manifests.document(inventory, rel, text)
                 if parser.has_section("options.entry_points"):
-                    for table, programs in _entry_points(dict(parser.items("options.entry_points"))).items():
-                        if table in setup_tables.get(root, GROUPS.values()):
-                            declare(root, rel, f"options.entry_points.{table}", table, programs)
+                    setup_points[root] = (rel, "options.entry_points", _entry_points({
+                        group: _setup_list(value) for group, value in parser.items("options.entry_points")}))
                 if parser.has_option("options", "entry_points"):
                     gaps.append(_entry_points_unread(rel, "a file it points to"))
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
-                value = parser.get("options", "package_dir", fallback="")
-                chunks = value.splitlines() if "\n" in value else value.split(",")
                 mapping = {}
-                for item in filter(str.strip, chunks):
+                for item in _setup_list(parser.get("options", "package_dir", fallback="")):
                     key, path = item.split("=", 1)
                     mapping[key.strip()] = path.strip()
                 if mapping:
                     config.setdefault("package_dir", mapping)
                 found = [mapping[""]] if "" in mapping else []
                 origins = {requirement(line) for _where, items in groups for line in items} - {None}
+                if any(items for _where, items in groups):
+                    setup_files.setdefault(root, []).append((rel, groups))
             else:
                 values = python_manifests.document(inventory, rel, text)
                 groups = list(python_manifests.setup_groups(values))
                 if "entry_points" in values:
+                    if values["entry_points"]:  # setup()'s, any group, in place of setup.cfg's: even unreadable
+                        setup_points[root] = (rel, "setup.entry_points", {})
                     declared = _entry_points(values["entry_points"])
                     if declared is None:
+                        setup_points[root] = (rel, "setup.entry_points", {})
                         gaps.append(_entry_points_unread(rel, "computed by setup.py"))
-                    for table, programs in (declared or {}).items():
-                        if table in setup_tables.get(root, GROUPS.values()):
-                            declare(root, rel, f"setup.entry_points.{table}", table, programs)
+                    elif declared:
+                        setup_points[root] = (rel, "setup.entry_points", declared)
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
+                if any(_strings(items) for _, items in groups):
+                    setup_files.setdefault(root, []).append((rel, groups))
                 mapping = values.get("package_dir", {})
                 if not isinstance(mapping, dict) or not all(isinstance(k, str) and isinstance(v, str)
                                                             for k, v in mapping.items()):
@@ -244,6 +324,36 @@ def run(context):
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
         registries.setdefault(root, set()).update(origins)
+    for root, files in setup_files.items():
+        read, differ = _setup_requirements(projects.get(root))
+        for rel, groups in sorted(files):
+            keyed = [(where.split(".")[1], items) for where, items in groups if _strings(items)]
+            lines = sorted({item for key, items in keyed if key in read and isinstance(items, list)
+                            for item in items if isinstance(item, str)})
+            if any(key in read for key, _items in keyed):
+                configs[root].setdefault("setup_requirements", []).append(rel)
+                configs[root].setdefault("wheel_requirements", {})[rel] = lines
+            for parts, items in ((where.split(".", 2), items) for where, items in groups if "extras_require" in read):
+                if len(parts) == 3 and parts[1] == "extras_require":
+                    extra_name = parts[2].partition(":")[0].strip()  # strip setuptools `:marker` suffixes
+                    if not extra_name:
+                        continue
+                    extra_key = canonicalize_name(extra_name)
+                    extras_map = configs[root].setdefault("extras", {})
+                    extras_map[extra_key] = sorted({*extras_map.get(extra_key, ()), *_distributions(items)})
+            if split := sorted({key for key, _items in keyed if key in differ}):
+                fields = ", ".join(REQUIREMENT_FIELDS[key] for key in split)
+                gaps.append({"kind": "manifest_partial", "path": rel, "cause": "requirements not read",
+                             "detail": f"The {', '.join(split)} {rel} declares are not installed for the analysis: "
+                                       f"beside [project], setuptools 69 and later ignore them unless project.dynamic "
+                                       f"lists {fields}, while 61 to 68 install them.",
+                             "remedy": f"List {fields} in project.dynamic, or declare them in [project]."})
+    for root, (rel, where, programs) in sorted(setup_points.items()):
+        kept, why = _setup_programs(projects.get(root), programs)
+        if why:
+            gaps.append(_entry_points_unread(rel, why))
+        for table, found in kept.items():
+            declare(root, rel, f"{where}.{table}", table, found)
     units = [{"root": root, "kind": "python-project", **({"source_roots": sorted(found)} if found else {}),
               **({"config": configs[root]} if configs[root] else {}),
               **({"registries": sorted(registries[root])} if registries[root] else {})}

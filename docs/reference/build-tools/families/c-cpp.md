@@ -93,6 +93,9 @@ Ninja `1.13.2` is the wheel published on PyPI, checked by SHA-256 (`premap/meson
   `.github/workflows/libraries.yml` rebuilds it every week.
 - A library keeps the packages of the first Ubuntu component that ships it (`main`, `restricted`, `universe`,
   `multiverse`). More than one package is a choice Daodan does not make.
+- The table also holds each typelib a package puts in the `girepository-1.0` folder of one of the loader's folders,
+  where GObject Introspection looks for it. The [Python family](python.md#restore-restores) reads those rows on the
+  host for a PyGObject project (`libraries.packages`).
 - It is used in the preparation of a module that starts on a desktop screen (`preparation/display.py`): after the
   restores, `ldd` lists what the shared objects under `/work`, the Python environments and the run's home need and
   the loader does not find; `apt-get` installs the packages the table names.

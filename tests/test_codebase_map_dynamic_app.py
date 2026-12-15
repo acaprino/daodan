@@ -625,7 +625,7 @@ def test_requested_outputs_cover_the_whole_execution_and_preserve_original_modul
     ]}
     assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
         "app-1.json", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
-        "app-3.json", "driver-3.log", "app-4.json", "driver-4.log",
+        "app-3.json", "driver-3.log", "window-3.json", "app-4.json", "driver-4.log",  # a window's reading
     ]}
 
 
@@ -1129,8 +1129,27 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         encoding="utf-8")
     entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
     assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
-    assert gap["kind"] == app.WINDOW_GAP and "the window is not explored" in gap["detail"]
+    assert gap["kind"] == app.WINDOW_GAP and "the window reader gave no reading of it" in gap["detail"]
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
+    # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
+    # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
+    save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
+    redacted = {**save, "name": "a" * 115 + "[redacted]"}
+    for reading, counted, said in [
+        ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
+         {"read": 7, "controls": 1}, "1 with an action, and none is pressed: a press runs only under the call recorder"),
+        ({"apps": 2, "nodes": 2, "controls": [save]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+        ({"apps": 1, "nodes": 2, "controls": [redacted]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+        ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0}, "put no element of it"),
+        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+        ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
+        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
+    ]:
+        (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
+        read, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
+        assert read == {**entry, **counted} and gap["kind"] == app.WINDOW_GAP and said in gap["detail"], gap
 
 
 PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
@@ -1154,24 +1173,208 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
                      "startup-0.json": json.dumps({"sites": [SITE, {"file": "main.py", "line": "1"}]})},
                     {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     seen = observe(tmp_path, played, planned["apps"])
-    assert seen["sites"] == [SITE] and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
+    assert seen["sites"] == {".": [SITE]} and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
     assert f"{app.IN}/{app.python_tests.RECORDER.name}" in played.inputs
+    # where the exploration is asked the driver also presses what the window reader read, with the time for it, and
+    # writes a page's exploration: its totals are on the app, its gaps the run's, and no gap says nothing was pressed
+    asked = {**planned, "explore": True}
+    [line] = [line for line in app.scripts(asked, [])[1].splitlines() if "app.cjs" in line]
+    assert f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60} " in line
+    assert "explore-0.json" in app._ordinary_outputs(asked) and "explore-0.json" not in app._ordinary_outputs(planned)
+    save = {"role": "push button", "name": "Save", "actions": ["click"], "path": [0, 0, 1]}
+    pressed = {"role": "push button", "name": "Save", "occurrence": 0, "state": "pressed", "action": "click",
+               "server_sites": [SITE]}
+    totals = {"pages": 1, "controls": 1, "pressed": 1, "skipped": 0, "failed": 0, "recorded": 1}
+    closed = {"kind": app.WINDOW_GAP, "controls": 2, "detail": "the press of \"Quit\" (push button) ended the app"}
+    files = {"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+             "startup-0.json": json.dumps({"sites": [SITE], "answered": True}),
+             "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
+    for explored, fields, gaps in [
+        ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
+         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+        ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
+         {"explored": {**totals, "controls": 0, "pressed": 0}}, "none of the 0 a press is the use of was pressed"),
+        (None, {}, "none was pressed: the driver gave no result of the presses"),
+    ]:
+        played = Played({**files, **({"explore-0.json": json.dumps(explored)} if explored else {})},
+                        {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+        seen = observe(tmp_path, played, planned["apps"], explore=True)
+        assert {key: seen["apps"][0].get(key) for key in ("read", "controls", *fields)} == {"read": 7, "controls": 1, **fields}
+        if isinstance(gaps, str):
+            [gap] = seen["gaps"]
+            assert gap["kind"] == app.WINDOW_GAP and gaps in gap["detail"], gap
+        else:
+            assert seen["gaps"] == gaps
 
 
 @pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
-                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code")])
+                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code"),
+                                       ('{"sites": [], "x": ' + "[" * 100_000 + "]" * 100_000 + "}", "no readable startup record"),
+                                       ('{"sites": [', "no readable startup record")])
 def test_a_python_window_whose_recorder_gave_no_call_is_said_with_why(tmp_path, said, why):
-    """A recorder that answered with no call gives empty `sites`, which replace the calls of an earlier start; one
-    that did not answer gives none, and those calls stay."""
+    """A recorder that answered with no call gives its folder empty `sites`, which replace the calls of an earlier
+    start; one that did not answer, or a file no recorder wrote (nested past what the parser descends), gives none,
+    and those calls stay."""
+    text = said if isinstance(said, str) else json.dumps(said)
     played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
-                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+                     "startup-0.json": text}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     planned = app.plan({"starts": [PY_WINDOW]})
     _prepare, execute = app.scripts(planned, [])
     [line] = [line for line in execute.splitlines() if "app.cjs" in line]
     assert f"timeout -k 30 {2 * app.READY + 60} " in line  # the calls may take as long as the window
     seen = observe(tmp_path, played, planned["apps"], explore=True)
-    assert seen.get("sites", "none") == ([] if said["answered"] else "none") and seen["apps"][0]["startup"] == 0
+    answered = isinstance(said, dict) and said["answered"]
+    assert seen.get("sites", "none") == ({".": []} if answered else "none") and seen["apps"][0]["startup"] == 0
     assert [gap["kind"] for gap in seen["gaps"]] == [app.WINDOW_GAP, app.UNRECORDED] and why in seen["gaps"][1]["detail"]
+
+
+@pytest.mark.parametrize("sites", [[SITE], []])
+def test_a_window_whose_recorded_processes_did_not_all_answer_says_so_and_replaces_no_earlier_call(tmp_path, sites):
+    said = {"sites": sites, "answered": True, "waited": 2, "unanswered": 1}
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, app.plan({"starts": [PY_WINDOW]})["apps"])
+    assert "sites" not in seen and [gap["kind"] for gap in seen["gaps"]] == [app.UNRECORDED]
+    assert "1 of its recorded processes did not answer in 2 s" in seen["gaps"][0]["detail"]
+
+
+def test_each_window_s_start_calls_replace_only_those_the_same_start_gave(tmp_path):
+    """`startup` keeps the calls by folder for a snapshot: a folder whose recorder answered replaces its own, even with
+    none; a folder not run now, or whose recorder did not answer, keeps its; another snapshot keeps nothing."""
+    other = {**SITE, "file": "b/main.py"}
+    assert app.startup(tmp_path, "d", {".": [SITE]}) == [SITE]
+    assert app.startup(tmp_path, "d", {"b": [other]}) == app.python_tests.merged([SITE, other])
+    assert app.startup(tmp_path, "d", {".": []}) == [other]
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    # Corrupt JSON or malformed cached folder entries recover cleanly instead of raising TypeError.
+    (tmp_path / "startup.json").write_text("{bad", encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    (tmp_path / "startup.json").write_text(
+        json.dumps({"digest": "e", "starts": {"bad": "not-a-list", "x": [{"bad": 1}]}}), encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+
+
+def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypatch, capsys):
+    """`window_reader` caps role/name/actions at LETTERS, halts both loops at NODES, respects DEPTH,
+    validates against `app.WINDOW_READING`, and retries transient `GLib.Error` until deadline."""
+    import types
+    from daodan.core.dynamic import window_reader
+
+    class FakeGLibError(Exception):
+        pass
+
+    class FakeNode:
+        def __init__(self, role: str, name: str, actions=(), children=(), fail_desc=False):
+            self._role, self._name, self._actions, self._children, self._fail_desc = role, name, actions, children, fail_desc
+
+        def get_child_count(self):
+            return len(self._children)
+
+        def get_child_at_index(self, index):
+            return self._children[index]
+
+        def get_action_iface(self):
+            return bool(self._actions)
+
+        def get_n_actions(self):
+            return len(self._actions)
+
+        def get_action_name(self, index):
+            return self._actions[index]
+
+        def get_role_name(self):
+            if self._fail_desc:
+                raise FakeGLibError("gone")
+            return self._role
+
+        def get_name(self):
+            return self._name
+
+    class FakeDesktop:
+        def __init__(self, apps, fail_second=False):
+            self._apps, self._fail_second, self.cleared = apps, fail_second, 0
+
+        def clear_cache(self):
+            self.cleared += 1
+
+        def get_child_count(self):
+            return len(self._apps)
+
+        def get_child_at_index(self, index):
+            if self._fail_second and index > 0:
+                raise AssertionError("outer loop continued querying apps after NODES cut")
+            return self._apps[index]
+
+    fake_gi = types.ModuleType("gi")
+    fake_repo = types.ModuleType("gi.repository")
+    fake_repo.GLib = types.SimpleNamespace(Error=FakeGLibError)
+    fake_gi.repository = fake_repo
+    fake_gi.require_version = lambda *_args: None
+    monkeypatch.setitem(sys.modules, "gi", fake_gi)
+    monkeypatch.setitem(sys.modules, "gi.repository", fake_repo)
+
+    long_node = FakeNode("r" * 200, "n" * 200, actions=["a" * 200, ""])
+    assert window_reader.described(long_node) == ("r" * window_reader.LETTERS, "n" * window_reader.LETTERS, ["a" * window_reader.LETTERS])
+    assert window_reader.described(FakeNode("btn", "x", fail_desc=True)) is None
+
+    deep_leaf = FakeNode("label", "too-deep")
+    child_ok = FakeNode("push button", "Save", actions=["Press"], children=[deep_leaf])
+    app0 = FakeNode("application", "app", children=[child_ok, FakeNode("push button", "Extra", actions=["Press"]), FakeNode("label", "cut")])
+    desktop = FakeDesktop([app0, FakeNode("application", "second")], fail_second=True)
+    monkeypatch.setattr(window_reader, "NODES", 3)
+    monkeypatch.setattr(window_reader, "DEPTH", 2)
+    reading = window_reader.read(desktop)
+    assert reading["cut"] is True and reading["nodes"] == 3 and desktop.cleared == 1
+    assert [c["name"] for c in reading["controls"]] == ["Save", "Extra"]
+    out_file = tmp_path / "window-0.json"
+    out_file.write_text(json.dumps(reading), encoding="utf-8")
+    assert runner_module.checked_json(out_file, app.WINDOW_READING) == reading
+
+    monkeypatch.setattr(window_reader, "NODES", 3000)
+    monkeypatch.setattr(window_reader.time, "sleep", lambda _s: None)
+    ready_desktop = FakeDesktop([FakeNode("application", "app", children=[FakeNode("push button", "Save", actions=["Press"])])])
+    attempts = [0]
+
+    def get_desktop(_idx):
+        attempts[0] += 1
+        if attempts[0] == 1:
+            raise FakeGLibError("bus starting")
+        return ready_desktop
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=get_desktop)
+    assert window_reader.main(5.0) == 0
+    said = json.loads(capsys.readouterr().out)
+    assert attempts[0] == 2 and said["nodes"] == 2 and said["controls"][0]["name"] == "Save"
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=lambda _idx: (_ for _ in ()).throw(FakeGLibError("bus gone")))
+    assert window_reader.main(0.0) == 0
+    assert json.loads(capsys.readouterr().out) == {"failed": "bus gone"}
+
+
+def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_change(tmp_path, monkeypatch):
+    record = {
+        "starts": [PY_WINDOW],
+        "packages": [{"ecosystem": "pypi", "name": "PyGObject", "declared_in": "pyproject.toml#L4"}],
+    }
+    planned = app.plan(record)
+    assert planned["source_builds"] == [{"name": "pygobject", "declared_in": "pyproject.toml#L4"}]
+
+    reader = tmp_path / "window_reader.py"
+    reader.write_bytes(runner_module.WINDOW_READER.read_bytes())
+    monkeypatch.setattr(runner_module, "WINDOW_READER", reader)
+    calls = [0]
+
+    def fake_observe(*_args, **_kwargs):
+        calls[0] += 1
+        return {"state": "ran", "apps": [{"state": "ready"}], "gaps": []}
+
+    with mock.patch.object(app, "observe", fake_observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        second = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 1 and not first.get("reused") and second.get("reused") is True
+        reader.write_text("# changed window reader\n", encoding="utf-8")
+        third = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 2 and not third.get("reused")
 
 
 MARK = """const [driver, dir] = process.argv.slice(-2);
@@ -1196,6 +1399,81 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
                           timeout=30, check=True)
     said = json.loads(done.stdout.strip().splitlines()[-1])
     assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+
+
+PRESSES = """const { pressWindow } = require(process.argv.at(-1));
+const control = (role, name, path) => ({ role, name, actions: ['click'], path });
+const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
+  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('push button', 'Quit', [0, 0, 3]),
+  control('check box', 'Remember', [0, 0, 4])] };
+const app = { ended: null }, marks = [];
+const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }
+  : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
+const ask = async ([, asked]) => {
+  const { name, path } = JSON.parse(asked);
+  if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
+  if (name === 'Quit') app.ended = { code: 0, signal: null };
+  return { pressed: true, action: 'click', path };
+};
+pressWindow(reading, recorder, app, 'Shop', ask).then(found => console.log(JSON.stringify(found)));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_the_app():
+    """`pressWindow` (`app.cjs`), with a recorder and a reader of the test's: only the roles a press is the use of,
+    each between two marks, the same name twice told apart; a control that is gone is `failed`, the press that ends
+    the app says so and the controls after it are `skipped`. The result is a page of an exploration."""
+    import jsonschema
+    done = subprocess.run(["node", "-e", PRESSES, "--", str(app.DRIVER)], capture_output=True, text=True, timeout=30,
+                          check=True)
+    found = json.loads(done.stdout.strip().splitlines()[-1])
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid(found)
+    [page] = found["pages"]
+    assert (page["url"], page["title"]) == ("window:/", "Shop")
+    assert [(one["name"], one["occurrence"], one["state"], one.get("reason")) for one in page["controls"]] == [
+        ("Save", 0, "pressed", None), ("Save", 1, "pressed", None), ("Gone", 0, "failed", "not_found_again"),
+        ("Quit", 0, "pressed", None), ("Remember", 0, "skipped", "app_closed")]
+    first, _second, _gone, quit_, _last = page["controls"]
+    assert first["server_sites"] == [{"file": "main.py", "line": 1}] and first["server_python"] == "3.13"
+    assert quit_["closed_the_app"] is True and "server_sites" not in quit_
+    assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
+    [gap] = found["gaps"]
+    assert gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and 'the press of "Quit"' in gap["detail"]
+
+
+RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
+process.on('SIGUSR2', () => { if (process.env.ANSWER) fs.writeFileSync(path.join(dir,
+  `interval-${fs.readFileSync(path.join(dir, 'seq'), 'utf8')}-${process.pid}.json`), '{"sites": []}'); });
+fs.writeFileSync(path.join(dir, `ready-${process.pid}`), '');
+setInterval(() => {}, 1000);
+"""
+GROUP = """const { spawn } = require('child_process'), [script, dir] = process.argv.slice(1);
+for (const answer of ['1', '']) spawn(process.execPath, ['-e', script, dir], { env: { ...process.env, ANSWER: answer },
+                                                                              stdio: 'inherit' });
+setInterval(() => {}, 1000);
+"""
+SILENT = """const [driver, dir, group, script] = process.argv.slice(-4);
+const { makeRecorder } = require(driver), fs = require('fs');
+const { spawn } = require('child_process');
+const child = spawn(process.execPath, ['-e', group, script, dir], { detached: true, stdio: 'inherit' });
+const app = { child, text: '', ended: null };
+const ready = () => fs.readdirSync(dir).filter(name => name.startsWith('ready-')).length === 2;
+const poll = setInterval(async () => {
+  if (!ready()) return;
+  clearInterval(poll);
+  const marked = await makeRecorder(app, dir).mark(1500);
+  process.kill(-child.pid, 'SIGKILL');
+  console.log(JSON.stringify({ ok: marked.ok, unanswered: marked.unanswered }));
+}, 50);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_mark_counts_a_recorded_process_that_did_not_answer_while_another_did(tmp_path):
+    done = subprocess.run(["node", "-e", SILENT, "--", str(app.DRIVER), str(tmp_path), GROUP, RECORDED],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout.strip().splitlines()[-1]) == {"ok": True, "unanswered": 1}
 
 
 def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
@@ -1248,7 +1526,12 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
     prepare, execute = app.scripts(planned, [])
     assert "python3-tk" in prepare and "playwright" not in prepare
-    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + 60} {preparation.display.PRIVATE_SCREEN} " in execute
+    assert (f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60}"
+            f" {preparation.display.PRIVATE_SCREEN} ") in execute
+    # a session bus of its own, and Qt told to put its windows on the accessibility bus
+    assert preparation.display.PRIVATE_SCREEN.startswith(
+        f"env {preparation.display.ACCESSIBLE} dbus-run-session -- xvfb-run ")
+    assert {"dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0"} <= set(prepare.split())
     out, site = tmp_path / "out", tmp_path / "site"
     # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
     # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
@@ -1259,11 +1542,13 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
                     str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
                    env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_APP_ENV": json.dumps(recorder)},
-                   check=True, timeout=60)
+                   check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP] + ([] if recorded else [app.UNRECORDED]), gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
+    # the window reader ran on the start's own session bus: Tk puts nothing there, Qt's tree is the toolkit's to give
+    assert "read" in result and (title != "Daodan Tk test" or result["read"] == 0), result
     if not recorded:  # said, not passed: the part below is what this test is for
         pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
     # Qt waits in C: the recorder's thread answers, not the signal's handler
@@ -2074,6 +2359,18 @@ def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path, witho
     assert [(row["pages"], row["passive_gap"]) for row in rows] == [([], "passive_scan_not_started")]
     gaps = []
     assert passive.bind(rows, [], gaps) == [] and gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+
+
+def test_the_exploration_gives_the_step_the_calls_of_every_window_s_start_kept_for_its_snapshot(tmp_path):
+    from daodan.core import observed_entries
+    record = {"starts": [PY_WINDOW]}
+    seen = {"state": "ran", "apps": [{"state": "ready"}], "gaps": [], "sites": {".": [SITE]}}
+    with mock.patch.object(app, "observe", lambda *args, **kwargs: dict(seen)):
+        explored = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                               picked=dynamic.preselected(dynamic.offered(None, record)))
+    assert explored["sites"] == [SITE]
+    held = json.loads((tmp_path / "runs" / "startup.json").read_text(encoding="utf-8"))
+    assert held == {"digest": observed_entries.exploration_digest("snapshot", record), "starts": {".": [SITE]}}
 
 
 def test_a_requested_start_that_is_not_started_keeps_its_passive_gap(tmp_path):

@@ -490,8 +490,8 @@ def python_runs(record: dict) -> list[dict]:
     """The indexer stage's Python runs: one per outermost Python root, a `python-project` unit or a uv
     workspace that no other one holds, the units inside folded into it (one run reads its whole folder). Each
     run: `root` ('' for the project's root), `name` (the outer unit's, None for a virtual workspace),
-    `manifests` (the files declaring the packages of every folded unit: manifests, requirements files, `uv.lock`
-    where uv read one), `wheel_requirements` (pip's registry requirements by file), `source_roots` (declared
+    `manifests` (the files declaring the packages of every folded unit: manifests, requirements files, the setup.cfg
+    and setup.py setuptools reads beside them, `uv.lock` where uv read one), `wheel_requirements` (pip's registry requirements by file), `source_roots` (declared
     ones, relative to the run's root)."""
     units = [u for u in record.get("units", []) if u["kind"] == "python-project"]
     workspaces = [w for w in record.get("workspace", []) if w.get("tool") == "uv"]
@@ -508,6 +508,8 @@ def python_runs(record: dict) -> list[dict]:
         held = [u for u in units if _inside(u["root"], root)]
         manifests = {u["manifest"] for u in held if u.get("manifest")}
         manifests |= {rel for u in held for rel in (u.get("config") or {}).get("requirements", [])}
+        # the setup.cfg and setup.py whose requirements setuptools reads beside the unit's pyproject.toml (`python_build`)
+        manifests |= {rel for u in held for rel in (u.get("config") or {}).get("setup_requirements", [])}
         wheels = {rel: lines for u in held for rel, lines in (u.get("config") or {}).get("wheel_requirements", {}).items()}
         locked = [w["root"] for w in workspaces if _inside(w["root"], root)]
         locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u.get("sources", ()))

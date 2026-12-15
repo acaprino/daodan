@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gaphor/gaphor",
+  "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
+  "licence": "Apache-2.0",
+  "why": "GTK 4 (PyGObject, libadwaita) modeling tool started from a [project.scripts] entry point (pyproject.toml:52) whose function finds its command through entry points (gaphor/main.py:23); it declares pycairo and PyGObject (pyproject.toml:37-38), which pip builds from source: the second PyGObject case beside gtimelog, for the system packages of the toolkit."
+}

@@ -45,6 +45,9 @@ uv venv -q --python python3 /daodan/state/tools/poetry \
 Step 7 (`RESTORES["poetry"]`, `python_interpreter`):
 
 ```sh
+# for a module the runner prepares (`project_line`): where the path holds no Python for the project, Poetry is given
+# the one uv picks for it, downloaded first when none is installed (`POETRY_PYTHON`)
+uv python find --no-managed-python || poetry env use "$(uv python find)"
 poetry install --no-root --no-interaction
 "$(cd /work/<folder> && poetry env info -e)"   # the interpreter every later command uses
 ```
@@ -77,8 +80,8 @@ interpreter, as in the [family](families/python.md#restore-restores).
   `group.*.dependencies`), with no version.
 - A `directory` or `file` source of `poetry.lock` whose path is absolute or leaves the copy:
   `local_dependency_refused`.
-- The interpreter is not uv's choice: a stated range that excludes the image's Python and names no version is
-  `python_unavailable`.
+- For the tests under the recorder the interpreter is not uv's choice: a stated range that excludes the image's
+  Python and names no version is `python_unavailable`.
 
 ## Tests
 

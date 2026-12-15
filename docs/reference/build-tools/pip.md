@@ -58,7 +58,7 @@ uv venv -q --python python3 "/daodan/state/venvs/$f" \
 uv pip install -q --python "/daodan/state/venvs/$f" $a --overrides /daodan/state/without-vcs.txt
 ```
 
-For a module the step 7 runner prepares (a start, a build or a verified test), the first command is
+For a module the step 7 runner prepares (a start, a build or a test, verified or not), the first command is
 `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed "/daodan/state/venvs/$f"` (`project_line`). `releases.astral.sh`
 is opened beside the registries only when one of the module's tests is verified.
 

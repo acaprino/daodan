@@ -31,6 +31,7 @@ from daodan.core.dynamic import module_runtime
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
+WINDOW_READER = Path(__file__).with_name("window_reader.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
@@ -1002,7 +1003,7 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
+                **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER)}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
                 **{f"{IN}/{name}": file for name, file in (others.get("inputs") or {}).items()},

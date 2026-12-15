@@ -19,5 +19,5 @@ def proposed(manifest, record, *, ui_record=None):
         ui_record = ui_context.recorded(manifest)
     from daodan.core.script_discovery import launchers
 
-    record = ui_context.merge_proposed_starts(launchers.desktop(manifest, record), ui_record)
+    record = ui_context.merge_proposed_starts(launchers.surfaces(manifest, record), ui_record)
     return commands.merged(record, commands.recorded(manifest))

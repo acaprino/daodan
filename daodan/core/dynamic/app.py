@@ -6,7 +6,8 @@ Delegates the generic container process lifecycle (`builds`, `starts`, restores,
 - Playwright/Chromium headless exploration (`explore.cjs`, `login_wall.cjs`, `webkit.cjs`)
 - server/client interval call joining (`_join_control_calls`) and observed-controls caching (`record`, `explore`).
 - the calls a Python desktop app makes until its window shows (`_window_recorded`): `app.cjs` marks them once, in
-  `startup-<n>.json`, and `observe` gives them as `sites`, which the dynamic step joins on the graph as the tests' are.
+  `startup-<n>.json`, and `observe` gives them as `sites`, by folder, which the dynamic step joins on the graph as the
+  tests' are; each start's replace only those the same start gave, kept per snapshot (`startup`).
 
 CPU and memory: every build and start of a run, a Python window under the recorder too, has the run's limits
 (`runner.shape`, the person's `container.shape`, given to the container by `runner.run_processes`); the recorder
@@ -27,7 +28,7 @@ import shlex
 import sqlite3
 from pathlib import Path
 
-from daodan.core import preparation
+from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
 from daodan.core.dynamic import module_runtime, passive_run, runner, zap
@@ -89,11 +90,34 @@ EXPLORE = 900
 ACTIVE = ("web", "webview", "desktop")
 # Run only where a start or the UI detector states it: a toolkit among a module's technologies says that its files use
 # it (an import too, `stack_recognition.imports`), not that the module's start opens a window. A start whose program
-# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's no-UI.
+# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's targets
+# for its folder (`stated`).
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
-WINDOW_GAP = "window_not_explored"  # a native window that opened: no reader of its interface exists yet
+# A native window that opened and of which no control was pressed (its toolkit gave none, or no recorder ran), or
+# whose presses stopped when one ended the app (`app.cjs`, `pressWindow`).
+WINDOW_GAP = "window_not_explored"
+WINDOW_PRESS = 300  # seconds a window's presses may add to its driver: above `WINDOW_LIMITS.seconds` of `app.cjs`
+# What the window reader says of a start's windows (`window_reader.py`, through `app.cjs`: `window-<n>.json`). The
+# project's processes share the output folder, so the file is checked before use (`runner.checked_json`). maxLength
+# gives headroom above `window_reader.LETTERS` (120) so Kiri's `[redacted]` substitutions cannot invalidate the file.
+WINDOW_READING = {
+    "type": "object", "required": ["apps", "nodes", "controls"],
+    "properties": {
+        "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
+        "cut": {"type": "boolean"},
+        "controls": {"type": "array", "maxItems": 300, "items": {
+            "type": "object", "required": ["role", "name", "actions"],
+            "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
+                           "actions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
+                           "path": {"type": "array", "items": {"type": "integer"}}}}},
+    },
+}
+WINDOW_FAILED = {
+    "type": "object", "required": ["failed"],
+    "properties": {"failed": {"type": "string", "maxLength": 4096}},
+}
 UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
 REMEDY = (
@@ -177,6 +201,16 @@ def surfaces(units: list[dict], ui_record: dict | None = None, *, shown: bool = 
             if found:
                 held[root] = sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one))
     return held
+
+
+def stated(entry: dict, ui_by_root: dict | None) -> str | None:
+    """The surface `entry` states: one a file or a person writes; one its program reaches (`reaches`,
+    `script_discovery.launchers`) only where `ui.json` did not run or gives that surface to its folder."""
+    on = entry.get("surface")
+    if on and entry.get("reaches") and ui_by_root is not None:
+        targets = ui_by_root.get(posixpath.normpath(entry.get("root") or "."), ())
+        return on if any(target.get("surface") == on for target in targets) else None
+    return on
 
 
 def surface(entry: dict, held: dict[str, list[str]]) -> str:
@@ -375,13 +409,13 @@ def plan(
     zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
-        stated = entry.get("surface") and not entry.get("reaches")  # a surface a file or a person states
-        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not stated
+        own = stated(entry, ui_by_root)
+        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not own
         if is_no_ui:
             no_ui_roots.append(norm_root)
             if explore and not verify:
                 continue
-        on = None if is_no_ui else surface(entry, held)
+        on = None if is_no_ui else surface({**entry, "surface": own}, held)
         requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
         # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
         # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
@@ -399,7 +433,7 @@ def plan(
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
         if not is_no_ui and on not in ACTIVE:
-            if entry.get("surface"):
+            if own:
                 gaps.append({
                     "kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
                     "detail": (
@@ -461,10 +495,10 @@ def plan(
                     and (posixpath.dirname(gap["path"]) or ".") in active)
     left_out = {
         posixpath.normpath(root or ".") for root, entry in preselected.items()
-        if root not in starts and surface(entry, held) in ACTIVE
+        if root not in starts and surface({**entry, "surface": stated(entry, ui_by_root)}, held) in ACTIVE
     }
     quiet = {
-        posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE
+        posixpath.normpath(root or ".") for root, entry in starts.items() if stated(entry, ui_by_root) in ACTIVE
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
@@ -482,6 +516,7 @@ def plan(
         "beside": beside,
         **({"passive_requested": True} if has_passive_request else {}),
         **({"no_ui": no_ui_roots} if no_ui_roots else {}),
+        **({"source_builds": built} if (built := preparation.python.source_builds(record.get("packages"))) else {}),
     }
 
 
@@ -496,45 +531,81 @@ def _app_explore(planned: dict, one: dict) -> bool:
 
 
 def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, asked: bool = True,
-                          kept: list[dict] | None = None, answered: list[bool] | None = None) -> tuple[dict, list[dict]]:
-    """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count, added
-    to `kept`; whether the recorder answered, added to `answered`; `UNRECORDED` where it gave no call), and, where
-    the exploration was asked, the gap that says nothing read it."""
+                          kept: dict[str, list[dict]] | None = None) -> tuple[dict, list[dict]]:
+    """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
+    `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
+    answer, whose earlier calls then stay), the controls the accessibility bus gave of it (`controls`, those that
+    offer an action; `read`, every accessible), and, where the exploration was asked, what its presses gave
+    (`explored`, the totals of `explore-<n>.json`, with the driver's gaps) or the gap that says why none was pressed."""
+    window_file = back / f"window-{number}.json"
+    reading = runner.checked_json(window_file, WINDOW_READING)
+    read = {"read": reading["nodes"], "controls": len(reading["controls"])} if reading else {}
+    explored = _exploration(back, number) if asked and _window_recorded(one) else None
+    totals = explored["totals"] if explored and isinstance(explored.get("totals"), dict) else None
+    if totals:
+        read["explored"] = totals
+    if totals and totals.get("pressed"):
+        said = None  # the driver's own gaps say what the presses left out
+    elif reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
+        why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
+               "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
+               "none is pressed: a press runs only under the call recorder of a Python app")
+        said = (f"the accessibility bus gave {reading['nodes']} elements of it, {len(reading['controls'])} with an "
+                f"action, and {why}")
+    elif reading:
+        said = ("its toolkit put no element of it on the accessibility bus (Tk, Kivy and Dear PyGui put none): "
+                "the window is not explored")
+    else:
+        failed = runner.checked_json(window_file, WINDOW_FAILED)
+        detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
+        why_no_reading = f" ({detail})" if detail else ""
+        said = f"the window reader gave no reading of it{why_no_reading}: the window is not explored"
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
-        "detail": (
-            f"{_command(one)} in {one['root']} opened its window on the desktop surface, whose interface the "
-            "exploration does not read yet: the window is not explored"
-        ),
-    }] if asked else []
+        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
+    }] if asked and said else []
+    gaps += [{"path": one["declared_in"], **item} for item in (explored or {}).get("gaps", ())]
     if not _window_recorded(one):
-        return {}, gaps
+        return read, gaps
     sites = _startup(back, number)
-    try:  # what `app.cjs` says of its mark: whether the recorder answered, and in how long
-        said = json.loads(_text(back / f"startup-{number}.json") or "{}")
-    except ValueError:
+    try:  # what `app.cjs` says of its mark; the folder is the project's too (`dynamic.recorded`)
+        said = dynamic.decoded(dynamic.recorded(back / f"startup-{number}.json"))
+    except (OSError, ValueError):
         said = {}
     said = said if isinstance(said, dict) else {}
-    if kept is not None:
-        kept.extend(sites)
-    if answered is not None:  # a recorder that did not answer says nothing of the calls an earlier start made
-        answered.append(said["answered"] if isinstance(said.get("answered"), bool) else bool(sites))
-    if not sites:
+    silent = said["unanswered"] if type(said.get("unanswered")) is int and said["unanswered"] > 0 else 0
+    # a recorder that did not answer, even one of several, says nothing of the calls an earlier start made
+    if kept is not None and not silent and (said["answered"] if isinstance(said.get("answered"), bool) else bool(sites)):
+        kept[posixpath.normpath(one["root"] or ".")] = sites
+    if silent:
+        gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
+                     "detail": f"{_command(one)} in {one['root']} opened its window and {silent} of its recorded "
+                               f"processes did not answer in {said.get('waited')} s: their calls are not recorded"})
+    elif not sites:
         waited = said.get("waited") if said.get("answered") is False else None
-        why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
-               "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
-               "take longer to write" if isinstance(waited, int) else
-               "its call recorder gave no call of the start: a start that runs no Python code of the project")
+        if type(waited) is int:
+            why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
+                   "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
+                   "take longer to write")
+        elif said.get("answered") is True:
+            why = "its call recorder gave no call of the start: a start that runs no Python code of the project"
+        else:
+            why = "its call recorder left no readable startup record"
         gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
                      "detail": f"{_command(one)} in {one['root']} opened its window and {why}"})
-    return {"startup": len(sites)}, gaps
+    return {"startup": len(sites), **read}, gaps
 
 
 def _window_recorded(one: dict) -> bool:
     """Whether `one` is a Python app ready on its window (`runner.by_window`), whose start runs under the call
     recorder: `app.cjs` asks it for the calls made until the window shows."""
     return runner.by_window(one) and _recorded(one) == "python"
+
+
+def _window_pressed(planned: dict, one: dict) -> bool:
+    """Whether the controls of `one`'s window are pressed: a recorded Python window whose exploration is asked."""
+    return _window_recorded(one) and _explore_asked(planned, one)
 
 
 def _startup(back: Path, number: int) -> list[dict]:
@@ -605,8 +676,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         )
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
         if not _app_explore(planned, one):  # a Python window's start runs under the recorder, with `app.cjs`
-            # its driver waits for the calls as long as for the window (`app.cjs`)
-            return {"pre_lines": pre_lines, "app_env": app_env, "extra_timeout": READY} if _window_recorded(one) else {}
+            # its driver waits for the calls as long as for the window, then presses what it read where that is asked
+            pressed = _window_pressed(planned, one)
+            return {"pre_lines": pre_lines, "app_env": app_env + ("DAODAN_PRESS_WINDOW=1 " if pressed else ""),
+                    "extra_timeout": READY + (WINDOW_PRESS if pressed else 0)} if _window_recorded(one) else {}
         seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
         more = f" {shlex.quote(json.dumps(seeds))}" + (f" {one['pilot']}" if one.get("pilot") else "")
         return {
@@ -710,6 +783,10 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
                 names.append(f"explore-{number}.json")
             elif _window_recorded(one):
                 names.append(f"startup-{number}.json")
+                if _window_pressed(run_plan, one):
+                    names.append(f"explore-{number}.json")
+            if runner.by_window(one):
+                names.append(f"window-{number}.json")
         if one.get("build") and not one.get("image"):
             names.append(f"build-{number}.log")
         names.extend(f"verify-{number}-{i}.log" for i in range(len(one.get("verify", ()))))
@@ -738,7 +815,8 @@ def _browser_run_options(run_plan: dict) -> dict:
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
         "registries": javascript.ARCHIVES if need_browser else (),
-        "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0),
+        "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
+        + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
         "keep_root": need_browser,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
            if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
@@ -757,15 +835,14 @@ def _browser_run_options(run_plan: dict) -> dict:
 
 def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=None) -> dict:
     """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True.
-    The result's `sites` are the calls the Python windows made until they showed (`_window_recorded`)."""
-    sites: list[dict] = []
-    recorded: list[bool] = []  # the Python windows whose recorder answered, with or without calls
+    The result's `sites` are the calls the Python windows made until they showed (`_window_recorded`), by folder,
+    where the recorder answered."""
+    sites: dict[str, list[dict]] = {}
 
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
             if runner.by_window(one):
-                return _window_extra_outcome(one, number, found, back, _explore_asked(run_plan, one), sites,
-                                             recorded)
+                return _window_extra_outcome(one, number, found, back, _explore_asked(run_plan, one), sites)
             return {}, []
         extra_fields, extra_gaps = _explore_extra_outcome(one, number, found, back)
         if "explored" in extra_fields:
@@ -795,8 +872,29 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
         extra_outcome=extra_outcome,
         report=report,
     )
-    # `sites` even empty where a recorder answered: the run replaces the calls an earlier start kept
-    return {**result, "sites": python_tests.merged(sites)} if any(recorded) else result
+    # a folder's `sites`, even empty, where its recorder answered: they replace the calls that start gave before
+    return {**result, "sites": sites} if sites else result
+
+
+def startup(folder: Path, digest: str, answered: dict[str, list[dict]]) -> list[dict]:
+    """The calls of every window's start until it showed, kept for snapshot `digest` (`startup.json` in `folder`,
+    Daodan's own): those of a folder whose recorder `answered` now replace that folder's, the others' stay."""
+    from daodan.core.run_store import _write_json_atomic
+    file = Path(folder) / "startup.json"
+    try:
+        raw = json.loads(file.read_text(encoding="utf-8"))
+        entries = raw["starts"] if isinstance(raw, dict) and raw.get("digest") == digest and isinstance(raw.get("starts"), dict) else {}
+        held = {
+            key: [site for site in found if dynamic.well_formed(site)]
+            for key, found in entries.items()
+            if isinstance(key, str) and isinstance(found, list)
+        }
+    except (OSError, ValueError, AttributeError):
+        held = {}
+    starts = {**held, **answered}
+    file.parent.mkdir(parents=True, exist_ok=True)
+    _write_json_atomic(file, {"digest": digest, "starts": starts})
+    return python_tests.merged([site for found in starts.values() for site in found])
 
 
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
@@ -1007,7 +1105,7 @@ def explore(
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
                  *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, javascript.RECORDER, python_tests.RECORDER,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, javascript.RECORDER, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
@@ -1030,6 +1128,8 @@ def explore(
         pass
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
+    if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
+        seen["sites"] = startup(folder, digest, seen["sites"])
     seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
     if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)

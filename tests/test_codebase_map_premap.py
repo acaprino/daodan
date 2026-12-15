@@ -512,7 +512,9 @@ def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_
 
 def test_the_indexes_and_the_url_dependencies_a_python_build_configuration_declares_are_registries(tmp_path):
     """pyproject.toml's direct references (dependencies, extras, groups), uv's and Poetry's indexes and their git
-    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out."""
+    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out. The setup.cfg
+    whose requirements setuptools reads goes to step 5's environment, with the fields it reads there alone, and one
+    setuptools' versions read differently is a gap."""
     pyproject = """[project]
 name = "svc"
 dependencies = ["mylib @ git+https://github.com/acme/mylib.git@v1", "click"]
@@ -535,9 +537,45 @@ url = "https://corp.example/simple"
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
-    _, _, record = build(tmp_path, "python_nested", extra={"svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n",
-                                                          "old/setup.cfg": setup, "old/old.py": "Y = 2\n"})
+    backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
+    extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
+    dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
+    _, _, record = build(tmp_path, "python_nested", extra={
+        "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": extras, "old/old.py": "Y = 2\n",
+        "tap/pyproject.toml": backend, "tap/setup.cfg": setup, "tap/tap.py": "Z = 3\n",
+        "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup,
+        "dyn/pyproject.toml": dynamic.format("dyn"), "dyn/setup.cfg": extras,
+        "pydyn/pyproject.toml": dynamic.format("pydyn"),
+        "pydyn/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'], extras_require={'gui': ['PySide6']})\n",
+        "pysetup/setup.py": (
+            "from setuptools import setup\n"
+            "setup(name='pysetup', extras_require={'gui': ['PySide6'], \"gui:sys_platform=='linux'\": ['PyQt6'],"
+            " \":python_version<'3.11'\": ['tomli']})\n"
+        ),
+        "pybare/pyproject.toml": '[project]\nname = "pybare"\n',
+        "pybare/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'])\n",
+        "filed/pyproject.toml": dynamic.format("filed") + '[tool.setuptools.dynamic]\ndependencies = {file = ["r.txt"]}\n',
+        "filed/setup.cfg": setup, "hatch/pyproject.toml": '[build-system]\nbuild-backend = "hatchling.build"\n',
+        "hatch/setup.cfg": setup, "bare/pyproject.toml": '[project]\nname = "bare"\n', "bare/setup.cfg": setup})
     units = by_root(record, "python-project")
+    # step 5's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
+    runs = {run["root"]: run for run in premap.python_runs(record)}
+    assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
+    old = "old @ git+https://hg.example.org/old"
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    assert runs["pysetup"]["wheel_requirements"] == {"pysetup/setup.py": ["PyQt6", "PySide6", "tomli"]}
+    # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
+    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
+    for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
+        assert f"{root}/setup.cfg" not in runs[root]["manifests"]
+    assert "pybare/setup.py" not in runs["pybare"]["manifests"]
+    # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads (markers stripped)
+    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"], units["pysetup"]["config"]["extras"]) == (
+        {"gui": ["pyside6"]}, {"dev": ["pytest"]}, {"gui": ["pyqt6", "pyside6"]})
+    # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
+    assert sorted(gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read") == [
+        "bare/setup.cfg", "pybare/setup.py"]
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
@@ -975,12 +1013,20 @@ def _renovate(tmp_path, files: dict, package_files: dict) -> dict:
 
 def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_package(tmp_path):
     """Poetry's `python`, Composer's `php`, pub's `dart` and `flutter`, global.json's SDK: the same file states
-    them as constraints. Not packages a unit uses: `rich` is one."""
-    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n'}
-    facts = _renovate(tmp_path, files, {"poetry": [{"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
-                                                    "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
-                                                             {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]}]})
-    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"}],
+    them as constraints. Not packages a unit uses: `rich` is one. Renovate's poetry manager reports no constraint for
+    a `[project]` table's `requires-python` and supersedes the manager that does (as on Gaphor): the reader states it
+    from the file; a poetry file without the field states none."""
+    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n',
+             "gui/pyproject.toml": '[project]\nname = "gui"\nrequires-python = ">=3.13,<3.16"\ndependencies = ["rich"]\n',
+             "old/pyproject.toml": '[tool.poetry]\nname = "old"\n[tool.poetry.dependencies]\nrich = "^13"\n'}
+    facts = _renovate(tmp_path, files, {"poetry": [
+        {"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
+         "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
+                  {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]},
+        {"packageFile": "gui/pyproject.toml", "extractedConstraints": {}, "deps": []},
+        {"packageFile": "old/pyproject.toml", "extractedConstraints": {}, "deps": []}]})
+    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"},
+                                    {"tool": "python", "version": ">=3.13,<3.16", "declared_in": "gui/pyproject.toml"}],
                      "packages": [{"ecosystem": "pypi", "name": "rich", "declared_in": "pyproject.toml",
                                    "version": "^13"}]}
 

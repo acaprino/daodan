@@ -68,7 +68,8 @@ so. It has its own record in `RUNS/app` and
 is reused on the same snapshot; the step's result says it as `app`: `{state, apps, kept}`. A Python app on the desktop
 surface starts under the call recorder (`app._window_recorded`): the calls it made until its window showed are joined
 as the tests' are and saved as a run of their own (`code_graph.write_observed`, `run` `APP`), so neither erases the
-other. Its run asks for hosts under
+other; each start's calls replace only those the same start gave, those of a start not run or whose recorder did not
+answer stay (`app.startup`). Its run asks for hosts under
 the name `APP` (`egress.asking`), as an observer's under its own. A project that declares no app,
 no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
@@ -246,7 +247,8 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
     root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade`,
     `proposed_by` and `author` of the entry it runs (`commands.merged`); the same run planned twice is one. With
     `module` None, the app's (`APP`): each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv,
-    mode, surface, port}` with the same four where stated, its slot its folder."""
+    mode, surface, port}` with the same four where stated, and the `reaches` of a surface `script_discovery.launchers`
+    found (`app.stated`), its slot its folder."""
     if module is None:  # a start is its own alternative: nothing to plan
         starts = {}
         for entry in record.get("starts") or ():
@@ -254,7 +256,7 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
                    "declared_in": entry.get("declared_in"),
                    "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
                    "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
-                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author") if key in entry}}
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author", "reaches") if key in entry}}
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)
@@ -1032,7 +1034,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                           **({"step_name": item["name"]} if item.get("name") else {}),
                           **({"_own": True} if declared_in and item.get("tests") == declared_in else {})})
         elif not item.get("cause"):
-            pre_ok = not is_other and not item.get("optional")
+            # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
+            pre_ok = not is_other and (not item.get("optional") or (kind == "starts" and bool(item.get("project"))))
             if kind == "tests" and declared_in and item.get("tests") != declared_in:
                 pre_ok = False
             pre_steps.append({

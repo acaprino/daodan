@@ -611,6 +611,26 @@ class PreparedEnvironmentTests(unittest.TestCase):
         self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
                          ["fastapi==0.115.0", "httpx>=0.27", "pytest", "ruff==0.6.0"])
 
+    def test_setup_cfg_and_setup_py_give_the_requirements_setuptools_reads_there_and_nothing_computed(self):
+        (self.root / "cfg").mkdir()
+        (self.root / "cfg/setup.cfg").write_text(
+            "[options]\ninstall_requires =\n    dearpygui >= 2.3  # the window\n    pyvo\n"
+            "[options.extras_require]\ntest = pytest-qt\n[options.entry_points]\nconsole_scripts =\n    a = b:c\n",
+            encoding="utf-8")
+        (self.root / "cfg/setup.py").write_text(
+            "from setuptools import setup\nNEEDS = ['tabulate']\n"
+            "setup(install_requires=NEEDS + ['pandas'], extras_require={'gui': ['PySide6']})\n",
+            encoding="utf-8")
+        (self.root / "lit").mkdir()
+        (self.root / "lit/setup.py").write_text(
+            "import setuptools\nsetuptools.setup(install_requires=['requests>=2', 'git+https://example.org/x.git'])\n",
+            encoding="utf-8")
+        names = ["cfg/setup.cfg", "cfg/setup.py", "lit/setup.py"]
+        manifests = resolve_edges.python_manifests(self.root, names)
+        self.assertEqual(manifests, names)
+        self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
+                         ["PySide6", "dearpygui >= 2.3", "pytest-qt", "pyvo", "requests>=2"])
+
     def test_requirements_use_pips_continuations_and_ignore_file_options_and_invalid_lines(self):
         (self.root / "requirements.txt").write_text(
             "httpx[http2]==0.27 ; python_version >= '3.10' \\\n    --hash=sha256:abc\n"

@@ -43,7 +43,7 @@ Readers run on the host and only read files:
 
 | Source | Module | What it states |
 | --- | --- | --- |
-| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)` where setuptools reads them (no other build backend; beside `[project]`, only a table `dynamic` names). Which of them opens a window is `script_discovery/launchers.py`'s |
+| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)` where setuptools reads them (no other build backend; setup()'s in place of setup.cfg's; none beside a `[project]` with programs of its own; a gap beside one whose `dynamic` misses a table they fill, where setuptools 61–68 and 69 onward differ). Which of them opens a window is `script_discovery/launchers.py`'s |
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
 | `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 
@@ -93,6 +93,15 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
 - A local dependency whose path is absolute or leaves the copy is refused before the restore
   (`local_dependency_refused`); the environment is not made and its runs do not run.
 - A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log.
+- A distribution with no Linux wheel is built by the restore. For pycairo and PyGObject the Ubuntu packages their
+  own guides name for that build are installed first, from APT as root, for an environment whose manifests declare
+  one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
+- An environment that declares PyGObject also gets the package of each typelib its sources ask: the calls
+  `gi.require_version("Gtk", "3.0")`, or the bare `require_version("Gtk", "3.0")`, are read from the syntax tree
+  (`typelibs`), and the table of
+  [system libraries](c-cpp.md#system-libraries-from-ubuntus-indexes) gives the package of `Gtk-3.0.typelib`. A
+  typelib the table holds in no single package is a `DAODAN-LIBRARIES` line of `prepare.log`. A failed install is the
+  missing tool `<distribution>@ubuntu`.
 
 ## Which interpreter
 
@@ -102,8 +111,9 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
 | pip folder, tests under the recorder | The image's `python3`; an exact stated version the image does not hold is installed by mise before the restore |
-| pip folder of a module the step 7 runner prepares (start, build or verified test) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
-| Poetry folder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
+| pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
+| Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
+| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
@@ -132,8 +142,10 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
 
 The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
-(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables)
-and standalone `uv.lock` files. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
+(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
+standalone `uv.lock` files, and the literal `install_requires` and `extras_require` of `setup.cfg` and `setup()`, read
+on the host by the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`, `engine_tools.python_inputs`),
+where a computed value gives nothing. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
 in the container. Editable installs, local paths, URLs and options stay out.
 
 | Gap | When |

@@ -807,7 +807,9 @@ def merged(record: dict, box_record: dict | None) -> dict:
         if same_command and (kind != "starts" or not details or any(
                 all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
             continue
-        original = same_command[0] if same_command else {}
+        # a surface `script_discovery.launchers` found (`reaches`) stays found, unless the proposal states its own
+        original = {key: value for key, value in (same_command[0] if same_command else {}).items()
+                    if key != "reaches" or "surface" not in details}
         entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
                  **grade}
         if kind == "tests":

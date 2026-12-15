@@ -2,8 +2,11 @@
 
 ## Status
 
-B and B0 measured on 14 December 2026, natively and with the discovery: no case opened its window and the gateway
-did not answer (Result), so F3 is not decided yet. The decision rules below were written on 14 December 2026, before
+B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
+scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
+reaches every case the snapshot's imports reached, once step 5 is given the `setup.cfg` setuptools reads
+(tap-adql-sandbox). The gateway did not
+answer, so F2 is not measured. The decision rules below were written on 14 December 2026, before
 any run of the corpus; the plan is in the project thread «Estendere l'avvio e il click delle GUI Python» (F0 to F4).
 
 ## Question
@@ -23,8 +26,9 @@ giving a window to a start that opens none?
 
 - The pre-map's Python readers: `daodan/core/premap/python_build.py` (the entry points of `pyproject.toml`,
   `setup.cfg` and a literal `setup()`, where setuptools reads them).
-- The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program reaches a
-  desktop toolkit's import through the snapshot's imports, with the chain in `reaches`).
+- The launchers that open a window: `daodan/core/script_discovery/launchers.py` (a start whose program uses an
+  interface toolkit in what starting it runs is on that toolkit's surface, `desktop` here, walked on scip-python's graph (step 5, `link_calls`): what importing its
+  module runs and what its function calls, with the chain in `reaches`). The corpus runs step 5 before it (`resolve_edges.run_pass`), as the pipeline does.
 - The surface of a start: `app.surface`, `app.STATED` and `app.ACTIVE` in `daodan/core/dynamic/app.py`.
 - The model: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `GUI_IMPORT`) and the UI
   detector (`daodan.ui`).
@@ -54,6 +58,7 @@ the others are in `cases/`. At least one app per toolkit, so that no rule rests 
 | `pyfa` | wxPython | CONTRIBUTING only (`uv run python pyfa.py`) | gui | pyfa |
 | `gtimelog` (cases/) | GTK 3 (PyGObject) | `setup()` `gui_scripts`, `./gtimelog` | gui | Time Log |
 | `dialect` | GTK 4 (PyGObject) | meson | gui | Dialect |
+| `gaphor` (cases/, added 15 December 2026 for the system packages of PyGObject) | GTK 4 (PyGObject), declared with pycairo as requirements | `[project.scripts]`, its command found through entry points | gui | Gaphor |
 | `katrain` (cases/) | Kivy | `[project.scripts]` | gui | KaTrain |
 | `ibackep` (cases/) | Flet | README only (`cd src`, `python main.py`) | gui | iBackep |
 | `tap-adql-sandbox` (cases/) | Dear PyGui | `setup.cfg` `console_scripts` | gui | TAP ADQL sandbox |
@@ -71,7 +76,7 @@ Each configuration is a run of the Kiri corpus (`benchmarks/module-runtime/modal
 with one-time network approvals (`approve_network`):
 
 ```sh
-CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
+CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,gaphor,katrain,ibackep,\
 tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
 gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
   -f only="$CASES" -f verify=false
@@ -125,8 +130,21 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   desktop surface in at least half of the `gui` and `mixed` cases. Below half, F2 is measured for the cases F1 does
   not reach and nothing of F1 is removed for it.
 - **System packages of a toolkit.** A package enters the preparation of a toolkit (`display.DESKTOP`, the library
-  table) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an `ImportError` of a shared object).
+  table, `python.SOURCE_BUILDS`) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an
+  `ImportError` of a shared object, the build of a distribution with no wheel).
   In one case it stays a gap with its cause.
+- **F4, reading the window** (written on 15 December 2026, before its first run on the corpus). The window reader
+  (`dynamic/window_reader.py`, AT-SPI) stays if, of the cases that open their own window in the last run, at least
+  2 of 2 different toolkits give `controlli` (an accessible with a name and an action), and none of them loses its
+  window or its start calls (`regressioni`, `chiamate_avvio`). A toolkit that gives no tree is the gap
+  `window_not_explored` with that cause, never a press on a point of the screen. Pressing a control under the call
+  recorder is measured after, with a rule of its own.
+- **F4, pressing a control** (written on 15 December 2026, before its first run on the corpus). The driver presses
+  the controls the reader gave, each between two marks of the call recorder (`pressWindow`, `app.cjs`). The presses
+  stay if, of the cases whose window gives `controlli`, at least 2 of 2 different toolkits have a press whose
+  interval holds calls of the project (`con_chiamate`), and none loses its window or its start calls. A press that
+  ends the app leaves the controls after it unpressed, with the gap that names it: starting the app again for them
+  is written only if that happens in 2 cases, and so is reading again what a press reveals.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
   to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither
@@ -166,6 +184,150 @@ Runs of 14 December 2026 (`modal.yml`, run ids in brackets), scored with `score.
   on a Tk window and a Qt window: their first call (`Tk`, `QApplication`) is recorded, with Qt waiting in C
   (49380219127).
 - **F1 has its base**: 4 of 12 desktop starts are found locally, none with the desktop surface.
+
+F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `gui` and `mixed` cases:
+
+| Configuration | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` | `regressioni` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1, no stack (49399501916) | 8 | 3 | 1 | 0 | 0 | pyside6 | none |
+| F1, stack, snapshot imports (49401735533) | 8 | 8 | 3 | 1 | 1 | customtkinter, dearpygui, kivy, pyside6 | none |
+| the same, `verify=false` (49404711877) | 7 | 7 | 4 | 0 | 1 | customtkinter, dearpygui, pyside6, tkinter | none |
+| F1, scip-python's graph, `verify=false` (49415207362) | 7 | 5 | 2 | 0 | 0 | pyside6, tkinter | none |
+
+- **F3 stays.** From the second run, cases of four toolkits give the calls of their start and none loses its window
+  against B0 or B. Kivy's (katrain, 46 calls) is a window with no title; katrain did not run in the last two.
+- **F1, `setup.cfg` and `setup()`**: they find the reference's start in suncal, syncplay, gtimelog and
+  tap-adql-sandbox, which B did not find. The part stays.
+- **F1, the reach through the snapshot's imports** (second and third run) gave `syncplay-server` the desktop surface:
+  PySide2 is imported in `syncplay/messages.py:88`, inside `getInitialLanguage()`. By the rule, that part does not
+  stay as it was. The owner chose the imports that run when a module is imported, and then scip-python's graph
+  (`link_calls`) over the snapshot's own resolution.
+- **F1, the reach through scip-python's graph** (last run): no false desktop. It reaches porcupine and normcap, two
+  cases B did not put on the desktop, so the rule holds. It no longer reaches ctk-theme-builder and tap-adql-sandbox,
+  which the snapshot's imports reached. Without the desktop surface, they started with no display, so they lost the
+  window they had in the third run:
+  - ctk-theme-builder: its start imports `customtkinter` only inside functions. `main()` in
+    `ctk_tb/controller/ctk_theme_builder.py` imports `ctk_tb.view.control_panel` at line 89, and that module imports
+    `customtkinter` at module level. By the rule, an import inside a function does not count, so the start is not
+    reached. `pyperclip==1.8.2`, which has no wheel, only makes step 5 `partial`: the other packages install.
+  - tap-adql-sandbox: `src/tap_adql_sandbox/__main__.py:14` imports `dearpygui` at module level, but the project
+    declares its dependencies in `setup.cfg` (`options.install_requires`). Step 5's environment reads only
+    `pyproject.toml`, `uv.lock`, `poetry.lock` and requirements files (`engine_tools.python_manifests`), so
+    `dearpygui` is not installed and Pyright resolves no symbol for the import. Step 5 now reads the requirements of
+    `setup.cfg` and `setup()` too (`engine_tools.python_inputs`); not yet measured.
+- **F1, what the start runs on scip-python's graph** (15 December 2026, run 49496841915 on `8409cc67`,
+  `verify=false`, scored against the last run above: no regression). The walk starts from the files importing the
+  start's module runs and from its function, and follows the calls the graph resolves, so an import inside a function
+  counts only when the start reaches that function (the owner: «the graph is already built, walk it»):
+
+  | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` |
+  | --- | --- | --- | --- | --- | --- |
+  | 7 | 6 | 3 | 0 | 0 | customtkinter, pyside6, tkinter |
+
+  - ctk-theme-builder is reached again, with its window and 1551 calls: its module calls
+    `patch_ctk_tooltip_destroy_binding` (`ctk_tb/utils/tooltip_compat.py`), which uses `customtkinter`.
+  - `syncplay-server` stays off the desktop: nothing its start runs reaches `getInitialLanguage()`.
+  - tap-adql-sandbox is still not reached, though step 5 now reads `setup.cfg`'s requirements. The shard did not
+    carry what step 5 said of its Python environment, so the cause is not read; the shard now carries the Python
+    analyzer's gaps and coverage (`link_calls`), and the case is to be run again alone.
+  - The surface of any toolkit the registry knows (`launchers.surfaces`, `36203741`: `tui`, `webview`), run
+    49504948752 on `3f92c762`: elia and frogmouth, the two Textual cases, are on `tui` (reached through
+    `elia_chat/app.py` and `frogmouth/app/app.py`) and are not started, the gap `ui_execution_deferred:tui`,
+    where before they were started as a web app that never answered. In the same run tap-adql-sandbox's step 5
+    is `fresh` with no gap. Run 49507579654 (`e50860af`, `toolkit_rows`) gives the cause: every `dearpygui` import is
+    a `dead-end` the project's own package names (`scip-python python tap-adql-sandbox _ dearpygui/__init__:`), so
+    Pyright resolved nothing. The pre-map gave step 5 only the unit's `pyproject.toml` (`premap.python_runs`), which
+    has no `[project]`; the requirements setuptools reads from `setup.cfg` never reached the environment, and an
+    environment with nothing to install says nothing. The pre-map now names that `setup.cfg` (`python_build`,
+    `setup_requirements`, v14), by setuptools' rule for it.
+  - Run 49510169752 (`88515d95`, the seven cases a local start reaches): tap-adql-sandbox is reached, on the desktop,
+    and opens its own window («TAP ADQL sandbox») with 634 start calls; nothing is lost against the earlier runs:
+
+    | `avvio_locale` | `superficie_locale` | `finestra_sua` | `finestra_altra` | `falsi_desktop` | `toolkit_con_chiamate` |
+    | --- | --- | --- | --- | --- | --- |
+    | 7 | 7 | 4 | 0 | 0 | customtkinter, dearpygui, pyside6, tkinter |
+
+    gtimelog (command not on the path), normcap (tesseract) and suncal (its GUI module fails at import) are reached
+    and on the desktop but do not start. The owner: «they do not start is a big word, we must make them start»; the
+    step that recognizes build, test and start prepares them (next entry).
+- **Preparing what is recognized** (15 December 2026, `verify=false`, each run scored against the last one above:
+  no regression). Three causes, each of the preparation and none of the app:
+  - gtimelog had no environment: its folder has `setup.py` and `setup.cfg` alone, and an environment was made only
+    beside a `pyproject.toml` or a `requirements.txt`. A `setup.py` alone makes one too (`preparation.python.PYTHON`,
+    `392d912f`).
+  - suncal's PyQt6 is in its extra `gui`, which no install named. A start whose reach ends in a toolkit that one of
+    its project's extras holds gets that extra (`launchers.surfaces` → `extras`, `uv pip install -e 'folder[extra]'`,
+    `392d912f`). Run 49517435300: suncal opens «Suncal - v1.7.1», 1585 start calls.
+  - normcap's `tesseract` is installed by its CI with APT, in a job whose test command Daodan does not read, so the
+    packages were only offered. The owner's decision: a start takes the APT packages of a CI job that installs its
+    project (`62205dd3`). Run 49517814840: normcap opens «Introduction to NormCap», 1367 start calls.
+  - gtimelog, with its environment, stops on the next cause: `pycairo` has no Linux wheel and its build finds
+    neither Python's headers nor cairo (`../cairo/meson.build:51:15: ERROR: Python dependency not found`), so
+    PyGObject is not installed (next entry).
+- **PyGObject built from source** (15 December 2026, `verify=false`). For the rule «System packages of a toolkit» a
+  second PyGObject case joins gtimelog (GTK 3, setuptools): Gaphor (GTK 4, Poetry).
+  - Gaphor stopped before the build, on Poetry (run 49523905159: «The currently activated Python version 3.12.3 is
+    not supported by the project (>=3.13,<3.16)»), for two causes of the preparation.
+    - The record held no Python for it. Renovate's `poetry` manager replaces `pep621` on the same `pyproject.toml`
+      and reads the interpreter from a dependency named `python` alone, so `project.requires-python` was lost. The
+      Renovate reader states it from the file (`renovate._requires_python`, `3d12e07d`, row in
+      `docs/upstream-gaps.md`); run 49526504599 has `python >=3.13,<3.16` among the declared toolchains.
+    - A start's Poetry restore used the Python on the path. Where the path holds none for the project, Poetry is
+      given the one uv picks for it (`python.POETRY_PYTHON`, `e3f0a613`). Run 49529789827 still stopped: the line
+      that takes the project's Python was given only to a folder with a verified test, and this benchmark runs
+      with `verify=false`. The interpreter is the environment's, not the tests', so every start takes it
+      (`e50176d7`). Run 49532469618: Poetry makes Gaphor's environment on uv's CPython 3.14.6 and its restore
+      passes.
+  - `python.SOURCE_BUILDS` holds the system packages that pycairo's and PyGObject's own guides name for a build from
+    source, installed before the restore for an environment that declares one of the two (`dfe1c65d`; the name is
+    matched as PyPI normalizes it, `ffd1054d`). Run 49528209000: gtimelog's restore passes, both are built.
+  - What the rule has: gtimelog stops on the build without the packages (run 49526504599) and passes it with them
+    (49528209000, 49532469618). Gaphor builds both with them (49532469618); without them it never reached the
+    build, and its only stop there is step 5's, whose environment takes wheels alone («pygobject==3.58.1 has no
+    usable wheels»).
+  - Both now stop one step later, at the start, on a typelib: gtimelog on «Typelib files for Gtk-3.0 are not
+    available», Gaphor on `gi.require_version("GtkSource", "5")` («Namespace GtkSource not available»). The
+    package of a typelib (`gir1.2-*`) follows the namespaces a project asks, not PyGObject, so it is not in
+    `SOURCE_BUILDS`: two cases stop there (next entry).
+  - Gaphor has no desktop surface: `gi` has no wheel, so step 5's environment holds none and the graph has no
+    `external` node to reach. It is open, with the typelibs.
+  - The whole corpus on `e50176d7` (run 49532469618, 16 cases, scored against the last run above): no regression,
+    6 own windows (ctk-theme-builder, normcap, porcupine, suncal, syncplay, tap-adql-sandbox), no false desktop.
+- **Typelibs of a PyGObject project** (15 December 2026, `verify=false`). Two cases stop on a typelib, so its
+  package enters. The table of system libraries also holds each typelib of the `girepository-1.0` folders, from the
+  same Contents indexes (387 rows, none in two packages; the library rows are unchanged). The namespaces are the
+  calls `gi.require_version("Gtk", "3.0")` of the environment that declares PyGObject, read from the syntax tree
+  (`python.typelibs`); their packages join the ones of the source build (`0342633a`).
+  - Run 49542702662: Gaphor's `gir1.2-gtksource-5` is installed and the start goes past the typelib. gtimelog's are
+    not: it calls `require_version('Gtk', '3.0')`, a function of its own that wraps PyGObject's. The bare name is
+    read too, being also PyGObject's after `from gi import require_version` (`da05a20e`).
+  - Run 49544676994: gtimelog opens its own window, «Time Log», with 1156 start calls: the first GTK case.
+  - Gaphor stops on the next cause, of the image and not of the preparation: «The libadwaita version should be at
+    least 1.8 (found: 1.5)». Ubuntu 24.04 ships libadwaita 1.5. It is a gap with its cause.
+  - The whole corpus on `da05a20e` (run 49545916754, 16 cases, scored against run 49532469618): no regression, 7 own
+    windows (gtimelog joins the six), start calls for six toolkits (customtkinter, dearpygui, gtk3, pyqt6, pyside6,
+    tkinter), no false desktop.
+- **F4, reading the window** (15 December 2026, `verify=false`, run 49548578752 on `d447d84f`, the 15 cases without
+  katrain, scored against run 49545916754). The rule holds: of the 7 cases that open their own window, 4 of 3
+  toolkits give controls, and none loses its window or its start calls.
+
+  | Case | Toolkit | Accessibles read | With an action |
+  | --- | --- | --- | --- |
+  | gtimelog | GTK 3 | 110 | 35 |
+  | normcap | PySide6 | 20 | 3 |
+  | suncal | PyQt6 | 81 | 53 |
+  | syncplay | PySide6 | 162 | 103 |
+  | ctk-theme-builder, porcupine | customtkinter, tkinter | 0 | 0 |
+  | tap-adql-sandbox | Dear PyGui | 0 | 0 |
+
+  - The three with no tree carry the gap `window_not_explored` with that cause; their start takes the 10 s the
+    reader waits for a tree (13 to 19 s against 1 to 5).
+  - The start calls move between two runs of the same commit as much as between these two (gtimelog 1156 and 1133,
+    suncal 1301 and 1585): no case has none.
+  - The session bus and Qt's switch now wrap every desktop start, and the system interpreter has PyGObject
+    (`python3-gi`) for the reader: a start that runs with the system interpreter finds `gi` there too.
+- **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
+  reach, once the gateway answers.
 
 ## Limits
 
