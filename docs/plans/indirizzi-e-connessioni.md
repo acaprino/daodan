@@ -44,7 +44,8 @@ la verifica. Le prove con gli strumenti reali girano su Modal secondo
 
 ## Prima di I0 · Riprodurre la configurazione autorizzata in Kiri
 
-**Specifica.** [File di ambiente in Kiri](../specs/module-preparation-and-start.md#proposed-rules-for-an-authorised-run).
+**Specifica.** [File di ambiente in Kiri](../specs/module-preparation-and-start.md#environment-files-in-kiri) ·
+[Come configurare file e processo](../reference/configuration.md#project-settings-in-kiri).
 La scelta locale `file_env` indica le chiavi autorizzate per ciascun file. Senza questa scelta, l'app può
 ancora leggere un segnaposto mentre il servizio riceve la password vera. `real_env=True` resta un controllo
 di prova con dati generati.
@@ -58,23 +59,26 @@ dovrà registrare solo l'eventuale nome host divulgabile e la sua provenienza pr
   su Modal. Regola fissata in `a6a71f3b6`, [prova confermata](https://modal.com/apps/alfio-caprino/main/ap-rDjHLEhsgr9CJqjjOBFf0N)
   in `486c01d4b`. In Kiri, se il file è l'unica fonte di `DATABASE_URL`, il segnaposto blocca Microblog e Full Stack
   FastAPI. Entrambi si autenticano su PostgreSQL con il valore di prova fornito dal processo o dal file integro.
-  L'avvio web resta da verificare.
+  La prova riguarda la configurazione dei due progetti e il database. Non avvia i loro server web.
 - [x] **Controllare i file.** In `eb440db27` e `5eeebabc5` [i test](../../tests/test_codebase_map_secret_mask.py)
   coprono `.env`, `service.env`, un esempio con un segreto, la cache, i frammenti per il modello e un controllo
   fallito. La verifica del file intero precede le proposte e la copia. Gli originali restano intatti. Su Modal
   sono passati [200 test](https://modal.com/apps/alfio-caprino/main/ap-wYLGpfMswRfvqXAQoUhEe8) e
   [il test di preparazione ed esecuzione in Kiri](https://modal.com/apps/alfio-caprino/main/ap-OpdmeEeSrmgRzhv6ALCiSM).
-  [Entrambi i progetti](https://modal.com/apps/alfio-caprino/main/ap-JVU5oFL0biPBJ3gNdk2mnF) riproducono ancora la divergenza.
+  A questo punto, prima della consegna dei valori, [entrambi i progetti](https://modal.com/apps/alfio-caprino/main/ap-JVU5oFL0biPBJ3gNdk2mnF)
+  riproducevano ancora la divergenza.
 - [x] **Consegnare i valori.** In `1e9d7c69c`, `dynamic/runner.py` e `container.py` separano i moduli con scelte
-  private e consegnano i valori dopo build e test. L'API dei comandi distingue le chiavi da lasciare nel file
-  da quelle da esportare. La scelta grafica riguarda ancora solo il processo.
-  In `6a9b31bd0` i valori predefiniti della CI e degli esempi rispettano la scelta del solo file. Un test
-  modificato perde l'autorizzazione. Se la verifica condivisa non può isolare i valori, si ferma solo il
-  modulo interessato. Gli stage di test BuildKit rifiutano questi ingressi.
+  private e consegnano i valori dopo la build e i test. L'API dei comandi permette di scegliere separatamente
+  quali chiavi lasciare nel file e quali esportare nel processo. L'interfaccia grafica permette ancora di
+  scegliere solo le variabili del processo.
+  In `6a9b31bd0` i valori predefiniti della CI e degli esempi non sovrascrivono le chiavi selezionate solo
+  per il file. Se cambiano gli argomenti di un test, serve una nuova autorizzazione. Se la verifica condivisa
+  non può isolare i valori, si ferma solo il modulo interessato. Gli stage di test di BuildKit rifiutano
+  questi ingressi.
   [391 test superati](https://modal.com/apps/alfio-caprino/main/ap-5yLmK868oKXMtDUgDpD5K7) coprono anche i servizi,
-  le chiavi mancanti, l'interpolazione, le virgolette, i valori vuoti e la pulizia dopo errore o annullamento.
+  le chiavi mancanti, l'interpolazione, le virgolette, i valori vuoti e la pulizia dopo un errore o un annullamento.
   [Tre prove in Kiri](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W50eFCpt18sJldgr) verificano l'accesso
-  a PostgreSQL dal solo file in entrambi i progetti e l'avvio HTTP di due moduli Node con la stessa chiave.
+  a PostgreSQL con l'URL letto solo dal file in entrambi i progetti e l'avvio HTTP di due moduli Node con la stessa chiave.
 - [ ] **Proteggere le uscite.** In `tests/test_boxes.py` e `tests/test_codebase_map_container.py` provare una
   password generica, un PIN breve, un riferimento inventato o scaduto e un timeout del controllo. Coprire
   anche le eccezioni di `container.masker` per i valori privati brevi. Sostituire i valori privati conosciuti
@@ -82,8 +86,8 @@ dovrà registrare solo l'eventuale nome host divulgabile e la sua provenienza pr
   il contenuto e indicare la lacuna. Verificare anche log, errori, App, MCP, grafo, `.daodan` ed esportazioni.
   Il modello non può ampliare la scelta della persona.
 - [ ] **Ripetere le prove** su Modal con gli stessi ingressi, anche senza modello. Scrivere risultati e commit nel benchmark.
-  Aggiornare la regola sui segnaposto nell'[ADR sui segreti](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
-  e la specifica di avvio solo per il comportamento verificato.
+  Aggiornare i limiti delle uscite nell'[ADR sui segreti](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+  e nella specifica di avvio solo per il comportamento verificato.
 
 **Criterio di accettazione.** L'app che legge il file si autentica sul servizio con il valore di prova autorizzato.
 Il processo rispetta la precedenza dichiarata. Una chiave riservata all'avvio resta assente da installazione,

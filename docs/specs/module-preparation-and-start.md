@@ -143,24 +143,29 @@ For each module, in this order; each later step runs only while the module's sta
 ## Environment files in Kiri
 
 **Today.** A locally approved command can [select assignments by file and name](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start)
-through `file_env`. An unselected private file keeps placeholders. Selecting a file key and exporting a process
-variable are independent decisions. Compose services receive their own declared references. The
-[Kiri probe](../../tests/test_kiri_dotenv.py) covers the database connection and the effect of process precedence.
-Implicit process defaults from examples and CI cannot override a file-only key. The graphical selector
-offers process variables only. A test with private inputs runs separately. If it is required in shared
-pre-start verification, Kiri stops that module with a cause. BuildKit test stages reject those inputs.
+through `file_env`. An unselected private file retains its placeholders. Selecting a key for the file and
+exporting a variable to the process are independent decisions. Each Compose service receives the references
+it declares. The [Kiri probe](../../tests/test_kiri_dotenv.py) covers the database connection and the effect
+of process precedence. Implicit process defaults from examples and CI cannot override a key selected only
+for the file. The graphical selector offers only process variables. A test that uses private inputs runs
+separately. If shared pre-start verification requires that test, Kiri stops the affected module and reports
+why. BuildKit test stages reject those inputs.
 
 Daodan now [checks environment files with Secretlint](../architecture/services/secrets-and-masking.md#environment-files-by-name)
 before using their contents for prompts, defaults or the Kiri copy. If Secretlint finds a secret in an
-example or cannot check the whole example, Daodan withholds all its assignments, including any previously cached
-defaults. A clean scan grants no access to private values. Source requests retain the path and line numbers
+example or cannot check the entire example, Daodan withholds all its assignments, including any previously
+cached defaults. A clean scan does not grant access to private values. Source requests retain the path and line numbers
 of a private environment file with the assignments withheld. The project files stay unchanged.
+
+See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) for the three choices.
 
 ### Proposed rules for an authorised run
 
 These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
-The [current output masks](../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
-still have exceptions for short values. Rule 5 remains open.
+File delivery and process precedence have been [verified in Kiri](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
+Model reference validation and protection across all outputs remain open. The
+[current masks](../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+still have exceptions for short values.
 
 1. **Check every environment file in scope (implemented).** Apply the check above to the files identified
    by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.

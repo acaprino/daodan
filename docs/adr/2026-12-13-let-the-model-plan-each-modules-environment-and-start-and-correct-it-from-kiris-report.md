@@ -45,7 +45,9 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      the planner's record key.
    - Each entry has a content identity: path, place and digest of the text. Plans and approvals name content, not
      positions.
-   - Project text enters as data, masked by Secretlint, fail-closed.
+   - Project text enters as data. If Secretlint cannot check it, Daodan withholds it. For
+     [private settings](../specs/module-preparation-and-start.md#environment-files-in-kiri), the planner
+     may name keys. Only Daodan resolves locally approved inputs for the selected command in Kiri.
    - Within the budget the text keeps its three levels. An entry that does not fit is listed by identity, and the
      model may ask to read it. An entry cut short is a gap that names it.
 2. **The model plans.**

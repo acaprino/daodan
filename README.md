@@ -24,7 +24,8 @@ step. To check whether a particular order was saved, you still need a record of 
 - **[The map](docs/concepts/map-model.md)** shows how files, functions and modules connect. Each link carries
   evidence. A [gap](docs/concepts/gaps.md) explains what Daodan could not establish. Daodan checks
   [rules supplied by a model](docs/concepts/flows-and-links.md#link-rules) against the code. On request,
-  it also records calls as tests and apps run in its container.
+  it also records calls as tests and apps run in its container. If an app reads a private `.env` file,
+  see [Project settings in Kiri](docs/reference/configuration.md#project-settings-in-kiri).
 - **[Queries over MCP](docs/reference/mcp-tools.md)** let a coding agent search, read source and check what a
   change could affect.
 - **[Review](plugins/senior-review/README.md)** uses the map to check a change. The report cites files and lines,

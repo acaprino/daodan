@@ -113,6 +113,10 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    **No, salta** to leave observation off. Open the project history to see each revision's steps and results
    ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
+If a command needs a private setting, check whether it reads the file or the process environment.
+The App's selector sets process variables. For a program that opens `.env` directly, see
+[Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
+
 Start with one entry point. Follow the first step to its source and check why Daodan connects the two ends.
 If the flow stops early, [read the gap](../concepts/gaps.md) before assuming the code ends there.
 

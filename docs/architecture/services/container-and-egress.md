@@ -97,9 +97,10 @@ Symbols are in `container.py` unless another module is named.
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
    `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
    answer is a `Gap`.
-5. **Environment files** (`dotenv_values`, `_named_copy`). A reader container with no network reads the tracked `.env`
-   files; the copy then carries placeholders in the non-example ones. Details and failure modes are in
-   [Secrets and masking](secrets-and-masking.md).
+5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). Secretlint checks each environment
+   file in the copy, including examples. A flagged or unchecked example becomes an empty file with a gap.
+   A failed scan of a private file stops the copy. A reader with no network resolves the values and checks
+   selected assignments. Preparation gets placeholders in private files.
 6. **Service images** (`filled`, `pin`). Each service image is pulled by the engine and run by the digest its registry
    gave. A failed pull is a failed service row; the run goes on without it.
 7. **Volumes.** With a preparation, the run creates `daodan-work-<token>` (`/work`) and `daodan-state-<token>`
@@ -124,9 +125,14 @@ Symbols are in `container.py` unless another module is named.
     run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
     ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+    A Dockerfile build can receive its own declared arguments. It cannot inherit private start inputs.
 12. **Execution** (`phase` `execute`). `--cap-drop ALL`, plus `DAC_OVERRIDE` where the copy belongs to `65532`; the
     image's default user. `attached` counts the phase's seconds without the time a held connection waits for the
     person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
+    When a process start has private inputs, its build and verification run first in a separate container.
+    Only after success does `deliver` place selected assignments in the disposable copy. The `dotenv`
+    helper runs offline when it must update a prepared volume. The process receives only its own exports.
+    See [file delivery and image starts](secrets-and-masking.md#reading-a-private-file-at-start).
 13. **Outputs** (`fetch`, `unpack`). Each declared output comes back with `cp <container>:<path> -`: regular files
     and folders only, names valid on every system, at most `OUTPUT_CAP` (1 GiB) per run and 300 s per output, never
     over an existing file. With a folder mapped to filenames, `output_requests` asks
@@ -134,9 +140,9 @@ Symbols are in `container.py` unless another module is named.
     the requested name. Missing files are skipped. All copies share the same byte
     budget. The browser uses this mode for a group with an explicit passive request.
 14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
-    `prepare`, `generate`, `steps`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine, limits,
-    duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. Environment values are not recorded; known
-    secret values are masked (`mask_row`, `scrubbed`).
+    `prepare`, `generate`, `steps`, `dotenv`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine,
+    limits, duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. The row omits the environment.
+    [Output masks](secrets-and-masking.md#known-secret-holes) have limits, particularly for short values.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
     App, `Asked.settle` waits for answers the tool did not wait for. A late approval

@@ -118,6 +118,9 @@ the copy.
   number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and
   `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name. This includes indexed keys
   such as `SERVERS[0]` and Unicode names. Only markers with a recorded source file get a value at launch.
+  At step 7, a service receives its own declared references. The app's process settings go only to its
+  selected service. For an image start, each [selected file](../configuration.md#project-settings-in-kiri)
+  needs a bind mount. Kiri stops the start if it cannot isolate those inputs from earlier steps.
 
 ### CPU and memory
 

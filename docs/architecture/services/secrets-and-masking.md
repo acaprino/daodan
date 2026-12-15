@@ -3,15 +3,15 @@
 [← Container and egress](container-and-egress.md) · [L3 · Run an analysis](../../README.md#shared-services) · [Safety model →](../../overview/safety-model.md)
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) ·
-> **Decisions:** [no file left out, Secretlint where a text leaves](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md),
-> [one rule for environment files](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) ·
+> **Decision:** [environment files and masking](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) ·
+> **Examples:** [project settings in Kiri](../../reference/configuration.md#project-settings-in-kiri) ·
 > **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container and egress](container-and-egress.md) ·
 > [AI touchpoints](ai-touchpoints.md) · [Glossary](../../concepts/glossary.md)
 
 ## Responsibility
 
-Keep a secret of the analysed project from leaving Daodan in clear text. No file is left out of the snapshot, the
-map or the container copy for its name or its content; three mechanisms guard what leaves, and no other rule:
+Daodan inventories files even when their names suggest secrets. It controls what a command receives and
+what a reader can see.
 
 - A name rule identifies environment files (`.env` and its relatives) and published examples.
 - A container step substitutes placeholders for private values, restores selected inputs for the authorised
@@ -20,26 +20,25 @@ map or the container copy for its name or its content; three mechanisms guard wh
 
 ## Contract
 
-- **Reads:** file names, the tracked environment files inside a reader container, and each outgoing text.
-- **Writes:** no artifact of its own. It rewrites the container copy, a run's kept logs and outputs, and the outgoing
-  text. Private environment values live only in the run. The user's local cache holds resolved
-  public examples for display.
-- **Guarantees:**
-  - `daodan.secrets` opens no file and forbids none; it imports nothing from `daodan.core`.
-  - When Secretlint is missing, times out, fails or answers what cannot be read, `secret_mask.masked` raises `Gap` and
-    the caller sends or writes nothing.
-  - A masked tool result keeps its JSON shape and gains `masked_secrets: <n>`; one that masking would break becomes
-    `{status: withheld}` (`secret_mask.tool_result`).
-  - A run whose environment reader does not answer does not start (`container.dotenv_answer` raises `RuntimeError`).
+- **Reads** file names, environment files within each consumer's scope, and outgoing text on guarded channels.
+- **Writes** the private container copy, filtered logs and outputs, and masked responses. Local caches
+  hold verified example defaults and, separately, values the person entered. A
+  [command choice](../../reference/configuration.md#project-settings-in-kiri) records references.
+
+### Guarantees
+
+- `daodan.secrets` classifies names without opening project files. It imports nothing from `daodan.core`.
+- If Secretlint is missing, times out, fails or returns unreadable output, `secret_mask.masked` raises
+  `Gap`. The caller withholds the affected text.
+- A masked tool result keeps its JSON shape and gains `masked_secrets: <n>`. If masking would break the
+  shape, `secret_mask.tool_result` returns `{status: withheld}`.
+- A run whose environment reader does not answer does not start (`container.dotenv_answer` raises `RuntimeError`).
 
 ### Contract departures
 
-The [pipeline contract](../../specs/pipeline-contract.md#common-services) puts masking in front of every text that
-leaves. The channels marked unmasked or unchecked in [Secretlint boundary](#secretlint-boundary) do not pass through
-it. File texts are stored unscanned in `manifest.sqlite` and `retrieval.sqlite`: the scan before a text enters the
-graph, point 4 of the
-[decision](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md), is not
-built.
+The [pipeline contract](../../specs/pipeline-contract.md#common-services) calls for masking all outgoing text.
+The [boundary table](#secretlint-boundary) lists the exceptions. The environment file check covers a specific
+set of files. A general scan before text enters the graph is still pending.
 
 ## Mechanics
 
@@ -94,13 +93,13 @@ Search rebuilds older indexes on refresh. A file that fails verification leaves 
    variables and the values found in other tracked files for masking and service configuration. Only
    `run_commands(values=True)` gives the Dockerfile helper a private file of values at
    `/daodan/state/dotenv-values.json` outside the checkout. The run discards its temporary archive on exit.
-5. **Masks.** `secret()` selects values of private files that no other tracked file holds and the values a person
-   typed (`secret_env`). A private file flagged by Secretlint keeps its masks even when another tracked file
-   repeats a value. `masker` replaces each, as an exact string, with `[<file>:<name>]`: values of
-   four characters or more anywhere, shorter ones only as whole words, `UNMASKED` values never. `mask_file` masks a
-   phase's log once the phase returns; `scrubbed` masks `.log`, `.txt` and `.json` outputs and printed streams and
-   deletes any other output whose bytes hold a value; `mask_row` masks the `cause` and `commit_failed` fields of a
-   row.
+5. **Masks.** For a command with private inputs, Daodan includes private file values and any values the
+   person entered. Otherwise `secret()` can omit a value repeated in another tracked file, except when
+   Secretlint flagged the private file. `masker` replaces exact matches with `[<file>:<name>]`. It skips
+   `UNMASKED` values and matches strings shorter than four characters only as whole words. `mask_file`
+   masks a phase's log when the phase returns. `scrubbed` masks `.log`, `.txt` and `.json` outputs and
+   printed streams. It deletes other outputs containing a masked value. `mask_row` covers the `cause`
+   and `commit_failed` fields.
 6. **Queries the browser sent.** `masker` knows environment values only and runs on the host after the copy. Inside
    the container `explore.cjs` keeps the queries its browser context asked for, popups included, and writes each,
    wherever it appears in a string of `explore-<n>.json`, in `between_error`, in the driver's own failure and in
@@ -181,10 +180,10 @@ Isolation limits of the container are in [Container and egress](container-and-eg
 
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
-| File texts are indexed unscanned; a secret is guarded only where a text leaves | high | `source_files.iter_walked`, `retrieval._documents` | scan before a text enters the graph |
+| Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
 | A password the project chose (`POSTGRES_PASSWORD=changethis`) is no format of the preset and passes | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
-| `dotenv_env` and `secret_env` reach every proxied phase as `-e`, visible in the host's process list while the container lives | medium | `container.exported`, `run_once` | scope them to the phases that declare them; pass a `0600` environment file |
-| Example environment files are public: their values enter plans (`hidden: False`) and no mask | medium | `secrets._is_env_example_lower`, `dynamic._example_files` | scan example values before planning |
+| Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
+| An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
 | Masks match exact strings only: encoded or split forms, a row's `command` and a failed service's `pinned` image stay; the log of a phase stays unmasked when the run is interrupted before the phase returns | medium | `container.masker`, `mask_row`, `unstarted`, `hidden` in `run_once` | mask in `finally`; pass `pinned` through the mask |
 | `.daodan` stores node names and descriptions and a command's `argv` with no Secretlint pass, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
@@ -192,13 +191,13 @@ Isolation limits of the container are in [Container and egress](container-and-eg
 | The review guard does not match Bash and an uncaught error ends the hook without blocking; `review_html` skips directive neutralisation and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.source_lines`, `article` | catch every exception and exit `2`; call `_neutralize_directives` first |
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
 | `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.dotenv_copy`, `DOTENV_VALUES` | run the helper with `--network none` |
-| Variable names of environment files are shown; values are not | low | `dynamic.variables_of` | none: intended |
+| Private input references reveal paths and key names | low | `dynamic.variables_of` | intended for local selection |
 
 ## Handoffs
 
 - [Container and egress](container-and-egress.md) runs the copy, the reader and the masks inside each run.
 - [AI touchpoints](ai-touchpoints.md) lists every model call and says which boundary above guards it.
-- [07 · `run_and_observe`](../steps/07-run-and-observe.md) plans environment variables with names shown and values
-  withheld (`dynamic.variables_of`).
+- [07 · `run_and_observe`](../steps/07-run-and-observe.md) lists sources and verified defaults. Private
+  values stay hidden (`dynamic.variables_of`).
 - [Safety model](../../overview/safety-model.md) gives the reader-level picture of the same chain;
   [MCP tools](../../reference/mcp-tools.md) are the results `mcp_server._invoke` masks.

@@ -141,7 +141,9 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       estende con ogni job e passo CI, il suo verdetto `daodanUbuntu` e il testo del job. Nessun lettore nuovo.
 - [ ] L'evidenza si calcola a richiesta da ciò che i passi 3-6 possiedono; non ha un record suo. Il suo digest entra
       nella chiave del record del pianificatore.
-- [ ] Il testo del progetto, README compreso, entra mascherato da Secretlint, fail-closed, come dato.
+- [ ] Trattare il testo del progetto, README compreso, come dato. Se Secretlint non può controllarlo,
+      trattenerlo. Per i [file di ambiente](../specs/module-preparation-and-start.md#environment-files-in-kiri)
+      il modello può citare i nomi delle chiavi private. Solo Daodan risolve i valori autorizzati per Kiri.
 - [ ] Entro il bilancio il testo tiene i suoi tre livelli. Ciò che non entra si elenca per identità e il modello può
       chiedere di leggerlo; una voce tagliata è una lacuna che la nomina. Oggi ciò che non entra si scarta in silenzio
       (`commands.py:165`, `437`, `488-490`: `found` a 40 voci per tipo, al più 20 righe per unità per chiamata, un

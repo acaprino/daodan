@@ -113,6 +113,9 @@ runs with Daodan's unprivileged flags.
   (`TOOLS["daodan-dockerfile"]` `values`); it uses them to resolve a context or Dockerfile path, and facts keep
   `${NAME}` with the file in `dotenv`. Compose's `compose-go` library identifies variable names in the
   uninterpolated build settings, including nested defaults. Escaped dollars stay literal.
+  During the build, private files keep placeholders. A declared build argument can receive its own value
+  through `prepare_dotenv`. A start's private inputs stay out of the build. A BuildKit test stage rejects
+  [private test settings](../configuration.md#project-settings-in-kiri) at selection.
 - **`not_reproduced`** (step 6). The replay refuses, naming the Dockerfile's line: a build argument without a
   value (in a `FROM`, a base BuildKit left unresolved, which no registry is asked for), a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
   stage or image, of a remote source or an archive, or with `--parents`, `--exclude`, `--checksum`, `--chown` or

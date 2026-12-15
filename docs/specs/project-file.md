@@ -700,7 +700,10 @@ with who removed it and when. A confirmation leaves a command where it was in th
 | `author` | TEXT, not empty | who chose |
 | `chosen_at` | TEXT | UTC instant |
 
-The choice that holds is the last row.
+The last row holds the current choice. For a command, `file_env` records project-relative file paths and
+key names. `env` records process variable names and their source IDs. Neither field stores resolved values.
+Values entered by the person stay in the local `command-env-values.json` cache. Local approval covers
+the whole selection. See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
 
 ### Copies
 

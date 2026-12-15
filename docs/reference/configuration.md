@@ -2,9 +2,37 @@
 
 [← Command line](cli.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [MCP tools →](mcp-tools.md)
 
-Everything Daodan reads to configure itself: environment variables, the settings store, the system's deposit of
-secrets, and the files each surface carries. The surfaces are described in
-[Surfaces](../overview/surfaces.md); the commands and their options in [Command line](cli.md).
+Daodan has its own settings for tools and models. The [project running in Kiri](#project-settings-in-kiri)
+gets its settings separately. See [Surfaces](../overview/surfaces.md) and [Command line](cli.md) for entry points.
+
+## Project settings in Kiri
+
+Choose the input the program actually reads. If it opens `api/.env` directly, setting a variable in the
+process may have no effect. If it reads only the process environment, changing the file alone will not help.
+
+| What the command reads | Field in its local choice | What Kiri supplies |
+|---|---|---|
+| The file | `"file_env": {"api/.env": ["DATABASE_URL"]}` | Only that assignment in the private copy of `api/.env`. No process variable is added. |
+| The process | `"env": {"DATABASE_URL": "dotenv:api/.env"}` | The resolved value in the process. The private file keeps placeholders. |
+| Both | Both fields above | Both inputs. The project's loader decides which wins. |
+
+The table shows the fields to add to a command choice. The App's graphical selector edits process variables
+only. The local App API accepts `file_env` on a start or test in `choices` at `/api/app/run`.
+With `enabled: true`, submit the complete selection, keeping each chosen command's identity and arguments.
+The [project file](../specs/project-file.md#command_choice) stores the selection. A copied project needs
+local confirmation.
+
+Paths start at the project root. The private file must be in [Kiri's copy](../architecture/services/container-and-egress.md).
+An untracked `.env` ignored by Git stays out. Select each key by name, including any file keys needed for
+interpolation. For example, if `DATABASE_URL` depends on `DB_HOST` in the same file, select both keys.
+
+For a file-only key, Daodan skips automatic process defaults from CI and example files. To supply a different
+process value, select its source explicitly. A typed value uses `"env": {"DATABASE_URL": "user"}` in the choice.
+The value itself goes in `env_values` and stays on this computer. Keep literal credentials out of the choice.
+
+Each service receives its own declared inputs. Neither network approval nor a successful Secretlint scan
+grants access to a private key. If a key is missing or Kiri cannot isolate it, Daodan stops the affected
+operation and explains why. See [delivery and limits](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start).
 
 ## Precedence
 

@@ -25,8 +25,10 @@ It also owns the engine adapters: the one code path through which Daodan itself 
 - **One transport.** Every language-model call of Daodan's own code runs through the Mukade command line
   (`engines.MukadeRemote`, `engines.MukadeHarness`, `daodan/ui/remote_model.py`). Only `app.py`, `ui_context.py` and
   `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`.
-- **Masked input.** Every prompt Daodan's code sends, and every MCP result, passes Secretlint fail-closed. The
-  exceptions are listed in [Secretlint boundary](secrets-and-masking.md#secretlint-boundary).
+- **Masked input.** A private environment file can supply a path and key names to a model. Its assignments
+  stay hidden even when a command can read them in Kiri. Only checked examples can supply text. If
+  Secretlint cannot check a guarded prompt or MCP result, Daodan withholds it. See
+  [Secretlint boundary](secrets-and-masking.md#secretlint-boundary) for the exceptions.
 - **Checked output.** A model's answer is validated before it is stored: a JSON Schema, then a check against the
   project. What fails is dropped with a gap.
 - **Proposals only.** A command from a model is `proposto` (proposed): `dynamic.preselected` never picks it, and it

@@ -33,8 +33,9 @@ logic of Daodan's; the model is limited upstream; a later phase's work is done e
   (`dynamic/javascript_record.js`, `dynamic/python_record.py`) write each call site with its callee and no value. An
   address whose host or path is configured or computed at run time therefore has no reader: the site names no host
   for a connection to confirm.
-- An app can read a placeholder from Kiri's copy of `.env` while a service receives the selected value. A failed
-  start or a connection to the wrong destination then describes the copy Daodan made.
+- A service can receive a real value while an app reads a placeholder from an unselected `.env` file.
+  [Two projects reproduced this failure](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
+  Both connected when the URL was authorised in the file.
 - `flows` already reads a path as a schema (`path_schema`, `REST`: «each parameter is `{}`, a template counts»). The
   most literal route wins and a tie is «an uncertain link, a gap with its candidates».
 
@@ -48,10 +49,10 @@ The stack recognizer returns to declarations.
 
 The [implementation plan](../plans/indirizzi-e-connessioni.md) starts with the
 [environment rules for Kiri](../specs/module-preparation-and-start.md#proposed-rules-for-an-authorised-run).
-Daodan checks every in-scope environment file with Secretlint, examples included. The private binding gives
-authorised consumers the real inputs through the project's files, process environment and services with their
-original precedence. The same rule protects inputs and reports across delegated tasks. Neither a model response
-nor a clean Secretlint result authorises a value.
+Daodan checks every in-scope environment file with Secretlint, examples included. Kiri can already supply
+[selected file and process inputs](../reference/configuration.md#project-settings-in-kiri) independently.
+Services receive their own declared references. Neither a model response nor a clean scan authorises a value.
+Applying the same protection to every report and delegated task remains part of the proposal.
 
 For each candidate the configured model, including a remote one, may read the expression and only the
 declarations needed to explain its missing parts. Daodan substitutes references for known private values,
