@@ -78,7 +78,10 @@ test('preserves npm alias groups and drops invalid or private registry targets',
   });
 
   const requests = result.toJson('', true).declarations ?? [];
-  expect(requests.map(({ alias, name, version, group }) => [alias, name, version, group])).toStrictEqual([
+
+  expect(
+    requests.map(({ alias, name, version, group }) => [alias, name, version, group])
+  ).toStrictEqual([
     ['short', '@scope/name', '^1', 'peerDependencies'],
     ['short', '@scope/name', 'next', 'dependencies'],
     ['other', '@scope/name', '>=1 <3', 'dependencies'],

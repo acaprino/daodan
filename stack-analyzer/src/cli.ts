@@ -211,11 +211,16 @@ program
         return;
       }
 
+      if (!options.output) fail('--output needs a file name');
+      const outputFile = path.resolve(pathAtExecution, options.output);
       if (options.npmAliases !== undefined) {
         if (
           arg !== undefined ||
           Object.keys(analysisOptions).some(
-            (key) => key !== 'output' && key !== 'npmAliases' && program.getOptionValueSource(key) === 'cli'
+            (key) =>
+              key !== 'output' &&
+              key !== 'npmAliases' &&
+              program.getOptionValueSource(key) === 'cli'
           )
         )
           fail('--npm-aliases accepts only --output');
@@ -232,7 +237,7 @@ program
               fail('Invalid npm alias pair');
             return npmAlias(pair[0], pair[1]);
           });
-          await writeAtomically(path.resolve(options.output), JSON.stringify(targets));
+          await writeAtomically(outputFile, JSON.stringify(targets));
         } catch {
           fail('Could not read npm aliases or write their targets');
         }
@@ -294,8 +299,6 @@ program
         fail(label + inputError(new Error(problem)));
       }
 
-      if (!options.output) fail('--output needs a file name');
-      const outputFile = path.resolve(pathAtExecution, options.output);
       // Checked now, so that a wrong folder does not cost a whole analysis.
       const outputFolder = await fs.stat(path.dirname(outputFile)).catch(() => null);
       if (!outputFolder?.isDirectory())
