@@ -51,7 +51,7 @@ The departures of the `commands` task itself are in
 | `dynamic/__init__.py` | The step (`run`), the alternatives (`offered`, `preselected`, `picked`), CI services and steps (`services`, `ci_steps`), the join by position (`join`), the observer contract (`malformed`) |
 | `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
-| `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py` | Surface planning and the exploration of a started app |
+| `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py` | Surface planning and the exploration of a started app |
 | `dynamic/execution_cache.py` | Reuse and retry of a run |
 | `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
 | `test_runners.py` | The runner names the pre-map and the observers share |
@@ -220,7 +220,7 @@ says none of them.
 | `no_start_command`, `start_runner_not_supported` | The project declares no start, or a start whose runner family the step does not prepare |
 | `build_failed`, `app_not_started`, `explore_failed`, `browser_unavailable` | The app's build failed, it did not become ready, its exploration failed, or Playwright could not prepare the browser |
 | `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
-| `window_not_explored` | A native window opened and no reader of its interface exists |
+| `window_not_explored` | A native window opened: its controls were read through AT-SPI (`window_reader.py`; the app's `read` and `controls`) and none is pressed, or its toolkit gave none |
 | `login_not_passed` | Pages of the exploration show a login; the gap counts them |
 | `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
 

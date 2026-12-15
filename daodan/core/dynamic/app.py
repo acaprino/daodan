@@ -95,7 +95,21 @@ ACTIVE = ("web", "webview", "desktop")
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
-WINDOW_GAP = "window_not_explored"  # a native window that opened: no reader of its interface exists yet
+WINDOW_GAP = "window_not_explored"  # a native window that opened: its controls are read where its toolkit gives them, never pressed
+# What the window reader says of a start's windows (`window_reader.py`, through `app.cjs`: `window-<n>.json`). The
+# project's processes share the output folder, so the file is checked before use (`runner.checked_json`).
+WINDOW_READING = {
+    "type": "object", "required": ["apps", "nodes", "controls"],
+    "properties": {
+        "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
+        "cut": {"type": "boolean"},
+        "controls": {"type": "array", "maxItems": 300, "items": {
+            "type": "object", "required": ["role", "name", "actions"],
+            "properties": {"role": {"type": "string", "maxLength": 120}, "name": {"type": "string", "maxLength": 120},
+                           "actions": {"type": "array", "items": {"type": "string", "maxLength": 120}},
+                           "path": {"type": "array", "items": {"type": "integer"}}}}},
+    },
+}
 UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
 REMEDY = (
@@ -512,17 +526,26 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
                           kept: dict[str, list[dict]] | None = None) -> tuple[dict, list[dict]]:
     """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
     `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
-    answer, whose earlier calls then stay), and, where the exploration was asked, the gap that says nothing read it."""
+    answer, whose earlier calls then stay), the controls the accessibility bus gave of it (`controls`, those that
+    offer an action; `read`, every accessible), and, where the exploration was asked, the gap that says none was
+    pressed, or that its toolkit gave none."""
+    reading = runner.checked_json(back / f"window-{number}.json", WINDOW_READING)
+    read = {"read": reading["nodes"], "controls": len(reading["controls"])} if reading else {}
+    if reading and reading["nodes"] > reading["apps"]:
+        said = (f"the accessibility bus gave {reading['nodes']} elements of it, {len(reading['controls'])} with an "
+                "action, and none is pressed yet: the window is read, not explored")
+    elif reading:
+        said = ("its toolkit put no element of it on the accessibility bus (Tk, Kivy and Dear PyGui put none): "
+                "the window is not explored")
+    else:
+        said = "the window reader gave no reading of it: the window is not explored"
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
-        "detail": (
-            f"{_command(one)} in {one['root']} opened its window on the desktop surface, whose interface the "
-            "exploration does not read yet: the window is not explored"
-        ),
+        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
     }] if asked else []
     if not _window_recorded(one):
-        return {}, gaps
+        return read, gaps
     sites = _startup(back, number)
     try:  # what `app.cjs` says of its mark; the folder is the project's too (`dynamic.recorded`)
         said = dynamic.decoded(dynamic.recorded(back / f"startup-{number}.json"))
@@ -545,7 +568,7 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
                "its call recorder gave no call of the start: a start that runs no Python code of the project")
         gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
                      "detail": f"{_command(one)} in {one['root']} opened its window and {why}"})
-    return {"startup": len(sites)}, gaps
+    return {"startup": len(sites), **read}, gaps
 
 
 def _window_recorded(one: dict) -> bool:
@@ -727,6 +750,8 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
                 names.append(f"explore-{number}.json")
             elif _window_recorded(one):
                 names.append(f"startup-{number}.json")
+            if runner.by_window(one):
+                names.append(f"window-{number}.json")
         if one.get("build") and not one.get("image"):
             names.append(f"build-{number}.log")
         names.extend(f"verify-{number}-{i}.log" for i in range(len(one.get("verify", ()))))

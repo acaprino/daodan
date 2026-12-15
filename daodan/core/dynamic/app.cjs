@@ -4,7 +4,8 @@
 //   node app.cjs <out dir> <name> <cwd> <port|-> <limit seconds> <command>
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
 // With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers; under a
-// call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json.
+// call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json,
+// and what the accessibility bus says of the window in window-<name>.json (`readWindow`).
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
 const http = require('node:http');
@@ -20,6 +21,7 @@ const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher
 const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const WINDOW_READ = 10; // seconds the window reader waits for a toolkit to put its tree on the accessibility bus
 
 // The driver and the app share a fresh X server, so a mapped top-level window belongs to this run.
 // The probe uses the system interpreter in isolated mode, independently of the project's venv.
@@ -39,6 +41,18 @@ function waitWindow(app, limit) {
       });
     app.child.once('exit', exited);
     app.child.once('error', exited);
+  });
+}
+
+// What the app's windows show, as the accessibility bus gives it (`window_reader.py`, the system interpreter in
+// isolated mode as the probe): its one JSON object, or `{failed}` with why there is none.
+function readWindow(limit) {
+  return new Promise(resolve => {
+    execFile('/usr/bin/python3', ['-I', '-W', 'ignore', path.join(__dirname, 'window_reader.py'), String(limit)],
+      { timeout: (limit + 20) * 1000, maxBuffer: 4 * 1024 * 1024 }, (error, stdout, stderr) => {
+        if (error) return resolve({ failed: failureDetail(stderr || error.message) });
+        try { resolve(JSON.parse(stdout)); } catch (err) { resolve({ failed: err.message }); }
+      });
   });
 }
 
@@ -388,6 +402,8 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
         { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
           unanswered: marked.unanswered || 0 }));
     }
+    // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
+    fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(await readWindow(WINDOW_READ)));
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
   Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),

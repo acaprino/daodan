@@ -625,7 +625,7 @@ def test_requested_outputs_cover_the_whole_execution_and_preserve_original_modul
     ]}
     assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
         "app-1.json", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
-        "app-3.json", "driver-3.log", "app-4.json", "driver-4.log",
+        "app-3.json", "driver-3.log", "window-3.json", "app-4.json", "driver-4.log",  # a window's reading
     ]}
 
 
@@ -1129,8 +1129,22 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         encoding="utf-8")
     entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
     assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
-    assert gap["kind"] == app.WINDOW_GAP and "the window is not explored" in gap["detail"]
+    assert gap["kind"] == app.WINDOW_GAP and "the window reader gave no reading of it" in gap["detail"]
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
+    # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
+    # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
+    save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
+    for reading, counted, said in [
+        ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
+         {"read": 7, "controls": 1}, "7 elements of it, 1 with an action, and none is pressed yet"),
+        ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0}, "put no element of it"),
+        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+        ({"failed": "no display"}, {}, "gave no reading"),
+        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
+    ]:
+        (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
+        read, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
+        assert read == {**entry, **counted} and gap["kind"] == app.WINDOW_GAP and said in gap["detail"], gap
 
 
 PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
@@ -1307,6 +1321,10 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     prepare, execute = app.scripts(planned, [])
     assert "python3-tk" in prepare and "playwright" not in prepare
     assert f"DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + 60} {preparation.display.PRIVATE_SCREEN} " in execute
+    # a session bus of its own, and Qt told to put its windows on the accessibility bus
+    assert preparation.display.PRIVATE_SCREEN.startswith(
+        f"env {preparation.display.ACCESSIBLE} dbus-run-session -- xvfb-run ")
+    assert {"dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0"} <= set(prepare.split())
     out, site = tmp_path / "out", tmp_path / "site"
     # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
     # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
@@ -1317,11 +1335,13 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
                     str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
                    env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_APP_ENV": json.dumps(recorder)},
-                   check=True, timeout=60)
+                   check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP] + ([] if recorded else [app.UNRECORDED]), gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
+    # the window reader ran on the start's own session bus: Tk puts nothing there, Qt's tree is the toolkit's to give
+    assert "read" in result and (title != "Daodan Tk test" or result["read"] == 0), result
     if not recorded:  # said, not passed: the part below is what this test is for
         pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
     # Qt waits in C: the recorder's thread answers, not the signal's handler

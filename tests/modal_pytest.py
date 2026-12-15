@@ -96,7 +96,8 @@ FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.r
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
          .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
-                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5")
+                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5",
+                      "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/node /usr/local/bin/node",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/npm /usr/local/bin/npm",

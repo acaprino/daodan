@@ -18,10 +18,16 @@ from .system_packages import ARCHIVES
 NEED = None
 ENV = None
 GEOMETRY = "-screen 0 1280x800x24 -nolisten tcp"
-PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
+# What a desktop app is told beside its screen. Qt 6 puts its windows on the accessibility bus only with this
+# variable when no screen reader was up at its start (Qt's own switch; measured on PySide6, `benchmarks/gui-atspi`).
+ACCESSIBLE = "QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1"
+# A session bus of its own around the screen (`dbus-run-session`, D-Bus's command for one): the accessibility bus the
+# window reader asks for (`dynamic/window_reader.py`) then holds this start's apps alone.
+PRIVATE_SCREEN = f"env {ACCESSIBLE} dbus-run-session -- xvfb-run -a -s '{GEOMETRY}'"
 # What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
-# probe's (`dynamic/window_probe.py`, run by the system interpreter).
-WINDOW = ("xauth", "python3-xlib")
+# probe's (`dynamic/window_probe.py`, run by the system interpreter); `dbus-daemon` has `dbus-run-session`, and
+# `at-spi2-core`, `python3-gi` and `gir1.2-atspi-2.0` are the window reader's (`benchmarks/gui-atspi`).
+WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
 # The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come

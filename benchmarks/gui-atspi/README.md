@@ -4,7 +4,8 @@
 
 Spike measured on 15 December 2026 (Result), on toy apps and outside Daodan's container. AT-SPI reads and presses
 Qt 6, GTK 3 and GTK 4 windows; the PyQt5 wheel and tkinter give no tree. It is the spike of F4 of the plan in the
-project thread «Completare avvio e click delle GUI Python»; F4 itself is not written.
+project thread «Completare avvio e click delle GUI Python». The reading is now in the product
+(`daodan/core/dynamic/window_reader.py`, measured in `benchmarks/gui-python`); the press is not written.
 
 ## Question
 
@@ -78,8 +79,9 @@ effect agree in every row, so one column:
 ## Limits
 
 - Toy apps, one button: no menu, dialog, list, custom-drawn widget or second window was measured.
-- Not run in Daodan's container, nor on a case of the corpus: the packages are not in the desktop preparation
-  (`preparation.display.WINDOW`) and the start has no session bus yet.
+- The spike itself was not run in Daodan's container, nor on a case of the corpus. The reading on the corpus is
+  measured in `benchmarks/gui-python` («F4, reading the window»): the packages are in the desktop preparation
+  (`preparation.display.WINDOW`) and a desktop start has its session bus (`PRIVATE_SCREEN`).
 - wxPython (GTK 3 underneath), Kivy, Dear PyGui, Flet and CustomTkinter were not measured; the last four draw their
   own controls and are expected to give no tree.
 - PySide2 and the PyQt5 wheel are Qt 5 from PyPI: only the second was measured, with no tree.

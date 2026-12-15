@@ -9,7 +9,8 @@ gave it the desktop surface (`superficie_locale`), the same for the model's comm
 whether an app was ready with the window the case names (`finestra`: `sua`, `altra` for a ready app whose window is
 not the case's, `no`), the cause when it was not, and the desktop surface given to a start the reference states as no
 window, or to any start of a case without one (`falsi_desktop`), and the calls the recorder gave of the start of the
-ready windows (`chiamate_avvio`, the apps' `startup`). With `--base`, the cases ready with their window in the base
+ready windows (`chiamate_avvio`, the apps' `startup`), and what the window reader gave of them where it ran
+(`elementi_letti`, `controlli`: the apps' `read` and `controls`). With `--base`, the cases ready with their window in the base
 run and not in this one, measured in both (`regressioni`). A case blocked before Daodan acted on it (its checkout,
 the sandbox, the model) is not measured. It reads JSON only: nothing of a project runs here.
 """
@@ -91,9 +92,12 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
         if cause is None and titles:
             cause = f"finestra «{titles[0]}»"
     startup = sum(app.get("startup") or 0 for app in ready)
+    read = [app for app in ready if type(app.get("read")) is int]  # the window reader ran (`window_reader.py`)
     return {"esito": row.get("state"), "avvio_locale": local, "superficie_locale": local_surface,
             "avvio_modello": model_found, "superficie_modello": model_surface, "finestra": shown,
             "chiamate_avvio": startup,
+            **({"elementi_letti": sum(app["read"] for app in read),
+                "controlli": sum(app.get("controls") or 0 for app in read)} if read else {}),
             **({"titoli": titles} if titles else {}), **({"causa": cause[:300]} if cause else {}),
             **({"causa_modello": "; ".join(f"{gap['kind']}: {gap.get('detail') or ''}".strip(": ")
                                            for gap in asked.get("gaps") or ())[:300] or asked.get("state")}
@@ -124,6 +128,7 @@ def score(run: Path, base: Path | None = None, root: Path = ROOT) -> dict:
         "finestra_altra": sum(one["finestra"] == "altra" for one in gui),
         "falsi_desktop": sum(len(one.get("falsi_desktop", ())) for one in cases.values()),
         "toolkit_con_chiamate": sorted({one["toolkit"] for one in gui if one.get("chiamate_avvio")}),
+        "toolkit_con_controlli": sorted({one["toolkit"] for one in gui if one.get("controlli")}),
         "non_misurati": sorted(name for name, one in cases.items() if one["esito"] == "non_misurato"),
         "modello_non_misurati": sorted(name for name, one in cases.items()
                                        if one.get("avvio_modello") == "non_misurato"),

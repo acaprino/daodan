@@ -133,6 +133,12 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   table, `python.SOURCE_BUILDS`) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an
   `ImportError` of a shared object, the build of a distribution with no wheel).
   In one case it stays a gap with its cause.
+- **F4, reading the window** (written on 15 December 2026, before its first run on the corpus). The window reader
+  (`dynamic/window_reader.py`, AT-SPI) stays if, of the cases that open their own window in the last run, at least
+  2 of 2 different toolkits give `controlli` (an accessible with a name and an action), and none of them loses its
+  window or its start calls (`regressioni`, `chiamate_avvio`). A toolkit that gives no tree is the gap
+  `window_not_explored` with that cause, never a press on a point of the screen. Pressing a control under the call
+  recorder is measured after, with a rule of its own.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
   to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither
@@ -276,11 +282,22 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - Both now stop one step later, at the start, on a typelib: gtimelog on «Typelib files for Gtk-3.0 are not
     available», Gaphor on `gi.require_version("GtkSource", "5")` («Namespace GtkSource not available»). The
     package of a typelib (`gir1.2-*`) follows the namespaces a project asks, not PyGObject, so it is not in
-    `SOURCE_BUILDS`: two cases stop there, and the rule for them is not written yet.
+    `SOURCE_BUILDS`: two cases stop there (next entry).
   - Gaphor has no desktop surface: `gi` has no wheel, so step 6's environment holds none and the graph has no
     `external` node to reach. It is open, with the typelibs.
   - The whole corpus on `e50176d7` (run 49532469618, 16 cases, scored against the last run above): no regression,
     6 own windows (ctk-theme-builder, normcap, porcupine, suncal, syncplay, tap-adql-sandbox), no false desktop.
+- **Typelibs of a PyGObject project** (15 December 2026, `verify=false`). Two cases stop on a typelib, so its
+  package enters. The table of system libraries also holds each typelib of the `girepository-1.0` folders, from the
+  same Contents indexes (387 rows, none in two packages; the library rows are unchanged). The namespaces are the
+  calls `gi.require_version("Gtk", "3.0")` of the environment that declares PyGObject, read from the syntax tree
+  (`python.typelibs`); their packages join the ones of the source build (`0342633a`).
+  - Run 49542702662: Gaphor's `gir1.2-gtksource-5` is installed and the start goes past the typelib. gtimelog's are
+    not: it calls `require_version('Gtk', '3.0')`, a function of its own that wraps PyGObject's. The bare name is
+    read too, being also PyGObject's after `from gi import require_version` (`da05a20e`).
+  - Run 49544676994: gtimelog opens its own window, «Time Log», with 1156 start calls: the first GTK case.
+  - Gaphor stops on the next cause, of the image and not of the preparation: «The libadwaita version should be at
+    least 1.8 (found: 1.5)». Ubuntu 24.04 ships libadwaita 1.5. It is a gap with its cause.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
