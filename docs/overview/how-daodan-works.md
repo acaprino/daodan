@@ -81,8 +81,7 @@ flowchart TD
   class Plan plan
 ```
 
-Blue runs on the host and executes nothing of the project. Green runs in the container. An interactive version is
-[`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html).
+Blue runs on the host and executes nothing of the project. Green runs in the container.
 
 | Step | Id | Question | On the host | In the container | Main output | Architecture |
 |---|---|---|---|---|---|---|

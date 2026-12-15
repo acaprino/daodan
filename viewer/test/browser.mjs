@@ -2556,20 +2556,6 @@ try {
     await win.context().close();
   }
 
-  // The standalone simulator advances beyond graph assembly even with observation off.
-  const simulation = await browser.newPage();
-  simulation.setDefaultTimeout(8000);
-  simulation.on('pageerror', error => errors.push(error.message));
-  await simulation.goto(new URL('../../docs/daodan-pipeline-explainer.html', import.meta.url).href);
-  await simulation.locator('[data-step="7"]').click();
-  await simulation.getByRole('button', { name: 'Successivo', exact: true }).click();
-  assert.equal(await simulation.locator('#ins-title').textContent(), 'check_dependencies');
-  assert.equal(await simulation.locator('#ins-out').textContent(), 'security.json');
-  assert.ok(await simulation.locator('#btn-next').isDisabled());
-  await simulation.reload();
-  assert.equal(await simulation.locator('#ins-title').textContent(), 'check_dependencies');
-  await simulation.close();
-
   assert.deepEqual(errors, []);
   console.log('Passed the App (frame, palette, steps, repository, graph, server, theme) and the map (frame, palette, canvas, groups in place, moves, motion, logos, places and things, details, filters, runs, theme).');
 } finally { await browser.close(); }

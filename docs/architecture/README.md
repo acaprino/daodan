@@ -7,7 +7,7 @@ The [shop example](../overview/what-is-daodan.md) crosses three parts of the ana
 [Step 5](steps/05-link-calls.md) identifies the HTTP client call in the web app.
 [Step 8](steps/08-assemble-graph.md#mechanics) connects the two ends.
 
-To study the whole analysis, start at [step 1](steps/01-list-files.md) or [simulate a run](../daodan-pipeline-explainer.html).
+To study the whole analysis, start at [step 1](steps/01-list-files.md).
 For a particular component, jump to the [steps](#steps), [shared services](#services) or
 [graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
 each language and framework.
