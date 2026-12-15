@@ -1380,6 +1380,8 @@ class TkApp:
     def ask(self, app, *words):
         if words[:2] == ("winfo", "exists"):
             return "1" if words[2] in self.widgets else "0"
+        if words[:2] == ("winfo", "children") and self.widgets[words[2]].get("children", ()) is None:
+            raise KeyError(words[2])  # its children went while they were asked
         if words[0] == "winfo":
             return {"class": lambda w: w["class"], "children": lambda w: w.get("children", ()),
                     "viewable": lambda w: w.get("viewable", "1")}[words[1]](self.widgets[words[2]])
@@ -1408,14 +1410,17 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
     from daodan.core.dynamic import window_tk
     shop = TkApp({
         ".": {"class": "Tk", "children": (".save", ".hidden", ".label", ".plain", ".icon", ".menu", ".#menu", ".empty",
-                                          ".off", ".toff", ".go", ".pick")},
+                                          ".off", ".toff", ".gone", ".go", ".pick", ".long", "." + "p" * 1001)},
+        # `.gone` was destroyed while the window was read, and so were the children of `.pick`
+        ".long": {"class": "Button", "-text": "x" * 300},
+        "." + "p" * 1001: {"class": "Button", "-text": "Far"},  # a path the reading's schema would refuse
         ".save": {"class": "TButton", "-text": "Save"},
         ".hidden": {"class": "Button", "-text": "Hidden", "viewable": "0"},
         ".off": {"class": "Button", "-text": "Off", "-state": "disabled"},  # Tk ignores the invoke of a disabled one
         ".toff": {"class": "TCheckbutton", "-text": "TOff", "state": "disabled"},
         ".go": {"class": "Button", "-text": "Go"},
-        ".pick": {"class": "Radiobutton", "-text": "Pick"},
-        ".label": {"class": "Label", "-text": "Open", "bind": ("<Enter>", "<ButtonRelease-1>")},
+        ".pick": {"class": "Radiobutton", "-text": "Pick", "children": None},
+        ".label": {"class": "Label", "-text": "Open", "bind": ("<Enter>", "<Button-1>")},
         ".plain": {"class": "Label", "-text": "Plain", "bind": ("<Enter>",)},
         ".icon": {"class": "Canvas", "bind": ("<Button-1>",)},  # bound and without a text: no name to be told by
         # a menu is not viewable until posted: its entries are read all the same
@@ -1430,14 +1435,15 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
     })
     reading = window_tk.read(shop)
     assert jsonschema.Draft202012Validator(app.WINDOW_READING).is_valid(reading)
-    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 14, False)  # not `.#menu.file`
-    assert reading["roles"] == {"Button": 3, "Canvas": 1, "Label": 2, "Menu": 4, "Radiobutton": 1, "TButton": 1,
+    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 16, False)  # not `.#menu.file`
+    assert reading["roles"] == {"Button": 5, "Canvas": 1, "Label": 2, "Menu": 4, "Radiobutton": 1, "TButton": 1,
                                 "TCheckbutton": 1, "Tk": 1}
     assert [(one["role"], one["name"], one["actions"], one["path"][1:]) for one in reading["controls"]] == [
         ("push button", "Save", ["invoke"], [".save"]), ("push button", "Open", ["click"], [".label"]),
         ("check menu item", "Wrap", ["invoke"], [".menu", 2]), ("menu item", "Quit", ["invoke"], [".menu.file", 0]),
         ("radio menu item", "Big", ["invoke"], [".menu.file", 2]),
-        ("push button", "Go", ["invoke"], [".go"]), ("radio button", "Pick", ["invoke"], [".pick"])]
+        ("push button", "Go", ["invoke"], [".go"]), ("radio button", "Pick", ["invoke"], [".pick"]),
+        ("push button", "x" * window_tk.LETTERS, ["invoke"], [".long"])]  # and not the one at a path past `PATH`
     save, opened, wrap, quit_, *_others = reading["controls"]
     assert window_tk.press(shop, save) == {"pressed": True, "action": "invoke"}
     assert window_tk.press(shop, opened) == {"pressed": True, "action": "click"}
@@ -1478,9 +1484,11 @@ def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_
     planned = app.plan(record)
     assert planned["source_builds"] == [{"name": "pygobject", "declared_in": "pyproject.toml#L4"}]
 
-    reader = tmp_path / "window_reader.py"
+    reader, tk_reader = tmp_path / "window_reader.py", tmp_path / "window_tk.py"
     reader.write_bytes(runner_module.WINDOW_READER.read_bytes())
+    tk_reader.write_bytes(runner_module.WINDOW_TK.read_bytes())
     monkeypatch.setattr(runner_module, "WINDOW_READER", reader)
+    monkeypatch.setattr(runner_module, "WINDOW_TK", tk_reader)
     calls = [0]
 
     def fake_observe(*_args, **_kwargs):
@@ -1494,6 +1502,9 @@ def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_
         reader.write_text("# changed window reader\n", encoding="utf-8")
         third = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
         assert calls[0] == 2 and not third.get("reused")
+        tk_reader.write_text("# changed Tk reader\n", encoding="utf-8")
+        fourth = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 3 and not fourth.get("reused")
 
 
 MARK = """const [driver, dir] = process.argv.slice(-2);
@@ -1661,7 +1672,7 @@ def ask():
     messagebox.showinfo('Daodan', 'saved')
 
 
-tk.Button(root, text='Save', command=save).pack()
+tk.Button(root, text='Save', command=save, name='save all').pack()  # a path with a space is one word of a question
 label = tk.Label(root, text='Open')
 label.pack()
 label.bind('<Button-1>', lambda event: save())
@@ -1791,6 +1802,7 @@ def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
     seen = app.observe(project, planned, tmp_path / "runs")
     [row] = seen["apps"]
     assert row["state"] == "ready" and row["window"]["title"] == "Kiri Tk test", seen
+    assert row["read"] == 1, row  # Tk's reader was carried into the container and ran there: the window, nothing in it
     assert row["port"] is None and row["stopped"] == "term"
 
 
