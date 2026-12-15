@@ -1,4 +1,4 @@
-"""Contract, classification, standalone isolation and CLI tests for `daodan.secrets`, which names environment files."""
+"""Contract, classification, standalone isolation and CLI tests for `daodan.secrets`: environment files and secret rules."""
 from __future__ import annotations
 
 import ast
@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -263,3 +264,68 @@ def test_filter_env_paths_and_find_env_shell():
     shell_cmd = secrets.find_env_shell(".")
     for pat in secrets.ENV_PATTERNS:
         assert pat in shell_cmd
+
+
+# ---------------------------------------------------------------------------
+# 4. The secret rules Secretlint runs: Secretlint's, gitleaks's converted, Daodan's own (`patterns`)
+# ---------------------------------------------------------------------------
+
+TOKEN_TAIL = r"""(?:[\x60'"\s;]|\\[nr]|$)"""
+
+
+@pytest.mark.parametrize("regex, pattern, text, secret", [
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"""/\b(?:AIza[\w-]{35})(?=[\x60'"\s;]|\\[nr]|$)/""",
+     '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
+    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, r"""/\b(?:pul-[a-f0-9]{40})(?=[\x60'"\s;]|\\[nr]|$)/i""",
+     "token: PUL-" + "a" * 40 + "\n", "PUL-" + "a" * 40),
+    (r"ghp_[0-9a-zA-Z]{36}", r"/ghp_[0-9a-zA-Z]{36}/", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
+])
+def test_a_gitleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_the_secret(regex, pattern, text, secret):
+    from daodan.secrets import patterns
+
+    entry = patterns.convert({"id": "sample", "regex": regex})
+    assert entry == {"name": "gitleaks:sample", "patterns": [pattern]}
+    body, flags = pattern[1:].rsplit("/", 1)
+    match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)  # Python reads these forms as JavaScript does
+    assert match and match.group(0) == secret
+
+
+@pytest.mark.parametrize("rule, reason", [
+    ({"id": "p", "path": r"\.p12$"}, "no expression"),
+    ({"id": "g", "regex": r"(?i)password\s*=\s*([a-z]{8,})"}, "a group inside a wider match"),
+    ({"id": "u", "regex": r"\b(pat[[:alnum:]]{14})" + TOKEN_TAIL}, "`[[:`"),
+    ({"id": "f", "regex": r"dp\.pt\.(?i)[a-z0-9]{43}"}, "`(?i`"),
+    ({"id": "z", "regex": r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)"}, r"`\z`"),
+    ({"id": "n", "regex": r"\bZXlK(?P<alg>aGJHY2lPaU)"}, "`(?P`"),
+    ({"id": "s", "regex": r"\b(a)|(b)" + TOKEN_TAIL}, "not one expression"),
+])
+def test_a_gitleaks_rule_both_engines_would_read_otherwise_is_refused_with_its_reason(rule, reason):
+    from daodan.secrets import patterns
+
+    assert reason in patterns.convert(rule)
+
+
+def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_stale(tmp_path, monkeypatch):
+    from daodan.secrets import patterns
+
+    assert patterns.check() == []
+    own = {"name": "daodan:sample", "patterns": ["/smp_[a-z]{20}/"]}
+    register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"], "gitleaks": ["github-pat"],
+                "patterns": [own]}
+    rules = {"github-pat": {"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}"}, "bad": {"id": "bad", "path": "x"}}
+    assert patterns.configuration(register, rules) == {"rules": [
+        {"id": "@secretlint/secretlint-rule-preset-recommend"},
+        {"id": patterns.PATTERN_RULE, "options": {"patterns": [
+            {"name": "gitleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"]}, own]}}]}
+    for missing in ("absent", "bad"):
+        with pytest.raises(ValueError, match=missing):
+            patterns.configuration(dict(register, gitleaks=[missing]), rules)
+    stale = tmp_path / "secretlintrc.json"
+    stale.write_text(json.dumps({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}), encoding="utf-8")
+    monkeypatch.setattr(patterns, "CONFIG", stale)
+    monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
+    assert patterns.check() == ["secretlintrc.json is not what secret-rules.json names: run `daodan secrets build`"]
+    other = tmp_path / "gitleaks.toml"
+    other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="sha256 differs"):
+        patterns.catalogue(other)

@@ -1,4 +1,4 @@
-"""Daodan's single module for identifying environment configuration files (`daodan.secrets`).
+"""Daodan's single module for environment configuration files and for the secret rules Secretlint runs (`daodan.secrets`).
 
 Zero dependencies on `daodan.core`: standard library plus the Linguist catalogue in `daodan.formats`. Used by
 `daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
@@ -9,9 +9,12 @@ the map, a model's context or the container's copy for its name: not one that sp
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
 in a text is masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), for what Secretlint
 knows: the shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second rule stands beside Secretlint: each
+(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second scanner stands beside Secretlint: each
 one is code to maintain. The catalogue of secret file names, the entropy check on `*secret*` names, the content
-scanner and the `forbidden` mark that stood here are gone with that rule.
+scanner and the `forbidden` mark that stood here are gone with that rule. Which rules Secretlint runs is this module's
+too (`patterns`, the owner's decision of 15 December 2026): Secretlint's own, gitleaks's taken as pinned data and
+Daodan's, joined in the one configuration Secretlint reads, as `daodan.formats` joins Linguist's catalogue with
+Daodan's register.
 
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
@@ -26,6 +29,7 @@ Evaluated ready-made libraries/tools:
 
 CLI:
     daodan secrets check
+    daodan secrets build [--toml FILE]
     daodan secrets classify <path> [<path> ...]
 """
 from __future__ import annotations
@@ -219,18 +223,29 @@ def main(
     err = sys.stderr if stderr is None else stderr
     parser = argparse.ArgumentParser(prog=prog, description="Daodan secret and environment file classifier.")
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("check", help="validate secret-files.json and classification invariants")
+    sub.add_parser("check", help="validate secret-files.json, classification invariants and the secret rules")
+    build = sub.add_parser("build", help="write data/secretlintrc.json from secret-rules.json and gitleaks's catalogue")
+    build.add_argument("--toml", type=Path, help="gitleaks.toml already fetched (verified by sha256)")
     cls = sub.add_parser("classify", help="classify one or more file paths as JSON")
     cls.add_argument("paths", nargs="+", help="file names or paths to classify")
     args = parser.parse_args(argv)
 
-    if args.command == "check":
-        problems = check()
+    from . import patterns
+    if args.command == "build":
+        try:
+            patterns.build(args.toml)
+        except (OSError, ValueError) as error:
+            print(f"daodan secrets build: {error}", file=err)
+            return 1
+    if args.command in ("check", "build"):
+        problems = check() + patterns.check()
         if problems:
             for line in problems:
                 print(line, file=err)
             return 1
-        print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns)", file=out)
+        register = patterns.load()
+        print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
+              f"{len(register['gitleaks']) + len(register['patterns'])} secret patterns)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

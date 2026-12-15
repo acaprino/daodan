@@ -79,6 +79,7 @@ reasons live here.
 | 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
 | 2026-12-13 | [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
 | 2026-12-13 | [Run passive ZAP in Kiri inside the analysis VM](2026-12-13-run-passive-zap-in-kiri.md) | Proposed |
+| 2026-12-15 | [Join Secretlint's, gitleaks's and Daodan's own secret rules in one Secretlint configuration](2026-12-15-join-secretlint-gitleaks-and-daodans-own-secret-rules-in-one-secretlint-configuration.md) | Accepted |
 
 ### Pipeline and tools
 

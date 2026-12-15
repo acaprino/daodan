@@ -35,7 +35,8 @@ The owner's rule: what is in the project is in the project.
    an untracked file in a folder the perimeter skips, `tree_scope.Perimeter`) and a link that leads outside the
    project (`link_outside`), never a file for its name.
 2. **Secretlint is the one secret detector, and it fails closed.** Secretlint, pinned by version and SHA-256
-   (`secret_mask.VERSION`, `ASSETS`), with the recommended preset alone (`daodan/data/secretlintrc.json`), masks a
+   (`secret_mask.VERSION`, `ASSETS`), with the rules `daodan.secrets` names (`daodan/data/secretlintrc.json`,
+   [Join Secretlint's, gitleaks's and Daodan's own secret rules](2026-12-15-join-secretlint-gitleaks-and-daodans-own-secret-rules-in-one-secretlint-configuration.md)), masks a
    secret where a text leaves Daodan for a model, an MCP client or a persisted context artifact
    (`secret_mask.masked`, `tool_result`). When it cannot run, times out or answers what cannot be read, `masked`
    raises a `Gap` and `tool_result` withholds the whole result (`{status: withheld}`, `UNAVAILABLE`): nothing is sent
@@ -91,7 +92,7 @@ a whole repository is measured.
 
 - Private environment files remain in the inventory. Source and search retain references to them while
   withholding assignments. Other text can still enter local indexes without a general secret scan.
-- The preset alone can miss an ordinary password. Literal substitution covers known values. Encoded
+- Secretlint's rules can miss an ordinary password. Literal substitution covers known values. Encoded
   values and fragments printed separately can escape it.
 - Empty values stay empty. Only the blind pre-map and the Dockerfile helper retain boolean words and numbers
   of up to five digits in placeholder files for ports and flags. Output masks include those private values

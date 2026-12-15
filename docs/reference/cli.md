@@ -172,7 +172,8 @@ no host is allowed. The proxy is described in
 |---|---|---|---|
 | `daodan formats check` | none | Checks the file-format register, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
 | `daodan formats build` | `--gem FILE` (downloads the pinned github-linguist gem): a local `.gem`, verified by SHA-256 | Rebuilds `linguist-catalog.json`, then runs `check` | as `check` |
-| `daodan secrets check` | none | Validates `secret-files.json` and the classification invariants. Prints `daodan.secrets: ok (<n> env patterns)` | 0; 1 with problems |
+| `daodan secrets check` | none | Validates `secret-files.json`, the classification invariants and that `daodan/data/secretlintrc.json` is what `secret-rules.json` names. Prints `daodan.secrets: ok (<n> env patterns, <m> secret patterns)` | 0; 1 with problems |
+| `daodan secrets build` | `--toml FILE` (gitleaks's catalogue already fetched) | Writes `daodan/data/secretlintrc.json` from `secret-rules.json` and gitleaks's `config/gitleaks.toml` at the pinned version, checked by sha256, then runs `check`. A development tool: [secret rules](../../daodan/secrets/README.md#secret-rules) | 0; 1 with problems |
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
 | `daodan secrets` | no subcommand | Prints the help on standard error | 2 |
 | `daodan ui check` | none | Checks the module's contract invariants. Prints `ok (stub: small UI model not wired)` | 0; 1 with problems |

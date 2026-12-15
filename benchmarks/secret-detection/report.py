@@ -19,9 +19,9 @@ LABELS = ("provider_token", "chosen_secret", "placeholder", "not_secret")
 SCANNERS = ("daodan", "canary", "gitleaks", "trufflehog")
 
 
-def groups(raw: dict) -> list[dict]:
+def groups(raw: dict, scanners: tuple[str, ...] = SCANNERS) -> list[dict]:
     """Findings joined when they share a file and line or a value (union-find over the findings)."""
-    items = [dict(item, scanner=scanner) for scanner in SCANNERS for item in raw.get(scanner, [])]
+    items = [dict(item, scanner=scanner) for scanner in scanners for item in raw.get(scanner, [])]
     parent = list(range(len(items)))
 
     def root(i: int) -> int:
@@ -42,9 +42,10 @@ def groups(raw: dict) -> list[dict]:
         joined[root(index)].append(item)
     out = []
     for members in joined.values():
-        lead = min(members, key=lambda item: (SCANNERS.index(item["scanner"]), item["file"], item["line"]))
-        out.append({"file": lead["file"], "line": lead["line"], "sha256": lead["sha256"], "value": lead["value"],
-                    "scanners": sorted({item["scanner"] for item in members}, key=SCANNERS.index),
+        lead = min(members, key=lambda item: (scanners.index(item["scanner"]), item["file"], item["line"]))
+        out.append({"file": lead["file"], "line": lead["line"], "sha256": lead["sha256"], "value": lead.get("value"),
+                    "members": [(item["file"], item["line"], item["sha256"]) for item in members],
+                    "scanners": sorted({item["scanner"] for item in members}, key=scanners.index),
                     "rules": sorted({f"{item['scanner']}:{item['rule']}" for item in members}),
                     "places": len({(item["file"], item["line"]) for item in members})})
     return out

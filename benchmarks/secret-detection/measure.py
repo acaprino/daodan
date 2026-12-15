@@ -89,14 +89,14 @@ def _finding(project: Path, file: str, line: int, rule: str, value: str) -> dict
             "length": len(value), "value": value}
 
 
-def secretlint(binary: Path, config: Path, project: Path, files: list[str]) -> list[dict]:
+def secretlint(binary: Path, config: Path, project: Path, files: list[str], options: tuple[str, ...] = ()) -> list[dict]:
     """Secretlint run from its own folder on the absolute paths of `files`. An existing path is taken as it is
     (measured: `sub/[id].ts` is read, `sub/\\[id\\].ts` is "Not found target files"); every file must come back."""
     out: list[dict] = []
     for start in range(0, len(files), CHUNK):
         chunk = files[start:start + CHUNK]
         paths = [str(project / name) for name in chunk]
-        run = subprocess.run([str(binary), f"--secretlintrc={config}", "--format=json", "--no-color", *paths],
+        run = subprocess.run([str(binary), f"--secretlintrc={config}", "--format=json", "--no-color", *options, *paths],
                              capture_output=True, cwd=binary.parent, env=_environment(), timeout=TIMEOUT)
         if run.returncode not in (0, 1):
             raise RuntimeError(f"secretlint exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
@@ -106,20 +106,22 @@ def secretlint(binary: Path, config: Path, project: Path, files: list[str]) -> l
             raise RuntimeError(f"secretlint did not read {len(missing)} files, among them {sorted(missing)[:3]}")
         for result in results:
             file = os.path.relpath(result["filePath"], project)
-            text = (project / file).read_text(encoding="utf-8", errors="replace")
+            text = (project / file).read_text(encoding="utf-8", errors="replace").removeprefix("\ufeff")  # its ranges skip a BOM
             for message in result["messages"]:
                 start_unit, end_unit = message["range"]
                 value = text.encode("utf-16-le", "surrogatepass")[2 * start_unit:2 * end_unit].decode(
                     "utf-16-le", "replace")
-                out.append(_finding(project, file, message["loc"]["start"]["line"],
-                                    f"{message['ruleId']}/{message.get('messageId', '')}", value))
+                rule = f"{message['ruleId']}/{message.get('messageId', '')}"
+                if message.get("messageId") == "PATTERN":  # the pattern's name; masked unless `--no-maskSecrets`
+                    rule += "/" + message["data"]["PATTERN_NAME"]
+                out.append(_finding(project, file, message["loc"]["start"]["line"], rule, value))
     return out
 
 
-def gitleaks(binary: Path, project: Path, work: Path) -> list[dict]:
+def gitleaks(binary: Path, project: Path, work: Path, options: tuple[str, ...] = ()) -> list[dict]:
     report = work / "gitleaks.json"
     run = subprocess.run([str(binary), "dir", str(project), "--no-banner", "--report-format", "json",
-                          "--report-path", str(report), "--exit-code", "0", "--log-level", "error"],
+                          "--report-path", str(report), "--exit-code", "0", "--log-level", "error", *options],
                          capture_output=True, timeout=TIMEOUT)
     if run.returncode:
         raise RuntimeError(f"gitleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")

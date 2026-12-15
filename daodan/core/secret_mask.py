@@ -9,8 +9,9 @@ started the naive way, in the project or with the variable set (measured on Linu
 - `BUN_OPTIONS=--preload <script>` runs that script;
 - `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
 So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
-`daodan/data/secretlintrc.json`: only built-in rules, the recommended preset and the canary rules measured in
-`benchmarks/secret-detection`), without the `BUN_`, `NODE_` and `DEBUG`
+`daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset,
+the canary rules and gitleaks's rules measured in `benchmarks/secret-detection`, the last through Secretlint's
+built-in pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
@@ -30,6 +31,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 
 from daodan.core.container import Gap
+from daodan.secrets import patterns
 
 VERSION = "14.1.0"
 # The release's own `secretlint-14.1.0-sha256sum.txt`, per platform key of `engine_tools._platform()`.
@@ -40,7 +42,7 @@ ASSETS = {
     "osx-x64": ("darwin-x64", "6f222855ac949ae692d519d50ebcab5c61d3591ae548f0518dc7ca9f60942722"),
     "osx-arm64": ("darwin-arm64", "9cec68dff44486948e74691008167cbc08586b3862509d015c5dd76719f43293"),
 }
-CONFIG = Path(__file__).resolve().parents[1] / "data" / "secretlintrc.json"
+CONFIG = patterns.CONFIG  # written by `daodan secrets build` from the register of `daodan.secrets.patterns`
 TIMEOUT = 120  # seconds for one text, start included; the real start and scan times are not measured yet
 UNSET = ("BUN_", "NODE_")  # what the executable would read as its own options or module paths
 

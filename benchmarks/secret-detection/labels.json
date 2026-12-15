@@ -545,6 +545,9 @@
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:94:17980884f1c1f298": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts:129:d55f75b2e67c0912": {
+  "label": "placeholder"
+ },
  "hoppscotch:packages/hoppscotch-common/src/helpers/auth/types/__tests__/jwt.spec.ts:161:988c72ca47ab8111": {
   "label": "placeholder"
  },
@@ -564,6 +567,12 @@
   "label": "chosen_secret"
  },
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-availability.spec.ts:167:0815fe67c32a9fcd": {
+  "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:123:78966486407712e6": {
+  "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:125:bddbc12e9b29fdb8": {
   "label": "placeholder"
  },
  "jhipster-sample:.yo-rc.json:31:b43fb623e2d8153e": {

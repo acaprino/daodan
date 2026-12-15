@@ -160,8 +160,10 @@ project file without rescanning earlier analyses.
 ### Secretlint boundary
 
 `secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
-against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration with the recommended
-preset and, by id, the canary rules [measured](../../../benchmarks/secret-detection/README.md) (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
+against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration
+(`daodan/data/secretlintrc.json`, written by `daodan secrets build` from the [secret rules](../../../daodan/secrets/README.md#secret-rules)
+of `daodan.secrets`: the recommended preset, by id the canary rules and gitleaks's rules
+[measured](../../../benchmarks/secret-detection/README.md), the latter through Secretlint's pattern rule), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
 range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
 (`_neutralize_directives`), so project text cannot switch the scanner off.
@@ -204,7 +206,7 @@ Isolation limits of the container are in [Container and egress](container-and-eg
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
-| Secretlint alone can miss an ordinary password unknown to the run | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
+| Secretlint's rules can miss an ordinary password unknown to the run | medium | `daodan/secrets/data/secret-rules.json` | a rule for generic `key=value` passwords |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |

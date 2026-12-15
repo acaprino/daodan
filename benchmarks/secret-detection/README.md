@@ -10,7 +10,8 @@ its rules, upstream, without a second rule in Daodan?
 ## Component
 
 - `daodan/core/secret_mask.py`: the pinned executable (`VERSION`, `ASSETS`), one process per text, the ranges masked.
-- `daodan/data/secretlintrc.json`: the rules turned on (today `@secretlint/secretlint-rule-preset-recommend`).
+- `daodan/data/secretlintrc.json`: the rules turned on, written since this measure from
+  `daodan/secrets/data/secret-rules.json` (at the time, `@secretlint/secretlint-rule-preset-recommend` alone).
 - The register and the upstream review in [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md) («Following
   Secretlint upstream»).
 
@@ -124,6 +125,9 @@ its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs
   file, line and hash, so it can be checked again.
 - This first run was made in a disposable cloud container, not on Modal: nothing of a project ran, but the measure
   that holds the result is to be run again on Modal with the command above.
+- In this first run `measure.py` read Secretlint's ranges one unit off in a file that starts with a byte order mark,
+  which Secretlint skips; the next measure found it and `measure.py` now skips it too. The hashes of those findings in
+  `results/corpus.json` carry the offset. A group joins on file and line as well as on the value, so the counts hold.
 
 ## gitleaks's rules in Secretlint's engine
 
@@ -184,3 +188,30 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <
 12. If Secretlint with the converted rules takes more than 1.5 times its time with Daodan's configuration alone on the
     corpus, the rules do not enter and the choice goes to the owner.
 
+**Result**, measured on 15 December 2026 on the same 80 projects and the 71 seeded values
+([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)).
+
+- **7.** `convert` writes 81 of gitleaks's 222 rules. It refuses 141: 98 keep the secret in a group inside a wider
+  match (mostly the `keyword = value` rules), 42 use a construct JavaScript reads otherwise (29 a `(?i` that does not
+  lead, 6 `(?-i`, 4 `\z`, one each `[[:`, `(?P<` and `(?s`), and one is a rule on file paths.
+- **8.** 80 of the 81 find the same values on the same lines in both engines, on the corpus and on the seeded values.
+  `sourcegraph-access-token` differs in 5,015 places: its third alternative, 40 hexadecimal characters, runs only
+  where gitleaks's `keywords` are in the file, and Secretlint finds no keyword in an alternative without a literal.
+  It stays out, and its 3,415 findings (mostly commit hashes) are not labelled.
+- **9.** Two rules enter `secret-rules.json`. `gcp-api-key` finds the Google API keys of `kotlinconf`
+  (`google-services.json`) and `subtitleedit` (a C# constant), and `pulumi-api-token` finds the Pulumi token of
+  `atuin`. `private-key` stays out: one `not_secret` in `localsend`, a test that asserts on a
+  `-----BEGIN PRIVATE KEY-----` line, which its expression joins to a later `KEY-----`.
+- **10.** 77 rules stay candidates. 66 find nothing on the corpus. 11 find only placeholders (`jwt`, `stripe-access-token`,
+  `github-refresh-token`, `github-app-token`) or tokens the canary preset already finds (GitHub, GitLab, npm, Slack).
+- **11.** No rule of Daodan's own: Google OAuth secrets (`GOCSPX-`), PostHog and Vault's legacy tokens are one project
+  each.
+- **12.** With all 81 converted rules, Secretlint took 55.7 s on the corpus, against 42.6 s with Daodan's
+  configuration (1.31 times, the faster of two alternating runs per project). The two rules that enter cost less.
+
+Of the 12 `provider_token` values Daodan missed, these two rules find 3. Still missed: the three PKCS#12 files
+(binary), the base64 key block of `bank-of-anthos` (two places), `GOCSPX-`, PostHog and Vault (one project each),
+and the Google API key of `kotlinconf`'s `GoogleService-Info.plist`. gitleaks's own rule misses that one too:
+its token must be followed by a quote, a space, `;`, an escaped line break or the end, and in a property list `<`
+follows it. That is a gap of gitleaks's rule, for an issue upstream; the rule proposed to Secretlint
+(`google-api-key`, which ends the key at any character that is not a letter, a digit, `_` or `-`) finds it.

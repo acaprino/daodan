@@ -644,6 +644,9 @@ TWO_KINDS = ("# café \U0001F600 — two secrets\n"
              f"TOKEN = \"\U0001F600 {GITHUB_TOKEN}\"\n"
              f"KEY = '''\n-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n"
              "-----END RSA PRIVATE KEY-----\n'''\nprint('è fine')\n")
+GOOGLE_KEY = "AIza" + "SyDaodan" + "x7" * 13 + "Q"  # joined here, so no scanner of this repository reads a key
+PULUMI_TOKEN = "pul-" + "0a1b2c3d4e" * 4
+GITLEAKS_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\nPULUMI_ACCESS_TOKEN={PULUMI_TOKEN};\n'
 
 
 def _masked_exactly(text: str, masked: str, secret: str) -> None:
@@ -661,7 +664,8 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     summary, says for each vector alone whether a naive start loads it: that is a fact about this executable, not
     the claim. The claim, which passes or fails the test: started by Daodan in the project holding every vector,
     with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
-    two secrets of different kinds after non-ASCII characters it masks each exactly where it stands."""
+    two secrets of different kinds after non-ASCII characters it masks each exactly where it stands. The rules taken
+    from gitleaks mask the token alone: the quote and the semicolon after it stay."""
     import warnings
     from daodan.core import secret_mask
     project, mark, checked = trapped
@@ -683,6 +687,12 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     _masked_exactly(TWO_KINDS, two["text"], KEY_BODY)
     assert two["text"].startswith("# café \U0001F600 — two secrets\nTOKEN = \"\U0001F600 *")
     assert two["text"].endswith("print('è fine')\n")
+    taken = secret_mask.masked(GITLEAKS_RULES, "settings.json")
+    assert taken["found"] == 2 and taken["kinds"] == ["@secretlint/secretlint-rule-pattern"], taken
+    for secret in (GOOGLE_KEY, PULUMI_TOKEN):
+        _masked_exactly(GITLEAKS_RULES, taken["text"], secret)
+        after = GITLEAKS_RULES.index(secret) + len(secret)
+        assert taken["text"][after] == GITLEAKS_RULES[after], taken["text"]
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it

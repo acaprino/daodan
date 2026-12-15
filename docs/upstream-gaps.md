@@ -107,7 +107,8 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 
 Daodan runs the official Secretlint executable at a pinned release (`VERSION` and the per-platform sha256 in
 `ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with the recommended preset and, by id, the rules of the canary preset that
-[the measure](../benchmarks/secret-detection/README.md) let in ([`secretlintrc.json`](../daodan/data/secretlintrc.json)). It has no fork and no copy of the source. Since v14 the
+[the measure](../benchmarks/secret-detection/README.md) let in: [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names
+them, and `daodan secrets build` writes [`secretlintrc.json`](../daodan/data/secretlintrc.json). It has no fork and no copy of the source. Since v14 the
 rules are built into `@secretlint/core` (`packages/@secretlint/core/src/builtin/`): a new rule enters the canary
 preset first and the recommended preset at a major release, and the executable carries both.
 
@@ -121,14 +122,41 @@ their findings on 80 projects.
 1. **Compare Secretlint releases and `main`** on each [new release](https://github.com/secretlint/secretlint/releases)
    and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
    `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
-   canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`)
-   and in what the executable loads from its folder and its environment. Record the date, tag, commit and what was
+   canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`),
+   in the options of `@secretlint/secretlint-rule-pattern` that carries gitleaks's rules, and in what the executable
+   loads from its folder and its environment. Record the date, tag, commit and what was
    taken or skipped here.
 2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
    `secretlint-<version>-sha256sum.txt`, on a short branch from `develop`. A rule moves from canary into
-   `secretlintrc.json` only by its id and only with a measurement on the benchmark projects behind it.
+   `secret-rules.json` only by its id and only with a measurement on the benchmark projects behind it; then
+   `daodan secrets build`.
 3. **Verify** on Modal with `tests/test_codebase_map_secret_mask.py` and the test that the executable loads nothing of
    the project (`test_the_real_secretlint_loads_nothing_of_the_project` in `tests/test_codebase_map_host_programs.py`), then update the date above.
+
+## Following gitleaks upstream
+
+Daodan takes some rules of [gitleaks](https://github.com/gitleaks/gitleaks) as data: `daodan secrets build` reads its
+`config/gitleaks.toml` at a pinned version (`VERSION` and `SHA256` in
+[`patterns.py`](../daodan/secrets/patterns.py)) and writes the rules that
+[`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names into
+[`secretlintrc.json`](../daodan/data/secretlintrc.json), where Secretlint's pattern rule runs them. It runs no gitleaks
+executable and has no fork. A rule enters by id only after
+[the measure](../benchmarks/secret-detection/README.md#gitleakss-rules-in-secretlints-engine).
+
+**Last upstream review, 15 December 2026.** The latest release is
+[v8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) (commit `83d9cd68`). `master`, at `5f6ec56c`,
+has the same rules with the same expressions in `config/gitleaks.toml`.
+
+1. **Compare gitleaks releases and `master`** on each [new release](https://github.com/gitleaks/gitleaks/releases)
+   and at least monthly. Fetch `config/gitleaks.toml` at the new tag and at `master`, and compare it with the pinned
+   one: new rules, and changed `regex`, `keywords`, `entropy` or `allowlists` of the rules `secret-rules.json` names.
+   Also read `cmd/generate/config/utils/generate.go`, whose token form `patterns.convert` relies on
+   (`secretPrefixUnique`, `secretSuffix`). Record the date, tag, commit and what was taken or skipped here.
+2. **Move to a release** by setting `VERSION` and `SHA256` (the sha256 of the raw `config/gitleaks.toml` at the tag)
+   and running `daodan secrets build`, on a short branch from `develop`. A rule whose expression changed, and every new
+   rule, is measured again with `benchmarks/secret-detection/measure_rules.py` before it enters or stays.
+3. **Verify** with `daodan secrets check` and `tests/test_secrets_module.py`, and on Modal with the Secretlint tests of
+   [Following Secretlint upstream](#following-secretlint-upstream). Then update the date above.
 
 ## Manifest coverage
 
