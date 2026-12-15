@@ -58,6 +58,7 @@ the others are in `cases/`. At least one app per toolkit, so that no rule rests 
 | `pyfa` | wxPython | CONTRIBUTING only (`uv run python pyfa.py`) | gui | pyfa |
 | `gtimelog` (cases/) | GTK 3 (PyGObject) | `setup()` `gui_scripts`, `./gtimelog` | gui | Time Log |
 | `dialect` | GTK 4 (PyGObject) | meson | gui | Dialect |
+| `gaphor` (cases/, added 15 December 2026 for the system packages of PyGObject) | GTK 4 (PyGObject), declared with pycairo as requirements | `[project.scripts]`, its command found through entry points | gui | Gaphor |
 | `katrain` (cases/) | Kivy | `[project.scripts]` | gui | KaTrain |
 | `ibackep` (cases/) | Flet | README only (`cd src`, `python main.py`) | gui | iBackep |
 | `tap-adql-sandbox` (cases/) | Dear PyGui | `setup.cfg` `console_scripts` | gui | TAP ADQL sandbox |
